@@ -40,9 +40,14 @@ P3  TextVm.render 全量重建（平移复用已落地）
 
 ## 3. Model.update 局部校验
 
-- `BaseModel.update(patch)`：zod `schema.pick(Object.keys(patch))` 只校验变更字段；
-  全量 parse 只保留给 add。
-- 单测：非法字段仍被拒；合法字段更新后 toJSON 正确。
+- `BaseModel.update(patch)`：只校验变更字段；全量 parse 只保留给 add。
+- `schema.pick` 结果按键集缓存（`schemaPickCache`，WeakMap 按 schema 实例隔离，
+  签名 = 排序后的键集）：zod 4 的 pick 会克隆 ZodObject、JIT fastpath 按实例惰性
+  编译，热路径每次新建实例等于每次重新编译。
+- 缓存实例的 shape 是排序键序，parse 输出按 patch 原键序回排——`DataProcessor.update`
+  逐键 `yData.set`，新键的 Y.Map 插入序保持可观察语义不变。
+- 单测：非法字段仍被拒；合法字段更新后 toJSON 正确；同键集不同顺序命中同一实例；
+  不同键集 / schema 不串用；多键 patch 的输出键序 = patch 键序。
 
 ## 4. observe → toJSON 增量投影
 

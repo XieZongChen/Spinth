@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
 import { z } from 'zod';
+import { pickSchemaCached, reorderParsedByKeys } from './schemaPickCache';
 import type { IRect } from '../common/geometry';
 import type { IBaseModel } from '../types';
 import type { IWidgetData, IWidgetCapabilities } from '../types';
@@ -131,19 +132,21 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
     if (schemaObj instanceof z.ZodObject) {
       // 局部校验（docs/16 §3）：控件 schema 字段独立（无跨字段 refine），
       // 只 pick + parse 变更键——pen 逐点写/样式切换不再全量 parse。
+      // pick 结果按键集缓存（zod pick 克隆 + JIT 按实例编译，热路径不能每次新建）。
       // rect 键照原路径忽略（几何走 updateRect clamp）。行为差异：不再顺带
       // 补写其他字段的 zod default（add 时已 parse 过，正常数据无差异）。
       const keys = Object.keys(patchRec).filter(
         (k) => !(RECT_KEYS as readonly string[]).includes(k) && k in schemaObj.shape,
       );
       if (keys.length === 0) return;
-      const picked = schemaObj.pick(
-        Object.fromEntries(keys.map((k) => [k, true])) as Record<string, true>,
-      );
+      const picked = pickSchemaCached(schemaObj, keys);
       parsed = picked.parse(Object.fromEntries(keys.map((k) => [k, patchRec[k]]))) as Record<
         string,
         unknown
       >;
+      // 缓存实例的 shape 是排序键序，parse 输出会随之排序；多键 patch 按原
+      // patch 键序回排，DataProcessor 逐键 yData.set 的新键插入序保持不变。
+      if (keys.length > 1) parsed = reorderParsedByKeys(parsed, keys);
     } else {
       // 非 ZodObject（effects 包装等兜底）：原全量路径
       const next = { ...(this.toJSON() as unknown as Record<string, unknown>), ...patchRec };
