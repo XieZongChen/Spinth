@@ -17,6 +17,7 @@ import {
   LIFELINE_LABEL_MAX_CHARS,
   lifelineHeadRect,
   lifelineLabelColor,
+  lifelineLabelLineEditRect,
   lifelineLabelRect,
 } from './lifelineGeometry';
 
@@ -67,12 +68,13 @@ export class LifelineLabelEditor extends Disposable {
       widgetId: id,
       kernel: 'plain',
       nodeKey: 'label',
-      // 实时求值（数据驱动）：34ms 节流落库后 kernel 重取 getRect 跟随；actor 头
-      // 的标签带可能伸出被压扁的 bbox，高度钳到 bbox 内
+      // 实时求值（数据驱动）：34ms 节流落库后 kernel 重取 getRect 跟随；行盒 = 标签带
+      // 内居中的一行（与画布标签同中心）；actor 头的标签带可能伸出被压扁的 bbox，
+      // 高度钳到 bbox 内
       getRect: (): IRect => {
         const d = this.lifelineData(id);
         if (!d) return ZERO_RECT;
-        const a = lifelineLabelRect(d.width, d.head);
+        const a = lifelineLabelLineEditRect(d.width, d.head);
         return {
           x: d.x + a.x,
           y: d.y + a.y,

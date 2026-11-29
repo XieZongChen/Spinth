@@ -225,6 +225,19 @@ export function lifelineLabelRect(width: number, head?: LifelineHead): IRect {
   };
 }
 
+/** 标签编辑行盒（局部系）：标签带内居中的一行，高 = 行高。plain 内核是顶对齐首行的
+ *  textarea——把整条 36px 标签带给它，编辑文字会比居中的画布标签高出
+ *  (带高 − 行高) / 2，进编辑与提交时跳位；actor 头的编辑行还会压到小人的腿 */
+export function lifelineLabelLineEditRect(width: number, head?: LifelineHead): IRect {
+  const band = lifelineLabelRect(width, head);
+  return {
+    x: band.x,
+    y: band.y + (band.height - LIFELINE_LABEL_LINE_HEIGHT) / 2,
+    width: band.width,
+    height: LIFELINE_LABEL_LINE_HEIGHT,
+  };
+}
+
 /** 缩放整形（§3.5）：被拖边跟手——宽度 = 2 × |被拖边到轴的距离|（e 手柄读 next
  *  的右边、w 手柄读左边；轴 x = 起点水平中心，不因缩放移动——绑定的激活条因此不
  *  需要跟随），钳到 LIFELINE_MIN_WIDTH；高度只认被拖的横边（n 锚底边、s 锚顶边），

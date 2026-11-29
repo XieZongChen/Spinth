@@ -84,8 +84,13 @@ describe('LifelineLabelEditor（§3.7）', () => {
     expect(d.emptyTextPolicy).toBe('keep');
     expect(d.plainCursor).toBe('end');
     expect(d.getContent()).toBe('用户');
-    // 标签文字区（世界）：头框内缩左右 8、占头区高 36 → x = 100 + 8
-    const area = { x: 100 + LIFELINE_LABEL_PAD_X, y: 50, width: 120 - 16, height: 36 };
+    // 标签编辑行盒（世界）：头框内缩左右 8、标签带（y 50…86）内居中的一行 → y = 50 + 8、高 20
+    const area = {
+      x: 100 + LIFELINE_LABEL_PAD_X,
+      y: 58,
+      width: 120 - 16,
+      height: LIFELINE_LABEL_LINE_HEIGHT,
+    };
     expect(d.getRect()).toEqual(area);
     const style = d.style as {
       fontSize: number;
@@ -106,11 +111,11 @@ describe('LifelineLabelEditor（§3.7）', () => {
     expect(h.editor.isEditing).toBe(true);
   });
 
-  it('actor 头：getRect 取小人下方的标签带（y = 50 + 36，高度钳到 bbox 内）', () => {
+  it('actor 头：getRect 取小人下方标签带内居中的行盒（带 y = 50 + 36 → 行盒 y = 94，不压到小人的腿）', () => {
     const h = makeHarness();
     h.data.head = 'actor';
     h.editor.enterLabelEdit('l1');
-    expect(h.getDescriptor()!.getRect()).toEqual({ x: 108, y: 86, width: 104, height: 36 });
+    expect(h.getDescriptor()!.getRect()).toEqual({ x: 108, y: 94, width: 104, height: 20 });
   });
 
   it('编辑器底色：矩形头 = 头框白底；actor 头 = 透明（画布上的标签没有底，暗色主题下白块突兀）', () => {
@@ -147,7 +152,7 @@ describe('LifelineLabelEditor（§3.7）', () => {
     h.editor.enterLabelEdit('l1');
     const d = h.getDescriptor()!;
     Object.assign(h.data, { x: 300, y: 20, width: 200, height: 600 });
-    expect(d.getRect()).toEqual({ x: 308, y: 20, width: 184, height: 36 });
+    expect(d.getRect()).toEqual({ x: 308, y: 28, width: 184, height: 20 });
   });
 
   it('onCommit：同值跳过；真变更写清洗后的 label（连续空白折一 + trim）并标记写过', () => {

@@ -133,6 +133,12 @@ test('Q-2 标签：再点头框进编辑、Enter 落库（清洗）；空标签�
   await clickWorld(page, 300, 58);
   await expect(textarea).toBeVisible();
   await expect(textarea).toHaveCSS('text-align', 'center');
+  // 编辑文字与画布标签同中心：行盒 = 标签带（y 40…76）内居中的 20px → 中心 y = 58、高 20
+  // （textarea 顶对齐首行——给它整条带时编辑文字会高出 8px）
+  const taBox = (await textarea.boundingBox())!;
+  const labelCentre = await toPage(page, 300, 58);
+  near(taBox.y + taBox.height / 2, labelCentre.y, 1);
+  near(taBox.height, 20, 1);
   await textarea.press('Enter');
   await expect(textarea).toHaveCount(0);
   expect(await modelCountOf(page)).toBe(1);
@@ -307,6 +313,12 @@ test('Q-19（批次 4）ActionBar「头部样式」切小人：head 落库、其
   await clickWorld(page, 300, 64);
   const ta = page.locator('textarea');
   await expect(ta).toBeVisible();
+  // actor 的编辑行盒在小人下方的标签带（世界 y 76…112）内居中 → 中心 y = 94，
+  // 行盒顶 84 不压到小人的腿（小人占 y 40…84）
+  const taBox = (await ta.boundingBox())!;
+  const actorCentre = await toPage(page, 300, 94);
+  near(taBox.y + taBox.height / 2, actorCentre.y, 1);
+  near(taBox.height, 20, 1);
   await page.keyboard.press('Escape');
   await expect(ta).toBeHidden();
 

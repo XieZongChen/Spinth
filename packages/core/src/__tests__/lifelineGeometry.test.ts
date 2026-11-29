@@ -17,6 +17,7 @@ import {
   lifelineHitTest,
   lifelineHitTestRect,
   lifelineLabelRect,
+  lifelineLabelLineEditRect,
   lifelineSelectionOutline,
   lifelineAxis,
   truncateLifelineLabel,
@@ -186,6 +187,16 @@ describe('生命线几何：标签区', () => {
 
   it('actor：标签带在小人下方（头区高 72 的下 36）', () => {
     expect(lifelineLabelRect(120, 'actor')).toEqual({ x: 8, y: 36, width: 104, height: 36 });
+  });
+
+  it('编辑行盒 = 标签带内居中的一行（高 = 行高 20）：textarea 顶对齐首行，给它整条带会让编辑文字比画布标签高出 8px', () => {
+    expect(lifelineLabelLineEditRect(120)).toEqual({ x: 8, y: 8, width: 104, height: 20 });
+    expect(lifelineLabelLineEditRect(120, 'actor')).toEqual({
+      x: 8,
+      y: 44,
+      width: 104,
+      height: 20,
+    });
   });
 
   it('窄到放不下内边距时宽度不为负', () => {
