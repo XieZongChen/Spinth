@@ -1,4 +1,4 @@
-/** 脑图竖向 E2E（specs/tree-diagrams §13 Phase 2）：切换/几何/方向键/撤销/重载 */
+/** 脑图竖向 E2E（specs/tree-diagrams §13）：切换/几何/方向键/撤销/重载 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe } from './helpers/mindProbeE2e';

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { computeSnapshot } from '../platform/dataEngine/compactWorker';
 
-/** compaction worker 纯函数（Batch 2）：快照编码与主线程计算逐字节一致 */
+/** compaction worker 纯函数：快照编码与主线程计算逐字节一致 */
 describe('computeSnapshot（纯函数）', () => {
   it('空列表 → 空 doc 快照', () => {
     const snap = computeSnapshot([]);

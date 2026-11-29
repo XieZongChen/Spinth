@@ -23,7 +23,7 @@ import {
 } from './focusGeometry';
 
 /**
- * 脑图焦点域协作者（自 treeService 拆出，2026-10-06 批刀 3）：docs/11 §7——
+ * 脑图焦点域协作者（自 treeService 拆出， 3）：docs/11 §7——
  * 焦点状态机（focusedNodeId 瞬态不存 Yjs）+ 焦点广播（focusChanged$）+ 视窗安全区
  * 跟随 + 方向键导航编排 + selector 委托的节点级选中（focusNode/focusRoot/
  * focusFromMarquee/getFocusFrame）+ 焦点节点查询面（AddButtons/ActionBar 消费）。
@@ -136,7 +136,7 @@ export class TreeFocusController extends Disposable {
     // orientation 读图字段（缺省回 kind 默认）；"视图最近"判据沿**主轴**取区间：
     // mind horizontal 沿 y；vertical / org top-down 沿 x（审查返工三轮——
     // top-down 曾落 else 用 y 区间，org 同层子 y 全同导致 ↓ 恒选最左子）；
-    // org left-right（Phase 4）届时应走 y，接口已按 orientation 分派
+    // org left-right届时应走 y，接口已按 orientation 分派
     const orientation = vm.orientation;
     const alongX = orientation === 'vertical' || orientation === 'top-down';
     const next = mapModel.kind.nav(orientation).navigate(node.id, key, {
@@ -215,7 +215,7 @@ export class TreeFocusController extends Disposable {
   }
 
   /** 焦点变化统一出口：广播（AddButtons/ActionBar/awareness/选区框跟随）。
-   *  2026-09 单层化后节点不再自画描边——选中视觉 = SelectionVm 框
+   *   单层化后节点不再自画描边——选中视觉 = SelectionVm 框
    *  （getFocusFrame），组合根接 focusChanged$ → refreshSelectionFrame 驱动 */
   emitFocus(): void {
     this.focusChanged$.next();

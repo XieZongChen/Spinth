@@ -277,7 +277,7 @@ export function rectOf(s: { x: number; y: number; width: number; height: number 
   return [s.x, s.y, s.width, s.height];
 }
 
-/** 激活条快照（批次 3）：lifelineId 缺省 = 未绑定；可选键缺省 = 数据里没有这个键 */
+/** 激活条快照：lifelineId 缺省 = 未绑定；可选键缺省 = 数据里没有这个键 */
 export interface ActivationSnap {
   id: string;
   type: string;

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TextService } from '../widgets/text/textService';
 
-/** 文本工具默认字号（docs/04 §2 工具默认参数节，2026-10-11 二级菜单扩展） */
+/** 文本工具默认字号（docs/04 §2 工具默认参数节，二级菜单扩展） */
 
 function makeService(): TextService {
   const editing = {

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../app';
 
 /**
- * Batch 1 · 1.13/1.16：命令层只读守卫 + dispose 幂等（Board.tsx StrictMode
+ *：命令层只读守卫 + dispose 幂等（Board.tsx StrictMode
  * 双挂载双调 dispose 的真实场景）。桩法照 boardSdkCursorMode 先例。
  */
 describe('BoardSDK 命令层守卫与 dispose 幂等', () => {

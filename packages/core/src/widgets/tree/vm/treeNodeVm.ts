@@ -6,7 +6,7 @@ import type { ITreeStyle } from '../registry';
 import { MIND_COLORS } from '../kinds/mind/style';
 
 /**
- * 树节点轻量视图（docs/11 §2，2026-09 形态决策：**不继承 BaseWidgetVm**——
+ * 树节点轻量视图（docs/11 §2，形态决策：**不继承 BaseWidgetVm**——
  * 树节点不是 widget 类型，Registry/zOrder/model 注入对树内节点是死重；
  * 树内生命周期由 TreeMapVm 统一编排）。样式经 kind.style（测量与渲染同源），
  * mind 字号按层级：根 28 / 一级 18 / 其余 14。
@@ -101,7 +101,7 @@ export class TreeNodeVm extends Container {
     this.bg
       .fill({ color: hexToNum(p.fill) })
       .stroke({ color: hexToNum(p.stroke.color), width: p.stroke.width });
-    // 焦点节点**不再自画描边**（2026-09 单层化）：选中视觉统一走
+    // 焦点节点**不再自画描边**（单层化）：选中视觉统一走
     // SelectionVm 框（getFocusFrame，全元素同一设计语言）——描边+框
     // 双层叠加曾致「选中态样式异常」（用户实测揪出）
     this.drawBadge();

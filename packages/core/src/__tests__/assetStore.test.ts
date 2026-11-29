@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { AssetStore, assetIdOf, assetSrcOf, isAssetSrc } from '../platform/dataEngine/assetStore';
 
-/** 图片资产层（Batch 2）：内容寻址去重 / 往返 / miss / objectURL 计数 */
+/** 图片资产层：内容寻址去重 / 往返 / miss / objectURL 计数 */
 describe('AssetStore', () => {
   const pngBlob = (seed: string): Blob =>
     new Blob([new Uint8Array([...seed].map((c) => c.charCodeAt(0)))], { type: 'image/png' });

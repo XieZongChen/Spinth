@@ -13,8 +13,8 @@ import { ImageVm } from './imageVm';
 
 /** 图片长边上限（视觉规格：粘贴/拖入大图先缩到可操作尺寸） */
 const MAX_IMAGE_EDGE = 480;
-/** 字节上限（Batch 1 · 1.18）：data URL 原文进 Yjs——超限拒绝（防单文档
- *  撑爆同步帧/持久化体积；资产服务（blob 存储+引用）是 Batch 2 方向） */
+/** 字节上限：data URL 原文进 Yjs——超限拒绝（防单文档
+ *  撑爆同步帧/持久化体积；资产服务（blob 存储+引用）是 方向） */
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 /** 超限守卫（粘贴/拖放共用）：返回 false = 已拒绝并告警 */
@@ -27,13 +27,13 @@ function rejectOversized(blob: Blob): boolean {
 }
 
 /**
- * 图片交互层（Phase 2 尾）：拖放文件到画布创建 + 粘贴系统剪贴板图片
+ * 图片交互层（尾）：拖放文件到画布创建 + 粘贴系统剪贴板图片
  * （ClipboardService 检出 image blob 后经组合根接线调 pasteImage）。
  * 无工具栏文件选择入口（app 壳需要时经 BoardSDK 扩展接入，本类已提供
  * addImageAt 命令面——core 组合根暂未导出该命令，接入时补）。
  */
 export class ImageService extends Disposable {
-  /** 资产层（Batch 2 资产服务首版）：blob 入库、文档只存 spinth-asset:<hash>
+  /** 资产层（资产服务首版）：blob 入库、文档只存 spinth-asset:<hash>
    *  引用（data URL 不再进 Yjs——同步帧/快照/持久化体积塌缩）。可注入 null
    *  （无 IDB 环境）退化 data URL 旧路径 */
   private readonly assets: AssetStore | null;
@@ -100,8 +100,8 @@ export class ImageService extends Disposable {
 
   /** blob 入库（资产引用）→ 建件；协同态退 data URL 旧路径（P0 修复：
    *  spinth-asset 引用指向本机 IndexedDB，他端无 blob 且无 server 资产端点
-   *  （二期）——协同文档写引用 = 他端永久灰框。单机态才资产化）；
-   *  资产层写入失败（配额满/隐私模式/IDB 禁用——第三轮审查：曾静默无图
+   *  ——协同文档写引用 = 他端永久灰框。单机态才资产化）；
+   *  资产层写入失败（配额满/隐私模式/IDB 禁用——曾静默无图
    *  无提示）回退 data URL 旧路径 */
   private async storeAndAdd(blob: Blob, at: { x: number; y: number }): Promise<string | null> {
     if (this.assets && this.engine.wsState$.value === 'off') {

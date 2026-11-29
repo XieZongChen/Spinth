@@ -40,7 +40,7 @@ export class TreeMapModel<D extends IWidgetData = IWidgetData> extends BaseModel
     super(processor);
     this.kind = kind;
     const entry = WIDGET_REGISTRY[kind.type];
-    this.capabilities = entry.capabilities; // 注册表单源（Batch 2 第二刀）
+    this.capabilities = entry.capabilities; // 注册表单源
     this.schema = entry.schema as unknown as z.ZodType<D>;
   }
 

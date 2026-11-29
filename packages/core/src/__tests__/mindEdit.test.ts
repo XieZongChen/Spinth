@@ -6,7 +6,7 @@ import { makeTreeService, spec } from './helpers/mindServiceFixture';
 import { createTypeToEditHandlers } from '../widgets/tree/service/treeTypeToEdit';
 
 /**
- * IME 首键竞态（2026-09-26）：合成首键不得当普通字符全量替换。
+ * IME 首键竞态：合成首键不得当普通字符全量替换。
  * 审查返工 P0-6 拆分后监听逻辑在 service/treeTypeToEdit.ts（installTypeToEdit
  * 由 initialize 挂 window 捕获）——测试改为真事件派发（Object.assign 补
  * keyCode 等 init 不可设属性）驱动同款行为。
@@ -70,7 +70,7 @@ describe('IME 首键竞态（2026-09-26）：合成首键不得当普通字符�
     svc.initialize();
     const childId = model.root.children[0]!.id;
     svc.focusedNodeId = childId; // 键入通道前置：焦点在子节点上
-    // 真实 kernel 路径（批 3 起 textarea 生命周期归 PlainTextKernel）：
+    // 真实 kernel 路径（起 textarea 生命周期归 PlainTextKernel）：
     // 以 body.appendChild 次数观测「重建」
     const appendChild = vi.spyOn(document.body, 'appendChild');
     const handlers2 = createTypeToEditHandlers({ cursorMode$: { value: 'cursor' } } as never, {

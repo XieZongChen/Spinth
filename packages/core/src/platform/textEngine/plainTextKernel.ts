@@ -2,7 +2,7 @@ import { Disposable } from '../../base/disposable';
 import type { IEditSessionDescriptor, IPlainEditorStyle, IViewportService } from '../../types';
 
 /**
- * plain 编辑内核（docs/17 §3，批 3）：裸 textarea 的生命周期泛化——自
+ * plain 编辑内核（docs/17 §3）：裸 textarea 的生命周期泛化——自
  * MindNodeEditor 上收（创建/定位缩放/34ms 节流/flush/销毁/blur 落库）。
  * 键位先经 descriptor.onPlainKeyDown 裁决（mind 的 Tab 建子/Enter 提交/Cmd±），
  * 未消费的 Esc 由内核默认 discard 退出。与 pixi Text 逐像素对齐：

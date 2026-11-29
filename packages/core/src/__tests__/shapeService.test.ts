@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ShapeService } from '../widgets/shape/shapeService';
 
-/** 形状工具默认创建型（docs/04 §2 形状默认型小节，2026-10-11 工具坞二级菜单） */
+/** 形状工具默认创建型（docs/04 §2 形状默认型小节，工具坞二级菜单） */
 
 function makeService() {
   const added: Array<Record<string, unknown>> = [];

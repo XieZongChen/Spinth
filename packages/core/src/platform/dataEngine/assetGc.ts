@@ -3,7 +3,7 @@ import type { AssetStore } from './assetStore';
 import { assetIdOf, isAssetSrc } from './assetStore';
 import { listPersistedDocIds, scanDocAssetRefs } from './dbProvider';
 
-/** 孤儿宽限基线（第三轮审查「只删早于本次 session 的孤儿」）：调用方传
+/** 孤儿宽限基线（「只删早于本次 session 的孤儿」）：调用方传
  *  页面加载时刻（performance.timeOrigin）——本会话内 put 的孤儿一律保留
  *  （undo 栈/剪贴板/他标签未落盘引用的统一兜底窗口），上会话的照删 */
 export function sessionStartEpoch(): number {
@@ -33,7 +33,7 @@ export interface IAssetGcOptions {
   assetStore: AssetStore;
   currentDocId: string;
   currentDocRefs: Set<string>;
-  /** 删行前重采当前 doc 引用（扫描窗口内新建的图防误删——第三轮审查） */
+  /** 删行前重采当前 doc 引用（扫描窗口内新建的图防误删） */
   collectCurrentRefs?: () => Set<string>;
   /** undo 栈非空则整轮跳过（栈内待恢复的 widget 可能引用孤儿 blob——
    *  删了则 undo 恢复灰框。启动 3s 场景通常为空，用户秒删快于维护链时兜住） */
@@ -83,13 +83,13 @@ export function collectLiveAssetRefs(yWidgets: Y.Array<unknown>): Set<string> {
 }
 
 /**
- * mark-sweep 资产 GC（Batch 2 二期，单机版）：
+ * mark-sweep 资产 GC（单机版）：
  * 引用集 = 当前 doc 内存引用 ∪ 其他磁盘文档引用 → 资产库差集即孤儿 → 删。
  *
  * 时机模型（安全边界）：**仅启动 idle 跑一次，会话内不再跑**——本会话删除的
  * 图必留到下会话（undo 恢复永远有 blob；跨会话 undo 栈已消失，下会话清安全）。
  * 协同在线（wsState !== 'off'）整轮跳过：他端删图未同步到本端的窗口内不删
- * （blob 生命周期归二期 server 端点统筹）。
+ * （blob 生命周期归server 端点统筹）。
  *
  * 启动成本（P1）：空资产库零文档扫描短路；mark 每篇后协作让出；sweep 批量
  * 删除（单批一次读 tx + 一次写 tx）；软预算超时或 shouldContinue=false 中断
@@ -210,7 +210,7 @@ export async function runAssetGc(opts: IAssetGcOptions): Promise<IAssetGcResult>
 /** 单写者锁（Web Locks）：多标签同时启动维护链时只有一个执行 GC——其他标签的
  *  未落盘引用对本标签不可见，双跑扩大误删窗口。锁覆盖整轮（含协作让出）。
  *  ifAvailable 在锁被占用时仍会调用 callback，但传入 null；必须显式判空，
- *  否则锁形同虚设（2026-10-20 修复）。Web Locks API 不可用（老浏览器/jsdom）
+ *  否则锁形同虚设（修复）。Web Locks API 不可用（老浏览器/jsdom）
  *  降级直跑（单标签场景无竞争）。返回是否真正执行。 */
 export async function withAssetGcLock(fn: () => Promise<void>): Promise<boolean> {
   const locks = (

@@ -277,7 +277,7 @@ describe('EdgeAutoScrollService 帧循环（specs/edge-auto-scroll T11-T20）', 
     expect(s.panBy).toHaveBeenCalledTimes(1); // 只有正向一次，抛错不回滚
     expect(warn.mock.calls.some((args) => String(args[0]).includes('spinth:edge-scroll'))).toBe(
       true,
-    ); // 静默吞掉等于无诊断（二轮复审 P3）
+    ); // 静默吞掉等于无诊断（P3）
     warn.mockRestore();
     // 可重启：下一次 update（新手势/新帧）恢复正常
     s.replay.mockImplementation(() => true);

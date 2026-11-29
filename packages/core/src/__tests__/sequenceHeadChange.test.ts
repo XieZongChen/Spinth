@@ -16,7 +16,7 @@ import { LINE_END_GAP } from '../widgets/line/linePath';
 import type { IBaseWidgetVm } from '../types';
 
 /**
- * 切换头部样式后的锚定消息（specs/sequence-diagram §7.2 末行，批次 4）：真 Y.Doc +
+ * 切换头部样式后的锚定消息（specs/sequence-diagram §7.2 末行）：真 Y.Doc +
  * 真引擎 + 真 VM（LifelineVm / LineVm）+ 真 LineAnchorFollow。轴顶随头区高移动
  * （box 36 → actor 72）；updateSelectedStyle 在写入 head 的同一事务内重写锚定在
  * 这条生命线上的消息端口并重路由——消息高度不变（加长保高度同款，§4.7）；一步撤销

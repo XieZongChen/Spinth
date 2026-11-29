@@ -7,7 +7,7 @@ import type { IRect } from '../common/geometry';
 import type { JoinDir } from '../widgets/line/lineMathTypes';
 
 /**
- * 锚定跟随协作者守卫（2026-10-10 审计补测——此前零直接单测）：
+ * 锚定跟随协作者守卫（此前零直接单测）：
  * - reattach 的 points 内容级同值跳过（samePoints）：几何命令急切 reattach 后
  *   onStateChanged$ 微任务相重入不得写幻影事务（undo 裂项家族的另一半守卫；
  *   急切路径时序由 alignCommand.test 锁定）
@@ -236,7 +236,7 @@ describe('LineAnchorFollow 同边多线单点（2026-11-15 B；原 §7.3/G-05 �
   it('三条同边线（port 未写）：全部 0.5 单点引出，全部零写', () => {
     const { follow, models } = makeFollow([baseLine('LA'), baseLine('LB'), baseLine('LC')]);
     follow.reattach('N1', GEOM);
-    // 2026-11-15 B：自动错开取消，三条线都留在 (10,5) 中点 → samePoints 全跳过
+    // 决策 B：自动错开取消，三条线都留在 (10,5) 中点 → samePoints 全跳过
     for (const id of ['LA', 'LB', 'LC']) {
       expect(models.get(id)!.model.update).not.toHaveBeenCalled();
     }

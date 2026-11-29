@@ -18,7 +18,7 @@ import { StickyService } from '../widgets/sticky/stickyService';
 type Handler = (e: { world: Point }) => void;
 
 /**
- * 钩子最小子类（specs/sequence-diagram §7.1，批次 3 前置重构）：基类把「按下门禁 /
+ * 钩子最小子类（specs/sequence-diagram §7.1，前置重构）：基类把「按下门禁 /
  * 单击矩形 / 草稿矩形 / 落库后收尾」留成 protected 方法，缺省实现 = 既有行为。
  * 这里全部覆写并把调用序记进 calls，与 history.stopCapturing 的相对顺序可断言。
  */

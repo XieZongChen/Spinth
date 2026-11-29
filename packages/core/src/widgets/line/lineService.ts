@@ -33,14 +33,14 @@ import { nearestLineEndpoint } from './lineHitTest';
  * 连接线交互层（docs/08 §7）：line 工具按下→拖出→松手；
  * 悬停控件吸附边锚点（nearestJoin）；ELBOWED 拉线过程实时正交路由；
  * 绑定后节点移动 → 线跟随重路由（订阅节点 onStateChanged$）。
- * 线上文字：双击已选中的线 → 在双击位置 ratio 处编辑（onLineDblClick，2026-09-30
+ * 线上文字：双击已选中的线 → 在双击位置 ratio 处编辑（onLineDblClick，
  * 拍板单击不进编辑——线身单击是段滑移/胶囊手势，docs/08 §10.3）。
  */
 // 线型/线宽选项表单源在 lineOptions；re-export 保持消费路径（§3.3 先例）
 export { LINE_TYPE_OPTIONS, LINE_WIDTH_STEPS, LINE_WIDTH_OPTIONS } from './lineOptions';
 
 export class LineService extends Disposable {
-  /** 工具默认线型（会话级，docs/04 §2——新线默认 ELBOWED 是 2026-09 拍板）：
+  /** 工具默认线型（会话级，docs/04 §2——新线默认 ELBOWED 是 拍板）：
    *  双创建链（本服务拉线 + quick-add 连接点建线）共享 */
   private defaultType: LineType = 'ELBOWED';
   readonly defaultLineType$ = new BehaviorSubject<LineType>('ELBOWED');
@@ -77,17 +77,17 @@ export class LineService extends Disposable {
     this.defaultLineType$.next(parsed);
   }
 
-  /** 悬停/选中浮层协作者（A1 整理批刀 2：指示器/端点圆/段条/幽灵预览 + 快照） */
+  /** 悬停/选中浮层协作者（A1 整理2：指示器/端点圆/段条/幽灵预览 + 快照） */
   private overlay: LineHoverOverlay | null = null;
   /** 拉线状态机协作者（§4.2：line 工具 + quick-add 共用；initialize 内创建） */
   private drawSession!: LineDrawSession;
-  /** quick-add 协作者（A1 整理批刀 3：连接点手势 + quickAddPlan 单一决策） */
+  /** quick-add 协作者（A1 整理3：连接点手势 + quickAddPlan 单一决策） */
   private quickAdd: LineQuickAdd | null = null;
-  /** 锚定跟随协作者（A1 整理批刀 4：reattach/rerouteLine/previewFollow/unbind） */
+  /** 锚定跟随协作者（A1 整理4：reattach/rerouteLine/previewFollow/unbind） */
   private anchorFollow: LineAnchorFollow | null = null;
-  /** 端点拖拽协作者（A1 整理批刀 5：重锚定/解绑手势） */
+  /** 端点拖拽协作者（A1 整理5：重锚定/解绑手势） */
   private endpointDragCtl: LineEndpointDrag | null = null;
-  /** 文字/段滑移协作者（A1 整理批刀 6：textRatio 滑移 + waypoint 段滑移） */
+  /** 文字/段滑移协作者（A1 整理6：textRatio 滑移 + waypoint 段滑移） */
   private segTextSlide: LineSegTextSlide | null = null;
   /** 手势忙态探针（组合根注入：rectEditor 缩放中等——悬停指示器抑制） */
   busyProbe: (() => boolean) | null = null;
@@ -105,13 +105,13 @@ export class LineService extends Disposable {
     onPointerMove: (e) => this.drawSession.pointerMove(e),
     onPointerUp: (e) => this.drawSession.pointerUp(e),
     onPointerUpOutside: (e) => this.drawSession.pointerUp(e),
-    // 手势取消（Batch 1 · 1.9）：打断 ≠ 点击——settle 清零长草稿线（up 同款收尾；
+    // 手势取消：打断 ≠ 点击——settle 清零长草稿线（up 同款收尾；
     // up 读 e 处仅 flush 用，占位世界位不影响收尾语义）
     onPointerCancel: () =>
       this.drawSession.pointerUp({ world: { x: -1e5, y: -1e5 } } as IPointerEventInfo),
   };
 
-  /** 线上文字编辑协作者（A1 整理批刀 1：TipTap 生命周期/节流落库/镂空喂框） */
+  /** 线上文字编辑协作者（A1 整理1：TipTap 生命周期/节流落库/镂空喂框） */
   private textEditor: LineTextEditor | null = null;
   private get editingLineId(): string | null {
     return this.textEditor?.editingWidgetId ?? null;
@@ -129,7 +129,7 @@ export class LineService extends Disposable {
     this.textEditor = new LineTextEditor(this.engine, this.vmEngine, editing, {
       hideEditOverlays: () => {
         // 编辑期手柄全收（refreshHandles 有编辑守卫不再 show；此处收掉进入前
-        // 已显示的端点圆/段条——2026-10-02 实测编辑框内压着胶囊手柄）
+        // 已显示的端点圆/段条——编辑框内压着胶囊手柄）
         this.overlay?.hideHandles();
       },
       refreshHandles: (ids) => {
@@ -196,7 +196,7 @@ export class LineService extends Disposable {
     // dragMove$——预览 bounds 重路由、仅视觉不写模型
     this.addDisposable(this.selector.dragMove$.subscribe(() => this.anchorFollow?.previewFollow()));
     if (typeof window !== 'undefined') {
-      // 双击连线进文字编辑（2026-09-30 拍板：单击一律不进编辑）：原生 dblclick
+      // 双击连线进文字编辑（拍板：单击一律不进编辑）：原生 dblclick
       // 只在两次完整 click 时触发——「单击选中后立即按下拖动」不产生该事件，
       // 天然无伪双击（自定义 350ms/8px 判定方案正因吞拖拽被否）
       window.addEventListener('dblclick', this.onLineDblClick, true);
@@ -220,7 +220,7 @@ export class LineService extends Disposable {
 
   /** 双击连线 → 进文字编辑（双击位置处创建新文字 / 已有文字保持原 ratio）。
    *  原生 dblclick 只由两次完整 click 触发；第二拍 down-up 的段滑移/文字
-   *  会话 moved<4 无操作，随后本事件接管（2026-09-30 拍板：单击不进编辑） */
+   *  会话 moved<4 无操作，随后本事件接管（拍板：单击不进编辑） */
   private onLineDblClick = (e: MouseEvent): void => {
     // 只认画布双击：capture 相 window 监听会收到 DOM 控件（工具栏/ActionBar）
     // 的双击，坐标换算到画布后若线恰在其后方会误进编辑（外部审查 A3）
@@ -261,17 +261,17 @@ export class LineService extends Disposable {
     return this.anchorFollow?.routeObstaclesProbe ?? null;
   }
 
-  /** dev 探针：段中点手柄快照（null = 未显示；E2E 断言段几何，批次 3） */
+  /** dev 探针：段中点手柄快照（null = 未显示；E2E 断言段几何） */
   get lineSegmentsDebug(): Array<{ x: number; y: number }> | null {
     return this.overlay?.segmentSnapshotDebug ?? null;
   }
 
-  /** dev 探针：hover 段下标（null = 无 hover，批次 3） */
+  /** dev 探针：hover 段下标（null = 无 hover） */
   get lineSegmentActiveDebug(): number | null {
     return this.overlay?.segmentActiveDebug ?? null;
   }
 
-  /** dev 探针：hover 端点下标（0 起点/1 终点，null = 无 hover，批次 3） */
+  /** dev 探针：hover 端点下标（0 起点/1 终点，null = 无 hover） */
   get lineEndpointActiveDebug(): number | null {
     return this.overlay?.endpointActiveDebug ?? null;
   }
@@ -302,7 +302,7 @@ export class LineService extends Disposable {
   }
 
   /**
-   * 连线手势下探（docs/08 §10 批次 2，selector.onPointerDown 首行调用）：
+   * 连线手势下探（docs/08 §10，selector.onPointerDown 首行调用）：
    * 单选连线的端点手柄抓取（拖拽重锚定 / 拖离解绑）——消费返回 true，
    * selector 跳过本次手势。抓取半径 12 屏幕像素（手柄 8px + 余量）。
    */

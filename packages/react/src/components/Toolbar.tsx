@@ -112,7 +112,7 @@ const BASE_TOOLS: ToolDef[] = [
 const SHAPE_SLOT = 2;
 
 /** 激活态按工具主题色染色；完整类名字符串保证被 Tailwind 扫描到。
- *  前景用 -ink（soft 底 4.5:1，批次 B W2——flyout 选中项含纯文本，图标与
+ *  前景用 -ink（soft 底 4.5:1，——flyout 选中项含纯文本，图标与
  *  文字统一按文字对比度定值）；本体色留给画布图形/色点/幽灵预览 */
 const TONE_ACTIVE: Record<ToolTone, string> = {
   ink: 'bg-surface-active text-ink',
@@ -190,7 +190,7 @@ export function Toolbar() {
     title: '容器 (C)',
     tone: 'shape',
   };
-  // 树形图单入口（specs/tree-diagrams §10.1，Phase 3c）：不再有独立 org 按钮——
+  // 树形图单入口（specs/tree-diagrams §10.1）：不再有独立 org 按钮——
   // 图标/标题/aria 随当前 kind；二级菜单 = 类型组（切换保持激活）；kind 记忆
   // 随 M/O 直达更新（bridge 镜像）。标题含当前 kind 名，脑图态保留「脑图」字样
   // （既有 E2E 的 /脑图/ 选择器零迁移）

@@ -25,8 +25,8 @@ import type { LineVm } from './lineVm';
 import type { LineHoverOverlay } from './lineHoverOverlay';
 import type { ILineAnchorData } from './lineQuickAdd';
 /**
- * 端点拖拽协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 5）：
- * 单选连线拖端点手柄重锚定 / 拖离解绑（批次 2）。previewRoute 视觉预览 +
+ * 端点拖拽协作者（自 lineService 拆出， A1 整理5）：
+ * 单选连线拖端点手柄重锚定 / 拖离解绑。previewRoute 视觉预览 +
  * 松手单事务落库；pointercancel 走 Up 同款收尾（pending 落库语义对打断安全，
  * 外部审查 S1）。命中判定（hitWidget ①③ 共用）经 host 回调。
  */
@@ -37,7 +37,7 @@ export interface ILineEndpointDragHost {
   hitTest(world: { x: number; y: number }): { id: string; geom: IHostGeom } | null;
   /** 网格吸附开关（specs/flowchart-closeout §9.2：自由端点量化；组合根注入） */
   gridSnapOn(): boolean;
-  /** 落定重排回调（specs/flowchart-closeout §7.3/§7.5 五轮：端点重锚定改变
+  /** 落定重排回调（specs/flowchart-closeout §7.3/§7.5端点重锚定改变
    *  同边自环拓扑——其他自环的嵌套档/车道须全量重排；与 LineDrawSession.settle
    *  同款，stopCapturing 前调用 = 并入本次拖拽一步撤销） */
   onSettled?(): void;
@@ -145,7 +145,7 @@ export class LineEndpointDrag extends Disposable {
               end: anchor,
               endJoin: join,
               node: hostAabb(hit)!,
-              // 同边多自环嵌套档（§7.5 四轮）：预览走 previewRoute 不写 model
+              // 同边多自环嵌套档（§7.5）：预览走 previewRoute 不写 model
               // ——live 传当帧锚定（end 端 = 悬停命中），与落库 reattach 同源
               spanScale: selfLoopSpanOf(this.engine, this.vmEngine, d.id, {
                 startNodeId: data.startNodeId,
@@ -226,7 +226,7 @@ export class LineEndpointDrag extends Disposable {
     if (!model) return;
     if (d.pending) {
       // 单事务落库（一次撤销）；拖离 = nodeId/join 置空（自由端）。
-      // 端点重锚定 = 回自动路由（pinned 复位，docs/08 §10 批次 3）
+      // 端点重锚定 = 回自动路由（pinned 复位，docs/08 §10）
       const patch: Record<string, unknown> =
         d.which === 'end'
           ? {
@@ -251,7 +251,7 @@ export class LineEndpointDrag extends Disposable {
       // 编组语义无意义；同事务清除，一步 undo
       if (d.pending.nodeId) patch.groupId = undefined;
       model.update(patch as never);
-      // 落定重排（§7.3/§7.5 五轮）：端点重锚定可能改变同边自环嵌套档（拖成
+      // 落定重排（§7.3/§7.5）：端点重锚定可能改变同边自环嵌套档（拖成
       // 自环/改挂同边 → 其他自环让位外环），与其他线错开同源——不调会停在
       // 旧几何与被拖线重叠；reattachAll 幂等（samePoints 零写）
       this.host.onSettled?.();

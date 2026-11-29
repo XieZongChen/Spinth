@@ -12,7 +12,7 @@ import { WIDGET_RUNTIME } from '../widgetRuntime';
 import type { IRect } from '../common/geometry';
 
 /**
- * 类型注册表（Batch 2 第一刀）：schema 域单源。核心护栏是**编译期等价锁**——
+ * 类型注册表：schema 域单源。核心护栏是**编译期等价锁**——
  * 注册表派生联合 z.infer<WidgetDataUnion> 必须与手写 IWidgetData 逐成员等价，
  * 任一侧加字段/加类型未同步即此处编译红/测红（防两套真相漂移）。
  */
@@ -179,7 +179,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     ).toBe(false);
   });
 
-  // 编译期等价锁（第三刀后两侧同源）：IWidgetData 现在就是
+  // 编译期等价锁（后两侧同源）：IWidgetData 现在就是
   // z.infer<WidgetDataUnion> & IRect——精确断言；双向 toExtend 保留为
   // 未来手写回归的兜底（有人改回手写 union 时仍能拦漂移）
   it('编译期等价锁（类型级，同源精确 + 双向兜底）', () => {

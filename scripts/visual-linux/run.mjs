@@ -83,7 +83,7 @@ export function installDeps(name, pnpmVersion) {
 
 /** 预检四关（specs §5.5）：node 主版本 / playwright 版本 ×2 / CJK 字体。
  *  node 大版本期望取自 NODE_MAJOR（随 pinned digest 固定）；工具链预检已在装
- *  依赖前拦过一次，这里是同一期望的第二道等值断言（不放宽） */
+ *  依赖前拦过一次，这里是同望的第二道等值断言（不放宽） */
 export function preflight(name, pkgVersion) {
   log('预检（specs §5.5）……');
   const out = execIn(

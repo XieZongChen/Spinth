@@ -9,7 +9,7 @@ import type { IHostGeom, IRect } from '../common/geometry';
 import type { JoinDir } from '../widgets/line/lineMathTypes';
 
 /**
- * 端点重锚定到轴宿主（specs/sequence-diagram §4.2，批次 2）：落点走 resolveAnchorPick
+ * 端点重锚定到轴宿主（specs/sequence-diagram §4.2）：落点走 resolveAnchorPick
  * ——按指针在轴的哪一侧选边、端口 = 轴上比例（4 位小数）。普通形状仍是 nearestJoin +
  * 指针在最近边上的投影（两位小数），逐字节不变。
  * 夹具：生命线 (200,100,120,520)，轴 x = 260、轴段 y 136…620；普通形状 (440,316,120,80)。

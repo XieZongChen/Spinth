@@ -4,7 +4,7 @@ import type { IRect } from '../../common/geometry';
 import type { IPt } from './lineMath';
 
 /**
- * quick-add 影子预览（docs/08 §10 批次 2，参考同款）：hover 快捷按钮时
+ * quick-add 影子预览（docs/08 §10，参考同款）：hover 快捷按钮时
  * 显示「点击后会发生什么」——灰色连线 + 幽灵形状轮廓（落位与路由均由
  * quickAddPlan 算好传入，预览与实际创建一致）。eventMode none。
  */
@@ -16,7 +16,7 @@ const GHOST_STROKE = 0x9ca3af;
 export class LineGhostPreview extends Container {
   private readonly g = new Graphics();
   /** 当前预览形态（探针 ghostModeDebug 同源）：rect = 幽灵矩形（建新形状）；
-   *  line = 灰线连已有形状（方向被占，2026-10-02 参考视频） */
+   *  line = 灰线连已有形状（方向被占，参考视频） */
   mode: 'rect' | 'line' | null = null;
 
   constructor(parent: Container) {
@@ -28,7 +28,7 @@ export class LineGhostPreview extends Container {
   }
 
   /** 建新形状预览（quickAddPlan create 分支）：幽灵矩形画**实际落位 rect**
-   *  （正对或交替错开——调用方算好，2026-10-02），灰线画 routeElbow 真实
+   *  （正对或交替错开——调用方算好），灰线画 routeElbow 真实
    *  路由折线（偏移布局下预览即点击后将创建的拐弯线；正对退化为直线） */
   showAt(rect: IRect, route: IPt[]): void {
     this.g.clear();
@@ -47,7 +47,7 @@ export class LineGhostPreview extends Container {
   }
 
   /** 方向被已有形状占据（quickAddTarget 命中）：灰线画**真实路由折线**
-   *  （routeElbow 预演——偏移布局下预览即点击后将创建的拐弯线，2026-10-02
+   *  （routeElbow 预演——偏移布局下预览即点击后将创建的拐弯线，
    *  用户实测：直线预览在偏移场景被误读为「创建的连线是直连」） */
   showRoute(pts: IPt[]): void {
     if (pts.length < 2) return;

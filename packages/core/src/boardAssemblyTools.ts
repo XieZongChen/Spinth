@@ -40,7 +40,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   // 绑形状，本步骤 10 绑便签）
   sdk.stickyService.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
   sdk.stickyService.defaultColor$.subscribe((v) => sdk.syncToolOption('sticky', 'color', v));
-  // 资产层（Batch 2 资产服务首版）：贴图入库、文档只存 spinth-asset:<hash>；
+  // 资产层（资产服务首版）：贴图入库、文档只存 spinth-asset:<hash>；
   // AssetStore 本体已在第 1 步前置创建（P0 修复，见上）；vm 创建时注入
   // 解析器（onVmCreated 订阅块接线）
   sdk.imageService = new ImageService(

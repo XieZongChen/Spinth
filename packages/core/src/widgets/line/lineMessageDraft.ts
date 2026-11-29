@@ -14,7 +14,7 @@ import { selfLoopSpanOf } from './lineSelfLoopSpan';
 import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 
 /**
- * 消息拉线路径（specs/sequence-diagram §4.4 / §4.6，批次 2）：有拉线策略时，
+ * 消息拉线路径（specs/sequence-diagram §4.4 / §4.6）：有拉线策略时，
  * LineDrawSession 的终点求解、草稿路由、落定都走这里——通用拉线状态机不认识
  * 「轴」「自消息」。无策略时零参与（既有连线路径逐字节不变）。
  */

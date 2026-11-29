@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * 参考线吸附 E2E 守卫（docs/06，误差修复批 2026-10-11）。
+ * 参考线吸附 E2E 守卫（docs/06，误差修复批）。
  *
  * 本例守卫行为契约「undo 后重拖，吸附目标是当前几何」。实施时实证：本地流程
  * pointerdown 必 setSelected（selected$ 无 diff 每次 emission）天然触发重建——

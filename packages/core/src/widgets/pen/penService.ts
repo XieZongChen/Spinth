@@ -29,7 +29,7 @@ export const PEN_COLOR_OPTIONS = PEN_COLOR_PALETTE.map((hex) => ({
   swatch: hex,
 }));
 
-/** 笔宽四档（线宽笔宽批 2026-10-14）：2/4/8/12，默认 4——icon 圆点大小示意；
+/** 笔宽四档（线宽笔宽批）：2/4/8/12，默认 4——icon 圆点大小示意；
  *  flyout 第二组与 ActionBar popover 共用；超越既有设计两档（2/6） */
 export const PEN_WIDTH_STEPS = [2, 4, 8, 12] as const;
 export const PEN_WIDTH_OPTIONS: IActionBarOption[] = PEN_WIDTH_STEPS.map((n) => ({
@@ -89,7 +89,7 @@ export class PenService extends Disposable {
       onPointerMove: (e) => this.onPointerMove(e),
       onPointerUp: () => this.onPointerUp(),
       onPointerUpOutside: () => this.onPointerUp(),
-      // 手势取消（Batch 1 · 1.9）：打断 ≠ 点击——残留笔按 up 同款收尾
+      // 手势取消：打断 ≠ 点击——残留笔按 up 同款收尾
       // （<2 点删除防孤儿、已成形笔 stopCapturing 切 undo 项），不选中新件
       onPointerCancel: () => this.onPointerUp(),
     });

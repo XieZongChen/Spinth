@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { quantizeJoin } from '../widgets/line/lineMath';
 
-/** 出线方向旋转量化（docs/05 §8 旋转穿体修复，2026-10-16 用户实测揪出） */
+/** 出线方向旋转量化（docs/05 §8 旋转穿体修复，揪出） */
 const PI = Math.PI;
 
 describe('quantizeJoin（边法向旋转后量化到最近轴对齐方向）', () => {

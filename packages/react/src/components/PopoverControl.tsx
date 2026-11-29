@@ -6,7 +6,7 @@ import type { IconName } from './Icon';
 import { Tooltip } from './Tooltip';
 
 /**
- * ActionBar 多级控件（docs/12 §5，2026-10-03 参考视频规格）：一级只占
+ * ActionBar 多级控件（docs/12 §5，参考视频规格）：一级只占
  * 「当前值图标/色点 + ▾」单按钮位；点击展开二级面板（横向一排图标/色块，
  * 选中项描边圈），点选即应用并收起；Esc / 点击外部收起。
  * 开合受控（open/onOpenChange）：单源在 ActionBar 的 openPopoverId——

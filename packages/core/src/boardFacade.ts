@@ -60,7 +60,7 @@ export abstract class BoardFacade {
     return this.outputs.editBlocked$;
   }
 
-  /** 本地落盘态（Batch 1 · 1.15）：failed=写失败退避中（配额满等），
+  /** 本地落盘态：failed=写失败退避中（配额满等），
    *  UI 顶栏「已同步」不得再与 wsState 混同 */
   get persistState$() {
     return this.outputs.persistState$;
@@ -92,7 +92,7 @@ export abstract class BoardFacade {
     return this.outputs.dragMove$;
   }
 
-  /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（2026-09-22 幽灵 DOM 化） */
+  /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（幽灵 DOM 化） */
   get mindGhostSuppressed$(): import('rxjs').BehaviorSubject<boolean> {
     return this.outputs.mindGhostSuppressed$;
   }

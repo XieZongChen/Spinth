@@ -1,0 +1,908 @@
+.github/workflows/ci.yml	3	date	2026-10-17	# 质量门禁三层（2026-10-17 prompt §2.2，docs/15 同步）：
+.github/workflows/ci.yml	12	date	2026-09-27	# 缘起：2026-09-27 外部审查揪出「全绿声明漏跑 lint」——门禁必须机器化。
+.github/workflows/ci.yml	41	date	2026-10-17	# 显式版本（2026-10-17 prompt §2.1）：packageManager 已锚 pnpm@11.28.5
+.github/workflows/ci.yml	88	date	2026-10-17	# 生产构建门禁（2026-10-17 外部审查 7.2）：tsc 之外的打包链错误
+.github/workflows/ci.yml	73	batch	Batch 2	# Prettier 门禁（Batch 2 基线纳管）：格式漂移即红
+.github/workflows/ci.yml	83	batch	Batch 2	# coverage 回退门禁（Batch 2）：阈值 66/58/68/57（vitest.config，基线实测
+.github/workflows/ci.yml	12	review	审查	# 缘起：2026-09-27 外部审查揪出「全绿声明漏跑 lint」——门禁必须机器化。
+.github/workflows/ci.yml	12	review	揪出	# 缘起：2026-09-27 外部审查揪出「全绿声明漏跑 lint」——门禁必须机器化。
+.github/workflows/ci.yml	88	review	审查	# 生产构建门禁（2026-10-17 外部审查 7.2）：tsc 之外的打包链错误
+.github/workflows/ci.yml	3	prompt	prompt §2	# 质量门禁三层（2026-10-17 prompt §2.2，docs/15 同步）：
+.github/workflows/ci.yml	41	prompt	prompt §2	# 显式版本（2026-10-17 prompt §2.1）：packageManager 已锚 pnpm@11.28.5
+.prettierignore	1	date	2026-10-18	# Prettier 全库基线（Batch 2，2026-10-18）：除生成物/产物外全纳管
+.prettierignore	1	batch	Batch 2	# Prettier 全库基线（Batch 2，2026-10-18）：除生成物/产物外全纳管
+docs/02-data-engine.md	46	review	S5	（specs/sequence-diagram §2.5 S5）。
+docs/04-widget-system.md	352	review	S7	复合查找，S7）；粘贴收尾另起事务做落点重绑；undo / redo 不重判。宿主轴一律由
+docs/08-line.md	64	date	2026-11-15	0.5 边中点。**2026-11-15 产品拍板 B：同边多线不再自动错开**——同一锚边
+docs/08-line.md	254	date	2026-11	- 拖拽范围 = `segmentBodyGrabbable` 单源判定（2026-11 二次拍板）：**近形带 =
+docs/08-line.md	76	round	一轮	指示器圆点、外移点快照、抓取热区与 quick-add ghost 起点共用同一轮廓锚点
+docs/11-mindmap.md	203	phase	Phase 2	### 8.2 竖向排列（specs/tree-diagrams §5.3/§8.1，Phase 2）
+docs/12-ui-layer.md	155	review	S1	`e2e/a11yLayout.spec.ts`（Z1/Z2/R1/S1 十例，页面级无二维滚动；工具坞内部横滚
+docs/12-ui-layer.md	176	review	S1	提示/面板定位/右键菜单夹取/选中操作栏左右夹取均计入（a11yLayout S1-c
+docs/13-roadmap.md	98	date	2026-11-15	- 锚点沿边参数化：`startPort/endPort` + 同边多线默认 0.5 单点（2026-11-15 B；
+docs/13-roadmap.md	62	batch	批次 1	| 缩放整形探针（吸附后末位整形，`constrainResize`）**已落地**                                                                        | 4.5 时序（批次 1） | 4.5 激活条（已复用）、4.7 池        | 保持被拖边位置；θ ≠ 0 不调用（docs/05 §4.4）                                               |
+docs/13-roadmap.md	63	batch	批次 2	| 轴锚定（VM 探针 `getAxisAnchor` + 轴上落点 / 消息平移）**已落地**                                                                  | 4.5 时序（批次 2） | 4.6 类图、4.7 BPMN                  | 探针是可选成员，服务层不按 type 分支（docs/08 §3）                                        
+docs/13-roadmap.md	64	batch	批次 3	| 级联复合查找（容器钩子 ∪ 激活条随行钩子，`composeCascadeLookup`）与宿主 / 纵轴探针（`anchorFollowHosts` / `resizeAxis`）**已落地** | 4.5 时序（批次 3） | 4.5 组合片段、4.6 类图              | 合成同一个 `IFrameLookup`，selector / clipboard / layer 调用点零改动（docs/05 §4.6）       |
+docs/13-roadmap.md	65	batch	批次 4	| 线上文字侧别（`LineSchema.textSide` + 锚点单源 `textAnchorOf`）与 FRAME 创建预设（`FrameService.createPreset`）**已落地**          | 4.5 时序（批次 4） | 4.6 类图 / ER、4.7 连线标签与泳道   | 侧别文字不切线、参照盒取字形盒（docs/08 §6）；预设逐事件刷新、离开工具即清（docs/04 §8.8） |
+docs/13-roadmap.md	66	batch	批次 5	| 选中轮廓探针（VM 探针 `getSelectionOutline` → `SelectionVm.showOutline`，蒙层 = 命中区域）**已落地**                               | 4.5 时序（批次 5） | 4.6 类图（参与者框）、4.7 泳道      | 平台层按探针分发不按 type 分支；跟随按目标矩形现算；编辑框与手柄仍按 bbox（docs/05 §2）    |
+docs/13-roadmap.md	196	batch	批次 1	**状态**：已完成——五个批次全部落地（批次 1 地基 + 生命线、批次 2 轴锚定 + 消息、
+docs/13-roadmap.md	196	batch	批次 2	**状态**：已完成——五个批次全部落地（批次 1 地基 + 生命线、批次 2 轴锚定 + 消息、
+docs/13-roadmap.md	197	batch	批次 3	批次 3 激活条、批次 4 组合片段与打磨、批次 5 视觉基线与收尾；实施记录与偏差见
+docs/13-roadmap.md	197	batch	批次 4	批次 3 激活条、批次 4 组合片段与打磨、批次 5 视觉基线与收尾；实施记录与偏差见
+docs/13-roadmap.md	197	batch	批次 5	批次 3 激活条、批次 4 组合片段与打磨、批次 5 视觉基线与收尾；实施记录与偏差见
+docs/13-roadmap.md	200	batch	批次 1	**已落地（批次 1）**：LIFELINE 控件（头区 + 居中标签 + 竖直虚线轴；命中 = 头区 ∪
+docs/13-roadmap.md	205	batch	批次 2	**已落地（批次 2）**：轴锚定——连线落在生命线轴上、按下点即端口（4 位小数）、
+docs/13-roadmap.md	210	batch	批次 3	**已落地（批次 3）**：激活条——ACTIVATION 控件（恒宽细条、缩放只改高度且只沿纵轴
+docs/13-roadmap.md	215	batch	批次 4	**已落地（批次 4）**：组合片段 = FRAME 预设（alt / opt / loop / par，无填充只有边框
+docs/13-roadmap.md	221	batch	批次 5	**已落地（批次 5）**：`sequence-sample` 视觉基线双平台（登录时序：3 条生命线含 actor
+docs/13-roadmap.md	341	batch	批 13	不扩 ShapeType、不用 IMAGE + TEXT 拼；首批 13 图标，4.7 BPMN 复用，UML 分栏不复用
+docs/13-roadmap.md	121	phase	Phase 4	（旧 mind 名称全保留）。Phase 4 可选增强（副标题渲染+编辑、org 左右排列、
+docs/15-testing.md	21	batch	批次 5	时序图批次 5 +17
+docs/15-testing.md	23	batch	批次 4	activationVm +1，specs/sequence-diagram §19.5）。时序图批次 4 +51
+docs/15-testing.md	28	batch	批次 3	specs/sequence-diagram §19.4）。时序图批次 3 +78
+docs/15-testing.md	33	batch	批次 2	toolbarSequence +1，specs/sequence-diagram §19.3）。时序图批次 2 +91
+docs/15-testing.md	38	batch	批次 1	批次 1 +97
+docs/15-testing.md	62	batch	批次 5	specs/rotate-hide），0 failed。时序图批次 5 +3 例（`visual.spec` 时序图样本
+docs/15-testing.md	66	batch	批次 4	时序图批次 4 +8 例
+docs/15-testing.md	71	batch	批次 3	做过变异验证，specs/sequence-diagram §18 / §19.4）；时序图批次 3 +10 例
+docs/15-testing.md	76	batch	批次 2	五处关键门控做过变异验证，specs/sequence-diagram §18 / §19.3）；时序图批次 2 +10 例
+docs/15-testing.md	79	batch	批次 1	验证，specs/sequence-diagram §10）；时序图批次 1 +8 例
+docs/15-testing.md	112	review	S1	（Z1 720×450 缩放代理 ×2、Z2 rem 200%、R1 320×640 重排 ×3、S1 安全区注入 ×4：
+docs/16-performance.md	77	batch	批 64	- 资产 GC 启动成本收口：空库零扫描短路、批量删除（单批 64 行两事务）、
+docs/16-performance.md	110	review	审查	## 8. 性能审查机制
+docs/21-multi-tab.md	102	round	一轮	释放锁、回 follower、warn；`RETRY_DELAY_MS = 30_000` 后自愈重排一轮
+docs/22-tree-diagrams.md	5	review	审查	> 实施过程与审查记录在 specs/tree-diagrams。
+docs/README.md	72	review	审查	- **spec 入库**：实现方案与审查记录写 `specs/<功能名>.md`（按功能命名、无前缀），随代码提交；过程文档允许提交哈希与实施记录。
+docs/README.md	74	review	评审	- **代理草稿不入库**：代理计划、评审草稿与 `HANDOFF*` / `*handoff*` 只在本机，写本机 `.git/info/exclude`，由 `pnpm hygiene` 拦截。
+packages/app/e2e/a11y.spec.ts	107	review	复审	*  固定 250ms 等待是结构性脆弱——复审实测 1s transition 在本环境约 700ms 才
+packages/app/e2e/bench.spec.ts	5	phase	Phase 4	* 性能基准（docs/16 §6，Phase 4 验收）：1000 控件（shape/text/pen 混合）
+packages/app/e2e/clipboard.spec.ts	12	date	2026-10-09	* 已于 2026-10-09 销账（用例见文末）。
+packages/app/e2e/export.spec.ts	4	date	2026-10-14	* 导出 PNG E2E（docs/03 §8，2026-10-14 导出批）。
+packages/app/e2e/helpers/alignE2e.ts	5	date	2026-10	* 多选对齐/分布 E2E（docs/05 §7，2026-10）。
+packages/app/e2e/helpers/groupE2e.ts	5	date	2026-10-17	* 编组 Group E2E（docs/18，2026-10-17 四点拍板：成员挂 groupId 无容器、
+packages/app/e2e/helpers/multiTabE2e.ts	7	review	S0	* Web Locks（S0 探针已验证：占用时 ifAvailable=false、释放后可获取）。
+packages/app/e2e/helpers/projectFileE2e.ts	74	review	P1-2	/** 把首个 IMAGE 的 src 改为外链 URL（P1-2 外链 warning 用例的现场注入） */
+packages/app/e2e/helpers/sequenceE2e.ts	280	batch	批次 3	/** 激活条快照（批次 3）：lifelineId 缺省 = 未绑定；可选键缺省 = 数据里没有这个键 */
+packages/app/e2e/helpers/toolbarE2e.ts	5	date	2026-10-11	* 工具坞常驻二级菜单 E2E（docs/12 §4 Toolbar 行，2026-10-11 形状四型首例）。
+packages/app/e2e/helpers/widgetProbeE2e.ts	118	date	2026-10-03	/** ActionBar v2 多级控件（2026-10-03）：点触发钮展开二级面板 → 点选项应用 */
+packages/app/e2e/pen.spec.ts	8	date	2026-10-17	// 2026-10-17 外部审查证伪「CI 管线塌缩」旧定性：此前取 bbox 底边中点
+packages/app/e2e/pen.spec.ts	8	review	审查	// 2026-10-17 外部审查证伪「CI 管线塌缩」旧定性：此前取 bbox 底边中点
+packages/app/e2e/refline.spec.ts	4	date	2026-10-11	* 参考线吸附 E2E 守卫（docs/06，误差修复批 2026-10-11）。
+packages/app/e2e/refline.spec.ts	4	batch	批 2026	* 参考线吸附 E2E 守卫（docs/06，误差修复批 2026-10-11）。
+packages/app/src/ProjectMenu.tsx	17	review	评审	* warning 消费（评审 P1-2）：导出/导入结果的 warning 必须到达用户——导出有
+packages/app/src/ProjectMenu.tsx	17	review	P1-2	* warning 消费（评审 P1-2）：导出/导入结果的 warning 必须到达用户——导出有
+packages/app/src/StoragePanel.tsx	118	review	复审	{/* 已开启后不再显示历史申请结果（复审低优 #1：「已开启 + 未授予」矛盾） */}
+packages/app/src/e2eProbe.ts	10	review	P2-4	* 双重门控（§17.4 P2-4）：构建期 `__E2E_PROBE__`（仅 SPINTH_E2E=1 的构建为
+packages/app/src/env.d.ts	5	review	P2-4	/** E2E 探针构建期开关（specs/pwa §17.4 P2-4）：SPINTH_E2E=1 的构建才为 true。 */
+packages/app/src/pwa/serviceWorker.ts	29	review	P2-6	/** update() 失败后的重试间隔（§17.4 P2-6）：离线/抖动恰是最该重试的时候，
+packages/app/vite.config.ts	9	date	2026-10-18	* 生产 CSP 注入（Batch 2 安全头，2026-10-18）：build 时对 index.html 内联的
+packages/app/vite.config.ts	9	batch	Batch 2	* 生产 CSP 注入（Batch 2 安全头，2026-10-18）：build 时对 index.html 内联的
+packages/core/src/__tests__/activationService.test.ts	8	batch	批次 3	* 激活条创建手势（specs/sequence-diagram §7.1，批次 3）：轴上按下、纵向拖。
+packages/core/src/__tests__/activationVm.test.ts	10	batch	批次 3	* 激活条视图层（specs/sequence-diagram §3.5 / §3.6 / §4.1，批次 3）：探针返回值、
+packages/core/src/__tests__/alignCommand.test.ts	8	date	2026-10-10	* 对齐/分布命令层守卫（docs/05 §7；2026-10-10 审计补测——此前仅 E2E 护栏）：
+packages/core/src/__tests__/alignCommand.test.ts	8	review	审计补测	* 对齐/分布命令层守卫（docs/05 §7；2026-10-10 审计补测——此前仅 E2E 护栏）：
+packages/core/src/__tests__/assetGc.test.ts	9	batch	Batch 2	/** 资产 GC（Batch 2 二期）：mark-sweep 真链路——DbProvider 落盘 → 盘上重建扫描 */
+packages/core/src/__tests__/assetMigration.test.ts	8	batch	Batch 2	/** 存量 dataURL 迁移（Batch 2 二期）：data URL → 资产引用 + blob 入库 */
+packages/core/src/__tests__/assetStore.test.ts	6	batch	Batch 2	/** 图片资产层（Batch 2）：内容寻址去重 / 往返 / miss / objectURL 计数 */
+packages/core/src/__tests__/boardSdkCursorMode.test.ts	6	date	2026-09	* 回归（2026-09 Phase 4 审查实测）：app.setCursorMode 无条件 setSelected([])
+packages/core/src/__tests__/boardSdkCursorMode.test.ts	6	review	审查	* 回归（2026-09 Phase 4 审查实测）：app.setCursorMode 无条件 setSelected([])
+packages/core/src/__tests__/boardSdkCursorMode.test.ts	6	phase	Phase 4	* 回归（2026-09 Phase 4 审查实测）：app.setCursorMode 无条件 setSelected([])
+packages/core/src/__tests__/boardSdkDispose.test.ts	6	batch	Batch 1	* Batch 1 · 1.13/1.16：命令层只读守卫 + dispose 幂等（Board.tsx StrictMode
+packages/core/src/__tests__/compactWorker.test.ts	5	batch	Batch 2	/** compaction worker 纯函数（Batch 2）：快照编码与主线程计算逐字节一致 */
+packages/core/src/__tests__/cullingForget.test.ts	4	batch	Batch 1	/** Batch 1 · 1.26：culled 集合死 id 清理（forget API） */
+packages/core/src/__tests__/dragCreateBase.test.ts	21	batch	批次 3	* 钩子最小子类（specs/sequence-diagram §7.1，批次 3 前置重构）：基类把「按下门禁 /
+packages/core/src/__tests__/edgeAutoScroll.test.ts	280	round	二轮复审	); // 静默吞掉等于无诊断（二轮复审 P3）
+packages/core/src/__tests__/edgeAutoScroll.test.ts	280	review	复审	); // 静默吞掉等于无诊断（二轮复审 P3）
+packages/core/src/__tests__/editingService.test.ts	12	batch	批 4	* 统一编辑会话编排桩测试（docs/17 §5 批 4 护栏）：全局互斥抢占 / 退出序列
+packages/core/src/__tests__/editingService.test.ts	217	review	实锤	// （autoHeight E2E 实锤），锁「不关窗」防回归
+packages/core/src/__tests__/eraserGeometry.test.ts	5	batch	批 1	* 橡皮分段切割（eraser 批 1）：扫掠胶囊 vs 折线的覆盖区间与 runs 切割。
+packages/core/src/__tests__/eraserService.test.ts	7	date	2026-10-10	* 分段橡皮 service 落库守卫（docs/04 §8.1；2026-10-10 审计补测——切割几何
+packages/core/src/__tests__/eraserService.test.ts	7	review	审计补测	* 分段橡皮 service 落库守卫（docs/04 §8.1；2026-10-10 审计补测——切割几何
+packages/core/src/__tests__/eraserSizeOptions.test.ts	4	date	2026-10-11	/** 橡皮大小档位（docs/04 §2 工具默认参数节，2026-10-11——唯一「调参即刻生效」项） */
+packages/core/src/__tests__/frameOps.test.ts	269	review	S5	// 时序图件不进容器（specs/sequence-diagram §2.5 S5：schema 无 parentId + 双重拒绝）
+packages/core/src/__tests__/historyService.test.ts	7	date	2026-09	* undo 防护三路验证 + restoredWidgets$（docs/10 §5，2026-09 决策：
+packages/core/src/__tests__/historyService.test.ts	38	review	审查	// 再注入污染（外部审查揪出旧测试空转：污染先注入后挂服务是平凡真）
+packages/core/src/__tests__/historyService.test.ts	38	review	揪出	// 再注入污染（外部审查揪出旧测试空转：污染先注入后挂服务是平凡真）
+packages/core/src/__tests__/historyService.test.ts	135	review	审查	*  该顺序正是外部审查实证的死代码根因：UM 的 handler 同步入栈，晚注册的监听器
+packages/core/src/__tests__/imageLimit.test.ts	8	batch	Batch 1	/** Batch 1 · 1.18：图片字节上限——超限 blob 拒绝（data URL 不入 Yjs） */
+packages/core/src/__tests__/interactionGeometry.test.ts	188	date	2026-09-20	// LINE：整体拖动为空操作（2026-09-20 对齐既有设计，docs/08 §3）——预览不动
+packages/core/src/__tests__/lifelineVmRender.test.ts	19	batch	批次 1	* LifelineVm 渲染 / 命中 / 探针（specs/sequence-diagram §3.3 / §3.5 / §3.6，批次 1；
+packages/core/src/__tests__/lifelineVmRender.test.ts	20	batch	批次 2	* 轴锚点 §3.2 / §4.1，批次 2）。
+packages/core/src/__tests__/lineAnchorFollow.test.ts	10	date	2026-10-10	* 锚定跟随协作者守卫（2026-10-10 审计补测——此前零直接单测）：
+packages/core/src/__tests__/lineAnchorFollow.test.ts	239	date	2026-11-15	// 2026-11-15 B：自动错开取消，三条线都留在 (10,5) 中点 → samePoints 全跳过
+packages/core/src/__tests__/lineAnchorFollow.test.ts	10	review	审计补测	* 锚定跟随协作者守卫（2026-10-10 审计补测——此前零直接单测）：
+packages/core/src/__tests__/lineArrowSchema.test.ts	14	batch	批次 3	/** 批次 3：菱形箭头（docs/05 §5 第四种）——schema 枚举放行 + 默认值不回归 */
+packages/core/src/__tests__/lineAxisAnchor.test.ts	17	batch	批次 2	* 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2，批次 2）：连线层的纯函数，
+packages/core/src/__tests__/lineAxisAnchor.test.ts	100	batch	批次 2	// 无激活条（批次 2 恒如此）：让出一个线端留隙，箭头恰好停在轴上
+packages/core/src/__tests__/lineAxisHover.test.ts	13	batch	批次 2	* 轴宿主的连线拾取与悬停反馈（specs/sequence-diagram §4.8，批次 2）：
+packages/core/src/__tests__/lineAxisMessage.test.ts	5	batch	批次 2	* 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5，批次 2）：纯函数，
+packages/core/src/__tests__/lineAxisMessage.test.ts	5	review	S2	* 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5，批次 2）：纯函数，
+packages/core/src/__tests__/lineDefaultType.test.ts	4	date	2026-10-11	/** 连线工具默认线型/线宽（docs/04 §2 工具默认参数节，2026-10-11 / 线宽笔宽批 2026-10-14） */
+packages/core/src/__tests__/lineDefaultType.test.ts	4	date	2026-10-14	/** 连线工具默认线型/线宽（docs/04 §2 工具默认参数节，2026-10-11 / 线宽笔宽批 2026-10-14） */
+packages/core/src/__tests__/lineDefaultType.test.ts	4	batch	批 2026	/** 连线工具默认线型/线宽（docs/04 §2 工具默认参数节，2026-10-11 / 线宽笔宽批 2026-10-14） */
+packages/core/src/__tests__/lineDrawFlush.test.ts	11	date	2026-09-21	* 线绘制节流的 up-flush 回归（外部审查揪出，2026-09-21）：
+packages/core/src/__tests__/lineDrawFlush.test.ts	80	batch	批 2	// 统一编辑会话桩（批 2 起 LineService 注入 EditingService——本测试不驱动编辑）
+packages/core/src/__tests__/lineDrawFlush.test.ts	11	review	审查	* 线绘制节流的 up-flush 回归（外部审查揪出，2026-09-21）：
+packages/core/src/__tests__/lineDrawFlush.test.ts	11	review	揪出	* 线绘制节流的 up-flush 回归（外部审查揪出，2026-09-21）：
+packages/core/src/__tests__/lineDrawPolicy.test.ts	18	batch	批次 2	* 消息拉线策略（specs/sequence-diagram §4.2–§4.4 / §4.6，批次 2）：
+packages/core/src/__tests__/lineEndpointDrag.respread.test.ts	10	round	五轮	* 端点重锚定落定重排（specs/flowchart-closeout §7.3/§7.5 五轮）：把普通线
+packages/core/src/__tests__/lineEndpointDrag.respread.test.ts	40	round	六轮	// 六轮预览断言：已有同边自环 L0 时，目标 L1 应拿到 spanScale=2 的外环档；
+packages/core/src/__tests__/lineEndpointDragAxis.test.ts	12	batch	批次 2	* 端点重锚定到轴宿主（specs/sequence-diagram §4.2，批次 2）：落点走 resolveAnchorPick
+packages/core/src/__tests__/lineHoverMath.test.ts	5	date	2026-11	* 连线端点/段身 hover 判定单测（2026-11 审查返工补——此前该纯函数零单测，
+packages/core/src/__tests__/lineHoverMath.test.ts	44	date	2026-11	// 同段远端（距起点 45 > 30）→ 照常高亮（2026-11 二次拍板）
+packages/core/src/__tests__/lineHoverMath.test.ts	5	review	审查	* 连线端点/段身 hover 判定单测（2026-11 审查返工补——此前该纯函数零单测，
+packages/core/src/__tests__/lineHoverMath.test.ts	5	review	返工	* 连线端点/段身 hover 判定单测（2026-11 审查返工补——此前该纯函数零单测，
+packages/core/src/__tests__/linePinned.test.ts	4	batch	批次 3	/** pinned 路由（docs/08 §10 批次 3）：两端锚点重贴、中间拐点保持，U 形不丢 */
+packages/core/src/__tests__/lineRoute.test.ts	82	date	2026-09-28	// 压着边框走（2026-09-28 贴边降权后改为绕下方）
+packages/core/src/__tests__/lineRoute.test.ts	142	date	2026-09	// 2026-09 浏览器实测回归：A(400,216,160,120) B(800,156,160,120)，
+packages/core/src/__tests__/lineSegTextSlide.restore.test.ts	11	review	返工	* 拐点微移（<4px）松手回提交态（specs/flowchart-closeout 返工）：
+packages/core/src/__tests__/lineSelfLoopSpan.test.ts	5	date	2026-11-15	/** 自环嵌套分档纯函数（specs/flowchart-closeout §7.5；同边多线自动错开已于 2026-11-15 B 取消） */
+packages/core/src/__tests__/lineSelfLoopSpan.test.ts	40	round	四轮	// 之后——live 覆写当帧锚定是首帧同源的关键，四轮实测的滞后缺陷锁）
+packages/core/src/__tests__/lineVmAxisMessage.test.ts	8	batch	批次 2	* LineVm 的轴消息语义（specs/sequence-diagram §4.5，批次 2）：isAxisMessage 探针
+packages/core/src/__tests__/mindBranchColor.test.ts	22	date	2026-09-20	* 移入普通节点清空继承新父」——2026-09-20 复审遗留②③收口）。
+packages/core/src/__tests__/mindBranchColor.test.ts	22	review	复审	* 移入普通节点清空继承新父」——2026-09-20 复审遗留②③收口）。
+packages/core/src/__tests__/mindDragDrop.test.ts	12	date	2026-09	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragDrop.test.ts	12	review	复审	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragDrop.test.ts	12	review	揪出	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragDrop.test.ts	12	phase	Phase 4	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragLegality.test.ts	12	date	2026-09	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragLegality.test.ts	12	review	复审	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragLegality.test.ts	12	review	揪出	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragLegality.test.ts	12	phase	Phase 4	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragText.test.ts	13	date	2026-09	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragText.test.ts	13	review	复审	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragText.test.ts	13	review	揪出	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragText.test.ts	13	phase	Phase 4	* 整棵子树静默消失（数据丢失级，2026-09 Phase 4 复审揪出）。
+packages/core/src/__tests__/mindDragWiring.test.ts	8	date	2026-09	* 回归（2026-09 Phase 4 审查）：4.4 拖拽重排的 startDrag/dragMove/dragEnd 曾是
+packages/core/src/__tests__/mindDragWiring.test.ts	8	review	审查	* 回归（2026-09 Phase 4 审查）：4.4 拖拽重排的 startDrag/dragMove/dragEnd 曾是
+packages/core/src/__tests__/mindDragWiring.test.ts	8	phase	Phase 4	* 回归（2026-09 Phase 4 审查）：4.4 拖拽重排的 startDrag/dragMove/dragEnd 曾是
+packages/core/src/__tests__/mindDrawerMath.test.ts	16	review	S1	expect(mindF(1500)).toBeLessThanOrEqual(0.9); // 第一段末（未达 S1 满值）
+packages/core/src/__tests__/mindDrawerMath.test.ts	17	review	S1	expect(mindF(3000)).toBeCloseTo(0.98, 2); // S1+S2 饱和（既有设计 0.9+0.08）
+packages/core/src/__tests__/mindDrawerMath.test.ts	17	review	S2	expect(mindF(3000)).toBeCloseTo(0.98, 2); // S1+S2 饱和（既有设计 0.9+0.08）
+packages/core/src/__tests__/mindDrawerMath.test.ts	42	review	S2	// 回归：修复 S2 之前 f 会涨到 1.8，t = 1-fx 转负 → 起点跑到根中心另一侧
+packages/core/src/__tests__/mindEdit.test.ts	9	date	2026-09-26	* IME 首键竞态（2026-09-26）：合成首键不得当普通字符全量替换。
+packages/core/src/__tests__/mindEdit.test.ts	73	batch	批 3	// 真实 kernel 路径（批 3 起 textarea 生命周期归 PlainTextKernel）：
+packages/core/src/__tests__/mindEdit.test.ts	10	review	审查	* 审查返工 P0-6 拆分后监听逻辑在 service/treeTypeToEdit.ts（installTypeToEdit
+packages/core/src/__tests__/mindEdit.test.ts	10	review	返工	* 审查返工 P0-6 拆分后监听逻辑在 service/treeTypeToEdit.ts（installTypeToEdit
+packages/core/src/__tests__/mindEdit.test.ts	10	review	P0-6	* 审查返工 P0-6 拆分后监听逻辑在 service/treeTypeToEdit.ts（installTypeToEdit
+packages/core/src/__tests__/mindFocusCrossMap.test.ts	14	date	2026-09	* 焦点高亮跨图切换回归（7ea28df 引入的残留 bug，2026-09 Phase 4 复审揪出）：
+packages/core/src/__tests__/mindFocusCrossMap.test.ts	14	review	复审	* 焦点高亮跨图切换回归（7ea28df 引入的残留 bug，2026-09 Phase 4 复审揪出）：
+packages/core/src/__tests__/mindFocusCrossMap.test.ts	14	review	揪出	* 焦点高亮跨图切换回归（7ea28df 引入的残留 bug，2026-09 Phase 4 复审揪出）：
+packages/core/src/__tests__/mindFocusCrossMap.test.ts	14	phase	Phase 4	* 焦点高亮跨图切换回归（7ea28df 引入的残留 bug，2026-09 Phase 4 复审揪出）：
+packages/core/src/__tests__/orgChart.test.ts	15	phase	Phase 3	/** 组织架构纯逻辑单测（specs/tree-diagrams §5.4/§6.4/§8.1/§7.4，Phase 3a）。 */
+packages/core/src/__tests__/orgSemantics.test.ts	12	review	审查	/** org 语义统一单测（审查返工 P0-4，specs/tree-diagrams §4.3/§7）：
+packages/core/src/__tests__/orgSemantics.test.ts	12	review	返工	/** org 语义统一单测（审查返工 P0-4，specs/tree-diagrams §4.3/§7）：
+packages/core/src/__tests__/orgSemantics.test.ts	12	review	P0-4	/** org 语义统一单测（审查返工 P0-4，specs/tree-diagrams §4.3/§7）：
+packages/core/src/__tests__/penDefaultColor.test.ts	4	date	2026-10-11	/** 画笔默认色（docs/04 §2 工具默认参数节，2026-10-11 二级菜单扩展） */
+packages/core/src/__tests__/publicExports.test.ts	5	phase	Phase 0	* 包入口公开导出冻结（specs/tree-diagrams §11.2 / Phase 0c）：1.0 是公开 API
+packages/core/src/__tests__/quantizeJoin.test.ts	4	date	2026-10-16	/** 出线方向旋转量化（docs/05 §8 旋转穿体修复，2026-10-16 用户实测揪出） */
+packages/core/src/__tests__/quantizeJoin.test.ts	4	review	揪出	/** 出线方向旋转量化（docs/05 §8 旋转穿体修复，2026-10-16 用户实测揪出） */
+packages/core/src/__tests__/quickAddPlan.test.ts	6	batch	批次 2	* quickAddPlan 决策树桩测试（docs/08 §10 批次 2 单一决策「预览即结果」）：
+packages/core/src/__tests__/quickAddSettle.test.ts	7	date	2026-11-15	* quick-add 点击落定重排：同边多线已按 2026-11-15 B 改为默认 0.5 单点（不再
+packages/core/src/__tests__/rectEditorAxis.test.ts	2	batch	批次 3	/** RectEditor 纵轴缩放编排（specs/sequence-diagram §3.5，批次 3）：声明了
+packages/core/src/__tests__/refLineService.test.ts	8	date	2026-09	* 参照物类型矩阵回归（2026-09 用户实测揪出）：
+packages/core/src/__tests__/refLineService.test.ts	8	review	揪出	* 参照物类型矩阵回归（2026-09 用户实测揪出）：
+packages/core/src/__tests__/renderSync.test.ts	167	date	2026-09-30	// （moveTo 隐藏态跳过——2026-09-30：拖线身时曾把隐藏框拽出来现身）
+packages/core/src/__tests__/richTextEditor.test.ts	2	phase	Phase 2	// 回归：docs/07 §2 三态契约「Esc / 点击外部退出编辑」——点外退出布线曾缺失（Phase 2 验收发现）
+packages/core/src/__tests__/selectionVm.test.ts	8	batch	批次 5	* SelectionVm 选中轮廓（specs/sequence-diagram §3.3，批次 5）：单选件给出轮廓时蒙层画
+packages/core/src/__tests__/selectorDrag.test.ts	8	date	2026-09	* 编排层指针流回归（2026-09 质量护栏补强，docs/15）：
+packages/core/src/__tests__/selectorOutline.test.ts	8	batch	批次 5	* 选区蒙层按探针分发（specs/sequence-diagram §3.3，批次 5）：单选件实现了
+packages/core/src/__tests__/sequenceBinding.test.ts	18	batch	批次 3	* 激活条绑定写入（specs/sequence-diagram §5.1 / §5.2 / §5.5，批次 3）：真 Y.Doc +
+packages/core/src/__tests__/sequenceHeadChange.test.ts	19	batch	批次 4	* 切换头部样式后的锚定消息（specs/sequence-diagram §7.2 末行，批次 4）：真 Y.Doc +
+packages/core/src/__tests__/sequenceService.test.ts	19	batch	批次 1	* 时序图工具编排（specs/sequence-diagram §7.1，批次 1）：'sequence' 是多图元
+packages/core/src/__tests__/shapeContrast.test.ts	20	review	返工	* #333333 仅 1.66:1 的返工锁——默认字色随填充自适应（shapeVm 单源）、
+packages/core/src/__tests__/shapeContrast.test.ts	27	review	返工	expect(contrastRatio('#333333', '#000000')).toBe(1.66); // 返工动因
+packages/core/src/__tests__/shapeService.test.ts	4	date	2026-10-11	/** 形状工具默认创建型（docs/04 §2 形状默认型小节，2026-10-11 工具坞二级菜单） */
+packages/core/src/__tests__/shapeVmRender.test.ts	223	round	四轮返工	expect(docOf(vm)).toBe(doc1); // 四轮返工：原先恒真断言 docOf(vm)===docOf(vm)
+packages/core/src/__tests__/shapeVmRender.test.ts	223	review	返工	expect(docOf(vm)).toBe(doc1); // 四轮返工：原先恒真断言 docOf(vm)===docOf(vm)
+packages/core/src/__tests__/shortcuts.test.ts	18	date	2026-10-10	* 快捷键注册表结构守卫（2026-10-10 审计补测——b6980b9 产品级修复的回归窗）：
+packages/core/src/__tests__/shortcuts.test.ts	32	date	2026-10-17	// （specs/tree-diagrams §8.2；docs/18，2026-10-17）
+packages/core/src/__tests__/shortcuts.test.ts	18	review	审计补测	* 快捷键注册表结构守卫（2026-10-10 审计补测——b6980b9 产品级修复的回归窗）：
+packages/core/src/__tests__/smoke.test.ts	8	batch	Batch 2	expect(CURRENT_PHASE).toBe(4); // Batch 2 版本对齐（Phase 0-4 完成）
+packages/core/src/__tests__/smoke.test.ts	8	phase	Phase 0	expect(CURRENT_PHASE).toBe(4); // Batch 2 版本对齐（Phase 0-4 完成）
+packages/core/src/__tests__/stickyDefaultColor.test.ts	4	date	2026-10-11	/** 便签默认底色（docs/04 §2 工具默认参数节，2026-10-11 二级菜单扩展） */
+packages/core/src/__tests__/tabSessionService.test.ts	238	round	第一轮	// 第一轮：授予 → onPromoted（不导航）→ fallback 释放回 follower
+packages/core/src/__tests__/textDefaultFontSize.test.ts	4	date	2026-10-11	/** 文本工具默认字号（docs/04 §2 工具默认参数节，2026-10-11 二级菜单扩展） */
+packages/core/src/__tests__/textEditStyle.test.ts	7	round	二轮返工	* 编辑样式字色单源（specs/flowchart-closeout §16 二轮返工）：SHAPE 编辑器
+packages/core/src/__tests__/textEditStyle.test.ts	7	review	返工	* 编辑样式字色单源（specs/flowchart-closeout §16 二轮返工）：SHAPE 编辑器
+packages/core/src/__tests__/textService.test.ts	7	batch	批 1	* textService 桩测试（docs/17 批 1/C3）：descriptor 工厂（style 传递 /
+packages/core/src/__tests__/treeCollapse.test.ts	11	phase	Phase 1	/** 折叠数据域单测（specs/tree-diagrams §4.5/§8.4/Phase 1a）：
+packages/core/src/__tests__/treeCommandGuards.test.ts	6	review	审查	* 树命令层守卫单测（审查返工 P0-1/P0-2，specs/tree-diagrams 复审）：
+packages/core/src/__tests__/treeCommandGuards.test.ts	6	review	返工	* 树命令层守卫单测（审查返工 P0-1/P0-2，specs/tree-diagrams 复审）：
+packages/core/src/__tests__/treeCommandGuards.test.ts	6	review	P0-1	* 树命令层守卫单测（审查返工 P0-1/P0-2，specs/tree-diagrams 复审）：
+packages/core/src/__tests__/treeCommandGuards.test.ts	6	review	P0-2	* 树命令层守卫单测（审查返工 P0-1/P0-2，specs/tree-diagrams 复审）：
+packages/core/src/__tests__/treeCommandGuards.test.ts	6	review	复审	* 树命令层守卫单测（审查返工 P0-1/P0-2，specs/tree-diagrams 复审）：
+packages/core/src/__tests__/treeCommandGuards.test.ts	79	review	审查	// —— applySelection family 化（审查 P0-2）：org 选中不再清焦点 ——
+packages/core/src/__tests__/treeCommandGuards.test.ts	79	review	P0-2	// —— applySelection family 化（审查 P0-2）：org 选中不再清焦点 ——
+packages/core/src/__tests__/treeLayoutFreeze.test.ts	38	date	2026-11-15	/** 基准值由 2026-11-15 实现实跑生成（b67fcce 前的 mind/mindLayout.ts 同值） */
+packages/core/src/__tests__/treeLayoutFreeze.test.ts	6	phase	Phase 0	* mind 横向布局 golden 冻结（specs/tree-diagrams §5.2/Phase 0 验收）：骨架抽取/
+packages/core/src/__tests__/treeVertical.test.ts	10	phase	Phase 2	/** 脑图竖向单测（specs/tree-diagrams §5.3/§8.1/§8.3，Phase 2a）：
+packages/core/src/__tests__/vmEngineMindExempt.test.ts	15	date	2026-09	* 回归（2026-09 Phase 4 审查实测）：MIND_MAP 落盘 rect 为零面积锚点且布局不回写，
+packages/core/src/__tests__/vmEngineMindExempt.test.ts	15	review	审查	* 回归（2026-09 Phase 4 审查实测）：MIND_MAP 落盘 rect 为零面积锚点且布局不回写，
+packages/core/src/__tests__/vmEngineMindExempt.test.ts	15	phase	Phase 4	* 回归（2026-09 Phase 4 审查实测）：MIND_MAP 落盘 rect 为零面积锚点且布局不回写，
+packages/core/src/__tests__/widgetRegistry.test.ts	15	batch	Batch 2	* 类型注册表（Batch 2 第一刀）：schema 域单源。核心护栏是**编译期等价锁**——
+packages/core/src/alignCommands.ts	149	date	2026-10-10	/** 单个选中项的对齐参与解析（schema 可用性与命令参与集的**单源**，2026-10-10
+packages/core/src/alignCommands.ts	195	date	2026-10-10	*  （2026-10-10 E2E 实测揪出）；微任务相的重复 reattach 被 points 同值
+packages/core/src/alignCommands.ts	77	batch	Batch 1	// 撤销项切分（Batch 1 · 1.11①）：按住方向键 key-repeat（几十 ms 间隔）在
+packages/core/src/alignCommands.ts	150	review	审查	*  审查处置：双份判定会漂移）：锚定线（任一端绑定宿主——位置由锚定系统拥有：
+packages/core/src/alignCommands.ts	195	review	揪出	*  （2026-10-10 E2E 实测揪出）；微任务相的重复 reattach 被 points 同值
+packages/core/src/alignCommands.ts	235	review	S7	// 参与体里的激活条：绑定重判（归中 / 解绑），与位移同一事务（S7）
+packages/core/src/app.ts	137	batch	Batch 2	/** 图片资产层（Batch 2 资产服务）：组合根建、vm/service 注入共享 */
+packages/core/src/app.ts	143	batch	Batch 2	/** 启动资产维护（dataURL 迁移 + GC，Batch 2 二期）统计——E2E/调试探针。
+packages/core/src/app.ts	204	batch	Batch 1	/** 画布件数（Batch 1 · 1.23 空态引导用——react 层不得读 __debug） */
+packages/core/src/base/baseModel.ts	59	date	2026-10-17	/** 未受信数据消毒（Batch 1 · 1.1，2026-10-17 审查）：远端/损坏数据在恢复
+packages/core/src/base/baseModel.ts	14	batch	Batch 1	/** 未受信数据长度上限（Batch 1 · 1.1）：恢复时超限截断——防渲染/内存放大 */
+packages/core/src/base/baseModel.ts	45	batch	Batch 1	// REPAIR_ORIGIN（Batch 1 · 1.3）：修补不进 undo 栈——null origin 会被
+packages/core/src/base/baseModel.ts	59	batch	Batch 1	/** 未受信数据消毒（Batch 1 · 1.1，2026-10-17 审查）：远端/损坏数据在恢复
+packages/core/src/base/baseModel.ts	59	review	审查	/** 未受信数据消毒（Batch 1 · 1.1，2026-10-17 审查）：远端/损坏数据在恢复
+packages/core/src/base/baseVm.ts	47	date	2026-09	* 定位到 (0,0)+padding（2026-09 像素对齐实测揪出）。已跑过的微任务拿到空
+packages/core/src/base/baseVm.ts	47	review	揪出	* 定位到 (0,0)+padding（2026-09 像素对齐实测揪出）。已跑过的微任务拿到空
+packages/core/src/boardActionBar.ts	30	date	2026-10-03	* ActionBar schema v2（docs/12 §4/§5，2026-10-03 参考视频对齐）：单选按
+packages/core/src/boardActionBar.ts	46	date	2026-10-10	// 参与数**（与命令参与集同源 resolver——锚定线不计，2026-10-10 审查处置：
+packages/core/src/boardActionBar.ts	137	date	2026-10-11	// 选项与工具坞二级菜单同源（SHAPE_TYPE_OPTIONS 单源，2026-10-11）
+packages/core/src/boardActionBar.ts	214	batch	批次 4	// 连线样式项——items 拆至 widgets/line/lineActionBar（时序图批次 4：
+packages/core/src/boardActionBar.ts	46	review	审查	// 参与数**（与命令参与集同源 resolver——锚定线不计，2026-10-10 审查处置：
+packages/core/src/boardActionBar.ts	207	review	审查	// widgets/frame/frameActionBar（审查返工 400 行拆分）
+packages/core/src/boardActionBar.ts	207	review	返工	// widgets/frame/frameActionBar（审查返工 400 行拆分）
+packages/core/src/boardActionBar.ts	292	phase	Phase 4	// （org MVP 单档 top-down 不出，Phase 4 扩宽后自动出现）
+packages/core/src/boardAssemblyCore.ts	78	date	2026-09	// 恢复图形拖动连线不跟随，2026-09 用户实测揪出；与 vmEngine 先订同理）。
+packages/core/src/boardAssemblyCore.ts	78	review	揪出	// 恢复图形拖动连线不跟随，2026-09 用户实测揪出；与 vmEngine 先订同理）。
+packages/core/src/boardAssemblyInteraction.ts	136	date	2026-09-20	// 三态协议早有约定、组合根漏接 STICKY 分支曾致便签双击无反应，2026-09-20 补；
+packages/core/src/boardAssemblyInteraction.ts	137	date	2026-10-07	// SHAPE 同通道接入 2026-10-07 docs/17 §6）。
+packages/core/src/boardAssemblyInteraction.ts	138	date	2026-09-30	// LINE **不走单击激活**（2026-09-30 用户拍板：双击连线才进文字编辑——
+packages/core/src/boardAssemblyInteraction.ts	221	date	2026-10-15	// 旋转手势（docs/05 §8）：拖拽中锚定线实时跟随（用户拍板 2026-10-15——
+packages/core/src/boardAssemblyInteraction.ts	38	batch	Batch 1	// 已删件出册（Batch 1 · 1.26）：culled 集合死 id 清理（BoardSDK 无 Disposable
+packages/core/src/boardAssemblyInteraction.ts	104	batch	批 1	// 统一编辑会话（docs/17 批 1：TEXT/STICKY 先接入；LINE 批 2、mind 批 3）
+packages/core/src/boardAssemblyInteraction.ts	104	batch	批 2	// 统一编辑会话（docs/17 批 1：TEXT/STICKY 先接入；LINE 批 2、mind 批 3）
+packages/core/src/boardAssemblyInteraction.ts	104	batch	批 3	// 统一编辑会话（docs/17 批 1：TEXT/STICKY 先接入；LINE 批 2、mind 批 3）
+packages/core/src/boardAssemblyInteraction.ts	108	review	S7	// 编辑会话闸门（specs/edge-auto-scroll S7）：进会话即停滚屏（订阅随服务
+packages/core/src/boardAssemblyInteraction.ts	229	review	实锤	// 之后的微任务相 → undo 裂项，E2E 实锤）；旋转不改 x/y，localRect 可读
+packages/core/src/boardAssemblyTools.ts	43	batch	Batch 2	// 资产层（Batch 2 资产服务首版）：贴图入库、文档只存 spinth-asset:<hash>；
+packages/core/src/boardAssemblyTools.ts	73	review	审查	// blockOnOffline 仅协同模式开（审查 4.7 重评拍板：本地模式 IndexedDB
+packages/core/src/boardCommands.ts	19	date	2026-10-18	* BoardSDK 命令区（Batch 2 · app.ts 三分批 A，2026-10-18）：原门面 856-1192 行
+packages/core/src/boardCommands.ts	48	date	2026-09	// 依赖「MIND_MAP 在选区中」，静默失效，2026-09 Phase 4 审查实测揪出）；
+packages/core/src/boardCommands.ts	19	batch	Batch 2	* BoardSDK 命令区（Batch 2 · app.ts 三分批 A，2026-10-18）：原门面 856-1192 行
+packages/core/src/boardCommands.ts	144	batch	Batch 1	/** 写命令统一只读守卫（Batch 1 · 1.13）：键盘 handler 层有闸门，但 react
+packages/core/src/boardCommands.ts	48	review	审查	// 依赖「MIND_MAP 在选区中」，静默失效，2026-09 Phase 4 审查实测揪出）；
+packages/core/src/boardCommands.ts	48	review	揪出	// 依赖「MIND_MAP 在选区中」，静默失效，2026-09 Phase 4 审查实测揪出）；
+packages/core/src/boardCommands.ts	210	review	审查	// kind 守卫（审查返工 P0-1）：非树选中不下发——treeOps 侧另有防御，
+packages/core/src/boardCommands.ts	210	review	返工	// kind 守卫（审查返工 P0-1）：非树选中不下发——treeOps 侧另有防御，
+packages/core/src/boardCommands.ts	210	review	P0-1	// kind 守卫（审查返工 P0-1）：非树选中不下发——treeOps 侧另有防御，
+packages/core/src/boardCommands.ts	48	phase	Phase 4	// 依赖「MIND_MAP 在选区中」，静默失效，2026-09 Phase 4 审查实测揪出）；
+packages/core/src/boardComposition.ts	12	date	2026-10-18	* BoardSDK 组装体（Batch 2 · app.ts 三分批 B，2026-10-18）：原 initialize()
+packages/core/src/boardComposition.ts	12	batch	Batch 2	* BoardSDK 组装体（Batch 2 · app.ts 三分批 B，2026-10-18）：原 initialize()
+packages/core/src/boardConfig.ts	8	phase	Phase 3	/** Phase 3 接入；空 = 本地模式 */
+packages/core/src/boardFacade.ts	95	date	2026-09-22	/** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（2026-09-22 幽灵 DOM 化） */
+packages/core/src/boardFacade.ts	63	batch	Batch 1	/** 本地落盘态（Batch 1 · 1.15）：failed=写失败退避中（配额满等），
+packages/core/src/boardMaintenanceSchedule.ts	10	round	一轮	* 启动 idle 一轮——存量 dataURL 迁移（无条件，幂等）→ 有迁移则 compactNow（旧
+packages/core/src/boardMaintenanceSchedule.ts	12	round	第三轮	* 会话启动基线宽限 / 删前重采 refs / Web Locks 单写者——详见 assetGc/第三轮
+packages/core/src/boardMaintenanceSchedule.ts	15	round	第三轮	* idle 调度（第三轮审查：固定 3s 定时器撞上启动后的用户交互）+ catch 记错
+packages/core/src/boardMaintenanceSchedule.ts	13	review	审查	* 审查处置批）。DEV/测试可关（config.assetMaintenance）——GC 全库扫描在并行
+packages/core/src/boardMaintenanceSchedule.ts	15	review	审查	* idle 调度（第三轮审查：固定 3s 定时器撞上启动后的用户交互）+ catch 记错
+packages/core/src/boardQueries.ts	107	review	审查	// org（审查返工 P0-3）：child 恒卡片正下方（无侧——specs §8.5 下+右），
+packages/core/src/boardQueries.ts	107	review	返工	// org（审查返工 P0-3）：child 恒卡片正下方（无侧——specs §8.5 下+右），
+packages/core/src/boardQueries.ts	107	review	P0-3	// org（审查返工 P0-3）：child 恒卡片正下方（无侧——specs §8.5 下+右），
+packages/core/src/boardQueries.ts	69	phase	Phase 2	/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3，Phase 2）：四个早退
+packages/core/src/boardQueries.ts	72	phase	Phase 3	*  org（Phase 3）恒下。按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
+packages/core/src/boardStreams.ts	168	date	2026-09-22	/** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（2026-09-22 幽灵 DOM 化）。
+packages/core/src/boardStreams.ts	99	batch	Batch 1	/** 本地落盘态（Batch 1 · 1.15）：failed=写失败退避中（配额满等），
+packages/core/src/boardStreams.ts	22	review	实锤	*  读 getter 曾整树崩（ghostSuppressed/editBlocked 实锤族）；各流返回与
+packages/core/src/boardTeardown.ts	10	batch	Batch 1	// 幂等（Batch 1 · 1.16）：Board.tsx StrictMode 双挂载会双调 dispose——
+packages/core/src/common/geometry.ts	131	date	2026-10-08	// ---------- 橡皮分段切割（eraser，2026-10-08） ----------
+packages/core/src/common/geometry.ts	74	phase	Phase 2	/** 点到线段的距离平方（连线命中检测用，Phase 2） */
+packages/core/src/exportCommand.ts	38	batch	Batch 1	// 纹理上限钳制（Batch 1 · 1.19）：超大画布 @2x 可能超 GPU MAX_TEXTURE——
+packages/core/src/platform/awareness/peerRenderer.ts	17	review	审查	* 纹理——StrictMode 双挂载销毁旧 renderer 后新实例拿到已销毁纹理（外部审查揪出，
+packages/core/src/platform/awareness/peerRenderer.ts	17	review	揪出	* 纹理——StrictMode 双挂载销毁旧 renderer 后新实例拿到已销毁纹理（外部审查揪出，
+packages/core/src/platform/awareness/peerRenderer.ts	88	review	审查	*  （曾一缩放全部幽灵光标复活，外部审查揪出） */
+packages/core/src/platform/awareness/peerRenderer.ts	88	review	揪出	*  （曾一缩放全部幽灵光标复活，外部审查揪出） */
+packages/core/src/platform/awareness/peerRenderer.ts	104	review	审查	// 名牌：圆角底板 + 超长截断（docs/10 §3 规格；此前裸 Text 偏差——外部审查揪出）
+packages/core/src/platform/awareness/peerRenderer.ts	104	review	揪出	// 名牌：圆角底板 + 超长截断（docs/10 §3 规格；此前裸 Text 偏差——外部审查揪出）
+packages/core/src/platform/awareness/peerRenderer.ts	18	phase	Phase 1	* Phase 1 双挂载先例）。WeakMap 随 renderer 回收自动释放。
+packages/core/src/platform/clipboard/clipboardService.ts	65	date	2026-10-17	// 输入态守卫（2026-10-17 外部审查 P0-1）：富文本编辑器/INPUT 内的 Cmd+C/X
+packages/core/src/platform/clipboard/clipboardService.ts	123	date	2026-10-09	// 非 JSON 快照的纯文本 → 建 TEXT（docs/09 §1 留白销账，2026-10-09）。
+packages/core/src/platform/clipboard/clipboardService.ts	23	batch	Batch 1	*  （Batch 1 · 1.12）——此前绝对优先：复制 A → 外部复制 B → 回画布粘贴出 A */
+packages/core/src/platform/clipboard/clipboardService.ts	65	review	审查	// 输入态守卫（2026-10-17 外部审查 P0-1）：富文本编辑器/INPUT 内的 Cmd+C/X
+packages/core/src/platform/clipboard/clipboardService.ts	65	review	P0-1	// 输入态守卫（2026-10-17 外部审查 P0-1）：富文本编辑器/INPUT 内的 Cmd+C/X
+packages/core/src/platform/clipboard/clipboardService.ts	99	review	P0-1	// 输入态守卫（P0-1 同款）：编辑器/INPUT 内粘贴是文字操作，不建画布件
+packages/core/src/platform/clipboard/clipboardService.ts	19	phase	Phase 2.12	* 粘贴落点 = 视口中心（鼠标世界坐标跟踪在 Phase 2.12 操作栏完善时接入）。
+packages/core/src/platform/clipboard/clipboardService.ts	132	phase	Phase 2.12	/** SDK 命令入口（右键菜单等 UI 调用；Phase 2.12 接鼠标落点） */
+packages/core/src/platform/contextMenu/contextMenuService.ts	86	review	审查	// 落在其他 DOM 子元素上时坐标错误——外部审查提示）
+packages/core/src/platform/contextMenu/contextMenuService.ts	116	review	审查	// 浏览器不再派发 click，菜单项点击全部失效（外部审查实测实锤）
+packages/core/src/platform/contextMenu/contextMenuService.ts	116	review	实锤	// 浏览器不再派发 click，菜单项点击全部失效（外部审查实测实锤）
+packages/core/src/platform/dataEngine/assetGc.ts	86	batch	Batch 2	* mark-sweep 资产 GC（Batch 2 二期，单机版）：
+packages/core/src/platform/dataEngine/assetGc.ts	6	round	第三轮	/** 孤儿宽限基线（第三轮审查「只删早于本次 session 的孤儿」）：调用方传
+packages/core/src/platform/dataEngine/assetGc.ts	36	round	第三轮	/** 删行前重采当前 doc 引用（扫描窗口内新建的图防误删——第三轮审查） */
+packages/core/src/platform/dataEngine/assetGc.ts	6	review	审查	/** 孤儿宽限基线（第三轮审查「只删早于本次 session 的孤儿」）：调用方传
+packages/core/src/platform/dataEngine/assetGc.ts	36	review	审查	/** 删行前重采当前 doc 引用（扫描窗口内新建的图防误删——第三轮审查） */
+packages/core/src/platform/dataEngine/assetMigration.ts	41	batch	Batch 2	* 存量 dataURL 迁移（Batch 2 二期，单机版）：旧文档 IMAGE.src 是 data URL
+packages/core/src/platform/dataEngine/assetMigration.ts	124	round	第三轮	// 单写者锁（第三轮审查）：多标签同时启动时只有一个跑 GC——他标签未落盘
+packages/core/src/platform/dataEngine/assetMigration.ts	124	review	审查	// 单写者锁（第三轮审查）：多标签同时启动时只有一个跑 GC——他标签未落盘
+packages/core/src/platform/dataEngine/assetStore.ts	57	date	2026-10-18	* 图片资产层（Batch 2 资产服务首版，2026-10-18）：IndexedDB 独立库
+packages/core/src/platform/dataEngine/assetStore.ts	57	batch	Batch 2	* 图片资产层（Batch 2 资产服务首版，2026-10-18）：IndexedDB 独立库
+packages/core/src/platform/dataEngine/assetStore.ts	78	round	第三轮	*  单次 arrayBuffer（第三轮审查：digest 与存行曾各读一次——5MB 图双拷贝） */
+packages/core/src/platform/dataEngine/assetStore.ts	201	round	第三轮	*  刚 put、文档引用尚未落盘」的统一兜底窗口（第三轮审查：跨标签误删）。
+packages/core/src/platform/dataEngine/assetStore.ts	78	review	审查	*  单次 arrayBuffer（第三轮审查：digest 与存行曾各读一次——5MB 图双拷贝） */
+packages/core/src/platform/dataEngine/assetStore.ts	201	review	审查	*  刚 put、文档引用尚未落盘」的统一兜底窗口（第三轮审查：跨标签误删）。
+packages/core/src/platform/dataEngine/compactWorker.ts	4	date	2026-10-18	* compaction worker（Batch 2，2026-10-18）：把 compact() 的 CPU 大头
+packages/core/src/platform/dataEngine/compactWorker.ts	4	batch	Batch 2	* compaction worker（Batch 2，2026-10-18）：把 compact() 的 CPU 大头
+packages/core/src/platform/dataEngine/compactWorker.ts	57	round	第三轮	// worker 崩溃（第三轮审查修复）：在途全拒 + terminate 坏实例置 null——
+packages/core/src/platform/dataEngine/compactWorker.ts	57	review	审查	// worker 崩溃（第三轮审查修复）：在途全拒 + terminate 坏实例置 null——
+packages/core/src/platform/dataEngine/dataEngineService.ts	111	date	2026-09-27	// **动态 import**（2026-09-27）：协同传输是可选能力——单机版（无 wsUrl）产物
+packages/core/src/platform/dataEngine/dataEngineService.ts	25	batch	Batch 1	/** 隔离区（Batch 1 · 1.2）：未知类型/建模失败被跳过的 id——升级后重开自动恢复 */
+packages/core/src/platform/dataEngine/dataEngineService.ts	46	batch	Batch 1	/** 本地落盘态（Batch 1 · 1.15）：failed 时 UI 须提示「保存失败」——wsState 只反映
+packages/core/src/platform/dataEngine/dataEngineService.ts	94	review	审查	this.db.ignoreOrigin(REPLAY_ORIGIN); // 回放不回写 db（外部审查揪出：曾致审计日志重复叠加）
+packages/core/src/platform/dataEngine/dataEngineService.ts	94	review	揪出	this.db.ignoreOrigin(REPLAY_ORIGIN); // 回放不回写 db（外部审查揪出：曾致审计日志重复叠加）
+packages/core/src/platform/dataEngine/dataProcessor.ts	9	batch	Batch 1	/** 修补/迁移写 origin（Batch 1 · 1.3）：内部维护性写入（补 rect/points 迁移等）
+packages/core/src/platform/dataEngine/dataProcessor.ts	14	batch	Batch 2	/** 存量 dataURL 迁移写 origin（Batch 2 二期）：与 REPAIR_ORIGIN 同纪律——
+packages/core/src/platform/dataEngine/dbMaintenance.ts	16	batch	Batch 2	* 枚举本源全部持久化文档 id（资产 GC 用，Batch 2 二期）。
+packages/core/src/platform/dataEngine/dbProvider.ts	68	date	2026-10-17	/** 落盘状态（Batch 1 · 1.15，2026-10-17 审查 4.3「最危险项」）：saving=缓冲有
+packages/core/src/platform/dataEngine/dbProvider.ts	107	date	2026-10-17	// P0-5（2026-10-17 外部审查）：旧库迁移改为「先读入内存 → 开新库 → 合并态
+packages/core/src/platform/dataEngine/dbProvider.ts	151	date	2026-09-30	// 缺失，2026-09-30 nit#1 收口补齐）
+packages/core/src/platform/dataEngine/dbProvider.ts	226	date	2026-10-17	* 跨标签合并（P0-4，2026-10-17 外部审查）：同一 docId 的其他标签页会向
+packages/core/src/platform/dataEngine/dbProvider.ts	55	batch	Batch 2	/** compaction 防重入（Batch 2）：乐观双事务在途时后续 compact 串行排队 */
+packages/core/src/platform/dataEngine/dbProvider.ts	57	batch	Batch 2	/** 快照计算注入点（Batch 2）：默认惰性 worker 化；无 Worker/失败退主线程同步。
+packages/core/src/platform/dataEngine/dbProvider.ts	68	batch	Batch 1	/** 落盘状态（Batch 1 · 1.15，2026-10-17 审查 4.3「最危险项」）：saving=缓冲有
+packages/core/src/platform/dataEngine/dbProvider.ts	264	batch	Batch 2	/** 乐观双事务 compaction（Batch 2）：CPU 大头（apply×N + 全量 encode）移 Worker。
+packages/core/src/platform/dataEngine/dbProvider.ts	341	batch	Batch 2	/** 同步单事务 compaction（原路径，Batch 2 后为 fallback）：Worker 不可用/
+packages/core/src/platform/dataEngine/dbProvider.ts	270	round	3 轮	*  稀有）重试，3 轮后由调用方退同步路径 */
+packages/core/src/platform/dataEngine/dbProvider.ts	68	review	审查	/** 落盘状态（Batch 1 · 1.15，2026-10-17 审查 4.3「最危险项」）：saving=缓冲有
+packages/core/src/platform/dataEngine/dbProvider.ts	107	review	P0-5	// P0-5（2026-10-17 外部审查）：旧库迁移改为「先读入内存 → 开新库 → 合并态
+packages/core/src/platform/dataEngine/dbProvider.ts	107	review	审查	// P0-5（2026-10-17 外部审查）：旧库迁移改为「先读入内存 → 开新库 → 合并态
+packages/core/src/platform/dataEngine/dbProvider.ts	151	review	nit	// 缺失，2026-09-30 nit#1 收口补齐）
+packages/core/src/platform/dataEngine/dbProvider.ts	201	review	审查	* 之前」经验族。pendingCount 按条累加：compaction 阈值语义不变（外部审查 DoD #2）。
+packages/core/src/platform/dataEngine/dbProvider.ts	201	review	DoD	* 之前」经验族。pendingCount 按条累加：compaction 阈值语义不变（外部审查 DoD #2）。
+packages/core/src/platform/dataEngine/dbProvider.ts	225	review	审查	* 前置冲刷写缓冲（快照必须包含缓冲内的 op——外部审查 DoD #3）。
+packages/core/src/platform/dataEngine/dbProvider.ts	225	review	DoD	* 前置冲刷写缓冲（快照必须包含缓冲内的 op——外部审查 DoD #3）。
+packages/core/src/platform/dataEngine/dbProvider.ts	226	review	P0-4	* 跨标签合并（P0-4，2026-10-17 外部审查）：同一 docId 的其他标签页会向
+packages/core/src/platform/dataEngine/dbProvider.ts	226	review	审查	* 跨标签合并（P0-4，2026-10-17 外部审查）：同一 docId 的其他标签页会向
+packages/core/src/platform/dataEngine/dbProvider.ts	269	review	P0-4	*  P0-4 论证）+ 同 store 串行化 ⇒ 落盘时 S 必为提交全集；U'≠U（他标签间隙写入，
+packages/core/src/platform/dataEngine/dbProvider.ts	26	phase	Phase 3	* IndexedDB 持久化（docs/10 §7，Phase 3 双 store 版，自研替换 y-indexeddb）：
+packages/core/src/platform/dataEngine/dbWriteQueue.ts	5	date	2026-09-28	* 写聚合队列（docs/16 P2#1，2026-09-28）：曾每个 Yjs 事务立即开 IDB 写事务
+packages/core/src/platform/dataEngine/dbWriteQueue.ts	14	date	2026-09-30	/** 写失败重试退避上限（docs/16 nit#2，2026-09-30 收口）：失败后延迟从
+packages/core/src/platform/dataEngine/dbWriteQueue.ts	14	review	nit	/** 写失败重试退避上限（docs/16 nit#2，2026-09-30 收口）：失败后延迟从
+packages/core/src/platform/dataEngine/yRect.ts	37	date	2026-10-17	*  同 key **全部**条目清理后写一条（Batch 1 · 1.4，2026-10-17 审查）：并发写
+packages/core/src/platform/dataEngine/yRect.ts	37	batch	Batch 1	*  同 key **全部**条目清理后写一条（Batch 1 · 1.4，2026-10-17 审查）：并发写
+packages/core/src/platform/dataEngine/yRect.ts	40	batch	Batch 2	*  自愈——任何后续写入顺带清理历史并发残渣（Y.Map/LWW 全量迁移挂 Batch 2） */
+packages/core/src/platform/dataEngine/yRect.ts	37	review	审查	*  同 key **全部**条目清理后写一条（Batch 1 · 1.4，2026-10-17 审查）：并发写
+packages/core/src/platform/history/historyService.ts	20	date	2026-09	* 假 op 防护（2026-09 Phase 3，实测修正后的双层）：
+packages/core/src/platform/history/historyService.ts	85	date	2026-09-28	* 长会话内存监控（docs/16 P3#3，2026-09-28）：Y.UndoManager 无外部修剪 API
+packages/core/src/platform/history/historyService.ts	45	review	审查	// 动态兜底的监听必须先于 UndoManager 注册（外部审查实证的死代码缺陷）：
+packages/core/src/platform/history/historyService.ts	61	review	审查	// 先切断 captureTimeout 合并窗口（外部审查揪出的漏洞：远端污染若落在本地
+packages/core/src/platform/history/historyService.ts	61	review	揪出	// 先切断 captureTimeout 合并窗口（外部审查揪出的漏洞：远端污染若落在本地
+packages/core/src/platform/history/historyService.ts	20	phase	Phase 3	* 假 op 防护（2026-09 Phase 3，实测修正后的双层）：
+packages/core/src/platform/keyboard/keyboardService.ts	82	date	2026-10-17	// 键盘可达性（2026-10-17 外部审查 4.1）：聚焦 UI 控件时 Enter/Space/
+packages/core/src/platform/keyboard/keyboardService.ts	82	review	审查	// 键盘可达性（2026-10-17 外部审查 4.1）：聚焦 UI 控件时 Enter/Space/
+packages/core/src/platform/keyboard/shortcuts.ts	95	round	第十九轮	// 按平台标准 Ctrl+Z 不触发；第十九轮审查发现，zoomIn2 双注册先例铺开）
+packages/core/src/platform/keyboard/shortcuts.ts	95	review	审查	// 按平台标准 Ctrl+Z 不触发；第十九轮审查发现，zoomIn2 双注册先例铺开）
+packages/core/src/platform/network/networkService.ts	7	date	2026-10-17	*   （2026-10-17 外部审查 4.7 重评，用户拍板：本地模式恒放行——IndexedDB
+packages/core/src/platform/network/networkService.ts	7	review	审查	*   （2026-10-17 外部审查 4.7 重评，用户拍板：本地模式恒放行——IndexedDB
+packages/core/src/platform/rectEditor/rectEditorRotate.ts	41	review	实锤	*  不稳定（E2E 实锤裂项），显式 transact 免疫 */
+packages/core/src/platform/rectEditor/rectEditorService.ts	66	date	2026-10-15	*  用户拍板 2026-10-15；与 resizeMove$ 同模式） */
+packages/core/src/platform/rectEditor/rectEditorService.ts	339	date	2026-10-10	// onStateChanged$ 微任务相会裂成第二个 undo 项（拖拽同款，2026-10-10）
+packages/core/src/platform/rectEditor/rectEditorService.ts	154	batch	批次 2	/** 缩放手势进行中（悬停指示器抑制用——docs/08 §10 批次 2） */
+packages/core/src/platform/rectEditor/rectEditorService.ts	30	review	审查	/** 手势指针（审查 P2）：window 级 move/up/cancel 只认它；undefined = 桩
+packages/core/src/platform/rectEditor/rectEditorVm.ts	26	date	2026-10-16	/** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/05 §8——2026-10-16
+packages/core/src/platform/rectEditor/rectEditorVm.ts	32	date	2026-10-16	/** 旋转光标（2026-10-16 用户反馈）：系统无原生旋转指针——SVG cursor 自绘
+packages/core/src/platform/rectEditor/resizeMath.ts	107	date	2026-10-17	* 旋转态缩放（Batch 1 · 1.6，2026-10-17 审查）：resizeRect 之上补**对侧锚定**。
+packages/core/src/platform/rectEditor/resizeMath.ts	43	batch	Batch 1	/** 方向 → 对侧（锚定端）方向（Batch 1 · 1.6） */
+packages/core/src/platform/rectEditor/resizeMath.ts	107	batch	Batch 1	* 旋转态缩放（Batch 1 · 1.6，2026-10-17 审查）：resizeRect 之上补**对侧锚定**。
+packages/core/src/platform/rectEditor/resizeMath.ts	107	review	审查	* 旋转态缩放（Batch 1 · 1.6，2026-10-17 审查）：resizeRect 之上补**对侧锚定**。
+packages/core/src/platform/selection/selectionVm.ts	72	date	2026-09-30	*  隐藏态跳过（2026-09-30 用户实测：拖线身时 selector 拖拽跟随会把单选
+packages/core/src/platform/selector/alignOps.ts	4	date	2026-10-10	* 多选几何命令纯逻辑（docs/05 §7，参考口径 2026-10-10 用户拍板）。
+packages/core/src/platform/selector/groupOps.ts	6	date	2026-10-17	* 编组纯逻辑（docs/18，2026-10-17 四点拍板：成员挂 groupId 无容器元素、
+packages/core/src/platform/selector/groupService.ts	20	date	2026-10-17	* 编组业务服务（docs/18，2026-10-17 四点拍板）：命令（建组/解组）+ 组籍查询 +
+packages/core/src/platform/selector/groupService.ts	171	date	2026-10-17	/** ActionBar 组切换单钮单源（docs/18 §3.4，2026-10-17 二轮拍板）：显示
+packages/core/src/platform/selector/groupService.ts	171	round	二轮	/** ActionBar 组切换单钮单源（docs/18 §3.4，2026-10-17 二轮拍板）：显示
+packages/core/src/platform/selector/selectorDragOps.ts	65	date	2026-11	*  （2026-11 近形禁拖后线身抓取被拒落回此处，用户实测「拖完线身操作栏
+packages/core/src/platform/selector/selectorService.ts	130	date	2026-09-22	// （拖出成新图后 undo：新图被回滚，框留在原地，2026-09-22 用户实测揪出）
+packages/core/src/platform/selector/selectorService.ts	261	date	2026-11	// 停隐副作用——完整因果见 selectorDragOps 注释，2026-11 三轮审查下沉）
+packages/core/src/platform/selector/selectorService.ts	350	date	2026-10-17	// 单选限定（Batch 1 · 1.5，2026-10-17 审查）：多选/编组整组态下再点成员
+packages/core/src/platform/selector/selectorService.ts	119	batch	Batch 1	// 手势取消（Batch 1 · 1.9/1.10）：pointercancel/blur/切工具——终止不落库。
+packages/core/src/platform/selector/selectorService.ts	206	batch	批次 2	// 连线手势优先（docs/08 §10 批次 2）：单选连线的端点手柄抓取
+packages/core/src/platform/selector/selectorService.ts	350	batch	Batch 1	// 单选限定（Batch 1 · 1.5，2026-10-17 审查）：多选/编组整组态下再点成员
+packages/core/src/platform/selector/selectorService.ts	261	round	三轮审查	// 停隐副作用——完整因果见 selectorDragOps 注释，2026-11 三轮审查下沉）
+packages/core/src/platform/selector/selectorService.ts	130	review	揪出	// （拖出成新图后 undo：新图被回滚，框留在原地，2026-09-22 用户实测揪出）
+packages/core/src/platform/selector/selectorService.ts	212	review	审查	// 判定体拆至 selectorTreeGate（审查返工 400 行拆分，逻辑逐字搬移）
+packages/core/src/platform/selector/selectorService.ts	212	review	返工	// 判定体拆至 selectorTreeGate（审查返工 400 行拆分，逻辑逐字搬移）
+packages/core/src/platform/selector/selectorService.ts	261	review	审查	// 停隐副作用——完整因果见 selectorDragOps 注释，2026-11 三轮审查下沉）
+packages/core/src/platform/selector/selectorService.ts	349	review	揪出	// 原实现提前 return 导致该路径不可达——线上文字实测揪出，TEXT 编辑同受益）。
+packages/core/src/platform/selector/selectorService.ts	350	review	审查	// 单选限定（Batch 1 · 1.5，2026-10-17 审查）：多选/编组整组态下再点成员
+packages/core/src/platform/selector/selectorService.ts	383	review	审查	// 同步逻辑拆至 syncSelectionFrame（审查返工 400 行拆分，语义逐字搬移）
+packages/core/src/platform/selector/selectorService.ts	383	review	返工	// 同步逻辑拆至 syncSelectionFrame（审查返工 400 行拆分，语义逐字搬移）
+packages/core/src/platform/selector/selectorTreeGate.ts	5	review	审查	* 树按下门（docs/11 §6，自 selectorService.onPointerDown 拆出——审查返工
+packages/core/src/platform/selector/selectorTreeGate.ts	5	review	返工	* 树按下门（docs/11 §6，自 selectorService.onPointerDown 拆出——审查返工
+packages/core/src/platform/selector/selectorVm.ts	57	batch	批次 3	// 单选连线不画 bbox 框（批次 3.6）：points bbox 对 U 形线会补出第四边。
+packages/core/src/platform/selector/selectorVm.ts	23	review	审查	* 选区框同步（自 selectorService.syncSelectionVm 拆出——审查返工 400 行拆分，
+packages/core/src/platform/selector/selectorVm.ts	23	review	返工	* 选区框同步（自 selectorService.syncSelectionVm 拆出——审查返工 400 行拆分，
+packages/core/src/platform/spatial/cullingService.ts	60	batch	Batch 1	/** 已删件出册（Batch 1 · 1.26）：culled 集合滞留死 id——culledCount 虚高
+packages/core/src/platform/storage/storageMath.ts	44	review	复审	// （复审低优 #2：只按原始值 <1024 判断会输出「1024 KB」）
+packages/core/src/platform/storage/storageStatusService.ts	74	review	复审	// 请求中状态收口（复审 #3）：complete 前补一帧 requestingPersist=false，
+packages/core/src/platform/tabSession/tabSessionService.ts	124	round	一轮	// 则每 30s 至多重试一轮，不构成刷新风暴）
+packages/core/src/platform/tabSession/tabSessionService.ts	137	round	一轮	// 与 fallback 同款退避自愈：wait 持续失败每 30s 重排一轮——写者离开后
+packages/core/src/platform/textEngine/docDisplay.ts	22	date	2026-09-28	*  修复「拖文本出屏不触发升级/降级」（docs/16 P3 ① 尾巴，2026-09-28） */
+packages/core/src/platform/textEngine/docDisplay.ts	36	date	2026-10-10	*  线宽随字号钳制。2026-10-10 首版定值，快照/截图过目后可调 */
+packages/core/src/platform/textEngine/docDisplay.ts	120	batch	Batch 1	/** 快照分辨率（Batch 1 · 1.27）：纳入视口 scale（下限 0.25 防过度模糊）——
+packages/core/src/platform/textEngine/editingService.ts	212	date	2026-10-17	// 不在此 stopCapturing（2026-10-17 审查 P0-3 子项，落地即撤）：SHAPE 撑高等
+packages/core/src/platform/textEngine/editingService.ts	223	date	2026-10-16	// 单行内容高（2026-10-16 用户实测揪出）。精确相等优先（marks 变化内容
+packages/core/src/platform/textEngine/editingService.ts	251	date	2026-10-17	/** 编辑中撤销/重做（P0-3，2026-10-17 外部审查）：① 先 flush pending——
+packages/core/src/platform/textEngine/editingService.ts	28	batch	批 3	* plain = PlainTextKernel/textarea（mind 节点，批 3）——34ms 节流在各自内核
+packages/core/src/platform/textEngine/editingService.ts	226	round	38 轮	// 起点快照双空特判命中被滤，删除静默丢失、退出后内容复活（38 轮 🟠 实证）
+packages/core/src/platform/textEngine/editingService.ts	118	review	揪出	// getContent 读到节流前的旧 model 值，未落库输入被回退（C3 实测揪出）
+packages/core/src/platform/textEngine/editingService.ts	212	review	审查	// 不在此 stopCapturing（2026-10-17 审查 P0-3 子项，落地即撤）：SHAPE 撑高等
+packages/core/src/platform/textEngine/editingService.ts	212	review	P0-3	// 不在此 stopCapturing（2026-10-17 审查 P0-3 子项，落地即撤）：SHAPE 撑高等
+packages/core/src/platform/textEngine/editingService.ts	215	review	实锤	// 项（autoHeight E2E 实锤：undo 一步高度不回）。「尾字与下一操作并项」的
+packages/core/src/platform/textEngine/editingService.ts	223	review	揪出	// 单行内容高（2026-10-16 用户实测揪出）。精确相等优先（marks 变化内容
+packages/core/src/platform/textEngine/editingService.ts	251	review	P0-3	/** 编辑中撤销/重做（P0-3，2026-10-17 外部审查）：① 先 flush pending——
+packages/core/src/platform/textEngine/editingService.ts	251	review	审查	/** 编辑中撤销/重做（P0-3，2026-10-17 外部审查）：① 先 flush pending——
+packages/core/src/platform/textEngine/htmlDoc.ts	8	date	2026-10-10	* 2026-10-10 补齐（此前 StarterKit 的 Italic/Underline 能产出但画布静默降级）。
+packages/core/src/platform/textEngine/measure.ts	40	batch	Batch 1	/** Batch 1 · 1.30：死参数收敛——measureDoc 从不读此字段（垂直裁剪由渲染层
+packages/core/src/platform/textEngine/measure.ts	84	review	审查	* 文本编辑每次节流落库都新建 measurer 是浪费（外部审查揪出） */
+packages/core/src/platform/textEngine/measure.ts	84	review	揪出	* 文本编辑每次节流落库都新建 measurer 是浪费（外部审查揪出） */
+packages/core/src/platform/textEngine/plainText.ts	11	phase	Phase 2	/** Phase 2 文本模型为段落文本，样式 marks 后续接入（docs/17 §7 范围红线） */
+packages/core/src/platform/textEngine/plainTextKernel.ts	5	batch	批 3	* plain 编辑内核（docs/17 §3，批 3）：裸 textarea 的生命周期泛化——自
+packages/core/src/platform/textEngine/richTextEditor.ts	52	date	2026-10-16	*  定高（STICKY 编辑框盖满整张便签，2026-10-16 用户实测揪出只盖一行） */
+packages/core/src/platform/textEngine/richTextEditor.ts	88	date	2026-09	// 静态定位下 left/top 被忽略，编辑器恒在屏幕左上角（2026-09 像素对齐实测揪出）
+packages/core/src/platform/textEngine/richTextEditor.ts	52	review	揪出	*  定高（STICKY 编辑框盖满整张便签，2026-10-16 用户实测揪出只盖一行） */
+packages/core/src/platform/textEngine/richTextEditor.ts	88	review	揪出	// 静态定位下 left/top 被忽略，编辑器恒在屏幕左上角（2026-09 像素对齐实测揪出）
+packages/core/src/platform/viewport/boardApplication.ts	41	phase	Phase 1	// WebGL 优先（Phase 1 不启用 WebGPU，减少变量）
+packages/core/src/platform/viewport/edgeAutoScrollService.ts	64	review	S2	if (!dragging) return this.stop(); // S2/D6：未过阻尼不滚（按下即滚会把世界坐标推过阈值）
+packages/core/src/platform/viewport/edgeAutoScrollService.ts	66	review	S1	if (!v.x && !v.y) return this.stop(); // S1：离热区
+packages/core/src/platform/viewport/edgeAutoScrollService.ts	77	review	S5	// S5：指针离容器后不再有 move，旧档位会无限滚下去（specs §12-R6）
+packages/core/src/platform/viewport/edgeAutoScrollService.ts	98	review	S6	// S6 管线拒发（滚屏中途转只读/断网）：回滚本帧，避免画布空转、元素脱手
+packages/core/src/platform/viewport/viewportPointerInput.ts	47	batch	Batch 1	* 活跃指针过滤（Batch 1 · 1.9④）、主键过滤（批次 B W1）、原生 pointercancel
+packages/core/src/platform/viewport/viewportPointerInput.ts	54	batch	Batch 1	/** 活跃指针（Batch 1 · 1.9④）：down 起至 up/cancel 止——期间异 pointerId 的
+packages/core/src/platform/viewport/viewportPointerInput.ts	69	batch	Batch 1	/** 对指定模式派发手势取消（Batch 1 · 1.10）：切工具/Esc 收口入口——
+packages/core/src/platform/viewport/viewportPointerInput.ts	241	batch	Batch 1	// 原生 pointercancel（Batch 1 · 1.9①）：pixi EventSystem 不转发 cancel——
+packages/core/src/platform/viewport/viewportPointerInput.ts	133	review	审查	// 曾直接读 navigator.onLine 与 keyboard 闸门形成双源，外部审查揪出）
+packages/core/src/platform/viewport/viewportPointerInput.ts	133	review	揪出	// 曾直接读 navigator.onLine 与 keyboard 闸门形成双源，外部审查揪出）
+packages/core/src/platform/viewport/viewportPointerInput.ts	228	review	复审	// 路径），undefined !== 0 会把合法指针误挡（复审 P2 实锤）
+packages/core/src/platform/viewport/viewportPointerInput.ts	228	review	实锤	// 路径），undefined !== 0 会把合法指针误挡（复审 P2 实锤）
+packages/core/src/platform/viewport/viewportService.ts	276	date	2026-10-17	// 键盘可达性（2026-10-17 外部审查 4.1）：聚焦按钮/链接时 Space 是原生
+packages/core/src/platform/viewport/viewportService.ts	246	batch	Batch 1	/** 对指定模式派发手势取消（Batch 1 · 1.10）：切工具/Esc 收口入口——
+packages/core/src/platform/viewport/viewportService.ts	311	batch	Batch 1	// 切工具收口（Batch 1 · 1.10）：换模式前对旧模式发手势取消——拖拽预览
+packages/core/src/platform/viewport/viewportService.ts	276	review	审查	// 键盘可达性（2026-10-17 外部审查 4.1）：聚焦按钮/链接时 Space 是原生
+packages/core/src/platform/viewport/viewportService.ts	268	phase	Phase 1	/** 空格按住临时抓手（Phase 1 要求的手感项） */
+packages/core/src/platform/viewport/viewportZoom.ts	25	date	2026-10-17	// P0-7（2026-10-17 外部审查）三处数学修正：
+packages/core/src/platform/viewport/viewportZoom.ts	36	date	2026-09	// 联动全部失真，2026-09 浏览器实测揪出）。
+packages/core/src/platform/viewport/viewportZoom.ts	25	review	P0-7	// P0-7（2026-10-17 外部审查）三处数学修正：
+packages/core/src/platform/viewport/viewportZoom.ts	25	review	审查	// P0-7（2026-10-17 外部审查）三处数学修正：
+packages/core/src/platform/viewport/viewportZoom.ts	36	review	揪出	// 联动全部失真，2026-09 浏览器实测揪出）。
+packages/core/src/platform/vmEngine/vmEngineService.ts	57	phase	Phase 1	return; // 本地已建（Phase 1 无此场景，防御）
+packages/core/src/types/actionBar.ts	3	date	2026-10-03	// 2026-10-03 参考视频对齐——多级化：bar 一级只放「当前值图标 + ▾」单按钮，
+packages/core/src/types/actionBar.ts	56	date	2026-09	*  最远端取外——按钮不再压住子节点（2026-09 样式审查实测） */
+packages/core/src/types/actionBar.ts	56	review	审查	*  最远端取外——按钮不再压住子节点（2026-09 样式审查实测） */
+packages/core/src/types/actionBar.ts	61	phase	Phase 2	/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3，Phase 2）：槽位由 core
+packages/core/src/types/base.ts	25	date	2026-10-18	/** @internal Batch 2 · SDK 写面收窄（2026-10-18）：宿主禁止持此引用直写——
+packages/core/src/types/base.ts	156	date	2026-10-15	/** 控件能力位：交互层查询，控件自声明（docs/02 §4 六元；rotatable 2026-10-15 旋转批、groupable 2026-10-17 编组批） */
+packages/core/src/types/base.ts	156	date	2026-10-17	/** 控件能力位：交互层查询，控件自声明（docs/02 §4 六元；rotatable 2026-10-15 旋转批、groupable 2026-10-17 编组批） */
+packages/core/src/types/base.ts	25	batch	Batch 2	/** @internal Batch 2 · SDK 写面收窄（2026-10-18）：宿主禁止持此引用直写——
+packages/core/src/types/base.ts	145	review	S7	*  **只在事务内调用**（S7：绑定写与触发操作同一事务）；rectOf 事务内不许读 vm
+packages/core/src/types/projectFile.ts	11	review	S7	/** 当前格式版本（S7：新增必需字段/改变语义必须升版本；旧版导入方拒绝更高版本） */
+packages/core/src/types/services.ts	95	date	2026-09	*  （画布局部坐标）会整体偏掉顶栏高度（2026-09 实测：脑图节点编辑器上移 44px） */
+packages/core/src/types/services.ts	38	batch	Batch 1	/** 手势取消（Batch 1 · 1.9/1.10）：pointercancel（触控/笔被打断——pixi
+packages/core/src/types/services.ts	158	batch	Batch 2	/** @internal Batch 2 · SDK 写面收窄：命令层事务入口，宿主勿调；
+packages/core/src/types/services.ts	191	batch	Batch 1	/** 手势取消（Batch 1 · 1.9）：pointercancel/blur/切工具——复位拖拽会话与预览，
+packages/core/src/types/services.ts	282	batch	批次 2	/** 连线手势下探（docs/08 §10 批次 2，组合根注入 LineService）：单选连线的
+packages/core/src/types/tree.ts	10	phase	Phase 4	/** 物理轴变体：mind horizontal/vertical；org top-down（MVP）/left-right（Phase 4） */
+packages/core/src/types/widget.ts	56	date	2026-10-17	/** 编组标记（docs/18 成员 groupId 标记制，2026-10-17 四点拍板）：optional 无
+packages/core/src/types/widget.ts	81	date	2026-10-10	/** 文字撑高形状（docs/17 §6 autoHeight，2026-10-10 四点拍板）：optional 无
+packages/core/src/types/widget.ts	132	date	2026-09	*  （初始 ELBOWED，2026-09 拍板；工具坞二级菜单可切，docs/04 §2 会话态优先） */
+packages/core/src/types/widget.ts	312	date	2026-10-18	* 控件判别联合 + 摊平几何（Batch 2 第三刀，2026-10-18 全量替换手写联合）：
+packages/core/src/types/widget.ts	321	date	2026-10-18	// 类型注册表（Batch 2 · 类型注册表第一刀，2026-10-18）：type → { family,
+packages/core/src/types/widget.ts	130	batch	批次 4	/** 线型：直线 / 正交折线 / 曲线（docs/08 §4；CURVE=三次贝塞尔 S 形，批次 4）。
+packages/core/src/types/widget.ts	134	batch	批次 3	/** 用户手滑段锁定（批次 3 waypoint，docs/08 §10）：true = 拐点用户优先，
+packages/core/src/types/widget.ts	167	batch	批 3	strokeWidth: z.number().default(4), // 笔宽（线宽笔宽批 3→4：默认档入表 2/4/8/12；旧文档显式值不动）
+packages/core/src/types/widget.ts	312	batch	Batch 2	* 控件判别联合 + 摊平几何（Batch 2 第三刀，2026-10-18 全量替换手写联合）：
+packages/core/src/types/widget.ts	321	batch	Batch 2	// 类型注册表（Batch 2 · 类型注册表第一刀，2026-10-18）：type → { family,
+packages/core/src/types/widget.ts	323	batch	Batch 2	// ActionBar/编辑/命中 per-type 注册化是后续刀，见 docs/16 §8 Batch 2 节）。
+packages/core/src/types/widget.ts	126	review	审查	*  strip，线宽从未真正可写（数值巧合在工作，外部审查实锤）；改名后独立于几何 */
+packages/core/src/types/widget.ts	126	review	实锤	*  strip，线宽从未真正可写（数值巧合在工作，外部审查实锤）；改名后独立于几何 */
+packages/core/src/types/widget.ts	275	review	S5	*  中心。带 groupId（可编组对齐）；**不带 parentId**：生命线不进容器（§2.5 S5，
+packages/core/src/types/widget.ts	293	review	S5	*  不进容器（§2.5 S5，frameOps / frameService 双重拒绝）——它随绑定的生命线走 */
+packages/core/src/types/widget.ts	299	review	S4	*  LIFELINE；孤儿值读取侧按未绑定处理、不改写数据（S4） */
+packages/core/src/types/widget.ts	188	phase	Phase 3	/** 组织架构图（specs/tree-diagrams §5.4/§7.3，Phase 3）：与 MIND_MAP 同骨架
+packages/core/src/types/widget.ts	190	phase	Phase 4	*  org 策略。orientation MVP 只写 top-down（left-right 为 Phase 4 扩宽） */
+packages/core/src/types/widget.ts	219	phase	Phase 2	/** 图片地址（http/data URL）。Phase 2 本地模式直接存源；大图会撑大 Yjs update
+packages/core/src/types/widget.ts	220	phase	Phase 3	*  帧——资产服务（blob 存储 + 引用）是 Phase 3+ 的方向，此处为已知性能债 */
+packages/core/src/version.ts	8	date	2026-10-18	/** Batch 2 · 版本对齐（2026-10-18 审查 2.2-6）：Phase 0-4 已完成（AGENTS 自述）
+packages/core/src/version.ts	8	batch	Batch 2	/** Batch 2 · 版本对齐（2026-10-18 审查 2.2-6）：Phase 0-4 已完成（AGENTS 自述）
+packages/core/src/version.ts	8	review	审查	/** Batch 2 · 版本对齐（2026-10-18 审查 2.2-6）：Phase 0-4 已完成（AGENTS 自述）
+packages/core/src/version.ts	8	phase	Phase 0	/** Batch 2 · 版本对齐（2026-10-18 审查 2.2-6）：Phase 0-4 已完成（AGENTS 自述）
+packages/core/src/version.ts	9	phase	Phase1	*  ——此前 0.2.0/Phase1 是项目早期快照从未更新 */
+packages/core/src/widgets/base/dragCreateServiceBase.ts	24	batch	批次 3	* §7.1，批次 3 前置重构）：按下门禁（onPointerDown）、单击矩形（clickRect）、
+packages/core/src/widgets/base/dragCreateServiceBase.ts	95	batch	Batch 1	/** 手势取消（Batch 1 · 1.9）：start/editingId 悬空会使下次 down 覆写 start、
+packages/core/src/widgets/base/dragCreateServiceBase.ts	130	batch	Batch 1	// 撤销项切分（Batch 1 · 1.11②）：单击创建此前无 stopCapturing——与 500ms
+packages/core/src/widgets/frame/frameOps.ts	19	review	S5	* （specs/sequence-diagram §2.5 S5：schema 无 parentId，生命线与激活条自成一体）
+packages/core/src/widgets/frame/frameService.ts	201	round	三轮	*  **不重判**——重判会让副本、恢复件与原状态分叉（审查三轮 P2；真引擎回归
+packages/core/src/widgets/frame/frameService.ts	201	review	审查	*  **不重判**——重判会让副本、恢复件与原状态分叉（审查三轮 P2；真引擎回归
+packages/core/src/widgets/frame/frameService.ts	230	review	S5	// 时序图件不进容器（specs/sequence-diagram §2.5 S5：schema 无 parentId + 写侧拒绝）
+packages/core/src/widgets/frame/frameService.ts	234	review	实锤	// 没动的自由线收进容器（E2E C-18 修前实锤）。锚定线另由读取侧排除（childIds）
+packages/core/src/widgets/frame/frameService.ts	250	review	审查	// I3 钳制（审查返工 P1）：清父分支（undefined）不钳——已与该容器无父子关系
+packages/core/src/widgets/frame/frameService.ts	250	review	返工	// I3 钳制（审查返工 P1）：清父分支（undefined）不钳——已与该容器无父子关系
+packages/core/src/widgets/frame/frameService.ts	256	review	审查	/** 归属钳制（审查返工 P1）：设父后容器必须在子之下——否则「先有内容、后画
+packages/core/src/widgets/frame/frameService.ts	256	review	返工	/** 归属钳制（审查返工 P1）：设父后容器必须在子之下——否则「先有内容、后画
+packages/core/src/widgets/image/imageModel.ts	11	batch	Batch 2	readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.IMAGE.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/image/imageService.ts	16	batch	Batch 1	/** 字节上限（Batch 1 · 1.18）：data URL 原文进 Yjs——超限拒绝（防单文档
+packages/core/src/widgets/image/imageService.ts	17	batch	Batch 2	*  撑爆同步帧/持久化体积；资产服务（blob 存储+引用）是 Batch 2 方向） */
+packages/core/src/widgets/image/imageTextureCache.ts	43	review	S2022	readonly reason: unknown, // 不用 cause——避免覆盖 ES2022 Error.cause
+packages/core/src/widgets/line/lineAnchorFollow.ts	27	date	2026-10-05	* 连线锚定跟随协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 4）：
+packages/core/src/widgets/line/lineAnchorFollow.ts	90	date	2026-11-15	// 同边多线已改单点引出（2026-11-15 B）；这里只算自环嵌套档
+packages/core/src/widgets/line/lineAnchorFollow.ts	113	date	2026-11-15	* 同边多线已改默认 0.5 单点（2026-11-15 B），这里不再有端口让位；samePoints
+packages/core/src/widgets/line/lineAnchorFollow.ts	226	date	2026-11-15	* 自动错开已取消（2026-11-15 B：默认 0.5 单点，显式 port 手动分开）。
+packages/core/src/widgets/line/lineAnchorFollow.ts	239	date	2026-11-15	// 有效沿边参数：显式 port 优先；缺省 0.5（单点引出，2026-11-15 B）
+packages/core/src/widgets/line/lineAnchorFollow.ts	27	batch	批刀	* 连线锚定跟随协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 4）：
+packages/core/src/widgets/line/lineAnchorFollow.ts	258	batch	批次 3	// 用户手滑段锁定（批次 3 waypoint，docs/08 §10）：拐点用户优先——两端
+packages/core/src/widgets/line/lineAnchorFollow.ts	225	round	四轮审查	* 四轮审查：预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
+packages/core/src/widgets/line/lineAnchorFollow.ts	297	round	三轮	// 同边多自环嵌套倍率（§7.5 三轮：n 条按 id 序 1..n；缺省 1）
+packages/core/src/widgets/line/lineAnchorFollow.ts	225	review	审查	* 四轮审查：预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
+packages/core/src/widgets/line/lineAnchorIndicator.ts	14	date	2026-09-30	*  单点定义防两处漂移（2026-09-30 用户拍板统一）。 */
+packages/core/src/widgets/line/lineAnchorIndicator.ts	51	date	2026-09-29	*   边中点、抓取却按外移点判定的隐形错位，2026-09-29 修正）；
+packages/core/src/widgets/line/lineAnchorIndicator.ts	7	batch	批次 1	* line 工具悬停连接点指示器（docs/08 §10 批次 1）：悬停对象渲染四边中点
+packages/core/src/widgets/line/lineAxisMessage.ts	5	review	S2	* 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5）：纯函数。LineVm 在
+packages/core/src/widgets/line/lineCollaborators.ts	75	date	2026-11	// host 组装走 lineQuickAdd 侧工厂（2026-11 审查返工：400 行铁律）；会话
+packages/core/src/widgets/line/lineCollaborators.ts	97	round	五轮	// 端点重锚定落定重排（§7.3/§7.5 五轮：同边自环嵌套档全量重算）
+packages/core/src/widgets/line/lineCollaborators.ts	75	review	审查	// host 组装走 lineQuickAdd 侧工厂（2026-11 审查返工：400 行铁律）；会话
+packages/core/src/widgets/line/lineCollaborators.ts	75	review	返工	// host 组装走 lineQuickAdd 侧工厂（2026-11 审查返工：400 行铁律）；会话
+packages/core/src/widgets/line/lineDrawSession.ts	74	date	2026-09-21	* 松手顺序契约（外部审查，2026-09-21）：先 flush（终帧必达）再清 drawingId
+packages/core/src/widgets/line/lineDrawSession.ts	187	date	2026-09	// 新线线型/线宽读会话默认（初始 ELBOWED——2026-09 拍板：现代白板默认正交折线；
+packages/core/src/widgets/line/lineDrawSession.ts	244	date	2026-09-21	// 2026-09-21）：快速拉线（down→move→up <34ms）points 停在初始
+packages/core/src/widgets/line/lineDrawSession.ts	373	batch	批次 1	// 工具保持激活（docs/08 §10 批次 1，参考同款）：连续画线不必反复切工具；
+packages/core/src/widgets/line/lineDrawSession.ts	310	round	四轮	// 同边多自环嵌套档（§7.5 四轮：预览与落库同源——live 传当帧锚定，
+packages/core/src/widgets/line/lineDrawSession.ts	37	review	审查	/** 拉线过程路由落库节流（外部审查：每个 pointermove 全量写 Yjs 无节流） */
+packages/core/src/widgets/line/lineDrawSession.ts	74	review	审查	* 松手顺序契约（外部审查，2026-09-21）：先 flush（终帧必达）再清 drawingId
+packages/core/src/widgets/line/lineDrawSession.ts	243	review	审查	// drawingId 查 model，先置空会让 flush 静默失效（外部审查揪出，
+packages/core/src/widgets/line/lineDrawSession.ts	243	review	揪出	// drawingId 查 model，先置空会让 flush 静默失效（外部审查揪出，
+packages/core/src/widgets/line/lineEndpointDrag.ts	28	date	2026-10-05	* 端点拖拽协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 5）：
+packages/core/src/widgets/line/lineEndpointDrag.ts	28	batch	批刀	* 端点拖拽协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 5）：
+packages/core/src/widgets/line/lineEndpointDrag.ts	29	batch	批次 2	* 单选连线拖端点手柄重锚定 / 拖离解绑（批次 2）。previewRoute 视觉预览 +
+packages/core/src/widgets/line/lineEndpointDrag.ts	229	batch	批次 3	// 端点重锚定 = 回自动路由（pinned 复位，docs/08 §10 批次 3）
+packages/core/src/widgets/line/lineEndpointDrag.ts	40	round	五轮	/** 落定重排回调（specs/flowchart-closeout §7.3/§7.5 五轮：端点重锚定改变
+packages/core/src/widgets/line/lineEndpointDrag.ts	148	round	四轮	// 同边多自环嵌套档（§7.5 四轮）：预览走 previewRoute 不写 model
+packages/core/src/widgets/line/lineEndpointDrag.ts	254	round	五轮	// 落定重排（§7.3/§7.5 五轮）：端点重锚定可能改变同边自环嵌套档（拖成
+packages/core/src/widgets/line/lineEndpointDrag.ts	31	review	审查	* 外部审查 S1）。命中判定（hitWidget ①③ 共用）经 host 回调。
+packages/core/src/widgets/line/lineEndpointDrag.ts	31	review	S1	* 外部审查 S1）。命中判定（hitWidget ①③ 共用）经 host 回调。
+packages/core/src/widgets/line/lineEndpointDrag.ts	80	review	审查	// pointercancel → Up 同款收尾（pending 落库语义对打断安全，外部审查 S1）
+packages/core/src/widgets/line/lineEndpointDrag.ts	80	review	S1	// pointercancel → Up 同款收尾（pending 落库语义对打断安全，外部审查 S1）
+packages/core/src/widgets/line/lineEndpointHandles.ts	7	date	2026-09-30	* 连线端点手柄（docs/08 §10 批次 2，2026-09-30 用户拍板统一）：单选连线时
+packages/core/src/widgets/line/lineEndpointHandles.ts	7	batch	批次 2	* 连线端点手柄（docs/08 §10 批次 2，2026-09-30 用户拍板统一）：单选连线时
+packages/core/src/widgets/line/lineGeometry.ts	135	date	2026-10-16	/** 旋转感知的出线方向（docs/05 §8，2026-10-16 用户实测揪出穿体）：边法向随 θ
+packages/core/src/widgets/line/lineGeometry.ts	245	date	2026-09-30	* 段身抓取（2026-09-30 参考演示视频对齐）：线身任意点按住即拖所在段——
+packages/core/src/widgets/line/lineGeometry.ts	211	batch	批次 3	// 段几何（docs/08 §10 批次 3）：段中点手柄渲染 / hover 命中 / E2E 探针共用一份事实
+packages/core/src/widgets/line/lineGeometry.ts	135	review	揪出	/** 旋转感知的出线方向（docs/05 §8，2026-10-16 用户实测揪出穿体）：边法向随 θ
+packages/core/src/widgets/line/lineGhostPreview.ts	19	date	2026-10-02	*  line = 灰线连已有形状（方向被占，2026-10-02 参考视频） */
+packages/core/src/widgets/line/lineGhostPreview.ts	31	date	2026-10-02	*  （正对或交替错开——调用方算好，2026-10-02），灰线画 routeElbow 真实
+packages/core/src/widgets/line/lineGhostPreview.ts	50	date	2026-10-02	*  （routeElbow 预演——偏移布局下预览即点击后将创建的拐弯线，2026-10-02
+packages/core/src/widgets/line/lineGhostPreview.ts	7	batch	批次 2	* quick-add 影子预览（docs/08 §10 批次 2，参考同款）：hover 快捷按钮时
+packages/core/src/widgets/line/lineHandles.ts	12	date	2026-09-29	*  挤作一团（2026-09-29 用户实测截图——视觉混乱被感知为「段条缺失/错位」） */
+packages/core/src/widgets/line/lineHandles.ts	44	date	2026-10-02	/** quick-add 新形状近边与源锚点的间距（2026-10-02 用户拍板：70 偏短加长；
+packages/core/src/widgets/line/lineHandles.ts	55	date	2026-10-03	*  被用户实测报重叠：240 宽卡仅偏 72 仍叠一大半，2026-10-03 修正） */
+packages/core/src/widgets/line/lineHandles.ts	61	date	2026-10-02	* quick-add 交替落位槽位偏移（2026-10-02 参考视频第 3 段）：方向上已有
+packages/core/src/widgets/line/lineHandles.ts	77	date	2026-10-02	* 胶囊手柄锚点（渲染/抓取/hover/探针的单一事实源，2026-10-02 参考规格）：
+packages/core/src/widgets/line/lineHandles.ts	83	date	2026-11	* - anchored（2026-11 近形禁拖）：锚定端相邻段不出胶囊（segmentBodyGrabbable
+packages/core/src/widgets/line/lineHandles.ts	175	date	2026-11	*  锚定端点 ≤ 此值不响应拖拽。2026-11 二次拍板：首版「锚定端相邻段全禁」
+packages/core/src/widgets/line/lineHandles.ts	181	date	2026-11	* 段是否可抓取拖拽（线身段滑移/胶囊/hover 光标三处共用单源，2026-11
+packages/core/src/widgets/line/lineHandles.ts	188	date	2026-11	*   短段兜底只作用于锚定侧（自由端短段不受限——2026-11 三轮审查 P1 修正：
+packages/core/src/widgets/line/lineHandles.ts	239	date	2026-09-30	* - 唯一段（两点线，2026-09-30 视频实锤）：两端保持 + **拆五点**——锚点各伸
+packages/core/src/widgets/line/lineHandles.ts	241	date	2026-09-30	* - 首/末段（2026-09-30 拍板两档 → 2026-11 用户反转：**锚定端相邻段经
+packages/core/src/widgets/line/lineHandles.ts	241	date	2026-11	* - 首/末段（2026-09-30 拍板两档 → 2026-11 用户反转：**锚定端相邻段经
+packages/core/src/widgets/line/lineHandles.ts	152	batch	Batch 1	/** scale = 屏幕像素→世界单位换算（Batch 1 · 1.8③：外移量屏幕恒定——
+packages/core/src/widgets/line/lineHandles.ts	228	batch	批次 3	// 段滑移（docs/08 §10 批次 3 waypoint，用户拍板参考图二 U 形）
+packages/core/src/widgets/line/lineHandles.ts	159	round	一轮	*  只沿 join 法向外移 24/scale——反馈层统一轮廓锚点后（specs/flowchart-closeout
+packages/core/src/widgets/line/lineHandles.ts	188	round	三轮审查	*   短段兜底只作用于锚定侧（自由端短段不受限——2026-11 三轮审查 P1 修正：
+packages/core/src/widgets/line/lineHandles.ts	188	review	审查	*   短段兜底只作用于锚定侧（自由端短段不受限——2026-11 三轮审查 P1 修正：
+packages/core/src/widgets/line/lineHandles.ts	239	review	实锤	* - 唯一段（两点线，2026-09-30 视频实锤）：两端保持 + **拆五点**——锚点各伸
+packages/core/src/widgets/line/lineHitTest.ts	57	date	2026-10-08	/** 连线拾取排除项（两段循环共用）：PEN 不参与（2026-10-08 用户拍板）——画笔元素
+packages/core/src/widgets/line/lineHoverMath.ts	23	date	2026-11	*  自 lineHoverOverlay 拆入，2026-11 审查返工批 400 行铁律） */
+packages/core/src/widgets/line/lineHoverMath.ts	34	date	2026-11	/** 线锚定标记（近形禁拖门控源，2026-11）：锚定端相邻段不可抓/不出胶囊——
+packages/core/src/widgets/line/lineHoverMath.ts	12	batch	批次 2	/** 连线悬停几何域（docs/08 §10 批次 2/3）：外移点坐标/快照、最近外移点、
+packages/core/src/widgets/line/lineHoverMath.ts	23	batch	批 400	*  自 lineHoverOverlay 拆入，2026-11 审查返工批 400 行铁律） */
+packages/core/src/widgets/line/lineHoverMath.ts	23	review	审查	*  自 lineHoverOverlay 拆入，2026-11 审查返工批 400 行铁律） */
+packages/core/src/widgets/line/lineHoverMath.ts	23	review	返工	*  自 lineHoverOverlay 拆入，2026-11 审查返工批 400 行铁律） */
+packages/core/src/widgets/line/lineHoverOverlay.ts	24	date	2026-10-05	* 连线悬停/选中浮层协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 2）：
+packages/core/src/widgets/line/lineHoverOverlay.ts	138	date	2026-10-02	// onStateChanged$ 不得把手柄 show 回来——2026-10-02 实测编辑框内
+packages/core/src/widgets/line/lineHoverOverlay.ts	162	date	2026-10-08	// 不出四向连接点（只留选中框）：无 quick-add 资格——画笔（2026-10-08 用户
+packages/core/src/widgets/line/lineHoverOverlay.ts	257	date	2026-11	// 近形禁拖（2026-11）：锚定端相邻段不高亮不出光标（与抓取同源）
+packages/core/src/widgets/line/lineHoverOverlay.ts	24	batch	批刀	* 连线悬停/选中浮层协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 2）：
+packages/core/src/widgets/line/lineHoverOverlay.ts	151	batch	批次 3	// 单选连线：端点手柄（拖拽重锚定/解绑）+ 段中点手柄（批次 3 选中态复刻）；
+packages/core/src/widgets/line/lineHoverOverlay.ts	170	batch	批次 2	// 非 LINE 形状（docs/08 §10 批次 2，参考同款）：四向连接点**常显**——
+packages/core/src/widgets/line/lineHoverOverlay.ts	227	batch	批次 2	* cursor 模式指针移动（docs/08 §10 批次 2，参考同款状态机）：
+packages/core/src/widgets/line/lineHoverOverlay.ts	241	batch	批次 3	// 单选连线（批次 3 选中态复刻）：端点/段中点 hover 高亮——与快捷创建点
+packages/core/src/widgets/line/lineMessageDraft.ts	17	batch	批次 2	* 消息拉线路径（specs/sequence-diagram §4.4 / §4.6，批次 2）：有拉线策略时，
+packages/core/src/widgets/line/lineModel.ts	11	batch	Batch 2	readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.LINE.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/line/lineOptions.ts	13	date	2026-10-14	/** 线宽四档（2026-10-14 线宽笔宽批）：1/2/4/8，默认 2——icon 粗细横线示意；
+packages/core/src/widgets/line/linePath.ts	14	date	2026-09	* （2026-09 用户实测揪出）。
+packages/core/src/widgets/line/linePath.ts	22	date	2026-09-30	/** 视觉端点空隙（世界像素，2026-09-30 用户拍板两轮定稿）：线两端不直接顶到
+packages/core/src/widgets/line/linePath.ts	10	batch	批次 4	* 视图语义路径：STRAIGHT = 首尾两点；CURVE = 贝塞尔 flatten 折线（批次 4）。
+packages/core/src/widgets/line/linePath.ts	55	batch	批次 4	// 曲线线型（docs/08 §4 批次 4，参考图三 S 形）：三次贝塞尔
+packages/core/src/widgets/line/linePath.ts	14	review	揪出	* （2026-09 用户实测揪出）。
+packages/core/src/widgets/line/lineQuickAdd.ts	31	date	2026-10-05	* quick-add 协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 3）：
+packages/core/src/widgets/line/lineQuickAdd.ts	34	date	2026-10-02	* 错开——参考2026-10-02 视频三段合并，docs/08 §10）。
+packages/core/src/widgets/line/lineQuickAdd.ts	153	date	2026-10-03	// 每 move 一次 Yjs 全量 points 重写，外部审查 P1 2026-10-03）
+packages/core/src/widgets/line/lineQuickAdd.ts	189	date	2026-10-02	* 一上一下交替错开），连线锚定两端（参考2026-10-02 视频三段合并）。
+packages/core/src/widgets/line/lineQuickAdd.ts	336	date	2026-10-02	/** 源元素某边的已有出线数（交替落位的分支成员计数，2026-10-02）：双端
+packages/core/src/widgets/line/lineQuickAdd.ts	31	batch	批刀	* quick-add 协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 3）：
+packages/core/src/widgets/line/lineQuickAdd.ts	146	review	审查	// 清理与落库，但 moved<4 不触发 quick-add（打断不是点击，外部审查 S1）
+packages/core/src/widgets/line/lineQuickAdd.ts	146	review	S1	// 清理与落库，但 moved<4 不触发 quick-add（打断不是点击，外部审查 S1）
+packages/core/src/widgets/line/lineQuickAdd.ts	153	review	审查	// 每 move 一次 Yjs 全量 points 重写，外部审查 P1 2026-10-03）
+packages/core/src/widgets/line/lineQuickAdd.ts	175	review	复审	// settle 删除（复审探针实锤：裸退会让零长线残留模型）
+packages/core/src/widgets/line/lineQuickAdd.ts	175	review	实锤	// settle 删除（复审探针实锤：裸退会让零长线残留模型）
+packages/core/src/widgets/line/lineQuickAdd.ts	281	review	实锤	// 1 槽；方向空闲 → 正对（偏移 0）。正对位被分支成员占照样建新（视频实锤）
+packages/core/src/widgets/line/lineQuickAddHost.ts	5	date	2026-11	* quick-add 宿主契约与组装（自 lineQuickAdd/lineService 拆出，2026-11 审查
+packages/core/src/widgets/line/lineQuickAddHost.ts	33	date	2026-11-15	*  落定后全量重排（避障/自环）；同边多线已按 2026-11-15 B 默认 0.5 单点，
+packages/core/src/widgets/line/lineQuickAddHost.ts	5	review	审查	* quick-add 宿主契约与组装（自 lineQuickAdd/lineService 拆出，2026-11 审查
+packages/core/src/widgets/line/lineQuickAddHost.ts	6	review	返工	* 返工批——400 行铁律；host 窄面与工厂就近同文件）：
+packages/core/src/widgets/line/lineRoute.ts	15	date	2026-10-16	*  首段对 startNode / 末段对 endNode 豁免（2026-10-16 旋转穿体修复）：
+packages/core/src/widgets/line/lineRoute.ts	46	date	2026-09-28	* 锚定端最短进入段（docs/08 §4，2026-09-28 用户实测）：锚定端的进入段
+packages/core/src/widgets/line/lineRoute.ts	68	date	2026-09-28	* 贴边检测（docs/08 §4，2026-09-28 用户实测）：水平段与障碍顶/底边**重合**、
+packages/core/src/widgets/line/lineRoute.ts	241	date	2026-09-28	// 绕行候选（2026-09-28 用户实测：A 高 B 低的底-底连接，走廊候选全被两端
+packages/core/src/widgets/line/lineRoute.ts	261	date	2026-09-28	// (s1.x, laneY) 角点会产出斜线段——正交路由不允许，2026-09-28）
+packages/core/src/widgets/line/lineRoute.ts	358	batch	批次 3	* pinned 路由（docs/08 §10 批次 3）：用户手滑段后拐点优先——两端锚点重贴
+packages/core/src/widgets/line/lineRoute.ts	29	review	实锤	// → 不豁免，保持旧判定（否则「首段穿障碍」的短路由被放行——E2E 回归实锤）
+packages/core/src/widgets/line/lineSegTextSlide.ts	25	date	2026-10-05	* 线上文字/段滑移协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 6）：
+packages/core/src/widgets/line/lineSegTextSlide.ts	174	date	2026-09-30	* textRatio；位移 < 4px = 点击无语义（2026-09-30 拍板：双击连线才进编辑）。
+packages/core/src/widgets/line/lineSegTextSlide.ts	221	date	2026-09-30	// 单击无语义（2026-09-30 拍板：双击连线才进文字编辑），但文字须回提交态
+packages/core/src/widgets/line/lineSegTextSlide.ts	238	date	2026-11	* 锚定端相邻的首/末段不可抓（2026-11 用户拍板「靠近图形不让拖拽」——
+packages/core/src/widgets/line/lineSegTextSlide.ts	267	date	2026-11	// 近形禁拖门控（2026-11 二次拍板：抓取点距锚定端 >30 屏幕像素才可拖，
+packages/core/src/widgets/line/lineSegTextSlide.ts	337	date	2026-09-30	// 点击无语义，但恢复段条——grab 时已 hide（2026-09-30 用户实测：单击
+packages/core/src/widgets/line/lineSegTextSlide.ts	25	batch	批刀	* 线上文字/段滑移协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 6）：
+packages/core/src/widgets/line/lineSegTextSlide.ts	26	batch	批次 3	* - 文字滑移（批次 3，docs/08 §6）：按住文字沿路径拖动 → textRatio 视觉
+packages/core/src/widgets/line/lineSegTextSlide.ts	28	batch	批次 3	* - 段滑移（批次 3 waypoint，docs/08 §10）：按住段身沿法向平移该段，
+packages/core/src/widgets/line/lineSegTextSlide.ts	203	batch	批次 3	// 这是交互层视觉规格——docs/08 §6 批次 3）
+packages/core/src/widgets/line/lineSegTextSlide.ts	233	batch	批次 3	* 段滑移抓取（批次 3 waypoint，docs/08 §10）：
+packages/core/src/widgets/line/lineSegTextSlide.ts	223	round	二轮返工	// 不拉回则文字停在预览位与数据分离（拐点/段滑移同款，二轮返工）
+packages/core/src/widgets/line/lineSegTextSlide.ts	341	round	二轮返工	// 广播纠正，不拉回则线停在预览位与数据分离（拐点同款，二轮返工）
+packages/core/src/widgets/line/lineSegTextSlide.ts	31	review	审查	* 收尾（moved<4 均无副作用，对打断安全，外部审查 S1）。
+packages/core/src/widgets/line/lineSegTextSlide.ts	31	review	S1	* 收尾（moved<4 均无副作用，对打断安全，外部审查 S1）。
+packages/core/src/widgets/line/lineSegTextSlide.ts	187	review	审查	// pointercancel → Up 同款收尾（moved<4 本就无操作，对打断安全，外部审查 S1）
+packages/core/src/widgets/line/lineSegTextSlide.ts	187	review	S1	// pointercancel → Up 同款收尾（moved<4 本就无操作，对打断安全，外部审查 S1）
+packages/core/src/widgets/line/lineSegTextSlide.ts	223	review	返工	// 不拉回则文字停在预览位与数据分离（拐点/段滑移同款，二轮返工）
+packages/core/src/widgets/line/lineSegTextSlide.ts	294	review	审查	// pointercancel → Up 同款收尾（moved<4 仅恢复段条，对打断安全，外部审查 S1）
+packages/core/src/widgets/line/lineSegTextSlide.ts	294	review	S1	// pointercancel → Up 同款收尾（moved<4 仅恢复段条，对打断安全，外部审查 S1）
+packages/core/src/widgets/line/lineSegTextSlide.ts	341	review	返工	// 广播纠正，不拉回则线停在预览位与数据分离（拐点同款，二轮返工）
+packages/core/src/widgets/line/lineSegmentHandles.ts	10	date	2026-10-02	* 锚点 = capsuleAnchors 单一事实源（2026-10-02 参考规格）：无字 = 每主段
+packages/core/src/widgets/line/lineSegmentHandles.ts	36	date	2026-11	*  （2026-11 近形禁拖：锚定端相邻段不出胶囊——与抓取 segmentBodyGrabbable 同源） */
+packages/core/src/widgets/line/lineSegmentHandles.ts	8	batch	批次 3	* 线段中点手柄（docs/08 §10 批次 3，参考同款）：单选连线时的蓝色胶囊
+packages/core/src/widgets/line/lineSelectHandles.ts	18	date	2026-11	* capsuleAnchors（无字主段中点 / 有字文字两侧各一；锚定端相邻段不出胶囊，2026-11
+packages/core/src/widgets/line/lineSelfLoopSpan.ts	7	date	2026-11-15	* 同边多线自动错开已在 2026-11-15 产品拍板 B 中取消：所有非显式 port 的线端
+packages/core/src/widgets/line/lineService.ts	36	date	2026-09-30	* 线上文字：双击已选中的线 → 在双击位置 ratio 处编辑（onLineDblClick，2026-09-30
+packages/core/src/widgets/line/lineService.ts	43	date	2026-09	/** 工具默认线型（会话级，docs/04 §2——新线默认 ELBOWED 是 2026-09 拍板）：
+packages/core/src/widgets/line/lineService.ts	132	date	2026-10-02	// 已显示的端点圆/段条——2026-10-02 实测编辑框内压着胶囊手柄）
+packages/core/src/widgets/line/lineService.ts	199	date	2026-09-30	// 双击连线进文字编辑（2026-09-30 拍板：单击一律不进编辑）：原生 dblclick
+packages/core/src/widgets/line/lineService.ts	223	date	2026-09-30	*  会话 moved<4 无操作，随后本事件接管（2026-09-30 拍板：单击不进编辑） */
+packages/core/src/widgets/line/lineService.ts	80	batch	批刀	/** 悬停/选中浮层协作者（A1 整理批刀 2：指示器/端点圆/段条/幽灵预览 + 快照） */
+packages/core/src/widgets/line/lineService.ts	84	batch	批刀	/** quick-add 协作者（A1 整理批刀 3：连接点手势 + quickAddPlan 单一决策） */
+packages/core/src/widgets/line/lineService.ts	86	batch	批刀	/** 锚定跟随协作者（A1 整理批刀 4：reattach/rerouteLine/previewFollow/unbind） */
+packages/core/src/widgets/line/lineService.ts	88	batch	批刀	/** 端点拖拽协作者（A1 整理批刀 5：重锚定/解绑手势） */
+packages/core/src/widgets/line/lineService.ts	90	batch	批刀	/** 文字/段滑移协作者（A1 整理批刀 6：textRatio 滑移 + waypoint 段滑移） */
+packages/core/src/widgets/line/lineService.ts	108	batch	Batch 1	// 手势取消（Batch 1 · 1.9）：打断 ≠ 点击——settle 清零长草稿线（up 同款收尾；
+packages/core/src/widgets/line/lineService.ts	114	batch	批刀	/** 线上文字编辑协作者（A1 整理批刀 1：TipTap 生命周期/节流落库/镂空喂框） */
+packages/core/src/widgets/line/lineService.ts	264	batch	批次 3	/** dev 探针：段中点手柄快照（null = 未显示；E2E 断言段几何，批次 3） */
+packages/core/src/widgets/line/lineService.ts	269	batch	批次 3	/** dev 探针：hover 段下标（null = 无 hover，批次 3） */
+packages/core/src/widgets/line/lineService.ts	274	batch	批次 3	/** dev 探针：hover 端点下标（0 起点/1 终点，null = 无 hover，批次 3） */
+packages/core/src/widgets/line/lineService.ts	305	batch	批次 2	* 连线手势下探（docs/08 §10 批次 2，selector.onPointerDown 首行调用）：
+packages/core/src/widgets/line/lineService.ts	226	review	审查	// 的双击，坐标换算到画布后若线恰在其后方会误进编辑（外部审查 A3）
+packages/core/src/widgets/line/lineTextEditor.ts	11	date	2026-10-05	* 线上文字编辑协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 1——照
+packages/core/src/widgets/line/lineTextEditor.ts	12	date	2026-10-06	* MindNodeEditor 先例；2026-10-06 编辑会话批 2 收编统一 EditingService）：
+packages/core/src/widgets/line/lineTextEditor.ts	25	date	2026-10-02	*  editingId 守卫不再 show——2026-10-02 实测编辑框内压着胶囊手柄） */
+packages/core/src/widgets/line/lineTextEditor.ts	86	date	2026-10	// 编辑态选框（参考复刻，2026-10 用户拍板透明底）：透明底 + 功能蓝描边
+packages/core/src/widgets/line/lineTextEditor.ts	148	date	2026-10-02	// 状态（双击后首键前线穿框/双显的窗口期，2026-10-02 实测揪出）
+packages/core/src/widgets/line/lineTextEditor.ts	11	batch	批刀	* 线上文字编辑协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 1——照
+packages/core/src/widgets/line/lineTextEditor.ts	12	batch	批 2	* MindNodeEditor 先例；2026-10-06 编辑会话批 2 收编统一 EditingService）：
+packages/core/src/widgets/line/lineTextEditor.ts	148	review	揪出	// 状态（双击后首键前线穿框/双显的窗口期，2026-10-02 实测揪出）
+packages/core/src/widgets/line/lineVm.ts	48	date	2026-10-02	* 文字大一圈，且新文字未落库时 bbox 不存在（线会从框下穿过，2026-10-02 实测）。
+packages/core/src/widgets/line/lineVm.ts	143	date	2026-09-30	// 视觉路径两端收缩（2026-09-30 用户拍板留隙）：线不直接顶到元素，端点
+packages/core/src/widgets/line/lineVm.ts	154	date	2026-10-02	//（2026-10-02 用户实测揪出）
+packages/core/src/widgets/line/lineVm.ts	311	date	2026-10-03	*  隐式链，删任何一处上游 show 即真冻结（外部审查 A2，2026-10-03） */
+packages/core/src/widgets/line/lineVm.ts	345	date	2026-09-20	/** 线不可整体拖动/缩放（2026-09-20 用户拍板对齐既有设计，docs/08 §3 修订）：
+packages/core/src/widgets/line/lineVm.ts	205	batch	批次 4	// 曲线（批次 4）：piece = flattenCurve 采样折线，逐点连线（弦高误差
+packages/core/src/widgets/line/lineVm.ts	274	batch	批次 3	// 菱形箭头（docs/05 §5 第四种，批次 3 落地）：长轴沿箭向、前顶点贴 tip
+packages/core/src/widgets/line/lineVm.ts	302	batch	批次 3	/** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6 批次 3）。
+packages/core/src/widgets/line/lineVm.ts	150	review	审查	// 线会从文字两端穿过（外部审查揪出）。Text 实例常驻复用（文字不变只挪位置，
+packages/core/src/widgets/line/lineVm.ts	150	review	揪出	// 线会从文字两端穿过（外部审查揪出）。Text 实例常驻复用（文字不变只挪位置，
+packages/core/src/widgets/line/lineVm.ts	154	review	揪出	//（2026-10-02 用户实测揪出）
+packages/core/src/widgets/line/lineVm.ts	311	review	审查	*  隐式链，删任何一处上游 show 即真冻结（外部审查 A2，2026-10-03） */
+packages/core/src/widgets/line/lineVmHit.ts	22	batch	Batch 1	// 屏幕恒定容差（Batch 1 · 1.8①）：worldTransform.a = 全局缩放（含 viewport
+packages/core/src/widgets/line/lineVmHit.ts	28	batch	批次 3	/** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6 批次 3）。
+packages/core/src/widgets/line/lineVmText.ts	132	date	2026-10-02	*   2026-10-02 实测揪出）；
+packages/core/src/widgets/line/lineVmText.ts	132	review	揪出	*   2026-10-02 实测揪出）；
+packages/core/src/widgets/line/lineVmText.ts	134	review	审查	*   会窄 40%，线会从文字两端穿过（外部审查揪出）。
+packages/core/src/widgets/line/lineVmText.ts	134	review	揪出	*   会窄 40%，线会从文字两端穿过（外部审查揪出）。
+packages/core/src/widgets/pen/penModel.ts	19	batch	Batch 2	readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.PEN.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/pen/penService.ts	32	date	2026-10-14	/** 笔宽四档（线宽笔宽批 2026-10-14）：2/4/8/12，默认 4——icon 圆点大小示意；
+packages/core/src/widgets/pen/penService.ts	32	batch	批 2026	/** 笔宽四档（线宽笔宽批 2026-10-14）：2/4/8/12，默认 4——icon 圆点大小示意；
+packages/core/src/widgets/sequence/activationService.ts	28	batch	批次 3	* 激活条创建手势（specs/sequence-diagram §7.1，批次 3）：`DragCreateServiceBase`
+packages/core/src/widgets/sequence/lifelineService.ts	21	batch	批次 1	* 生命线工具（specs/sequence-diagram §6，批次 1）：DragCreateServiceBase 模板——
+packages/core/src/widgets/sequence/sequenceOps.ts	11	review	S6	/** 恒定宽度（世界 px）：任何缩放路径落库不变（S6） */
+packages/core/src/widgets/sequence/sequenceService.ts	149	review	S7	/** 落点绑定判定并落库（§5.1）——只在事务内调用（S7）。只看选区里的激活条；条与
+packages/core/src/widgets/shape/shapeGeometry.ts	181	date	2026-10-10	/** autoHeight 撑高公式（docs/17 §6，2026-10-10 四点拍板；与 insetRectOf 单源同
+packages/core/src/widgets/shape/shapeGeometry.ts	103	round	32 轮审查	// D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（32 轮审查 🟠：无界侵蚀 ×
+packages/core/src/widgets/shape/shapeGeometry.ts	103	review	审查	// D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（32 轮审查 🟠：无界侵蚀 ×
+packages/core/src/widgets/shape/shapeModel.ts	11	batch	Batch 2	readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.SHAPE.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/shape/shapeOutline.ts	8	round	2 轮	* 形状轮廓锚点（specs/flowchart-closeout §7.2 轮廓交点，G-04）：
+packages/core/src/widgets/shape/shapePath.ts	19	round	33 轮审查	* 形状路径绘制（docs/04 §8.2）——从 shapeVm 抽离的纯路径生成（33 轮审查 🟡-2
+packages/core/src/widgets/shape/shapePath.ts	129	round	32 轮审查	// 在圆心外 2r 处，中点精确，同端帽口径）。**r 下钳 w**（32 轮审查 🟠：扁高
+packages/core/src/widgets/shape/shapePath.ts	165	round	32 轮审查	// 32 轮审查勘误。小形状钳 h×0.15 防波深吃满）
+packages/core/src/widgets/shape/shapePath.ts	19	review	审查	* 形状路径绘制（docs/04 §8.2）——从 shapeVm 抽离的纯路径生成（33 轮审查 🟡-2
+packages/core/src/widgets/shape/shapePath.ts	19	review	🟡-2	* 形状路径绘制（docs/04 §8.2）——从 shapeVm 抽离的纯路径生成（33 轮审查 🟡-2
+packages/core/src/widgets/shape/shapePath.ts	129	review	审查	// 在圆心外 2r 处，中点精确，同端帽口径）。**r 下钳 w**（32 轮审查 🟠：扁高
+packages/core/src/widgets/shape/shapePath.ts	165	review	审查	// 32 轮审查勘误。小形状钳 h×0.15 防波深吃满）
+packages/core/src/widgets/shape/shapeVm.ts	18	round	32 轮审查	// 纯几何单源抽离至 shapeGeometry（32 轮审查 🟡-3）——re-export 保旧 import 路径
+packages/core/src/widgets/shape/shapeVm.ts	18	review	审查	// 纯几何单源抽离至 shapeGeometry（32 轮审查 🟡-3）——re-export 保旧 import 路径
+packages/core/src/widgets/shape/shapeVm.ts	18	review	🟡-3	// 纯几何单源抽离至 shapeGeometry（32 轮审查 🟡-3）——re-export 保旧 import 路径
+packages/core/src/widgets/sticky/stickyModel.ts	11	batch	Batch 2	readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.STICKY.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/sticky/stickyVm.ts	35	date	2026-09	/** 便签色值归一：hex 直用，旧语义名映射（2026-09 数据模型统一 hex） */
+packages/core/src/widgets/text/textCommit.ts	18	date	2026-10-10	*  SHAPE 走 autoHeight 分流（docs/17 §6 四点拍板，2026-10-10） */
+packages/core/src/widgets/text/textCommit.ts	44	batch	Batch 1	// 数据矩形（Batch 1 · 1.7）：测高输入与渲染折行输入（next.width）同源——
+packages/core/src/widgets/text/textModel.ts	11	batch	Batch 2	readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.TEXT.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/text/textService.ts	111	date	2026-09-20	*  便签双击无反应，2026-09-20 补；SHAPE 接入 2026-10-07 docs/17 §6） */
+packages/core/src/widgets/text/textService.ts	111	date	2026-10-07	*  便签双击无反应，2026-09-20 补；SHAPE 接入 2026-10-07 docs/17 §6） */
+packages/core/src/widgets/text/textService.ts	175	date	2026-10-16	// STICKY：编辑框盖满整张便签（2026-10-16 用户实测揪出「只盖一角」——
+packages/core/src/widgets/text/textService.ts	32	batch	批 1	* flush/空文本策略已上收 EditingService（批 1），本服务只声明各类型的编辑事实
+packages/core/src/widgets/text/textService.ts	175	review	揪出	// STICKY：编辑框盖满整张便签（2026-10-16 用户实测揪出「只盖一角」——
+packages/core/src/widgets/text/textVm.ts	21	date	2026-10-16	// （缺档时触发钮落 FALLBACK 圆点，2026-10-16 用户实测揪出）
+packages/core/src/widgets/text/textVm.ts	21	review	揪出	// （缺档时触发钮落 FALLBACK 圆点，2026-10-16 用户实测揪出）
+packages/core/src/widgets/tree/connector/mind.ts	168	phase	Phase 2	// —— 竖向镜像（specs/tree-diagrams §6.3，Phase 2）：横向命令经 (x,y) 互换
+packages/core/src/widgets/tree/debug/treeNodesDebug.ts	6	review	审查	* 树节点 dev 探针（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/debug/treeNodesDebug.ts	6	review	返工	* 树节点 dev 探针（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/debug/treeNodesDebug.ts	6	review	P0-6	* 树节点 dev 探针（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/drag/treeDragController.ts	22	date	2026-10-06	* 脑图拖拽重排协作者（自 treeService 拆出，2026-10-06 批刀 2）：docs/11 §6——
+packages/core/src/widgets/tree/drag/treeDragController.ts	272	date	2026-09-20	*  （用户实测揪出，2026-09-20） */
+packages/core/src/widgets/tree/drag/treeDragController.ts	22	batch	批刀	* 脑图拖拽重排协作者（自 treeService 拆出，2026-10-06 批刀 2）：docs/11 §6——
+packages/core/src/widgets/tree/drag/treeDragController.ts	273	batch	Batch 1	/** 手势取消（Batch 1 · 1.9）：pointercancel/blur/切工具——只收会话与视觉
+packages/core/src/widgets/tree/drag/treeDragController.ts	146	review	审查	// 拖影管理拆至 drag/treeDragGhost.ts（审查返工 P0-6 保 400 行；语义逐字
+packages/core/src/widgets/tree/drag/treeDragController.ts	146	review	返工	// 拖影管理拆至 drag/treeDragGhost.ts（审查返工 P0-6 保 400 行；语义逐字
+packages/core/src/widgets/tree/drag/treeDragController.ts	146	review	P0-6	// 拖影管理拆至 drag/treeDragGhost.ts（审查返工 P0-6 保 400 行；语义逐字
+packages/core/src/widgets/tree/drag/treeDragController.ts	172	review	揪出	this.startGhost(); // 拖动成立才建拖影（按下即建 = 单击闪现拖拽视觉，用户实测揪出）
+packages/core/src/widgets/tree/drag/treeDragController.ts	272	review	揪出	*  （用户实测揪出，2026-09-20） */
+packages/core/src/widgets/tree/drag/treeDragController.ts	303	review	揪出	// 拖拽后选中态闪到根节点，用户实测揪出）
+packages/core/src/widgets/tree/drag/treeDragGhost.ts	7	review	审查	* 树拖拽拖影管理（自 treeDragController 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/drag/treeDragGhost.ts	7	review	返工	* 树拖拽拖影管理（自 treeDragController 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/drag/treeDragGhost.ts	7	review	P0-6	* 树拖拽拖影管理（自 treeDragController 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/drop/dropArea.ts	24	phase	Phase 2	* 树形图族（specs/tree-diagrams §8.3）：轴参数化（横/竖）在 Phase 2 落位。
+packages/core/src/widgets/tree/drop/preview.ts	168	review	审查	// 圆角拐角（审查返工 P1-11：此前忽略 arc——预连线与实物圆角不一致）
+packages/core/src/widgets/tree/drop/preview.ts	168	review	返工	// 圆角拐角（审查返工 P1-11：此前忽略 arc——预连线与实物圆角不一致）
+packages/core/src/widgets/tree/drop/preview.ts	168	review	P1-11	// 圆角拐角（审查返工 P1-11：此前忽略 arc——预连线与实物圆角不一致）
+packages/core/src/widgets/tree/edit/treeNodeEditor.ts	17	date	2026-10-06	* 2026-10-06 编辑会话批 3 收编统一 EditingService plain 内核）：textarea
+packages/core/src/widgets/tree/edit/treeNodeEditor.ts	17	batch	批 3	* 2026-10-06 编辑会话批 3 收编统一 EditingService plain 内核）：textarea
+packages/core/src/widgets/tree/focus/treeFocusController.ts	26	date	2026-10-06	* 脑图焦点域协作者（自 treeService 拆出，2026-10-06 批刀 3）：docs/11 §7——
+packages/core/src/widgets/tree/focus/treeFocusController.ts	218	date	2026-09	*  2026-09 单层化后节点不再自画描边——选中视觉 = SelectionVm 框
+packages/core/src/widgets/tree/focus/treeFocusController.ts	26	batch	批刀	* 脑图焦点域协作者（自 treeService 拆出，2026-10-06 批刀 3）：docs/11 §7——
+packages/core/src/widgets/tree/focus/treeFocusController.ts	137	round	三轮	// mind horizontal 沿 y；vertical / org top-down 沿 x（审查返工三轮——
+packages/core/src/widgets/tree/focus/treeFocusController.ts	137	review	审查	// mind horizontal 沿 y；vertical / org top-down 沿 x（审查返工三轮——
+packages/core/src/widgets/tree/focus/treeFocusController.ts	137	review	返工	// mind horizontal 沿 y；vertical / org top-down 沿 x（审查返工三轮——
+packages/core/src/widgets/tree/focus/treeFocusController.ts	139	phase	Phase 4	// org left-right（Phase 4）届时应走 y，接口已按 orientation 分派
+packages/core/src/widgets/tree/kinds/mind/colors.ts	8	date	2026-09	* 曾只定义未消费——全图连线/描边退化灰色（2026-09 样式审查实锤）。
+packages/core/src/widgets/tree/kinds/mind/colors.ts	27	date	2026-09-20	*  （撞色规避——按位取色在中间插入时会与既有兄弟同色，2026-09-20 收口）；
+packages/core/src/widgets/tree/kinds/mind/colors.ts	8	review	审查	* 曾只定义未消费——全图连线/描边退化灰色（2026-09 样式审查实锤）。
+packages/core/src/widgets/tree/kinds/mind/colors.ts	8	review	实锤	* 曾只定义未消费——全图连线/描边退化灰色（2026-09 样式审查实锤）。
+packages/core/src/widgets/tree/kinds/mind/style.ts	61	date	2026-09	/** mind presentation（行为冻结：与 2026-09 实现逐字段一致）。
+packages/core/src/widgets/tree/layout/mindHorizontal.ts	6	date	2026-09	* 脑图递归自排版纯函数（docs/11 §4，2026-09 实施批第一步：数学核心独立可测；
+packages/core/src/widgets/tree/layout/mindHorizontal.ts	37	date	2026-09	// 旧实现深层一律右向——左树的孙子长到父节点右侧、插在父子之间（2026-09 实测）
+packages/core/src/widgets/tree/model/treeMapModel.ts	43	batch	Batch 2	this.capabilities = entry.capabilities; // 注册表单源（Batch 2 第二刀）
+packages/core/src/widgets/tree/model/treeNodeModel.ts	55	date	2026-10-06	*  2026-10-06 收口：替代散在服务层的 8 处 as-unknown 强转） */
+packages/core/src/widgets/tree/model/treeNodeModel.ts	10	review	审查	*   整棵子树，叶编辑 = 全部祖先 O(子树) 开销（外部审查揪出的乘积版陷阱）。
+packages/core/src/widgets/tree/model/treeNodeModel.ts	10	review	揪出	*   整棵子树，叶编辑 = 全部祖先 O(子树) 开销（外部审查揪出的乘积版陷阱）。
+packages/core/src/widgets/tree/model/treeSpec.ts	16	review	审查	*  kind 可选（审查返工 P0-4）：缺省 = mind 行为（旧测试兼容）；org kind 下
+packages/core/src/widgets/tree/model/treeSpec.ts	16	review	返工	*  kind 可选（审查返工 P0-4）：缺省 = mind 行为（旧测试兼容）；org kind 下
+packages/core/src/widgets/tree/model/treeSpec.ts	16	review	P0-4	*  kind 可选（审查返工 P0-4）：缺省 = mind 行为（旧测试兼容）；org kind 下
+packages/core/src/widgets/tree/nav/mind.ts	209	phase	Phase 2	* 竖向键位映射在 Phase 2 落位（物理轴换、逻辑侧语义不变）。
+packages/core/src/widgets/tree/nav/mind.ts	254	phase	Phase 2	* mind 竖向方向键映射（specs/tree-diagrams §8.1，Phase 2）：物理键换轴、逻辑侧
+packages/core/src/widgets/tree/ops/treeOps.ts	14	date	2026-10-06	* 脑图树写 + 节点操作协作者（自 treeService 拆出，2026-10-06 批刀 1）：
+packages/core/src/widgets/tree/ops/treeOps.ts	14	batch	批刀	* 脑图树写 + 节点操作协作者（自 treeService 拆出，2026-10-06 批刀 1）：
+packages/core/src/widgets/tree/ops/treeOps.ts	56	review	审查	// kind 能力位（审查返工 P0-4）：org 不写 direction/lineColor——文案/侧向/
+packages/core/src/widgets/tree/ops/treeOps.ts	56	review	返工	// kind 能力位（审查返工 P0-4）：org 不写 direction/lineColor——文案/侧向/
+packages/core/src/widgets/tree/ops/treeOps.ts	56	review	P0-4	// kind 能力位（审查返工 P0-4）：org 不写 direction/lineColor——文案/侧向/
+packages/core/src/widgets/tree/ops/treeOps.ts	129	review	审查	// 焦点落点经 kind 导航策略（审查返工 P1-8：org 用 后兄弟→前→父、
+packages/core/src/widgets/tree/ops/treeOps.ts	129	review	返工	// 焦点落点经 kind 导航策略（审查返工 P1-8：org 用 后兄弟→前→父、
+packages/core/src/widgets/tree/ops/treeOps.ts	129	review	P1-8	// 焦点落点经 kind 导航策略（审查返工 P1-8：org 用 后兄弟→前→父、
+packages/core/src/widgets/tree/ops/treeOps.ts	209	review	审查	// kind 防御（审查返工 P0-1）：非树模型无 kind——命令层已守卫，这里兜底
+packages/core/src/widgets/tree/ops/treeOps.ts	209	review	返工	// kind 防御（审查返工 P0-1）：非树模型无 kind——命令层已守卫，这里兜底
+packages/core/src/widgets/tree/ops/treeOps.ts	209	review	P0-1	// kind 防御（审查返工 P0-1）：非树模型无 kind——命令层已守卫，这里兜底
+packages/core/src/widgets/tree/registry.ts	43	review	审查	/** 导航策略：方向键语义（返回 null = 不动）+ 删除后焦点落点（审查返工
+packages/core/src/widgets/tree/registry.ts	43	review	返工	/** 导航策略：方向键语义（返回 null = 不动）+ 删除后焦点落点（审查返工
+packages/core/src/widgets/tree/registry.ts	44	review	P1-8	*  P1-8：org 策略此前是死代码——ops 对所有 kind 都用 mind 的侧向过滤版） */
+packages/core/src/widgets/tree/registry.ts	65	review	审查	/** 落点策略的窄 host（审查返工 P1-10，spec §3.4：用结构化最小面而非
+packages/core/src/widgets/tree/registry.ts	65	review	返工	/** 落点策略的窄 host（审查返工 P1-10，spec §3.4：用结构化最小面而非
+packages/core/src/widgets/tree/registry.ts	65	review	P1-10	/** 落点策略的窄 host（审查返工 P1-10，spec §3.4：用结构化最小面而非
+packages/core/src/widgets/tree/service/treeService.ts	60	date	2026-09-26	/** 节点文本编辑 descriptor 工厂（2026-09-26 自本服务拆出、2026-10-06 批 3 收编
+packages/core/src/widgets/tree/service/treeService.ts	60	date	2026-10-06	/** 节点文本编辑 descriptor 工厂（2026-09-26 自本服务拆出、2026-10-06 批 3 收编
+packages/core/src/widgets/tree/service/treeService.ts	64	date	2026-10-06	/** 树写 + 节点操作协作者（2026-10-06 批刀 1 自本服务拆出） */
+packages/core/src/widgets/tree/service/treeService.ts	66	date	2026-10-06	/** 拖拽重排协作者（2026-10-06 批刀 2 自本服务拆出，会话状态归属协作者） */
+packages/core/src/widgets/tree/service/treeService.ts	68	date	2026-10-06	/** 焦点域协作者（2026-10-06 批刀 3 自本服务拆出，焦点状态归属协作者） */
+packages/core/src/widgets/tree/service/treeService.ts	70	date	2026-10-06	/** mind 工具域协作者（2026-10-06 批刀 4 自本服务拆出，建图与幽灵抑制归属协作者） */
+packages/core/src/widgets/tree/service/treeService.ts	33	batch	批刀	*  状态归属 TreeFocusController，批刀 3 拆出；setter 纯赋值不广播，同原字段语义） */
+packages/core/src/widgets/tree/service/treeService.ts	44	batch	批刀	/** mind 幽灵抑制（react ToolGhost 消费；工具域在 TreeToolController，批刀 4 拆出） */
+packages/core/src/widgets/tree/service/treeService.ts	60	batch	批 3	/** 节点文本编辑 descriptor 工厂（2026-09-26 自本服务拆出、2026-10-06 批 3 收编
+packages/core/src/widgets/tree/service/treeService.ts	64	batch	批刀	/** 树写 + 节点操作协作者（2026-10-06 批刀 1 自本服务拆出） */
+packages/core/src/widgets/tree/service/treeService.ts	66	batch	批刀	/** 拖拽重排协作者（2026-10-06 批刀 2 自本服务拆出，会话状态归属协作者） */
+packages/core/src/widgets/tree/service/treeService.ts	68	batch	批刀	/** 焦点域协作者（2026-10-06 批刀 3 自本服务拆出，焦点状态归属协作者） */
+packages/core/src/widgets/tree/service/treeService.ts	70	batch	批刀	/** mind 工具域协作者（2026-10-06 批刀 4 自本服务拆出，建图与幽灵抑制归属协作者） */
+packages/core/src/widgets/tree/service/treeService.ts	169	batch	批刀	// ---- mind 工具：建图与幽灵抑制（docs/11 §8；工具域在 TreeToolController，批刀 4 拆出） ----
+packages/core/src/widgets/tree/service/treeService.ts	188	batch	批刀	/** 获取当前焦点脑图 Vm + 节点 Model（焦点域在 TreeFocusController，批刀 3 拆出） */
+packages/core/src/widgets/tree/service/treeService.ts	213	batch	批刀	/** Tab / AddButtons：建子节点并聚焦（树写域在 TreeOps，批刀 1 拆出）。
+packages/core/src/widgets/tree/service/treeService.ts	290	batch	批刀	* 智能方向导航（规则在 mindNav 纯函数 + TreeFocusController，批刀 3 拆出）：
+packages/core/src/widgets/tree/service/treeService.ts	297	batch	批刀	// ---- 拖拽重排（docs/11 §6；会话状态与落库在 TreeDragController，批刀 2 拆出） ----
+packages/core/src/widgets/tree/service/treeService.ts	374	batch	批刀	/** 焦点变化统一出口：广播 + 视窗跟随（逻辑在 TreeFocusController，批刀 3 拆出） */
+packages/core/src/widgets/tree/service/treeService.ts	253	round	三轮	// 与 TreeOrientation 对齐（审查返工三轮）：org 无图字段时回 'top-down'
+packages/core/src/widgets/tree/service/treeService.ts	49	review	审查	*  审查返工 P0-6 保 400 行；specs/tree-diagrams §14.2） */
+packages/core/src/widgets/tree/service/treeService.ts	49	review	返工	*  审查返工 P0-6 保 400 行；specs/tree-diagrams §14.2） */
+packages/core/src/widgets/tree/service/treeService.ts	49	review	P0-6	*  审查返工 P0-6 保 400 行；specs/tree-diagrams §14.2） */
+packages/core/src/widgets/tree/service/treeService.ts	149	review	审查	// 选中态键入 → 进编辑（实现拆至 service/treeTypeToEdit.ts，审查返工 P0-6
+packages/core/src/widgets/tree/service/treeService.ts	149	review	返工	// 选中态键入 → 进编辑（实现拆至 service/treeTypeToEdit.ts，审查返工 P0-6
+packages/core/src/widgets/tree/service/treeService.ts	149	review	P0-6	// 选中态键入 → 进编辑（实现拆至 service/treeTypeToEdit.ts，审查返工 P0-6
+packages/core/src/widgets/tree/service/treeService.ts	253	review	审查	// 与 TreeOrientation 对齐（审查返工三轮）：org 无图字段时回 'top-down'
+packages/core/src/widgets/tree/service/treeService.ts	253	review	返工	// 与 TreeOrientation 对齐（审查返工三轮）：org 无图字段时回 'top-down'
+packages/core/src/widgets/tree/service/treeTypeToEdit.ts	5	review	审查	* 选中态键入 → 进编辑（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/service/treeTypeToEdit.ts	5	review	返工	* 选中态键入 → 进编辑（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/service/treeTypeToEdit.ts	5	review	P0-6	* 选中态键入 → 进编辑（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+packages/core/src/widgets/tree/tool/treeToolController.ts	20	date	2026-10-06	* 脑图工具域协作者（自 treeService 拆出，2026-10-06 批刀 4）：docs/11 §8——
+packages/core/src/widgets/tree/tool/treeToolController.ts	34	date	2026-09-22	*  视觉由 react 层 ToolGhost 消费，core 只发布语义，2026-09-22 架构调整） */
+packages/core/src/widgets/tree/tool/treeToolController.ts	20	batch	批刀	* 脑图工具域协作者（自 treeService 拆出，2026-10-06 批刀 4）：docs/11 §8——
+packages/core/src/widgets/tree/vm/treeDrawer.ts	53	review	审查	// side 按物理轴取（审查返工 P1-7）：竖向上分支可在父 x 任意一侧——
+packages/core/src/widgets/tree/vm/treeDrawer.ts	53	review	返工	// side 按物理轴取（审查返工 P1-7）：竖向上分支可在父 x 任意一侧——
+packages/core/src/widgets/tree/vm/treeDrawer.ts	53	review	P1-7	// side 按物理轴取（审查返工 P1-7）：竖向上分支可在父 x 任意一侧——
+packages/core/src/widgets/tree/vm/treeDrawer.ts	65	review	审查	// 边色（审查返工 P0-4）：org 不消费分支色——恒 kind.connectorFallback
+packages/core/src/widgets/tree/vm/treeDrawer.ts	65	review	返工	// 边色（审查返工 P0-4）：org 不消费分支色——恒 kind.connectorFallback
+packages/core/src/widgets/tree/vm/treeDrawer.ts	65	review	P0-4	// 边色（审查返工 P0-4）：org 不消费分支色——恒 kind.connectorFallback
+packages/core/src/widgets/tree/vm/treeMapVm.ts	18	date	2026-09	* 树形图整图视图基类（docs/11 §4，2026-09 编排决策；specs/tree-diagrams §3.2）：
+packages/core/src/widgets/tree/vm/treeMapVm.ts	78	date	2026-09	*  只订根曾漏掉深层子树：Tab 建链 ≥2 层后 Y 树对、Vm 树缺节点（2026-09 实测） */
+packages/core/src/widgets/tree/vm/treeMapVm.ts	159	date	2026-09	// 前的 0×0 锚点：选区框塌缩成点、操作栏不随选中元素居中（2026-09 实测）。
+packages/core/src/widgets/tree/vm/treeMapVm.ts	163	date	2026-10-10	// 恒空 → 树编辑（根文字换行增高等）后锚定线停在旧锚点（2026-10-10 E2E 实测）
+packages/core/src/widgets/tree/vm/treeMapVm.ts	193	date	2026-09	*  旧实现丢掉 bbox 偏移、以锚点为原点——左树越界部分不在包围盒内（2026-09 审查） */
+packages/core/src/widgets/tree/vm/treeMapVm.ts	193	review	审查	*  旧实现丢掉 bbox 偏移、以锚点为原点——左树越界部分不在包围盒内（2026-09 审查） */
+packages/core/src/widgets/tree/vm/treeNodeVm.ts	9	date	2026-09	* 树节点轻量视图（docs/11 §2，2026-09 形态决策：**不继承 BaseWidgetVm**——
+packages/core/src/widgets/tree/vm/treeNodeVm.ts	104	date	2026-09	// 焦点节点**不再自画描边**（2026-09 单层化）：选中视觉统一走
+packages/core/src/widgets/tree/vm/treeNodeVm.ts	106	review	揪出	// 双层叠加曾致「选中态样式异常」（用户实测揪出）
+packages/react/src/__tests__/actionBarPopover.render.test.tsx	3	date	2026-11	* ActionBar popover 互斥（2026-11 用户实测：多个触发钮可同时开面板）：
+packages/react/src/__tests__/components.render.test.tsx	3	date	2026-10-18	* React 组件渲染测试（Batch 2，2026-10-18 审查 7.1「components/store 0%」补缺）。
+packages/react/src/__tests__/components.render.test.tsx	3	batch	Batch 2	* React 组件渲染测试（Batch 2，2026-10-18 审查 7.1「components/store 0%」补缺）。
+packages/react/src/__tests__/components.render.test.tsx	3	review	审查	* React 组件渲染测试（Batch 2，2026-10-18 审查 7.1「components/store 0%」补缺）。
+packages/react/src/__tests__/dotGridMath.test.ts	12	date	2026-09	* 抽纯函数后回归常驻（2026-09 质量护栏补强）。
+packages/react/src/__tests__/toolbarSequence.render.test.tsx	3	batch	批次 1	* 工具坞「时序图」入口（specs/sequence-diagram §8.1，批次 1）：第 12 钮、
+packages/react/src/__tests__/treeAddLayout.test.ts	4	phase	Phase 2	/** 树形图 + 按钮槽位钳制（specs/tree-diagrams §8.5，Phase 2b）：
+packages/react/src/a11y/useRovingFocus.ts	63	review	复审	// 不再抢焦点（复审 P2：ProjectMenu busy/warning 重渲染曾把焦点从「打开新
+packages/react/src/components/ActionBar.tsx	20	date	2026-10-03	* 文字说明收进 tooltip（2026-10-03 参考视频对齐；各元素类型只维护
+packages/react/src/components/ActionBar.tsx	25	date	2026-09	* 坐标系（2026-09 遮挡 bug 修正）：bridge 给的 bounds 是 canvas 局部坐标，
+packages/react/src/components/Announcer.tsx	37	review	揪出	// 跃迁会把 200ms 防抖窗口内的选中播报吞掉——W4 E2E 实测揪出）
+packages/react/src/components/Board.tsx	78	batch	Batch 1	// 失败上抛 UI（Batch 1 · 1.14）：此前只 console——loading 永远 true，
+packages/react/src/components/ContextMenu.tsx	28	review	揪出	*  菜单后到中央再开，先按左侧渲染再闪回右侧，实测揪出）、修正晚一帧造成闪烁。
+packages/react/src/components/DotGrid.tsx	8	date	2026-09	* 性能模型（2026-09 按 code review 迭代）：
+packages/react/src/components/ErrorBoundary.tsx	5	batch	Batch 1	* 渲染期异常兜底（Batch 1 · 1.14）：此前运行期渲染异常直接白屏无提示。
+packages/react/src/components/PopoverControl.tsx	9	date	2026-10-03	* ActionBar 多级控件（docs/12 §5，2026-10-03 参考视频规格）：一级只占
+packages/react/src/components/ToolFlyout.tsx	17	round	29 轮	* 2×10——grid 固定轨道不受 absolute 无宽容器 shrink-to-fit 塌缩影响，29 轮
+packages/react/src/components/ToolFlyout.tsx	30	round	第三轮	* 定位（第三轮审查修复）：portal 到 body + fixed——曾 absolute 挂在工具按钮上，
+packages/react/src/components/ToolFlyout.tsx	18	review	审查	* 审查口径），多组恒单排（组自身超限目前不存在，出现时再议）。
+packages/react/src/components/ToolFlyout.tsx	30	review	审查	* 定位（第三轮审查修复）：portal 到 body + fixed——曾 absolute 挂在工具按钮上，
+packages/react/src/components/ToolGhost.tsx	11	date	2026-09-22	* 架构（2026-09-22 幽灵 DOM 化定稿）：
+packages/react/src/components/ToolGhost.tsx	47	phase	Phase 3	// org 幽灵（specs §10.1 Phase 3c：树形图入口按 kind 出示意）
+packages/react/src/components/Toolbar.tsx	43	review	审查	/** 稳定 id（审查返工 P1-10：React key 用它——树形图切 kind 时 mode 变化
+packages/react/src/components/Toolbar.tsx	43	review	返工	/** 稳定 id（审查返工 P1-10：React key 用它——树形图切 kind 时 mode 变化
+packages/react/src/components/Toolbar.tsx	43	review	P1-10	/** 稳定 id（审查返工 P1-10：React key 用它——树形图切 kind 时 mode 变化
+packages/react/src/components/Tooltip.tsx	5	date	2026-10-03	* 通用悬停提示（docs/12 §5，2026-10-03 参考视频规格）：深底白字圆角气泡，
+packages/react/src/components/TreeAddButtons.tsx	15	review	审查	/** 槽位动作：文案随 kind/物理轴（审查返工 P0-3）——org 无侧「添加子主题」；
+packages/react/src/components/TreeAddButtons.tsx	15	review	返工	/** 槽位动作：文案随 kind/物理轴（审查返工 P0-3）——org 无侧「添加子主题」；
+packages/react/src/components/TreeAddButtons.tsx	15	review	P0-3	/** 槽位动作：文案随 kind/物理轴（审查返工 P0-3）——org 无侧「添加子主题」；
+packages/react/src/components/TreeAddButtons.tsx	70	review	审查	// → 'child'（审查返工 P0-3：org 槽位唯一，选择器用 child）
+packages/react/src/components/TreeAddButtons.tsx	70	review	返工	// → 'child'（审查返工 P0-3：org 槽位唯一，选择器用 child）
+packages/react/src/components/TreeAddButtons.tsx	70	review	P0-3	// → 'child'（审查返工 P0-3：org 槽位唯一，选择器用 child）
+packages/react/src/components/TreeAddButtons.tsx	10	phase	Phase 3	* 竖向上/下+右；org 下+右——Phase 3），本组件只钳制与渲染。
+packages/react/src/components/icons/iconNames.ts	9	date	2026-10-08	| 'eraser' // 橡皮（lucide Eraser，2026-10-08 eraser 批）
+packages/react/src/components/icons/iconNames.ts	43	date	2026-10-03	// ActionBar v2（2026-10-03，schema option.icon 语义名）
+packages/react/src/components/icons/iconNames.ts	54	date	2026-10-08	// shapeType 切换（2026-10-08，图形类型四态——UI 解锁 ellipse/diamond）
+packages/react/src/components/icons/iconNames.ts	73	date	2026-10-11	| 'shape-triangle-up' // 12 型扩展（docs/04 §8.2，2026-10-11）
+packages/react/src/components/icons/iconNames.ts	101	date	2026-10-11	// 橡皮大小五档（docs/04 §2 工具默认参数节，2026-10-11——lucide 无档位序列，自绘圆点梯度）
+packages/react/src/components/icons/iconNames.ts	107	date	2026-10	// 多选几何命令八键（docs/05 §7，2026-10）——obj- 前缀区别于文字对齐三态
+packages/react/src/components/icons/iconNames.ts	116	date	2026-10-17	// 编组/解组（docs/18，2026-10-17——lucide Group/Ungroup）
+packages/react/src/store/bridge.ts	13	batch	Batch 1	// schema 缓存（Batch 1 · 1.24）：vp 流（平移/缩放每帧）只重算 bounds——此前
+packages/react/src/store/bridge.ts	88	batch	Batch 1	// 空态引导（Batch 1 · 1.23）：画布件数镜像——0→显示引导，首件即隐
+packages/react/src/store/bridge.ts	93	round	第三轮	// invalidate 先行（第三轮审查）：schema 缓存按选中集键控，焦点切子节点→根时
+packages/react/src/store/bridge.ts	93	review	审查	// invalidate 先行（第三轮审查）：schema 缓存按选中集键控，焦点切子节点→根时
+packages/react/src/store/commands.ts	51	batch	Batch 1	/** 手动重试本地落盘（Batch 1 · 1.15：保存失败徽标入口，幂等） */
+playwright.config.ts	8	prompt	prompt §2	*   经 E2E_VISUAL_CHANNEL=bundled 切 Playwright 自带 Chromium（prompt §2.3.4）；
+playwright.config.ts	12	prompt	prompt §2	* - 用例 tag（CI 三层，prompt §2.2）：@timing（画笔/键盘缩放/时延）、@bench、
+playwright.config.ts	53	prompt	prompt §2	// 生成——prompt §2.3.4：macOS 基线不比 Linux 渲染）
+scripts/check-debug-bundle.mjs	4	review	S6	* 产物调试面扫描（specs/runtime-narrowing §3.9 / S6 收紧版）：
+scripts/check-font-units.mjs	16	review	审查	* 不提供行内豁免——要豁免就进白名单并写理由，强制走审查。
+vitest.config.ts	42	date	2026-10-20	// 里出现 PARSE_ERROR 噪声（2026-10-20 修复）。
+vitest.config.ts	50	date	2026-10-25	// 回退门禁：2026-10-25 实测（并入 app pwa 单测后）Stmts 67.48 / Branch
+vitest.config.ts	5	batch	Batch 2	// react 双单元（Batch 2 组件渲染测试）：纯函数 node 环境（原样）+

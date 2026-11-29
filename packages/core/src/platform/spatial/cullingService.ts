@@ -57,7 +57,7 @@ export class CullingService extends Disposable {
     this.apply();
   }
 
-  /** 已删件出册（Batch 1 · 1.26）：culled 集合滞留死 id——culledCount 虚高
+  /** 已删件出册：culled 集合滞留死 id——culledCount 虚高
    *  （探针失真）且 suspendForExport 全量恢复时对不存在 vm 空转 */
   forget(ids: string[]): void {
     for (const id of ids) this.culled.delete(id);

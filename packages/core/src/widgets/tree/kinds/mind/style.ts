@@ -58,7 +58,7 @@ export interface ITreeNodePresentation {
   maxWidth?: number;
 }
 
-/** mind presentation（行为冻结：与 2026-09 实现逐字段一致）。
+/** mind presentation（行为冻结：与实现逐字段一致）。
  *  lineColor 由调用方从 model.getLineColor 取好传入（分支色是数据，不是纯静态样式）。 */
 export function mindPresentation(
   node: { text: string; lineColor?: string },

@@ -22,10 +22,10 @@ import type { LineHoverOverlay } from './lineHoverOverlay';
 import type { Point } from 'pixi.js';
 
 /**
- * 线上文字/段滑移协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 6）：
- * - 文字滑移（批次 3，docs/08 §6）：按住文字沿路径拖动 → textRatio 视觉
+ * 线上文字/段滑移协作者（自 lineService 拆出， A1 整理6）：
+ * - 文字滑移（docs/08 §6）：按住文字沿路径拖动 → textRatio 视觉
  *   跟随（vm.previewTextRatio 零模型写），松手落库一次；
- * - 段滑移（批次 3 waypoint，docs/08 §10）：按住段身沿法向平移该段，
+ * - 段滑移（waypoint，docs/08 §10）：按住段身沿法向平移该段，
  *   松手单事务落库 points + pinned。
  * 两者均经 handleGestureDown 分发（grab 公开）；pointercancel 走 Up 同款
  * 收尾（moved<4 均无副作用，对打断安全，外部审查 S1）。
@@ -171,7 +171,7 @@ export class LineSegTextSlide extends Disposable {
 
   /**
    * 文字滑移抓取（handleGestureDown 分发）：按住线上文字 → 沿路径拖动改
-   * textRatio；位移 < 4px = 点击无语义（2026-09-30 拍板：双击连线才进编辑）。
+   * textRatio；位移 < 4px = 点击无语义（拍板：双击连线才进编辑）。
    */
   maybeTextSlideGrab(id: string, world: { x: number; y: number }): boolean {
     const vm = this.vmEngine.getVmById(id) as LineVm | undefined;
@@ -200,7 +200,7 @@ export class LineSegTextSlide extends Disposable {
       vm.state.lineType ?? 'ELBOWED',
     );
     // 钳制 [0.05, 0.95]：文字不骑在端点上压箭头（schema 仍放行 0~1，
-    // 这是交互层视觉规格——docs/08 §6 批次 3）
+    // 这是交互层视觉规格——docs/08 §6）
     const ratio = Math.min(0.95, Math.max(0.05, ratioAtPoint(pts, world)));
     d.lastRatio = ratio;
     vm.previewTextRatio(ratio);
@@ -218,9 +218,9 @@ export class LineSegTextSlide extends Disposable {
     if (!vm || !model) return;
     const moved = Math.hypot(e.clientX - d.downClient.x, e.clientY - d.downClient.y) >= 4;
     if (!moved) {
-      // 单击无语义（2026-09-30 拍板：双击连线才进文字编辑），但文字须回提交态
+      // 单击无语义（拍板：双击连线才进文字编辑），但文字须回提交态
       // ratio——textDragMove 对微移也 previewTextRatio 过，零模型写无广播纠正，
-      // 不拉回则文字停在预览位与数据分离（拐点/段滑移同款，二轮返工）
+      // 不拉回则文字停在预览位与数据分离（拐点/段滑移同款）
       vm.previewTextRatio(vm.state.textRatio ?? 0.5); // 0.5 = lineVm 渲染缺省
       return;
     }
@@ -230,12 +230,12 @@ export class LineSegTextSlide extends Disposable {
   };
 
   /**
-   * 段滑移抓取（批次 3 waypoint，docs/08 §10）：
+   * 段滑移抓取（waypoint，docs/08 §10）：
    * - capsuleOnly：距 majorSegments **段中点** ≤12/scale（胶囊手柄显式区域——
    *   handleGestureDown 里优先于文字 bbox，点手柄=拖段不进文字编辑）；
    * - 否则：距段身 ≤8/scale（参考视频对齐——线身任意点按住即拖）。
    * 沿法向拖动平移该段；STRAIGHT/CURVE 无段语义不滑。
-   * 锚定端相邻的首/末段不可抓（2026-11 用户拍板「靠近图形不让拖拽」——
+   * 锚定端相邻的首/末段不可抓（用户拍板「靠近图形不让拖拽」——
    * 旧首末两档的短段斜连在锚点处产出斜段；segmentBodyGrabbable 单源，
    * 胶囊与线身两路同口径；拒绝后手势交还 selector = 按下无响应）。
    */
@@ -264,7 +264,7 @@ export class LineSegTextSlide extends Disposable {
       segIndex = seg?.index ?? -1;
     }
     if (segIndex < 0) return false;
-    // 近形禁拖门控（2026-11 二次拍板：抓取点距锚定端 >30 屏幕像素才可拖，
+    // 近形禁拖门控（拍板：抓取点距锚定端 >30 屏幕像素才可拖，
     // 段长 <30 世界 px 整段近形）。toJSON?.()：桩/极端时序缺模型投影时按
     // 全自由处理（不拒中段）
     const data = this.engine.getModelById(id)?.toJSON?.() as
@@ -334,11 +334,11 @@ export class LineSegTextSlide extends Disposable {
     if (!vm || !model) return;
     const moved = Math.hypot(e.clientX - d.downClient.x, e.clientY - d.downClient.y) >= 4;
     if (!moved) {
-      // 点击无语义，但恢复段条——grab 时已 hide（2026-09-30 用户实测：单击
+      // 点击无语义，但恢复段条——grab 时已 hide（单击
       // 线身后段条消失且不再出现，须重新选中才恢复——落库路径由 targetSub
       // 几何订阅重显，仅此路径漏）；端点手柄未被 hide 无需恢复。
       // 线身同步回提交态：segSlideMove 对微移也 previewRoute 过，零模型写无
-      // 广播纠正，不拉回则线停在预览位与数据分离（拐点同款，二轮返工）
+      // 广播纠正，不拉回则线停在预览位与数据分离（拐点同款）
       const cur = effectivePath(
         vm.state.points.map((p) => ({ x: p[0], y: p[1] })),
         vm.state.lineType ?? 'ELBOWED',

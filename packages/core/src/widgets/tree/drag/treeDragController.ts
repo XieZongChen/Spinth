@@ -19,7 +19,7 @@ import { HORIZONTAL_OFFSET_NODE, HORIZONTAL_OFFSET_ROOT } from './../layout/mind
 import type { TreeOps } from './../ops/treeOps';
 
 /**
- * 脑图拖拽重排协作者（自 treeService 拆出，2026-10-06 批刀 2）：docs/11 §6——
+ * 脑图拖拽重排协作者（自 treeService 拆出， 2）：docs/11 §6——
  * 节点拖起判定（单轴阈值）+ 拖影快照跟随（generateTexture）+ 全脑图 DropArea
  * 命中（会话级缓存）+ 落点预置块预览 + 松手三分支（moved/new-map/click）。
  * 拖拽会话状态（drag/dropAreaCache/dropPreview）归属本类；树写落库经兄弟直引
@@ -269,8 +269,8 @@ export class TreeDragController extends Disposable {
 
   /** 松手：拖动且命中 → move；拖动未命中 → 拖出成新图；**未拖动（单击）= 焦点
    *  落按下节点**——曾无条件走成新图：点一下子节点整棵子树被拆成新脑图
-   *  （用户实测揪出，2026-09-20） */
-  /** 手势取消（Batch 1 · 1.9）：pointercancel/blur/切工具——只收会话与视觉
+   *  （用户实测揪出） */
+  /** 手势取消：pointercancel/blur/切工具——只收会话与视觉
    *  （拖影/预览/缓存），不落库不建图；焦点保持按下节点 */
   dragCancel(): void {
     if (!this.drag) return;

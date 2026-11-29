@@ -247,7 +247,7 @@ test('SHAPE autoHeight（docs/17 §6 四点拍板）：长文撑高 + 锚定线�
       return { height: Number(s.height), text: String(s.text ?? ''), autoHeight: s.autoHeight };
     });
 
-  // 锚定线守卫前置（第二十六轮审查补）：B 形状 + 从 A 底边中点拉锚定线——A 向下
+  // 锚定线守卫前置（补）：B 形状 + 从 A 底边中点拉锚定线——A 向下
   // 撑高时底锚必移动，线须跟随；undo 一步线与高度同回（undo 裂项家族第四条通道）
   await page.keyboard.press('r'); // 创建即回 cursor，再按 r 建 B
   await page.mouse.move(720, 300);
@@ -293,7 +293,7 @@ test('SHAPE autoHeight（docs/17 §6 四点拍板）：长文撑高 + 锚定线�
   // 两击进编辑 → 粘贴 40 字长文 → Escape（flush 提交）→ 撑高。**跨平台字体度量**：
   // macOS CJK 16px 全宽折 5 行（150），Linux CI 字宽略窄折 4 行（126）——断言用
   // 稳健下界「≥3 行折行」（3×24+30 = 102，取 >100）：足以证明 autoHeight 生效，
-  // 不锁具体行数（CI 实测 Linux 126 vs 本地 150，2026-10-10）
+  // 不锁具体行数（CI 实测 Linux 126 vs 本地 150）
   const selectedIds = () =>
     page.evaluate(
       () =>
@@ -332,7 +332,7 @@ test('SHAPE autoHeight（docs/17 §6 四点拍板）：长文撑高 + 锚定线�
   ).toBe(true);
 
   // undo 一步：文字、高度与锚定线三者同回（撑高编辑事务与重路由并入同一撤销项——
-  // undo 裂项家族第四条通道的守卫，第二十六轮审查实测定案补齐）
+  // undo 裂项家族第四条通道的守卫，实测定案补齐）
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await shapeState()).height, { timeout: 5_000 }).toBe(80);
   expect((await shapeState()).text).toBe('');

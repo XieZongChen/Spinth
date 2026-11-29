@@ -31,7 +31,7 @@ test('eraser 分段橡皮：扫过中部一分为二 + undo 一步恢复 + 全�
   await expect.poll(async () => (await penState()).count, { timeout: 5_000 }).toBe(1);
   expect((await penState()).pts).toBeGreaterThanOrEqual(4);
 
-  // 画笔不参与快捷创建（2026-10-08 用户拍板）：选中画笔 → 四向连接点不出现
+  // 画笔不参与快捷创建（用户拍板）：选中画笔 → 四向连接点不出现
   await page.keyboard.press('v');
   await page.mouse.click(480, 300);
   await expect

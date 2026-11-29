@@ -40,7 +40,7 @@ export function StoragePanel(props: StoragePanelProps) {
       : null;
   const percent = ratio === null ? null : Math.round(ratio * 100);
   const percentText = formatPercent(status.usage, status.quota);
-  // 用量/配额任一可读即显示数字（缺边 — ）；百分比与进度条需要双边可算
+  // 用量/配额任一可读即显示数字（缺边 —）；百分比与进度条需要双边可算
   const hasAnyUsage = status.usage !== null || status.quota !== null;
   const barColor =
     status.pressure === 'critical'

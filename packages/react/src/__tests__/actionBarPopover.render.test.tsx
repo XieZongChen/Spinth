@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * ActionBar popover 互斥（2026-11 用户实测：多个触发钮可同时开面板）：
+ * ActionBar popover 互斥（多个触发钮可同时开面板）：
  * 开合单源上提 ActionBar（openPopoverId）——连点两个触发钮同屏至多一面板；
  * bar 内 pointerdown（被容器 stopPropagation 遮蔽、到不了 window
  * outside-click）由容器统一收起。手法同 readonlyGate.render：createRoot +

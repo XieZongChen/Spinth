@@ -83,7 +83,7 @@ export class AwarenessService extends Disposable {
     // 种子快照：构造可能晚于连接建立（BoardSDK 初始化的 PIXI await 期间，
     // 本地 server 的 awareness 快照已到达并触发过 'change'）——只等事件会
     // 漏掉全部已在线 peer，「后加入端初始 peers 为空」（docs/10 §8 已知遗留，
-    // 2026-09 定位：根因在客户端订阅时序而非 server 下发）。过滤自身与
+    //  定位：根因在客户端订阅时序而非 server 下发）。过滤自身与
     // 无 userId 的状态（与服务端快照过滤同口径）
     const seeded = new Map<number, IAwarenessState>();
     for (const [id, st] of this.awareness.getStates()) {

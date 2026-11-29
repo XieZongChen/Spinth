@@ -5,7 +5,7 @@ import { AssetStore, assetIdOf, isAssetSrc, sha256Hex } from '../platform/dataEn
 import { dataUrlToBlob, migrateDataUrls } from '../platform/dataEngine/assetMigration';
 import { createEngineForTest } from './helpers/createEngineForTest';
 
-/** 存量 dataURL 迁移（Batch 2 二期）：data URL → 资产引用 + blob 入库 */
+/** 存量 dataURL 迁移：data URL → 资产引用 + blob 入库 */
 describe('存量 dataURL 迁移', () => {
   // 1x1 红 png（与 E2E image.spec 同款）
   const PNG_1PX =

@@ -185,7 +185,7 @@ describe('PEN/LINE 交互几何（points 世界坐标型，docs/05 §4）', () =
     expect(during.y).toBe(before.y + 20);
     expect(during.width).toBe(before.width);
 
-    // LINE：整体拖动为空操作（2026-09-20 对齐既有设计，docs/08 §3）——预览不动
+    // LINE：整体拖动为空操作（对齐既有设计，docs/08 §3）——预览不动
     const lv = lineWithPoints([
       [100, 100],
       [300, 200],

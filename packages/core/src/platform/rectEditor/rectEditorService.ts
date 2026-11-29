@@ -63,7 +63,7 @@ export class RectEditorService extends Disposable {
   onResizeCommitted: ((vmId: string, next: IRect, start: IRect) => void) | null = null;
 
   /** 旋转预览逐帧钩子（组合根接 lineService.previewFollow——锚定线实时跟随，
-   *  用户拍板 2026-10-15；与 resizeMove$ 同模式） */
+   *  用户拍板；与 resizeMove$ 同模式） */
   onRotatePreview: (() => void) | null = null;
 
   /** 旋转松手落库后、stopCapturing 前的钩子（组合根接锚定线急切重路由——
@@ -151,7 +151,7 @@ export class RectEditorService extends Disposable {
     return this.vmEngine.getVmById(id)?.resizeAxis?.() === 'v';
   }
 
-  /** 缩放手势进行中（悬停指示器抑制用——docs/08 §10 批次 2） */
+  /** 缩放手势进行中（悬停指示器抑制用——docs/08 §10） */
   get isResizing(): boolean {
     return this.resize !== null;
   }
@@ -336,7 +336,7 @@ export class RectEditorService extends Disposable {
       vm.commitResize(start, lastNext);
       // 锚定线急切重路由（docs/05 §4.4）：必须夹在 commitResize（事务已闭、
       // 观察者相 state 已刷新）与 stopCapturing（并入同一撤销项）之间——留给
-      // onStateChanged$ 微任务相会裂成第二个 undo 项（拖拽同款，2026-10-10）
+      // onStateChanged$ 微任务相会裂成第二个 undo 项（拖拽同款）
       this.onResizeCommitted?.(vmId, lastNext, start);
     }
     this.resize = null;

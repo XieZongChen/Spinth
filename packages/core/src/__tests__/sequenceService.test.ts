@@ -16,7 +16,7 @@ import type { IBoardCommandHost } from '../boardHost';
 import type { IPointerEventInfo, IPointerHandlers } from '../types';
 
 /**
- * 时序图工具编排（specs/sequence-diagram §7.1，批次 1）：'sequence' 是多图元
+ * 时序图工具编排（specs/sequence-diagram §7.1）：'sequence' 是多图元
  * 工具——一个 CursorMode 只能注册一组处理器，SequenceService 是唯一注册者，
  * 事件到达时按当前图元种类转发到该图元自己的服务（生命线服务不注册）。
  */

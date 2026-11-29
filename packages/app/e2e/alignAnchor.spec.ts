@@ -38,7 +38,7 @@ test('锚定线跟随宿主：对齐后自动重路由，undo 一步形状与线
   expect(anchored.startNodeId).not.toBeNull();
   expect(anchored.endNodeId).not.toBeNull();
 
-  // 可用性按可移动参与数（2026-10-10 审查处置）：形状 + 锚定线 2 选（参与数 1）
+  // 可用性按可移动参与数（处置）：形状 + 锚定线 2 选（参与数 1）
   // → 八键全禁用（按选中数会让对齐键可点但命令 no-op 死点击）
   await page.mouse.click(450, 350);
   await page.waitForTimeout(200);

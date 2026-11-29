@@ -5,7 +5,7 @@ import { computeGridTransform } from './dotGridMath';
 /**
  * 点阵背景（docs/03 §6）——DOM/CSS 合成层实现，钉板点阵语义。
  *
- * 性能模型（2026-09 按 code review 迭代）：
+ * 性能模型（按 code review 迭代）：
  * - pan（最持续的手势）：只写 transform: translate3d（合成器操作，零 repaint，
  *   零 React 重渲染——zustand 命令式订阅 + ref 直写，不进渲染路径）；
  * - 缩放：点距变化时才重写 background-*（paint 属性，仅 200ms 缩放动画期间，

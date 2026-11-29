@@ -34,10 +34,10 @@ export function yRectToRect(yRect: Y.Array<IYRectEntry> | undefined): IRect | nu
 
 /** 按 key 更新；同值跳过（写前 diff，避免产生无意义 op——docs/02 §4 纪律 1） */
 /** 按 key 更新；同值跳过（写前 diff，避免产生无意义 op——docs/02 §4 纪律 1）。
- *  同 key **全部**条目清理后写一条（Batch 1 · 1.4，2026-10-17 审查）：并发写
+ *  同 key **全部**条目清理后写一条：并发写
  *  同一 key 时双方 index 操作各自成立、两个 insert 都存活 → 条目重复累积
  *  （读侧 last-wins 掩盖、同值 diff 失真）。全量重建式（≤4 条）免索引位移，
- *  自愈——任何后续写入顺带清理历史并发残渣（Y.Map/LWW 全量迁移挂 Batch 2） */
+ *  自愈——任何后续写入顺带清理历史并发残渣（Y.Map/LWW 全量迁移挂） */
 export function yRectSet(yDoc: Y.Doc, yRect: Y.Array<IYRectEntry>, patch: Partial<IRect>): void {
   const entries = yRect.toArray();
   const effective = new Map<RectKey, number>();

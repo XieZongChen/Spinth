@@ -69,7 +69,7 @@ export class SelectionVm {
 
   /** 拖拽跟随：绝对定位（幂等）。docs/14 规则 1——禁止增量累加式更新
    *  （累加在多次 pointermove 下复合漂移，框以倍速飞离形状）。
-   *  隐藏态跳过（2026-09-30 用户实测：拖线身时 selector 拖拽跟随会把单选
+   *  隐藏态跳过（拖线身时 selector 拖拽跟随会把单选
    *  LINE 已隐藏的选区框拽出来现身——框跟手动 =「线看似可拖」，松手空操作
    *  落库框消失 =「弹回」；draw 强制 visible=true 是根因） */
   moveTo(rect: IRect): void {

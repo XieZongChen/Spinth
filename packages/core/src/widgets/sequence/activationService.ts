@@ -25,7 +25,7 @@ import {
 export type IActivationReroute = Pick<LineService, 'reattach'>;
 
 /**
- * 激活条创建手势（specs/sequence-diagram §7.1，批次 3）：`DragCreateServiceBase`
+ * 激活条创建手势（specs/sequence-diagram §7.1）：`DragCreateServiceBase`
  * 模板 + 四个钩子——
  * - 按下门禁：必须命中轴宿主且按下高度在轴段内（点头框 / 轴旁空白 / 压在轴上的
  *   普通件都不建）；不调 super，本次手势的 move / up 全部空转。

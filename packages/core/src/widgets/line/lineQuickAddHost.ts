@@ -2,7 +2,7 @@ import type { IPt, JoinDir } from './lineMathTypes';
 import type { LineType, ShapeType } from '../../types';
 
 /**
- * quick-add 宿主契约与组装（自 lineQuickAdd/lineService 拆出，2026-11 审查
+ * quick-add 宿主契约与组装（自 lineQuickAdd/lineService 拆出，
  * 返工批——400 行铁律；host 窄面与工厂就近同文件）：
  * - ILineQuickAddHost：LineQuickAdd 经宿主读拉线会话状态/节流通道/会话默认值
  *   （①绘制管线归属宿主——MindNode 模式同款）；
@@ -30,7 +30,7 @@ export interface ILineQuickAddHost {
   /** quick-add 落新形状的默认型（组合根注入 ShapeService 会话态） */
   getDefaultShapeType(): ShapeType;
   /** 点击落定重排（与拉线 settle 同源，docs/08 §5 重排触发清单）：建线/连线
-   *  落定后全量重排（避障/自环）；同边多线已按 2026-11-15 B 默认 0.5 单点，
+   *  落定后全量重排（避障/自环）；同边多线已按  B 默认 0.5 单点，
    *  不再有 0.4/0.6 槽位，samePoints 守卫保证无位移线零写 */
   onSettled(): void;
 }

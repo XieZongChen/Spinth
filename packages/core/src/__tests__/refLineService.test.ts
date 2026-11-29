@@ -5,7 +5,7 @@ import { stubPixiCanvasDocument } from './helpers/pixiNodeEnv';
 import type { IBaseModel, IBaseWidgetVm } from '../types';
 
 /**
- * 参照物类型矩阵回归（2026-09 用户实测揪出）：
+ * 参照物类型矩阵回归（揪出）：
  * 拖拽元素不限类型，但候选参照物曾只放行 SHAPE——便签吸得到形状、形状吸不到便签。
  * 规格（docs/06 §2）：SHAPE/STICKY/TEXT/IMAGE 参与，LINE/PEN 不参与（斜线 bbox 幻影边）。
  */

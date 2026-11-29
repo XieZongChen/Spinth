@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import {} from '@playwright/test';
 
 /**
- * 工具坞常驻二级菜单 E2E（docs/12 §4 Toolbar 行，2026-10-11 形状四型首例）。
+ * 工具坞常驻二级菜单 E2E（docs/12 §4 Toolbar 行，形状四型首例）。
  *
  * 语义：面板可见性 = 工具激活的纯派生状态（激活现身 / 切走隐藏 / 点选切默认型
  * 面板保持）。本文件也是**首例工具坞 UI 点击基建**（此前 E2E 全走快捷键）。

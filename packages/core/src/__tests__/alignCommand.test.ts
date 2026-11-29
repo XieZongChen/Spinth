@@ -5,7 +5,7 @@ import { nudgeSelected } from '../alignCommands';
 import { composeCascadeLookup } from '../widgets/sequence/sequenceCascade';
 
 /**
- * 对齐/分布命令层守卫（docs/05 §7；2026-10-10 审计补测——此前仅 E2E 护栏）：
+ * 对齐/分布命令层守卫（docs/05 §7；——此前仅 E2E 护栏）：
  * resolveAlignParticipant 单源（锚定线剔除 / 自由线 points 平移通道）、参与数
  * 不足 no-op、零 delta 省写、transact → 位移 → reattach → stopCapturing 时序
  * （急切重路由并入同一撤销项——undo 裂项家族）。纯函数数学由 alignOps.test

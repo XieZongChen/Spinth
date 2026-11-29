@@ -1,4 +1,4 @@
-/** 线上文字 E2E（docs/08 §6 批次 3）：滑移/二次编辑/有字双胶囊 */
+/** 线上文字 E2E（docs/08 §6）：滑移/二次编辑/有字双胶囊 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createTwoRects, lineSelectionState } from './helpers/widgetProbeE2e';
@@ -33,7 +33,7 @@ test('批次3：线上文字沿路径滑移——拖动改 textRatio 落库、un
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
 
-  // 点线身选中 → 单击已选中的线身不进编辑（2026-09-30 拍板：单击一律无编辑
+  // 点线身选中 → 单击已选中的线身不进编辑（拍板：单击一律无编辑
   // 语义）→ 双击线身 = 双击位置创建文字进编辑。
   // 点击点取段 1/4 处（避开段中点胶囊手柄——点手柄=段滑移）
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
@@ -71,7 +71,7 @@ test('批次3：线上文字沿路径滑移——拖动改 textRatio 落库、un
       ),
     ),
   ).toBe(true);
-  // 编辑态选框视觉规格（参考复刻，2026-10）：透明底 + 功能蓝描边 + 文字居中
+  // 编辑态选框视觉规格（参考复刻）：透明底 + 功能蓝描边 + 文字居中
   const frame = await page.evaluate(() => {
     const d = Array.from(document.querySelectorAll('#spinth-text-layer > div')).find(
       (el) => el.style.opacity === '1',
@@ -95,7 +95,7 @@ test('批次3：线上文字沿路径滑移——拖动改 textRatio 落库、un
   expect(frame.minWidth).toBe('60px');
   expect(frame.maxWidth).toBe('240px');
   expect(parseFloat(frame.width)).toBeCloseTo(60, 0);
-  // 编辑期镂空 = 编辑器框实测矩形（2026-10-02 用户实测揪出：空文字未落库时
+  // 编辑期镂空 = 编辑器框实测矩形（揪出：空文字未落库时
   // 无镂空、线从框下穿过）——空内容即断线，框宽 = min-width 60px
   const knockout0 = await page.evaluate(
     () =>
@@ -383,10 +383,10 @@ test('线上文字：有字连线选中态——文字两侧各一个拖拽手�
   await page.waitForTimeout(250);
   const st1 = await lineSelectionState(page);
   expect(st1.segments).not.toBeNull();
-  // 2026-11 二次拍板（近形 = 距锚定端 30 屏显 px 内）：滑移重塑折线后两侧
+  // 拍板（近形 = 距锚定端 30 屏显 px 内）：滑移重塑折线后两侧
   // 胶囊的弧长中点距锚定端均 >30 → 双胶囊恢复（首版「锚定相邻段全禁」曾把
   // 远端胶囊一并滤掉退单胶囊，已修订）
   expect(st1.segments!.length).toBe(2);
 });
 
-/** 批次 3：单选连线选中态探针（段中点手柄快照 + hover 段/端点下标） */
+/**：单选连线选中态探针（段中点手柄快照 + hover 段/端点下标） */

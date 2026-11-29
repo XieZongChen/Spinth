@@ -5,7 +5,7 @@
  */
 export interface IBoardConfig {
   docId: string;
-  /** Phase 3 接入；空 = 本地模式 */
+  /** 接入；空 = 本地模式 */
   wsUrl?: string;
   userName?: string;
   editable?: boolean;

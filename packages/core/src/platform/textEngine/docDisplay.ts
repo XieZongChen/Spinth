@@ -19,7 +19,7 @@ export interface ITextRenderService {
   register(display: DocDisplay): void;
   unregister(display: DocDisplay): void;
   /** 控件几何变化（拖拽落库等）后请求重评可视性/清晰度档位——
-   *  修复「拖文本出屏不触发升级/降级」（docs/16 P3 ① 尾巴，2026-09-28） */
+   *  修复「拖文本出屏不触发升级/降级」（docs/16 P3 ① 尾巴） */
   markDirty(): void;
   /** 快照节点（常规 1 Sprite；超过 MAX_TEXTURE_SIZE 切块为多 Sprite 容器）；不可用返回 null */
   snapshot(view: IDocView, style: ITextStyleProps, resolution: number): Container | null;
@@ -33,7 +33,7 @@ const RESOLUTION_DRIFT = 0.1;
 
 /** 下划线视觉规格（pixi 8 TextStyle 无 underline 能力——按 span 手绘）：
  *  y ≈ 基线下方（行内比例，Nunito 类字体基线 ≈ 0.8×fontSize，再留空隙）；
- *  线宽随字号钳制。2026-10-10 首版定值，快照/截图过目后可调 */
+ *  线宽随字号钳制。首版定值，快照/截图过目后可调 */
 const UNDERLINE_Y_RATIO = 0.9;
 const underlineThickness = (fontSize: number): number => Math.min(2, Math.max(1, fontSize / 14));
 
@@ -117,7 +117,7 @@ export class DocDisplay extends Container {
   }
 
   /** 快照级分辨率（docs/07 §6）：max(1, MIN_LINE_HEIGHT / lineHeight) × dpr——小字号保证最小行高 10 物理像素 */
-  /** 快照分辨率（Batch 1 · 1.27）：纳入视口 scale（下限 0.25 防过度模糊）——
+  /** 快照分辨率：纳入视口 scale（下限 0.25 防过度模糊）——
    *  此前与 scale 无关，深缩放下屏外/低清快照线性过采样（0.05x ≈ 20×）。
    *  scale ≥ 1 保持原值（行为零漂移）；快照是过渡显示（入屏切高清 Text），
    *  分辨率只需满足「世界尺寸 × scale ≈ 屏幕像素」 */

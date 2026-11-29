@@ -16,11 +16,11 @@ import { isEditableTarget } from '../keyboard/shortcuts';
 /**
  * 剪贴板服务（docs/09 §1）：document 级 copy/cut/paste 原生事件通道（无需权限）。
  * 结构化数据写 text/html 的 data-spinth 标签 + text/plain JSON 兜底；
- * 粘贴落点 = 视口中心（鼠标世界坐标跟踪在 Phase 2.12 操作栏完善时接入）。
+ * 粘贴落点 = 视口中心（鼠标世界坐标跟踪在 操作栏完善时接入）。
  */
 export class ClipboardService extends Disposable {
   /** 同文档内部缓冲（避免序列化损失）。仅当系统剪贴板仍持本页所写内容时生效
-   *  （Batch 1 · 1.12）——此前绝对优先：复制 A → 外部复制 B → 回画布粘贴出 A */
+   *  ——此前绝对优先：复制 A → 外部复制 B → 回画布粘贴出 A */
   private buffer: IWidgetSnapshot[] | null = null;
   /** buffer 写入时同步进系统剪贴板的 text/plain（指纹比对用：不一致 = 剪贴板
    *  已被外部来源覆盖 → 弃 buffer 走系统解析） */
@@ -62,7 +62,7 @@ export class ClipboardService extends Disposable {
 
   private handleCopy(e: ClipboardEvent, isCut: boolean): void {
     if (!this.viewport.editable$.value) return;
-    // 输入态守卫（2026-10-17 外部审查 P0-1）：富文本编辑器/INPUT 内的 Cmd+C/X
+    // 输入态守卫（P0-1）：富文本编辑器/INPUT 内的 Cmd+C/X
     // 是文字操作——不劫持、不污染内部 buffer；cut 分支若漏此守卫会把被编辑
     // 控件整个 removeByIds（键盘层 hotkeys.filter 早有同款闸门，document 级
     // 剪贴板通道漏配即本缺口）
@@ -120,7 +120,7 @@ export class ClipboardService extends Disposable {
       this.pasteSnapshots(snapshots, this.pasteTarget());
       return;
     }
-    // 非 JSON 快照的纯文本 → 建 TEXT（docs/09 §1 留白销账，2026-10-09）。
+    // 非 JSON 快照的纯文本 → 建 TEXT（docs/09 §1 留白销账）。
     // 逻辑在 textService（TEXT 域知识；platform 层不得反向 import widgets），
     // 经回调注入——onPasteImage 同款先例
     if (plain.trim()) this.onPastePlainText?.(plain);
@@ -129,7 +129,7 @@ export class ClipboardService extends Disposable {
   /** 纯文本粘贴建 TEXT 的回调（组合根接 textService.pasteText） */
   onPastePlainText: ((text: string) => void) | null = null;
 
-  /** SDK 命令入口（右键菜单等 UI 调用；Phase 2.12 接鼠标落点） */
+  /** SDK 命令入口（右键菜单等 UI 调用；接鼠标落点） */
   pasteAt(target: { x: number; y: number }): void {
     if (!this.viewport.editable$.value) return;
     if (!this.buffer) return;

@@ -75,7 +75,7 @@ export function assembleCore(sdk: BoardSDK): void {
   // 控件数据变化横切订阅（widgetsChanged$ 广播 + 节点几何变化 → 连线 reattach）。
   // 必须先于 engine.initialize 订阅：onVmCreated$ 是普通 Subject，IndexedDB 恢复的
   // 控件在第 2 步就创建完——订阅晚了会全部漏掉（拖拽松手后 ActionBar 不恢复、
-  // 恢复图形拖动连线不跟随，2026-09 用户实测揪出；与 vmEngine 先订同理）。
+  // 恢复图形拖动连线不跟随，揪出；与 vmEngine 先订同理）。
   // lineService 此时未建，可选链跳过（初始化完成后的变更才会触发 reattach）。
   sdk.vmEngine.onVmCreated$.subscribe((vm) => {
     // 同步注入先于首帧 render（render 在微任务批处理里）——晚了首帧拿不到

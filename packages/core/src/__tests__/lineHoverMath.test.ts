@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveLineHover } from '../widgets/line/lineHoverMath';
 
 /**
- * 连线端点/段身 hover 判定单测（2026-11 审查返工补——此前该纯函数零单测，
+ * 连线端点/段身 hover 判定单测（返工补——此前该纯函数零单测，
  * 胶囊高亮索引空间错位因此漏网）：端点 grab / 段身方向光标 / 近形禁拖
  * （锚定相邻段无高亮无光标）/ 过滤后索引空间回归锁。
  */
@@ -41,7 +41,7 @@ describe('resolveLineHover 端点/段身判定', () => {
     expect(blocked.hoverSegIndex).toBe(-1);
     expect(blocked.segmentActive).toBeNull();
     expect(blocked.hoverCursor).toBeNull();
-    // 同段远端（距起点 45 > 30）→ 照常高亮（2026-11 二次拍板）
+    // 同段远端（距起点 45 > 30）→ 照常高亮（拍板）
     const far = resolveLineHover(U_PTS, 'ELBOWED', null, { x: 45, y: 3 }, 1, {
       start: true,
       end: false,

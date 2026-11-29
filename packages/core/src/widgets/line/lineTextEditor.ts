@@ -8,8 +8,8 @@ import { textAnchorOf } from './lineVmText';
 import { defaultLineTextColor } from '../../platform/textEngine/theme';
 
 /**
- * 线上文字编辑协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 1——照
- * MindNodeEditor 先例；2026-10-06 编辑会话批 2 收编统一 EditingService）：
+ * 线上文字编辑协作者（自 lineService 拆出， A1 整理1——照
+ * MindNodeEditor 先例；编辑会话收编统一 EditingService）：
  * 本类退化为 descriptor 工厂——TipTap 生命周期/34ms 节流/flush 已上收，
  * 只声明 LINE 的编辑事实：ratio 锚定（pendingRatio 与首帧内容合并落库成单
  * 撤销单元）、编辑态镂空喂框（onFrameChange）、收/复手柄（host 回调）。
@@ -22,7 +22,7 @@ const LINE_EDIT_BORDER = '#2878ff';
 /** 宿主回调：浮层与选中态语义操作（MindNodeEditor 模式的窄回调面） */
 export interface ILineEditorHost {
   /** 进入编辑时收掉已显示的端点圆/段条（编辑期手柄全收，refreshHandles 有
-   *  editingId 守卫不再 show——2026-10-02 实测编辑框内压着胶囊手柄） */
+   *  editingId 守卫不再 show——编辑框内压着胶囊手柄） */
   hideEditOverlays(): void;
   /** 退出编辑后仍单选该线 → 恢复选中态手柄 */
   refreshHandles(ids: string[]): void;
@@ -83,7 +83,7 @@ export class LineTextEditor extends Disposable {
     this.editing.begin({
       widgetId: id,
       kernel: 'html',
-      // 编辑态选框（参考复刻，2026-10 用户拍板透明底）：透明底 + 功能蓝描边
+      // 编辑态选框（参考复刻，用户拍板透明底）：透明底 + 功能蓝描边
       // 圆角框，中心对准文字锚点（与 pixi Text anchor 0.5 同心，垂直零偏差），
       // 宽度随内容自适应；pixi 侧文字隐藏（镂空断线保持）——文字只留 DOM 一份。
       // 锚点走 textAnchorOf（侧别文字在线上 / 下方；EditingService 量到首帧框高后
@@ -145,7 +145,7 @@ export class LineTextEditor extends Disposable {
         if (v && v.type === 'LINE') {
           (v as LineVm).setEditorFrame(frame);
           // setEditorFrame 的 drawLine 只改场景图——无渲染 tick 画面会停在旧
-          // 状态（双击后首键前线穿框/双显的窗口期，2026-10-02 实测揪出）
+          // 状态（双击后首键前线穿框/双显的窗口期，揪出）
           markRender();
         }
       },

@@ -11,7 +11,7 @@ const base = {
   ] as Array<[number, number]>,
 };
 
-/** 批次 3：菱形箭头（docs/05 §5 第四种）——schema 枚举放行 + 默认值不回归 */
+/**：菱形箭头（docs/05 §5 第四种）——schema 枚举放行 + 默认值不回归 */
 describe('LineSchema 箭头枚举', () => {
   it('diamond 两端放行', () => {
     const d = LineSchema.parse({ ...base, startArrow: 'diamond', endArrow: 'diamond' });

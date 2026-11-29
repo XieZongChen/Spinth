@@ -72,7 +72,7 @@ export function createLineCollaborators(deps: {
   return {
     overlay,
     drawSession,
-    // host 组装走 lineQuickAdd 侧工厂（2026-11 审查返工：400 行铁律）；会话
+    // host 组装走 lineQuickAdd 侧工厂（返工：400 行铁律）；会话
     // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/08 §5）显式注入
     quickAdd: new LineQuickAdd(
       viewport,
@@ -94,7 +94,7 @@ export function createLineCollaborators(deps: {
       hitTest: (world) => hitWidget(vmEngine, viewport, world),
       // 网格吸附开关探针（specs/flowchart-closeout §9.2；组合根注入，缺省关）
       gridSnapOn: () => deps.gridSnapOn(),
-      // 端点重锚定落定重排（§7.3/§7.5 五轮：同边自环嵌套档全量重算）
+      // 端点重锚定落定重排（§7.3/§7.5同边自环嵌套档全量重算）
       onSettled: () => deps.onSettled(),
     }),
     segTextSlide: new LineSegTextSlide(viewport, engine, vmEngine, history, overlay),

@@ -3,7 +3,7 @@ import type { ILayoutNode, ILayoutResult } from './types';
 export type { ILayoutNode, ILayoutResult };
 
 /**
- * 脑图递归自排版纯函数（docs/11 §4，2026-09 实施批第一步：数学核心独立可测；
+ * 脑图递归自排版纯函数（docs/11 §4，实施批第一步：数学核心独立可测；
  * Vm 编排层（BaseNodeVm/冒泡合批）随后接入）。
  *
  * 规则：根锚定不动；每侧子树堆叠后整体垂直居中于父中心（子树矮 → 子组对齐父，
@@ -34,7 +34,7 @@ export function layoutMindTree(
   positions.set(root.id, { x: 0, y: 0 });
 
   // subtreeSide：整棵子树朝向（深层节点无 direction 字段，沿父链继承朝向）。
-  // 旧实现深层一律右向——左树的孙子长到父节点右侧、插在父子之间（2026-09 实测）
+  // 旧实现深层一律右向——左树的孙子长到父节点右侧、插在父子之间
   const side = opts.subtreeSide;
   const sides: Array<'left' | 'right'> = side ? [side] : ['right', 'left'];
   let minTop = 0;

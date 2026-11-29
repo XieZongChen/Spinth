@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeSelfLoopSpans, selfLoopSpanOf } from '../widgets/line/lineSelfLoopSpan';
 import type { ILineAnchorData } from '../widgets/line/lineQuickAdd';
 
-/** 自环嵌套分档纯函数（specs/flowchart-closeout §7.5；同边多线自动错开已于 2026-11-15 B 取消） */
+/** 自环嵌套分档纯函数（specs/flowchart-closeout §7.5；同边多线自动错开已于  B 取消） */
 
 const line = (id: string, extra: Partial<ILineAnchorData>): ILineAnchorData & { id: string } =>
   ({
@@ -37,7 +37,7 @@ describe('computeSelfLoopSpans', () => {
 
 describe('selfLoopSpanOf（预览查询 + live 覆写）', () => {
   // f00a 的 model 里 endNodeId 尚未写（拉线首帧：applyMove 的 update 在 route
-  // 之后——live 覆写当帧锚定是首帧同源的关键，四轮实测的滞后缺陷锁）
+  // 之后——live 覆写当帧锚定是首帧同源的关键，实测的滞后缺陷锁）
   const models = new Map([
     [
       '958d',

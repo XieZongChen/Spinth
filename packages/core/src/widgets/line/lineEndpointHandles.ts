@@ -4,7 +4,7 @@ import { ANCHOR_COLOR, DOT_RADIUS, RING_COLOR } from './lineAnchorIndicator';
 import type { IPt } from './lineMath';
 
 /**
- * 连线端点手柄（docs/08 §10 批次 2，2026-09-30 用户拍板统一）：单选连线时
+ * 连线端点手柄（docs/08 §10，用户拍板统一）：单选连线时
  * 首末两端圆点——**实心蓝 + 白描边，与快捷创建点（lineAnchorIndicator）
  * 同一套圆点样式**（样式常量单点定义 import，防两处漂移）——拖拽重锚定 /
  * 拖离解绑的抓取提示。尺寸按视口 scale 反补偿（世界坐标绘制，屏显恒定）；

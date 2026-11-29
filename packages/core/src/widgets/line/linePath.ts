@@ -7,11 +7,11 @@ import { clipSegmentToRect, pathLength, segmentDirection } from './lineGeometry'
  *  长度度量与段方向。 */
 
 /**
- * 视图语义路径：STRAIGHT = 首尾两点；CURVE = 贝塞尔 flatten 折线（批次 4）。
+ * 视图语义路径：STRAIGHT = 首尾两点；CURVE = 贝塞尔 flatten 折线。
  * points 中可能残留 ELBOWED 时代的拐点（切型不重写 points——数据保留让切回
  * ELBOWED 可恢复/重路由），渲染/命中/几何一律按视觉语义取退化路径。曾因虚线
  * 切分沿残留拐点逐段切分，直线切虚线「变回」折线、且切型视觉无差异
- * （2026-09 用户实测揪出）。
+ * （揪出）。
  */
 export function effectivePath(pts: IPt[], lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE'): IPt[] {
   if (lineType === 'CURVE') return flattenCurve(curveControlPoints(pts));
@@ -19,7 +19,7 @@ export function effectivePath(pts: IPt[], lineType: 'STRAIGHT' | 'ELBOWED' | 'CU
   return pts;
 }
 
-/** 视觉端点空隙（世界像素，2026-09-30 用户拍板两轮定稿）：线两端不直接顶到
+/** 视觉端点空隙（世界像素，用户拍板两轮定稿）：线两端不直接顶到
  *  元素，留出端点圆按钮的半径——R4 + 白描边 1 = 视觉半径 5，线端正好抵着
  *  按钮边缘（首版 12 偏大被用户打回）。与 ELBOW_RADIUS/KNOCKOUT_PADDING
  *  同为先例：lineVm 视觉常量世界固定。 */
@@ -52,7 +52,7 @@ export function insetEnds(pts: readonly IPt[], gap: number): IPt[] {
 }
 
 // ---------------------------------------------------------------------------
-// 曲线线型（docs/08 §4 批次 4，参考图三 S 形）：三次贝塞尔
+// 曲线线型（docs/08 §4，参考图三 S 形）：三次贝塞尔
 // ---------------------------------------------------------------------------
 
 /** 控制臂长系数：控制点距端点的距离 = 两端距 × 0.4（视觉拍板：S 弯平滑不过垂） */

@@ -7,9 +7,9 @@
  * 2. H < x ≤ 2H：fx = S1 + S2·min((x-H)/H, 1)
  * 3. x > 2H：fx = S1 + S2 = 0.98
  *
- * t = isLeft ? 2w·fx - 1 : 1 - 2w·fx（w=0.5 → t ∈ [-1,1] 全幅）
+ * t = isLeft ? 2w·fx - 1: 1 - 2w·fx（w=0.5 → t ∈ [-1,1] 全幅）
  *
- * 2026-09 修复：S2 曾被写成 0.9（既有设计 generateCurveParamsCalculator 的第二参
+ *  修复：S2 曾被写成 0.9（既有设计 generateCurveParamsCalculator 的第二参
  * 是 **0.08**）——饱和值变 1.8，导致 t = 1-fx 在 fx>1 后转负：子节点离根中心
  * 垂直距离超过约 1667 世界像素时，连线起点跑到根节点中心的另一侧（线头穿根）。
  */
@@ -165,7 +165,7 @@ export function nodeConnectorPath(
   ];
 }
 
-// —— 竖向镜像（specs/tree-diagrams §6.3，Phase 2）：横向命令经 (x,y) 互换
+// —— 竖向镜像（specs/tree-diagrams §6.3）：横向命令经 (x,y) 互换
 //    （关于 y=x 镜像）得到竖向——根起点上/下边、t 按水平距、垂直出→水平干→
 //    R8 圆弧；单子同轴直线（delta 判据自动转置）。arc 角度 θ ↦ π/2−θ、
 //    方向翻转（镜像变换保几何）。 ——

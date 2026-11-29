@@ -115,7 +115,7 @@ export async function createRect(page: Page, cx: number, cy: number): Promise<vo
   await page.waitForTimeout(200);
 }
 
-/** ActionBar v2 多级控件（2026-10-03）：点触发钮展开二级面板 → 点选项应用 */
+/** ActionBar v2 多级控件：点触发钮展开二级面板 → 点选项应用 */
 export async function barPick(page: Page, trigger: string, option: string): Promise<void> {
   await page.locator(`[data-spinth-action-bar] button[aria-label="${trigger}"]`).click();
   await page.locator(`[data-spinth-popover-panel] button[aria-label="${option}"]`).first().click();

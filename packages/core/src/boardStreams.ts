@@ -96,7 +96,7 @@ export class BoardOutputs {
   }
   private editBlockedFallback: BehaviorSubject<boolean> | null = null;
 
-  /** 本地落盘态（Batch 1 · 1.15）：failed=写失败退避中（配额满等），
+  /** 本地落盘态：failed=写失败退避中（配额满等），
    *  UI 顶栏「已同步」不得再与 wsState 混同 */
   get persistState$() {
     return (
@@ -165,7 +165,7 @@ export class BoardOutputs {
     return this.dragMoveFallback;
   }
 
-  /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（2026-09-22 幽灵 DOM 化）。
+  /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（幽灵 DOM 化）。
    *  批 B 三分后组装在 boardComposition、bridge 订阅可能早于组装完成——
    *  BehaviorSubject(false) 兜底（treeService 就绪后返回真值流） */
   get mindGhostSuppressed$(): import('rxjs').BehaviorSubject<boolean> {

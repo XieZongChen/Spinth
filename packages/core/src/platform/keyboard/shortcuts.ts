@@ -92,7 +92,7 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'view.zoomFit', keys: 'f', description: '适应屏幕', allowInReadonly: true },
   // 历史（cmd 系双注册 ctrl——hotkeys-js 的 cmd = metaKey 专指，无 mod 平台
   // 自适应键名（3.13.15 映射表核实），单注册 cmd 在 Linux/Windows 真实用户
-  // 按平台标准 Ctrl+Z 不触发；第十九轮审查发现，zoomIn2 双注册先例铺开）
+  // 按平台标准 Ctrl+Z 不触发；发现，zoomIn2 双注册先例铺开）
   { id: 'edit.undo', keys: 'cmd+z', description: '撤销' },
   { id: 'edit.undo2', keys: 'ctrl+z', description: '撤销（Ctrl，Linux/Windows）' },
   { id: 'edit.redo', keys: 'cmd+shift+z', description: '重做' },
@@ -156,7 +156,7 @@ export function isHostChromeTarget(target: EventTarget | null): boolean {
   return typeof el?.closest === 'function' && !!el.closest(`[${UI_CHROME_ATTR}]`);
 }
 
-/** 键盘可达性守卫（2026-10-17 外部审查 4.1）：目标是可交互 UI 控件（按钮/
+/** 键盘可达性守卫（4.1）：目标是可交互 UI 控件（按钮/
  *  链接/浮层面板等）时，Enter/Space/Tab/方向键是原生行为（激活按钮/焦点
  *  遍历）——快捷键层不得 preventDefault 吞掉，否则键盘用户无法选工具、
  *  无法操作浮动栏。无原生语义的键（字母/组合键）不受影响照常分发 */

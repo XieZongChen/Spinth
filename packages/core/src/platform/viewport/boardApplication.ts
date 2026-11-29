@@ -1,4 +1,4 @@
-// CSP 兼容（Batch 2 安全头，2026-10-18）：PIXI shader 编译默认走 new Function
+// CSP 兼容（安全头）：PIXI shader 编译默认走 new Function
 // （eval）——生产 CSP script-src 不含 'unsafe-eval'，官方 unsafe-eval 子包
 // 提供免 eval 的 polyfill（selfInstall 覆写检查 + 同步函数）。必须在任何
 // pixi import 之前加载；pixi.js 是 core 的直接依赖（app 层不可解析）
@@ -38,7 +38,7 @@ export class BoardApplication extends Disposable {
       resolution: window.devicePixelRatio || 1,
       width: container.clientWidth,
       height: container.clientHeight,
-      // WebGL 优先（Phase 1 不启用 WebGPU，减少变量）
+      // WebGL 优先（不启用 WebGPU，减少变量）
       preference: 'webgl',
       // preserveDrawingBuffer 已随调试黑匣子一并移除（保留绘图缓冲有固定清屏/
       // 内存开销，docs/03 §10；需要读帧调试时临时加回）

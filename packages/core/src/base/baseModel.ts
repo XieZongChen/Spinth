@@ -11,7 +11,7 @@ import { RECT_KEYS, yRectSet, type IYRectEntry } from '../platform/dataEngine/yR
 export const WIDGET_POS_MAX = 1_000_000;
 export const WIDGET_SIZE_MAX = 20_000;
 export const WIDGET_SIZE_MIN = 1;
-/** 未受信数据长度上限（Batch 1 · 1.1）：恢复时超限截断——防渲染/内存放大 */
+/** 未受信数据长度上限：恢复时超限截断——防渲染/内存放大 */
 export const TEXT_MAX_CHARS = 500_000;
 export const POINTS_MAX = 100_000;
 
@@ -42,7 +42,7 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
     this.yData = yData;
     this.id = yData.get('id') as string;
     // 远端数据不可信：缺 rect 时补默认值（既有设计线上真实踩坑，docs/02 §3）。
-    // REPAIR_ORIGIN（Batch 1 · 1.3）：修补不进 undo 栈——null origin 会被
+    // REPAIR_ORIGIN：修补不进 undo 栈——null origin 会被
     // UndoManager 捕获成幽灵撤销步
     if (!yData.get('rect')) {
       this.processor.transact(() => {
@@ -56,7 +56,7 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
     this.sanitizeYData(yData);
   }
 
-  /** 未受信数据消毒（Batch 1 · 1.1，2026-10-17 审查）：远端/损坏数据在恢复
+  /** 未受信数据消毒：远端/损坏数据在恢复
    *  时一次性清洗，写走 REPAIR_ORIGIN（不进 undo 栈）：
    *  ① schema 形状过滤——**本版 schema 已知**且值非法的键删除（update() 同款
    *     strip 口径）；未知键**保留**（前向兼容：旧客户端不毁新客户端的字段，

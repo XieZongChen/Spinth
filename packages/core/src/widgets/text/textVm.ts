@@ -18,7 +18,7 @@ export const TEXT_FONT = 'sans-serif';
 export const TEXT_FONT_SIZE = 16;
 /** 字号档位表（docs/04 §2 工具默认参数节）：工具坞二级菜单与 ActionBar 字号 popover 共用 */
 // 含 STICKY 默认 15（stickyVm STICKY_FONT_SIZE）——默认档入表可显可选
-// （缺档时触发钮落 FALLBACK 圆点，2026-10-16 用户实测揪出）
+// （缺档时触发钮落 FALLBACK 圆点，揪出）
 export const TEXT_FONT_SIZE_STEPS = [12, 14, 15, 16, 20, 24, 32] as const;
 export const FONT_SIZE_OPTIONS = TEXT_FONT_SIZE_STEPS.map((n) => ({
   id: String(n),
@@ -30,11 +30,11 @@ export const TEXT_LINE_HEIGHT = 1.5;
 export const TEXT_MIN_WIDTH = 40;
 export const TEXT_PADDING = 8;
 /** 点击创建的默认控件宽（文字元素特性：初始容纳一行标题/短句——曾 40+16=56
- *  窄框致密集换行，2026-10-07 挂账清理批 C1；各元素默认尺寸矩阵见 docs/17） */
+ *  窄框致密集换行，挂账清理批 C1；各元素默认尺寸矩阵见 docs/17） */
 export const TEXT_DEFAULT_WIDTH = 240;
 
-/** HTML → 纯文本（自本文件收单源至 platform/textEngine/plainText.ts，2026-10-06
- *  编辑会话批 1——EditingService 与渲染降级共用；re-export 保旧 import 路径） */
+/** HTML → 纯文本（自本文件收单源至 platform/textEngine/plainText.ts，
+ *  编辑会话——EditingService 与渲染降级共用；re-export 保旧 import 路径） */
 import { htmlToPlainText } from '../../platform/textEngine/plainText';
 export { htmlToPlainText };
 

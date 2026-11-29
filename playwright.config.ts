@@ -5,11 +5,11 @@ import { defineConfig } from '@playwright/test';
  * 作为 roadmap 人工验收清单的客观依据。
  *
  * - 复用系统 Chrome（channel: 'chrome'，免浏览器下载）；visual 基线固定环境
- *   经 E2E_VISUAL_CHANNEL=bundled 切 Playwright 自带 Chromium（prompt §2.3.4）；
+ *   经 E2E_VISUAL_CHANNEL=bundled 切 Playwright 自带 Chromium；
  * - 端口可注入（E2E_PORT，默认 5199）+ baseURL：自托管/并发 runner 无固定端口冲突；
  *   本地 reuseExistingServer（调试连常驻 dev server）；
  * - 每次运行用随机 docId，IndexedDB 从零开始（用例间零耦合）；
- * - 用例 tag（CI 三层，prompt §2.2）：@timing（画笔/键盘缩放/时延）、@bench、
+ * - 用例 tag（CI 三层）：@timing（画笔/键盘缩放/时延）、@bench、
  *   @visual——gate 层 --grep-invert 排除、nightly 层 --grep 承接；
  * - **pwa.spec 不在本配置**（归 playwright.pwa.config.ts 的 preview 形态）——
  *   裸跑 `npx playwright test` 只有 205 例；pwa 6 例需另跑
@@ -50,7 +50,7 @@ export default defineConfig({
     },
   ],
   // 视觉快照（docs/15 §4）：容差 2%；基线按平台分目录（darwin/linux 各自
-  // 生成——prompt §2.3.4：macOS 基线不比 Linux 渲染）
+  // 生成——macOS 基线不比 Linux 渲染）
   expect: {
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.02,

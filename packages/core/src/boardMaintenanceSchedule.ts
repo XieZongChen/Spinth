@@ -12,7 +12,7 @@ import type { BoardSDK } from './app';
  * 会话启动基线宽限 / 删前重采 refs / Web Locks 单写者——详见 assetGc/第三轮
  * 审查处置批）。DEV/测试可关（config.assetMaintenance）——GC 全库扫描在并行
  * 页面下是 IO 压力源（E2E 曾因此 pagehide 落盘竞态偶红），专项用例显式开启。
- * idle 调度（第三轮审查：固定 3s 定时器撞上启动后的用户交互）+ catch 记错
+ * idle 调度（固定 3s 定时器撞上启动后的用户交互）+ catch 记错
  * （曾静默吞——维护失败不可诊断）。只读标签不跑维护链（docs/21 §4）：调度
  * 与执行前双重断言 editable。
  */

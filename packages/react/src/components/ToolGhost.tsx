@@ -8,7 +8,7 @@ import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
  * 半透明 DOM 示意（cursor/hand 无）。六工具统一 = 该工具的工具坞图标 +
  * 工具色（Icon 注册表同源——坞里什么图标，幽灵就是什么），32px / 60% 透明。
  *
- * 架构（2026-09-22 幽灵 DOM 化定稿）：
+ * 架构（幽灵 DOM 化定稿）：
  * - **视觉归 react**：脑图原 PIXI 幽灵根（全尺寸节点）退役，与 shape/text/
  *   line/pen/sticky 统一为本组件——单一实现、样式系统直管；
  * - **语义归 core**：mind 模式「悬停已有脑图」的抑制判定由 MindService
@@ -44,7 +44,7 @@ const GHOST_TOOLS: Partial<Record<string, GhostToolDef>> = {
   pen: { icon: 'pen', tone: 'text-tool-pen' },
   sticky: { icon: 'sticky', tone: 'text-tool-sticky' },
   mind: { icon: 'mindmap', tone: 'text-tool-mind' },
-  // org 幽灵（specs §10.1 Phase 3c：树形图入口按 kind 出示意）
+  // org 幽灵（specs §10.1：树形图入口按 kind 出示意）
   org: { icon: 'orgchart', tone: 'text-tool-mind' },
 };
 

@@ -8,7 +8,7 @@ export type { IDropAreaInput, IDropHit, IDropTarget };
  *
  * ```
  * 父区域全高带（current）：节点所在列、上下各扩 80px → before/after
- * 本体 + 内外扩区（area）  ：节点本体、上下扩 80px、朝子节点侧扩 120px
+ * 本体 + 内外扩区（area）：节点本体、上下扩 80px、朝子节点侧扩 120px
  * 子节点零宽竖条（children）：每个子节点贴父侧的一条零宽竖条，用作 y 分界
  * ```
  *
@@ -21,7 +21,7 @@ export type { IDropAreaInput, IDropHit, IDropTarget };
  * （既有设计 hitTestChildrenDrop 取 distance 最小者）。根节点不参与距离比较。
  *
  * 纯逻辑层：不持 PIXI 对象；rect 为同一坐标系（调用方决定世界/容器局部）。
- * 树形图族（specs/tree-diagrams §8.3）：轴参数化（横/竖）在 Phase 2 落位。
+ * 树形图族（specs/tree-diagrams §8.3）：轴参数化（横/竖）在 落位。
  */
 
 /** 拖拽热区的扩展高度（既有设计 DROP_AREA_VERTICAL_PADDING） */
@@ -73,7 +73,7 @@ export class DropArea {
     }
   }
 
-  /** 命中测试（未命中返回 null = 空白）；主轴坐标 = axis==='x' ? point.x : point.y */
+  /** 命中测试（未命中返回 null = 空白）；主轴坐标 = axis==='x' ? point.x: point.y */
   hitTest(point: { x: number; y: number }): IDropHit | null {
     if (!contains(this.area, point)) return null;
 

@@ -27,7 +27,7 @@ export interface IToolFlyoutGroup {
 }
 
 /**
- * 定位（第三轮审查修复）：portal 到 body + fixed——曾 absolute 挂在工具按钮上，
+ * 定位（修复）：portal 到 body + fixed——曾 absolute 挂在工具按钮上，
  * 移动端 Toolbar 的 overflow-x-auto 滚动容器把出界的面板整块裁掉（390px 下
  * flyout.x=-114 完全不可点）；fixed 又会被 Toolbar 的 translate 祖先拖累，
  * 唯稳解是脱离原层级。视口 clamp：左右各留 8px、anchor 正上方。

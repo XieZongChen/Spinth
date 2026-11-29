@@ -9,7 +9,7 @@ import {
   type JoinDir,
 } from './lineMath';
 
-/** 连线悬停几何域（docs/08 §10 批次 2/3）：外移点坐标/快照、最近外移点、
+/** 连线悬停几何域（docs/08 §10 /3）：外移点坐标/快照、最近外移点、
  *  连线端点/段身 hover 判定与光标方向。纯函数，只依赖锚点集合/points/
  *  lineType/knockout/world/scale——副作用（手柄显隐、setHoverCursor）归
  *  LineHoverOverlay。
@@ -20,7 +20,7 @@ import {
 export const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
 
 /** 视觉语义折线（effectivePath 折叠——overlay 的 hover 判定与手柄刷新共用，
- *  自 lineHoverOverlay 拆入，2026-11 审查返工批 400 行铁律） */
+ *  自 lineHoverOverlay 拆入，返工行铁律） */
 export function effectiveLinePts(state: {
   points: Array<[number, number]>;
   lineType?: 'STRAIGHT' | 'ELBOWED' | 'CURVE' | null;
@@ -31,7 +31,7 @@ export function effectiveLinePts(state: {
   );
 }
 
-/** 线锚定标记（近形禁拖门控源，2026-11）：锚定端相邻段不可抓/不出胶囊——
+/** 线锚定标记（近形禁拖门控源）：锚定端相邻段不可抓/不出胶囊——
  *  overlay 的 hover/段手柄与抓取判定共用同一布尔对 */
 export function lineAnchorFlags(state: { startNodeId: unknown; endNodeId: unknown }): {
   start: boolean;
@@ -95,11 +95,11 @@ export interface ILineHoverHit {
  * - 否则 ELBOWED 线身任意点 ≤8/scale（SEGMENT_BODY_TOLERANCE）→ 段身命中，
  *   胶囊高亮与所见同源（有字 = 文字两侧双胶囊，无字 = 主段；短段无手柄 →
  *   capsuleAnchors 找不到对应索引则不亮）；CURVE/STRAIGHT 无段语义不参与；
- *   锚定端相邻段不可拖（2026-11 近形禁拖）→ 不高亮不出光标（与抓取
+ *   锚定端相邻段不可拖（近形禁拖）→ 不高亮不出光标（与抓取
  *   segmentBodyGrabbable 同源，防「光标说可拖但按下无反应」）；
  * - 光标 = 段身拖动方向（法向）的双向箭头——水平段上下拖 ↕ ns-resize /
  *   垂直段左右拖 ↔ ew-resize（与矩形缩放手柄同惯例：光标指拖向，
- *   2026-09-30 用户实测定向）；端点 = grab；
+ *   定向）；端点 = grab；
  * - axisMessage（轴消息，specs/sequence-diagram §4.5）：STRAIGHT 线身可上下平移——
  *   距两端 >12/scale 且距线身 ≤8/scale 出 ns-resize，不出胶囊（无段语义）；
  *   其余 STRAIGHT 线维持无光标。缺省 false = 现状。
@@ -117,7 +117,7 @@ export function resolveLineHover(
   const dS = Math.hypot(world.x - pts[0]!.x, world.y - pts[0]!.y);
   const dE = Math.hypot(world.x - pts[pts.length - 1]!.x, world.y - pts[pts.length - 1]!.y);
   const endpointActive = dS <= grab ? 0 : dE <= grab ? 1 : null;
-  // 段身 hover（2026-09-30 参考视频对齐）：距段线身 ≤8/scale 即命中
+  // 段身 hover（参考视频对齐）：距段线身 ≤8/scale 即命中
   // （线身任意点可拖），胶囊高亮仍限主段（短段无手柄）
   let segmentActive: number | null = null;
   let hoverSegIndex = -1;
@@ -130,7 +130,7 @@ export function resolveLineHover(
       hoverSegIndex = seg.index;
       // 胶囊高亮与所见同源（有字 = 文字两侧双胶囊，无字 = 主段）——findIndex
       // 必须在与渲染（lineSegmentHandles.show）相同的**过滤后**锚点数组上进行，
-      // 否则锚定长首/末段被过滤后 activeIndex 指错位/不亮（2026-11 审查返工）
+      // 否则锚定长首/末段被过滤后 activeIndex 指错位/不亮（返工）
       const k = capsuleAnchors(pts, scale, knockout, anchored).findIndex(
         ({ index }) => index === seg.index,
       );

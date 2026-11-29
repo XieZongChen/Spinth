@@ -28,7 +28,7 @@ test('常驻二级菜单：工具坞点击激活 → 切默认型 → 建件随�
   // 扩展批起随 core 常量自动增长；E2E 不能直 import @spinth/core：barrel 会把 pixi
   // 拉进 playwright 转译链炸 ESM 互操作）
   // + 两行网格布局（既有设计同款）。宽度/高度双向断言：absolute 无宽容器 + flex-wrap
-  // 曾塌缩成 46px 宽 420px 高单列（29 轮审查揪出），当时唯一上界断言 46≤328 恒真
+  // 曾塌缩成 46px 宽 420px 高单列（揪出），当时唯一上界断言 46≤328 恒真
   // 放行——布局守卫必须含下界
   const shapeIds = await page.evaluate(
     () =>
@@ -325,7 +325,7 @@ test('eraser 常驻二级菜单：大小档直设 + 圆指示即刻跟随 + 方�
   await page.keyboard.press('e');
   await expect(flyout).toBeVisible();
   await expect(flyout.locator('button[role="menuitemradio"]')).toHaveCount(5);
-  // 单排布局守卫（≤8 项走 flex 单行）：塌缩回归时五项竖排高 180+（29 轮审查）
+  // 单排布局守卫（≤8 项走 flex 单行）：塌缩回归时五项竖排高 180+
   const eh = await flyout.evaluate((el) => el.offsetHeight);
   expect(eh).toBeLessThanOrEqual(60);
 

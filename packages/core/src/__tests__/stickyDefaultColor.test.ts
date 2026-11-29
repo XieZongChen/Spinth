@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StickyService } from '../widgets/sticky/stickyService';
 
-/** 便签默认底色（docs/04 §2 工具默认参数节，2026-10-11 二级菜单扩展） */
+/** 便签默认底色（docs/04 §2 工具默认参数节，二级菜单扩展） */
 
 function makeService(): StickyService {
   return new StickyService({} as never, {} as never, {} as never, {} as never);

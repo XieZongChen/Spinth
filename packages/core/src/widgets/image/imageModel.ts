@@ -8,7 +8,7 @@ import type { IWidgetCapabilities } from '../../types';
 
 /** 图片数据层：src 变更走 update（几何在 yRect） */
 export class ImageModel extends BaseModel<ImageData & IRect> {
-  readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.IMAGE.capabilities; // 注册表单源（Batch 2 第二刀）
+  readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.IMAGE.capabilities; // 注册表单源
 
   protected readonly schema = ImageSchema as unknown as z.ZodType<ImageData & IRect>;
 

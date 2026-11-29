@@ -78,9 +78,9 @@ test('快捷键面：Ctrl+0 精确回 100%（immediate 路径 + 世界中心在�
   await page.keyboard.down('Control');
   await page.keyboard.press('0');
   await page.keyboard.up('Control');
-  // zoom100 走 immediate 精确路径（2026-10-09 治本：收敛式插值残差）
+  // zoom100 走 immediate 精确路径（治本：收敛式插值残差）
   await expect.poll(scaleOf, { timeout: 5000 }).toBeCloseTo(1, 5);
-  // 位置断言（prompt §2.3.2 #3）：归位后世界中心回到初始位（±1）
+  // 位置断言（#3）：归位后世界中心回到初始位（±1）
   const c1 = await centerWorld();
   expect(Math.abs(c1.x - c0.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(c1.y - c0.y)).toBeLessThanOrEqual(1);

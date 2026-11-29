@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { probe } from './helpers/widgetProbeE2e';
 
 /**
- * 键盘协议 E2E（specs/a11y-closeout §5.8，批次 B W1）：菜单遍历/触发、
+ * 键盘协议 E2E（specs/a11y-closeout §5.8）：菜单遍历/触发、
  * Esc 不触发全局清选区、Shift+F10 键盘打开、菜单期快捷键闸门、Tab 序
  * （工具坞单停靠）。定位只用 data-spinth-* / role。
  */
@@ -293,7 +293,7 @@ test.describe('W4 屏读语义（specs/a11y-closeout §8）', () => {
     await expect(announcer).toHaveText('当前工具：容器');
     await page.keyboard.press('o');
     await expect(announcer).toHaveText('当前工具：组织架构');
-    // 时序图（specs/sequence-diagram 批次 1）：快捷键 Q 同样走播报
+    // 时序图（specs/sequence-diagram）：快捷键 Q 同样走播报
     await page.keyboard.press('q');
     await expect(announcer).toHaveText('当前工具：时序图');
   });

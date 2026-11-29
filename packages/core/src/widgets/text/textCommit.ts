@@ -15,7 +15,7 @@ export interface ITextCommitDeps {
 
 /** 编辑落库 + 高度自适应（docs/07 §7 autoHeight——自原 flushWrite 迁入，
  *  34ms 节流已归 EditingService；测高随 per-实例字号与 marks 宽度）。
- *  SHAPE 走 autoHeight 分流（docs/17 §6 四点拍板，2026-10-10） */
+ *  SHAPE 走 autoHeight 分流（docs/17 §6 四点拍板） */
 export function commitTextEdit(
   deps: ITextCommitDeps,
   id: string,
@@ -41,7 +41,7 @@ export function commitTextEdit(
       {
         // marks 渲染（docs/17 §4 刀 3）：测高与渲染同源输入（bold 参与宽度）
         paragraphs: htmlToDoc(html),
-        // 数据矩形（Batch 1 · 1.7）：测高输入与渲染折行输入（next.width）同源——
+        // 数据矩形：测高输入与渲染折行输入（next.width）同源——
         // getBounds 是旋转世界 AABB，θ≠0 时宽高失真且 SHAPE「只撑不缩」地板
         // 会正反馈膨胀（×|cosθ|+|sinθ|）
         maxWidth: Math.max(vm.getLocalRect().width - st.padding * 2, 1),

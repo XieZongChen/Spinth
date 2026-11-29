@@ -9,7 +9,7 @@ import { NODE_MARGIN } from './lineRoute';
  *  外移点、段身容差、段滑移。依赖 lineGeometry/linePath/lineRoute 的下层几何。 */
 
 /** 可交互主段的最小屏显长度：走廊短段（如 30px）的胶囊会贴着端点手柄/肘部
- *  挤作一团（2026-09-29 用户实测截图——视觉混乱被感知为「段条缺失/错位」） */
+ *  挤作一团（截图——视觉混乱被感知为「段条缺失/错位」） */
 export const MAJOR_SEG_MIN_SCREEN = 60;
 
 /**
@@ -41,7 +41,7 @@ export function majorSegments(
 /** 有文字时单侧可见部分的最小屏显弧长（短于胶囊本身无操作空间，不放手柄） */
 export const CAPSULE_MIN_PIECE_SCREEN = 24;
 
-/** quick-add 新形状近边与源锚点的间距（2026-10-02 用户拍板：70 偏短加长；
+/** quick-add 新形状近边与源锚点的间距（用户拍板：70 偏短加长；
  *  历史 150→70→110——quickAddConnectedShape 与 LineGhostPreview 共用单源） */
 export const QUICK_ADD_GAP = 110;
 
@@ -52,13 +52,13 @@ export const BRANCH_STAGGER_GAP = 70;
 
 /** 交替落位单步卡位中心偏移（quick-add 方向已有带连线元素时）= 垂直于
  *  法向的卡边长 + 净间隙——错开**一整个卡位**不重叠（首版 30% 比例偏移
- *  被用户实测报重叠：240 宽卡仅偏 72 仍叠一大半，2026-10-03 修正） */
+ *  被用户实测报重叠：240 宽卡仅偏 72 仍叠一大半，修正） */
 export function branchStride(perp: number): number {
   return perp + BRANCH_STAGGER_GAP;
 }
 
 /**
- * quick-add 交替落位槽位偏移（2026-10-02 参考视频第 3 段）：方向上已有
+ * quick-add 交替落位槽位偏移（参考视频第 3 段）：方向上已有
  * 带连线的元素时，新形状不再正对落位，而是垂直于法向一上一下（垂直方向
  * 一右一左）交替错开成列——n=已有分支数，第 n+1 个成员：n 奇偏「负侧」
  * 1 卡位、n 偶偏「正侧」1、再交替加一（n=1 → -1、2 → +1、3 → -2、4 → +2）。
@@ -74,13 +74,13 @@ export function branchSlotOffset(n: number, perp: number): number {
 }
 
 /**
- * 胶囊手柄锚点（渲染/抓取/hover/探针的单一事实源，2026-10-02 参考规格）：
+ * 胶囊手柄锚点（渲染/抓取/hover/探针的单一事实源，参考规格）：
  * - 无文字（knockout = null）：majorSegments 逐主段中点（现状）；
  * - 有文字：文字把连线分成两部分，**每侧一个手柄**放在该侧可见部分的
  *   弧长中点（贴文字两侧——取代原段中点，避免与文字锚点重叠）。index =
  *   中点所在的**真实段号**（slideSegment 口径，拖任一侧手柄即滑移所在段）；
  *   屏显弧长 < 24px 的侧不放（线太短胶囊无处安放）。
- * - anchored（2026-11 近形禁拖）：锚定端相邻段不出胶囊（segmentBodyGrabbable
+ * - anchored（近形禁拖）：锚定端相邻段不出胶囊（segmentBodyGrabbable
  *   单源）；缺省不过滤 = 纯数学口径兼容既有单测。
  */
 export function capsuleAnchors(
@@ -149,7 +149,7 @@ const DOT_JOIN_NORMALS: Record<JoinDir, IPt> = {
   left: { x: -1, y: 0 },
 };
 
-/** scale = 屏幕像素→世界单位换算（Batch 1 · 1.8③：外移量屏幕恒定——
+/** scale = 屏幕像素→世界单位换算（③：外移量屏幕恒定——
  *  rectEditor 旋转柄同款口径；缺省 1 兼容既有单测的世界口径） */
 export function dotOffsetCenter(bounds: IRect, j: JoinDir, rotation = 0, scale = 1): IPt {
   return anchorDotCenter(anchorOf(bounds, j, rotation), j, rotation, scale);
@@ -172,20 +172,20 @@ export function anchorDotCenter(a: IPt, j: JoinDir, rotation = 0, scale = 1): IP
 export const SEGMENT_BODY_TOLERANCE = 8;
 
 /** 近形禁拖的抓取距离阈值（屏幕像素，缩放感知）：抓取点（或胶囊中点）距
- *  锚定端点 ≤ 此值不响应拖拽。2026-11 二次拍板：首版「锚定端相邻段全禁」
+ *  锚定端点 ≤ 此值不响应拖拽。拍板：首版「锚定端相邻段全禁」
  *  在中长直线上过度泛化——两点直线（唯一段）140px 长、中点距两端各 70px
  *  也被禁，用户实测感知异常。与 NODE_MARGIN 同量级取整 30。 */
 export const NEAR_SHAPE_GRAB_SCREEN = 30;
 
 /**
- * 段是否可抓取拖拽（线身段滑移/胶囊/hover 光标三处共用单源，2026-11
+ * 段是否可抓取拖拽（线身段滑移/胶囊/hover 光标三处共用单源，
  * 二次拍板「靠近图形 = 距锚定端 30 屏幕像素内」）：
  * - 中段恒可拖；自由端（悬空端）相邻段恒可拖——**含自由端短段**；
  * - 锚定端相邻的首/末/唯一段：**抓取点距每个锚定端 > 30/scale** 才可拖
  *   （长段远端是真正的「线身中段」）；锚定侧段长 < NODE_MARGIN(30 世界 px)
  *   的整段恒拒——走廊短段抓取点必在近形带内，且放大缩放下按段长兜底，
  *   杜绝 <30 短段走 slideSegment 斜连分支（用户最初抱怨的锚点斜线）。
- *   短段兜底只作用于锚定侧（自由端短段不受限——2026-11 三轮审查 P1 修正：
+ *   短段兜底只作用于锚定侧（自由端短段不受限—— P1 修正：
  *   首版无条件短段拒绝曾把自由悬空尾段一并禁掉）。
  * 锚定侧带外可拖路径均为正交拆段（长段几字形/唯一段拆五点）；自由端侧
  * 首/末段（非唯一段）短段仍走斜连退化，自由唯一段仍拆五点正交。
@@ -225,7 +225,7 @@ export function segmentBodyGrabbable(
 }
 
 // ---------------------------------------------------------------------------
-// 段滑移（docs/08 §10 批次 3 waypoint，用户拍板参考图二 U 形）
+// 段滑移（docs/08 §10 waypoint，用户拍板参考图二 U 形）
 // ---------------------------------------------------------------------------
 
 /** 唯一段拆分的锚点侧连接段长度（世界像素）：被拖段与锚点之间留出的 stub
@@ -236,9 +236,9 @@ export const SEG_SLIDE_STUB = 30;
  * 段滑移：把段 i 沿自身法向平移 offset。
  * - 中段：新段两端 = 与相邻段直线的交点（拐点跟随，正交段必相交），
  *   平行退化取平移后端点；
- * - 唯一段（两点线，2026-09-30 视频实锤）：两端保持 + **拆五点**——锚点各伸
+ * - 唯一段（两点线，视频实锤）：两端保持 + **拆五点**——锚点各伸
  *   stub 连接段、被拖段平移 offset，全程正交（参考拖水平直连线的「几」形）；
- * - 首/末段（2026-09-30 拍板两档 → 2026-11 用户反转：**锚定端相邻段经
+ * - 首/末段（拍板两档 →  用户反转：**锚定端相邻段经
  *   segmentBodyGrabbable 门控后手势不可达**，仅自由端侧仍走下方两档）：
  *   **长段（≥ NODE_MARGIN=30，与自动路由走廊阈值同源）拆几字形保正交接入**
  *   ——锚点端沿原方向伸 stub、垂直连接到被拖段、被拖段另一端与邻段求交；

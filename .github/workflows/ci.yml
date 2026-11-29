@@ -1,6 +1,6 @@
 name: ci
 
-# 质量门禁三层（2026-10-17 prompt §2.2，docs/15 同步）：
+# 质量门禁三层（docs/15 同步）：
 # - gate：push/PR 跑 static+unit+build+fast E2E（--grep-invert 排 @timing/@bench/@visual）
 # - timing：nightly/手动，--workers=1 跑 @timing/@bench（flake 记录，连续绿后可升 gate）
 # - visual：nightly/手动，容器化固定环境（specs/linux-visual）校验 @visual 的
@@ -9,7 +9,7 @@ name: ci
 #   artifact（基线过期/缺失时的重新生成入口）。
 # - multitab：nightly/手动，接管用例 20× 不重试压测（flake 取证层，一次红即红）。
 # 另有 static-node22 轻量 matrix（engines 下限覆盖）。
-# 缘起：2026-09-27 外部审查揪出「全绿声明漏跑 lint」——门禁必须机器化。
+# 缘起：揪出「全绿声明漏跑 lint」——门禁必须机器化。
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 显式版本（2026-10-17 prompt §2.1）：packageManager 已锚 pnpm@11.28.5
+      # 显式版本：packageManager 已锚 pnpm@11.28.5
       - uses: pnpm/action-setup@v4
         with:
           version: 11.28.5
@@ -70,7 +70,7 @@ jobs:
       - name: lint
         run: pnpm lint
 
-      # Prettier 门禁（Batch 2 基线纳管）：格式漂移即红
+      # Prettier 门禁（基线纳管）：格式漂移即红
       - name: format check
         run: pnpm exec prettier --check .
 
@@ -80,12 +80,12 @@ jobs:
       - name: 单测（core / react）
         run: pnpm -r test
 
-      # coverage 回退门禁（Batch 2）：阈值 66/58/68/57（vitest.config，基线实测
+      # coverage 回退门禁：阈值 66/58/68/57（vitest.config，基线实测
       # 下浮 1.5% 防抖）——低于即红，防覆盖率回退
       - name: coverage 门禁
         run: pnpm test:coverage
 
-      # 生产构建门禁（2026-10-17 外部审查 7.2）：tsc 之外的打包链错误
+      # 生产构建门禁（7.2）：tsc 之外的打包链错误
       - name: build
         run: pnpm build
 

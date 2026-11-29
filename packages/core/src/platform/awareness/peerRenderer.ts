@@ -15,7 +15,7 @@ import type { IAwarenessState } from './awarenessService';
 /**
  * 光标纹理缓存：按 renderer 隔离（色 → 纹理）。模块级单 Map 会跨 renderer 复用
  * 纹理——StrictMode 双挂载销毁旧 renderer 后新实例拿到已销毁纹理（外部审查揪出，
- * Phase 1 双挂载先例）。WeakMap 随 renderer 回收自动释放。
+ * 双挂载先例）。WeakMap 随 renderer 回收自动释放。
  */
 const cursorTexCache = new WeakMap<object, Map<string, Texture>>();
 

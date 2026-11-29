@@ -6,7 +6,7 @@ import { AssetStore, assetSrcOf } from '../platform/dataEngine/assetStore';
 import { DbProvider, scanDocAssetRefs } from '../platform/dataEngine/dbProvider';
 import { collectLiveAssetRefs, runAssetGc } from '../platform/dataEngine/assetGc';
 
-/** 资产 GC（Batch 2 二期）：mark-sweep 真链路——DbProvider 落盘 → 盘上重建扫描 */
+/** 资产 GC：mark-sweep 真链路——DbProvider 落盘 → 盘上重建扫描 */
 describe('资产 GC mark-sweep', () => {
   const pngBlob = (seed: string): Blob =>
     new Blob([new Uint8Array([...seed].map((c) => c.charCodeAt(0)))], { type: 'image/png' });
@@ -121,7 +121,7 @@ describe('资产 GC mark-sweep', () => {
     yDoc.destroy();
   });
 
-  /** 第三轮审查：GC 安全边界三件——undo 栈非空跳过 / 孤儿宽限 / 删前重采 */
+  /** GC 安全边界三件——undo 栈非空跳过 / 孤儿宽限 / 删前重采 */
   it('安全边界：canUndo 整轮跳过；宽限期内孤儿保留；删前重采防误删', async () => {
     const store = new AssetStore();
     // canUndo：整轮跳过（不扫不删）

@@ -79,7 +79,7 @@ describe('routeElbow 正交路由（docs/08 §4）', () => {
     expect(pts[pts.length - 1]).toEqual(end);
     expect(isOrthogonal(pts)).toBe(true);
     // 旧行为「中线走廊 x 在两节点右侧」的水平段恰与 B 顶边重合（y=150）——
-    // 压着边框走（2026-09-28 贴边降权后改为绕下方）
+    // 压着边框走（贴边降权后改为绕下方）
     for (let i = 0; i + 1 < pts.length; i++) {
       expect(segmentIntersectsRect(pts[i]!, pts[i + 1]!, NODE_A)).toBe(false);
       expect(segmentIntersectsRect(pts[i]!, pts[i + 1]!, NODE_B)).toBe(false);
@@ -139,7 +139,7 @@ describe('routeElbow 正交路由（docs/08 §4）', () => {
   });
 
   it('top→top 同向对开：不产生重影（无重复点、无越过锚点折回）', () => {
-    // 2026-09 浏览器实测回归：A(400,216,160,120) B(800,156,160,120)，
+    //  浏览器实测回归：A(400,216,160,120) B(800,156,160,120)，
     // 曾因中线取算术中点产生 [.., (880,156), (880,156)] 重影路由
     const a: IRect = { x: 400, y: 216, width: 160, height: 120 };
     const b: IRect = { x: 800, y: 156, width: 160, height: 120 };
@@ -592,7 +592,7 @@ describe('routeSelfLoop 紧凑自环路由', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 自环跨度（specs/flowchart-closeout §7.5 二轮返工：同 join 锚点重合按目标跨度展开）
+// 自环跨度（specs/flowchart-closeout §7.5：同 join 锚点重合按目标跨度展开）
 // ---------------------------------------------------------------------------
 
 describe('routeSelfLoop 同 join 跨度（错开豁免联动）', () => {

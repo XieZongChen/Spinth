@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clampTreeAddSlots, TREE_ADD_BTN } from '../treeAddLayout';
 
-/** 树形图 + 按钮槽位钳制（specs/tree-diagrams §8.5，Phase 2b）：
+/** 树形图 + 按钮槽位钳制（specs/tree-diagrams §8.5）：
  *  槽位几何在 core（getTreeAddButtons），react 只做两轴钳制。 */
 
 const area = { width: 800, height: 600 };

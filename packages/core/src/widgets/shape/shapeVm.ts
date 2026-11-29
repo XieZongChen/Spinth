@@ -15,7 +15,7 @@ import {
   rotatedRectBounds,
   rotatedRectIntersectsRect,
 } from '../../platform/rectEditor/rotateMath';
-// 纯几何单源抽离至 shapeGeometry（32 轮审查 🟡-3）——re-export 保旧 import 路径
+// 纯几何单源抽离至 shapeGeometry（🟡-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
 import { drawShapeDetails, drawShapePath } from './shapePath';
 import { resolveShapeStyle } from './shapeStyle';

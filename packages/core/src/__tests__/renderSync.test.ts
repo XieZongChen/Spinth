@@ -164,7 +164,7 @@ describe('规则 1：SelectionVm.moveTo 绝对定位（docs/14）', () => {
     const parent = new Container();
     const vm = new SelectionVm(parent);
     // 模拟真实拖拽：选中显框后多次 pointermove，每次传「相对起点的全量 delta」
-    // （moveTo 隐藏态跳过——2026-09-30：拖线身时曾把隐藏框拽出来现身）
+    // （moveTo 隐藏态跳过——拖线身时曾把隐藏框拽出来现身）
     vm.showBounds([{ x: 100, y: 100, width: 50, height: 50 }]);
     vm.moveTo({ x: 100, y: 100, width: 50, height: 50 });
     vm.moveTo({ x: 107, y: 109, width: 50, height: 50 }); // +7,+9

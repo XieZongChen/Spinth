@@ -13,7 +13,7 @@ import {
  *  不挂监听、不触发 compaction——独立于打开中的文档。 */
 
 /**
- * 枚举本源全部持久化文档 id（资产 GC 用，Batch 2 二期）。
+ * 枚举本源全部持久化文档 id（资产 GC 用）。
  * `indexedDB.databases()` 能力检测：不可用（老 Firefox 等）返回 null——调用方
  * 跳过本轮 GC（资产只是占盘，不损正确性，挂账观察）。
  */
@@ -141,7 +141,7 @@ export async function createDocFromSnapshot(
 }
 
 /**
- * 旧版（Phase 1/2，y-indexeddb）迁移读取：库名 = docId（无前缀），store
+ * 旧版（/2，y-indexeddb）迁移读取：库名 = docId（无前缀），store
  * 'updates'，值为增量序列。读入内存（origin=self），**不删旧库**——删除
  * 由 attach 在合并态快照落新库确认后执行（P0-5）。幂等（无旧库返回 false）。
  */

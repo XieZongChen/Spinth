@@ -116,7 +116,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       onPointerMove: (e) => this.onPointerMove(e),
       onPointerUp: (e) => this.onPointerUp(e),
       onPointerUpOutside: (e) => this.onPointerUp(e),
-      // 手势取消（Batch 1 · 1.9/1.10）：pointercancel/blur/切工具——终止不落库。
+      // 手势取消：pointercancel/blur/切工具——终止不落库。
       // 拖拽预览回弹（数据从未写入，root 停在预览位须复位）；框选蓝框隐藏
       onPointerCancel: () => this.onPointerCancel(),
     });
@@ -127,7 +127,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.selected$.subscribe(() => this.subscribeSelectedVms()),
       // 选中元素被删（undo 删除/远端删除——不走 removeSelected 的路径）：
       // 从选区剔除已删 id，否则选区框没人重画、残留在原位置
-      // （拖出成新图后 undo：新图被回滚，框留在原地，2026-09-22 用户实测揪出）
+      // （拖出成新图后 undo：新图被回滚，框留在原地，揪出）
       this.engine.onModelRemoved$.subscribe((ids) => {
         const dead = new Set(ids);
         if (this.selected$.value.some((id) => dead.has(id))) {
@@ -203,7 +203,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
 
   private onPointerDown(e: IPointerEventInfo): void {
-    // 连线手势优先（docs/08 §10 批次 2）：单选连线的端点手柄抓取
+    // 连线手势优先（docs/08 §10）：单选连线的端点手柄抓取
     if (this.lineGestureHook?.(e.world)) return;
     const hits = this.vmEngine.getVmByPoint(e.world);
     const top = hits[0];
@@ -258,7 +258,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       // initial（per-id）= getLocalRect（commitDrag/预览的输入语义——数据矩形）；
       // initialUnion = 世界 AABB union（选区框视觉，θ≠0 外接矩形大于数据矩形）。
       // 无可平移件的线选区在 createDragState 内部拒绝（空操作会话的 ActionBar
-      // 停隐副作用——完整因果见 selectorDragOps 注释，2026-11 三轮审查下沉）
+      // 停隐副作用——完整因果见 selectorDragOps 注释，下沉）
       const dragState = createDragState(this.dragCtx, sessionIds, e, wasSelected, ids);
       if (dragState) this.dragState = dragState;
     } else {
@@ -347,7 +347,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.syncSelectionVm();
       // 未拖动且按下时就已选中 = 单击已选中元素 → 激活编辑（docs/05 §3；
       // 原实现提前 return 导致该路径不可达——线上文字实测揪出，TEXT 编辑同受益）。
-      // 单选限定（Batch 1 · 1.5，2026-10-17 审查）：多选/编组整组态下再点成员
+      // 单选限定：多选/编组整组态下再点成员
       // 是「确认选区」语义，不应打开该件编辑器（其余成员仍选中态却出了编辑框）。
       // 手柄手势抑制同拦本分支：多指下第二指在手势期点已选中件，up 不得激活
       if (!d.moved && d.wasSelected) this.maybeActivateOnClick(e, suppressClick);

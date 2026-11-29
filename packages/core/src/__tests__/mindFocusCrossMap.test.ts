@@ -11,7 +11,7 @@ import { MindMapModel, buildYTree, type IMindNodeSpec } from '../widgets/tree/mo
 import { DataProcessor } from '../platform/dataEngine/dataProcessor';
 
 /**
- * 焦点高亮跨图切换回归（7ea28df 引入的残留 bug，2026-09 Phase 4 复审揪出）：
+ * 焦点高亮跨图切换回归（7ea28df 引入的残留 bug，复审揪出）：
  * emitFocus 焦点换图时直接覆盖 focusMapId——旧图的紫色焦点描边不清除。
  * 场景：图 A 有焦点高亮 → 点选图 B 节点 → A 图节点描边永久残留。
  */

@@ -20,7 +20,7 @@ import { RefLineVm } from './refLineVm';
 
 /** 参照物类型（docs/06 §2）：矩形语义控件全部参与（IMAGE 为未来类型，先登记）。
  *  LINE/PEN 刻意不参与：斜线/笔迹的 bbox 会产生大量无实体的幻影边，误导吸附。 */
-// 参照四类从注册表派生（第五刀：能力位 referenceable 单源）
+// 参照四类从注册表派生（能力位 referenceable 单源）
 const REFERENCE_TYPES = new Set(TYPES_WHERE('referenceable'));
 /** 吸附阈值：6 屏幕像素（换算世界坐标） */
 const ADSORB_DISTANCE_SCREEN = 6;

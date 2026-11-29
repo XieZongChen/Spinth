@@ -35,7 +35,7 @@ export const SHAPE_BORDER_WIDTH_OPTIONS: IActionBarOption[] = [1, 2, 4].map((n) 
   label: `${n} px`,
   text: String(n),
 }));
-/** 连线/画笔共用色板（与 PEN_COLOR_PALETTE 同源——2026-10-11 提名导出消内联双份） */
+/** 连线/画笔共用色板（与 PEN_COLOR_PALETTE 同源—— 提名导出消内联双份） */
 export const LINE_PALETTE: readonly string[] = PEN_COLOR_PALETTE;
 /** 文字色板（specs/flowchart-closeout §16 对比度护栏返工）：深色六色（与线色
  *  板同源）+ 白/浅灰——黑填充（#000000）上默认字色自适应为白后，深色字仍
@@ -58,7 +58,7 @@ export const ARROW_BAR_OPTIONS: IActionBarOption[] = [
 
 /** 行高档位（lineHeight per-实例批：倍数语义；TEXT/STICKY 专属，LINE 不暴露）。
  *  含各类型默认值（TEXT/SHAPE 1.5、STICKY 1.45）——默认档可显可选可切回；
- *  value 匹配不到 option 时触发钮会落 FALLBACK 圆点（2026-10-16 用户实测揪出） */
+ *  value 匹配不到 option 时触发钮会落 FALLBACK 圆点（揪出） */
 export const LINE_HEIGHT_OPTIONS: IActionBarOption[] = [1.2, 1.4, 1.45, 1.5, 1.6, 2.0].map((n) => ({
   id: String(n),
   label: `${n} 倍行高`,
@@ -73,7 +73,7 @@ export const ALIGN_OPTIONS: IActionBarOption[] = [
 ];
 
 /** 排版项工厂（value 显式带控件常量默认——触发钮显示当前档位/态）；
- *  行高与对齐同为 TEXT/STICKY 专属（LINE 单行居多不暴露，见批 3 同源化注记） */
+ *  行高与对齐同为 TEXT/STICKY 专属（LINE 单行居多不暴露，见同源化注记） */
 export const typoItems = (
   data: Record<string, unknown>,
   def: { fontSize: number; align: 'left' | 'center' | 'right'; lineHeight: number },

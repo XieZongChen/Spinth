@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { axisMessageKind, shiftedAxisPorts } from '../widgets/line/lineAxisMessage';
 
 /**
- * 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5，批次 2）：纯函数，
+ * 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5）：纯函数，
  * 不落「是否消息」标记。夹具：轴 A（x=260，y 136…620，长 484）、轴 B（x=640，
  * y 136…420，长 284）。
  */

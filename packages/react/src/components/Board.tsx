@@ -75,7 +75,7 @@ export function Board({
           return;
         }
         console.error('[spinth] Board 初始化失败', err);
-        // 失败上抛 UI（Batch 1 · 1.14）：此前只 console——loading 永远 true，
+        // 失败上抛 UI：此前只 console——loading 永远 true，
         // 用户卡「正在恢复画布…」（IndexedDB 禁用/配额满等场景无出口）
         useSpinthStore.setState({ initError: String((err as Error)?.message ?? err) });
       });

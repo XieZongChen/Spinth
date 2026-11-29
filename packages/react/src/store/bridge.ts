@@ -10,7 +10,7 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
   // 空态引导种子（P0 修复）：modelCount 此前只在 widgetsChanged$ 镜像——刷新
   // 已有内容的文档时首帧引导误现（首个 widgetsChanged 迟到/删除不触发）
   store.setState({ modelCount: sdk.modelCount });
-  // schema 缓存（Batch 1 · 1.24）：vp 流（平移/缩放每帧）只重算 bounds——此前
+  // schema 缓存：vp 流（平移/缩放每帧）只重算 bounds——此前
   // 每帧全新 getActionBarSchema()（选中态重算 + React 树 diff），选中态平移掉帧。
   // 失效由订阅点显式驱动（selected$/widgetsChanged$——选中内容或数据变化），
   // vp 流命中缓存 → zustand 浅比较（schema 引用不变）跳过 ActionBar 重渲
@@ -85,12 +85,12 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
       invalidateSchema();
       syncSchema();
       syncTreeButtons(); // 树结构/文本变化 → 节点几何重算（布局微任务先于此广播）
-      // 空态引导（Batch 1 · 1.23）：画布件数镜像——0→显示引导，首件即隐
+      // 空态引导：画布件数镜像——0→显示引导，首件即隐
       store.setState({ modelCount: sdk.modelCount });
     }),
     // 脑图焦点变化：浮动操作栏（含删除按钮）也要重算——根/子节点焦点切换不改
     // selected$（单选脑图始终是同一个 id），只刷 ＋ 按钮会让 ActionBar 停在旧节点上方。
-    // invalidate 先行（第三轮审查）：schema 缓存按选中集键控，焦点切子节点→根时
+    // invalidate 先行：schema 缓存按选中集键控，焦点切子节点→根时
     // 选中集不变、schema 却变（lineColor 等）——缓存不失效则 ActionBar 残留旧值
     sdk.mindFocusChanged$.subscribe(() => {
       invalidateSchema();

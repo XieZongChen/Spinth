@@ -28,7 +28,7 @@ interface IMenuPanelOptions {
  *  菜单后到中央再开，先按左侧渲染再闪回右侧，实测揪出）、修正晚一帧造成闪烁。
  *  现方案用 layout effect 消除晚一帧，用打开签名（x/y/onWidget）隔离实测值消除
  *  残留——菜单开着时再按 Shift+F10 不会重挂载面板，签名变了即回落估算。
- *  键盘协议（specs/a11y-closeout §5.3，批次 B W1）：外层只判空（hooks 顺序
+ *  键盘协议（specs/a11y-closeout §5.3）：外层只判空（hooks 顺序
  *  稳定），Panel 承担 role=menu/roving/焦点记录与归还——四条关闭路径统一走
  *  closeAndRestore()，不在各路径散写归还逻辑。 */
 export function ContextMenu() {
@@ -232,7 +232,7 @@ function ContextMenuPanel({
   const items = options.onWidget ? widgetItems : stageItems;
 
   // 定位（specs/rem-typography §4.6）：实测优先、估算兜底；翻转 + 四面夹取在
-  // menuPlacement 纯函数（批次 B W3 §7.5 的 Z1 高 / R1 宽两类越界收口）
+  // menuPlacement 纯函数（§7.5 的 Z1 高 / R1 宽两类越界收口）
   const sig = `${options.x},${options.y},${options.onWidget}`;
   const dividerCount = items.filter((i) => i === 'divider').length;
   const size =

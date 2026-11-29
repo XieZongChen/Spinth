@@ -1,5 +1,5 @@
-/** UML 时序图 E2E——批次 1：生命线（specs/sequence-diagram §10 Q-1 / Q-2 / Q-16 /
- *  Q-18 / Q-20…Q-23）；批次 4 追加 Q-18 的三组二级菜单与 Q-19 的 actor 头；批次 5 追加
+/** UML 时序图 E2E——生命线（specs/sequence-diagram §10 Q-1 / Q-2 / Q-16 /
+ *  Q-18 / Q-20…Q-23）；追加 Q-18 的三组二级菜单与 Q-19 的 actor 头；追加
  *  Q-17（登录时序样本的项目文件往返与导出）。断言走 __spinthDebug.__debug 探针（世界
  *  坐标），指针坐标经公开查询 toScreenPoint 现算；批量路径后的断言读 model.toJSON()
  *  文档真值。
@@ -224,7 +224,7 @@ test.describe('Q-18 390px', () => {
     await item.click();
     await expect(item).toHaveAttribute('aria-checked', 'true');
     expect(await cursorModeOf(page)).toBe('sequence');
-    // 三组（批次 4）：图元 / 消息 / 片段——十项、两道分隔线；选片段项点亮、工具不切走、
+    // 三组：图元 / 消息 / 片段——十项、两道分隔线；选片段项点亮、工具不切走、
     // 面板仍在视口内
     expect(
       await flyout

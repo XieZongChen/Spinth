@@ -1,7 +1,7 @@
 import * as Y from 'yjs';
 
 /**
- * compaction worker（Batch 2，2026-10-18）：把 compact() 的 CPU 大头
+ * compaction worker：把 compact() 的 CPU 大头
  * （applyUpdate ×N + encodeStateAsUpdate 全量快照编码——大文档含 data URL
  * 图片可达数 MB）移出主线程。IDB 事务不能跨 Worker 往返保活，主侧改乐观
  * 双事务（dbProvider.compact 的 U'≡U 校验），本文件只做纯计算。
@@ -54,7 +54,7 @@ function ensureWorker(): Worker {
       else p.reject(new Error('compactWorker: 空回复'));
     };
     worker.onerror = (ev) => {
-      // worker 崩溃（第三轮审查修复）：在途全拒 + terminate 坏实例置 null——
+      // worker 崩溃（修复）：在途全拒 + terminate 坏实例置 null——
       // 曾留着崩溃实例，后续 postMessage 无回复且无超时 → compacting 永久卡死
       const err = new Error(
         `compactWorker: ${String((ev as ErrorEvent).message ?? 'worker error')}`,
@@ -74,7 +74,7 @@ export function __resetReqIdForTest(): void {
 }
 
 /** worker 计算入口（无 Worker 环境抛错——主侧捕获后退同步路径）。
- *  30s 超时（第三轮审查修复）：worker 无响应（崩溃后复用坏实例等场景）不再
+ *  30s 超时（修复）：worker 无响应（崩溃后复用坏实例等场景）不再
  *  永挂——超时拒 → 主侧退同步路径，compacting 锁可释放 */
 const COMPUTE_TIMEOUT_MS = 30_000;
 

@@ -7,7 +7,7 @@
 import type { IBoardTeardownHost } from './boardHost';
 
 export function disposeBoard(host: IBoardTeardownHost): void {
-  // 幂等（Batch 1 · 1.16）：Board.tsx StrictMode 双挂载会双调 dispose——
+  // 幂等：Board.tsx StrictMode 双挂载会双调 dispose——
   // disposed 标志一刀切（重复 dispose 各服务是未定义行为）
   if (host.disposed) return;
   host.disposed = true;

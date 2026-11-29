@@ -14,7 +14,7 @@ import {
 import { LINE_END_GAP } from '../widgets/line/linePath';
 
 /**
- * 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2，批次 2）：连线层的纯函数，
+ * 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2）：连线层的纯函数，
  * 生命线与消息共用——连线层不能反向依赖 sequence，所以轴上几何不放 lifelineGeometry。
  * 夹具：生命线 (200,100,120,520) 的轴 x = 260、轴段 y 136…620（长 484）。
  */
@@ -97,7 +97,7 @@ describe('轴上几何（§3.2）', () => {
   });
 
   it('axisAnchorWithInset：x = 轴 + sign(join) × (barHalf − 留隙)；y = 轴上高度', () => {
-    // 无激活条（批次 2 恒如此）：让出一个线端留隙，箭头恰好停在轴上
+    // 无激活条（恒如此）：让出一个线端留隙，箭头恰好停在轴上
     expect(axisAnchorWithInset(AXIS, 'right', 0.5, 0)).toEqual({
       x: 260 - LINE_END_GAP,
       y: 378,

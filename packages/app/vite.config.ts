@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
- * 生产 CSP 注入（Batch 2 安全头，2026-10-18）：build 时对 index.html 内联的
+ * 生产 CSP 注入（安全头）：build 时对 index.html 内联的
  * 主题预置 script 计算 sha256 hash 注入 meta CSP——脚本变更 hash 自动跟随。
  * **dev 不注入**（Vite HMR / @react-refresh preamble 是 inline script，严格
  * CSP 即坏 dev）。frame-ancestors/report-uri meta 不支持——归宿主服务器头。
@@ -93,7 +93,7 @@ export default defineConfig({
     exclude: ['@spinth/core', '@spinth/core/dev', '@spinth/react'],
   },
   build: {
-    // Batch 2 · 分包（2026-10-18 审查 6.2）：1.41MB 主 chunk 拆三层 vendor——
+    // · 分包（6.2）：1.41MB 主 chunk 拆三层 vendor——
     // 同源 SPA 加载行为不变，缓存分层（vendor 版本稳定可长缓存）+ 首包瘦身
     rollupOptions: {
       output: {

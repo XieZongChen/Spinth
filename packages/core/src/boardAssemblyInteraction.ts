@@ -35,7 +35,7 @@ export function assembleInteraction(sdk: BoardSDK): void {
     () => sdk.selector?.previewIds ?? [],
   );
   sdk.culling.initialize();
-  // 已删件出册（Batch 1 · 1.26）：culled 集合死 id 清理（BoardSDK 无 Disposable
+  // 已删件出册：culled 集合死 id 清理（BoardSDK 无 Disposable
   // 基类——dispose() 里显式退订）
   sdk.cullingForgetSub = sdk.engine!.onModelRemoved$.subscribe((ids) => sdk.culling?.forget(ids));
   // 删除也是「文档集合变化」（P0 修复）：widgetsChanged$ 此前只在状态更新时
@@ -101,7 +101,7 @@ export function assembleInteraction(sdk: BoardSDK): void {
     // 容器钳制惰性解环（specs/container-frame §4.8）：sdk.frame 后构造
     () => sdk.cascade ?? sdk.frame,
   );
-  // 统一编辑会话（docs/17 批 1：TEXT/STICKY 先接入；LINE 批 2、mind 批 3）
+  // 统一编辑会话（docs/17：TEXT/STICKY 先接入；LINE、mind）
   sdk.editingService = new EditingService(sdk.viewport!, sdk.engine!, sdk.selector!, sdk.history!);
   // 内核预取订阅（选区 / 工具变化幂等预取，docs/17 §3.1）
   sdk.editingService.initialize();
@@ -133,9 +133,9 @@ export function assembleInteraction(sdk: BoardSDK): void {
     sdk.syncToolOption('text', 'fontSize', String(v)),
   );
   // 单击已选中的 TEXT/STICKY/SHAPE = 进入编辑（STICKY 共用 TEXT 编辑器——Vm 层
-  // 三态协议早有约定、组合根漏接 STICKY 分支曾致便签双击无反应，2026-09-20 补；
-  // SHAPE 同通道接入 2026-10-07 docs/17 §6）。
-  // LINE **不走单击激活**（2026-09-30 用户拍板：双击连线才进文字编辑——
+  // 三态协议早有约定、组合根漏接 STICKY 分支曾致便签双击无反应，补；
+  // SHAPE 同通道接入  docs/17 §6）。
+  // LINE **不走单击激活**（用户拍板：双击连线才进文字编辑——
   // lineService.onLineDblClick 承接；线身单击是段滑移/胶囊手势，selector
   // 兜底激活分支曾把单击转发进编辑，这里删除该转发）
   sdk.selector.onActivate = (id, type, world) => {
@@ -218,7 +218,7 @@ export function assembleInteraction(sdk: BoardSDK): void {
       if (hostVm) sdk.lineService?.reattach(host, hostVm.getHostGeom());
     }
   };
-  // 旋转手势（docs/05 §8）：拖拽中锚定线实时跟随（用户拍板 2026-10-15——
+  // 旋转手势（docs/05 §8）：拖拽中锚定线实时跟随（用户拍板 ——
   // previewFollow 对 root.rotation 预览敏感）；松手急切重路由并同撤销项
   sdk.rectEditor.onRotatePreview = () => sdk.lineService?.previewFollow();
   sdk.rectEditor.onRotateCommitted = (id, theta) => {

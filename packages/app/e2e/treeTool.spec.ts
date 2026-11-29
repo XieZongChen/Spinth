@@ -1,4 +1,4 @@
-/** 树形图工具入口 E2E（specs/tree-diagrams §14.2/Phase 3c）：
+/** 树形图工具入口 E2E（specs/tree-diagrams §14.2/）：
  *  单入口默认脑图、类型二级菜单切 org、kind 记忆、O 直达、幽灵、既有 mind E2E 兼容 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';

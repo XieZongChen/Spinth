@@ -1,4 +1,4 @@
-/** 图片资产引用前缀（Batch 2 资产服务首版）：
+/** 图片资产引用前缀（资产服务首版）：
  *  `src = 'spinth-asset:<sha256-hex>'` 指向本地 AssetStore（IndexedDB 独立库），
  *  区别于 data:/http(s):/blob: 前缀——渲染层（imageVm）按此前缀分流解析。
  *  schema 不动（src 仍是 string）：旧文档 data URL 照常渲染，零迁移 */
@@ -54,14 +54,14 @@ export async function sha256Hex(buf: ArrayBuffer): Promise<string> {
 }
 
 /**
- * 图片资产层（Batch 2 资产服务首版，2026-10-18）：IndexedDB 独立库
+ * 图片资产层（资产服务首版）：IndexedDB 独立库
  * `spinth-assets` 存 Blob，key = 内容 sha256——**文档只存 `spinth-asset:<hash>`
  * 引用**，data URL 不再进 Yjs（同步帧/compaction 快照/持久化体积从 MB 级塌缩
  * 到几十字节）；同图贴 N 次盘上一份（内容寻址去重）。
  *
  * 单机模式闭环：贴图端 put 落库，渲染端 get + objectURL。
  * 协同同设备多标签：写入端 put 时双端 IndexedDB 同库（同源）——引用天然命中。
- * 挂账二期：server HTTP 资产端点（跨设备）、资产 GC（按 widgets 引用计数）。
+ * 挂账：server HTTP 资产端点（跨设备）、资产 GC（按 widgets 引用计数）。
  */
 export class AssetStore {
   private db: IDBDatabase | null = null;
@@ -75,7 +75,7 @@ export class AssetStore {
   }
 
   /** 入库（内容寻址去重）：返回引用（id/src 用于入 Yjs 的 src 字段）。
-   *  单次 arrayBuffer（第三轮审查：digest 与存行曾各读一次——5MB 图双拷贝） */
+   *  单次 arrayBuffer（digest 与存行曾各读一次——5MB 图双拷贝） */
   async put(blob: Blob): Promise<IAssetRef> {
     await this.open();
     const buf = await blob.arrayBuffer();
@@ -198,7 +198,7 @@ export class AssetStore {
   }
 
   /** 孤儿宽限删除（GC 专用）：只删 t < beforeEpoch 的行——「本会话/其他标签
-   *  刚 put、文档引用尚未落盘」的统一兜底窗口（第三轮审查：跨标签误删）。
+   *  刚 put、文档引用尚未落盘」的统一兜底窗口（跨标签误删）。
    *  行不存在视为已删返回 true（幂等）。语义等价 sweepOrphans([id]) */
   async deleteIfOlderThan(id: string, beforeEpoch: number): Promise<boolean> {
     const r = await this.sweepOrphans([id], beforeEpoch);

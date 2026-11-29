@@ -45,7 +45,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   /**
    * 编辑器框实测尺寸（世界坐标数值同 CSS 布局尺寸，见 RichTextEditor.layoutSize
    * 单位注释）。编辑期间镂空按**框矩形**而非文字 bbox——框含 padding/border 比
-   * 文字大一圈，且新文字未落库时 bbox 不存在（线会从框下穿过，2026-10-02 实测）。
+   * 文字大一圈，且新文字未落库时 bbox 不存在（线会从框下穿过）。
    */
   private _editorFrame: { width: number; height: number } | null = null;
   /** 最近一次镂空矩形（世界坐标，E2E 探针 lineKnockout 用） */
@@ -140,7 +140,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     g.clear(); // 只清图形路径；textSprite 是 g 的子节点不受影响
     if (rawPts.length < 2) return;
     const pts = effectivePath(rawPts, style.lineType);
-    // 视觉路径两端收缩（2026-09-30 用户拍板留隙）：线不直接顶到元素，端点
+    // 视觉路径两端收缩（用户拍板留隙）：线不直接顶到元素，端点
     // 圆按钮悬空嵌在空隙里——只影响 stroke/箭头/镂空，文字锚点与命中检测
     // 仍按原始 pts（ratio 落库/反算/滑移语义不变）
     const vpts = insetEnds(pts, LINE_END_GAP);
@@ -151,7 +151,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     // 节点拖拽带动连线跟随时不再每帧重建 canvas 栅格化纹理）。
     // 编辑期镂空 = 编辑器框实测矩形：空文字（未落库）即断线，且框含
     // padding/border 比文字 bbox 大一圈——按 bbox 切线会从框边缘穿过
-    //（2026-10-02 用户实测揪出）
+    //（揪出）
     const textNode = this.ensureTextNode();
     const { knockout, textBox, textAnchor, hasText } = computeLineTextKnockout(pts, style, {
       textEditing: this._textEditing,
@@ -202,7 +202,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       if (style.lineType === 'ELBOWED') {
         this.strokeRounded(seg, style);
       } else if (style.lineType === 'CURVE' && seg.length > 2) {
-        // 曲线（批次 4）：piece = flattenCurve 采样折线，逐点连线（弦高误差
+        // 曲线：piece = flattenCurve 采样折线，逐点连线（弦高误差
         // <0.3% 视觉平滑；虚线切分同管线——slicePathByDash 天然可用）
         this.g.moveTo(seg[0]!.x, seg[0]!.y);
         for (let i = 1; i < seg.length; i++) {
@@ -271,7 +271,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     if (variantStyle === 'solid') {
       this.g.moveTo(tip.x, tip.y).lineTo(p1.x, p1.y).lineTo(p2.x, p2.y).closePath().fill({ color });
     } else if (variantStyle === 'diamond') {
-      // 菱形箭头（docs/05 §5 第四种，批次 3 落地）：长轴沿箭向、前顶点贴 tip
+      // 菱形箭头（docs/05 §5 第四种，落地）：长轴沿箭向、前顶点贴 tip
       // （线画到端点，菱形覆盖线端）；实心填充与 solid 同色
       const len = ARROW_LEN * 1.4;
       const wid = ARROW_LEN * 0.7;
@@ -299,7 +299,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     return hitTestLinePoint(p, this.root, this.state);
   }
 
-  /** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6 批次 3）。
+  /** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6）。
    *  bbox 与渲染镂空同源：Text 实测尺寸 + KNOCKOUT_PADDING 外扩 */
   hitTestText(p: Point): boolean {
     return hitTestLineText(p, this.root, this.state, this.textSprite, this.axisKind === 'self');
@@ -308,7 +308,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   /** 文字滑移视觉预览（零模型写——手势期铁律 docs/00 ④；松手落库 textRatio）。
    *  复用 drawLine 全管线（镂空切分/虚线/箭头随 ratio 重算）。
    *  直绘场景图故尾部自求渲染 tick——此前依赖手势链路顺带 markRender 的
-   *  隐式链，删任何一处上游 show 即真冻结（外部审查 A2，2026-10-03） */
+   *  隐式链，删任何一处上游 show 即真冻结（外部审查 A2） */
   previewTextRatio(ratio: number): void {
     this.drawLine(
       this.state.points.map((p) => ({ x: p[0], y: p[1] })),
@@ -342,7 +342,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     return this.axisKind !== null;
   }
 
-  /** 线不可整体拖动/缩放（2026-09-20 用户拍板对齐既有设计，docs/08 §3 修订）：
+  /** 线不可整体拖动/缩放（用户拍板对齐既有设计，docs/08 §3 修订）：
    *  既有设计 LineModel.updateTransform 为空操作（「取消操作」实证）——四覆写
    *  即空操作语义：拖线身/键盘微移/整体缩放均无视觉反馈与落库；线的移动
    *  只能拖端点重锚定或随锚定节点移动。注意是覆写为空而非删覆写——删了

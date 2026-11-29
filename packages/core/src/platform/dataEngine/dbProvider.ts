@@ -23,7 +23,7 @@ export {
 } from './dbMaintenance';
 
 /**
- * IndexedDB 持久化（docs/10 §7，Phase 3 双 store 版，自研替换 y-indexeddb）：
+ * IndexedDB 持久化（docs/10 §7，双 store 版，自研替换 y-indexeddb）：
  *
  * 每 doc 一个库（spinth-doc:<docId>），两个 store：
  * - updates：增量日志；≥ COMPACT_THRESHOLD 条时 debounce 1s compaction
@@ -52,9 +52,9 @@ export class DbProvider extends Disposable {
   private compactTimer: ReturnType<typeof setTimeout> | null = null;
   /** 写聚合队列（缓冲/timer/退避归队列；flush 成功经 onFlushed 回调本类） */
   private readonly writeQueue: DbWriteQueue;
-  /** compaction 防重入（Batch 2）：乐观双事务在途时后续 compact 串行排队 */
+  /** compaction 防重入：乐观双事务在途时后续 compact 串行排队 */
   private compacting = false;
-  /** 快照计算注入点（Batch 2）：默认惰性 worker 化；无 Worker/失败退主线程同步。
+  /** 快照计算注入点：默认惰性 worker 化；无 Worker/失败退主线程同步。
    *  传输语义 = 盘上增量列表 → 全量快照（compactWorker.computeSnapshot 纯函数同款） */
   private snapshotCompute:
     ((updates: Array<Uint8Array | ArrayBuffer>) => Promise<Uint8Array>) | null = null;
@@ -65,7 +65,7 @@ export class DbProvider extends Disposable {
   private readOnlyWarned = false;
   /** origin 标记：本实例触发的 update（恢复/迁移回放）不回流落盘 */
   private readonly self = Symbol('spinth-db');
-  /** 落盘状态（Batch 1 · 1.15，2026-10-17 审查 4.3「最危险项」）：saving=缓冲有
+  /** 落盘状态（4.3「最危险项」）：saving=缓冲有
    *  未落盘 op；failed=写失败退避重试中（配额满/私密模式——此前静默，用户以为
    *  已保存刷新即丢）。仅写事务 oncomplete 后回 saved */
   readonly persistState$ = new BehaviorSubject<'saved' | 'saving' | 'failed'>('saved');
@@ -104,7 +104,7 @@ export class DbProvider extends Disposable {
     opts?: { replay?: boolean; readOnly?: boolean },
   ): Promise<void> {
     this.readOnly = opts?.readOnly === true;
-    // P0-5（2026-10-17 外部审查）：旧库迁移改为「先读入内存 → 开新库 → 合并态
+    // P0-5：旧库迁移改为「先读入内存 → 开新库 → 合并态
     // 快照落新库（写事务确认后）→ 删旧库」——原实现读入内存后立即删旧库且不
     // 向新库写任何内容，首次打开看似正常（内存有数据）、二次刷新全丢且旧库
     // 已删不可恢复
@@ -148,7 +148,7 @@ export class DbProvider extends Disposable {
     // 页面隐藏/关闭时冲刷写缓冲（IDB 事务异步，尽力落盘——best effort）：
     // pagehide 兜关页/跳转；visibilitychange(hidden) 兜切后台长挂后直接杀
     // 进程的窗口（Safari 等场景切后台不触发 pagehide——注释曾声称注册而实现
-    // 缺失，2026-09-30 nit#1 收口补齐）
+    // 缺失， nit#1 收口补齐）
     if (typeof globalThis.addEventListener === 'function') {
       const onHide = (): void => {
         void this.flushPendingWrites();
@@ -223,7 +223,7 @@ export class DbProvider extends Disposable {
   /**
    * 单事务 clear + 写全量快照（原子：崩溃时要么旧增量在、要么快照在）。
    * 前置冲刷写缓冲（快照必须包含缓冲内的 op——外部审查 DoD #3）。
-   * 跨标签合并（P0-4，2026-10-17 外部审查）：同一 docId 的其他标签页会向
+   * 跨标签合并（P0-4）：同一 docId 的其他标签页会向
    * updates 落盘本实例未见过的增量——快照若只取本实例内存 doc，clear 会把
    * 那些增量永久抹掉（双活标签 A compact → B 已落盘写入消失）。**同一 IDB
    * 写事务内先 getAll 重读**：applyUpdate 幂等（已知增量 no-op、未知增量并入
@@ -261,7 +261,7 @@ export class DbProvider extends Disposable {
     return Promise.resolve(this.snapshotCompute);
   }
 
-  /** 乐观双事务 compaction（Batch 2）：CPU 大头（apply×N + 全量 encode）移 Worker。
+  /** 乐观双事务 compaction：CPU 大头（apply×N + 全量 encode）移 Worker。
    *  IDB 事务不能跨 Worker 往返保活（控制权回事件循环即自动提交）——拆两事务：
    *  Tx A readonly getAll → U；worker 算快照 S（纯盘上状态重建，≡ 内存 doc+盘合并——
    *  compact 前已 flushPendingWrites，磁盘=已提交全集含他标签）；Tx B readwrite 再
@@ -338,7 +338,7 @@ export class DbProvider extends Disposable {
     });
   }
 
-  /** 同步单事务 compaction（原路径，Batch 2 后为 fallback）：Worker 不可用/
+  /** 同步单事务 compaction（原路径，后为 fallback）：Worker 不可用/
    *  失败/乐观并发未收敛时兜底——正确性优先，jank 代价只在异常环境付 */
   private compactSynchronous(): Promise<void> {
     if (!this.db || !this.doc) return Promise.resolve();

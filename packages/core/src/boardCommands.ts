@@ -16,7 +16,7 @@ import { exportPNG as exportPNGImpl } from './exportCommand';
 import { danglingLineIds } from './widgets/line/linePrune';
 
 /**
- * BoardSDK 命令区（Batch 2 · app.ts 三分批 A，2026-10-18）：原门面 856-1192 行
+ * BoardSDK 命令区（· app.ts 三分批 A）：原门面 856-1192 行
  * 命令方法整体迁出——BoardSDK 保留同名单行委托（公开 API 与桩测注入面零改动）。
  * ctx 是宿主 BoardSDK 的窄引用（服务字段直读——组装完成即非空，访问式与原
  * 门面 optional chaining 等价）。
@@ -45,7 +45,7 @@ export class BoardCommands {
     const target =
       vp && !vp.editable$.value && mode !== 'cursor' && mode !== 'hand' ? 'cursor' : mode;
     // 同模式切换不清选区（工具栏重复点击「选择」曾把选区抹掉——脑图 Tab/Enter
-    // 依赖「MIND_MAP 在选区中」，静默失效，2026-09 Phase 4 审查实测揪出）；
+    // 依赖「MIND_MAP 在选区中」，静默失效，审查实测揪出）；
     // 换工具才清——工具语义切换本来就该丢弃当前选中上下文
     if (vp?.cursorMode$.value !== target) {
       this.ctx.selector?.setSelected([]);
@@ -141,7 +141,7 @@ export class BoardCommands {
     this.ctx.engine?.setWriteEnabled(false);
   }
 
-  /** 写命令统一只读守卫（Batch 1 · 1.13）：键盘 handler 层有闸门，但 react
+  /** 写命令统一只读守卫：键盘 handler 层有闸门，但 react
    *  命令面（ActionBar/右键菜单）与宿主直调不经键盘——命令层自守不可绕过 */
   private assertEditable(): boolean {
     return !!this.ctx.viewport?.editable$.value;

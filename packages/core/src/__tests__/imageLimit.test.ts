@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ImageService } from '../widgets/image/imageService';
 import { AssetStore } from '../platform/dataEngine/assetStore';
 
-/** Batch 1 · 1.18：图片字节上限——超限 blob 拒绝（data URL 不入 Yjs） */
+/**：图片字节上限——超限 blob 拒绝（data URL 不入 Yjs） */
 describe('ImageService 字节上限', () => {
   it('超 5MB 的 blob：pasteImage 零落库（blobToDataUrl 不被调用）', () => {
     const svc = new ImageService(

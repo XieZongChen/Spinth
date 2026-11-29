@@ -1,7 +1,7 @@
-/** UML 时序图 E2E——批次 3：激活条（specs/sequence-diagram §10 Q-10、Q-11、Q-13、Q-14 与
+/** UML 时序图 E2E——激活条（specs/sequence-diagram §10 Q-10、Q-11、Q-13、Q-14 与
  *  Q-9 的激活条部分）。生命线 / 条夹具用 engineAdd 搭建；创建一律经 UI 手势（时序图工具 →
  *  二级菜单选「激活条」→ 轴上按下纵向拖）；消息经 UI 画出；落库断言读 model.toJSON()
- *  文档真值。组合片段预设属批次 4——Q-13 用现有容器验证「不进容器」。 */
+ *  文档真值。组合片段预设属——Q-13 用现有容器验证「不进容器」。 */
 import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc, waitForSynced } from './helpers/boardE2e';
 import {
@@ -367,7 +367,7 @@ test('Q-13 不进容器：容器内建的激活条无 parentId（创建即归属
     docId,
     [{ id: 'qa', x: AX - 60 }],
     [
-      // 容器盖住生命线下段（片段预设属批次 4，这里用现有容器）
+      // 容器盖住生命线下段（片段预设属，这里用现有容器）
       { id: 'f1', type: 'FRAME', color: '#ffffff', x: 200, y: 450, width: 200, height: 150 },
     ],
   );

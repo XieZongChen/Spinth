@@ -9,7 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
  * 不在本套护栏范围。
  *
  * 功能留白：仅剩鼠标落点跟踪（粘贴落点恒为视口中心）。纯文本粘贴建 TEXT
- * 已于 2026-10-09 销账（用例见文末）。
+ * 已销账（用例见文末）。
  */
 
 interface IProbe {

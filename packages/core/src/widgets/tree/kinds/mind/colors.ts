@@ -5,7 +5,7 @@
 
 /**
  * 分支色板（既有设计脑图核心视觉语言）。
- * 曾只定义未消费——全图连线/描边退化灰色（2026-09 样式审查实锤）。
+ * 曾只定义未消费——全图连线/描边退化灰色（样式审查实锤）。
  * 饱和度取中：浅色画布不刺眼、暗色画布足够亮。
  */
 export const BRANCH_COLORS = [
@@ -24,7 +24,7 @@ export function branchColorAt(index: number): string {
 }
 
 /** 根层新分支取色：从 preferIndex 位起取色板中第一个未被现有一级分支占用的色
- *  （撞色规避——按位取色在中间插入时会与既有兄弟同色，2026-09-20 收口）；
+ *  （撞色规避——按位取色在中间插入时会与既有兄弟同色，收口）；
  *  色板全被占用（一级分支 > 6 个）则循环复用按位色 */
 export function nextBranchColor(existing: ReadonlySet<string>, preferIndex: number): string {
   for (let i = 0; i < BRANCH_COLORS.length; i++) {

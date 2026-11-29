@@ -17,7 +17,7 @@ const UNDO_STACK_WARN_INTERVAL = 500;
 /**
  * 撤销重做（docs/10 §5）。
  *
- * 假 op 防护（2026-09 Phase 3，实测修正后的双层）：
+ * 假 op 防护（实测修正后的双层）：
  * 1. origin 纪律（静态）：ws/db/replay 的 update 均携带非 null origin，
  *    UndoManager 默认 trackedOrigins=Set([null]) 不入栈。
  * 2. 污染截断（动态兜底，fixRect 语义通用化）：yjs **不过滤 remote 事务**
@@ -82,7 +82,7 @@ export class HistoryService extends Disposable implements IHistoryService {
   };
 
   /**
-   * 长会话内存监控（docs/16 P3#3，2026-09-28）：Y.UndoManager 无外部修剪 API
+   * 长会话内存监控（docs/16 P3#3）：Y.UndoManager 无外部修剪 API
    * （仅 clear() = 丢全部撤销，不可用）——撤销栈随会话单调增长，内存有界性
    * 依赖「会话结束即重建」。行业参照：部分桌面编辑器会话内不限步数、仅受内存
    * 约束；部分默认 50、上限 1000；办公软件硬上限 100 级。spinth 采用会话内

@@ -17,7 +17,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
   const panelRef = useRef<HTMLDivElement>(null);
 
   // 面板定位：fixed 右对齐锚点按钮、顶栏下方，钳制视口内；垂直方向 maxHeight 兜底滚动。
-  // 安全区计入（批次 B W3）：宽度/左缘/底部留白都让出 inset
+  // 安全区计入：宽度/左缘/底部留白都让出 inset
   useLayoutEffect(() => {
     if (!open) return;
     const rect = buttonRef.current?.getBoundingClientRect();

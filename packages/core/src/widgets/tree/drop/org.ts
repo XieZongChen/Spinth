@@ -1,5 +1,5 @@
 /**
- * 组织架构落点命中（specs/tree-diagrams §8.3，Phase 3）：
+ * 组织架构落点命中（specs/tree-diagrams §8.3）：
  * 节点本体三带（左 25% 前插 / 中 50% asChild 追加 / 右 25% 后插）> 子节点
  * 水平缝隙（插该下标）> 父卡片下方 24px 空带（asChild 追加）> 空白（成新图）。
  * 同优先级取距离最近（与 mind DropArea 的 distance 口径一致）。

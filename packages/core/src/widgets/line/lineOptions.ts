@@ -10,7 +10,7 @@ export const LINE_TYPE_OPTIONS: IActionBarOption[] = [
   { id: 'CURVE', label: '曲线', icon: 'line-curve' },
 ];
 
-/** 线宽四档（2026-10-14 线宽笔宽批）：1/2/4/8，默认 2——icon 粗细横线示意；
+/** 线宽四档（线宽笔宽批）：1/2/4/8，默认 2——icon 粗细横线示意；
  *  flyout 第二组与 ActionBar popover 共用；超越既有设计两档（2/5） */
 export const LINE_WIDTH_STEPS = [1, 2, 4, 8] as const;
 export const LINE_WIDTH_OPTIONS: IActionBarOption[] = LINE_WIDTH_STEPS.map((n) => ({

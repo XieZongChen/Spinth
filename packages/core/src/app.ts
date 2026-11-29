@@ -134,13 +134,13 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   awareness: AwarenessService | null = null;
   awarenessVm: AwarenessVm | null = null;
   network: NetworkService | null = null;
-  /** 图片资产层（Batch 2 资产服务）：组合根建、vm/service 注入共享 */
+  /** 图片资产层（资产服务）：组合根建、vm/service 注入共享 */
   assetStore: AssetStore | null = null;
   /** 图片纹理缓存（同 assetId 共享、引用计数租约）：组合根建，IMAGE VM 注入
    *  共享；销毁顺序晚于 vmEngine、早于 assetStore.close */
   imageTextures: ImageTextureCache | null = null;
   imageService: ImageService | null = null;
-  /** 启动资产维护（dataURL 迁移 + GC，Batch 2 二期）统计——E2E/调试探针。
+  /** 启动资产维护（dataURL 迁移 + GC）统计——E2E/调试探针。
    *  docs/assets/partial/ms 为 GC 侧可选追加（中断/预算统计），未跑 GC 时缺省 */
   lastAssetMaintenance: {
     migrated: number;
@@ -201,7 +201,7 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
     return this.defaultToolOptionsBs;
   }
 
-  /** 画布件数（Batch 1 · 1.23 空态引导用——react 层不得读 __debug） */
+  /** 画布件数（空态引导用——react 层不得读 __debug） */
   get modelCount(): number {
     return this.engine?.modelCount ?? 0;
   }

@@ -79,7 +79,7 @@ export class KeyboardService extends Disposable {
       allowInReadonly = false,
     ): void => {
       hotkeys(keys, (event) => {
-        // 键盘可达性（2026-10-17 外部审查 4.1）：聚焦 UI 控件时 Enter/Space/
+        // 键盘可达性（4.1）：聚焦 UI 控件时 Enter/Space/
         // Tab/方向键是原生行为——放行不吞（tab/enter 绑定的脑图建子/同级只在
         // 画布焦点态生效，与脑图焦点不共存于按钮焦点，零语义损失）
         if (

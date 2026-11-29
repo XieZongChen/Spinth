@@ -1,7 +1,7 @@
 /**
  * 树序列化与树查询纯函数（specs/tree-diagrams §4.6/§12.2，自 treeMapModel 拆出）：
  * JSON↔Y 树转换、沿链侧向、按 id 找节点、轻量导航树构建。
- * 跨种类写边界（projectSpecFor）随 Phase 3 org 落位。
+ * 跨种类写边界（projectSpecFor）随 org 落位。
  */
 import * as Y from 'yjs';
 import type { IMindNodeSpec, ITreeNodeSpec } from '../../../types/tree';
@@ -93,7 +93,7 @@ export function findTreeNode(root: TreeNodeModel, id: string | null): TreeNodeMo
 export const findMindNode = findTreeNode;
 
 /** 从 Model 树构建轻量导航树（parent 反向引用 + id 索引一次建好；TreeService
- *  私有辅助自 2026-10-06 批刀 1 收单源至此——节点操作与导航共用同一棵树）。
+ *  私有辅助自收单源至此——节点操作与导航共用同一棵树）。
  *  折叠节点保留为叶子（specs/tree-diagrams §8.4：导航/删除落点不进隐藏子树）；
  *  深度遍历在折叠处剪枝——隐藏后代不进 byId，天然不成为任何落点 */
 export function buildNavTree(root: TreeNodeModel): { root: INavNode; byId: Map<string, INavNode> } {
@@ -109,7 +109,7 @@ export function buildNavTree(root: TreeNodeModel): { root: INavNode; byId: Map<s
   return { root: build(root, null), byId };
 }
 
-/** 跨种类写边界（specs/tree-diagrams §4.3，Phase 3）：搬移/粘贴进目标 kind
+/** 跨种类写边界（specs/tree-diagrams §4.3）：搬移/粘贴进目标 kind
  *  时按目标 kind 投影——不做「保留但隐藏」的脏数据：
  *  - mind → org：递归剥离 direction/lineColor（org 不消费）；
  *  - org → mind：保留 text/collapsed；direction/lineColor 由落点决定

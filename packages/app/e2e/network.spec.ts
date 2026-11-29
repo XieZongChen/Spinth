@@ -217,7 +217,7 @@ test('N-2 命名：回车/Esc 均落库（flush 语义）、清空合法；缩�
   await page.keyboard.press('v');
 
   // Esc = 保存退出（flush 尾字后关闭，docs/17 定稿——spec「Esc 不落库」按
-  // 实现语义勘误，2026-11-21 拍板）：输入后 Esc 落库
+  // 实现语义勘误，拍板）：输入后 Esc 落库
   await page.mouse.dblclick(248, 220 + TOP_BAR);
   await page.locator('#spinth-text-layer [contenteditable="true"]').click();
   await page.keyboard.type('草稿');

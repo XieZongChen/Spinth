@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // ActionBar schema v2（docs/12 §4/§5：选中浮动操作栏，schema 驱动动态渲染；
-// 2026-10-03 参考视频对齐——多级化：bar 一级只放「当前值图标 + ▾」单按钮，
+//  参考视频对齐——多级化：bar 一级只放「当前值图标 + ▾」单按钮，
 // 选项收进二级面板；文字提示收进 tooltip。segmented/color kind 退役）
 // ----------------------------------------------------------------------------
 
@@ -53,12 +53,12 @@ export interface IMindAddButtonsState {
   /** 焦点节点侧向（沿父链继承；isRoot 时恒 right） */
   direction: 'left' | 'right';
   /** 左/右建子按钮的 x 基准边（canvas 局部坐标）：焦点节点边缘与同侧子树
-   *  最远端取外——按钮不再压住子节点（2026-09 样式审查实测） */
+   *  最远端取外——按钮不再压住子节点（样式审查实测） */
   slotLeft: number;
   slotRight: number;
 }
 
-/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3，Phase 2）：槽位由 core
+/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3）：槽位由 core
  *  按 kind/orientation 计算（屏幕坐标、未钳制——钳制是 react 层职责）；
  *  child 槽带逻辑侧（mind vertical 时 left=上、right=下；org 无侧） */
 export interface ITreeAddButtonsState {

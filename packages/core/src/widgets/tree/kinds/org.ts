@@ -1,5 +1,5 @@
 /**
- * org kind 配置（specs/tree-diagrams §5.4/§6.4/§8.1，Phase 3）：
+ * org kind 配置（specs/tree-diagrams §5.4/§6.4/§8.1）：
  * 上→下层级布局 + 正交总线 + 父/子/兄弟导航 + 三带落点 + 卡片样式。
  * 只 import 纯策略模块（layout/connector/nav/drop/style），不 import Model/Vm/Service。
  */

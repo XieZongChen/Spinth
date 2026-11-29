@@ -21,7 +21,7 @@ import { LineSelectHandles } from './lineSelectHandles';
 import type { LineVm } from './lineVm';
 
 /**
- * 连线悬停/选中浮层协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 2）：
+ * 连线悬停/选中浮层协作者（自 lineService 拆出， A1 整理2）：
  * 统一持有四个浮层渲染件（指示器/端点圆/段条/幽灵预览）与全部探针快照，
  * 承载 refreshHandles / followQuickDots / onCursorHover / 显隐复位原语。
  * 会话状态（drawingId/editingId/endpointDrag/segSlide…）归属宿主——经
@@ -135,7 +135,7 @@ export class LineHoverOverlay extends Disposable {
     // 选中线后点/拖别的元素——线端点圆+段条残留在画布上）
     this.hideHandles();
     // 文字编辑会话：手柄保持全收（编辑器接管交互；打字落库触发的
-    // onStateChanged$ 不得把手柄 show 回来——2026-10-02 实测编辑框内
+    // onStateChanged$ 不得把手柄 show 回来——编辑框内
     // 胶囊/端点压字）。恢复由 exitEdit 负责
     if (this.host.isEditing()) return;
     if (ids.length !== 1 || this.host.isDrawing()) {
@@ -148,7 +148,7 @@ export class LineHoverOverlay extends Disposable {
       return;
     }
     if (first.type === 'LINE') {
-      // 单选连线：端点手柄（拖拽重锚定/解绑）+ 段中点手柄（批次 3 选中态复刻）；
+      // 单选连线：端点手柄（拖拽重锚定/解绑）+ 段中点手柄（选中态复刻）；
       // 模型几何变化（落库 / 微移 / undo）→ 手柄跟随
       const lvm = first as LineVm;
       const refresh = (): void => {
@@ -159,7 +159,7 @@ export class LineHoverOverlay extends Disposable {
       this.targetSub = lvm.onStateChanged$.subscribe(() => refresh());
       return;
     }
-    // 不出四向连接点（只留选中框）：无 quick-add 资格——画笔（2026-10-08 用户
+    // 不出四向连接点（只留选中框）：无 quick-add 资格——画笔（用户
     // 拍板）、轴宿主、不可作连线目标的件（specs/sequence-diagram §4.8）；或旋转件
     // （docs/05 §8 降级项：quick-add/连接点系对旋转件整体禁用；既有锚定线跟随
     // 不受影响——锚定链 θ 感知）
@@ -167,7 +167,7 @@ export class LineHoverOverlay extends Disposable {
       this.hideAll();
       return;
     }
-    // 非 LINE 形状（docs/08 §10 批次 2，参考同款）：四向连接点**常显**——
+    // 非 LINE 形状（docs/08 §10，参考同款）：四向连接点**常显**——
     // 选中态视觉的一部分（非悬停提示）；快照 = 轮廓锚点外移点（与抓取判定同坐标）
     const geom = first.getHostGeom();
     const anchors = outlineAnchorsOf(first, geom);
@@ -224,7 +224,7 @@ export class LineHoverOverlay extends Disposable {
   };
 
   /**
-   * cursor 模式指针移动（docs/08 §10 批次 2，参考同款状态机）：
+   * cursor 模式指针移动（docs/08 §10，参考同款状态机）：
    * - 四向连接点由选中态常显（refreshHandles），这里只管「高亮 + 影子」；
    * - 指针靠近某外移点（≤12px）→ 该侧点放大（activeIndex）+ 影子预览
    *   （quick-add 的连线+幽灵形状，源尺寸）；
@@ -238,7 +238,7 @@ export class LineHoverOverlay extends Disposable {
       return;
     }
     const sel = this.selector.selected$.value;
-    // 单选连线（批次 3 选中态复刻）：端点/段中点 hover 高亮——与快捷创建点
+    // 单选连线（选中态复刻）：端点/段中点 hover 高亮——与快捷创建点
     // 同一套圆点交互语言（距端点/段中点 ≤12/scale 放大 1.25×，离开放大复原）
     if (sel.length === 1) {
       const lvm = this.vmEngine.getVmById(sel[0]!);
@@ -254,7 +254,7 @@ export class LineHoverOverlay extends Disposable {
             line.knockoutRectDebug,
             world,
             scale,
-            // 近形禁拖（2026-11）：锚定端相邻段不高亮不出光标（与抓取同源）
+            // 近形禁拖：锚定端相邻段不高亮不出光标（与抓取同源）
             lineAnchorFlags(line.state),
             line.isAxisMessage(), // 轴消息线身 ns-resize（specs/sequence-diagram §4.5）
           );

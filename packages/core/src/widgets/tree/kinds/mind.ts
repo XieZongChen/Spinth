@@ -1,6 +1,6 @@
 /**
  * mind kind 配置（specs/tree-diagrams §3.3/§5.2/§6.2/§8.1）：策略工厂包装
- * 现有纯函数——Phase 0 行为冻结，竖向（orientation 分派）在 Phase 2 落位。
+ * 现有纯函数——行为冻结，竖向（orientation 分派）在 落位。
  * 本文件只 import 纯策略模块，不 import Model/Vm/Service（防环）。
  */
 import type { TreeOrientation } from '../../../types/tree';

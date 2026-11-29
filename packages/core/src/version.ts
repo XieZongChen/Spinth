@@ -5,8 +5,8 @@
  */
 
 export const SPINTH_NAME = 'spinth';
-/** Batch 2 · 版本对齐（2026-10-18 审查 2.2-6）：Phase 0-4 已完成（AGENTS 自述）
- *  ——此前 0.2.0/Phase1 是项目早期快照从未更新 */
+/** · 版本对齐（2.2-6）：已完成（AGENTS 自述）
+ *  ——此前 0.2.0/是项目早期快照从未更新 */
 export const SPINTH_VERSION = '0.3.0';
 export type Phase = 0 | 1 | 2 | 3 | 4;
 export const CURRENT_PHASE: Phase = 4;

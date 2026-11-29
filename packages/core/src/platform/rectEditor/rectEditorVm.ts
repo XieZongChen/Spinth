@@ -23,13 +23,13 @@ const EDGE_HOT_SIZE = 10;
  *  可拖（热区各伸入件内 t/2）——16px 高的激活条按固定 10 算中段只剩 6px、缩放
  *  ≤ 0.625× 时为 0（拖条身只会拖成缩放）。边长 ≥ 18px 的件逐值不变 */
 const EDGE_HOT_MIN_BODY = 8;
-/** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/05 §8——2026-10-16
+/** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/05 §8——
  *  自 n 边中点迁移：与四向连接点 24px 外移位冲突） */
 export const ROTATE_HANDLE_OFFSET = 20;
 /** 旋转柄圆点半径（屏幕像素） */
 const ROTATE_DOT_RADIUS = 5;
 
-/** 旋转光标（2026-10-16 用户反馈）：系统无原生旋转指针——SVG cursor 自绘
+/** 旋转光标（用户反馈）：系统无原生旋转指针——SVG cursor 自绘
  *  环形箭头（lucide rotate-cw 路径，热点 24×24 中心），grab 兜底。双层描边
  *  （白底 4.4 + 深灰 2.4）——暗色主题下纯深灰看不清（用户实测反馈），白外圈
  *  保证任意底色可见（选中语言白心蓝边同思路） */
@@ -105,7 +105,7 @@ export class RectEditorVm {
       this.root.addChild(h);
     }
     // 旋转柄最上层（docs/05 §8）：左上角外斜向悬浮圆点（无连线——对角方向
-    // 连线会穿过 nw 缩放手柄，2026-10-16 用户拍板）
+    // 连线会穿过 nw 缩放手柄，用户拍板）
     this.rotateDot.eventMode = 'static';
     this.rotateDot.cursor = ROTATE_CURSOR;
     this.rotateDot.on('pointerdown', (e) => {
@@ -187,7 +187,7 @@ export class RectEditorVm {
     markRender();
   }
 
-  /** 旋转柄位置：nw 角外斜向 45°（2026-10-16 用户拍板——原 n 边中点正上方与
+  /** 旋转柄位置：nw 角外斜向 45°（用户拍板——原 n 边中点正上方与
    *  四向连接点外移 24px 圆心差 4px 完全重叠，柄被盖死+命中互抢）；θ≠0 时
    *  nw 角与对角方向随旋转（仍在「旋转后的左上角」外法向） */
   private rotateHandlePos(r: IRect, theta: number, s: number): { x: number; y: number } {

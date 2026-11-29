@@ -44,7 +44,7 @@ export abstract class BaseVm<S extends object> extends Disposable {
   /**
    * 立即应用待合批的更新。编辑入口（enterEdit/enterTextEdit）在 engine.add
    * 后同步读 getBounds——微任务合批尚未跑，root/state 还是旧几何，编辑器会被
-   * 定位到 (0,0)+padding（2026-09 像素对齐实测揪出）。已跑过的微任务拿到空
+   * 定位到 (0,0)+padding（像素对齐实测揪出）。已跑过的微任务拿到空
    * batchState 会自然跳过。
    */
   flushUpdate(): void {

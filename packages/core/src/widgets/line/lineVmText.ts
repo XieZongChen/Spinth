@@ -129,7 +129,7 @@ export function textAnchorOf(pts: IPt[], style: LineTextStyle, boxHeight: number
 /** 镂空矩形、文字盒与文字锚点（drawLine 纯几何部分）：
  * - 编辑期（有 editorFrame）：文字盒 = 编辑器框实测矩形——空文字（未落库）即断线，
  *   且框含 padding/border 比文字 bbox 大一圈（按 bbox 切线会从框边缘穿过，
- *   2026-10-02 实测揪出）；
+ *   揪出）；
  * - 有文字：文字盒宽高用 Text 实测而非字符数估算——中文每字约 1em，0.62 系数
  *   会窄 40%，线会从文字两端穿过（外部审查揪出）。
  * 先应用样式再量尺寸（实测宽高随 fontSize/lineHeight 变化）。

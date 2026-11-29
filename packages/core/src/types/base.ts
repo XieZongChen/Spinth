@@ -22,7 +22,7 @@ export interface IOnStateChangedInfo {
 /* eslint-disable @typescript-eslint/no-explicit-any -- yjs 生态惯例：Y.Map<any> */
 export interface IBaseModel<D extends IWidgetData = IWidgetData> {
   readonly id: string;
-  /** @internal Batch 2 · SDK 写面收窄（2026-10-18）：宿主禁止持此引用直写——
+  /** @internal · SDK 写面收窄：宿主禁止持此引用直写——
    *  绕过 DataProcessor 同值跳过/审计日志；命令面走 update()/updateRect() */
   readonly yData: Y.Map<any>;
   /** 控件能力位（交互层查询：不可缩放的类型不出手柄等；docs/02 §5） */
@@ -153,7 +153,7 @@ export interface IActivationLookup {
 /** 缩放手柄方向（角 = 双轴，边 = 单轴）：整形探针的入参，rectEditor 的 HandleDir 沿用 */
 export type ResizeDir = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
-/** 控件能力位：交互层查询，控件自声明（docs/02 §4 六元；rotatable 2026-10-15 旋转批、groupable 2026-10-17 编组批） */
+/** 控件能力位：交互层查询，控件自声明（docs/02 §4 六元；rotatable  旋转批、groupable  编组批） */
 export interface IWidgetCapabilities {
   resizable: boolean;
   /** 可旋转（docs/05 §8）：rect 四类 true；LINE/PEN/MIND_MAP false */
@@ -164,7 +164,7 @@ export interface IWidgetCapabilities {
   movable: boolean;
   selectable: boolean;
   keepRatio: boolean;
-  /** 统一编辑会话三类 TEXT/STICKY/SHAPE（第五刀扩；LINE 线上文字走独立通道） */
+  /** 统一编辑会话三类 TEXT/STICKY/SHAPE（扩；LINE 线上文字走独立通道） */
   editable: boolean;
   /** 参考线参照物（docs/06 §2 四类） */
   referenceable: boolean;

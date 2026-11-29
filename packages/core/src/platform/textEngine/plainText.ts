@@ -1,5 +1,5 @@
 /**
- * HTML → 纯文本降级（自 widgets/text/textVm.ts 收单源，2026-10-06 编辑会话批 1：
+ * HTML → 纯文本降级（自 widgets/text/textVm.ts 收单源，编辑会话：
  * EditingService 判空文本与渲染降级共用——platform 层不得反向 import widgets）。
  */
 
@@ -8,7 +8,7 @@
 const PLAIN_CACHE_MAX = 500;
 const plainCache = new Map<string, string>();
 
-/** Phase 2 文本模型为段落文本，样式 marks 后续接入（docs/17 §7 范围红线） */
+/** 文本模型为段落文本，样式 marks 后续接入（docs/17 §7 范围红线） */
 export function htmlToPlainText(html: string): string {
   const hit = plainCache.get(html);
   if (hit !== undefined) return hit;

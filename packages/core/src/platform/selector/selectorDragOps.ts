@@ -62,7 +62,7 @@ export interface ISelectorDragContext {
  *  线选区里没有任何可平移件才返回 null（普通线四覆写空操作，docs/08 §3「线不可
  *  整体拖动」）：空会话仍发 dragMove$ 触发「拖拽中隐藏 ActionBar」（docs/12 §3），
  *  而松手零写入 → widgetsChanged$ 恢复链不触发——浮动栏停隐直到选区重建
- *  （2026-11 近形禁拖后线身抓取被拒落回此处，用户实测「拖完线身操作栏
+ *  （近形禁拖后线身抓取被拒落回此处，用户实测「拖完线身操作栏
  *  消失且点线无反应」）。线选区里只要有轴消息就建会话（恒纵向，DragState.axis；
  *  specs/sequence-diagram §4.5）。含形状的混合选区照常（形状移动带动线跟随）。 */
 export function createDragState(

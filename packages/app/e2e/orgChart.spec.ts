@@ -1,4 +1,4 @@
-/** 组织架构 E2E（specs/tree-diagrams §14.2/Phase 3）：建图、层级对齐、父居中、
+/** 组织架构 E2E（specs/tree-diagrams §14.2/）：建图、层级对齐、父居中、
  *  折叠、方向键、拖拽重排、只读、项目文件往返 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';

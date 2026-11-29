@@ -54,7 +54,7 @@ export class VmEngineService extends Disposable implements IVmEngineService {
       const data = model.toJSON();
       const cached = this.vmMapping.get(data.id);
       if (cached) {
-        return; // 本地已建（Phase 1 无此场景，防御）
+        return; // 本地已建（无此场景，防御）
       }
       const t = this.vmTokens.get(data.type);
       if (!t) throw new Error(`[VmEngine] 未注册 VM 类型: ${data.type}`);

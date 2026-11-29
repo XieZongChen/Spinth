@@ -3,7 +3,7 @@ import { unionRects, type IRect } from '../../common/geometry';
 import { type ILayerChange, type ILayerItem } from '../layer/layerOps';
 
 /**
- * 编组纯逻辑（docs/18，2026-10-17 四点拍板：成员挂 groupId 无容器元素、
+ * 编组纯逻辑（docs/18，拍板：成员挂 groupId 无容器元素、
  * 参考框选口径整组全入框、Alt+点击进组、仅自由元素）。
  * 与 alignOps/layerOps 同款纪律：无状态纯函数，同输入同输出（docs/14 规则 3）。
  * 组籍与成员查找由调用方注入（groupService 从 engine 现算，命令频率 O(n)

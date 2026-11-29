@@ -74,7 +74,7 @@ export function nudgeSelected(
       });
     }
   });
-  // 撤销项切分（Batch 1 · 1.11①）：按住方向键 key-repeat（几十 ms 间隔）在
+  // 撤销项切分（①）：按住方向键 key-repeat（几十 ms 间隔）在
   // 500ms captureTimeout 窗口内全部并项——一次 undo 弹回整段位移。
   // 关窗之前先把随条变的东西重算掉（并入本次微移）：带宿主探针的件（激活条 → 其
   // 生命线的条边让位）与纵向挪过激活条上下沿的轴消息；普通件的锚定线仍由微任务相
@@ -146,7 +146,7 @@ export function collectCollapsedParticipants(
   );
 }
 
-/** 单个选中项的对齐参与解析（schema 可用性与命令参与集的**单源**，2026-10-10
+/** 单个选中项的对齐参与解析（schema 可用性与命令参与集的**单源**，
  *  审查处置：双份判定会漂移）：锚定线（任一端绑定宿主——位置由锚定系统拥有：
  *  宿主在集内被移动时经 anchor-follow 自动重路由跟随，宿主不动则不动，
  *  docs/05 §7）返回 null；自由线携带 points 快照（落库走 points 平移而非
@@ -192,7 +192,7 @@ function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignPart
  *  transact 之后（Yjs 观察者相 vm.state 已同步刷新，可取准确 bounds）、
  *  stopCapturing 之前（其事务经 captureTimeout 窗口并入同一撤销项）——若留给
  *  onStateChanged$ 微任务相（渲染后才广播）则裂成第二个 undo 项
- *  （2026-10-10 E2E 实测揪出）；微任务相的重复 reattach 被 points 同值
+ *  （E2E 实测揪出）；微任务相的重复 reattach 被 points 同值
  *  跳过拦下（lineAnchorFollow）。 */
 function applyGeometryDeltas(
   ctx: IBoardCommandHost,

@@ -32,7 +32,7 @@ const LEGACY_SEMANTIC_COLORS: Record<string, string> = {
   pink: '#f9d3e0',
 };
 
-/** 便签色值归一：hex 直用，旧语义名映射（2026-09 数据模型统一 hex） */
+/** 便签色值归一：hex 直用，旧语义名映射（数据模型统一 hex） */
 export function resolveStickyColor(color: string): string {
   if (color.startsWith('#')) return color;
   return LEGACY_SEMANTIC_COLORS[color] ?? STICKY_DEFAULT_COLOR;

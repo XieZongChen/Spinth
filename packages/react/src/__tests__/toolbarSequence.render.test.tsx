@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 工具坞「时序图」入口（specs/sequence-diagram §8.1，批次 1）：第 12 钮、
+ * 工具坞「时序图」入口（specs/sequence-diagram §8.1）：第 12 钮、
  * 图元组二级菜单（种类记忆走工具默认参数聚合表——符号按钮同款）、只读禁用、
  * 幽灵示意。harness 照 toolFlyout.render.test（createRoot + act，零新依赖）。
  */

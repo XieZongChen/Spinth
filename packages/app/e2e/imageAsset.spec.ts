@@ -108,7 +108,7 @@ test('存量迁移（Batch 2 二期）：旧式 dataURL 文档 → 启动迁移�
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
 
-  // 造旧式文档：engine.add 直写 data URL（Batch 2 资产路径之前的存量形态）
+  // 造旧式文档：engine.add 直写 data URL（资产路径之前的存量形态）
   await page.evaluate((b64) => {
     const w = window as unknown as {
       __spinthDebug: {
@@ -324,7 +324,7 @@ test('objectURL 配平回归（第三轮审查）：删图进保活持 1/1、到
       { timeout: 5_000 },
     )
     .toBe(true);
-  // 窗口到期（5s + 余量）：计数归零且 URL revoke（第三轮审查不变式）
+  // 窗口到期（5s + 余量）：计数归零且 URL revoke（不变式）
   await expect.poll(async () => (await refs()).refs, { timeout: 9_000 }).toBe(0);
   r = await refs();
   expect(r.urls).toBe(0);

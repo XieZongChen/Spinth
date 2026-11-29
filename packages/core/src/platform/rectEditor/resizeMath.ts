@@ -40,7 +40,7 @@ export function resizeRect(
   return { x, y, width, height };
 }
 
-/** 方向 → 对侧（锚定端）方向（Batch 1 · 1.6） */
+/** 方向 → 对侧（锚定端）方向 */
 const OPPOSITE: Record<HandleDir, HandleDir> = {
   nw: 'se',
   n: 's',
@@ -104,7 +104,7 @@ export function lockAspectRect(
 }
 
 /**
- * 旋转态缩放（Batch 1 · 1.6，2026-10-17 审查）：resizeRect 之上补**对侧锚定**。
+ * 旋转态缩放：resizeRect 之上补**对侧锚定**。
  *
  * 旧实现的漂移：逆旋转绕起点中心 C0、resizeRect 只改 w/h（局部 x/y 锚在起点），
  * 而渲染 pivot 是**新矩形自己的中心 C1**——中心随尺寸移动，全体角点平移

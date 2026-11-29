@@ -4,7 +4,7 @@ import { TextService } from '../widgets/text/textService';
 import type { IEditSessionDescriptor, IEditingService } from '../types';
 
 /**
- * textService 桩测试（docs/17 批 1/C3）：descriptor 工厂（style 传递 /
+ * textService 桩测试（docs/17 /C3）：descriptor 工厂（style 传递 /
  * emptyTextPolicy delete-widget / onCommit 尾巴）+ styleWatch 防回环 +
  * reflowHeight。stub EditingService 捕获 descriptor 断言声明面。
  */

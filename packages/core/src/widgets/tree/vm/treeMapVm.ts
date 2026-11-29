@@ -15,7 +15,7 @@ import { mindKind } from '../kinds/mind';
 import { orgKind } from '../kinds/org';
 
 /**
- * 树形图整图视图基类（docs/11 §4，2026-09 编排决策；specs/tree-diagrams §3.2）：
+ * 树形图整图视图基类（docs/11 §4，编排决策；specs/tree-diagrams §3.2）：
  * - 树内节点 Vm 由本类统一 build/destroy（childrenChange$ 增量）；
  * - **布局合批**：任何树变化（结构/文本）→ 微任务一次全量布局 +
  *   位置差异应用（纯函数布局 O(树) 代价可忽略；「每节点 render 排自己 children
@@ -75,7 +75,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
   private treeAttached = false;
 
   /** 订阅树模型（首次 render / 数据就绪后）。结构订阅在 syncTree 内逐节点挂——
-   *  只订根曾漏掉深层子树：Tab 建链 ≥2 层后 Y 树对、Vm 树缺节点（2026-09 实测） */
+   *  只订根曾漏掉深层子树：Tab 建链 ≥2 层后 Y 树对、Vm 树缺节点 */
   private attachTree(rootModel: TreeNodeModel): void {
     if (this.treeAttached) return;
     this.treeAttached = true;
@@ -156,11 +156,11 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
     markRender();
     // 布局是派生视觉、不产生 Yjs 状态变更——但选区框/ActionBar/AddButtons 都按
     // 「渲染完成后广播」契约重读几何（docs/11 §0）。不广播则它们永远停在布局
-    // 前的 0×0 锚点：选区框塌缩成点、操作栏不随选中元素居中（2026-09 实测）。
+    // 前的 0×0 锚点：选区框塌缩成点、操作栏不随选中元素居中。
     // bbox 变化时把几何键带进 diff（值 = 派生 bbox 非 state 值；键存在性是
     // app.ts 横切订阅的触发语义，值无消费方——vmEngine 只读 zOrder）：树生长/
     // 收缩 = 宿主几何变化，与形状缩放同语义触发锚定线 reattach。此前 diff
-    // 恒空 → 树编辑（根文字换行增高等）后锚定线停在旧锚点（2026-10-10 E2E 实测）
+    // 恒空 → 树编辑（根文字换行增高等）后锚定线停在旧锚点（E2E 实测）
     const b = layout.bbox;
     const diff: Record<string, unknown> = {};
     if (
@@ -190,7 +190,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
   }
 
   /** 视觉包围盒（含左树负向展开的 bbox 偏移）：选区框/框选/命中粗筛/参考线共用。
-   *  旧实现丢掉 bbox 偏移、以锚点为原点——左树越界部分不在包围盒内（2026-09 审查） */
+   *  旧实现丢掉 bbox 偏移、以锚点为原点——左树越界部分不在包围盒内 */
   override getBounds(): IRect {
     const b = this.state;
     const layout = this.lastLayout;

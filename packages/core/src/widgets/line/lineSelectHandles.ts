@@ -15,7 +15,7 @@ export interface ILineHandleHit {
  * 选中连线的线柄（端点圆点 + 段胶囊 + 拐点方块）与探针快照——刷新（refreshHandles）、
  * 悬停高亮（onCursorHover）、端点拖拽跟随三个入口共用。自 lineHoverOverlay 拆出
  * （400 行铁律）。几何单源：点列 = 视觉语义路径（effectivePath 折叠）；胶囊锚点 =
- * capsuleAnchors（无字主段中点 / 有字文字两侧各一；锚定端相邻段不出胶囊，2026-11
+ * capsuleAnchors（无字主段中点 / 有字文字两侧各一；锚定端相邻段不出胶囊，
  * 近形禁拖），vm 提供 knockout 单源（最近一次 drawLine）。
  */
 export class LineSelectHandles {

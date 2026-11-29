@@ -38,7 +38,7 @@ export function dataUrlToBlob(dataUrl: string): Blob {
 }
 
 /**
- * 存量 dataURL 迁移（Batch 2 二期，单机版）：旧文档 IMAGE.src 是 data URL
+ * 存量 dataURL 迁移（单机版）：旧文档 IMAGE.src 是 data URL
  * （base64 直在 Yjs 文档内——同步帧/compaction 快照/持久化 MB 级膨胀）→
  * blob 入 AssetStore + src 改写 `spinth-asset:<sha256>` 引用（文档塌缩到几十字节）。
  *
@@ -47,7 +47,7 @@ export function dataUrlToBlob(dataUrl: string): Blob {
  * - 单张失败 catch 跳过不中断整体（损坏 data URL 不阻塞其余迁移）；
  * - 每 batchSize 张协作让出主线程；shouldContinue=false 立即安全返回；
  * - 无条件执行（协同中也迁）：内容寻址使多端收敛同 hash——旧版本协同端收到
- *   引用渲染灰框，与新贴图路径同语义（滚动升级窗口，server 端点二期统筹）。
+ *   引用渲染灰框，与新贴图路径同语义（滚动升级窗口，server 端点统筹）。
  */
 export async function migrateDataUrls(
   engine: IDataEngineService,
@@ -105,7 +105,7 @@ export async function runAssetMaintenance(
   const shouldContinue = (): boolean => !sdk.disposed;
   // 迁移仅单机态（P0 修复）：协同文档迁移后原 data URL 会随 compact 从共享
   // 历史里消失——他端无 blob 永久灰框（内容丢失而非兼容窗口）。server 资产
-  // 端点（二期）落地后再放开
+  // 端点落地后再放开
   const skipMigrate = engine.wsState$.value !== 'off';
   const mig = skipMigrate
     ? { migrated: 0, failed: 0, cancelled: false }
@@ -121,7 +121,7 @@ export async function runAssetMaintenance(
     'docs' | 'assets' | 'partial' | 'ms'
   > = {};
   if (!mig.cancelled && engine.wsState$.value === 'off') {
-    // 单写者锁（第三轮审查）：多标签同时启动时只有一个跑 GC——他标签未落盘
+    // 单写者锁：多标签同时启动时只有一个跑 GC——他标签未落盘
     // 的引用对本标签不可见，双跑扩大误删窗口。锁覆盖整轮（含协作让出）
     await withAssetGcLock(async () => {
       const r = await runAssetGc({

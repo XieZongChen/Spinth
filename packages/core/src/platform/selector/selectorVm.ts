@@ -54,7 +54,7 @@ export function syncSelectionFrame(args: {
       selectionVm.showBounds([focusFrame]);
       return;
     }
-    // 单选连线不画 bbox 框（批次 3.6）：points bbox 对 U 形线会补出第四边。
+    // 单选连线不画 bbox 框（.6）：points bbox 对 U 形线会补出第四边。
     // 线选中态 = 线本体 + 端点圆/段条手柄（refreshHandles）；ActionBar 定位
     // 走独立 getSelectionBounds。多选含线仍画 union 框（组语义）。
     const only = getVmById(ids[0]!);

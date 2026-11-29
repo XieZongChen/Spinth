@@ -54,7 +54,7 @@ export function canQuickAdd(
   return !isAxisHost(vm) && vm.isConnectionTarget?.() !== false;
 }
 
-/** 连线拾取排除项（两段循环共用）：PEN 不参与（2026-10-08 用户拍板）——画笔元素
+/** 连线拾取排除项（两段循环共用）：PEN 不参与（用户拍板）——画笔元素
  *  不作为连线锚定/快捷创建目标（线画开路径，与笔画交叉会误抓）；
  *  isConnectionTarget() === false 的件跳过继续取下层（specs/sequence-diagram
  *  §4.8——指针落在激活条上时取到下层的生命线） */

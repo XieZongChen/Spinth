@@ -19,13 +19,13 @@ export function hitTestLinePoint(p: Point, root: Container, state: LineData): bo
     state.points.map((q) => ({ x: q[0], y: q[1] })),
     state.lineType,
   );
-  // 屏幕恒定容差（Batch 1 · 1.8①）：worldTransform.a = 全局缩放（含 viewport
+  // 屏幕恒定容差（①）：worldTransform.a = 全局缩放（含 viewport
   // zoom；预览位移不改变它）——低 zoom 世界 tol 缩成亚像素点不中、高 zoom 过宽误选
   const s = Math.abs(root.worldTransform.a) || 1;
   return polylineHit({ x: lx, y: ly }, pts, ((state.strokeWidth ?? 2) + HIT_TOLERANCE_BASE) / s);
 }
 
-/** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6 批次 3）。
+/** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6）。
  *  bbox 与渲染文字盒同源（computeLineTextKnockout）：锚点走 textAnchorOf（侧别随
  *  偏移）；骑线 = Text 实测 + KNOCKOUT_PADDING 外扩，侧别 = 字形盒不外扩 */
 export function hitTestLineText(

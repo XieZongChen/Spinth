@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EraserService } from '../widgets/eraser/eraserService';
 
 /**
- * 分段橡皮 service 落库守卫（docs/04 §8.1；2026-10-10 审计补测——切割几何
+ * 分段橡皮 service 落库守卫（docs/04 §8.1；——切割几何
  * 由 eraserGeometry.test 覆盖，这里锁三分支编排）：全擦删 / 剩一段 setPoints
  * 保 id / 多段首段原设 + 新建继承样式；每扫掠一个事务；PEN 过滤；up 时
  * stopCapturing；Escape 中途取消 = undo 本手势 + 吃事件。
@@ -39,7 +39,7 @@ function makeHarness(
       },
     };
     models[s.id] = {
-      capabilities: { erasable: true }, // 第五刀：能力位判定（strokes 全是 PEN）
+      capabilities: { erasable: true }, //：能力位判定（strokes 全是 PEN）
       toJSON: () => store.data,
       update: vi.fn((patch: Record<string, unknown>) => {
         calls.push(patch);

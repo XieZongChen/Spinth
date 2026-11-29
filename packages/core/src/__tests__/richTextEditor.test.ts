@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 回归：docs/07 §2 三态契约「Esc / 点击外部退出编辑」——点外退出布线曾缺失（Phase 2 验收发现）
+// 回归：docs/07 §2 三态契约「Esc / 点击外部退出编辑」——点外退出布线曾缺失（验收发现）
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { RichTextEditor } from '../platform/textEngine/richTextEditor';

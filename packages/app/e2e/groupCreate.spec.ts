@@ -108,7 +108,7 @@ test('单钮切换：两个整组选中显示「编组」（合并拍板）→ �
   await clickBar(page, '编组');
   expect(new Set(shapesOf(await probe(page)).map((r) => r.groupId)).size).toBe(2);
 
-  // 全选四块（多整组两可态）→ 显示「编组」（合并，2026-10-17 二轮拍板）
+  // 全选四块（多整组两可态）→ 显示「编组」（合并，拍板）
   await marquee(page, 340, 160, 1260, 520);
   const bar = page.locator('[data-spinth-action-bar]');
   await expect(bar.locator('button[aria-label="解组"]')).toHaveCount(0);

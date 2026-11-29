@@ -4,7 +4,7 @@
  * 规则：
  * - 组件只允许消费语义令牌（经 index.css 的 @theme inline 映射为 Tailwind 工具类），
  *   禁止出现裸 hex / Tailwind 原生色板（neutral-* 等）。
- * - 主题 = data-theme 属性整体切换 :root 级变量，组件零改动即可换肤。
+ * - 主题 = data-theme 属性整体切换:root 级变量，组件零改动即可换肤。
  * - 画布底色（--spinth-canvas）由 theme.ts 读取后同步进 PIXI（core 不解析 CSS）。
  *
  * 概念：燧石擦出火花 = 想法被点亮。
@@ -42,7 +42,7 @@
   --spinth-on-accent: #ffffff;
 
   /* 危险。danger 是图形色（圆点/进度/描边，≥3:1）；文字与图标一律
-     danger-ink（4.5:1）——按角色拆分而非深浅拆分（批次 A D1） */
+     danger-ink（4.5:1）——按角色拆分而非深浅拆分 */
   --spinth-danger: #e5484d;
   --spinth-danger-ink: #b42318;
   --spinth-danger-soft: #fdecec;
@@ -51,7 +51,7 @@
   --spinth-warning: #b45309;
   --spinth-warning-soft: #fef3c7;
 
-  /* 工具主题色（记号笔托盘：激活态点亮）。按角色拆分（批次 B W2，沿用
+  /* 工具主题色（记号笔托盘：激活态点亮）。按角色拆分（沿用
      danger/danger-ink 先例）：本体 = 图形/色点/幽灵预览/画布绘制色；
      -ink = soft 底上的前景（图标/文字）——flyout 选中项含纯文本（字号/
      线宽数字），统一按文字 4.5:1 定值（1.4.3 与 1.4.11 双合规） */

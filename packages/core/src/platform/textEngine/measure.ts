@@ -37,7 +37,7 @@ export interface IParagraphInput {
 export interface IDocInput {
   paragraphs: IParagraphInput[];
   maxWidth: number;
-  /** Batch 1 · 1.30：死参数收敛——measureDoc 从不读此字段（垂直裁剪由渲染层
+  /**：死参数收敛——measureDoc 从不读此字段（垂直裁剪由渲染层
    *  mask/height 控制，shapeVm 的注释也自认「autoHeight 首版不做」）。保留
    *  字段但标注 Pending：调用方（shapeVm/stickyVm）传值无害；真做溢出省略号
    *  时实现它（docs/07 §5 挂账），避免现在删字段破坏 3 处调用点 */

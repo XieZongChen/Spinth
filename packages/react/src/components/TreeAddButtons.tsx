@@ -7,7 +7,7 @@ import { TREE_ADD_BTN, clampTreeAddSlots } from '../treeAddLayout';
 /**
  * 树形图焦点节点 + 按钮（docs/12 §4 + specs/tree-diagrams §8.5）：
  * 槽位由 core getTreeAddButtons 按 kind/orientation 计算（mind 横向左/右+下、
- * 竖向上/下+右；org 下+右——Phase 3），本组件只钳制与渲染。
+ * 竖向上/下+右；org 下+右），本组件只钳制与渲染。
  * 删除走上方 ActionBar 的删除按钮（与 MindAddButtons 时期同决策）。
  * bounds/slots 是 canvas 局部坐标（挂 <main> 内直接用，禁止 +TOPBAR_HEIGHT）。
  */

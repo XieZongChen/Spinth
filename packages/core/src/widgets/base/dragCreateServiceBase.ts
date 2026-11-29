@@ -21,7 +21,7 @@ import { quantizeGrid } from '../../common/grid';
  * 子类只声明 scope / 默认尺寸 / 阈值与下限，并实现 createWidget 落库。
  *
  * 基类不认识的语义留成 protected 钩子，缺省实现 = 既有行为（specs/sequence-diagram
- * §7.1，批次 3 前置重构）：按下门禁（onPointerDown）、单击矩形（clickRect）、
+ * §7.1，前置重构）：按下门禁（onPointerDown）、单击矩形（clickRect）、
  * 草稿矩形（draftRect）、落库后收尾（afterCreate）。
  */
 export abstract class DragCreateServiceBase extends Disposable {
@@ -92,7 +92,7 @@ export abstract class DragCreateServiceBase extends Disposable {
     this.start = e.world.clone();
   }
 
-  /** 手势取消（Batch 1 · 1.9）：start/editingId 悬空会使下次 down 覆写 start、
+  /** 手势取消：start/editingId 悬空会使下次 down 覆写 start、
    *  草稿跳变——cancel 显式复位（草稿已成形者 editingId 分支走 up 同款收尾）。
    *  只清会话状态——不落库（up 会按坐标建件，占位坐标会产出怪件）；已实时落库的
    *  草稿由 undo 回退（stopCapturing 由下次操作切） */
@@ -127,7 +127,7 @@ export abstract class DragCreateServiceBase extends Disposable {
       const rect = this.clickRect();
       if (rect) {
         this.afterCreate(this.createWidget(rect.x, rect.y, rect.width, rect.height));
-        // 撤销项切分（Batch 1 · 1.11②）：单击创建此前无 stopCapturing——与 500ms
+        // 撤销项切分（②）：单击创建此前无 stopCapturing——与 500ms
         // 内的下一操作（如随手拖动新件）并成一个 undo 项，「建件+拖动」一起消失
         this.history.stopCapturing();
       }

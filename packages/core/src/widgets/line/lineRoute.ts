@@ -12,7 +12,7 @@ import { ELBOW_RADIUS, NODE_MARGIN } from './lineGeometry';
 export { ELBOW_RADIUS, NODE_MARGIN };
 
 /** 路径各段均不穿过任一障碍矩形（内缩语义，边界接触放行）。
- *  首段对 startNode / 末段对 endNode 豁免（2026-10-16 旋转穿体修复）：
+ *  首段对 startNode / 末段对 endNode 豁免（旋转穿体修复）：
  *  旋转宿主的避让矩形是世界 AABB（保守外接）——锚点在真实边中点上、
  *  常落 AABB 内部，首段沿量化法向离开真实矩形后仍在 AABB 内，会被
  *  误判穿模而 fallback 到反向（穿体）。首/末段的离开方向由 quantizeJoin
@@ -43,7 +43,7 @@ function pathClear(
 }
 
 /**
- * 锚定端最短进入段（docs/08 §4，2026-09-28 用户实测）：锚定端的进入段
+ * 锚定端最短进入段（docs/08 §4）：锚定端的进入段
  * （首段/末段）须长于箭头（ARROW_LEN=10）——否则箭头比线段还长、视觉挤压
  * 变形。发生在「目标只比源低一点点」时：候选的水平走廊落在锚点下方仅几
  * 像素处（merge 后末段被吞成短段）。2 倍箭头长度为下限。
@@ -65,7 +65,7 @@ function approachOk(path: IPt[], startJoin: JoinDir | null, endJoin: JoinDir | n
 }
 
 /**
- * 贴边检测（docs/08 §4，2026-09-28 用户实测）：水平段与障碍顶/底边**重合**、
+ * 贴边检测（docs/08 §4）：水平段与障碍顶/底边**重合**、
  * 或垂直段与左/右边重合（±eps 且区间重叠）→ 连线压着形状边框走，视觉上
  * 与边框融合。发生在「A 的出线走廊高度恰好等于另一形状的边线高度」时——
  * 穿模检查放行（只贴边不进入），故与 pathClear 同级降权。
@@ -238,7 +238,7 @@ export function routeElbow(opts: IRouteElbowOptions): IPt[] {
       candidates.push([start, s1, { x: s1.x, y: my }, { x: e1.x, y: my }, e1, end]);
     }
 
-    // 绕行候选（2026-09-28 用户实测：A 高 B 低的底-底连接，走廊候选全被两端
+    // 绕行候选（A 高 B 低的底-底连接，走廊候选全被两端
     // 节点自身挡死 → 兜底首候选穿模「水平怼进锚点」）。沿两端节点联合包围盒
     // 外扩后的四条车道生成绕行路线——择优不变：走廊候选畅通时以拐点少胜出，
     // 绕行仅在被挡时启用。
@@ -258,7 +258,7 @@ export function routeElbow(opts: IRouteElbowOptions): IPt[] {
         candidates.push(
           [start, s1, { x: s1.x, y: laneY }, { x: e1.x, y: laneY }, e1, end],
           // 拐角齐全：s1 →(s1.x, laneY) 横向车道 → 车道端点竖边 → e1（缺
-          // (s1.x, laneY) 角点会产出斜线段——正交路由不允许，2026-09-28）
+          // (s1.x, laneY) 角点会产出斜线段——正交路由不允许）
           [start, s1, { x: s1.x, y: laneY }, { x: lx, y: laneY }, { x: lx, y: e1.y }, e1, end],
           [start, s1, { x: s1.x, y: laneY }, { x: rx, y: laneY }, { x: rx, y: e1.y }, e1, end],
         );
@@ -355,7 +355,7 @@ export { routeSelfLoop } from './lineRouteSelfLoop';
 export type { IRouteSelfLoopOptions } from './lineRouteSelfLoop';
 
 /**
- * pinned 路由（docs/08 §10 批次 3）：用户手滑段后拐点优先——两端锚点重贴
+ * pinned 路由（docs/08 §10）：用户手滑段后拐点优先——两端锚点重贴
  * （锚定跟随保持连通），中间拐点原样保留（锚定节点移动 U 形不丢）。
  */
 export function pinKeepMiddle(

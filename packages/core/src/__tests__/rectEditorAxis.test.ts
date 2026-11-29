@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** RectEditor 纵轴缩放编排（specs/sequence-diagram §3.5，批次 3）：声明了
+/** RectEditor 纵轴缩放编排（specs/sequence-diagram §3.5）：声明了
  *  `resizeAxis() === 'v'` 的件（激活条）缩放时吸附 / 量化只取手柄方向的纵向分量——
  *  se → s、e → 空。条的东西沿距生命线中心参考线恰一个线端留隙，横向参与吸附会
  *  常亮一条吸不上的参考线。桩与 rectEditorRatio.test 同款。 */

@@ -206,7 +206,7 @@ export function focusFollowDelta(node: IScreenRect, win: IScreenRect): { x: numb
  * mind 横向方向键导航策略（specs/tree-diagrams §8.1，自 focusController.navigate
  * 逐字迁移——行为冻结）：左树的 ← 是子节点、→ 是父节点（右树相反）；↑↓ 走同侧
  * 兄弟（到边界上溯叔节点）；根节点 ←/→ 分别取左/右子树里视图最近的子节点。
- * 竖向键位映射在 Phase 2 落位（物理轴换、逻辑侧语义不变）。
+ * 竖向键位映射在 落位（物理轴换、逻辑侧语义不变）。
  */
 export function mindNavigate(
   currentId: string,
@@ -251,7 +251,7 @@ export function mindNavigate(
 }
 
 /**
- * mind 竖向方向键映射（specs/tree-diagrams §8.1，Phase 2）：物理键换轴、逻辑侧
+ * mind 竖向方向键映射（specs/tree-diagrams §8.1）：物理键换轴、逻辑侧
  * 语义不变——↑↓ = 子/父（按侧：上侧 ↑ 子、下侧 ↓ 子）、←→ = 兄弟（到边界上溯叔）；
  * 根 ↑/↓ 取上/下侧最近子。映射到横向语义后复用 mindNavigate（行为冻结源），
  * spanOf 由调用方按 orientation 提供主轴区间（竖向 = x 区间）。

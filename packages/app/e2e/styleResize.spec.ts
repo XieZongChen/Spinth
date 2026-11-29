@@ -324,6 +324,6 @@ test('SHAPE 缩放：异指针 pointercancel 忽略；指针移出视口松手�
   expect(frames.selectionFrame).not.toBeNull();
 });
 
-// 快捷键面拆分（2026-10-17 prompt §2.3.2）：单用例耦合长链路 + 修饰键状态
+// 快捷键面拆分：单用例耦合长链路 + 修饰键状态
 // 串扰是 CI 时敏红的构成面——每例独立 page；缩放族显式 Control（不赌
 // ControlOrMeta 的平台映射），每键后 poll 断言，@timing 归 nightly 层。

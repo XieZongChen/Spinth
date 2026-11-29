@@ -5,9 +5,9 @@ import { capsuleAnchors, type IPt } from './lineMath';
 import type { IRect } from '../../common/geometry';
 
 /**
- * 线段中点手柄（docs/08 §10 批次 3，参考同款）：单选连线时的蓝色胶囊
+ * 线段中点手柄（docs/08 §10，参考同款）：单选连线时的蓝色胶囊
  * （沿段方向旋转），提示段级操作（滑移手势抓取点）。
- * 锚点 = capsuleAnchors 单一事实源（2026-10-02 参考规格）：无字 = 每主段
+ * 锚点 = capsuleAnchors 单一事实源（参考规格）：无字 = 每主段
  * （屏显 ≥60px）中点；有字 = 文字两侧各侧可见部分弧长中点（避字双胶囊）。
  * 尺寸按视口 scale 反补偿；hover 段放大 1.25×。eventMode none：命中判定
  * 由 lineService 按距离完成。
@@ -33,7 +33,7 @@ export class LineSegmentHandles extends Container {
    *  序号，hover 放大；knockout = 文字镂空矩形（null = 无字走主段口径）；
    *  corners = 内部拐点手柄（specs/flowchart-closeout §6.4 G-11——6 屏幕 px
    *  方块，仅 ELBOWED 传入；null = 不画）；anchored = 端点锚定标记
-   *  （2026-11 近形禁拖：锚定端相邻段不出胶囊——与抓取 segmentBodyGrabbable 同源） */
+   *  （近形禁拖：锚定端相邻段不出胶囊——与抓取 segmentBodyGrabbable 同源） */
   show(
     pts: readonly IPt[],
     scale = 1,

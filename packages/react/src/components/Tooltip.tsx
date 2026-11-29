@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 /**
- * 通用悬停提示（docs/12 §5，2026-10-03 参考视频规格）：深底白字圆角气泡，
+ * 通用悬停提示（docs/12 §5，参考视频规格）：深底白字圆角气泡，
  * 悬停目标**正上方**居中、带下指小箭头、纯文字（spinth 文案中文）。
  * - hover ~400ms 延迟出现（扫过不闪）、移开/失焦立即消失；
  * - 键盘可达（focus 同样触发）；

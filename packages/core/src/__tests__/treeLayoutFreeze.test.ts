@@ -3,7 +3,7 @@ import { layoutMindTree } from '../widgets/tree/layout/mindHorizontal';
 import type { ILayoutNode } from '../widgets/tree/layout/types';
 
 /**
- * mind 横向布局 golden 冻结（specs/tree-diagrams §5.2/Phase 0 验收）：骨架抽取/
+ * mind 横向布局 golden 冻结（specs/tree-diagrams §5.2/验收）：骨架抽取/
  * 竖向/org 落地过程中，同夹具的逐节点 positions/bbox 必须逐值不变——改算法
  * （含「看似等价」的重构）先红这里，再由人工确认是否真的要改基线。
  */
@@ -35,7 +35,7 @@ const FIXTURE: ILayoutNode = {
   ],
 };
 
-/** 基准值由 2026-11-15 实现实跑生成（b67fcce 前的 mind/mindLayout.ts 同值） */
+/** 基准值由实现实跑生成（b67fcce 前的 mind/mindLayout.ts 同值） */
 const GOLDEN_POSITIONS: Record<string, [number, number]> = {
   root: [0, 0],
   A: [220, -27.5],

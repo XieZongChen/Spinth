@@ -35,7 +35,7 @@ export interface IPointerHandlers {
   onPointerUp?(world: IPointerEventInfo): void;
   onPointerUpOutside?(world: IPointerEventInfo): void;
   onRightClick?(world: IPointerEventInfo): void;
-  /** 手势取消（Batch 1 · 1.9/1.10）：pointercancel（触控/笔被打断——pixi
+  /** 手势取消：pointercancel（触控/笔被打断——pixi
    *  EventSystem 不转发原生 cancel，此处补挂 canvas 原生监听）、window blur、
    *  切工具/Esc 收口。语义 = 终止手势不落库不点击（各服务按自身 up 路径收尾
    *  或显式复位）。未实现者由派发层降级为 no-op */
@@ -92,7 +92,7 @@ export interface IViewportService {
   clientToWorld(clientX: number, clientY: number): Point;
   /** 世界坐标 → **页面 client 坐标**（= toScreen + 画布页面偏移）。
    *  DOM 编辑器/浮层若 position:fixed 挂在 body 上，必须用它——直接用 toScreen
-   *  （画布局部坐标）会整体偏掉顶栏高度（2026-09 实测：脑图节点编辑器上移 44px） */
+   *  （画布局部坐标）会整体偏掉顶栏高度（脑图节点编辑器上移 44px） */
   worldToClient(world: IPoint): Point;
   getPageBounds(): IRect;
   /** 画布可视区尺寸（CSS 像素；焦点跟随等屏幕空间计算的边界输入） */
@@ -155,7 +155,7 @@ export interface IDataEngineService {
   /** ws 连接态（GC 等维护任务的单机态判定：off = 本地模式） */
   readonly wsState$: BehaviorSubject<WsState>;
 
-  /** @internal Batch 2 · SDK 写面收窄：命令层事务入口，宿主勿调；
+  /** @internal · SDK 写面收窄：命令层事务入口，宿主勿调；
    *  origin 非 null 不进 undo 栈（维护写，如 dataURL 迁移） */
   transact<T>(fn: () => T, origin?: unknown): T;
   /** @internal 维护写后的立即 compaction（磁盘塌缩） */
@@ -188,7 +188,7 @@ export interface ITreeDragDelegate {
   dragMove(world: IPoint): boolean;
   /** 'moved' 序列化搬移 / 'new-map' 拖出成新图 / 'click' 单击（焦点落节点，不搬移） / null 未构成序列 */
   dragEnd(world: IPoint): 'moved' | 'new-map' | 'click' | null;
-  /** 手势取消（Batch 1 · 1.9）：pointercancel/blur/切工具——复位拖拽会话与预览，
+  /** 手势取消：pointercancel/blur/切工具——复位拖拽会话与预览，
    *  不落库不建图；未实现者由 selector 兜底置 mindDragging=false */
   dragCancel?(): void;
   /** 按下根节点（4.9：整图选中 + 焦点重置根；startDrag 对根返回 false 后触发） */
@@ -279,7 +279,7 @@ export interface ISelectorService {
    *  并入同一撤销项，docs/05 §4.3/§7；ids = 本次拖拽选中集，dx/dy = 末帧吸附
    *  修正位移。此时 root 仍携带末帧预览位移 = 提交后位置，getBounds 直接可用） */
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
-  /** 连线手势下探（docs/08 §10 批次 2，组合根注入 LineService）：单选连线的
+  /** 连线手势下探（docs/08 §10，组合根注入 LineService）：单选连线的
    *  端点手柄抓取——消费返回 true 则 selector 跳过本次手势 */
   lineGestureHook: ((world: IPoint) => boolean) | null;
   /** 手势忙态（拖拽/框选/脑图拖拽中——悬停指示器抑制用） */

@@ -29,7 +29,7 @@ export const ERASER_SIZE_OPTIONS = ERASER_SIZE_STEPS.map((px) => ({
 /**
  * 分段橡皮（参考语义，用户拍板）：只擦 PEN 笔画、扫过部分消失、剩余分段
  * 保留——整删有选中+Delete，橡皮的存在意义就是分段。切割走 common/geometry
- * 纯函数（扫掠线段胶囊，批 1）；手势抄 penService 骨架 + 既有设计 board 整删版
+ * 纯函数（扫掠线段胶囊）；手势抄 penService 骨架 + 既有设计 board 整删版
  * 参照。落库三分支（一个事务 = 一次撤销）：全擦删 / 剩一段 setPoints 保 id
  * （连续小擦不爆炸新建）/ 多段原设第一段 + 新建其余（继承 color/strokeWidth）。
  * 大小可调（方括号）+ 圆形指示跟随（EraserCursor，optionLayer）。
@@ -58,7 +58,7 @@ export class EraserService extends Disposable {
       onPointerMove: (e) => this.onPointerMove(e),
       onPointerUp: () => this.onPointerUp(),
       onPointerUpOutside: () => this.onPointerUp(),
-      // 手势取消（Batch 1 · 1.9）：erasing 悬空会使 Escape 处理器 armed 残留
+      // 手势取消：erasing 悬空会使 Escape 处理器 armed 残留
       // （此后任意时刻按 Esc 回退无关的最近一步）——cancel 显式复位 + 切 undo 项
       onPointerCancel: () => {
         if (!this.erasing) return;
@@ -162,7 +162,7 @@ export class EraserService extends Disposable {
       width: Math.abs(curX - p.x) + r * 2,
       height: Math.abs(curY - p.y) + r * 2,
     };
-    // 橡皮目标从注册表能力位判定（Batch 2 第五刀：erasable 单源——新增可擦类型自动纳入）
+    // 橡皮目标从注册表能力位判定（erasable 单源——新增可擦类型自动纳入）
     const candidates = this.vmEngine
       .getVmsInRect(sweepRect)
       .filter((vm) => this.engine.getModelById(vm.id)?.capabilities.erasable === true);
@@ -223,7 +223,7 @@ export class EraserService extends Disposable {
             points: m.runs[i]!,
             color: m.color,
             strokeWidth: m.strokeWidth,
-            // 切割新段继承原件编组（Batch 1 · 1.11③）——groupId 是编组语义
+            // 切割新段继承原件编组（③）——groupId 是编组语义
             // 关键字段（剪贴板复制已专门重映射），漏带即脱组
             ...(m.groupId ? { groupId: m.groupId } : {}),
             ...(m.parentId ? { parentId: m.parentId } : {}),

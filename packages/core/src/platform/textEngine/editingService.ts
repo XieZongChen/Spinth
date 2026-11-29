@@ -25,7 +25,7 @@ import { htmlToPlainText } from './plainText';
  * clearTimeout → flush（尾字）→ 空文本策略 → onExit 钩子 → 内核 detach。
  *
  * 双内核（docs/17 §3）：html = RichTextEditor/TipTap（TEXT/STICKY/LINE）；
- * plain = PlainTextKernel/textarea（mind 节点，批 3）——34ms 节流在各自内核
+ * plain = PlainTextKernel/textarea（mind 节点）——34ms 节流在各自内核
  * 内单源（html 走本类 timer，plain 走 kernel timer），退出统一经 exitActive。
  *
  * html 内核模块按需加载（docs/17 §3.1）：类引用只有类型（不进启动图），经
@@ -209,7 +209,7 @@ export class EditingService extends Disposable implements IEditingService {
     this.session = null;
     this.sessionGen++;
     s.onExit?.(isEmpty, { discarded: discard });
-    // 不在此 stopCapturing（2026-10-17 审查 P0-3 子项，落地即撤）：SHAPE 撑高等
+    // 不在此 stopCapturing（P0-3 子项，落地即撤）：SHAPE 撑高等
     // 编辑提交的锚定线重路由是**微任务相**写入（渲染后广播才 reattach），靠
     // captureTimeout 开窗并入同一撤销项——exit 时关窗会把它裂成第二个 undo
     // 项（autoHeight E2E 实锤：undo 一步高度不回）。「尾字与下一操作并项」的
@@ -220,10 +220,10 @@ export class EditingService extends Disposable implements IEditingService {
   private scheduleCommit(html: string): void {
     // 同值过滤：与**模型现状**同值的 update 不调度——进编辑的 TipTap focus/
     // 规范化会产生一次「空 update」，空 commit 的测高会把用户拖大的便签压回
-    // 单行内容高（2026-10-16 用户实测揪出）。精确相等优先（marks 变化内容
+    // 单行内容高（揪出）。精确相等优先（marks 变化内容
     // 相同也须 commit）；空文档内容级特判（'' ≡ '<p></p>'）。基准必须是模型
     // 现值而非会话起点快照——keep 策略件「输入→全删→退出」时全删 update 与
-    // 起点快照双空特判命中被滤，删除静默丢失、退出后内容复活（38 轮 🟠 实证）
+    // 起点快照双空特判命中被滤，删除静默丢失、退出后内容复活（🟠 实证）
     if (this.session && html === this.session.getContent()) return;
     if (
       this.session &&
@@ -248,7 +248,7 @@ export class EditingService extends Disposable implements IEditingService {
     this.session.onCommit(html);
   }
 
-  /** 编辑中撤销/重做（P0-3，2026-10-17 外部审查）：① 先 flush pending——
+  /** 编辑中撤销/重做（P0-3）：① 先 flush pending——
    *  34ms 节流窗里的尾字未落库，不 flush 会先回滚上一事务、timer 到点又把
    *  pending 写回，被撤销的内容「复活」；② 再 undo/redo；③ 重同步——DOM
    *  仍显示撤销前内容，下一次 onUpdate 会以 DOM 为准把 undo 冲掉，须把

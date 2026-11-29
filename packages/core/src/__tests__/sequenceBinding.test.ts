@@ -15,7 +15,7 @@ import type { IBaseWidgetVm } from '../types';
 import type { IRect } from '../common/geometry';
 
 /**
- * 激活条绑定写入（specs/sequence-diagram §5.1 / §5.2 / §5.5，批次 3）：真 Y.Doc +
+ * 激活条绑定写入（specs/sequence-diagram §5.1 / §5.2 / §5.5）：真 Y.Doc +
  * 真引擎 + 真 VM（LifelineVm / ActivationVm）下，reconcileActivations /
  * adoptActivationsByLanding / expandActivations / barsOf 的落库语义与撤销粒度。
  * 「拖拽」= selectorDragOps.commitDrag 的事务段（位移 + 绑定判定同事务，随后关窗）。

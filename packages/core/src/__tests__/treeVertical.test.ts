@@ -7,7 +7,7 @@ import { fakeBlockRect } from '../widgets/tree/drop/preview';
 import { mindNavigate, mindNavigateVertical } from '../widgets/tree/nav/mind';
 import type { INavNode } from '../widgets/tree/nav/types';
 
-/** 脑图竖向单测（specs/tree-diagrams §5.3/§8.1/§8.3，Phase 2a）：
+/** 脑图竖向单测（specs/tree-diagrams §5.3/§8.1/§8.3）：
  *  转置对称、竖向导航键位映射、dropArea 轴参数化、预置块竖向。 */
 
 const FIXTURE: ILayoutNode = {

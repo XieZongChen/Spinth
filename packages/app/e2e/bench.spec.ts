@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /**
- * 性能基准（docs/16 §6，Phase 4 验收）：1000 控件（shape/text/pen 混合）
+ * 性能基准（docs/16 §6，验收）：1000 控件（shape/text/pen 混合）
  * + 拖拽期间 rAF 帧间隔 P95 < 20ms + 3 屏外滚动 culling 翻转。
  * 探针全部走 `window.__spinthDebug.__debug`（数据探针优先，docs/14 方法论）。
  * 批量创建走 dev 注入实例的 engine（UI 路径建 1000 个不可行）。
@@ -154,12 +154,12 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
     }, opts);
   const pct = (sorted: number[], p: number): number => sorted[Math.floor(sorted.length * p)]!;
 
-  // 去首尾各 10 帧（prompt §2.3.3 采样去噪——首帧/收尾帧常含启动尖刺）
+  // 去首尾各 10 帧（采样去噪——首帧/收尾帧常含启动尖刺）
   const trim = (xs: number[]): number[] => xs.slice(10, Math.max(11, xs.length - 10));
   const idle = trim(await sample({ durationMs: 1500 })).sort((a, b) => a - b);
   const idleP95 = pct(idle, 0.95);
 
-  // 拖真件（prompt §2.3.3：拖拽起点必须命中控件——此前 (300,300) 空白区，
+  // 拖真件（拖拽起点必须命中控件——此前 (300,300) 空白区，
   // rAF 照跑但无每帧重绘，帧率绿≠画面动）：探针取视口内 shape 换算屏幕中心。
   // 选靶必须避开 120px 边缘热区（specs/edge-auto-scroll §14：起点在热区内会
   // 触发拖拽自动滚屏，平移视口 → 污染 culling 前后对比与帧率采样），取网格中部

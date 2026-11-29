@@ -1,4 +1,4 @@
-/** 连线样式 E2E（docs/08 批次 3/4）：ActionBar 线型/箭头/曲线/多级 popover */
+/** 连线样式 E2E（docs/08 /4）：ActionBar 线型/箭头/曲线/多级 popover */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createRect, createTwoRects, barPick, lineSelectionState } from './helpers/widgetProbeE2e';
@@ -185,7 +185,7 @@ test('批次3：ActionBar 线型/箭头切换——折线与菱形落库 + undo 
   expect((await lineStyle(page)).endArrow).toBe('arrow');
 });
 
-/** ActionBar v2 多级控件（2026-10-03）：点触发钮展开二级面板 → 点选项应用 */
+/** ActionBar v2 多级控件：点触发钮展开二级面板 → 点选项应用 */
 
 test('批次4：曲线线型——ActionBar 切换 CURVE 落库 + undo + 选中态端点圆无段条', async ({ page }) => {
   const docId = `e2e-batch4-curve-${Date.now()}`;
@@ -307,7 +307,7 @@ test('ActionBar v2：多级 popover + 中文 tooltip + bar 收窄（参考视频
   await expect(bar).toBeVisible();
 
   // 1) 一级 10 个按钮位（线型/线宽笔宽批增的线宽/虚线/起箭头/终箭头/颜色 +
-  //    排版打磨批 B 增的字号/文字颜色 + 时序图批次 4 增的文字位置，再/删除）
+  //    排版打磨批 B 增的字号/文字颜色 + 时序图增的文字位置，再/删除）
   //    ——原 11 个文字平铺位收进二级面板（v2 定案）；LINE 排版项无对齐（恒 center
   //    与锚点绑定，docs/17 §4）
   const labels = await bar
@@ -327,7 +327,7 @@ test('ActionBar v2：多级 popover + 中文 tooltip + bar 收窄（参考视频
     '删除',
   ]);
   // 2) bar 收窄护栏（原 LINE 全套文字样式 ~400px+；排版批 B +2 位实测 ~337、
-  //    线宽批 +1 图标位 ~371、导出批 +1 公共动作位 ~405——阈值 430；时序图批次 4
+  //    线宽批 +1 图标位 ~371、导出批 +1 公共动作位 ~405——阈值 430；时序图
   //    +1 文字位置 ~451，阈值 480。35 轮「再抬时重审」注：导出为一次性动作钮非样式项；
   //    下一项按 specs/sequence-diagram §19.4 人类确认落为一级项，窄屏靠 flex-wrap）
   expect(await bar.evaluate((el) => el.offsetWidth)).toBeLessThan(480);

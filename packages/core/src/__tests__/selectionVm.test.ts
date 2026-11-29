@@ -5,7 +5,7 @@ import type { IPoint, IRect } from '../common/geometry';
 import { SELECTION_LINE_WIDTH } from '../common/selectionStyle';
 
 /**
- * SelectionVm 选中轮廓（specs/sequence-diagram §3.3，批次 5）：单选件给出轮廓时蒙层画
+ * SelectionVm 选中轮廓（specs/sequence-diagram §3.3）：单选件给出轮廓时蒙层画
  * 多边形而不是 bbox 圆角框；拖拽 / 缩放跟随时按目标矩形现算（轮廓不是 bbox 的平移关系
  * ——生命线缩放时轴恒在中线、头区高固定）。画了什么用 Graphics 原型 spy 读回。
  */

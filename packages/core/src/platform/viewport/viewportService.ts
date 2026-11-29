@@ -243,7 +243,7 @@ export class ViewportService extends Disposable implements IViewportService {
     this.pointerInput.register(mode, handlers);
   }
 
-  /** 对指定模式派发手势取消（Batch 1 · 1.10）：切工具/Esc 收口入口——
+  /** 对指定模式派发手势取消：切工具/Esc 收口入口——
    *  换模式前对**旧模式** handlers 发 cancel（换完再发会路由到新模式） */
   dispatchGestureCancel(mode: CursorMode): void {
     this.pointerInput.dispatchCancel(mode);
@@ -265,7 +265,7 @@ export class ViewportService extends Disposable implements IViewportService {
     );
   }
 
-  /** 空格按住临时抓手（Phase 1 要求的手感项） */
+  /** 空格按住临时抓手（要求的手感项） */
   private bindSpaceGrab(): void {
     const isTypingTarget = (t: EventTarget | null): boolean => {
       const el = t as HTMLElement | null;
@@ -273,7 +273,7 @@ export class ViewportService extends Disposable implements IViewportService {
     };
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.code !== 'Space' || e.repeat || isTypingTarget(e.target)) return;
-      // 键盘可达性（2026-10-17 外部审查 4.1）：聚焦按钮/链接时 Space 是原生
+      // 键盘可达性（4.1）：聚焦按钮/链接时 Space 是原生
       // 激活——放行，不切抓手
       if (isInteractiveUiTarget(e.target)) return;
       e.preventDefault();
@@ -308,7 +308,7 @@ export class ViewportService extends Disposable implements IViewportService {
 
   setCursorMode(mode: CursorMode): void {
     if (this.cursorMode$.value === mode) return;
-    // 切工具收口（Batch 1 · 1.10）：换模式前对旧模式发手势取消——拖拽预览
+    // 切工具收口：换模式前对旧模式发手势取消——拖拽预览
     // 回弹、框选蓝框隐藏、绘制草稿 settle，不随模式断流悬空
     this.dispatchGestureCancel(this.cursorMode$.value);
     this.cursorMode$.next(mode);

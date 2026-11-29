@@ -15,7 +15,7 @@ import type { IRect } from '../common/geometry';
 import type { JoinDir } from '../widgets/line/lineMathTypes';
 
 /**
- * 消息拉线策略（specs/sequence-diagram §4.2–§4.4 / §4.6，批次 2）：
+ * 消息拉线策略（specs/sequence-diagram §4.2–§4.4 / §4.6）：
  * ① 策略缺省 = 原路径，普通件上的创建数据与此前逐字节相等、无 startPort 键；
  * ② 有策略：按下必须落在轴宿主上、草稿走非跟踪 origin 不入撤销栈、落定 = 非跟踪
  *    删草稿 + 跟踪事务建终线、落空取消零痕迹（撤销栈不变、慢拖也不复活草稿）；

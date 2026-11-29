@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { eraseIntervalOnSegment, eraseStrokeAgainstSweep } from '../common/geometry';
 
 /**
- * 橡皮分段切割（eraser 批 1）：扫掠胶囊 vs 折线的覆盖区间与 runs 切割。
+ * 橡皮分段切割（eraser）：扫掠胶囊 vs 折线的覆盖区间与 runs 切割。
  * 语义（参考同款）：扫过部分消失、剩余分段保留、交点级精确边界。
  */
 

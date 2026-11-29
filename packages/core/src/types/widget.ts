@@ -53,7 +53,7 @@ export const RotationField = {
   rotation: z.number().optional(),
 } as const;
 
-/** 编组标记（docs/18 成员 groupId 标记制，2026-10-17 四点拍板）：optional 无
+/** 编组标记（docs/18 成员 groupId 标记制，拍板）：optional 无
  *  default——老文档零迁移，字段不存在即无组。仅自由六类引入（LINE 的锚定态
  *  排除是 groupOps 运行时判定）；MIND_MAP 不编组 */
 export const GroupIdField = {
@@ -78,7 +78,7 @@ export const ShapeSchema = z.object({
   /** 图形内文字（HTML，同 TEXT/STICKY 语义；空串 = 无文字）。编辑经统一会话
    *  （docs/17 §6 SHAPE 扩展位，空文本 keep——形状不随文字删除/撑高） */
   text: z.string().default(''),
-  /** 文字撑高形状（docs/17 §6 autoHeight，2026-10-10 四点拍板）：optional 无
+  /** 文字撑高形状（docs/17 §6 autoHeight，拍板）：optional 无
    *  default——老文档零迁移，消费侧 `?? true`；手动拖角改宽/高即置 false */
   autoHeight: z.boolean().optional(),
   /** 流程图样式批（specs/flowchart-closeout §4.2）：optional 无 default——老文档
@@ -127,11 +127,11 @@ export const LineSchema = z.object({
   strokeWidth: z.number().default(2),
   startArrow: z.enum(['none', 'arrow', 'solid', 'diamond']).default('none'),
   endArrow: z.enum(['none', 'arrow', 'solid', 'diamond']).default('arrow'),
-  /** 线型：直线 / 正交折线 / 曲线（docs/08 §4；CURVE=三次贝塞尔 S 形，批次 4）。
+  /** 线型：直线 / 正交折线 / 曲线（docs/08 §4；CURVE=三次贝塞尔 S 形）。
    *  schema default 'STRAIGHT' 是 zod 兜底——**创建链实读 LineService 会话默认**
-   *  （初始 ELBOWED，2026-09 拍板；工具坞二级菜单可切，docs/04 §2 会话态优先） */
+   *  （初始 ELBOWED，拍板；工具坞二级菜单可切，docs/04 §2 会话态优先） */
   lineType: LineTypeSchema.default('STRAIGHT'),
-  /** 用户手滑段锁定（批次 3 waypoint，docs/08 §10）：true = 拐点用户优先，
+  /** 用户手滑段锁定（waypoint，docs/08 §10）：true = 拐点用户优先，
    *  锚定跟随只重贴两端锚点不重路由；端点重锚定/切回 ELBOWED 时复位 false
    *  （切到直线/曲线不动 points 与 pinned） */
   pinned: z.boolean().default(false),
@@ -164,7 +164,7 @@ export const PenSchema = z.object({
   /** 世界坐标点集（无压感/时间戳，既有设计同款扁平结构） */
   points: z.array(z.tuple([z.number(), z.number()])),
   color: z.string().default('#1f2937'),
-  strokeWidth: z.number().default(4), // 笔宽（线宽笔宽批 3→4：默认档入表 2/4/8/12；旧文档显式值不动）
+  strokeWidth: z.number().default(4), // 笔宽（线宽笔宽→4：默认档入表 2/4/8/12；旧文档显式值不动）
   ...GroupIdField,
   ...ParentIdField,
 });
@@ -185,9 +185,9 @@ export const StickySchema = z.object({
 });
 export type StickyData = z.infer<typeof StickySchema>;
 
-/** 组织架构图（specs/tree-diagrams §5.4/§7.3，Phase 3）：与 MIND_MAP 同骨架
+/** 组织架构图（specs/tree-diagrams §5.4/§7.3）：与 MIND_MAP 同骨架
  *  的 kind 实例——树数据/编辑/撤销/持久化复用，布局/连线/导航/落点/样式按
- *  org 策略。orientation MVP 只写 top-down（left-right 为 Phase 4 扩宽） */
+ *  org 策略。orientation MVP 只写 top-down（left-right 为 扩宽） */
 export const OrgChartSchema = z.object({
   id: z.string(),
   type: z.literal('ORG_CHART'),
@@ -216,8 +216,8 @@ export const ImageSchema = z.object({
   id: z.string(),
   type: z.literal('IMAGE'),
   zOrder: z.string(),
-  /** 图片地址（http/data URL）。Phase 2 本地模式直接存源；大图会撑大 Yjs update
-   *  帧——资产服务（blob 存储 + 引用）是 Phase 3+ 的方向，此处为已知性能债 */
+  /** 图片地址（http/data URL）。本地模式直接存源；大图会撑大 Yjs update
+   *  帧——资产服务（blob 存储 + 引用）是 的方向，此处为已知性能债 */
   src: z.string().default(''),
   ...RotationField,
   ...GroupIdField,
@@ -309,7 +309,7 @@ export type ActivationData = z.infer<typeof ActivationSchema>;
 export type WidgetFamily = 'widget' | 'tree';
 
 /**
- * 控件判别联合 + 摊平几何（Batch 2 第三刀，2026-10-18 全量替换手写联合）：
+ * 控件判别联合 + 摊平几何（全量替换手写联合）：
  * 直接从 WIDGET_REGISTRY 派生——schema 即类型唯一来源（ADR-2）兑现，加类型
  * 只需注册表加一项（等价锁单测随之收口）；各 XxxData 别名保留（消费面广、
  * 语义同源——本就是 z.infer<各自 schema>）。加控件仍需 tokens.ts/app.ts
@@ -318,14 +318,14 @@ export type WidgetFamily = 'widget' | 'tree';
 export type IWidgetData = z.infer<typeof WidgetDataUnion> & IRect;
 
 // ---------------------------------------------------------------------------
-// 类型注册表（Batch 2 · 类型注册表第一刀，2026-10-18）：type → { family,
+// 类型注册表（· 类型注册表）：type → { family,
 // schema, capabilities } 单源——schema 域先收口（Model/Vm/Service 创建注册化与
-// ActionBar/编辑/命中 per-type 注册化是后续刀，见 docs/16 §8 Batch 2 节）。
+// ActionBar/编辑/命中 per-type 注册化是后续刀，见 docs/16 §8 节）。
 // IWidgetData 手写联合暂保留，由 widgetRegistry.test 的**编译期等价锁**防漂移
-// （注册表派生联合 ≠ 手写联合即测红）；全量替换手写联合是第二刀。
+// （注册表派生联合 ≠ 手写联合即测红）；全量替换手写联合是。
 // ----------------------------------------------------------------------------
 
-/** 各类型能力位单源（docs/02 §4 八元，第五刀扩 editable/referenceable/
+/** 各类型能力位单源（docs/02 §4 八元，扩 editable/referenceable/
  *  erasable 三元）——此前七 Model 各自手写重复且无互查；语义注释：
  *  - rotatable：旋转手柄入口闸门（rectEditorService 唯一消费点）。rect 四类
  *    （SHAPE/TEXT/STICKY/IMAGE）支持 rotation 数据，但入口**暂时隐藏**
@@ -336,10 +336,10 @@ export type IWidgetData = z.infer<typeof WidgetDataUnion> & IRect;
  *  - resizable：LINE 无（端点手势管形状）；PEN 走 points 重映射非 root.scale
  *  - keepRatio：仅 IMAGE——手柄缩放按住 Shift 时按起点宽高比锁定（普通拖拽自由
  *    缩放，docs/05 §4.4；rectEditorService 唯一消费点）
- *  - editable（第五刀）：统一编辑会话三类 TEXT/STICKY/SHAPE（docs/17——LINE
+ *  - editable：统一编辑会话三类 TEXT/STICKY/SHAPE（docs/17——LINE
  *    线上文字走独立 textEditor 通道不在统一会话）
- *  - referenceable（第五刀）：参考线参照物四类（docs/06 §2）
- *  - erasable（第五刀）：分段橡皮仅对 PEN 笔迹 */
+ *  - referenceable：参考线参照物四类（docs/06 §2）
+ *  - erasable：分段橡皮仅对 PEN 笔迹 */
 export const WIDGET_REGISTRY = {
   SHAPE: {
     family: 'widget',
@@ -558,7 +558,7 @@ export function isTreeWidgetType(type: string): type is TreeWidgetType {
   return entry?.family === 'tree';
 }
 
-/** 能力位派生类型集（第五刀）：`TYPES_WHERE('editable')` 等——消费方
+/** 能力位派生类型集：`TYPES_WHERE('editable')` 等——消费方
  *  （编辑会话/参考线/橡皮）从注册表派生，散落硬编码 Set 全部收口单源 */
 export function TYPES_WHERE(
   cap:

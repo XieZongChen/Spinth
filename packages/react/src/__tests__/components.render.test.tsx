@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * React 组件渲染测试（Batch 2，2026-10-18 审查 7.1「components/store 0%」补缺）。
+ * React 组件渲染测试（7.1「components/store 0%」补缺）。
  * 零新依赖路线：react-dom/client createRoot + act（不引 @testing-library——
  * 铁律 8）+ zustand store 直写（组件消费的就是 store 镜像，无 mock 层失真）。
  */

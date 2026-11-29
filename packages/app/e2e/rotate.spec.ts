@@ -53,7 +53,7 @@ test('拖旋转柄 90°：rotation 落库（rad）+ undo 一步回未旋转', as
   const s0 = (await probe(page)).shapes[0]!;
   expect(s0.rotation).toBeUndefined(); // 「默认档零字段」——未旋转不落库
 
-  // 选中 → 旋转柄（nw 角外斜 45°，2026-10-16 迁移）→ 拖「起点向量旋转 +90°」
+  // 选中 → 旋转柄（nw 角外斜 45°，迁移）→ 拖「起点向量旋转 +90°」
   const center = await worldToScreen(page, s0.x + s0.width / 2, s0.y + s0.height / 2);
   await page.mouse.click(center.x, center.y);
   const handle = await rotateHandleScreen(page);
@@ -68,7 +68,7 @@ test('拖旋转柄 90°：rotation 落库（rad）+ undo 一步回未旋转', as
     y: center.y + sv.x * Math.sin(Math.PI / 2) + sv.y * Math.cos(Math.PI / 2),
   };
   await page.mouse.move(handle.x, handle.y);
-  // hover 旋转柄：canvas 光标 = 自绘旋转指针（SVG cursor，2026-10-16 用户反馈）
+  // hover 旋转柄：canvas 光标 = 自绘旋转指针（SVG cursor，用户反馈）
   await expect
     .poll(() => page.evaluate(() => document.querySelector('canvas')!.style.cursor), {
       timeout: 3000,

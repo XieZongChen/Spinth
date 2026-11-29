@@ -12,7 +12,7 @@ import type { ServiceRegistry, Token } from '../platform/registry/serviceRegistr
 import type { IBaseModel, IBaseWidgetVm, IWidgetData } from '../types';
 
 /**
- * 回归（2026-09 Phase 4 审查实测）：MIND_MAP 落盘 rect 为零面积锚点且布局不回写，
+ * 回归（审查实测）：MIND_MAP 落盘 rect 为零面积锚点且布局不回写，
  * 空间索引恒过期——mind 工具点击画布上可见的子节点被当空白画布，新建重叠脑图
  * （modelCount 1→2）。守卫：vmEngine 查询对 MIND_MAP 豁免索引（与 culling 豁免同因）。
  */

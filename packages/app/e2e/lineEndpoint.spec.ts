@@ -1,4 +1,4 @@
-/** 连线端点 E2E（docs/08 §10 批次 2）：端点拖拽重锚定/解绑保持原位 */
+/** 连线端点 E2E（docs/08 §10）：端点拖拽重锚定/解绑保持原位 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createRect } from './helpers/widgetProbeE2e';
@@ -138,7 +138,7 @@ test('批次2：解绑——删除锚定形状，连线保留且端点保持原�
   expect(JSON.stringify(after.line!.points)).toBe(JSON.stringify(before.line.points)); // 端点保持原位
 });
 
-/** 批次 3：线样式探针（vmStates 投影的 lineType/箭头字段） */
+/**：线样式探针（vmStates 投影的 lineType/箭头字段） */
 
 test('五轮/六轮：端点拖成同边自环触发全量重排——已有自环让位外环不重叠 + 撤销一步', async ({
   page,

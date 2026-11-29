@@ -22,7 +22,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   get modelCount(): number {
     return this.modelMapping.size;
   }
-  /** 隔离区（Batch 1 · 1.2）：未知类型/建模失败被跳过的 id——升级后重开自动恢复 */
+  /** 隔离区：未知类型/建模失败被跳过的 id——升级后重开自动恢复 */
   readonly quarantinedIds = new Set<string>();
   private db = new DbProvider();
   private processorRef!: DataProcessor;
@@ -43,7 +43,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   readonly docState$ = new BehaviorSubject<DocState>('idle');
   /** ws 连接态（docs/10 §2）：off = 本地模式；docState$ 保持「可渲染」语义不变 */
   readonly wsState$ = new BehaviorSubject<WsState>('off');
-  /** 本地落盘态（Batch 1 · 1.15）：failed 时 UI 须提示「保存失败」——wsState 只反映
+  /** 本地落盘态：failed 时 UI 须提示「保存失败」——wsState 只反映
    *  协同链路，与 IndexedDB 落盘无关（此前顶栏「已同步」两义混同） */
   readonly persistState$ = this.db.persistState$;
 
@@ -108,7 +108,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
 
     // 协同连接（docs/10 §2）：断线重连用 y-websocket 内建 + 指数退避；
     // 远端 update 的 origin = provider 实例（不进 undo 栈、db 照常落盘——origin 纪律表）
-    // **动态 import**（2026-09-27）：协同传输是可选能力——单机版（无 wsUrl）产物
+    // **动态 import**：协同传输是可选能力——单机版（无 wsUrl）产物
     // 不打包 y-websocket 栈，协作模式按需加载
     if (config.wsUrl) {
       this.wsState$.next('connecting');
@@ -210,7 +210,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
       this.adding = false;
     }
     // 本地新增也必须走 onModelCreated$ —— 本地与远端同一条渲染路径（docs/02 §3 铁律）。
-    // 曾经缺失此发射：单实例下本地创建不渲染（Phase 1 验收被双实例 bug 掩盖）。
+    // 曾经缺失此发射：单实例下本地创建不渲染（验收被双实例 bug 掩盖）。
     this.onModelCreated$.next(model);
     return model;
   }
@@ -226,7 +226,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     // 删除经由 observe → onModelRemoved$ 统一发出（数据驱动，本地远端同路径）
   }
 
-  /** max zOrder 缓存（Batch 1 · 1.25）：genInitialOrder 曾每次 O(N) 全扫
+  /** max zOrder 缓存：genInitialOrder 曾每次 O(N) 全扫
    *  （恢复/批量创建 1000 件 = 1000 次全扫）。失效面：
    *  - 本地 add：不失效（adding flag 抑制——新 key 由本缓存生成必为最大，O(1) 连发）
    *  - 其余任何 update（远端/undo/图层操作/zOrder 改写）：失效重扫
@@ -255,7 +255,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
 
   private handleWidgetsChange = (event: Y.YArrayEvent<unknown>): void => {
     // 新增：本地 add 已登记（跳过），远端插入在这里建 Model。
-    // 隔离不抛穿（Batch 1 · 1.2，2026-10-17 审查：滚动升级硬要求）：旧客户端
+    // 隔离不抛穿（滚动升级硬要求）：旧客户端
     // 遇到新版本控件类型/非法结构——跳过并计数，文档其余部分照常打开（此前
     // throw 观察者链打穿，整文档白屏）；升级后重新打开自动恢复
     for (const delta of event.delta) {

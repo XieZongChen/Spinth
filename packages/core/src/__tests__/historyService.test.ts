@@ -4,7 +4,7 @@ import * as Y from 'yjs';
 import type { IRestoredWidget } from '../platform/history/historyService';
 
 /**
- * undo 防护三路验证 + restoredWidgets$（docs/10 §5，2026-09 决策：
+ * undo 防护三路验证 + restoredWidgets$（docs/10 §5，决策：
  * spinth 架构下假 op 被 origin 纪律 / remote 事务过滤 / 写前 diff 三层静态消解）。
  */
 

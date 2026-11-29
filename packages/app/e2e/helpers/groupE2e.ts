@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 /**
- * 编组 Group E2E（docs/18，2026-10-17 四点拍板：成员挂 groupId 无容器、
+ * 编组 Group E2E（docs/18，拍板：成员挂 groupId 无容器、
  * 参考框选口径整组全入框、Alt+点击进组、仅自由元素）。
  *
  * 覆盖面：建组（ActionBar/快捷键双入口）→ 点击整组选中 → Alt 直选单体 →

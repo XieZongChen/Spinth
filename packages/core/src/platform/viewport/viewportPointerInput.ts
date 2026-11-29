@@ -44,14 +44,14 @@ interface IDispatchEvent {
 
 /**
  * 视口指针输入（docs/03 §4，工具状态机枢纽的输入侧）：stage 五事件绑定、
- * 活跃指针过滤（Batch 1 · 1.9④）、主键过滤（批次 B W1）、原生 pointercancel
+ * 活跃指针过滤（④）、主键过滤、原生 pointercancel
  * 与 window blur 取消通道（1.9①/③）、awareness 光标节流采集、模式 handlers
  * 查表分发、已投递 move 快照与重放（specs/edge-auto-scroll D3）。
  * 监听释放经 addDisposable（bind 内登记）。
  */
 export class ViewportPointerInput extends Disposable {
   private handlers = new Map<CursorMode, IPointerHandlers>();
-  /** 活跃指针（Batch 1 · 1.9④）：down 起至 up/cancel 止——期间异 pointerId 的
+  /** 活跃指针（④）：down 起至 up/cancel 止——期间异 pointerId 的
    *  down/move 不派发（第二指不再新建孤儿笔/草稿跳变/覆写 dragState） */
   private activePointerId: number | null = null;
   private lastPosAt = 0;
@@ -66,7 +66,7 @@ export class ViewportPointerInput extends Disposable {
     this.handlers.set(mode, handlers);
   }
 
-  /** 对指定模式派发手势取消（Batch 1 · 1.10）：切工具/Esc 收口入口——
+  /** 对指定模式派发手势取消：切工具/Esc 收口入口——
    *  换模式前对**旧模式** handlers 发 cancel（换完再发会路由到新模式） */
   dispatchCancel(mode: CursorMode): void {
     const handlers = this.handlers.get(mode);
@@ -220,7 +220,7 @@ export class ViewportPointerInput extends Disposable {
         altKey: boolean;
         button?: number;
       }): void => {
-        // 主键过滤（specs/a11y-closeout §5.3 派生修复，批次 B W1）：右键的
+        // 主键过滤（specs/a11y-closeout §5.3 派生修复）：右键的
         // down/up 不进模式 handlers——此前右键点已选中件会走「单击激活」路径
         // 异步开出内联编辑器，其挂载焦点抢走右键菜单的首项聚焦；右键语境 =
         // contextmenu 菜单（rightdown 通道与 DOM contextmenu 均不受影响）。
@@ -238,7 +238,7 @@ export class ViewportPointerInput extends Disposable {
       disposers.push(() => stage.off(event, handler));
     }
 
-    // 原生 pointercancel（Batch 1 · 1.9①）：pixi EventSystem 不转发 cancel——
+    // 原生 pointercancel（①）：pixi EventSystem 不转发 cancel——
     // 触控/笔被打断（来电、浏览器手势接管）时 stage 会话收不到任何终止事件。
     // 直挂 canvas，派发进统一 cancel 通道
     const canvasEl = this.host.canvas; // 启动即有（boardApplication appendChild 同源）

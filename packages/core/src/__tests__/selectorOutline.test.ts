@@ -5,7 +5,7 @@ import { SelectorService } from '../platform/selector/selectorService';
 import type { IPoint, IRect } from '../common/geometry';
 
 /**
- * 选区蒙层按探针分发（specs/sequence-diagram §3.3，批次 5）：单选件实现了
+ * 选区蒙层按探针分发（specs/sequence-diagram §3.3）：单选件实现了
  * getSelectionOutline 时蒙层画轮廓而不是 bbox 圆角框；跟随时的目标矩形交回探针现算
  * （以方法形式调用，this = vm）；无探针 / 多选仍是 union 圆角框。真 SelectorService +
  * 真 SelectionVm（mindDragWiring 同款夹具），画了什么用 Graphics 原型 spy 读回。

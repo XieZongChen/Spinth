@@ -52,7 +52,7 @@ export class TreeNodeModel {
   }
 
   /** 底层 Y.Map（树写协作者落库用——lineColor 写入 / yTreeToSpec 序列化；
-   *  2026-10-06 收口：替代散在服务层的 8 处 as-unknown 强转） */
+   *   收口：替代散在服务层的 8 处 as-unknown 强转） */
   get yMap(): Y.Map<unknown> {
     return this.yNode;
   }

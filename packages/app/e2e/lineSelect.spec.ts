@@ -1,4 +1,4 @@
-/** 连线选中态 E2E（docs/08 §10 批次 3/3.7）：线身拖动禁用/段条/段滑移/首末段 */
+/** 连线选中态 E2E（docs/08 §10 /3.7）：线身拖动禁用/段条/段滑移/首末段 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe, createTwoRects, lineSelectionState } from './helpers/widgetProbeE2e';
@@ -42,7 +42,7 @@ test('4.10 线不可整体拖动/缩放：拖线身与拖缩放角均无效果',
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
   const lp = (await probe(page)).line!.points;
   const k = Math.floor(lp.length / 2) - 1;
-  // 段 1/4 处（批次 3 段条在段中点 12px 内 = 段滑移抓取区——拖点必须避开；
+  // 段 1/4 处（段条在段中点 12px 内 = 段滑移抓取区——拖点必须避开；
   // 本用例语义是「线身非段条处拖动无效果」，段条拖动见段滑移用例）
   const body = {
     x: lp[k]![0] + (lp[k + 1]![0] - lp[k]![0]) * 0.25 + c.left,
@@ -51,7 +51,7 @@ test('4.10 线不可整体拖动/缩放：拖线身与拖缩放角均无效果',
   await page.mouse.click(body.x, body.y);
   await page.waitForTimeout(200);
   const before = await probe(page);
-  expect(before.selectionFrame).toBeNull(); // 已选中（批次 3.6：单选连线不画 bbox 框——选中证明走线手柄探针）
+  expect(before.selectionFrame).toBeNull(); // 已选中（.6：单选连线不画 bbox 框——选中证明走线手柄探针）
   expect(
     await page.evaluate(
       () =>
@@ -60,7 +60,7 @@ test('4.10 线不可整体拖动/缩放：拖线身与拖缩放角均无效果',
     ),
   ).not.toBeNull();
 
-  // 拖线身（段 1/4 处）= 段滑移（2026-09-30 参考视频对齐：线身任意点按住
+  // 拖线身（段 1/4 处）= 段滑移（参考视频对齐：线身任意点按住
   // 即拖所在段，不再要求贴段中点胶囊）。「线不可整体平移」的证明 = 两端点
   // 逐字保持（线的移动只能拖端点重锚定或随节点）；拖拽中选区框不现身
   // （moveTo 現身修复回归守卫）；pinned 落库 + undo 一步回原形
@@ -137,10 +137,10 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
   );
   await page.waitForTimeout(250);
 
-  // 选中即显示段手柄：段数 = 主段数（屏显 ≥60px 的段——批次 3.6 走廊短段
-  // 的胶囊贴着端点手柄挤作一团，已过滤）再剔除锚定端相邻的首/末段（2026-11
+  // 选中即显示段手柄：段数 = 主段数（屏显 ≥60px 的段——.6 走廊短段
+  // 的胶囊贴着端点手柄挤作一团，已过滤）再剔除锚定端相邻的首/末段（
   // 近形禁拖：首末段不出胶囊），无 hover 时双 active 为 null；
-  // 单选连线不画 bbox 选区框（批次 3.6）
+  // 单选连线不画 bbox 选区框（.6）
   const s0 = await lineSelectionState(page);
   expect(s0.segments).not.toBeNull();
   const majorCount = pts.slice(1).filter(
@@ -161,7 +161,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
   ).toBeNull();
 
   // hover 中段中点 → 该段高亮（放大 1.25×）；端点不高亮；cursor = 拖动方向
-  // （法向）双向箭头（2026-09-30 用户实测定向：水平段上下拖 ↕ ns-resize /
+  // （法向）双向箭头（定向：水平段上下拖 ↕ ns-resize /
   // 垂直段左右拖 ↔ ew-resize——与矩形缩放手柄同惯例，光标指拖向非段向）
   const mid = Math.floor(s0.segments!.length / 2);
   const segMid = s0.segments![mid]!;
@@ -179,7 +179,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
       ).__spinthDebug.__debug.vmStates;
       const p = (d.find((s) => s.type === 'LINE') as { points: Array<[number, number]> }).points;
       // 与 core majorSegments 同款过滤找第 target 个主段的段号，再按段向取拖向
-      // 光标；锚定端相邻的首/末段与胶囊过滤同口径剔除（2026-11 近形禁拖）
+      // 光标；锚定端相邻的首/末段与胶囊过滤同口径剔除（近形禁拖）
       const majors: number[] = [];
       for (let i = 0; i + 1 < p.length; i++) {
         if (i === 0 || i === p.length - 2) continue;
@@ -196,7 +196,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
     expectCursor,
   );
 
-  // hover 首段（锚定端相邻，2026-11 近形禁拖）→ 不高亮、不出拖向光标
+  // hover 首段（锚定端相邻，近形禁拖）→ 不高亮、不出拖向光标
   //（与抓取 segmentBodyGrabbable 同源——防「光标说可拖但按下无反应」）
   await page.mouse.move(
     (pts[0]![0] + pts[1]![0]) / 2 + c.left,
@@ -225,7 +225,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
   expect(s3.endpointActive).toBeNull();
   expect(await page.evaluate(() => document.querySelector('canvas')!.style.cursor)).toBe('default');
 
-  // 换选中目标（点选矩形）→ 线手柄全部消失（批次 3.6：此前非 LINE 分支漏
+  // 换选中目标（点选矩形）→ 线手柄全部消失（.6：此前非 LINE 分支漏
   // hide，端点圆+段条残留在画布上——用户实测截图实锤）
   await page.mouse.click(460, 340); // A 矩形中心（createTwoRects 返回值同款）
   await page.waitForTimeout(250);
@@ -234,7 +234,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
   expect(s4.endpointActive).toBeNull();
 });
 
-/** 批次 3：LINE 段滑移状态探针（points + pinned） */
+/**：LINE 段滑移状态探针（points + pinned） */
 
 test('批次3：段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形保持', async ({ page }) => {
   const docId = `e2e-batch3-segslide-${Date.now()}`;
@@ -270,7 +270,7 @@ test('批次3：段滑移——拖中段落库 pinned、undo 回退、锚定移�
   await page.waitForTimeout(250);
 
   // 选最长非首末段（水平长段）。主段快照（≥60px，走廊短段已过滤）按全量段
-  // 中点最近匹配取抓取点——快照序号与全量段号不对应（批次 3.6）
+  // 中点最近匹配取抓取点——快照序号与全量段号不对应（.6）
   const sel = await lineSelectionState(page);
   expect(sel.segments).not.toBeNull();
   const segLens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]));
@@ -351,7 +351,7 @@ test('批次3：段滑移——拖中段落库 pinned、undo 回退、锚定移�
   expect(s4.points[1]).toEqual(s3.points[1]); // 中间拐点保持（U 形不丢）
   expect(s4.points[s4.points.length - 1]).toEqual(s3.points[s4.points.length - 1]);
 
-  // 单击线身：无操作但段条保持（2026-09-30 用户实测修复——segSlide 会话
+  // 单击线身：无操作但段条保持（修复——segSlide 会话
   // grab 时 hide 段条，moved<4 松手须恢复；落库路径由几何订阅重显不受影响）。
   // 拖 A 后选区在矩形——先重新点选线（点段 1/4 处，避开胶囊）
   const pts5 = (await lineSegState(page)).points;
@@ -474,7 +474,7 @@ test('唯一段近形带分界：中点可拖（拆五点正交）、带内无�
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
   // 两形状水平对齐 → 连线为唯一段直线（160 长，中点距两端各 80）。
   // 首版「锚定相邻段全禁」曾把唯一段整条禁掉（用户实测 140px 垂直连线中点
-  // 不可拖感知异常，2026-11 二次拍板改为距锚定端 30 屏显 px 的近形带）
+  // 不可拖感知异常，拍板改为距锚定端 30 屏显 px 的近形带）
   await page.getByRole('button', { name: /矩形|形状/ }).click();
   await page.mouse.move(200 + c.left, 300 + c.top);
   await page.mouse.down();
@@ -520,7 +520,7 @@ test('唯一段近形带分界：中点可拖（拆五点正交）、带内无�
   await expect(bar).toBeVisible();
 
   // 带外（中点，距两端各 80 >30）：沿法向（竖直）拖 40 → 拆五点落库——
-  // 锚点两端保持、全程正交、被拖段位移 40（2026-11 二次拍板：唯一段中点
+  // 锚点两端保持、全程正交、被拖段位移 40（拍板：唯一段中点
   // 即「线身中段」，可拖）
   await page.mouse.move(400 + c.left, 340 + c.top);
   await page.mouse.down();

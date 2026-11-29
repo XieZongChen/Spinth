@@ -48,7 +48,7 @@ const TOKEN_PAIRS: TokenPair[] = [
   },
   { name: 'accent / canvas（图形）', fg: '--spinth-accent', bg: '--spinth-canvas', min: 3 },
   { name: 'danger / surface（图形）', fg: '--spinth-danger', bg: '--spinth-surface', min: 3 },
-  // 工具主题色对 soft 底（批次 B W2）：TONE_ACTIVE 八组——flyout 选中项含
+  // 工具主题色对 soft 底：TONE_ACTIVE 八组——flyout 选中项含
   // 纯文本（字号/线宽数字），统一按文字 4.5:1 定值（1.4.3 与 1.4.11 双合规）；
   // 'ink' 组即 TONE_ACTIVE.ink（surface-active 底）。修前实测（浅色本体色）：
   // hand 2.42 / shape 2.93 / text 3.80 / line 2.31 / pen 2.67 / sticky 1.90 /
@@ -163,7 +163,7 @@ interface ElementPair {
   selector: string;
   /** 背景元素 selector（取其计算 backgroundColor）；缺省用前景元素自身 */
   bgSelector?: string;
-  /** 可选：多元素命中时按包含文本过滤（querySelector 无 :has-text，需遍历） */
+  /** 可选：多元素命中时按包含文本过滤（querySelector 无:has-text，需遍历） */
   text?: string;
   min: number;
 }

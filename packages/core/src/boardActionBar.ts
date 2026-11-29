@@ -27,7 +27,7 @@ import { lineActionBarItems } from './widgets/line/lineActionBar';
 import { lifelineActionBarItems } from './widgets/sequence/lifelineActionBar';
 
 /**
- * ActionBar schema v2（docs/12 §4/§5，2026-10-03 参考视频对齐）：单选按
+ * ActionBar schema v2（docs/12 §4/§5，参考视频对齐）：单选按
  * 控件类型出样式项，多选仅通用动作。schema 是纯数据（字段名 + 中文文案 +
  * 选项图标/色块 + 当前值），@spinth/react 按 kind 渲染——多级形态：popover
  * 字段一级只占「当前值图标 + ▾」一个按钮位，选项收进二级面板；文字说明
@@ -43,7 +43,7 @@ export function buildActionBarSchema(
   if (ids.length === 0) return null;
   if (ids.length > 1) {
     // 多选：几何命令八键（docs/05 §7）+ react 侧通用删除。禁用态按**可移动
-    // 参与数**（与命令参与集同源 resolver——锚定线不计，2026-10-10 审查处置：
+    // 参与数**（与命令参与集同源 resolver——锚定线不计，处置：
     // 按选中数会让「形状+锚定线」2 选时对齐键可点但 no-op 死点击）；分布键
     // <3 参与者显示但禁用（参考同款）。参与数按组折叠后计（docs/18 §5）：
     // 整组 = 1 个参与体
@@ -134,7 +134,7 @@ export function buildActionBarSchema(
         items: [
           // 图形类型四态（身份属性放首位；切换几何不变、文字内接随型自动重排
           // ——insetRectOf 渲染现成；解锁 ellipse/diamond 的 UI 入口）。
-          // 选项与工具坞二级菜单同源（SHAPE_TYPE_OPTIONS 单源，2026-10-11）
+          // 选项与工具坞二级菜单同源（SHAPE_TYPE_OPTIONS 单源）
           {
             id: 'shapeType',
             kind: 'popover',
@@ -211,7 +211,7 @@ export function buildActionBarSchema(
       // widgets/sequence/lifelineActionBar
       return { type: vm.type, items: lifelineActionBarItems(data) };
     case 'LINE':
-      // 连线样式项——items 拆至 widgets/line/lineActionBar（时序图批次 4：
+      // 连线样式项——items 拆至 widgets/line/lineActionBar（时序图：
       // boardActionBar 已 382 行，文字位置项与生命线头部样式项同批加入）
       return { type: vm.type, items: lineActionBarItems(data) };
     case 'PEN':
@@ -289,7 +289,7 @@ export function buildActionBarSchema(
       // 折叠 toggle（specs/tree-diagrams §8.4）：根/节点焦点统一，有子才出现
       const f = host.treeService?.getFocusedState();
       // 排列方向（specs §10.2）：图属性、根/节点焦点统一出现——仅 mind 多档
-      // （org MVP 单档 top-down 不出，Phase 4 扩宽后自动出现）
+      // （org MVP 单档 top-down 不出，扩宽后自动出现）
       const orientationItem: IActionBarItem[] =
         vm.type === 'MIND_MAP'
           ? [

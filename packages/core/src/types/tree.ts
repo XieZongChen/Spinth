@@ -7,7 +7,7 @@
  * 上下排列切换不重写任何节点数据，旧客户端按左右渲染降级不损坏。
  */
 
-/** 物理轴变体：mind horizontal/vertical；org top-down（MVP）/left-right（Phase 4） */
+/** 物理轴变体：mind horizontal/vertical；org top-down（MVP）/left-right */
 export type TreeOrientation = 'horizontal' | 'vertical' | 'top-down' | 'left-right';
 
 /** 逻辑分支侧（仅 mind 消费；org 无侧） */

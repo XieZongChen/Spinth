@@ -48,7 +48,7 @@ export const spinthCommands = {
   undo(): void {
     board?.undo();
   },
-  /** 手动重试本地落盘（Batch 1 · 1.15：保存失败徽标入口，幂等） */
+  /** 手动重试本地落盘（保存失败徽标入口，幂等） */
   retryPersist(): void {
     board?.retryPersist();
   },

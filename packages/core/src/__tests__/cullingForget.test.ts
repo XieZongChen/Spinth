@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CullingService } from '../platform/spatial/cullingService';
 
-/** Batch 1 · 1.26：culled 集合死 id 清理（forget API） */
+/**：culled 集合死 id 清理（forget API） */
 describe('CullingService.forget', () => {
   it('已删 id 出册——culledCount 回落', () => {
     const viewport = {

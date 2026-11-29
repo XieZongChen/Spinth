@@ -4,7 +4,7 @@ import { LineAnchorFollow } from '../widgets/line/lineAnchorFollow';
 import type { IRect } from '../common/geometry';
 
 /**
- * quick-add 点击落定重排：同边多线已按 2026-11-15 B 改为默认 0.5 单点（不再
+ * quick-add 点击落定重排：同边多线已按  B 改为默认 0.5 单点（不再
  * 自动错开 0.4/0.6）；onSettled 仍保留全量重排/单撤销事务语义。这里锁定：
  * ① onSettled 在 line.update 之后、stopCapturing 之前调用（重排并入创建捕获窗
  * = 单撤销单元，connect/create 两分支）；② 真实 LineAnchorFollow 集成下两次
@@ -169,7 +169,7 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
     expect(bench.order).toEqual(['onSettled', 'setSelected:' + bench.addedShapes[0]]);
     expect((l1.store.data.points as Array<[number, number]>)[0]).toEqual([220, 140]);
     // stopCapturing 延后一拍（微任务相）：新建形状首帧几何广播的挂线 reattach
-    // 滞后写并入同一捕获窗 → 一次 quick-add 恒一步 undo（2026-11 审查返工）
+    // 滞后写并入同一捕获窗 → 一次 quick-add 恒一步 undo（返工）
     await flushMicrotasks();
     expect(bench.order.at(-1)).toBe('stopCapturing');
   });

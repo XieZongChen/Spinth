@@ -122,7 +122,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
     const top = rect.bottom + 6;
-    // 安全区计入 + 左缘钳制（批次 B W3）：此前只右对齐，320px 视口下 320px
+    // 安全区计入 + 左缘钳制：此前只右对齐，320px 视口下 320px
     // 面板溢出左缘实测 -40px（a11yLayout R1-b 红证据）
     const inset = readSafeInsets();
     const vw = window.innerWidth;

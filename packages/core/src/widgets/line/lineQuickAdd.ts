@@ -28,10 +28,10 @@ import { Rectangle } from 'pixi.js';
 import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 
 /**
- * quick-add 协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 3）：
+ * quick-add 协作者（自 lineService 拆出， A1 整理3）：
  * 连接点按下建线跟随 + 点击 quick-add（quickAddPlan 单一决策：方向空闲
  * 正对 / 落位被无连线孤立元素占只连线 / 方向已有带连线元素一上一下交替
- * 错开——参考2026-10-02 视频三段合并，docs/08 §10）。
+ * 错开——参考 视频三段合并，docs/08 §10）。
  * 拉线会话状态（drawingId/startAnchor/节流通道）归属宿主——经
  * ILineQuickAddHost 窄面交互（MindNodeEditor 模式）。
  */
@@ -150,7 +150,7 @@ export class LineQuickAdd extends Disposable {
   private readonly quickDragMove = (e: PointerEvent): void => {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     // 34ms 节流走宿主通道（与 line 工具管线共用——曾直调落库绕过节流，
-    // 每 move 一次 Yjs 全量 points 重写，外部审查 P1 2026-10-03）
+    // 每 move 一次 Yjs 全量 points 重写，外部审查 P1）
     this.host.throttledMove(world);
   };
 
@@ -186,7 +186,7 @@ export class LineQuickAdd extends Disposable {
   /**
    * quick-add：新矩形**尺寸 = 源形状**，落位/路由统一由 plan 决策
    * （方向空闲正对 / 落位被无连线孤立元素占只连线 / 方向已有带连线元素
-   * 一上一下交替错开），连线锚定两端（参考2026-10-02 视频三段合并）。
+   * 一上一下交替错开），连线锚定两端（参考 视频三段合并）。
    */
   quickAddConnectedShape(lineId: string): void {
     const s = this.host.getStartAnchor();
@@ -333,7 +333,7 @@ export class LineQuickAdd extends Disposable {
     return best;
   }
 
-  /** 源元素某边的已有出线数（交替落位的分支成员计数，2026-10-02）：双端
+  /** 源元素某边的已有出线数（交替落位的分支成员计数）：双端
    *  任一挂在该边即计 1——手动拉的线与 quick-add 建的线同权重（参考视频
    *  初始分支即手动连线）。遍历口径同 unbindFrom。 */
   private countEdgeLines(

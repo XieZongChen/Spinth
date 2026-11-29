@@ -4,7 +4,7 @@ import type { ILineAnchorData } from './lineQuickAdd';
 /**
  * 同边自环嵌套分档（specs/flowchart-closeout §7.5）。
  *
- * 同边多线自动错开已在 2026-11-15 产品拍板 B 中取消：所有非显式 port 的线端
+ * 同边多线自动错开已在 拍板 B 中取消：所有非显式 port 的线端
  * 恒为边中点 0.5，同边多条线共享同一起笔点（视觉单点引出）；需要分开时由
  * 端点拖拽写入显式 startPort/endPort。因此本模块只保留自环跨度档位——同边
  * 多自环按 id 字典序赋 spanScale 1..n，跨度与车道深度同比放大，内环嵌外环
@@ -64,7 +64,7 @@ export function computeSelfLoopSpans(
  * 预览路径便捷查询：该线的自环嵌套档（undefined = 单自环/非自环 → routeSelfLoop
  * 缺省 1）。**live 覆写**：预览帧的 routeSelfLoop 在 `model.update(endNodeId)`
  * 之前求值——读 model 会滞后一帧（拉线首帧 endNodeId 还是 null，档位算错 →
- * 松手 reattachAll 跳变，四轮审查实测）；用当帧已知的锚定字段覆写该线数据再算，
+ * 松手 reattachAll 跳变，实测）；用当帧已知的锚定字段覆写该线数据再算，
  * 首帧即同源。每帧 O(线数) toJSON——与 applyMove 既有 collectRouteObstacles、
  * previewFollow 同口径。
  */

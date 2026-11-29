@@ -66,10 +66,10 @@ export function getMindAddButtons(host: IBoardQueryHost): IMindAddButtonsState |
   };
 }
 
-/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3，Phase 2）：四个早退
+/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3）：四个早退
  *  与旧查询同源；槽位按 kind/orientation 计算（屏幕坐标、未钳制——react 钳制）。
  *  child 槽带逻辑侧：mind horizontal 左/右；mind vertical 上/下（left=上）；
- *  org（Phase 3）恒下。按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
+ *  org恒下。按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
 const TREE_ADD_BTN = 28;
 const TREE_ADD_GAP = 8;
 

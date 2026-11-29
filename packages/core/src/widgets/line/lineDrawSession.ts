@@ -71,7 +71,7 @@ export interface ILineDrawHost {
  * 落点走 resolveAnchorPick 单源（specs/sequence-diagram §4.2）：轴宿主按指针侧
  * 选边、端口 4 位小数；其他宿主与此前逐字节一致（无端口键）。有拉线策略时走
  * 消息路径（lineMessageDraft：草稿不入撤销栈、落定重建终线）。
- * 松手顺序契约（外部审查，2026-09-21）：先 flush（终帧必达）再清 drawingId
+ * 松手顺序契约（外部审查）：先 flush（终帧必达）再清 drawingId
  * 再 settle——applyMove 按 drawingId 查 model，先置空会让 flush 静默失效。
  */
 export class LineDrawSession extends Disposable {
@@ -184,7 +184,7 @@ export class LineDrawSession extends Disposable {
       strokeWidth: this.host.getDefaultStrokeWidth(),
       startArrow: 'none',
       endArrow: 'arrow',
-      // 新线线型/线宽读会话默认（初始 ELBOWED——2026-09 拍板：现代白板默认正交折线；
+      // 新线线型/线宽读会话默认（初始 ELBOWED——拍板：现代白板默认正交折线；
       // 两端同轴时路由自然退化为直线；工具坞二级菜单可切，docs/04 §2 会话态优先）
       lineType: this.host.getDefaultLineType(),
     } as never;
@@ -241,7 +241,7 @@ export class LineDrawSession extends Disposable {
     // 松手先冲刷节流中的最后一帧（终帧必达），再做重合判定。
     // 顺序敏感：flush 必须在 drawingId 置空**之前**——applyMove 按
     // drawingId 查 model，先置空会让 flush 静默失效（外部审查揪出，
-    // 2026-09-21）：快速拉线（down→move→up <34ms）points 停在初始
+    //）：快速拉线（down→move→up <34ms）points 停在初始
     // 同位两点 → 距离 <4 → 整条线被当「未拖出」删除；快速甩尾则终点截断
     this.flush();
     this.drawingId = null;
@@ -307,7 +307,7 @@ export class LineDrawSession extends Disposable {
             end,
             endJoin: join,
             node: hostAabb(hit.geom)!,
-            // 同边多自环嵌套档（§7.5 四轮：预览与落库同源——live 传当帧锚定，
+            // 同边多自环嵌套档（§7.5预览与落库同源——live 传当帧锚定，
             // 拖拽首帧 endNodeId 尚未落库也不滞后；新线字典序大即显外环无跳变）
             spanScale: selfLoopSpanOf(this.engine, this.vmEngine, id, {
               startNodeId: start.nodeId,
@@ -370,7 +370,7 @@ export class LineDrawSession extends Disposable {
     this.host.onSettled?.();
     this.history.stopCapturing();
     this.selector.setSelected([id]);
-    // 工具保持激活（docs/08 §10 批次 1，参考同款）：连续画线不必反复切工具；
+    // 工具保持激活（docs/08 §10，参考同款）：连续画线不必反复切工具；
     // Esc/V 即回 cursor（app.clearSelection 本就 setCursorMode('cursor')）
   }
 

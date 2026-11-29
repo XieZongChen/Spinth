@@ -95,7 +95,7 @@ test('子节点：点一次出蓝框（框在本体）、再点一次进编辑�
 });
 
 test('按下瞬间选中框即落点击节点（编辑器 blur 不抢焦点回归）', async ({ page }) => {
-  // 回归（2026-09-22 用户实测）：点击子节点时按下瞬间选中态闪现在根节点、
+  // 回归：点击子节点时按下瞬间选中态闪现在根节点、
   // 松手才落到子节点——根因是建图后根的编辑器仍开着，pointerdown 后 textarea
   // blur → exitNodeEdit(true) 无条件把焦点写回被编辑的根，覆盖 focusNode 刚设的子节点
   const docId = `e2e-press-frame-${Date.now()}`;
@@ -148,7 +148,7 @@ test('按下瞬间选中框即落点击节点（编辑器 blur 不抢焦点回�
 });
 
 test('中文输入法首键竞态：合成首键（keyCode 229）不污染文本，落字全量替换', async ({ page }) => {
-  // 回归（2026-09-26 读码揪出）：macOS/Chrome 的合成首键 keydown 携带真实字符
+  // 回归（读码揪出）：macOS/Chrome 的合成首键 keydown 携带真实字符
   // 但 keyCode=229、isComposing 尚 false（先于 compositionstart）——旧代码把它
   // 当普通字符 replaceWith：拼音首字母立即落库并同步给协作者，取消合成原文被毁
   const docId = `e2e-mind-ime-${Date.now()}`;

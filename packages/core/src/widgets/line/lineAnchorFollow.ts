@@ -24,7 +24,7 @@ function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boo
 }
 
 /**
- * 连线锚定跟随协作者（自 lineService 拆出，2026-10-05 A1 整理批刀 4）：
+ * 连线锚定跟随协作者（自 lineService 拆出， A1 整理4）：
  * 「模型 → 路由」域——锚定节点变化时线的重算（写模型 reattach / 切型重路由
  * rerouteLine）、拖拽预览期视觉跟随（previewFollow 零模型写）、锚定形状被删
  * 的解绑（unbindFrom）。无手势会话状态，依赖全注入，无 host 回调。
@@ -87,7 +87,7 @@ export class LineAnchorFollow extends Disposable {
   /** 节点移动时重算关联线（由组合根在 vm onStateChanged$ 上调用）。
    *  宿主几何 = IHostGeom（局部矩形 + θ，docs/05 §8——旋转宿主锚点随边中点转） */
   reattach(nodeId: string, geom: IHostGeom): void {
-    // 同边多线已改单点引出（2026-11-15 B）；这里只算自环嵌套档
+    // 同边多线已改单点引出（B）；这里只算自环嵌套档
     const loops = this.selfLoopSpans();
     for (const vm of this.vmEngine.getAllVms()) {
       if (vm.type !== 'LINE') continue;
@@ -110,7 +110,7 @@ export class LineAnchorFollow extends Disposable {
   /**
    * 线集合拓扑变化后的全量重排：新建落定（settle → onSettled）与删线
    * （unbindFrom 尾）时对所有仍在锚定的线按单源路由（避障/自环/pinned）重算。
-   * 同边多线已改默认 0.5 单点（2026-11-15 B），这里不再有端口让位；samePoints
+   * 同边多线已改默认 0.5 单点（B），这里不再有端口让位；samePoints
    * 守卫保证无位移的线零写入（无幻影事务）。skip = 不参与者（刚解绑的悬空线等）。
    */
   private respreadLines(skip: (id: string) => boolean): void {
@@ -222,8 +222,8 @@ export class LineAnchorFollow extends Disposable {
   /**
    * 同边自环嵌套档（specs/flowchart-closeout §7.5）——算法本体在
    * lineSelfLoopSpan（§23 <400 铁律；纯函数域供绘制/端点预览共享同源分配，
-   * 四轮审查：预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
-   * 自动错开已取消（2026-11-15 B：默认 0.5 单点，显式 port 手动分开）。
+   *：预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
+   * 自动错开已取消（决策 B：默认 0.5 单点，显式 port 手动分开）。
    */
   private selfLoopSpans(): ISelfLoopSpans {
     return computeSelfLoopSpans(collectLineDatas(this.engine, this.vmEngine));
@@ -236,7 +236,7 @@ export class LineAnchorFollow extends Disposable {
     loops: ISelfLoopSpans,
   ): Array<[number, number]> | null {
     if (!startGeom && !endGeom) return null;
-    // 有效沿边参数：显式 port 优先；缺省 0.5（单点引出，2026-11-15 B）
+    // 有效沿边参数：显式 port 优先；缺省 0.5（单点引出， B）
     const startT = data.startPort ?? 0.5;
     const endT = data.endPort ?? 0.5;
     const pts = data.points.map((p) => ({ x: p[0], y: p[1] }));
@@ -255,7 +255,7 @@ export class LineAnchorFollow extends Disposable {
     }
 
     if (data.pinned) {
-      // 用户手滑段锁定（批次 3 waypoint，docs/08 §10）：拐点用户优先——两端
+      // 用户手滑段锁定（waypoint，docs/08 §10）：拐点用户优先——两端
       // 重贴锚点（锚定跟随保持连通），中间拐点保持（锚定节点移动 U 形不丢）。
       // mergeCollinear 清锚点重贴可能产生的重合点（新锚点恰落旧拐点 → 零长段，
       // 段手柄/滑移几何随之退化）
@@ -294,7 +294,7 @@ export class LineAnchorFollow extends Disposable {
           startJoin: startGeom ? quantizeJoin(data.startJoin, startGeom.rotation) : data.startJoin,
           endJoin: endGeom ? quantizeJoin(data.endJoin, endGeom.rotation) : data.endJoin,
           node: nodeAabb,
-          // 同边多自环嵌套倍率（§7.5 三轮：n 条按 id 序 1..n；缺省 1）
+          // 同边多自环嵌套倍率（§7.5n 条按 id 序 1..n；缺省 1）
           spanScale: loops.selfLoopSpan.get(data.id),
         });
         return loop.map((p) => [r2(p.x), r2(p.y)] as [number, number]);

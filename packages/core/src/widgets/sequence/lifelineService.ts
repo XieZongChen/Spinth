@@ -18,7 +18,7 @@ import {
 import { LifelineLabelEditor } from './lifelineLabelEditor';
 
 /**
- * 生命线工具（specs/sequence-diagram §6，批次 1）：DragCreateServiceBase 模板——
+ * 生命线工具（specs/sequence-diagram §6）：DragCreateServiceBase 模板——
  * 单击默认 120×520 按下点居中、工具保持可连击；拖拽跟手草稿（下限 60×120）、
  * 松手选中回选择工具；网格吸附经 bindGridSnap 接线（起止角量化）。
  *

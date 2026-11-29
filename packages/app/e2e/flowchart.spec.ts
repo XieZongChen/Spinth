@@ -139,7 +139,7 @@ test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 全部 0.5 单点引
     expect(l.startNodeId).not.toBeNull();
     expect(l.endNodeId).not.toBeNull();
   }
-  // 2026-11-15 B：自动错开取消——A 右缘 x=510、y = 266 + 80×0.5 = 306
+  // 决策 B：自动错开取消——A 右缘 x=510、y = 266 + 80×0.5 = 306
   // 三条线共享同一起笔/落点（允许重叠；需要分开时手动拖端点写显式 port）
   for (const l of ls) {
     expect(l.points[0]![0]).toBeCloseTo(510, 0);
@@ -441,7 +441,7 @@ test('F-5c 同边双自环嵌套：两条 A 顶边拖回 → 内环 80 / 外环 
   await page.getByRole('button', { name: /连线/ }).click();
   // 两条同边（top→top）自环：内环跨度 80（460..540）、外环 min(160,120)=120
   // （440..560 钳边长），车道 y = 316−30 / 316−60 分层——内嵌不重叠
-  // （§7.5 三轮：id 字典序定内外，断言不区分先后）
+  // （§7.5id 字典序定内外，断言不区分先后）
   await page.mouse.move(500, 362);
   await page.mouse.down();
   await page.mouse.move(510, 362, { steps: 3 });
@@ -450,7 +450,7 @@ test('F-5c 同边双自环嵌套：两条 A 顶边拖回 → 内环 80 / 外环 
   await page.mouse.move(520, 362);
   await page.mouse.down();
   await page.mouse.move(530, 362, { steps: 3 });
-  // 预览与落库同源（§7.5 四轮）：拖拽中 spanScale 已按字典序定档（live 覆写
+  // 预览与落库同源（§7.5）：拖拽中 spanScale 已按字典序定档（live 覆写
   // 当帧锚定——新线首帧 endNodeId 尚未落库也不滞后），新线可能是内环 80 或
   // 外环 120（genId 字典序不定），松手 reattachAll 前后**同线跨度不变**
   await page.waitForTimeout(120);

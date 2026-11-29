@@ -213,7 +213,7 @@ test('marks 渲染（docs/17 §4）：富文本粘贴 → 退出后渲染层含 
   await page.keyboard.press('Escape'); // flush 退出 → 渲染层接管
 
   // 落库含 marks + 渲染探针（textSpans 与渲染同源 htmlToDoc；italic/underline
-  // 2026-10-10 补齐——此前 em/u 在画布静默降级为无样式）
+  //  补齐——此前 em/u 在画布静默降级为无样式）
   await expect
     .poll(async () => await textOf(page, 'TEXT'), { timeout: 5_000 })
     .toContain('<strong>');

@@ -16,7 +16,7 @@ import type { IWidgetCapabilities } from '../../types';
  * 旧数据（普通数组）在 initializeY 首读时一次性迁移。
  */
 export class PenModel extends BaseModel<PenData & IRect> {
-  readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.PEN.capabilities; // 注册表单源（Batch 2 第二刀）
+  readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.PEN.capabilities; // 注册表单源
 
   /** schema 只描述样式字段与输入形态（points 是创建输入的普通数组；parse 会 strip rect） */
   protected readonly schema = PenSchema as unknown as z.ZodType<PenData & IRect>;

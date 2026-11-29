@@ -1,6 +1,6 @@
 /**
  * 形状内接矩形与撑高公式（docs/04 §8.2 / docs/17 §6）——从 shapeVm 抽离的
- * 纯几何单源（32 轮审查 🟡-3：shapeVm 544 行破 <400 铁律恶化最重的一刀；
+ * 纯几何单源（🟡-3：shapeVm 544 行破 <400 铁律恶化最重的一刀；
  * textService 测高消费、零 VM 依赖）。
  */
 import type { ShapeType } from '../../types';
@@ -100,7 +100,7 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
     };
   }
   if (shapeType === 'delay') {
-    // D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（32 轮审查 🟠：无界侵蚀 ×
+    // D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（🟠：无界侵蚀 ×
     // autoHeight 只撑不缩 → 正反馈发散——120 宽 50 字撑到 h=1230、inset 压到 1px）
     const erode = Math.min(h / 4, (w - SHAPE_TEXT_PADDING * 2) / 2);
     return {
@@ -178,7 +178,7 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
   };
 }
 
-/** autoHeight 撑高公式（docs/17 §6，2026-10-10 四点拍板；与 insetRectOf 单源同
+/** autoHeight 撑高公式（docs/17 §6，拍板；与 insetRectOf 单源同
  *  居——公式保证「该文字高度在内接几何下放得下」）：rect/round = textH+2×padding；
  *  ellipse = textH×√2（insetRectOf 的 h/√2 内接反解，弃既有设计保守值 ×2）；
  *  diamond = textH×2（半高箱 h/2 ≥ textH 反解，两口径等价）。消费侧只撑不缩。 */

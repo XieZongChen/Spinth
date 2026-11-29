@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pinKeepMiddle } from '../widgets/line/lineMath';
 
-/** pinned 路由（docs/08 §10 批次 3）：两端锚点重贴、中间拐点保持，U 形不丢 */
+/** pinned 路由（docs/08 §10）：两端锚点重贴、中间拐点保持，U 形不丢 */
 describe('pinKeepMiddle pinned 路由（docs/08 §10 批次 3）', () => {
   const pts = [
     { x: 10, y: 20 },

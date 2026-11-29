@@ -35,7 +35,7 @@ export function exportPNG(ctx: IBoardCommandHost, mode: 'selection' | 'canvas'):
     if (lb.width > 0 && lb.height > 0) b = { x: lb.x, y: lb.y, width: lb.width, height: lb.height };
   }
   if (!b || b.width <= 0 || b.height <= 0) return; // 零选/空画布 no-op
-  // 纹理上限钳制（Batch 1 · 1.19）：超大画布 @2x 可能超 GPU MAX_TEXTURE——
+  // 纹理上限钳制：超大画布 @2x 可能超 GPU MAX_TEXTURE——
   // 按最长边降 resolution 至可容纳（最小 0.5，仍超 = no-op + warn，防空白产物）
   const EXPORT_BASE_RESOLUTION = 2;
   const MAX_EXPORT_EDGE = 8192; // 保守上限（多数 GPU 8192/16384，取安全值）

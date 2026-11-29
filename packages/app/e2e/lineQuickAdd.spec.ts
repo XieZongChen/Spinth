@@ -1,4 +1,4 @@
-/** quick-add E2E（docs/08 §10 批次 2）：四点常显/点击建对/交替落位/打断清理 */
+/** quick-add E2E（docs/08 §10）：四点常显/点击建对/交替落位/打断清理 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { lineProbe, createRect } from './helpers/widgetProbeE2e';
@@ -327,7 +327,7 @@ test('批次2：quick-add 方向已有带连线元素 → 新形状一上一下�
   expect(Number(down.y) + Number(down.height) / 2).toBeCloseTo(bCy + 150, 0); // 下 1 槽
   expect(s.lines.find((l) => l.endNodeId === down.id)).toBeDefined();
 
-  // 三次后 A 右边 3 条线：2026-11-15 B 单点口径——全部从中点 0.5 引出，
+  // 三次后 A 右边 3 条线： B 单点口径——全部从中点 0.5 引出，
   // 不再自动分槽（允许重叠；需要分开时手动拖端点写显式 port）
   const aRight = s.lines.filter((l) => l.startJoin === 'right' && l.points.length >= 2);
   expect(aRight.length).toBe(3);
@@ -336,7 +336,7 @@ test('批次2：quick-add 方向已有带连线元素 → 新形状一上一下�
   }
 
   // 删除 B（第一次接入的目标）：A→B 线解绑悬空原位（解绑保持原位契约）；
-  // 单点口径无槽位，幸存线起点保持 A 中点（2026-11 用户实测「同方向
+  // 单点口径无槽位，幸存线起点保持 A 中点（「同方向
   // quick-add 两节点删其一、两条连线扭曲」的回归锁）
   const beforeDel = await snapshot();
   const lineB = beforeDel.lines.find((l) => l.endNodeId === bId)!;

@@ -71,7 +71,7 @@ export function rectsEqual(a: IRect, b: IRect, epsilon = 1e-4): boolean {
   );
 }
 
-/** 点到线段的距离平方（连线命中检测用，Phase 2） */
+/** 点到线段的距离平方（连线命中检测用） */
 export function sqDistToSegment(p: IPoint, a: IPoint, b: IPoint): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -128,7 +128,7 @@ export function mapPointsRect<T extends [number, number] | number[]>(
   return points.map((p) => [next.x + (p[0]! - start.x) * sx, next.y + (p[1]! - start.y) * sy] as T);
 }
 
-// ---------- 橡皮分段切割（eraser，2026-10-08） ----------
+// ---------- 橡皮分段切割（eraser） ----------
 // 语义（参考同款、用户拍板）：橡皮只擦 PEN 笔画、扫过部分消失、剩余分段保留。
 // 工程结论：测「扫掠线段」而非测点（上一 move 到当前 move 的
 // 线段，快速移动无隧穿）；到凸集（线段）的距离函数沿笔画段是凸函数（凸函数

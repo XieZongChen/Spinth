@@ -19,7 +19,7 @@ import { DataProcessor } from '../platform/dataEngine/dataProcessor';
 
 /**
  * 拖拽搬移颜色规则回归（docs/11 §6：「移入根节点分配色、跨脑图强制重分配、
- * 移入普通节点清空继承新父」——2026-09-20 复审遗留②③收口）。
+ * 移入普通节点清空继承新父」——遗留②③收口）。
  */
 
 function makeService(specTree: IMindNodeSpec) {

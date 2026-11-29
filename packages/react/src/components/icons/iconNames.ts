@@ -6,7 +6,7 @@ export type IconName =
   | 'select' // 选择工具
   | 'hand' // 抓手
   | 'shape' // 矩形
-  | 'eraser' // 橡皮（lucide Eraser，2026-10-08 eraser 批）
+  | 'eraser' // 橡皮（lucide Eraser， eraser 批）
   | 'text' // 文本
   | 'connector' // 连接线
   | 'pen' // 画笔
@@ -40,7 +40,7 @@ export type IconName =
   | 'moon'
   | 'add' // 加号（MindAddButtons 等创建入口）
   | 'remove' // 减号（MindAddButtons 删除入口）
-  // ActionBar v2（2026-10-03，schema option.icon 语义名）
+  // ActionBar v2（schema option.icon 语义名）
   | 'line-straight'
   | 'line-elbow'
   | 'line-curve'
@@ -51,7 +51,7 @@ export type IconName =
   | 'border-solid'
   | 'border-dashed'
   | 'border-none'
-  // shapeType 切换（2026-10-08，图形类型四态——UI 解锁 ellipse/diamond）
+  // shapeType 切换（图形类型四态——UI 解锁 ellipse/diamond）
   | 'shape-rect'
   | 'shape-round-rect'
   | 'shape-ellipse'
@@ -70,7 +70,7 @@ export type IconName =
   | 'symbol-data-queue'
   | 'symbol-doc-file'
   | 'symbol-doc-folder'
-  | 'shape-triangle-up' // 12 型扩展（docs/04 §8.2，2026-10-11）
+  | 'shape-triangle-up' // 12 型扩展（docs/04 §8.2）
   | 'shape-triangle-down'
   | 'shape-parallelogram-right'
   | 'shape-parallelogram-left'
@@ -98,13 +98,13 @@ export type IconName =
   | 'align-left'
   | 'align-center'
   | 'align-right'
-  // 橡皮大小五档（docs/04 §2 工具默认参数节，2026-10-11——lucide 无档位序列，自绘圆点梯度）
+  // 橡皮大小五档（docs/04 §2 工具默认参数节，——lucide 无档位序列，自绘圆点梯度）
   | 'eraser-size-4'
   | 'eraser-size-8'
   | 'eraser-size-16'
   | 'eraser-size-24'
   | 'eraser-size-40'
-  // 多选几何命令八键（docs/05 §7，2026-10）——obj- 前缀区别于文字对齐三态
+  // 多选几何命令八键（docs/05 §7）——obj- 前缀区别于文字对齐三态
   | 'obj-align-left'
   | 'obj-align-hcenter'
   | 'obj-align-right'
@@ -113,7 +113,7 @@ export type IconName =
   | 'obj-align-bottom'
   | 'obj-dist-h'
   | 'obj-dist-v'
-  // 编组/解组（docs/18，2026-10-17——lucide Group/Ungroup）
+  // 编组/解组（docs/18，——lucide Group/Ungroup）
   | 'group'
   | 'ungroup'
   | 'link'

@@ -29,7 +29,7 @@ import { commitTextEdit } from './textCommit';
 /**
  * 文本控件交互层（docs/07 §2 + docs/17）：text 工具落点创建 + 编辑会话 descriptor
  * 工厂——四类可编辑控件（TEXT/STICKY/SHAPE/SYMBOL，EDITABLE_TYPES）：三态编排/34ms 节流/
- * flush/空文本策略已上收 EditingService（批 1），本服务只声明各类型的编辑事实
+ * flush/空文本策略已上收 EditingService，本服务只声明各类型的编辑事实
  * （几何/内容/样式/落库尾巴）；SHAPE 的差异见 docs/17 §6（keep 空文本/内接矩形/
  * 不 autoHeight）。
  */
@@ -108,7 +108,7 @@ export class TextService extends Disposable {
 
   /** 外部触发进入编辑（双击/单击已选中，由 selector 或 UI 调用；
    *  STICKY/SHAPE 共用本编辑会话——组合根 onActivate 漏接 STICKY 分支曾致
-   *  便签双击无反应，2026-09-20 补；SHAPE 接入 2026-10-07 docs/17 §6） */
+   *  便签双击无反应，补；SHAPE 接入  docs/17 §6） */
   enterEdit(id: string): void {
     const vm = this.vmEngine.getVmById(id);
     const model = this.engine.getModelById(id);
@@ -116,7 +116,7 @@ export class TextService extends Disposable {
     this.beginSession(id);
   }
 
-  /** 编辑三类从注册表派生（第五刀：能力位 editable 单源） */
+  /** 编辑三类从注册表派生（能力位 editable 单源） */
   private static readonly EDITABLE_TYPES = new Set(TYPES_WHERE('editable'));
 
   /** 会话启动/样式跟随重入（同 target 的 begin 走 EditingService 的
@@ -172,7 +172,7 @@ export class TextService extends Disposable {
             height: 0,
           };
         }
-        // STICKY：编辑框盖满整张便签（2026-10-16 用户实测揪出「只盖一角」——
+        // STICKY：编辑框盖满整张便签（揪出「只盖一角」——
         // 高度此前由内容撑、空便签 ≈ 一行高）；文字内缩 14px 移交编辑器 padding
         if (vm.type === 'STICKY') {
           return { x: b.x, y: b.y, width: b.width, height: b.height, rotation: theta };
@@ -217,7 +217,7 @@ export class TextService extends Disposable {
       onCommit: (html) =>
         commitTextEdit({ engine: this.engine, vmEngine: this.vmEngine }, id, html, st),
       // 空文本策略分流：TEXT 删除控件（docs/07 §7 空删语义）；SHAPE/STICKY
-      // keep——形状与便签是色块图形类不随文字删除（STICKY 2026-10-16 用户
+      // keep——形状与便签是色块图形类不随文字删除（STICKY  用户
       // 拍板改 keep——「进编辑不输入退出即蒸发」违背便签直觉；LINE 同语义）
       emptyTextPolicy:
         isShape || vm.type === 'STICKY' || vm.type === 'SYMBOL' ? 'keep' : 'delete-widget',
@@ -311,7 +311,7 @@ export class TextService extends Disposable {
   /** 纯文本粘贴建 TEXT（clipboardService.onPastePlainText 回调，docs/09 留白
    *  销账）：转义 + \n→<br> 包 <p>（htmlToDoc 解析链现成）；落点视口中心；
    *  高度 measureDoc 实测（行数估高漏折行——首行超宽折两行时溢出选中框，
-   *  十九轮图形化实机发现 P3，2026-10-09 修） */
+   *  十九轮图形化实机发现 P3，修） */
   pasteText(plain: string): void {
     const esc = (s: string): string =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

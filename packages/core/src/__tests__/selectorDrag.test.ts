@@ -5,7 +5,7 @@ import { createDragState } from '../platform/selector/selectorDragOps';
 import type { RefLineService } from '../platform/refLine/refLineService';
 
 /**
- * 编排层指针流回归（2026-09 质量护栏补强，docs/15）：
+ * 编排层指针流回归（质量护栏补强，docs/15）：
  * 直接驱动 selector 捕获的 pointer handlers，验证拖拽编排——
  * 纯逻辑单测覆盖不到的一层（docs/14 调试方法论：单测全绿 ≠ 编排正确）。
  * 守卫的已知 bug 形态：吸附修正只作用于视觉、落库从指针原始差值重算（松手跳回）。

@@ -210,7 +210,7 @@ export function App() {
         <OfflineBar />
         <PwaUpdateBanner />
         {loading && initError ? (
-          // 初始化失败出口（Batch 1 · 1.14）：IndexedDB 禁用/配额满等——
+          // 初始化失败出口：IndexedDB 禁用/配额满等——
           // 此前永远停在「正在恢复画布…」无提示无重试。
           // 呈现收敛到共享 ErrorState（批次 A · A2）：role=alert + 标题聚焦 +
           // 详情可滚；文案顺序「标题→建议→详情」
@@ -237,7 +237,7 @@ export function App() {
   );
 }
 
-/** 默认文档 id（Batch 1 · 1.20）：随机 8 位 + sessionStorage 稳定——无 ?doc 访客
+/** 默认文档 id：随机 8 位 + sessionStorage 稳定——无 ?doc 访客
  *  各自独立文档（此前全部署共享 'spinth-doc' 一个房间/一个 IndexedDB 库） */
 function getDefaultDocId(): string {
   const KEY = 'spinth-default-doc';
