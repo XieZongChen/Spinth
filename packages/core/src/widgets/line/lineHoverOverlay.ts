@@ -84,8 +84,14 @@ export class LineHoverOverlay extends Disposable {
     this.addDisposable(() => this.segmentHandles.destroy());
     this.addDisposable(() => this.ghostPreview.destroy());
     // 拖动选中形状时四向连接点跟随（拖拽期 onStateChanged$ 不发射、只改视觉，
-    // 须挂 dragMove$ 通道；用户实测「拖动图形时四个触发点不跟随」）
-    this.addDisposable(this.selector.dragMove$.subscribe(() => this.followQuickDots()));
+    // 须挂 dragMove$ 通道；用户实测「拖动图形时四个触发点不跟随」）。轴消息拖线身
+    // 同理（预览只移 root）——线柄走同一通道
+    this.addDisposable(
+      this.selector.dragMove$.subscribe(() => {
+        this.followQuickDots();
+        this.followLineHandles();
+      }),
+    );
     if (typeof window !== 'undefined') {
       window.addEventListener('pointermove', this.onCursorHover, { passive: true });
       this.addDisposable(() => window.removeEventListener('pointermove', this.onCursorHover));
@@ -206,6 +212,16 @@ export class LineHoverOverlay extends Disposable {
       this.viewport.vpScale$.value || 1,
     );
   }
+
+  /** 选中连线的线柄跟随拖拽预览（dragMove$ 通道；点列含 root 偏移见 lineSelectHandles）。
+   *  targetSub 非空 = 当前选中目标是线（refreshHandles 的 LINE 分支建的订阅） */
+  private readonly followLineHandles = (): void => {
+    const sel = this.selector.selected$.value;
+    if (sel.length !== 1 || !this.targetSub || this.host.isEditing()) return;
+    const vm = this.vmEngine.getVmById(sel[0]!);
+    if (!vm || vm.type !== 'LINE') return;
+    this.lineHandles.show(vm as LineVm, this.viewport.vpScale$.value || 1, null, true);
+  };
 
   /**
    * cursor 模式指针移动（docs/08 §10 批次 2，参考同款状态机）：

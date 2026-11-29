@@ -12,6 +12,7 @@ import {
   docOf,
   dragWorld,
   engineAdd,
+  holdDrag,
   lineAnchorsOf,
   lineDoc,
   lineKnockoutOf,
@@ -24,7 +25,7 @@ import {
   toPage,
 } from './helpers/sequenceE2e';
 import { cleanupDoc } from './helpers/projectFileE2e';
-import { barPick } from './helpers/widgetProbeE2e';
+import { barPick, lineProbe } from './helpers/widgetProbeE2e';
 
 const docIdOf = (tag: string): string => `e2e-seqmsg-${tag}-${Date.now()}`;
 
@@ -296,8 +297,14 @@ test('Q-7 消息平移：拖线身只动 y（一步 undo）；↑ 微移有效�
   const m = await drawMessage(page, [302, 300], [622, 350]);
   await backToCursor(page);
 
-  // 线身中点 (460, 300)：按下即选中并拖动 +60
-  await dragWorld(page, 460, 300, 460, 360);
+  // 线身中点 (460, 300)：按下即选中并拖动 +60；按住期间端点圆点 / 段胶囊随预览走
+  // （拖拽预览只移 root，手柄按「视觉路径 + root 偏移」定位——曾留原地、松手才跳）
+  await holdDrag(page, 460, 300, 460, 360, async () => {
+    const segs = (await lineProbe(page)).lineSegments;
+    expect(segs?.length).toBe(1);
+    near(segs![0]!.y, 360);
+    near(segs![0]!.x, 460);
+  });
   const moved = (await lineDoc(page, m.id))!;
   near(moved.points[0]![1], 360);
   near(moved.points[1]![1], 360);

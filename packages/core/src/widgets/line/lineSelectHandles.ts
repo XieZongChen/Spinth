@@ -37,12 +37,16 @@ export class LineSelectHandles {
   show(line: LineVm, scale: number, hit: ILineHandleHit | null, withCorners: boolean): void {
     const pts = effectiveLinePts(line.state);
     if (pts.length < 2) return;
-    this.endpointHandles.show([pts[0]!, pts[pts.length - 1]!], scale, hit?.endpointActive ?? null);
+    // 轴消息拖拽预览只移 root（applyDragPreview），拖拽期 onStateChanged$ 不发——手柄按
+    // 「视觉路径 + root 偏移」定位（getBounds 同口径），拖拽中才不会留原地、松手才跳
+    const { x: ox, y: oy } = line.root.position;
+    const vis = ox === 0 && oy === 0 ? pts : pts.map((p) => ({ x: p.x + ox, y: p.y + oy }));
+    this.endpointHandles.show([vis[0]!, vis[vis.length - 1]!], scale, hit?.endpointActive ?? null);
     const corners =
-      withCorners && (line.state.lineType ?? 'ELBOWED') === 'ELBOWED' && pts.length >= 3
-        ? pts.slice(1, -1)
+      withCorners && (line.state.lineType ?? 'ELBOWED') === 'ELBOWED' && vis.length >= 3
+        ? vis.slice(1, -1)
         : null;
-    this.showSegments(pts, scale, hit?.segmentActive ?? null, line, corners);
+    this.showSegments(vis, scale, hit?.segmentActive ?? null, line, corners);
     this.endpointActiveSnapshot = hit?.endpointActive ?? null;
   }
 

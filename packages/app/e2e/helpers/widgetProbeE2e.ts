@@ -46,6 +46,8 @@ export interface ILineProbe {
   lineGhost: boolean;
   lineGhostMode: 'rect' | 'line' | null;
   lineGhostBounds: string;
+  /** 选中连线的段胶囊中点快照（E2E 断言手柄跟随拖拽预览；无选中线 = null） */
+  lineSegments: Array<{ x: number; y: number }> | null;
   cursorMode: string;
 }
 
@@ -63,9 +65,10 @@ export async function lineProbe(page: Page): Promise<ILineProbe> {
             lineAnchors: ILineProbe['lineAnchors'];
             lineAnchorActive: ILineProbe['lineAnchorActive'];
             linePreview: ILineProbe['linePreview'];
-            lineGhost: ILineProbe['lineGhost'];
+            lineGhost: boolean;
             lineGhostMode: ILineProbe['lineGhostMode'];
-            lineGhostBounds: ILineProbe['lineGhostBounds'];
+            lineGhostBounds: string;
+            lineSegments: ILineProbe['lineSegments'];
           };
         };
       }
@@ -79,6 +82,7 @@ export async function lineProbe(page: Page): Promise<ILineProbe> {
       lineGhost: d.lineGhost,
       lineGhostMode: d.lineGhostMode,
       lineGhostBounds: d.lineGhostBounds,
+      lineSegments: d.lineSegments,
       cursorMode: pub.cursorMode$.getValue(),
     };
   });
