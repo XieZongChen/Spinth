@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * 共享错误态（批次 A · A2/D4-D5）：ErrorBoundary（渲染异常）与 app 壳
+ * 共享错误态（/D4-D5）：ErrorBoundary（渲染异常）与 app 壳
  * （初始化失败）此前是两套内联 markup——文案/样式重复且零语义。
  *
  * 契约（docs/12 §6）：

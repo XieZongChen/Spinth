@@ -1,5 +1,5 @@
 /**
- * WCAG 2.2 对比度纯函数（批次 A · D7：不引第三方库）。
+ * WCAG 2.2 对比度纯函数（不引第三方库）。
  *
  * 解析两种来源的颜色串：
  * - CSS 自定义属性经 `getPropertyValue` 返回原样 token（#rgb / #rrggbb）；

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { contrastRatio } from './helpers/a11yE2e';
 
 /**
- * 对比度护栏（批次 A · A1，spec §5.3）：WCAG 2.2 AA。
+ * 对比度护栏（spec §5.3）：WCAG 2.2 AA。
  * 断言一律读取浏览器计算样式（CSSOM）——令牌配对读
  * getComputedStyle(documentElement).getPropertyValue()，元素配对读元素
  * color/backgroundColor；测试里不持有任何颜色字面量（防「改令牌 + 改常量」
@@ -235,7 +235,7 @@ test.describe('实际元素对比度（真实 DOM 计算样式）', () => {
 
       // 建矩形（拖出后保持选中），右键形状 → widget 菜单（删除项只在选区菜单里）
       await page.keyboard.press('r');
-      // W2 元素面（批次 B）：激活工具钮与 flyout 选中项的前景即 TONE_ACTIVE 的
+      // W2 元素面：激活工具钮与 flyout 选中项的前景即 TONE_ACTIVE 的
       // text-* 类——令牌对只能证明色值，元素面证明类名真的接上了
       const flyout = page.locator('[data-spinth-tool-flyout]');
       await expect(flyout).toBeVisible();

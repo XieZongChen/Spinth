@@ -76,7 +76,7 @@ describe('ErrorBoundary（Batch 1 · 1.14 兜底卡）', () => {
     const btn = host.querySelectorAll('button');
     expect(btn.length).toBeGreaterThan(0); // 「重新加载」钮
     expect(host.textContent).toContain('重新加载');
-    // 批次 A · A2：语义收敛——容器唯一 role=alert（读屏播报锚点）
+    // 语义收敛——容器唯一 role=alert（读屏播报锚点）
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
     expect(host.querySelectorAll('[role="alert"]').length).toBe(1);
     void errSpy;
@@ -131,7 +131,7 @@ describe('OfflineBar（单机物理断网）', () => {
     expect(host.textContent ?? '').not.toContain('网络');
     act(() => store.setState({ editBlocked: true }));
     expect(host.textContent).toContain('网络已断开');
-    // 批次 A · A1：soft 底 + ink 字 + danger 描边（消灭白字压红底）
+    // soft 底 + ink 字 + danger 描边（消灭白字压红底）
     const bar = host.querySelector('[role="status"]')!;
     expect(bar.className).toContain('bg-danger-soft');
     expect(bar.className).toContain('text-danger-ink');

@@ -4,7 +4,7 @@ import { ErrorState } from './ErrorState';
 /**
  * 渲染期异常兜底：此前运行期渲染异常直接白屏无提示。
  * class 组件是 React 唯一的 error boundary 形态（官方口径）。
- * 呈现收敛到共享 ErrorState（批次 A · A2）；摘要只展示 message（不含堆栈
+ * 呈现收敛到共享 ErrorState；摘要只展示 message（不含堆栈
  * ——终端用户无益）；重试 = 整页重载。
  */
 interface IErrorBoundaryState {

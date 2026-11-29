@@ -11,7 +11,7 @@ import {
 } from './helpers/layoutE2e';
 
 /**
- * 390px 移动端布局矩阵（批次 A · A3，spec §7.3）：九个浮层/铬件在
+ * 390px 移动端布局矩阵（spec §7.3）：九个浮层/铬件在
  * 390×844 全部视口内、不互相重叠、文档不横向滚动；触控目标 ≥24（WCAG
  * 2.2 AA 2.5.8），工具坞按钮另守 40×40（docs/12 设计目标）。
  * 断言只用 data-spinth-* 标记；坐标从 canvas boundingBox / __spinth 探针

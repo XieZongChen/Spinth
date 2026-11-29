@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * 390px 布局矩阵公共助手（批次 A · A3，spec §7.2）。
+ * 390px 布局矩阵公共助手（spec §7.2）。
  * 断言一律用 data-spinth-* 稳定标记定位，不用 Tailwind class 选择器；
  * 坐标从 canvas boundingBox / __spinth 探针推导，不手写视口常量。
  */

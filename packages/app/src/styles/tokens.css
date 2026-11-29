@@ -27,7 +27,7 @@
   /* 墨色文本梯度 */
   --spinth-text-1: #1d1d24;
   --spinth-text-2: #5d5d6b;
-  /* 三级文本按「最暗实际底 surface-hover」定值（WCAG 2.2 AA 4.5:1，批次 A）：
+  /* 三级文本按「最暗实际底 surface-hover」定值（WCAG 2.2 AA 4.5:1）：
      surface-hover 上 5.00、surface 上 5.53、canvas 上 5.25 */
   --spinth-text-3: #67677a;
 
@@ -96,7 +96,7 @@
 
   --spinth-text-1: #ededf2;
   --spinth-text-2: #a6a6b3;
-  /* surface-hover（最亮实际底）4.87、surface 5.53、canvas 6.31（批次 A） */
+  /* surface-hover（最亮实际底）4.87、surface 5.53、canvas 6.31 */
   --spinth-text-3: #9c9ca9;
 
   --spinth-accent: #9d87ff;
@@ -128,7 +128,7 @@
   --spinth-tool-mind: #e879b4;
   --spinth-tool-mind-soft: #3a2230;
 
-  /* 深色本体已对 soft ≥4.89（批次 B 实测）：-ink 别名本体，单源不双份漂移 */
+  /* 深色本体已对 soft ≥4.89（实测）：-ink 别名本体，单源不双份漂移 */
   --spinth-tool-hand-ink: var(--spinth-tool-hand);
   --spinth-tool-shape-ink: var(--spinth-tool-shape);
   --spinth-tool-text-ink: var(--spinth-tool-text);

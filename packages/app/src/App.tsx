@@ -212,7 +212,7 @@ export function App() {
         {loading && initError ? (
           // 初始化失败出口：IndexedDB 禁用/配额满等——
           // 此前永远停在「正在恢复画布…」无提示无重试。
-          // 呈现收敛到共享 ErrorState（批次 A · A2）：role=alert + 标题聚焦 +
+          // 呈现收敛到共享 ErrorState：role=alert + 标题聚焦 +
           // 详情可滚；文案顺序「标题→建议→详情」
           <div className="absolute inset-0 z-10 bg-canvas">
             <ErrorState
