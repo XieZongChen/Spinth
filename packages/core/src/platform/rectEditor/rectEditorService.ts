@@ -140,6 +140,11 @@ export class RectEditorService extends Disposable {
     return this.vm.debugEdgeDirs;
   }
 
+  /** dev 调试：各边热区厚度（世界 px）——短件让位的读数（specs/sequence-diagram §19.6） */
+  get __edgeZones(): Array<{ dir: HandleDir; thickness: number }> {
+    return this.vm.debugEdgeZones;
+  }
+
   /** 只沿纵轴缩放的件（resizeAxis 探针，specs/sequence-diagram §3.5）：吸附只取纵向
    *  分量、不出左右边热区。能力位式读法，无类型分支 */
   private verticalOnlyOf(id: string): boolean {

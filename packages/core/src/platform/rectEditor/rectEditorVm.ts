@@ -18,6 +18,11 @@ const CORNERS: HandleDir[] = ['nw', 'ne', 'se', 'sw'];
 const EDGES: HandleDir[] = ['n', 'e', 's', 'w'];
 /** 边缘热区厚度（屏幕像素）：hover 出 ns/ew-resize 光标，按下走对应边缩放 */
 const EDGE_HOT_SIZE = 10;
+/** 短件让位（specs/sequence-diagram §19.6）：选中件的边在屏幕上短于 EDGE_HOT_SIZE +
+ *  本值时，热区按「屏幕边长 − 本值」收窄，保证两条对边热区之间至少留这么厚的中段
+ *  可拖（热区各伸入件内 t/2）——16px 高的激活条按固定 10 算中段只剩 6px、缩放
+ *  ≤ 0.625× 时为 0（拖条身只会拖成缩放）。边长 ≥ 18px 的件逐值不变 */
+const EDGE_HOT_MIN_BODY = 8;
 /** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/05 §8——2026-10-16
  *  自 n 边中点迁移：与四向连接点 24px 外移位冲突） */
 export const ROTATE_HANDLE_OFFSET = 20;
@@ -143,6 +148,16 @@ export class RectEditorVm {
     return [...this.edgeZones].filter(([, z]) => z.hitArea !== null).map(([dir]) => dir);
   }
 
+  /** dev 调试：各边热区厚度（世界 px；不生效的边不在列）——短件让位的读数 */
+  get debugEdgeZones(): Array<{ dir: HandleDir; thickness: number }> {
+    return [...this.edgeZones]
+      .filter(([, z]) => z.hitArea !== null)
+      .map(([dir, z]) => {
+        const a = z.hitArea as Rectangle;
+        return { dir, thickness: dir === 'n' || dir === 's' ? a.height : a.width };
+      });
+  }
+
   /** dev 调试：旋转柄世界坐标（E2E 定位用）+ 可见性（入口隐藏时 visible=false——
    *  坐标照算，柄不渲染、不命中，specs/rotate-hide） */
   get debugRotateHandle(): { x: number; y: number; visible: boolean } | null {
@@ -224,17 +239,25 @@ export class RectEditorVm {
     // 边缘热区：hitArea 位于该 Graphics 的本地系（root 无位移 → 即世界系），
     // 沿边居中、随 redraw（选中/缩放视图变化）同步更新；θ≠0 隐藏（docs/05 §8
     // 降级——旋转态只出四角，边缩放开口方向的轴对齐语义已失真）
-    const t = EDGE_HOT_SIZE / s;
     const axisAligned = th === 0;
+    // 短件让位：厚度 = min(EDGE_HOT_SIZE, max(0, 屏幕边长 − EDGE_HOT_MIN_BODY))，
+    // 不足时为 0（该边不生效，只留四角）
+    const hot = (screenLen: number): number =>
+      Math.min(EDGE_HOT_SIZE, Math.max(0, screenLen - EDGE_HOT_MIN_BODY)) / s;
+    const tn = hot(r.height * s);
+    const te = hot(r.width * s);
     for (const [dir, z] of this.edgeZones) {
-      if (!axisAligned || (this.verticalOnly && (dir === 'e' || dir === 'w'))) {
-        z.hitArea = null;
-        continue;
+      z.hitArea = null;
+      if (!axisAligned || (this.verticalOnly && (dir === 'e' || dir === 'w'))) continue;
+      if (dir === 'n' && tn > 0) {
+        z.hitArea = new Rectangle(r.x, r.y - tn / 2, r.width, tn);
+      } else if (dir === 's' && tn > 0) {
+        z.hitArea = new Rectangle(r.x, r.y + r.height - tn / 2, r.width, tn);
+      } else if (dir === 'w' && te > 0) {
+        z.hitArea = new Rectangle(r.x - te / 2, r.y, te, r.height);
+      } else if (dir === 'e' && te > 0) {
+        z.hitArea = new Rectangle(r.x + r.width - te / 2, r.y, te, r.height);
       }
-      if (dir === 'n') z.hitArea = new Rectangle(r.x, r.y - t / 2, r.width, t);
-      else if (dir === 's') z.hitArea = new Rectangle(r.x, r.y + r.height - t / 2, r.width, t);
-      else if (dir === 'w') z.hitArea = new Rectangle(r.x - t / 2, r.y, t, r.height);
-      else z.hitArea = new Rectangle(r.x + r.width - t / 2, r.y, t, r.height);
     }
 
     if (!this.rotateDot.visible) {
