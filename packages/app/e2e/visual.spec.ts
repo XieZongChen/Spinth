@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { barPick, createRect } from './helpers/widgetProbeE2e';
 import type { Probe } from './helpers/mindProbeE2e';
+import {
+  buildSequenceSample,
+  expectSequenceSample,
+  SEQ_SAMPLE_CLIP,
+} from './helpers/sequenceSampleE2e';
 
 /**
  * 视觉快照回归（docs/15 §4，盘点 P3——此前像素级视觉验证为零）：
@@ -887,5 +892,32 @@ test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行
   // 内容 bbox = x 100..700 / y 100..560，外扩 24（页坐标 y = 世界 + 顶栏 44）
   await expect(page).toHaveScreenshot('container-sample.png', {
     clip: { x: 76, y: 120, width: 648, height: 508 },
+  });
+});
+
+test('视觉快照 @visual：时序图样本（登录时序：3 生命线 + actor 头 + 6 消息 + 自消息 + 激活条 + alt 片段 + 分隔线，specs/sequence-diagram §11.3）', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const docId = `e2e-vis-sequence-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await ready(page);
+  const sample = await buildSequenceSample(page);
+
+  // fail-fast 数据断言（清点 + 逐件文档真值）；样本紧贴底部工具坞上方——坞的几何变了
+  // 这条先红，不让基线静默收进坞身
+  await expectSequenceSample(page, sample);
+  const dock = await page.locator('[data-spinth-toolbar]').boundingBox();
+  expect(dock).not.toBeNull();
+  expect(dock!.y).toBeGreaterThanOrEqual(SEQ_SAMPLE_CLIP.y + SEQ_SAMPLE_CLIP.height + 8);
+
+  await page.keyboard.press('Escape'); // 清选区 / 收 ActionBar
+  await page.keyboard.press('Escape');
+  await page.mouse.move(1380, 100); // 指针移出截图区（悬停反馈不入镜）
+  await page.waitForTimeout(200);
+
+  // 内容 bbox = x 160..1040 / y 12..732，外扩 24（顶到画布上沿；页坐标 y = 世界 + 顶栏 44）
+  await expect(page).toHaveScreenshot('sequence-sample.png', {
+    clip: SEQ_SAMPLE_CLIP,
   });
 });
