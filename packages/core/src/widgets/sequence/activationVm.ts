@@ -33,15 +33,18 @@ export class ActivationVm extends BaseWidgetVm<ActivationData & IRect> {
   }
 
   override render(prev: ActivationData & IRect, next: ActivationData & IRect): void {
-    // 纯平移快速路径：只有尺寸变了才重画（局部系原点 = 矩形中心）
+    // 纯平移快速路径：只有尺寸变了才重画。局部系原点 = 矩形左上（applyRootTransform
+    // 的 pivot 式约定：pivot = 中心、position = 中心，FrameVm 同款）——按「原点 = 中心」
+    // 画条会被 pivot 再挪一次，整条偏 (−宽/2, −高/2)，而 getBounds / 命中读数据矩形
+    // 照常正确，只有像素能发现
     if (!this.rendered || prev.width !== next.width || prev.height !== next.height) {
       this.g.clear();
       if (next.width > 0 && next.height > 0) {
         const w = next.width;
         const h = next.height;
-        this.g.rect(-w / 2, -h / 2, w, h).fill({ color: hexToNum(ACTIVATION_FILL) });
+        this.g.rect(0, 0, w, h).fill({ color: hexToNum(ACTIVATION_FILL) });
         this.g.setStrokeStyle({ width: 1, color: hexToNum(ACTIVATION_BORDER) });
-        this.g.rect(-w / 2, -h / 2, w, h).stroke();
+        this.g.rect(0, 0, w, h).stroke();
       }
     }
     this.rendered = true;

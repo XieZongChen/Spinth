@@ -115,3 +115,38 @@ describe('ActivationVm：命中与配色', () => {
     expect(vm.hitTestPoint(far)).toBe(false);
   });
 });
+
+describe('ActivationVm：渲染落点（像素与 getBounds 同位）', () => {
+  it('首帧 / 拖拽预览 / 缩放预览下画出来的条都以数据矩形的中心为视觉中心', () => {
+    // 局部系原点 = 矩形左上（applyRootTransform 的 pivot 式约定，FrameVm 同款）；
+    // 曾按「原点 = 中心」画条，再被 pivot 挪一次 → 整条偏 (−宽/2, −高/2)，文档矩形、
+    // 命中、编辑框却全对（它们读数据矩形）——只有像素能发现
+    const { vm } = make();
+    vm.flushUpdate();
+    const centre = (): { x: number; y: number } => {
+      const b = vm.root.getBounds();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const near = (a: number, b: number): void => expect(Math.abs(a - b)).toBeLessThan(0.6);
+
+    let c = centre(); // 数据矩形 (295, 300, 10, 80) 的中心
+    near(c.x, 300);
+    near(c.y, 340);
+
+    vm.applyDragPreview(DATA_RECT, 10, 40);
+    c = centre();
+    near(c.x, 310);
+    near(c.y, 380);
+
+    vm.applyResizePreview(DATA_RECT, { x: 295, y: 300, width: 10, height: 160 });
+    c = centre(); // 顶不动、向下加长 → 中心下移 40
+    near(c.x, 300);
+    near(c.y, 380);
+
+    vm.flushUpdate();
+    vm.render(vm.state, vm.state); // 全量渲染归位
+    c = centre();
+    near(c.x, 300);
+    near(c.y, 340);
+  });
+});
