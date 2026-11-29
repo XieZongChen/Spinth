@@ -71,6 +71,48 @@ describe('textAnchorOf（锚点单源）', () => {
     expect(textAnchorOf(down, { textRatio: 0.5, textSide: 'above' }, H).y).toBe(50);
   });
 
+  it('自消息环（selfLoop）：above 锚在上横段上方、below 锚在下横段下方——四种朝向都在环外侧', () => {
+    // 点序 = 起点锚 → 外侧拐点 → 外侧拐点 → 终点锚（routeSelfLoop），轴 x = 300、环深 30
+    const loop = (dx: 1 | -1, y0: number, y1: number) => [
+      { x: 300, y: y0 },
+      { x: 300 + dx * 30, y: y0 },
+      { x: 300 + dx * 30, y: y1 },
+      { x: 300, y: y1 },
+    ];
+    const A = { textRatio: 0.5, textSide: 'above' as const, selfLoop: true };
+    const B = { textRatio: 0.5, textSide: 'below' as const, selfLoop: true };
+    // 右开：向下拖时上横段是 pts[0→1]，向上拖时是 pts[2→3]
+    near(textAnchorOf(loop(1, 272, 332), A, H).x, 315);
+    near(textAnchorOf(loop(1, 272, 332), A, H).y, 272 - OFF);
+    near(textAnchorOf(loop(1, 332, 272), A, H).x, 315);
+    near(textAnchorOf(loop(1, 332, 272), A, H).y, 272 - OFF);
+    // 左开同理（标签在环顶、轴的左侧）
+    near(textAnchorOf(loop(-1, 272, 332), A, H).x, 285);
+    near(textAnchorOf(loop(-1, 332, 272), A, H).x, 285);
+    near(textAnchorOf(loop(-1, 332, 272), A, H).y, 272 - OFF);
+    // below：下横段下方
+    near(textAnchorOf(loop(1, 272, 332), B, H).y, 332 + OFF);
+    near(textAnchorOf(loop(1, 332, 272), B, H).y, 332 + OFF);
+    near(textAnchorOf(loop(1, 272, 332), B, H).x, 315);
+    // 没有 selfLoop 标记的同形折线维持竖直段退化规则（通用连线逐值不变）
+    near(textAnchorOf(loop(1, 272, 332), { textRatio: 0.5, textSide: 'above' }, H).x, 330 + OFF);
+  });
+
+  it('短环（高差 10）的标签仍在环顶上方、不横跨两条横段；textRatio 映射到横段的 25%–75%', () => {
+    const short = [
+      { x: 300, y: 272 },
+      { x: 330, y: 272 },
+      { x: 330, y: 282 },
+      { x: 300, y: 282 },
+    ];
+    const a = textAnchorOf(short, { textRatio: 0.5, textSide: 'above', selfLoop: true }, H);
+    near(a.y, 272 - OFF);
+    expect(a.y + H / 2).toBeLessThan(272); // 盒底 = 锚 + 盒高 / 2 = 272 − 留隙 < 上横段
+    // 线性映射：t = 25% + 50% × ratio——整段可滑、两端各让开拐点 7.5px
+    near(textAnchorOf(short, { textRatio: 0.2, textSide: 'above', selfLoop: true }, H).x, 310.5);
+    near(textAnchorOf(short, { textRatio: 0.8, textSide: 'above', selfLoop: true }, H).x, 319.5);
+  });
+
   it('斜线：沿单位左法向偏移（方向 (0.6, 0.8) 的 above = (+0.8, −0.6) × 距离）', () => {
     const diag = [
       { x: 0, y: 0 },

@@ -278,6 +278,26 @@ test('Q-6 自消息：同轴纵向拖 ≥ 8 → ELBOWED 四点环朝按下侧；
   near(left.points[0]![0], 625);
   near(left.points[1]![0], 595); // 朝左
 
+  // 自消息的侧别文字锚在环外侧——上横段（y = 200，x 625 → 595）上方：文字盒中心在
+  // 横段中点、盒底离横段一个留隙。按竖直段方向退化时标签会落进环里压住轴
+  await page.evaluate(
+    (id) =>
+      (
+        window as unknown as {
+          __spinthDebug: {
+            __debug: { engine: { getModelById(i: string): { update(p: unknown): void } } };
+          };
+        }
+      ).__spinthDebug.__debug.engine
+        .getModelById(id)!
+        .update({ text: '<p>校验</p>' }),
+    left.id,
+  );
+  await expect.poll(async () => (await lineKnockoutOf(page))?.width ?? 0).toBeGreaterThan(10);
+  const label = (await lineKnockoutOf(page))!;
+  near(label.x + label.width / 2, 610, 1);
+  expect(label.y + label.height).toBeLessThanOrEqual(200 - 3);
+
   // 纵向间距 5（< 8）：不画环，落定取消
   const base = await modelCountOf(page);
   await drawGesture(page, [302, 400], [302, 405]);

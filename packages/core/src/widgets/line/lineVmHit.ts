@@ -33,6 +33,7 @@ export function hitTestLineText(
   root: Container,
   state: LineData,
   textSprite: Text | null,
+  selfLoop = false,
 ): boolean {
   if (!textSprite || !textSprite.visible) return false;
   const lx = p.x - root.x;
@@ -41,7 +42,7 @@ export function hitTestLineText(
     state.points.map((q) => ({ x: q[0], y: q[1] })),
     state.lineType,
   );
-  const c = textAnchorOf(pts, state, textSprite.height);
+  const c = textAnchorOf(pts, { ...state, selfLoop }, textSprite.height);
   const pad = lineTextIsOffLine(state) ? 0 : KNOCKOUT_PADDING;
   const w = textSprite.width + pad * 2;
   const h = textSprite.height + pad * 2;

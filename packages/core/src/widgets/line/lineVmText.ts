@@ -73,6 +73,27 @@ const centeredBox = (c: IPt, width: number, height: number): ILineTextBox => ({
 export const lineTextIsOffLine = (style: Pick<LineData, 'textSide'>): boolean =>
   style.textSide === 'above' || style.textSide === 'below';
 
+/** 锚点与文字盒的样式入参：数据里的侧别 / 位置 + 调用方按 vm 轴消息种类给的 selfLoop
+ *  （两端锚在同一条轴上的环；不是数据字段） */
+export type LineTextStyle = Pick<LineData, 'textRatio' | 'textSide'> & {
+  selfLoop?: boolean;
+};
+
+/** 环的识别容差（世界 px）：两端让位最多差一个线端留隙——条边让位只覆盖一端时，
+ *  首末点与两拐点的 x 各差 ≤ 5，环仍是环 */
+const LOOP_EPS = 5;
+
+/** 自消息环的两条横段（点序 = 起点锚 → 外侧拐点 → 外侧拐点 → 终点锚，routeSelfLoop）：
+ *  首末点同轴、两条横段平行。返回上 / 下横段；不是这个形状返回 null */
+function selfLoopSegments(pts: IPt[]): { top: [IPt, IPt]; bottom: [IPt, IPt] } | null {
+  if (pts.length !== 4) return null;
+  const [p0, p1, p2, p3] = pts as [IPt, IPt, IPt, IPt];
+  const flat = (a: IPt, b: IPt): boolean => Math.abs(a.y - b.y) <= LOOP_EPS;
+  if (Math.abs(p0.x - p3.x) > LOOP_EPS || !flat(p0, p1) || !flat(p2, p3)) return null;
+  if (Math.abs(p1.x - p2.x) > LOOP_EPS) return null;
+  return p0.y <= p2.y ? { top: [p0, p1], bottom: [p2, p3] } : { top: [p2, p3], bottom: [p0, p1] };
+}
+
 /**
  * 线上文字锚点单源（specs/sequence-diagram §4.9）——渲染、编辑框（lineTextEditor
  * 的 getRect）、文字命中（lineVmHit）三处共用：
@@ -82,20 +103,27 @@ export const lineTextIsOffLine = (style: Pick<LineData, 'textSide'>): boolean =>
  *   y 负向）；路径朝左（dir.x < 0）时翻转——近水平线段的「上方」恒为**视觉**上方，
  *   右→左画的消息与左→右同款；竖直线段的侧别退化为沿线一侧（向下 = above 在右侧、
  *   向上在左侧）。文字不旋转。
+ * - 自消息环（selfLoop）：侧别恒在环外侧——above 锚在上横段上方、below 锚在下横段
+ *   下方。中点落在竖直段上再按「向下在右、向上在左」退化，一半朝向的标签会落进环
+ *   内压住轴或激活条，短环的标签还会横跨两条横段。textRatio 映射到该横段的
+ *   25%–75%（两端让开拐点），文字仍可沿横段滑动。
  * boxHeight 由调用方给：渲染与命中 = Text 实测高，编辑期 = 编辑器框高（编辑框没有
  * Text 节点；框比文字 bbox 高一圈，用文字高会让编辑框压线）。
  */
-export function textAnchorOf(
-  pts: IPt[],
-  style: Pick<LineData, 'textRatio' | 'textSide'>,
-  boxHeight: number,
-): IPt {
+export function textAnchorOf(pts: IPt[], style: LineTextStyle, boxHeight: number): IPt {
   const { point, dir } = pointAtRatio(pts, style.textRatio);
   if (!lineTextIsOffLine(style)) return point;
+  const off = boxHeight / 2 + KNOCKOUT_PADDING;
+  const segs = style.selfLoop ? selfLoopSegments(pts) : null;
+  if (segs) {
+    const above = style.textSide === 'above';
+    const [a, b] = above ? segs.top : segs.bottom;
+    const t = 0.25 + 0.5 * Math.min(1, Math.max(0, style.textRatio ?? 0.5));
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (above ? -off : off) };
+  }
   const len = Math.hypot(dir.x, dir.y) || 1;
   const sign = (style.textSide === 'above' ? 1 : -1) * (dir.x < 0 ? -1 : 1);
-  const off = (boxHeight / 2 + KNOCKOUT_PADDING) * sign;
-  return { x: point.x + (dir.y / len) * off, y: point.y - (dir.x / len) * off };
+  return { x: point.x + (dir.y / len) * off * sign, y: point.y - (dir.x / len) * off * sign };
 }
 
 /** 镂空矩形、文字盒与文字锚点（drawLine 纯几何部分）：
@@ -118,6 +146,8 @@ export function computeLineTextKnockout(
     textEditing: boolean;
     editorFrame: { width: number; height: number } | null;
     textNode: Text;
+    /** 自消息环：侧别文字锚在环外侧横段上（调用方按 vm 的轴消息种类给） */
+    selfLoop?: boolean;
   },
 ): {
   knockout: Rectangle | null;
@@ -128,14 +158,15 @@ export function computeLineTextKnockout(
   const plain = htmlToPlainText(style.text || '');
   const hasText = plain.trim().length > 0;
   const offLine = lineTextIsOffLine(style);
+  const anchorStyle: LineTextStyle = { ...style, selfLoop: opts.selfLoop };
   let textAnchor: IPt | null = null;
   let textBox: ILineTextBox | null = null;
   if (opts.textEditing && opts.editorFrame) {
-    textAnchor = textAnchorOf(pts, style, opts.editorFrame.height);
+    textAnchor = textAnchorOf(pts, anchorStyle, opts.editorFrame.height);
     textBox = centeredBox(textAnchor, opts.editorFrame.width, opts.editorFrame.height);
   } else if (hasText) {
     applyLineTextStyle(opts.textNode, plain, style);
-    textAnchor = textAnchorOf(pts, style, opts.textNode.height);
+    textAnchor = textAnchorOf(pts, anchorStyle, opts.textNode.height);
     const pad = offLine ? 0 : KNOCKOUT_PADDING;
     textBox = centeredBox(
       textAnchor,

@@ -59,7 +59,14 @@ export class LineTextEditor extends Disposable {
       fontSize?: number;
       textColor?: string;
       textSide?: 'above' | 'below';
+      startNodeId: string | null;
+      endNodeId: string | null;
     };
+    // 自消息环（两端锚在同一节点上的轴消息）：编辑框与画布文字同锚在环外侧横段
+    const selfLoop =
+      vm.isAxisMessage?.() === true &&
+      data.startNodeId !== null &&
+      data.startNodeId === data.endNodeId;
     const pts = data.points.map((p) => ({ x: p[0], y: p[1] }));
     const plain = htmlToPlainText(data.text || '');
     // 会话局部状态（闭包隔离：begin 抢占旧会话的 onExit 不波及本次）
@@ -83,7 +90,7 @@ export class LineTextEditor extends Disposable {
       // 重取 getRect 重定位）
       getRect: () => {
         // ratio 取会话局部值：新建文字锚定到双击位置（与首次内容写入合并落库）
-        const c = textAnchorOf(pts, { ...data, textRatio: ratio }, frameHeight);
+        const c = textAnchorOf(pts, { ...data, textRatio: ratio, selfLoop }, frameHeight);
         return { x: c.x, y: c.y, width: 0, height: 0 };
       },
       getContent: () => (plain.trim() ? data.text : '<p></p>'),

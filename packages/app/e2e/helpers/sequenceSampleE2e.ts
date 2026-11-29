@@ -51,7 +51,7 @@ export const SEQ_SAMPLE = {
   ],
   messages: [
     // 跨轴消息：from / to 是两端轴，y 是按下高度（终点高度锁定为起点高度）；
-    // 自消息（from = to）在轴右侧按下，y → y2 纵向拖出，textRatio 把标签放到环的顶段上方（0.15 时左沿贴着服务端条边）
+    // 自消息（from = to）在轴右侧按下，y → y2 纵向拖出（标签缺省锚在环的上横段上方）
     // xs = 落定的 points 各点 x：该高度上有激活条的两端停在条边（轴 x），无条的轴内让出一个线端留隙（轴 ∓ 5）
     { from: USER, to: CLIENT, y: 112, kind: '同步消息', text: '输入账号密码', xs: [295, 625] },
     { from: CLIENT, to: SERVER, y: 192, kind: '同步消息', text: '登录请求', xs: [620, 940] },
@@ -62,7 +62,6 @@ export const SEQ_SAMPLE = {
       y2: 332,
       kind: '同步消息',
       text: '校验',
-      textRatio: 0.2,
       xs: [940, 970, 970, 940],
     },
     { from: SERVER, to: CLIENT, y: 352, kind: '返回消息', text: '令牌', xs: [940, 620] },
@@ -155,10 +154,7 @@ export async function buildSequenceSample(page: Page): Promise<SequenceSampleIds
     messageIds.push(line.id);
   }
   for (const [i, m] of s.messages.entries()) {
-    await updateDoc(page, messageIds[i]!, {
-      text: `<p>${m.text}</p>`,
-      ...('textRatio' in m ? { textRatio: m.textRatio } : {}),
-    });
+    await updateDoc(page, messageIds[i]!, { text: `<p>${m.text}</p>` });
   }
 
   // alt 片段：拖框落定后选中并回选择工具；标题直写守卫文本

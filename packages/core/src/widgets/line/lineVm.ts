@@ -157,6 +157,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       textEditing: this._textEditing,
       editorFrame: this._editorFrame,
       textNode,
+      selfLoop: this.axisKind === 'self', // 环的侧别文字锚在外侧横段上
     });
     // 文字盒：骑线 = 镂空矩形；侧别文字不切线但盒仍在（胶囊手柄与 lineKnockout 探针的参照）
     this._lastKnockout = textBox;
@@ -301,7 +302,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   /** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6 批次 3）。
    *  bbox 与渲染镂空同源：Text 实测尺寸 + KNOCKOUT_PADDING 外扩 */
   hitTestText(p: Point): boolean {
-    return hitTestLineText(p, this.root, this.state, this.textSprite);
+    return hitTestLineText(p, this.root, this.state, this.textSprite, this.axisKind === 'self');
   }
 
   /** 文字滑移视觉预览（零模型写——手势期铁律 docs/00 ④；松手落库 textRatio）。
