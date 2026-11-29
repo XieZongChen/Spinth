@@ -2,6 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../app';
 import { nudgeSelected } from '../alignCommands';
+import { composeCascadeLookup } from '../widgets/sequence/sequenceCascade';
 
 /**
  * 对齐/分布命令层守卫（docs/05 §7；2026-10-10 审计补测——此前仅 E2E 护栏）：
@@ -401,6 +402,88 @@ describe('随行件与条边让位（specs/sequence-diagram §1.2 G-11 / §9.6 �
       'reattach:L1',
       'stopCapturing',
     ]);
+  });
+
+  /** 与组合根同款的级联查找（composeCascadeLookup）：reconcileParents 内部依次调
+   *  容器归属与激活条绑定重判——微移的绑定重判经它生效，命令层不另开入口 */
+  function composedCascade(h: H) {
+    const frame = {
+      isFrame: () => false,
+      childIds: () => [] as string[],
+      expandForCascade: (ids: string[]) => ids,
+      reconcileParents: vi.fn(() => h.order.push('reconcileFrame')),
+      adoptByLanding: () => {},
+      computeLayerClamps: () => [] as Array<{ id: string; zOrder: string }>,
+      createMarqueeFrameFilter: () => null,
+    };
+    const seq = {
+      expandActivations: (ids: string[]) =>
+        ids.flatMap((i) => [...(i === 'L1' ? ['B1'] : []), ...(i === 'L2' ? ['B2'] : [])]),
+      barsOf: () => [] as string[],
+      reconcileActivations: vi.fn(() => h.order.push('reconcileSeq')),
+      adoptActivationsByLanding: () => {},
+      onHostGeomChanged: () => {},
+    };
+    return { lookup: composeCascadeLookup(frame as never, seq as never), seq };
+  }
+
+  it('微移（线身上下键）：生命线参与时随行激活条按宿主 delta 同事务位移；绑定重判经级联查找、在关窗之前（§7.2 线身上下键行）', () => {
+    const h = harness(['L1']);
+    const lifeline = { x: 300, y: 100, width: 120, height: 600 };
+    const bar = { x: 355, y: 300, width: 10, height: 80 };
+    const base = { x: 100, y: 100, width: 50, height: 50 };
+    h.addShape('L1', lifeline);
+    h.addShape('S', base); // 未选中的旁观件
+    h.addShape('B1', bar); // 未选中的随行条
+    const w = inject(h);
+    const { lookup, seq } = composedCascade(h);
+    w.cascade = lookup;
+
+    nudgeSelected(h.sdk as never, 3, 10, false);
+
+    expect(h.commitDrag.get('L1')).toHaveBeenCalledWith(lifeline, 3, 10);
+    expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, 3, 10); // 随宿主同 delta
+    expect(seq.reconcileActivations).toHaveBeenCalledTimes(1);
+    const [ids, rectOf] = seq.reconcileActivations.mock.calls[0]! as unknown as [
+      string[],
+      (id: string) => Rect,
+    ];
+    expect(ids).toEqual(['L1']); // 只判展开前选区（随行条不判）
+    expect(rectOf('L1')).toEqual({ x: 303, y: 110, width: 120, height: 600 }); // 初值 + delta
+    expect(rectOf('B1')).toEqual({ x: 358, y: 310, width: 10, height: 80 }); // 随行件同款算术
+    expect(rectOf('S')).toEqual(base); // 未位移的件 = 当前矩形
+    // 随行位移与绑定判定都在事务内、关窗之前
+    expect(h.order).toEqual([
+      'transact:enter',
+      'commitDrag:L1',
+      'commitDrag:B1',
+      'reconcileFrame',
+      'reconcileSeq',
+      'transact:exit',
+      'stopCapturing',
+    ]);
+  });
+
+  it('微移：选区里是激活条自己（绑定到未选中的生命线）——归中判定对它重跑，rectOf = 初值 + delta', () => {
+    const h = harness(['B1']);
+    const bar = { x: 355, y: 300, width: 10, height: 80 };
+    h.addShape('B1', bar);
+    h.addShape('L1', { x: 300, y: 100, width: 120, height: 600 }); // 未选中的宿主
+    const w = inject(h);
+    const { lookup, seq } = composedCascade(h);
+    w.cascade = lookup;
+
+    nudgeSelected(h.sdk as never, 3, 0, false);
+
+    expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, 3, 0);
+    const [ids, rectOf] = seq.reconcileActivations.mock.calls[0]! as unknown as [
+      string[],
+      (id: string) => Rect,
+    ];
+    expect(ids).toEqual(['B1']);
+    expect(rectOf('B1')).toEqual({ x: 358, y: 300, width: 10, height: 80 });
+    expect(h.order.indexOf('reconcileSeq')).toBeGreaterThan(h.order.indexOf('commitDrag:B1'));
+    expect(h.order.indexOf('reconcileSeq')).toBeLessThan(h.order.indexOf('stopCapturing'));
   });
 
   it('激活条自身参与对齐：急刻重路由打到它绑定的生命线（宿主未动，几何取宿主自己的）', () => {

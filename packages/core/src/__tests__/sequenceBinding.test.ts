@@ -9,6 +9,7 @@ import { SpatialIndex } from '../platform/spatial/spatialIndex';
 import { ServiceRegistry, type Token } from '../platform/registry/serviceRegistry';
 import { Tokens } from '../tokens';
 import { WIDGET_RUNTIME } from '../widgetRuntime';
+import { nudgeSelected } from '../alignCommands';
 import { createEngineForTest } from './helpers/createEngineForTest';
 import type { IBaseWidgetVm } from '../types';
 import type { IRect } from '../common/geometry';
@@ -122,6 +123,23 @@ async function makeEnv(widgets: Doc[]) {
     engine.transact(() => seq.adoptActivationsByLanding(ids));
     history.stopCapturing();
   };
+  /** 键盘微移（线身上下键）：走真 nudgeSelected——位移 + 归属 + 绑定重判同事务 */
+  const nudge = (ids: string[], dx: number, dy: number) => {
+    for (const v of vmEngine.getAllVms()) v.flushUpdate();
+    nudgeSelected(
+      {
+        viewport: { editable$: new BehaviorSubject(true) },
+        selector: { selected$: new BehaviorSubject(ids) },
+        vmEngine,
+        engine,
+        history,
+        cascade: compose(seq),
+      } as never,
+      dx,
+      dy,
+      false,
+    );
+  };
   envs.push(() => {
     seq.dispose();
     vmEngine.dispose();
@@ -138,13 +156,12 @@ async function makeEnv(widgets: Doc[]) {
     doc,
     drag,
     adopt,
+    nudge,
   };
 }
 
-type Env = Awaited<ReturnType<typeof makeEnv>>;
-
 /** 纯容器 + 激活条的复合查找（等价组合根的 sdk.cascade，这里没有容器语义） */
-function compose(env: Env) {
+function compose(seq: SequenceService) {
   const frame = {
     isFrame: () => false,
     childIds: () => [] as string[],
@@ -154,7 +171,7 @@ function compose(env: Env) {
     computeLayerClamps: () => [] as Array<{ id: string; zOrder: string }>,
     createMarqueeFrameFilter: () => null,
   };
-  return composeCascadeLookup(frame, env.seq);
+  return composeCascadeLookup(frame, seq);
 }
 
 describe('绑定写入：拖放（§5.1 / §5.2）', () => {
@@ -184,6 +201,32 @@ describe('绑定写入：拖放（§5.1 / §5.2）', () => {
     expect(env.doc('b1')).toMatchObject({ x: 295, y: 350, lifelineId: 'l1' });
     env.drag('b1', 3, 0);
     expect(env.doc('b1')).toMatchObject({ x: 295, y: 350, lifelineId: 'l1' });
+  });
+
+  describe('键盘微移（线身上下键，真 nudgeSelected；§7.2「绑定中被 reconcile 归中」）', () => {
+    it('← 微移已绑定的条：被归中抵消——净位移为零，绑定不变', async () => {
+      const env = await makeEnv([L1, barAt('b1', 300, { lifelineId: 'l1' })]);
+      env.nudge(['b1'], 3, 0);
+      expect(env.doc('b1')).toMatchObject({ x: 295, y: 300, lifelineId: 'l1' });
+    });
+
+    it('↓ 微移挪出轴段下沿：解绑；一步 undo 位置与绑定一起回', async () => {
+      const env = await makeEnv([L1, barAt('b1', 300, { lifelineId: 'l1' })]);
+      env.nudge(['b1'], 0, 420); // 条 300…380 → 720…800，与轴段 136…700 不再重叠
+      expect(env.doc('b1')).toMatchObject({ x: 295, y: 720 });
+      expect(env.doc('b1').lifelineId).toBeUndefined();
+      expect(env.seq.expandActivations(['l1'])).toEqual([]);
+      env.history.undo();
+      expect(env.doc('b1')).toMatchObject({ x: 295, y: 300, lifelineId: 'l1' });
+    });
+
+    it('↑ 微移把轴段外的条挪进轴段：绑上并归中', async () => {
+      const env = await makeEnv([L1, barAt('b1', 300, { y: 720 })]); // 轴底 700 之下
+      expect(env.doc('b1').lifelineId).toBeUndefined();
+      env.nudge(['b1'], 0, -50); // → 670…750，与轴段有纵向重叠
+      expect(env.doc('b1')).toMatchObject({ x: 295, y: 670, lifelineId: 'l1' });
+      expect(env.seq.expandActivations(['l1'])).toEqual(['b1']);
+    });
   });
 
   it('多条生命线命中：取 zOrder 最上者', async () => {
@@ -228,7 +271,7 @@ describe('随行：展开与查询（§5.3 / §5.4 / §5.5）', () => {
 
   it('删生命线经复合查找连带删条；删条后 barsOf 即空，undo 复活时绑定仍在、redo 可用', async () => {
     const env = await makeEnv([L1, L2, barAt('b1', 300, { lifelineId: 'l1' })]);
-    const cascade = compose(env);
+    const cascade = compose(env.seq);
     expect(cascade.expandForCascade(['l1'])).toEqual(['l1', 'b1']);
     env.engine.removeByIds(cascade.expandForCascade(['l1']));
     expect(env.engine.getModelById('b1')).toBeUndefined();

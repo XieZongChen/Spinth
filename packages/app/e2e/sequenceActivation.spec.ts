@@ -521,3 +521,95 @@ test('补充：缩放只改高度（宽恒 10、x 不变）；← 微移绑定�
   expect(await canUndoOf(page), '恢复不产生撤销项').toBe(false);
   await cleanupDoc(page, docId);
 });
+
+test('§7.2 再点一次已选中的激活条：无操作（选区不变、不进编辑、几何不变）；框选擦过条身入选', async ({
+  page,
+}) => {
+  const docId = docIdOf('reclick-marquee');
+  await setup(page, docId, [{ id: 'qa', x: AX - 60 }], [bar('b1', AX, 300)]);
+  await clickWorld(page, AX, 340); // 条身 → 选中
+  await expect.poll(() => selectedIdsOf(page)).toEqual(['b1']);
+  const b0 = (await activationDoc(page, 'b1'))!;
+  await clickWorld(page, AX, 340); // 再点一次：激活条没有「再点进入」的编辑态
+  await page.waitForTimeout(300);
+  expect(await selectedIdsOf(page)).toEqual(['b1']);
+  await expect(page.locator('textarea')).toHaveCount(0);
+  expect(await activationDoc(page, 'b1')).toEqual(b0);
+
+  // 框选（空白处按下拖出）：擦过条身与轴段 → 条与生命线都入选（相交即入选，§7.2 框选行）
+  await page.keyboard.press('Escape');
+  await expect.poll(() => selectedIdsOf(page)).toEqual([]);
+  await dragWorld(page, 150, 250, 450, 430);
+  expect([...(await selectedIdsOf(page))].sort()).toEqual(['b1', 'qa']);
+  await cleanupDoc(page, docId);
+});
+
+test('§7.2 删除：消息单删只删自己；删生命线时既有消息解绑不删', async ({ page }) => {
+  const docId = docIdOf('delete');
+  await setup(page, docId, [
+    { id: 'qa', x: AX - 60 },
+    { id: 'qb', x: BX - 60 },
+  ]);
+  await pressMessageTool(page);
+  const m1 = await drawMessage(page, [AX + 2, 300], [BX - 2, 300]);
+  await backToCursor(page);
+
+  // 消息单删
+  await clickWorld(page, 460, 300);
+  await expect.poll(() => selectedIdsOf(page)).toEqual([m1.id]);
+  await page.keyboard.press('Delete');
+  await expect.poll(() => modelCountOf(page)).toBe(2);
+  expect(await linesOf(page)).toEqual([]);
+  expect((await lifelinesOf(page)).length).toBe(2);
+
+  // 删生命线 → 另一条消息解绑（起点失宿）但线还在
+  await pressMessageTool(page);
+  const m2 = await drawMessage(page, [AX + 2, 360], [BX - 2, 360]);
+  await backToCursor(page);
+  await clickWorld(page, AX, 118); // qa 的头框
+  await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await lifelinesOf(page)).length).toBe(1);
+  const unbound = (await lineDoc(page, m2.id))!;
+  expect(unbound.startNodeId ?? null).toBeNull();
+  expect(unbound.endNodeId).toBe('qb');
+  // 一步 undo：生命线回来、消息重新锚定
+  await undo(page);
+  await expect.poll(async () => (await lifelinesOf(page)).length).toBe(2);
+  expect((await lineDoc(page, m2.id))!.startNodeId).toBe('qa');
+  await cleanupDoc(page, docId);
+});
+
+test('§7.2 对齐：两条顶边不齐的生命线「顶对齐」→ 随行激活条按宿主 delta 位移、消息保持锚定', async ({
+  page,
+}) => {
+  const docId = docIdOf('align');
+  await openBoardDoc(page, docId);
+  await engineAdd(page, [
+    { id: 'qa', type: 'LIFELINE', label: 'qa', x: AX - 60, y: 100, width: 120, height: 520 },
+    { id: 'qb', type: 'LIFELINE', label: 'qb', x: BX - 60, y: 130, width: 120, height: 520 },
+    bar('ba', AX, 300, { lifelineId: 'qa' }),
+    bar('bb', BX, 330, { lifelineId: 'qb' }),
+  ]);
+  await pressMessageTool(page);
+  const m = await drawMessage(page, [AX + 2, 360], [BX - 2, 360]);
+  await backToCursor(page);
+  await page.keyboard.press('Escape');
+
+  // 框选只擦过两条头框（y 90…150）：轴段上的条与 y = 360 的消息都不入框
+  await dragWorld(page, 200, 90, 800, 150);
+  expect([...(await selectedIdsOf(page))].sort()).toEqual(['qa', 'qb']);
+  const bb0 = (await activationDoc(page, 'bb'))!;
+  await page.locator('[data-spinth-action-bar] button[aria-label="顶对齐"]').click();
+  await expect
+    .poll(async () => (await lifelinesOf(page)).map((l) => l.y).sort())
+    .toEqual([100, 100]);
+  // qb 上移 30：它的条随行同 delta；qa 是基准（零 delta），条不动
+  const bb = (await activationDoc(page, 'bb'))!;
+  expect(bb.y).toBe(bb0.y - 30);
+  expect(bb.lifelineId).toBe('qb');
+  const mAfter = (await lineDoc(page, m.id))!;
+  expect(mAfter.startNodeId).toBe('qa');
+  expect(mAfter.endNodeId).toBe('qb');
+  await cleanupDoc(page, docId);
+});
