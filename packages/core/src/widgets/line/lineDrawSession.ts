@@ -205,15 +205,21 @@ export class LineDrawSession extends Disposable {
       // 态——指示器本身不可命中）
       // 分隔线（freeEnds）两端自由，不出连接点反馈。读探针而不是 this.policy——
       // 那是上一次按下时定格的值，切走工具后还留着
-      const hit = this.host.getDrawPolicy?.()?.freeEnds
-        ? null
-        : hitWidget(this.vmEngine, this.viewport, e.world);
-      if (hit) {
+      const policy = this.host.getDrawPolicy?.();
+      const hit = policy?.freeEnds ? null : hitWidget(this.vmEngine, this.viewport, e.world);
+      // 消息策略（requireAxisTargets）只认轴宿主：hitWidget 的容差环按世界 AABB 算，
+      // 片段内部空白到包围盒的距离恒为 0，会被拾成目标——按下路径本就被「无端口不建线」
+      // 拦下，悬停却出四个连接点（specs/sequence-diagram §19.6）。通用连线工具不动
+      const target =
+        hit && policy?.requireAxisTargets && !isAxisHost(this.vmEngine.getVmById(hit.id))
+          ? null
+          : hit;
+      if (target) {
         // 连线工具目标反馈：紧贴轮廓锚点；轴宿主 = 轴上指针高度的单点
         this.host.overlay?.showDrawFeedback(
-          hit.id,
-          hit.geom,
-          JOINS.indexOf(this.pickOf(hit, e.world).join),
+          target.id,
+          target.geom,
+          JOINS.indexOf(this.pickOf(target, e.world).join),
           e.world,
         );
       } else {

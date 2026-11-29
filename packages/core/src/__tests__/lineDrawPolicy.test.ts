@@ -29,14 +29,21 @@ import type { JoinDir } from '../widgets/line/lineMathTypes';
 const AXES = { l1: 260, l2: 660 };
 const SHAPE: IRect = { x: 800, y: 100, width: 120, height: 80 };
 
-/** barHalfAt：某条生命线在某高度上的激活条半宽（缺省恒 0 = 无条）——草稿终点的条边让位。
- *  overlay：悬停反馈桩（缺省 null = 不观察；分隔线的悬停门控用例传入） */
+/** barHalfAt：某条生命线在某高度上的激活条半宽（缺省恒 0 = 无条）——草稿终线的条边让位。
+ *  overlay：悬停反馈桩（缺省 null = 不观察；分隔线的悬停门控用例传入）。
+ *  ringOnly：只被容差环拾到的件（严格命中不中——FRAME 的内部空白） */
 function makeHarness(
   policy?: ILineDrawPolicy,
   barHalfAt?: (lifelineId: string, y: number) => number,
   overlay: {
     showDrawFeedback: ReturnType<typeof vi.fn>;
     hideDrawFeedback: ReturnType<typeof vi.fn>;
+  } | null = null,
+  ringOnly: {
+    id: string;
+    type: string;
+    getBounds: () => IRect;
+    getHostGeom: () => { rect: IRect; rotation: number };
   } | null = null,
 ) {
   const yDoc = new Y.Doc();
@@ -132,6 +139,7 @@ function makeHarness(
     // 草稿 / 终线的 vm：applyMove 经 previewRoute 画预览（真实链路由 vmEngine 同步建）
     getVmById: (id: string) =>
       vms.find((v) => v.id === id) ??
+      (ringOnly?.id === id ? ringOnly : undefined) ??
       (yOf(id)
         ? {
             id,
@@ -142,7 +150,7 @@ function makeHarness(
         : undefined),
     getVmByPoint: (p: { x: number; y: number }) =>
       insideShape(p) ? [shape, ...onAxis(p)] : onAxis(p),
-    getVmsInRect: () => [],
+    getVmsInRect: () => (ringOnly ? [ringOnly] : []),
   };
   const setSelected = vi.fn((ids: string[]) => order.push(`select:${ids[0] ?? ''}`));
   const host = {
@@ -555,14 +563,40 @@ describe('分隔线策略：freeEnds（specs/sequence-diagram §4.3 / §6.2，�
     expect(h.order).not.toContain('onSettled');
   });
 
-  it('悬停不出连接点反馈（freeEnds 门控）；消息策略的悬停反馈照常', () => {
+  it('悬停不出连接点反馈（freeEnds 门控）；消息策略只在轴宿主上出反馈', () => {
     const overlay = { showDrawFeedback: vi.fn(), hideDrawFeedback: vi.fn() };
     const d = makeHarness(DIVIDER_POLICY, undefined, overlay);
     d.session.pointerMove(d.evt(905, 105)); // 悬停形状 S
     d.session.pointerMove(d.evt(262, 300)); // 悬停轴
     expect(overlay.showDrawFeedback).not.toHaveBeenCalled();
     const m = makeHarness(MESSAGE_SYNC_POLICY, undefined, overlay);
-    m.session.pointerMove(m.evt(905, 105));
+    m.session.pointerMove(m.evt(905, 105)); // 普通形状：消息只能起在轴上，按下不建线 → 不出反馈
+    expect(overlay.showDrawFeedback).not.toHaveBeenCalled();
+    m.session.pointerMove(m.evt(262, 300)); // 轴宿主：轴上指针高度的单点
     expect(overlay.showDrawFeedback).toHaveBeenCalledTimes(1);
+  });
+
+  it('消息策略悬停在片段内部空白（只被容差环拾到）：非轴宿主不出连接点反馈；通用连线工具照常', () => {
+    // 片段的标题带 ∪ 边框环才是它的命中区，内部空白严格命中不中——但 hitWidget 的容差环
+    // 按世界 AABB 算，内部任一点到包围盒的距离都是 0。按下路径本就被「无端口不建线」
+    // 拦下，悬停却出四个连接点（specs/sequence-diagram §19.6）
+    const FRAME: IRect = { x: 100, y: 100, width: 600, height: 400 };
+    const frame = () => ({
+      id: 'f1',
+      type: 'FRAME',
+      getBounds: () => FRAME,
+      getHostGeom: () => ({ rect: FRAME, rotation: 0 }),
+    });
+    const msgOverlay = { showDrawFeedback: vi.fn(), hideDrawFeedback: vi.fn() };
+    const m = makeHarness(MESSAGE_SYNC_POLICY, undefined, msgOverlay, frame());
+    m.session.pointerMove(m.evt(500, 500)); // 片段内部空白：离两条轴与形状都远
+    expect(msgOverlay.showDrawFeedback).not.toHaveBeenCalled();
+    expect(msgOverlay.hideDrawFeedback).toHaveBeenCalled();
+    // 通用连线工具（无策略）：容器内空白起线的既有行为不变
+    const genOverlay = { showDrawFeedback: vi.fn(), hideDrawFeedback: vi.fn() };
+    const g = makeHarness(undefined, undefined, genOverlay, frame());
+    g.session.pointerMove(g.evt(500, 500));
+    expect(genOverlay.showDrawFeedback).toHaveBeenCalledTimes(1);
+    expect(genOverlay.showDrawFeedback.mock.calls[0]![0]).toBe('f1');
   });
 });

@@ -81,7 +81,7 @@ async function makeEnv(widgets: Doc[]) {
     vpScale$: new BehaviorSubject(1),
   }));
   const vmTokens = new Map<string, Token<IBaseWidgetVm>>();
-  for (const t of ['LIFELINE', 'LINE'] as const) {
+  for (const t of ['LIFELINE', 'LINE', 'ACTIVATION'] as const) {
     registry.register(WIDGET_RUNTIME[t].vmToken, WIDGET_RUNTIME[t].createVm);
     vmTokens.set(t, WIDGET_RUNTIME[t].vmToken);
   }
@@ -183,6 +183,39 @@ describe('切换头部样式：锚定消息保高度（specs/sequence-diagram §
     const after = env.doc('m1');
     expect(after.startPort).toBe(0);
     expect((after.points as Array<[number, number]>)[0]![1]).toBe(172);
+  });
+
+  it('同一事务重判激活条绑定（§19.6）：整条落在旧轴顶下方带内的条解绑、仍有重叠的保持；一步 undo 同回', async () => {
+    const bar = (id: string, y: number, height: number, z: string): Doc => ({
+      id,
+      type: 'ACTIVATION',
+      zOrder: z,
+      lifelineId: 'l1',
+      x: X1 - 5,
+      y,
+      width: 10,
+      height,
+    });
+    const env = await makeEnv([
+      lifeline('l1', X1, 'a1'),
+      lifeline('l2', X2, 'a2'),
+      bar('b-band', 140, 20, 'a3'), // y 140…160：box 轴顶 136 之下、actor 轴顶 172 之上
+      bar('b-over', 150, 100, 'a4'), // y 150…250：与新轴段仍有重叠
+    ]);
+    expect(env.doc('b-band').lifelineId).toBe('l1');
+    expect(env.doc('b-over').lifelineId).toBe('l1');
+
+    env.setHead(['l1'], 'actor');
+    // 此前要等下一次 reconcile（拖动 / 微移 / 对齐）才解绑——绑定与 head 分属两步撤销
+    expect(env.doc('b-band').lifelineId).toBeUndefined();
+    expect(env.doc('b-over').lifelineId).toBe('l1');
+
+    env.history.undo();
+    expect('head' in env.doc('l1')).toBe(false);
+    expect(env.doc('b-band').lifelineId).toBe('l1');
+    env.history.redo();
+    expect(env.doc('l1').head).toBe('actor');
+    expect(env.doc('b-band').lifelineId).toBeUndefined();
   });
 
   it('一步撤销同时回 head / 端口 / points；重做一起回来', async () => {

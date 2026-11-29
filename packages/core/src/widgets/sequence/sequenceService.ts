@@ -177,10 +177,7 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
   adoptActivationsByLanding(ids: string[]): void {
     const engine = this.engine;
     if (!engine) return;
-    const modelRectOf = (id: string): IRect => {
-      const d = engine.getModelById(id)?.toJSON() as Partial<IRect> | undefined;
-      return { x: d?.x ?? 0, y: d?.y ?? 0, width: d?.width ?? 0, height: d?.height ?? 0 };
-    };
+    const modelRectOf = this.modelRectOf;
     const fresh = ids.filter((id) => {
       const vm = this.vmEngine.getVmById(id);
       return !!vm?.anchorFollowHosts && vm.anchorFollowHosts().length === 0;
@@ -223,7 +220,17 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
       engine.getModelById(lineId)?.update(patch as never);
     }
     this.line?.reattach(id, { rect, rotation: 0 });
+    // 激活条随新轴重判绑定（同事务、模型几何——陷阱 13）：整条落在旧轴顶下方那条带里
+    // 的条与新轴段不再重叠，等下一次 reconcile 才解绑会让绑定与 head 分属两步撤销
+    // （specs/sequence-diagram §19.6）
+    this.reconcileActivations(this.expandActivations([id]), this.modelRectOf);
   }
+
+  /** 模型矩形（事务内禁读 vm 几何——粘贴收尾 / 头部样式切换都在事务体里） */
+  private readonly modelRectOf = (id: string): IRect => {
+    const d = this.engine?.getModelById(id)?.toJSON() as Partial<IRect> | undefined;
+    return { x: d?.x ?? 0, y: d?.y ?? 0, width: d?.width ?? 0, height: d?.height ?? 0 };
+  };
 
   /** 轴宿主清单（zOrder 降序 = 多条命中取最上）。轴由 rectOf + 模型 head 算术推导：
    *  事务内不读 vm——生命线与它的条同选同拖时，vm 几何还是拖拽前的旧值 */
