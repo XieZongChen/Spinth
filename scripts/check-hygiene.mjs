@@ -17,6 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import ts from 'typescript';
 
 const ROOT = process.cwd();
 const STAGED = process.argv.includes('--staged');
@@ -124,7 +125,137 @@ function loadLocalRules() {
   }
 }
 
+/**
+ * 日期痕迹规则（docs/15 + AGENTS：注释与 docs 只写当前事实）：
+ * 完整日期与「只到月」都拦；月份 01-12 校验避免误伤 2019-2026 年份区间。
+ * 代码/配置只看注释行（测试标题、时间戳夹具是数据，不是过程痕迹）；docs 全文。
+ * docs/20 的 manifest 示例 createdAt 是格式样例，按路径精确豁免。
+ */
+const DATE_RE = /\b20\d{2}-(?:0[1-9]|1[0-2])(?:-[0-3]\d)?\b/g;
+const TRACE_EXEMPT = new Set(['docs/20-project-file.md']);
+
+function isTraceScoped(file) {
+  if (file === 'AGENTS.md' || file.startsWith('specs/') || TRACE_EXEMPT.has(file)) return false;
+  if (file.startsWith('docs/')) return true;
+  if (file.startsWith('packages/') || file.startsWith('scripts/') || file.startsWith('.github/'))
+    return true;
+  if (!file.includes('/')) {
+    return (
+      /\.(?:ts|tsx|js|mjs|json|yml|yaml|css|html)$/.test(file) ||
+      /^\.(?:prettierignore|gitignore|npmrc|nvmrc|editorconfig)$/.test(file) ||
+      file === 'pnpm-workspace.yaml'
+    );
+  }
+  return false;
+}
+
+/** TS/JS/JSON 用 AST 注释范围；CSS/HTML/YAML 用词法范围；packages 的 md 走全文 */
+function commentRanges(file, text) {
+  if (/\.(?:ts|tsx|js|mjs|json)$/.test(file)) {
+    const kind = file.endsWith('.tsx')
+      ? ts.ScriptKind.TSX
+      : file.endsWith('.ts')
+        ? ts.ScriptKind.TS
+        : file.endsWith('.json')
+          ? ts.ScriptKind.JSON
+          : ts.ScriptKind.JS;
+    try {
+      const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+      const map = new Map();
+      const add = (ranges) => {
+        for (const r of ranges ?? []) map.set(r.pos, r);
+      };
+      const visit = (node) => {
+        add(ts.getLeadingCommentRanges(text, node.pos));
+        add(ts.getTrailingCommentRanges(text, node.end));
+        node.forEachChild(visit);
+      };
+      visit(sf);
+      add(ts.getLeadingCommentRanges(text, sf.endOfFileToken.pos));
+      add(ts.getTrailingCommentRanges(text, sf.endOfFileToken.end));
+      return [...map.values()].map((r) => [r.pos, r.end]);
+    } catch {
+      return [];
+    }
+  }
+  if (file.endsWith('.css')) {
+    return [...text.matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => [m.index, m.index + m[0].length]);
+  }
+  if (file.endsWith('.html')) {
+    return [...text.matchAll(/<!--[\s\S]*?-->/g)].map((m) => [m.index, m.index + m[0].length]);
+  }
+  if (/\.(?:yml|yaml)$/.test(file) || file.startsWith('.') || !file.includes('.')) {
+    const out = [];
+    let off = 0;
+    for (const line of text.split('\n')) {
+      const hash = line.indexOf('#');
+      if (hash >= 0) out.push([off + hash, off + line.length]);
+      off += line.length + 1;
+    }
+    return out;
+  }
+  return [];
+}
+
+function countTraceDates(file, text) {
+  if (!isTraceScoped(file)) return [];
+  const ranges =
+    file.endsWith('.md') || file.startsWith('docs/')
+      ? [[0, text.length]]
+      : commentRanges(file, text);
+  if (ranges.length === 0) return [];
+  const lines = text.split('\n');
+  const starts = [0];
+  for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
+  const lineOf = (pos) => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (starts[mid] <= pos) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return hi;
+  };
+  const hits = new Map();
+  for (const [start, end] of ranges) {
+    const slice = text.slice(start, end);
+    for (const m of slice.matchAll(DATE_RE)) {
+      const line = lineOf(start + (m.index ?? 0)) + 1;
+      if (!hits.has(line)) hits.set(line, (lines[line - 1] ?? '').trim().slice(0, 200));
+    }
+  }
+  return [...hits.entries()].map(([line, snippet]) => ({ line, snippet }));
+}
+
+/** 每次运行先自检：正/负夹具，防止规则被静默改坏 */
+function runSelfTest() {
+  const cases = [
+    ['packages/x.ts', '// 2026-10-17 修复', 1],
+    ['packages/x.ts', '/* 2026-09 */', 1],
+    ['packages/x.ts', 'const s = "2026-10-17";', 0],
+    ['packages/x.test.ts', "it('x 2026-10-17', () => {});", 0],
+    ['.github/workflows/ci.yml', '# 2026-10-17', 1],
+    ['docs/13-roadmap.md', '2026-11 决策 B', 1],
+    ['docs/20-project-file.md', '2026-10-17', 0],
+    ['specs/x.md', '2026-10-17', 0],
+    ['AGENTS.md', '2026-10-17', 0],
+    ['docs/13-roadmap.md', '2019-2026 年间', 0],
+    ['docs/13-roadmap.md', '2026-13', 0],
+  ];
+  for (const [file, text, expected] of cases) {
+    const got = countTraceDates(file, text).length;
+    if (got !== expected) {
+      console.error('[hygiene] self-test 失败：', file, text, '期望', expected, '实得', got);
+      process.exit(1);
+    }
+  }
+  console.log('[hygiene] self-test OK（日期规则 11 例）');
+}
+
 function main() {
+  runSelfTest();
+  if (process.argv.includes('--self-test')) return;
   if (!isGitRepo()) {
     console.log('[hygiene] 非 git 仓库，跳过');
     return;
@@ -148,6 +279,7 @@ function main() {
   }));
 
   const findings = [];
+  const traceFindings = [];
   const seen = new Set();
   const add = (file, reason) => {
     const key = `${file}\0${reason}`;
@@ -164,6 +296,7 @@ function main() {
     }
     const text = readText(file);
     if (text === null) continue;
+    for (const hit of countTraceDates(file, text)) traceFindings.push({ file, ...hit });
     const isDoc = file.startsWith('docs/') || file === 'AGENTS.md';
     const scopedRules = localScopedRules
       .filter((s) => file.startsWith(s.prefix))
@@ -181,16 +314,27 @@ function main() {
     }
   }
 
-  if (findings.length === 0) {
+  if (findings.length === 0 && traceFindings.length === 0) {
     console.log(`[hygiene] OK (${STAGED ? 'staged' : 'tracked'} files)`);
     return;
   }
 
-  console.error('[hygiene] 发现需要处理的仓库卫生问题：');
-  for (const { file, reason } of findings) {
-    console.error(`  - ${file}: ${reason}`);
+  if (findings.length > 0) {
+    console.error('[hygiene] 发现需要处理的仓库卫生问题：');
+    for (const { file, reason } of findings) {
+      console.error(`  - ${file}: ${reason}`);
+    }
+    console.error(
+      '[hygiene] 本机文档/代理文件请移到本机忽略目录；docs 请改写为当前事实，不写历史。',
+    );
   }
-  console.error('[hygiene] 本机文档/代理文件请移到本机忽略目录；docs 请改写为当前事实，不写历史。');
+  if (traceFindings.length > 0) {
+    console.error('[hygiene] 发现日期痕迹（注释/文档只写当前事实）：');
+    for (const { file, line, snippet } of traceFindings) {
+      console.error(`  - ${file}:${line}: ${snippet}`);
+    }
+    console.error('[hygiene] 删除日期；格式样例放 docs/20-project-file.md 或 specs/。');
+  }
   process.exitCode = 1;
 }
 
