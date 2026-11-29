@@ -125,7 +125,7 @@ export function ActionBar() {
   // 单源模式）——任一触发钮展开即顶掉旧面板；schema 重建（换选区/样式回填）
   // 即收起，面板语义属于旧 schema。只读/接管往返（editable 翻 false）也收起：
   // schema 引用未变、useEffect([schema]) 不触发，旧面板会在恢复可写时自动弹回
-  // （返工；bounds 不进依赖——拖拽每帧变会把面板关掉）
+  // （bounds 不进依赖——拖拽每帧变会把面板关掉）
   const [openPopoverId, setOpenPopoverId] = useState<string | null>(null);
   useEffect(() => {
     setOpenPopoverId(null);

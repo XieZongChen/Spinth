@@ -14,7 +14,7 @@ import { docUrl } from './siteBase';
  * 项目菜单（docs/20 §9）：顶栏「导出项目 / 导入项目」入口。
  * busy/error 是组件本地状态（§5.3：不新增 zustand 状态）；core 错误只消费
  * code 映射中文提示，不解析 message；详情 console.error 记录。
- * warning 消费（评审 P1-2）：导出/导入结果的 warning 必须到达用户——导出有
+ * warning 消费：导出/导入结果的 warning 必须到达用户——导出有
  * warning 时保持菜单打开展示；导入有 warning 时不自动导航，用户确认后再打开。
  */
 
@@ -141,7 +141,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
 
   // 关闭即清旧错误/导出提示（开合是新的操作上下文；pendingImport 保留——导入确认
   // 未处理前重开仍可见）。清在关闭沿而非打开沿：导入失败路径 setError +
-  // onOpenChange(true) 同批提交，打开沿清理会把刚设置的 error 一并抹掉（复审 #2）
+  // onOpenChange(true) 同批提交，打开沿清理会把刚设置的 error 一并抹掉（#2）
   useEffect(() => {
     if (open) return;
     setError(null);
@@ -196,7 +196,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
         return;
       }
       downloadBlob(result.blob, result.fileName);
-      // 有 warning 保持菜单打开展示（评审 P1-2：外链未打包等必须到达用户）；
+      // 有 warning 保持菜单打开展示（外链未打包等必须到达用户）；
       //  无 warning 按设计 §9.2 关闭菜单，不写任何 store。onOpenChange(true) 兜底
       //  「菜单已被外部关闭」的窗口（如文件对话框期间的焦点切换）
       if (result.warnings.length > 0) {
@@ -225,7 +225,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
       }
       if (result.warnings.length > 0) {
         // 任何 warning（外链/未引用资产/空项目/flush 未完成）都先展示，
-        // 用户确认「打开新画布」后才导航（评审 P1-2/P2-5：pending 保留到确认）。
+        // 用户确认「打开新画布」后才导航（/P2-5：pending 保留到确认）。
         // onOpenChange(true)：import 由隐藏 input 触发，菜单可能未开——强制打开保证
         // warning 面板必然渲染（用户永远看得到确认入口）
         setPendingImport({ docId: result.docId, warnings: result.warnings });

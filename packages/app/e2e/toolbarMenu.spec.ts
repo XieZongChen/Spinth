@@ -28,7 +28,7 @@ test('常驻二级菜单：工具坞点击激活 → 切默认型 → 建件随�
   // 扩展批起随 core 常量自动增长；E2E 不能直 import @spinth/core：barrel 会把 pixi
   // 拉进 playwright 转译链炸 ESM 互操作）
   // + 两行网格布局（既有设计同款）。宽度/高度双向断言：absolute 无宽容器 + flex-wrap
-  // 曾塌缩成 46px 宽 420px 高单列（揪出），当时唯一上界断言 46≤328 恒真
+  // 曾塌缩成 46px 宽 420px 高单列，当时唯一上界断言 46≤328 恒真
   // 放行——布局守卫必须含下界
   const shapeIds = await page.evaluate(
     () =>
@@ -420,7 +420,7 @@ test('390px 移动端：二级菜单 portal/fixed + 视口 clamp——完全可�
   await waitForSynced(page);
 
   // 激活笔工具（多组面板：颜色+笔宽——此前 absolute 被 overflow-x-auto 裁掉，
-  // 审查实测 flyout.x=-114 完全出屏不可点）
+  // 实测 flyout.x=-114 完全出屏不可点）
   await page.keyboard.press('p');
   const flyout = page.locator('[data-spinth-tool-flyout]');
   await expect(flyout).toBeVisible();

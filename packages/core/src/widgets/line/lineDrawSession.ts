@@ -34,7 +34,7 @@ import type { IHostGeom, IPoint, IRect } from '../../common/geometry';
 import type { LineHoverOverlay } from './lineHoverOverlay';
 import { hitWidget } from './lineHitTest';
 
-/** 拉线过程路由落库节流（外部审查：每个 pointermove 全量写 Yjs 无节流） */
+/** 拉线过程路由落库节流（每个 pointermove 全量写 Yjs 无节流） */
 const DRAW_MOVE_THROTTLE_MS = 34;
 
 const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
@@ -71,7 +71,7 @@ export interface ILineDrawHost {
  * 落点走 resolveAnchorPick 单源（specs/sequence-diagram §4.2）：轴宿主按指针侧
  * 选边、端口 4 位小数；其他宿主与此前逐字节一致（无端口键）。有拉线策略时走
  * 消息路径（lineMessageDraft：草稿不入撤销栈、落定重建终线）。
- * 松手顺序契约（外部审查）：先 flush（终帧必达）再清 drawingId
+ * 松手顺序契约：先 flush（终帧必达）再清 drawingId
  * 再 settle——applyMove 按 drawingId 查 model，先置空会让 flush 静默失效。
  */
 export class LineDrawSession extends Disposable {
@@ -240,7 +240,7 @@ export class LineDrawSession extends Disposable {
     if (!id) return;
     // 松手先冲刷节流中的最后一帧（终帧必达），再做重合判定。
     // 顺序敏感：flush 必须在 drawingId 置空**之前**——applyMove 按
-    // drawingId 查 model，先置空会让 flush 静默失效（外部审查揪出，
+    // drawingId 查 model，先置空会让 flush 静默失效（
     //）：快速拉线（down→move→up <34ms）points 停在初始
     // 同位两点 → 距离 <4 → 整条线被当「未拖出」删除；快速甩尾则终点截断
     this.flush();

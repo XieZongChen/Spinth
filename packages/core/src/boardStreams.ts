@@ -19,7 +19,7 @@ export class BoardOutputs {
   constructor(private readonly host: IBoardStreamHost) {}
 
   /** 组装前输出流兜底（批 B：bridge 订阅早于 composeBoard 完成——null 服务
-   *  读 getter 曾整树崩（ghostSuppressed/editBlocked 实锤族）；各流返回与
+   *  读 getter 曾整树崩（ghostSuppressed/editBlocked 族）；各流返回与
    *  真实初值同源的 BehaviorSubject，组装完成后真值流接管（订阅方拿到的是
    *  fallback 实例的消费者在组装完成前已存在的极早期 bridge 订阅——react
    *  connectBoard 在 onReady 后才挂，实际无消费者，兜底仅防初始化窗口崩溃） */

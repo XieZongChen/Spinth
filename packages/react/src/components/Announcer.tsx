@@ -34,7 +34,7 @@ export function Announcer() {
     prevRef.current = next;
     const text = announcementFor(prev, next);
     // 静默跃迁不清 pending 播报：cleanup 只在卸载（否则建件后的 cursor 回归
-    // 跃迁会把 200ms 防抖窗口内的选中播报吞掉——W4 E2E 实测揪出）
+    // 跃迁会把 200ms 防抖窗口内的选中播报吞掉——W4 E2E 实测）
     if (!text) return;
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {

@@ -66,7 +66,7 @@ test('round-trip（含图片）：导出 → 新文档导入 → 内容/图片�
   const importedDocId = await waitForImportedNav(page, importDocBase);
   await expect.poll(async () => await modelCount(page)).toBe(4);
   await expect.poll(async () => anyImageSprite(page)).toBe(true);
-  // A3 断言补强（评审 P2-9）：类型逐件对齐 + TEXT 内容一致
+  // A3 断言补强：类型逐件对齐 + TEXT 内容一致
   await expect
     .poll(async () => (await widgetTypes(page)).join(','))
     .toBe('IMAGE,SHAPE,STICKY,TEXT');
@@ -137,7 +137,7 @@ test('导入失败：坏 ZIP / 版本过新 / 缺资产 / 坏哈希——错误�
   );
   expect(dbsAfter.filter((n) => n.startsWith('spinth-doc:') && !dbsBefore.includes(n))).toEqual([]);
 
-  // 存储写入失败（评审 P2-9/A7：页面内注入 put 失败 → 用户提示可见）
+  // 存储写入失败（/A7：页面内注入 put 失败 → 用户提示可见）
   await page.getByRole('button', { name: '项目' }).click();
   await expect(page.locator('[data-spinth-project-menu-panel]')).toBeVisible();
   await page.evaluate(() => {
@@ -205,7 +205,7 @@ function buildTamperedZips(goodPath: string): Array<{ path: string; message: Reg
     }),
     message: /图片校验失败/,
   });
-  // 资产条目数超限（评审 P2-9/A7：manifest 声明 257 项 → ASSET_LIMIT 提示）
+  // 资产条目数超限（/A7：manifest 声明 257 项 → ASSET_LIMIT 提示）
   cases.push({
     path: writeZip((m) => {
       const assets = m.assets as Array<Record<string, unknown>>;

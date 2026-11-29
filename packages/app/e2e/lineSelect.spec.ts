@@ -226,7 +226,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
   expect(await page.evaluate(() => document.querySelector('canvas')!.style.cursor)).toBe('default');
 
   // 换选中目标（点选矩形）→ 线手柄全部消失（.6：此前非 LINE 分支漏
-  // hide，端点圆+段条残留在画布上——用户实测截图实锤）
+  // hide，端点圆+段条残留在画布上——用户实测截图）
   await page.mouse.click(460, 340); // A 矩形中心（createTwoRects 返回值同款）
   await page.waitForTimeout(250);
   const s4 = await lineSelectionState(page);

@@ -145,7 +145,7 @@ export class LineTextEditor extends Disposable {
         if (v && v.type === 'LINE') {
           (v as LineVm).setEditorFrame(frame);
           // setEditorFrame 的 drawLine 只改场景图——无渲染 tick 画面会停在旧
-          // 状态（双击后首键前线穿框/双显的窗口期，揪出）
+          // 状态（双击后首键前线穿框/双显的窗口期）
           markRender();
         }
       },

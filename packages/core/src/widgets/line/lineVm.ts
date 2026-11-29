@@ -147,11 +147,10 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
 
     // 线上文字：先取实测尺寸的 Text 节点（决定镂空矩形），再切分路径。
     // 镂空宽用 Text 实测而非字符数估算——中文每字约 1em，0.62 系数会窄 40%，
-    // 线会从文字两端穿过（外部审查揪出）。Text 实例常驻复用（文字不变只挪位置，
+    // 线会从文字两端穿过。Text 实例常驻复用（文字不变只挪位置，
     // 节点拖拽带动连线跟随时不再每帧重建 canvas 栅格化纹理）。
     // 编辑期镂空 = 编辑器框实测矩形：空文字（未落库）即断线，且框含
     // padding/border 比文字 bbox 大一圈——按 bbox 切线会从框边缘穿过
-    //（揪出）
     const textNode = this.ensureTextNode();
     const { knockout, textBox, textAnchor, hasText } = computeLineTextKnockout(pts, style, {
       textEditing: this._textEditing,
@@ -308,7 +307,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   /** 文字滑移视觉预览（零模型写——手势期铁律 docs/00 ④；松手落库 textRatio）。
    *  复用 drawLine 全管线（镂空切分/虚线/箭头随 ratio 重算）。
    *  直绘场景图故尾部自求渲染 tick——此前依赖手势链路顺带 markRender 的
-   *  隐式链，删任何一处上游 show 即真冻结（外部审查 A2） */
+   *  隐式链，删任何一处上游 show 即真冻结（A2） */
   previewTextRatio(ratio: number): void {
     this.drawLine(
       this.state.points.map((p) => ({ x: p[0], y: p[1] })),

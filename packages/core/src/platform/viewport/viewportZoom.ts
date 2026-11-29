@@ -22,7 +22,7 @@ export class ViewportZoom {
   setPageScale(scale: number, focus?: { x: number; y: number }, immediate = false): void {
     const viewport = this.host.viewport;
     const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
-    // P0-7三处数学修正：
+    // 三处数学修正：
     // ① focus 缺省直用 viewport.center——pixi-viewport v6 的 center 本就是世界
     //    坐标（屏幕中心的 toWorld 值），再过一次 toWorld 是二次换算（纯缩放
     //    轨道上恰好幂等掩盖了漂移，平移后 focus 即错位）；
@@ -33,7 +33,7 @@ export class ViewportZoom {
     //    viewport.position 是平移量——同数异义，cmd+0 曾半屏级跳动。
     // 不能省略 position：pixi-viewport AnimatePlugin 在 keepCenter=true 时不 emit
     // 'moved'，vpScale$/vpBounds$ 将永远滞后（setPageScale(1) 后 HUD 显示与 LOD
-    // 联动全部失真，浏览器实测揪出）。
+    // 联动全部失真，浏览器实测）。
     const f = focus ?? viewport.center;
     const ratio = viewport.scale.x / clamped;
     const target = new Point(

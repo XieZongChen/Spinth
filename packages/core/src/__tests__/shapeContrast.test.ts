@@ -17,14 +17,14 @@ import { defaultTextColor } from '../platform/textEngine/theme';
 
 /**
  * 对比度护栏（specs/flowchart-closeout §16）：黑填充（#000000）配默认深字
- * #333333 仅 1.66:1 的返工锁——默认字色随填充自适应（shapeVm 单源）、
+ * #333333 仅 1.66:1 的锁——默认字色随填充自适应（shapeVm 单源）、
  * 文字色板补浅色兜底、白边框定位为深底选项（不逐色硬锁边框 vs 画布）。
  */
 
 describe('contrastRatio（WCAG sRGB）', () => {
   it('黑白极值 21:1；已知组合取两位小数', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBe(21);
-    expect(contrastRatio('#333333', '#000000')).toBe(1.66); // 返工动因
+    expect(contrastRatio('#333333', '#000000')).toBe(1.66); // 动因
     expect(contrastRatio('#4b5563', '#000000')).toBeLessThan(4.5); // 旧色板最亮色在黑底也不达
     expect(contrastRatio('#ffffff', '#000000')).toBeGreaterThanOrEqual(4.5);
   });

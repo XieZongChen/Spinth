@@ -39,7 +39,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
     });
   }, [open]);
 
-  // 统一关闭：收面板 + 焦点回按钮（Escape 与「关闭」按钮同一条路径——复审 #1）
+  // 统一关闭：收面板 + 焦点回按钮（Escape 与「关闭」按钮同一条路径—— #1）
   const closePanel = (): void => {
     setOpen(false);
     buttonRef.current?.focus();
@@ -69,7 +69,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
   }, [open]);
 
   // 打开时焦点移入面板。依赖含 panelStyle：面板「先定位后挂载」，首次打开时
-  // 面板在 panelStyle 就绪后才挂载——只依赖 open 会在挂载前跑一次空聚焦（复审 #1）
+  // 面板在 panelStyle 就绪后才挂载——只依赖 open 会在挂载前跑一次空聚焦（#1）
   useEffect(() => {
     if (open) panelRef.current?.focus();
   }, [open, panelStyle]);
@@ -99,7 +99,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
   const critical = storageStatus.pressure === 'critical';
   const warn = storageStatus.pressure === 'warn';
   const label = failed ? '保存失败' : saving ? '保存中…' : '已保存';
-  // 压力态在可读文本中点名（复审低优 #4：warn 不只靠圆点颜色）
+  // 压力态在可读文本中点名（低优 #4：warn 不只靠圆点颜色）
   const pressureHint = critical ? '空间不足' : warn ? '空间接近上限' : '';
   const ariaLabel = pressureHint ? `${label} · ${pressureHint}` : `${label} · 本地存储详情`;
   const dotClass =

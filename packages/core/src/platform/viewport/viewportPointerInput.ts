@@ -130,7 +130,7 @@ export class ViewportPointerInput extends Disposable {
     // 编辑守卫（docs/10 §4）：只读或物理断网不分发交互（ws 断连不拦——离线可编辑）。
     // up/upoutside 必须放行：拖拽中途断网若吞掉 up，交互状态机（如拉线中）会永久挂起。
     // 断网判定注入（组合根接 NetworkService.editBlocked$——两态单源，
-    // 曾直接读 navigator.onLine 与 keyboard 闸门形成双源，外部审查揪出）
+    // 曾直接读 navigator.onLine 与 keyboard 闸门形成双源）
     if (
       kind !== 'up' &&
       kind !== 'upoutside' &&
@@ -225,7 +225,7 @@ export class ViewportPointerInput extends Disposable {
         // 异步开出内联编辑器，其挂载焦点抢走右键菜单的首项聚焦；右键语境 =
         // contextmenu 菜单（rightdown 通道与 DOM contextmenu 均不受影响）。
         // `button != null` 防卫：pixi 事件对象可能缺省 button（touch/pen 归一
-        // 路径），undefined !== 0 会把合法指针误挡（复审 P2 实锤）
+        // 路径），undefined !== 0 会把合法指针误挡（P2）
         if (
           (kind === 'down' || kind === 'up' || kind === 'upoutside') &&
           e.button != null &&

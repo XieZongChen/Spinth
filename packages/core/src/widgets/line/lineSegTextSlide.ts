@@ -28,7 +28,7 @@ import type { Point } from 'pixi.js';
  * - 段滑移（waypoint，docs/08 §10）：按住段身沿法向平移该段，
  *   松手单事务落库 points + pinned。
  * 两者均经 handleGestureDown 分发（grab 公开）；pointercancel 走 Up 同款
- * 收尾（moved<4 均无副作用，对打断安全，外部审查 S1）。
+ * 收尾（moved<4 均无副作用，对打断安全， S1）。
  * - 拐点拖拽（G-11，specs/flowchart-closeout §6.4）：按住内部拐点横竖自由
  *   移动，相邻段保持正交（moveCorner runs 同步），松手单事务落库 + pinned。
  */
@@ -184,7 +184,7 @@ export class LineSegTextSlide extends Disposable {
     };
     window.addEventListener('pointermove', this.textDragMove);
     window.addEventListener('pointerup', this.textDragUp, { once: true });
-    // pointercancel → Up 同款收尾（moved<4 本就无操作，对打断安全，外部审查 S1）
+    // pointercancel → Up 同款收尾（moved<4 本就无操作，对打断安全， S1）
     window.addEventListener('pointercancel', this.textDragUp);
     return true;
   }
@@ -291,7 +291,7 @@ export class LineSegTextSlide extends Disposable {
     this.overlay.hideSegmentHandles(); // 拖拽中段条由预览路由接管（每帧跟随新段）
     window.addEventListener('pointermove', this.segSlideMove);
     window.addEventListener('pointerup', this.segSlideUp, { once: true });
-    // pointercancel → Up 同款收尾（moved<4 仅恢复段条，对打断安全，外部审查 S1）
+    // pointercancel → Up 同款收尾（moved<4 仅恢复段条，对打断安全， S1）
     window.addEventListener('pointercancel', this.segSlideUp);
     return true;
   }

@@ -50,7 +50,7 @@ export function drawTreeConnectors(
       const cp = layout.positions.get(c.id);
       const cvm = nodeVms.get(c.id);
       if (!cp || !cvm) continue;
-      // side 按物理轴取（审查返工 P1-7）：竖向上分支可在父 x 任意一侧——
+      // side 按物理轴取（P1-7）：竖向上分支可在父 x 任意一侧——
       // cp.x<p.x 判据只在横向成立；org 无侧恒 null
       const side: 'left' | 'right' | null =
         orientation === 'vertical'
@@ -62,7 +62,7 @@ export function drawTreeConnectors(
             : cp.x < p.x
               ? 'left'
               : 'right';
-      // 边色（审查返工 P0-4）：org 不消费分支色——恒 kind.connectorFallback
+      // 边色：org 不消费分支色——恒 kind.connectorFallback
       // （ORG_LINE #64748b）；mind 沿父链继承 + 兜底
       const lineColor = kind.supportsLineColor
         ? c.getLineColor(kind.connectorFallback)

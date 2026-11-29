@@ -42,7 +42,7 @@ export class HistoryService extends Disposable implements IHistoryService {
   }
 
   initialize(): void {
-    // 动态兜底的监听必须先于 UndoManager 注册（外部审查实证的死代码缺陷）：
+    // 动态兜底的监听必须先于 UndoManager 注册（实证的死代码缺陷）：
     // UndoManager 的 afterTransaction handler 同步入栈污染项，若本监听器
     // 注册在后，其运行时 before 已含污染项，截断永不触发。
     this.engine.yDoc.on('afterTransaction', this.onAfterTransaction);
@@ -58,7 +58,7 @@ export class HistoryService extends Disposable implements IHistoryService {
 
   private onAfterTransaction = (tr: Y.Transaction): void => {
     if (!tr.local && tr.origin === null) {
-      // 先切断 captureTimeout 合并窗口（外部审查揪出的漏洞：远端污染若落在本地
+      // 先切断 captureTimeout 合并窗口（的漏洞：远端污染若落在本地
       // 两次编辑的 500ms 窗口内会并入现有栈项，栈长不变、截断不可见），
       // 再保留栈增长截断兜底（防并入发生在 stopCapturing 之前）
       this.um?.stopCapturing();

@@ -14,7 +14,7 @@ import type { IAwarenessState } from './awarenessService';
 
 /**
  * 光标纹理缓存：按 renderer 隔离（色 → 纹理）。模块级单 Map 会跨 renderer 复用
- * 纹理——StrictMode 双挂载销毁旧 renderer 后新实例拿到已销毁纹理（外部审查揪出，
+ * 纹理——StrictMode 双挂载销毁旧 renderer 后新实例拿到已销毁纹理（
  * 双挂载先例）。WeakMap 随 renderer 回收自动释放。
  */
 const cursorTexCache = new WeakMap<object, Map<string, Texture>>();
@@ -85,7 +85,7 @@ export class PeerRenderer extends Container {
 
   /** 状态更新（逐字段比对；pageScale 用于光标尺寸反向补偿）。
    *  keepIdle=true 为纯缩放重排（视口变化触发）——不复活闲置隐藏、不重置计时
-   *  （曾一缩放全部幽灵光标复活，外部审查揪出） */
+   *  （曾一缩放全部幽灵光标复活） */
   update(next: IAwarenessState, pageScale: number, now: number, keepIdle = false): void {
     if (keepIdle) {
       this.rescale(pageScale);
@@ -101,7 +101,7 @@ export class PeerRenderer extends Container {
       this.cursorSprite.texture = cursorTexture(next.userColor, this.renderer);
       this.positionCursor(next.cursorPos, pageScale);
       this.cursorSprite.visible = true;
-      // 名牌：圆角底板 + 超长截断（docs/10 §3 规格；此前裸 Text 偏差——外部审查揪出）
+      // 名牌：圆角底板 + 超长截断（docs/10 §3 规格；此前裸 Text 偏差）
       if (!prev || prev.userName !== next.userName)
         this.redrawNameTag(next.userName, next.userColor);
       this.nameTag.position.set(

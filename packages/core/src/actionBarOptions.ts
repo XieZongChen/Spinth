@@ -37,7 +37,7 @@ export const SHAPE_BORDER_WIDTH_OPTIONS: IActionBarOption[] = [1, 2, 4].map((n) 
 }));
 /** 连线/画笔共用色板（与 PEN_COLOR_PALETTE 同源—— 提名导出消内联双份） */
 export const LINE_PALETTE: readonly string[] = PEN_COLOR_PALETTE;
-/** 文字色板（specs/flowchart-closeout §16 对比度护栏返工）：深色六色（与线色
+/** 文字色板（specs/flowchart-closeout §16 对比度护栏）：深色六色（与线色
  *  板同源）+ 白/浅灰——黑填充（#000000）上默认字色自适应为白后，深色字仍
  *  可显式选回、浅底上浅色字也可达；与 LINE_PALETTE 分源（线色板保持全深色：
  *  白线在白画布不可见，文字底则是形状填充色） */
@@ -58,7 +58,7 @@ export const ARROW_BAR_OPTIONS: IActionBarOption[] = [
 
 /** 行高档位（lineHeight per-实例批：倍数语义；TEXT/STICKY 专属，LINE 不暴露）。
  *  含各类型默认值（TEXT/SHAPE 1.5、STICKY 1.45）——默认档可显可选可切回；
- *  value 匹配不到 option 时触发钮会落 FALLBACK 圆点（揪出） */
+ *  value 匹配不到 option 时触发钮会落 FALLBACK 圆点 */
 export const LINE_HEIGHT_OPTIONS: IActionBarOption[] = [1.2, 1.4, 1.45, 1.5, 1.6, 2.0].map((n) => ({
   id: String(n),
   label: `${n} 倍行高`,

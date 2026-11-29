@@ -83,7 +83,7 @@ export class ContextMenuService extends Disposable {
         return;
       }
       // clientX/Y - canvas 页偏移（offsetX 隐含 target=canvas 的假设，
-      // 落在其他 DOM 子元素上时坐标错误——外部审查提示）
+      // 落在其他 DOM 子元素上时坐标错误——提示）
       const canvas = this.viewport.container?.querySelector('canvas');
       const cr = canvas?.getBoundingClientRect();
       const local = cr
@@ -113,7 +113,7 @@ export class ContextMenuService extends Disposable {
     };
     const onClose = (e: PointerEvent): void => {
       // 菜单项自身的按下不关菜单——否则组件在 down/up 之间被卸载，
-      // 浏览器不再派发 click，菜单项点击全部失效（外部审查实测实锤）
+      // 浏览器不再派发 click，菜单项点击全部失效
       const el = e.target as Element | null;
       if (el?.closest?.('[data-spinth-context-menu]')) return;
       this.close();

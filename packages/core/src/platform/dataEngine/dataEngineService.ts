@@ -91,7 +91,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     // 不连 ws；origin = replayOrigin（不进 undo 栈、不回写 db——origin 纪律）
     const replayOn =
       typeof localStorage !== 'undefined' && localStorage.getItem('spinth.replay') === '1';
-    this.db.ignoreOrigin(REPLAY_ORIGIN); // 回放不回写 db（外部审查揪出：曾致审计日志重复叠加）
+    this.db.ignoreOrigin(REPLAY_ORIGIN); // 回放不回写 db（曾致审计日志重复叠加）
     // 只读标签（docs/21 §4）：writeEnabled === false → db 拒绝一切文档写入
     await this.db.attach(config.docId, this._yDoc, {
       replay: replayOn,

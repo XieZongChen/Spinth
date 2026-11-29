@@ -214,7 +214,7 @@ test.describe('S1-b 横屏左右 inset', () => {
     await noDocHScroll(page);
   });
 
-  // 复审 P2：面板/右键菜单/操作栏都改了安全区 clamp——注入后逐一断言不进
+  //  P2：面板/右键菜单/操作栏都改了安全区 clamp——注入后逐一断言不进
   // 安全区（「改了没测」收口）
   test('S1-c 浮层不进左右安全区：项目菜单/存储面板/右键菜单/操作栏', async ({ page }) => {
     await openBoard(page, `e2e-s1c-${Date.now()}`);

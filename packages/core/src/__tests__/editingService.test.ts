@@ -214,7 +214,7 @@ describe('EditingService 统一编辑会话（docs/17）', () => {
     svc.begin(desc());
     svc.exitActive();
     // 撤：exit 时关窗会把 SHAPE 撑高的锚定线微任务重路由裂成第二 undo 项
-    // （autoHeight E2E 实锤），锁「不关窗」防回归
+    // （autoHeight E2E），锁「不关窗」防回归
     expect(history.stopCapturing).not.toHaveBeenCalled();
     svc.dispose();
   });

@@ -40,7 +40,7 @@ interface ToolFlyoutGroupInput {
 }
 
 interface ToolDef {
-  /** 稳定 id（审查返工 P1-10：React key 用它——树形图切 kind 时 mode 变化
+  /** 稳定 id（P1-10：React key 用它——树形图切 kind 时 mode 变化
    *  不再 remount 按钮/flyout，roving 焦点与锚点不丢） */
   id: string;
   mode: CursorMode;

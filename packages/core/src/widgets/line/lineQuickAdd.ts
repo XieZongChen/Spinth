@@ -143,14 +143,14 @@ export class LineQuickAdd extends Disposable {
     window.addEventListener('pointermove', this.quickDragMove);
     window.addEventListener('pointerup', this.quickDragUp);
     // 触控/笔被打断（来电/手势导航）时 pointerup 不达——cancel 走 Up 同款
-    // 清理与落库，但 moved<4 不触发 quick-add（打断不是点击，外部审查 S1）
+    // 清理与落库，但 moved<4 不触发 quick-add（打断不是点击， S1）
     window.addEventListener('pointercancel', this.quickDragCancel);
   };
 
   private readonly quickDragMove = (e: PointerEvent): void => {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     // 34ms 节流走宿主通道（与 line 工具管线共用——曾直调落库绕过节流，
-    // 每 move 一次 Yjs 全量 points 重写，外部审查 P1）
+    // 每 move 一次 Yjs 全量 points 重写， P1）
     this.host.throttledMove(world);
   };
 
@@ -172,7 +172,7 @@ export class LineQuickAdd extends Disposable {
     if (!moved) {
       if (cancelled) {
         // 打断 ≠ 点击（不 quick-add）也不落库——按下即建的零长草稿线走
-        // settle 删除（复审探针实锤：裸退会让零长线残留模型）
+        // settle 删除（探针：裸退会让零长线残留模型）
         this.host.settle(id);
         return;
       }
@@ -278,7 +278,7 @@ export class LineQuickAdd extends Disposable {
     const cy0 = anchor.y + n.y * (QUICK_ADD_GAP + sb.height / 2);
     // 交替错开（branchSlotOffset）：该边已有 branches 条出线 → 新成员第
     // branches+1 槽（一上一下/一右一左）；落位元素带线但边无出线 → 让第
-    // 1 槽；方向空闲 → 正对（偏移 0）。正对位被分支成员占照样建新（视频实锤）
+    // 1 槽；方向空闲 → 正对（偏移 0）。正对位被分支成员占照样建新（视频）
     const stagger = branches >= 1 ? branches : hit ? 1 : 0;
     const off = branchSlotOffset(stagger, n.x !== 0 ? sb.height : sb.width);
     const cx = n.x !== 0 ? cx0 : cx0 - off; // 垂直方向沿 x 交替，起步「先右」= 取负翻转

@@ -53,7 +53,7 @@ export interface IMindAddButtonsState {
   /** 焦点节点侧向（沿父链继承；isRoot 时恒 right） */
   direction: 'left' | 'right';
   /** 左/右建子按钮的 x 基准边（canvas 局部坐标）：焦点节点边缘与同侧子树
-   *  最远端取外——按钮不再压住子节点（样式审查实测） */
+   *  最远端取外——按钮不再压住子节点（样式实测） */
   slotLeft: number;
   slotRight: number;
 }

@@ -86,7 +86,7 @@ export async function unzipProject(
   archive: Uint8Array,
   limits: ProjectFileLimits,
 ): Promise<IUnzippedProject> {
-  // 压缩包大小限额下沉到解包入口（评审 P2-10）：导入层调用前虽已检查 file.size，
+  // 压缩包大小限额下沉到解包入口：导入层调用前虽已检查 file.size，
   //  直接调用本 API 也必须受同一限额保护
   if (archive.length > limits.archiveBytes) {
     throw new ProjectFileError(

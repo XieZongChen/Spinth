@@ -134,7 +134,7 @@ export class TreeFocusController extends Disposable {
     const { vm, mapModel, node } = f;
     const { root, byId } = buildNavTree(mapModel.root);
     // orientation 读图字段（缺省回 kind 默认）；"视图最近"判据沿**主轴**取区间：
-    // mind horizontal 沿 y；vertical / org top-down 沿 x（审查返工三轮——
+    // mind horizontal 沿 y；vertical / org top-down 沿 x（审查三轮——
     // top-down 曾落 else 用 y 区间，org 同层子 y 全同导致 ↓ 恒选最左子）；
     // org left-right届时应走 y，接口已按 orientation 分派
     const orientation = vm.orientation;

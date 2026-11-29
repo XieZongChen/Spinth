@@ -7,7 +7,7 @@ import { createTypeToEditHandlers } from '../widgets/tree/service/treeTypeToEdit
 
 /**
  * IME 首键竞态：合成首键不得当普通字符全量替换。
- * 审查返工 P0-6 拆分后监听逻辑在 service/treeTypeToEdit.ts（installTypeToEdit
+ *  拆分后监听逻辑在 service/treeTypeToEdit.ts（installTypeToEdit
  * 由 initialize 挂 window 捕获）——测试改为真事件派发（Object.assign 补
  * keyCode 等 init 不可设属性）驱动同款行为。
  */

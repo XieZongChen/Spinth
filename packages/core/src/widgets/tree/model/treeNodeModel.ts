@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
  * - yChildren.observe 的 Yjs delta（retain/delete/insert）→ 内存数组 splice
  *   → childrenChange$（VM 据此增量 build/destroy，不重建整树）；
  * - toJSON 剥离 children（state 只含自身字段）——节点级 observeDeep 若序列化
- *   整棵子树，叶编辑 = 全部祖先 O(子树) 开销（外部审查揪出的乘积版陷阱）。
+ *   整棵子树，叶编辑 = 全部祖先 O(子树) 开销（的乘积版陷阱）。
  */
 
 export interface IMindNodeJson {

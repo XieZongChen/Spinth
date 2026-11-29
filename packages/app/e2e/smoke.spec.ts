@@ -59,7 +59,7 @@ test('创建 → 拖拽 → undo → 刷新恢复', async ({ page }) => {
 
   // 2) cursor 模式拖动该矩形 +140/+60（吸附可能微调，断言位移幅度）。
   //    toScreen 是 canvas 局部坐标，page.mouse 用页坐标——必须补顶栏 44px，
-  //    否则落点偏进选中态 ActionBar 浮层区域被其拦截（2尾-3 落地后实测揪出）
+  //    否则落点偏进选中态 ActionBar 浮层区域被其拦截（2尾-3 落地后实测）
   const center = await page.evaluate(() => {
     // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
     const pub = (
@@ -89,7 +89,7 @@ test('创建 → 拖拽 → undo → 刷新恢复', async ({ page }) => {
 
   // 4) 刷新 → IndexedDB 恢复同一控件（刷新恢复链路）。
   //    先等落盘：undo 也是一次写入，100ms 写聚合窗口内 reload 会丢最后一帧
-  //    （曾因启动新增存储状态异步工作放大此窗口而 flaky，复审 #4）
+  //    （曾因启动新增存储状态异步工作放大此窗口而 flaky， #4）
   await persisted(page);
   await page.reload();
   await waitBoardReady(page);

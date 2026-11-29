@@ -60,7 +60,7 @@ export function useRovingFocus(o: IUseRovingFocusOptions): {
 
   // 每次渲染后：保证恰好一个 tabIndex=0（挂载/动态内容/卸载残留兜底）。
   // autoFocus 只在挂载（含 StrictMode 双跑的首个真实挂载沿）聚焦一次——重渲染
-  // 不再抢焦点（复审 P2：ProjectMenu busy/warning 重渲染曾把焦点从「打开新
+  // 不再抢焦点（P2：ProjectMenu busy/warning 重渲染曾把焦点从「打开新
   // 画布/稍后」等非 roving 按钮拉回菜单项）；后续焦点跟随全靠 focusin
   const autoFocusedRef = useRef(false);
   useEffect(() => {

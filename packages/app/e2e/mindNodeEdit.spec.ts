@@ -148,7 +148,7 @@ test('按下瞬间选中框即落点击节点（编辑器 blur 不抢焦点回�
 });
 
 test('中文输入法首键竞态：合成首键（keyCode 229）不污染文本，落字全量替换', async ({ page }) => {
-  // 回归（读码揪出）：macOS/Chrome 的合成首键 keydown 携带真实字符
+  // 回归（读码）：macOS/Chrome 的合成首键 keydown 携带真实字符
   // 但 keyCode=229、isComposing 尚 false（先于 compositionstart）——旧代码把它
   // 当普通字符 replaceWith：拼音首字母立即落库并同步给协作者，取消合成原文被毁
   const docId = `e2e-mind-ime-${Date.now()}`;

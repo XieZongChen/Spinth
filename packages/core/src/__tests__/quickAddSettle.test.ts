@@ -169,7 +169,7 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
     expect(bench.order).toEqual(['onSettled', 'setSelected:' + bench.addedShapes[0]]);
     expect((l1.store.data.points as Array<[number, number]>)[0]).toEqual([220, 140]);
     // stopCapturing 延后一拍（微任务相）：新建形状首帧几何广播的挂线 reattach
-    // 滞后写并入同一捕获窗 → 一次 quick-add 恒一步 undo（返工）
+    // 滞后写并入同一捕获窗 → 一次 quick-add 恒一步 undo
     await flushMicrotasks();
     expect(bench.order.at(-1)).toBe('stopCapturing');
   });

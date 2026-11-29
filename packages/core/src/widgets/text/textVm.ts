@@ -18,7 +18,7 @@ export const TEXT_FONT = 'sans-serif';
 export const TEXT_FONT_SIZE = 16;
 /** 字号档位表（docs/04 §2 工具默认参数节）：工具坞二级菜单与 ActionBar 字号 popover 共用 */
 // 含 STICKY 默认 15（stickyVm STICKY_FONT_SIZE）——默认档入表可显可选
-// （缺档时触发钮落 FALLBACK 圆点，揪出）
+// （缺档时触发钮落 FALLBACK 圆点）
 export const TEXT_FONT_SIZE_STEPS = [12, 14, 15, 16, 20, 24, 32] as const;
 export const FONT_SIZE_OPTIONS = TEXT_FONT_SIZE_STEPS.map((n) => ({
   id: String(n),

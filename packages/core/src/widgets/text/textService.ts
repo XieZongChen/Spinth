@@ -172,7 +172,7 @@ export class TextService extends Disposable {
             height: 0,
           };
         }
-        // STICKY：编辑框盖满整张便签（揪出「只盖一角」——
+        // STICKY：编辑框盖满整张便签（「只盖一角」——
         // 高度此前由内容撑、空便签 ≈ 一行高）；文字内缩 14px 移交编辑器 padding
         if (vm.type === 'STICKY') {
           return { x: b.x, y: b.y, width: b.width, height: b.height, rotation: theta };

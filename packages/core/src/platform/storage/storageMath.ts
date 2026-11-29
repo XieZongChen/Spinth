@@ -41,7 +41,7 @@ export function formatBytes(value: number | null): string {
   let v = value;
   let unit = 0;
   // 按显示值进位：1048575B 换算 999.99…KB 取整后是 1024，继续进到 1.0 MB
-  // （复审低优 #2：只按原始值 <1024 判断会输出「1024 KB」）
+  // （低优 #2：只按原始值 <1024 判断会输出「1024 KB」）
   while (unit < BYTE_UNITS.length - 1 && displayValue(v) >= 1024) {
     v /= 1024;
     unit += 1;

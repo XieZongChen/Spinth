@@ -11,7 +11,7 @@ import { type IAuditEntry, STORE_ALL, STORE_UPDATES } from './dbSchema';
 
 /** 写聚合窗口：窗口内的 update 收集进缓冲，单事务批量落盘 */
 export const WRITE_FLUSH_MS = 100;
-/** 写失败重试退避上限（docs/16 nit#2，收口）：失败后延迟从
+/** 写失败重试退避上限（docs/16，收口）：失败后延迟从
  *  WRITE_FLUSH_MS 起指数翻倍至此封顶，成功复位——持续失败（如配额满）不再
  *  100ms 热循环刷 console.error */
 export const WRITE_RETRY_MAX_MS = 5000;

@@ -95,7 +95,7 @@ export async function minTarget(locator: Locator, min = 24): Promise<void> {
 }
 
 /**
- * 操作栏内容零溢出（specs/flowchart-closeout §12.4 返工）：容器只查四边不够
+ * 操作栏内容零溢出（specs/flowchart-closeout §12.4）：容器只查四边不够
  * ——flex 单行下子项会挤出容器与视口（实测 390 下 scrollWidth 459 > 374，
  * 导出/删除钮整颗在视口外）。断言：scrollWidth ≤ clientWidth + 1（换行收纳
  * 生效、无隐性横滚）且每个直接子元素的右缘/下缘都在容器内。

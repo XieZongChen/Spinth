@@ -2,7 +2,7 @@ import type { Point } from 'pixi.js';
 import type { IPointerEventInfo, ITreeDragDelegate } from '../../types';
 
 /**
- * 树按下门（docs/11 §6，自 selectorService.onPointerDown 拆出——审查返工
+ * 树按下门（docs/11 §6，自 selectorService.onPointerDown 拆出——审查
  * 400 行拆分，逻辑逐字搬移）：按下在树控件上时的节点级接管分支。
  * 返回结果供宿主落字段（treeDragging/treeDragWasSelected 归 SelectorService，
  * 拆出只搬判定不搬状态）。

@@ -2,7 +2,7 @@ import { isEditableTarget } from '../../../platform/keyboard/shortcuts';
 import type { IViewportService } from '../../../types';
 
 /**
- * 选中态键入 → 进编辑（自 treeService 拆出，审查返工 P0-6 保 400 行铁律；
+ * 选中态键入 → 进编辑（自 treeService 拆出，保 400 行铁律；
  * docs/11 §8 语义逐字迁移）：window keydown/compositionstart 捕获阶段拦下，
  * IME 三重判定防首键竞态。
  */

@@ -26,7 +26,7 @@ function pathClear(
   // 豁免仅当锚点在该障碍**严格内部**：旋转宿主锚点被世界 AABB 包住（真实边
   // 中点 < AABB），首段沿量化法向离开真实矩形后仍在 AABB 内——不豁免则全部
   // 候选被判穿模而 fallback 反向。未旋转锚点在障碍**边上**（内部判定 false）
-  // → 不豁免，保持旧判定（否则「首段穿障碍」的短路由被放行——E2E 回归实锤）
+  // → 不豁免，保持旧判定（否则「首段穿障碍」的短路由被放行——E2E 回归）
   const inInterior = (p: IPt, r: IRect): boolean =>
     p.x > r.x && p.x < r.x + r.width && p.y > r.y && p.y < r.y + r.height;
   const last = path.length - 1;

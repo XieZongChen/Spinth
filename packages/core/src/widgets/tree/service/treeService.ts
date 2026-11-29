@@ -46,7 +46,7 @@ export class TreeService extends Disposable {
     return this.toolCtl.ghostSuppressed$;
   }
   /** dev 调试探针：焦点树的节点几何（实现拆至 debug/treeNodesDebug.ts，
-   *  审查返工 P0-6 保 400 行；specs/tree-diagrams §14.2） */
+   *   保 400 行；specs/tree-diagrams §14.2） */
   get nodesDebug(): ITreeNodesDebugRow[] {
     const f = this.getFocused();
     return f ? collectTreeNodesDebug(f.vm, f.mapModel.root) : [];
@@ -146,7 +146,7 @@ export class TreeService extends Disposable {
     // 捕获阶段拦下按键，避免同一按键又被工具快捷键消费（既有设计靠编辑器吃键，
     // spinth 无「选中态 DOM 编辑器」，改在捕获阶段 stopPropagation）
     // （node/无 DOM 环境下 SDK 仍可构造：与 viewportService 的 navigator 守卫同款）
-    // 选中态键入 → 进编辑（实现拆至 service/treeTypeToEdit.ts，审查返工 P0-6
+    // 选中态键入 → 进编辑（实现拆至 service/treeTypeToEdit.ts，
     // 保 400 行；语义逐字迁移：捕获拦键 + IME 首键三重判定）
     if (typeof window !== 'undefined') {
       this.addDisposable(
@@ -250,7 +250,7 @@ export class TreeService extends Disposable {
   getFocusedOrientation(): TreeOrientation | null {
     const f = this.getFocused();
     if (!f) return null;
-    // 与 TreeOrientation 对齐（审查返工三轮）：org 无图字段时回 'top-down'
+    // 与 TreeOrientation 对齐（审查三轮）：org 无图字段时回 'top-down'
     // 而非 'horizontal'——ActionBar 排列项仅 mind 出（值域 horizontal/vertical），
     // 但接口语义不应把 org 归横，防下一种 org 方向踩坑
     return f.vm.orientation;

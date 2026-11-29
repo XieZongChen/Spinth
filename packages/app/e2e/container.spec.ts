@@ -336,7 +336,7 @@ test('C-10 容器在子之下：置顶后点子元素命中子元素 + zOrder �
     pub.bringToFront();
   });
   await page.waitForTimeout(300);
-  // 层级断言（审查返工强化）：置顶后容器 key 仍小于全部子元素
+  // 层级断言（审查强化）：置顶后容器 key 仍小于全部子元素
   let pair = await vmStates(page);
   const fTop = pair.find((s) => s.id === frame.id)!;
   const cTop = pair.find((s) => s.id === child.id)!;
@@ -345,7 +345,7 @@ test('C-10 容器在子之下：置顶后点子元素命中子元素 + zOrder �
   await page.mouse.click(180, 180 + TOP_BAR);
   await expect.poll(() => selectedIds(page)).toEqual([child.id]);
 
-  // 审查返工 P1 场景：先有形状（低 zOrder）、后画容器（高 zOrder 盖住形状）、
+  // 审查 P1 场景：先有形状（低 zOrder）、后画容器（高 zOrder 盖住形状）、
   // 再把形状拖进容器——归属写入同事务把容器钳到子之下（否则白底盖住形状）
   //（ids 顺序 = 入参顺序：先 shape 后 frame——shapeId 取第一个）
   const [shapeId] = await engineAdd(page, [

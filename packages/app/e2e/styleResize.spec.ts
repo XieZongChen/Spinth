@@ -205,7 +205,7 @@ test('SHAPE 缩放手势期异指针 up：不提前提交、不偷监听，真�
 
   // 真实鼠标拖 SE 角中途，第二设备/第二指在 window 冒泡一个异 pointerId 的
   // up：不得终止手势（once 监听被它偷走会提前提交中间几何并清抑制，真松手
-  // 再被当「单击已选中」误进编辑——审查 P2 实锤形态）。
+  // 再被当「单击已选中」误进编辑——审查 P2 形态）。
   const corner = await worldToScreen(page, s0.x + s0.width, s0.y + s0.height);
   await page.mouse.move(corner.x, corner.y);
   await page.mouse.down();

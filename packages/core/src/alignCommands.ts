@@ -147,7 +147,7 @@ export function collectCollapsedParticipants(
 }
 
 /** 单个选中项的对齐参与解析（schema 可用性与命令参与集的**单源**，
- *  审查处置：双份判定会漂移）：锚定线（任一端绑定宿主——位置由锚定系统拥有：
+ *  处置：双份判定会漂移）：锚定线（任一端绑定宿主——位置由锚定系统拥有：
  *  宿主在集内被移动时经 anchor-follow 自动重路由跟随，宿主不动则不动，
  *  docs/05 §7）返回 null；自由线携带 points 快照（落库走 points 平移而非
  *  commitDrag——LINE 的 commitDrag 是 §4.4 例外的空操作，与「线不可整体
@@ -192,7 +192,7 @@ function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignPart
  *  transact 之后（Yjs 观察者相 vm.state 已同步刷新，可取准确 bounds）、
  *  stopCapturing 之前（其事务经 captureTimeout 窗口并入同一撤销项）——若留给
  *  onStateChanged$ 微任务相（渲染后才广播）则裂成第二个 undo 项
- *  （E2E 实测揪出）；微任务相的重复 reattach 被 points 同值
+ *  （E2E 实测）；微任务相的重复 reattach 被 points 同值
  *  跳过拦下（lineAnchorFollow）。 */
 function applyGeometryDeltas(
   ctx: IBoardCommandHost,

@@ -247,7 +247,7 @@ test.describe('W4 屏读语义（specs/a11y-closeout §8）', () => {
       '[data-spinth-action-bar] button',
     ];
     // 显式 aria-label 断言限定规格 §8.4 点名的三组（顶栏/工具坞/缩放）——
-    // 复审 P1：title 回退会让裸 title 按钮在名称断言里假绿；ActionBar 的
+    //  P1：title 回退会让裸 title 按钮在名称断言里假绿；ActionBar 的
     // 控件名走 schema label（PopoverControl/ActionControl 自带），不在点名表
     const needsLabel = new Set([
       'header button',
@@ -307,7 +307,7 @@ test('右键已选中件不开内联编辑器（指针主键过滤显式断言�
   const menu = page.locator('[data-spinth-context-menu]');
   await expect(menu).toBeVisible();
   // 右键不再走「单击激活」路径：无 contenteditable 获得焦点（此前右键会异步
-  // 开出 TipTap 编辑器并抢走菜单首项聚焦，probe 实锤）
+  // 开出 TipTap 编辑器并抢走菜单首项聚焦，probe）
   await page.waitForTimeout(250);
   const state = await page.evaluate(() => ({
     editableFocused: !!document.activeElement?.closest?.('[contenteditable]'),

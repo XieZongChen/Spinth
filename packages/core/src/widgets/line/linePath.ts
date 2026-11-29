@@ -11,7 +11,7 @@ import { clipSegmentToRect, pathLength, segmentDirection } from './lineGeometry'
  * points 中可能残留 ELBOWED 时代的拐点（切型不重写 points——数据保留让切回
  * ELBOWED 可恢复/重路由），渲染/命中/几何一律按视觉语义取退化路径。曾因虚线
  * 切分沿残留拐点逐段切分，直线切虚线「变回」折线、且切型视觉无差异
- * （揪出）。
+ *。
  */
 export function effectivePath(pts: IPt[], lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE'): IPt[] {
   if (lineType === 'CURVE') return flattenCurve(curveControlPoints(pts));

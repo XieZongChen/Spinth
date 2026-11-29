@@ -127,7 +127,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.selected$.subscribe(() => this.subscribeSelectedVms()),
       // 选中元素被删（undo 删除/远端删除——不走 removeSelected 的路径）：
       // 从选区剔除已删 id，否则选区框没人重画、残留在原位置
-      // （拖出成新图后 undo：新图被回滚，框留在原地，揪出）
+      // （拖出成新图后 undo：新图被回滚，框留在原地）
       this.engine.onModelRemoved$.subscribe((ids) => {
         const dead = new Set(ids);
         if (this.selected$.value.some((id) => dead.has(id))) {
@@ -209,7 +209,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     const top = hits[0];
     // 脑图节点级拖拽优先于整图拖拽（docs/11 §6）：按下在非根节点 → MindService
     // 接管本次指针序列；根节点/未命中节点落回下方通用路径（整图拖拽/框选）。
-    // 判定体拆至 selectorTreeGate（审查返工 400 行拆分，逻辑逐字搬移）
+    // 判定体拆至 selectorTreeGate（审查 400 行拆分，逻辑逐字搬移）
     if (top && isTreeWidgetType(top.type) && this.treeDragDelegate) {
       const gate = treePointerDown(
         this.treeDragDelegate,
@@ -346,7 +346,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.getRefLine().hideMatches();
       this.syncSelectionVm();
       // 未拖动且按下时就已选中 = 单击已选中元素 → 激活编辑（docs/05 §3；
-      // 原实现提前 return 导致该路径不可达——线上文字实测揪出，TEXT 编辑同受益）。
+      // 原实现提前 return 导致该路径不可达——线上文字实测，TEXT 编辑同受益）。
       // 单选限定：多选/编组整组态下再点成员
       // 是「确认选区」语义，不应打开该件编辑器（其余成员仍选中态却出了编辑框）。
       // 手柄手势抑制同拦本分支：多指下第二指在手势期点已选中件，up 不得激活
@@ -380,7 +380,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   private singleClickActivate = true;
 
   private syncSelectionVm(): void {
-    // 同步逻辑拆至 syncSelectionFrame（审查返工 400 行拆分，语义逐字搬移）
+    // 同步逻辑拆至 syncSelectionFrame（审查 400 行拆分，语义逐字搬移）
     syncSelectionFrame({
       selectionVm: this.selectionVm,
       ids: this.selected$.value,

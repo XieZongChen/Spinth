@@ -143,7 +143,7 @@ export async function createDocFromSnapshot(
 /**
  * 旧版（/2，y-indexeddb）迁移读取：库名 = docId（无前缀），store
  * 'updates'，值为增量序列。读入内存（origin=self），**不删旧库**——删除
- * 由 attach 在合并态快照落新库确认后执行（P0-5）。幂等（无旧库返回 false）。
+ * 由 attach 在合并态快照落新库确认后执行。幂等（无旧库返回 false）。
  */
 export async function readLegacyUpdates(
   docId: string,

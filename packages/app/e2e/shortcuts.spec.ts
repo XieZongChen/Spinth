@@ -152,7 +152,7 @@ test('P0-7 缩放锚点：屏幕中心的世界点在缩放前后不动（animat
   await page.mouse.up();
   await expect.poll(async () => (await probe(page)).count).toBe(1);
 
-  // viewportInstance.center 即世界坐标（P0-7 修复的语义单源）
+  // viewportInstance.center 即世界坐标（修复的语义单源）
   const centerWorld = () =>
     page.evaluate(() => {
       const vp = (

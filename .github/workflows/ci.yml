@@ -9,7 +9,7 @@ name: ci
 #   artifact（基线过期/缺失时的重新生成入口）。
 # - multitab：nightly/手动，接管用例 20× 不重试压测（flake 取证层，一次红即红）。
 # 另有 static-node22 轻量 matrix（engines 下限覆盖）。
-# 缘起：揪出「全绿声明漏跑 lint」——门禁必须机器化。
+# 缘起：「全绿声明漏跑 lint」——门禁必须机器化。
 
 on:
   push:

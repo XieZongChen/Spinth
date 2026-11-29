@@ -222,7 +222,7 @@ export class LineAnchorFollow extends Disposable {
   /**
    * 同边自环嵌套档（specs/flowchart-closeout §7.5）——算法本体在
    * lineSelfLoopSpan（§23 <400 铁律；纯函数域供绘制/端点预览共享同源分配，
-   *：预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
+   * 预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
    * 自动错开已取消（决策 B：默认 0.5 单点，显式 port 手动分开）。
    */
   private selfLoopSpans(): ISelfLoopSpans {

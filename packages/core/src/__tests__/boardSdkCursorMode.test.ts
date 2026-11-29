@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../app';
 
 /**
- * 回归（审查实测）：app.setCursorMode 无条件 setSelected([])
+ * 回归（实测）：app.setCursorMode 无条件 setSelected([])
  * ——工具栏重复点击「选择」把选区抹掉，脑图 Tab/Enter 依赖「MIND_MAP 在选区中」
  * 静默失效。守卫：同模式切换不清选区，换工具才清。
  */

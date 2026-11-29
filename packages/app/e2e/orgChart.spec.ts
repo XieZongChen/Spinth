@@ -80,7 +80,7 @@ test('OC-2 父在子跨度居中：根三个子，根中心 x = 首末子中心 
     2;
   expect(Math.abs(mid - (root.worldRect.x + root.worldRect.width / 2))).toBeLessThanOrEqual(2);
 
-  // 多子 ↓ 导航（审查返工三轮）：org top-down 的 spanOf 沿 x——根按 ↓ 应落
+  // 多子 ↓ 导航（审查三轮）：org top-down 的 spanOf 沿 x——根按 ↓ 应落
   // x 最近的子（非恒最左子）。建完三子焦点在 C——先 Escape 清选区点根，
   // 再 ↓（与 OC-3 的编辑器陷阱口径同源）
   const rootCx = root.worldRect.x + root.worldRect.width / 2;
@@ -119,7 +119,7 @@ test('OC-3 方向键：↑ 父 / ↓ 子；折叠徽标点击展开', async ({ p
     o.top + nodeA.worldRect.y + nodeA.worldRect.height / 2,
   );
   await page.waitForTimeout(200);
-  // 焦点保持（审查返工 P0-2 回归锁）：点击后 applySelection 不再把 org
+  // 焦点保持（回归锁）：点击后 applySelection 不再把 org
   // 选中清成无焦点——ActionBar/AddButtons 依赖该焦点
   p = await probe(page);
   expect(p.mindFocus?.nodeId).toBe(nodeA.id);

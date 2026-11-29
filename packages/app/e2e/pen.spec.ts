@@ -61,7 +61,7 @@ test('4.10 画笔可拖：points 整体平移 @timing', async ({ page }) => {
   // 拖笔画：所有 points 平移 (+80,+50)（±2 舍入容差）。
   // **探针自同步 + 手势级重试**（拍板，根治门禁连续红）：
   // 饱和时 Chromium 输入管线会重排/丢弃合成输入——mouseup 插队 move（塌缩成
-  // 按下+抬起）、甚至 down 本身丢失（诊断实锤：frame 停在按下前
+  // 按下+抬起）、甚至 down 本身丢失（诊断：frame 停在按下前
   // 原点，补发 move 也无效）。固定 15ms/60ms 等待对 CI runner 已不够
   // （10-03/10-04 两天两红）。两层防御：
   // ① 每步 move 后等 selectionFrame 探针（世界坐标，拖拽中逐帧跟随）到达
@@ -81,7 +81,7 @@ test('4.10 画笔可拖：points 整体平移 @timing', async ({ page }) => {
           return f !== null && Math.abs(f.x - x) <= 1 && Math.abs(f.y - y) <= 1;
         },
         [ex, ey],
-        // 负载高峰下 renderer 事件积压可达数秒（四连败实锤 2s 不够，
+        // 负载高峰下 renderer 事件积压可达数秒（四连败 2s 不够，
         // frame 停按下前原点且补发/重试均未及恢复）——窗口放大到 8s：积压消化
         // 后事件按序处理，探针必然到位
         { timeout: 8000, polling: 16 },

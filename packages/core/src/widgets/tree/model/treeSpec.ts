@@ -13,7 +13,7 @@ import { branchColorAt } from '../kinds/mind/colors';
 export type { IMindNodeSpec, ITreeNodeSpec };
 
 /** JSON 树 → 嵌套 Y.Map（id 此处生成：树内节点 id 不走 widgets 语义）。
- *  kind 可选（审查返工 P0-4）：缺省 = mind 行为（旧测试兼容）；org kind 下
+ *  kind 可选：缺省 = mind 行为（旧测试兼容）；org kind 下
  *  direction/lineColor 不落盘（specs §4.3 按目标 kind 投影、不写脏字段） */
 export function buildYTree(
   processor: DataProcessor,

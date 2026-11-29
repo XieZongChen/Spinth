@@ -103,7 +103,7 @@ export class TreeNodeVm extends Container {
       .stroke({ color: hexToNum(p.stroke.color), width: p.stroke.width });
     // 焦点节点**不再自画描边**（单层化）：选中视觉统一走
     // SelectionVm 框（getFocusFrame，全元素同一设计语言）——描边+框
-    // 双层叠加曾致「选中态样式异常」（用户实测揪出）
+    // 双层叠加曾致「选中态样式异常」（用户实测）
     this.drawBadge();
     markRender();
   }

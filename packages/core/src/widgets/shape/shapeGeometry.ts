@@ -1,6 +1,6 @@
 /**
  * 形状内接矩形与撑高公式（docs/04 §8.2 / docs/17 §6）——从 shapeVm 抽离的
- * 纯几何单源（🟡-3：shapeVm 544 行破 <400 铁律恶化最重的一刀；
+ * 纯几何单源（-3：shapeVm 544 行破 <400 铁律恶化最重的一刀；
  * textService 测高消费、零 VM 依赖）。
  */
 import type { ShapeType } from '../../types';
@@ -100,7 +100,7 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
     };
   }
   if (shapeType === 'delay') {
-    // D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（🟠：无界侵蚀 ×
+    // D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（无界侵蚀 ×
     // autoHeight 只撑不缩 → 正反馈发散——120 宽 50 字撑到 h=1230、inset 压到 1px）
     const erode = Math.min(h / 4, (w - SHAPE_TEXT_PADDING * 2) / 2);
     return {

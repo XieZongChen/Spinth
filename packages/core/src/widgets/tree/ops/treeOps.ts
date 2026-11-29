@@ -53,7 +53,7 @@ export class TreeOps extends Disposable {
     const { mapModel, node } = f;
     const kind = mapModel.kind;
     const isRoot = node === mapModel.root;
-    // kind 能力位（审查返工 P0-4）：org 不写 direction/lineColor——文案/侧向/
+    // kind 能力位：org 不写 direction/lineColor——文案/侧向/
     // 分支色全部经 kind（org「成员 N」、恒无侧无色），mind 行为不变
     const dir =
       isRoot && kind.supportsSides
@@ -126,7 +126,7 @@ export class TreeOps extends Disposable {
     const idx = parent.children.indexOf(node);
     // 焦点落点先按既有设计 getFocusAfterDelete 规则算好（同侧后兄弟 → 前兄弟 →
     // 递归到父；父为根且该侧删空 → 回根），再落库删除——避免删完拿不到兄弟信息
-    // 焦点落点经 kind 导航策略（审查返工 P1-8：org 用 后兄弟→前→父、
+    // 焦点落点经 kind 导航策略（P1-8：org 用 后兄弟→前→父、
     // 不跨叔；mind 用侧向过滤版——此前 org 走 mind 碰巧兼容）
     const nav = buildNavTree(mapModel.root);
     const navNode = nav.byId.get(node.id);
@@ -206,7 +206,7 @@ export class TreeOps extends Disposable {
    *  不重写任何节点（direction 恒逻辑侧）；kind 不支持的档位与同值 no-op */
   setOrientation(mapId: string, orientation: TreeOrientation): void {
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
-    // kind 防御（审查返工 P0-1）：非树模型无 kind——命令层已守卫，这里兜底
+    // kind 防御：非树模型无 kind——命令层已守卫，这里兜底
     if (!model?.kind) return;
     if (!model.kind.orientations.includes(orientation)) return;
     if (model.yData.get('orientation') === orientation) return;

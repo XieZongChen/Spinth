@@ -204,7 +204,7 @@ export function buildActionBarSchema(
       };
     case 'FRAME':
       // 容器样式五项（specs/container-frame §5.2）——items 拆至
-      // widgets/frame/frameActionBar（审查返工 400 行拆分）
+      // widgets/frame/frameActionBar（审查 400 行拆分）
       return { type: vm.type, items: frameActionBarItems(data) };
     case 'LIFELINE':
       // 生命线：头部样式一项（specs/sequence-diagram §8.2）——items 在

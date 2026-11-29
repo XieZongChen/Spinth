@@ -81,7 +81,7 @@ export interface IMeasurer {
 }
 
 /** 模块级共享实例（只有 ctx + 测量缓存池）；canvas/context 创建有成本，
- * 文本编辑每次节流落库都新建 measurer 是浪费（外部审查揪出） */
+ * 文本编辑每次节流落库都新建 measurer 是浪费 */
 let sharedMeasurer: IMeasurer | null = null;
 
 /** 缓存键文本上限：超长文本（整段正文）重复率低、键内存高，不缓存 */

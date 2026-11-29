@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveLineHover } from '../widgets/line/lineHoverMath';
 
 /**
- * 连线端点/段身 hover 判定单测（返工补——此前该纯函数零单测，
+ * 连线端点/段身 hover 判定单测（补——此前该纯函数零单测，
  * 胶囊高亮索引空间错位因此漏网）：端点 grab / 段身方向光标 / 近形禁拖
  * （锚定相邻段无高亮无光标）/ 过滤后索引空间回归锁。
  */

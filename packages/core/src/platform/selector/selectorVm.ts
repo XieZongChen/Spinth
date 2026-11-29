@@ -20,7 +20,7 @@ export function marqueeRectOf(m: MarqueeState): IRect {
 }
 
 /**
- * 选区框同步（自 selectorService.syncSelectionVm 拆出——审查返工 400 行拆分，
+ * 选区框同步（自 selectorService.syncSelectionVm 拆出——审查 400 行拆分，
  * 逻辑逐字搬移）：空选区/拖拽中隐藏；单选树焦点画节点框；单选连线不画 bbox
  * （U 形线补第四边）；单选件给出选中轮廓时画轮廓（生命线 = 头区 ∪ 轴带，
  * specs/sequence-diagram §3.3）；其余画选中集 union 框。

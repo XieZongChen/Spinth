@@ -12,7 +12,7 @@ import { TREE_ADD_BTN, clampTreeAddSlots } from '../treeAddLayout';
  * bounds/slots 是 canvas 局部坐标（挂 <main> 内直接用，禁止 +TOPBAR_HEIGHT）。
  */
 
-/** 槽位动作：文案随 kind/物理轴（审查返工 P0-3）——org 无侧「添加子主题」；
+/** 槽位动作：文案随 kind/物理轴——org 无侧「添加子主题」；
  *  mind horizontal 左/右（沿用 MindAddButtons 旧文案，mindSelect.spec 等
  *  选择器零迁移）；vertical 上/下 */
 function slotAction(
@@ -67,7 +67,7 @@ export function TreeAddButtons() {
     <>
       {slots.map((s) => {
         // data 属性沿用 mind-add（mobile E2E 选择器依赖）；org child 无侧
-        // → 'child'（审查返工 P0-3：org 槽位唯一，选择器用 child）
+        // → 'child'（org 槽位唯一，选择器用 child）
         const dataKey = s.key === 'child' ? (s.side ?? 'child') : 'sibling';
         return (
           <button

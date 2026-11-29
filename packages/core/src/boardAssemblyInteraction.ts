@@ -226,7 +226,7 @@ export function assembleInteraction(sdk: BoardSDK): void {
     if (!vm) return;
     // θ 用手势参数而非 vm.getRotation()——state 投影是微任务合批，transact
     // 内同步读是旧值（θ 读 0 → samePoints 跳过线写，真写滑到 stopCapturing
-    // 之后的微任务相 → undo 裂项，E2E 实锤）；旋转不改 x/y，localRect 可读
+    // 之后的微任务相 → undo 裂项，E2E）；旋转不改 x/y，localRect 可读
     sdk.lineService?.reattach(id, { rect: vm.getLocalRect(), rotation: theta });
   };
   sdk.lineService.busyProbe = () => sdk.rectEditor?.isResizing ?? false;

@@ -451,7 +451,7 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
   await page.waitForTimeout(200);
 
   // page 级 clip（locator 级 toHaveScreenshot 的 clip 选项被忽略——基线曾是
-  // 整画布 1440×856，specs/flowchart-closeout 返工；rotate 用例同款 page 级写法）
+  // 整画布 1440×856，specs/flowchart-closeout；rotate 用例同款 page 级写法）
   await expect(page).toHaveScreenshot('flowchart-sample.png', {
     clip: { x: 380, y: 224, width: 700, height: 380 }, // 世界 380..1080 / 180..560
   });
@@ -607,10 +607,10 @@ test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交
 
   // 9 条链路（UI 拉线）。起止点沿 A→B 方向各从中心偏移 40px——指针落在
   // 图形区内但不在正中心（nearestJoin 对 dx=dy=0 恒落 top，中心拉线会绕到
-  // 图形上方穿过标题/标签，与 spec §14「侧上方进入」口径相反——审查返工）
+  // 图形上方穿过标题/标签，与 spec §14「侧上方进入」口径相反——审查）
   await page.keyboard.press('l');
   // dir?: [from, to] 单位向量覆盖——默认沿 A→B；竖直/近竖直链路会让线从
-  // 图形区底/顶边出线而横穿自身标签带，覆写为侧向进出（审查返工二轮）
+  // 图形区底/顶边出线而横穿自身标签带，覆写为侧向进出（审查二轮）
   const LINKS: Array<{
     a: [number, number];
     b: [number, number];
@@ -782,7 +782,7 @@ test('视觉快照 @visual：组织架构样本（层级对齐 + 正交总线 + 
   expect(folded).not.toBeNull();
   expect(folded!.hidden).toBe(2); // 两组被折叠
   expect(folded!.visible).toBe(4); // 根 + 三部门
-  // 根无徽标的数据面（审查返工三轮：hiddenCount 不冒泡——根未折叠恒 0，
+  // 根无徽标的数据面（审查三轮：hiddenCount 不冒泡——根未折叠恒 0，
   // 与折叠节点唯一徽标互补，不只靠截图容差）
   const rootRow = await page.evaluate(() => {
     const d = (window as unknown as { __spinthDebug: { __debug: Probe } }).__spinthDebug.__debug;

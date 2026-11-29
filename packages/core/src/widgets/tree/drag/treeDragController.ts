@@ -143,7 +143,7 @@ export class TreeDragController extends Disposable {
     return true;
   }
 
-  // 拖影管理拆至 drag/treeDragGhost.ts（审查返工 P0-6 保 400 行；语义逐字
+  // 拖影管理拆至 drag/treeDragGhost.ts（保 400 行；语义逐字
   // 迁移：惰性创建/快照绝对定位/销毁恢复透明度）。构造器尾部初始化——
   // viewport 参数属性晚于字段初始化
   private readonly ghost_!: TreeDragGhost;
@@ -169,7 +169,7 @@ export class TreeDragController extends Disposable {
       const dy = Math.abs(world.y - this.drag.startWorld.y);
       if (dx >= threshold || dy >= threshold) {
         this.drag.moved = true;
-        this.startGhost(); // 拖动成立才建拖影（按下即建 = 单击闪现拖拽视觉，用户实测揪出）
+        this.startGhost(); // 拖动成立才建拖影（按下即建 = 单击闪现拖拽视觉，用户实测）
       }
     }
     const hit = this.hitDropAnyMap(world, this.drag.mapId, this.drag.nodeId);
@@ -269,7 +269,7 @@ export class TreeDragController extends Disposable {
 
   /** 松手：拖动且命中 → move；拖动未命中 → 拖出成新图；**未拖动（单击）= 焦点
    *  落按下节点**——曾无条件走成新图：点一下子节点整棵子树被拆成新脑图
-   *  （用户实测揪出） */
+   *  （用户实测） */
   /** 手势取消：pointercancel/blur/切工具——只收会话与视觉
    *  （拖影/预览/缓存），不落库不建图；焦点保持按下节点 */
   dragCancel(): void {
@@ -300,7 +300,7 @@ export class TreeDragController extends Disposable {
       const newId = this.treeOps.move(d, hit);
       // 松手重选被拖节点（docs/11 §6 原文「move → 重选中」；move 序列化重建
       // id 全新生成——曾把焦点清空，getFocused 对 null 惰性回退根 →
-      // 拖拽后选中态闪到根节点，用户实测揪出）
+      // 拖拽后选中态闪到根节点，用户实测）
       const destMapId = d.lastTargetMapId ?? d.mapId;
       if (destMapId !== d.mapId) {
         // 跨图搬移：选区切到目标图（selected$ 订阅会先落根，下面覆写）

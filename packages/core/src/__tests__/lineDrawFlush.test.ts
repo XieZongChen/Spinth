@@ -8,7 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 import { LineService } from '../widgets/line/lineService';
 
 /**
- * 线绘制节流的 up-flush 回归（外部审查揪出）：
+ * 线绘制节流的 up-flush 回归：
  * onPointerUp 曾先置空 drawingId 再调 applyMove 冲刷 pendingMove——
  * applyMove 按 drawingId 查 model 拿到 null → flush 静默失效：
  * ① 快速拉线（down→move→up 全在 34ms 内）points 停在初始同位两点 →

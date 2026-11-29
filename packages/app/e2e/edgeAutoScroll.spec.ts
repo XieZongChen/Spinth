@@ -516,7 +516,7 @@ test('M-3 指针回中心 → 停滚；矩形收缩取消屏外选中', async ({
   await openBoardDoc(page, `e2e-marquee-scroll-${Date.now()}`);
   const { box, before, id } = await startMarqueeScroll(page);
   // 先等 B 真正入选（B 在 world 1900、右缘 hold 1428，需滚 ≳472px 才命中）——
-  // 不等入选就断言「不再含 B」会因从未含过而恒真（复审假绿修复）
+  // 不等入选就断言「不再含 B」会因从未含过而恒真（假绿修复）
   await page.waitForFunction(
     ([x0, wid]) => {
       const w = window as unknown as {
@@ -573,7 +573,7 @@ test('M-4 滚动中切工具（r）→ 停滚、选中清空且会话取消不�
   const s2 = await vpBounds(page);
   expect(s2.x).toBe(s1.x); // 停滚
   expect(await selectedIds(page)).toEqual([]); // 非空 → 空：清选区真发生了
-  // 泄漏探针（复审 R1）：先去画布中心让命中集变空（打破选中集去重），再回右
+  // 泄漏探针（R1）：先去画布中心让命中集变空（打破选中集去重），再回右
   // 热区——会话若泄漏，B 会重新入选（集合变化绕过去重），且 moved 锁存会把
   // 滚屏重新拉起；两条断言都会红。会话已取消时 hover move 对 selector 是无
   // 操作，选中恒空、视口不动。

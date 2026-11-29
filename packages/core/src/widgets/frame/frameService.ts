@@ -231,7 +231,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     if (data.type === 'LIFELINE' || data.type === 'ACTIVATION') return;
     // 连线一律不参与落点判定（I2）：线不随拖拽 / 微移平移（LineVm.commitDrag 空操作），
     // 调用方的 rectOf 对会话内每个 id 都给「初值 + 位移」的虚拟位置——按它判定会把
-    // 没动的自由线收进容器（E2E C-18 修前实锤）。锚定线另由读取侧排除（childIds）
+    // 没动的自由线收进容器（E2E C-18 修前）。锚定线另由读取侧排除（childIds）
     if (data.type === 'LINE') return;
     const frames = this.liveFrames().filter((f) => f.id !== id);
     const hasParent = data.parentId !== undefined && frames.some((f) => f.id === data.parentId);
@@ -247,13 +247,13 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     });
     if (update === null) return;
     this.engine.getModelById(id)?.update({ parentId: update } as never);
-    // I3 钳制（审查返工 P1）：清父分支（undefined）不钳——已与该容器无父子关系
+    // I3 钳制（审查 P1）：清父分支（undefined）不钳——已与该容器无父子关系
     if (typeof update === 'string') this.clampFrameBelowChildren(update);
   }
 
   // ---------- 图层钳制（I3）与移出 ----------
 
-  /** 归属钳制（审查返工 P1）：设父后容器必须在子之下——否则「先有内容、后画
+  /** 归属钳制（审查 P1）：设父后容器必须在子之下——否则「先有内容、后画
    *  泳道、再拖入」时容器 zOrder 更高、白底不透明盖住子元素。只在调用方的
    *  事务内使用（不开事务、不 stopCapturing——自开会把一次拖拽裂成两个 undo
    *  项）；读 model 现算（§6.6-1——vm root 是合批旧值）。图层命令另有钳制入口

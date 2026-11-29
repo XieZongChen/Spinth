@@ -35,7 +35,7 @@ describe('HistoryService undo 防护（docs/10 §5 三路消解）', () => {
     Y.applyUpdate(doc2, Y.encodeStateAsUpdate(doc1), 'seed');
 
     // 先挂服务（截断监听先于 UndoManager——与 HistoryService.initialize 同序），
-    // 再注入污染（外部审查揪出旧测试空转：污染先注入后挂服务是平凡真）
+    // 再注入污染（旧测试空转：污染先注入后挂服务是平凡真）
     const svc = attachHistoryService(doc2, w2);
     doc1.transact(() => w1.push([new Y.Map([['id', 'poison']])]));
     Y.applyUpdate(doc2, Y.encodeStateAsUpdate(doc1)); // 不传 origin = null 入栈
@@ -132,7 +132,7 @@ describe('HistoryService redo 面（docs/10 §5——盘点补齐：canRedo$/red
 });
 
 /** 在裸 doc 上复刻 HistoryService 的兜底（监听先于 UndoManager 注册——与真实服务同序，
- *  该顺序正是外部审查实证的死代码根因：UM 的 handler 同步入栈，晚注册的监听器
+ *  该顺序正是实证的死代码根因：UM 的 handler 同步入栈，晚注册的监听器
  *  看到的 before 已含污染项） */
 function attachHistoryService(doc: Y.Doc, widgets: Y.Array<unknown>): { um: Y.UndoManager } {
   const holder: { um?: Y.UndoManager } = {};

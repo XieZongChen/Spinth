@@ -3,7 +3,7 @@ import type { LineType, ShapeType } from '../../types';
 
 /**
  * quick-add 宿主契约与组装（自 lineQuickAdd/lineService 拆出，
- * 返工批——400 行铁律；host 窄面与工厂就近同文件）：
+ * 批——400 行铁律；host 窄面与工厂就近同文件）：
  * - ILineQuickAddHost：LineQuickAdd 经宿主读拉线会话状态/节流通道/会话默认值
  *   （①绘制管线归属宿主——MindNode 模式同款）；
  * - createQuickAddHost：lineService 侧组装（会话通道/浮层收场/会话默认值/

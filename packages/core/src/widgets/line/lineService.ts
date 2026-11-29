@@ -223,7 +223,7 @@ export class LineService extends Disposable {
    *  会话 moved<4 无操作，随后本事件接管（拍板：单击不进编辑） */
   private onLineDblClick = (e: MouseEvent): void => {
     // 只认画布双击：capture 相 window 监听会收到 DOM 控件（工具栏/ActionBar）
-    // 的双击，坐标换算到画布后若线恰在其后方会误进编辑（外部审查 A3）
+    // 的双击，坐标换算到画布后若线恰在其后方会误进编辑（A3）
     if (!(e.target instanceof HTMLCanvasElement)) return;
     if (
       this.viewport.cursorMode$.value !== 'cursor' ||

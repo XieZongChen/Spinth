@@ -104,7 +104,7 @@ const TOKEN_PAIRS: TokenPair[] = [
 ];
 
 /** 对比度断言只关心**终值**：全局禁用过渡/动画，读计算样式即得终态。此前靠
- *  固定 250ms 等待是结构性脆弱——复审实测 1s transition 在本环境约 700ms 才
+ *  固定 250ms 等待是结构性脆弱——实测 1s transition 在本环境约 700ms 才
  *  起跳，等待窗口内会读到「浅色起始帧 + 深色底」混色（dark 2.31 假红）或
  *  半透明插值（alpha 断言面直接抛错） */
 async function disableTransitions(page: Page): Promise<void> {
@@ -217,7 +217,7 @@ test.describe('实际元素对比度（真实 DOM 计算样式）', () => {
       await openBoard(page, docId);
       await setTheme(page, theme);
 
-      // docId 胶囊：text-ink-3 on bg-surface-hover（旧值 4.46/3.93 的实锤面）
+      // docId 胶囊：text-ink-3 on bg-surface-hover（旧值 4.46/3.93 的面）
       // 工具坞未激活按钮：text-ink-2 on 工具坞 bg-surface
       await assertElementPairs(page, theme === 'light' ? '浅色' : '深色', [
         {

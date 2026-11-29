@@ -112,7 +112,7 @@ export async function exportProject(
   }
 
   const now = deps.now?.() ?? new Date();
-  // §4.2：sourceDocId 限 1–128——超长截断、空回退，保证产物能被导入侧解析（评审 P2-4）
+  // §4.2：sourceDocId 限 1–128——超长截断、空回退，保证产物能被导入侧解析
   const sourceDocId = doc.docId.length > 0 ? doc.docId.slice(0, 128) : 'doc';
   const { manifest, jsonBytes } = await buildProjectManifest({
     sourceDocId,
@@ -132,7 +132,7 @@ export async function exportProject(
   const zipBytes = await zipProject(entries);
   // 产物必须能通过导入侧的压缩包限额（§11.1 archiveBytes）——totalAssetBytes +
   //  documentBytes 的组合可能超过 archiveBytes（资产 level 0 存储），导出即拦截
-  // （评审 P1-1：否则会产出自己无法导入的文件）
+  // （否则会产出自己无法导入的文件）
   if (zipBytes.length > limits.archiveBytes) {
     throw new ProjectFileError(
       'PROJECT_ARCHIVE_LIMIT',

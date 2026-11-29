@@ -59,7 +59,7 @@ describe('truncateTitle（§3.2 单行截断，同 SYMBOL 口径）', () => {
   });
 
   it('字素级切分（emoji 不被劈成半个）', () => {
-    // 👨‍👩‍👧 是 8 个 code point / 1 个字素；measure10 按字素计宽（含省略号）
+    // �‍�‍� 是 8 个 code point / 1 个字素；measure10 按字素计宽（含省略号）
     // 宽 20 容 2 字素 = 1 emoji + …
     expect(truncateTitle('👨‍👩‍👧X👨‍👩‍👧', 20, measure10)).toBe('👨‍👩‍👧…');
   });

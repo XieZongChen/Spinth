@@ -94,7 +94,7 @@ export class AwarenessService extends Disposable {
     this.peers$.next(seeded);
     // 种子快照：组合根在 engine.initialize（ws 连接发起）+ PIXI 异步初始化之后
     // 才构造本服务——server 的初始快照常在订阅挂上前到达（change 已错过）。
-    // 全量遍历 getStates() 填充（曾误用空 diff 调 onChange 等于没种，实测揪出）。
+    // 全量遍历 getStates() 填充（曾误用空 diff 调 onChange 等于没种，实测）。
     this.seedFromStates();
 
     this.addDisposable(

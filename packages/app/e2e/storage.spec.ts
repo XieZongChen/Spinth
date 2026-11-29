@@ -78,7 +78,7 @@ test('默认：未持久化 → 启动申请一次；面板显示未开启/50%�
   await page.locator('[data-spinth-storage-button]').click();
   const panel = page.locator('[data-spinth-storage-panel]');
   await expect(panel).toBeVisible();
-  await expect(panel).toBeFocused(); // 复审 #1：打开即焦点入面板（非顶栏按钮/body）
+  await expect(panel).toBeFocused(); //  #1：打开即焦点入面板（非顶栏按钮/body）
   await expect(panel.getByText('已开启（降低被浏览器清理的风险）')).toBeHidden();
   await expect(panel.getByText('未开启（空间不足时可能被浏览器清理）')).toBeVisible();
   await expect(panel.getByText('50 MB / 100 MB（50%）')).toBeVisible();
@@ -88,7 +88,7 @@ test('默认：未持久化 → 启动申请一次；面板显示未开启/50%�
   await expect(panel.getByText('浏览器未授予持久化；可稍后重试。')).toBeVisible();
   await expect.poll(() => persistCalls(page)).toBe(2);
 
-  // 「关闭」按钮：面板收起且焦点回顶栏按钮（复审 #1）
+  // 「关闭」按钮：面板收起且焦点回顶栏按钮（#1）
   await panel.getByRole('button', { name: '关闭' }).click();
   await expect(panel).toBeHidden();
   await expect(page.locator('[data-spinth-storage-button]')).toBeFocused();
@@ -195,7 +195,7 @@ test('备份入口：面板「打开项目菜单」打开 ProjectMenu，Escape �
   await expect(menu).toBeVisible();
   const exportItem = menu.getByRole('menuitem', { name: /导出项目/ });
   await expect(exportItem).toBeEnabled();
-  // 复审 #1：外部入口打开后焦点移入首个菜单项（不在 body）
+  //  #1：外部入口打开后焦点移入首个菜单项（不在 body）
   await expect(exportItem).toBeFocused();
 
   await page.keyboard.press('Escape');

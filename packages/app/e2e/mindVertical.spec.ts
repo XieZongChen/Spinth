@@ -119,7 +119,7 @@ test('V-2 竖向导航：↓=子、↑=父（右侧=下侧树）；撤销一步�
   await page.waitForTimeout(200);
   await page.keyboard.press('ControlOrMeta+z'); // 撤切竖向
   await page.waitForTimeout(300);
-  // 审查返工：撤销链会清选区/焦点（页面「已取消选择」）——此前假设「根
+  // 审查：撤销链会清选区/焦点（页面「已取消选择」）——此前假设「根
   // 仍选中」不成立，Tab 无焦点可建。修法 = undo 后重选根（锚点固定）；
   // 选中态 Tab 不开编辑器，建子后不再 Escape（清选区会打死探针）
   const o2 = await canvasOrigin(page);

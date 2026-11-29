@@ -72,7 +72,7 @@ export function createLineCollaborators(deps: {
   return {
     overlay,
     drawSession,
-    // host 组装走 lineQuickAdd 侧工厂（返工：400 行铁律）；会话
+    // host 组装走 lineQuickAdd 侧工厂（400 行铁律）；会话
     // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/08 §5）显式注入
     quickAdd: new LineQuickAdd(
       viewport,

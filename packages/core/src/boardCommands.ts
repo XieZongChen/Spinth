@@ -45,7 +45,7 @@ export class BoardCommands {
     const target =
       vp && !vp.editable$.value && mode !== 'cursor' && mode !== 'hand' ? 'cursor' : mode;
     // 同模式切换不清选区（工具栏重复点击「选择」曾把选区抹掉——脑图 Tab/Enter
-    // 依赖「MIND_MAP 在选区中」，静默失效，审查实测揪出）；
+    // 依赖「MIND_MAP 在选区中」，静默失效，实测）；
     // 换工具才清——工具语义切换本来就该丢弃当前选中上下文
     if (vp?.cursorMode$.value !== target) {
       this.ctx.selector?.setSelected([]);
@@ -207,7 +207,7 @@ export class BoardCommands {
     if (!this.assertEditable()) return;
     const ids = this.ctx.selector?.selected$.value ?? [];
     if (ids.length !== 1) return;
-    // kind 守卫（审查返工 P0-1）：非树选中不下发——treeOps 侧另有防御，
+    // kind 守卫：非树选中不下发——treeOps 侧另有防御，
     // 双层门禁与 removeSelected 的节点分流同口径
     const vm = this.ctx.vmEngine?.getVmById(ids[0]!);
     if (!vm || !isTreeWidgetType(vm.type)) return;

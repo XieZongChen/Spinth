@@ -49,7 +49,7 @@ export interface IEditorAttachStyle {
    *  加 rotate；缺省 0（未旋转零变化） */
   rotation?: number;
   /** 高度：content（默认）= 内容撑起；fixed = worldRect.height×scale 显式
-   *  定高（STICKY 编辑框盖满整张便签，揪出只盖一行） */
+   *  定高（STICKY 编辑框盖满整张便签，只盖一行） */
   heightMode?: 'fixed' | 'content';
   /** 独立内边距（无 frame 时生效——STICKY 全盖框的文字内缩） */
   padding?: string;
@@ -85,7 +85,7 @@ export class RichTextEditor extends Disposable {
     }
     this.dom = document.createElement('div');
     // position:absolute + transform-origin:0 0：left/top 与 scale 定位生效的前提——
-    // 静态定位下 left/top 被忽略，编辑器恒在屏幕左上角（像素对齐实测揪出）
+    // 静态定位下 left/top 被忽略，编辑器恒在屏幕左上角（像素对齐实测）
     this.dom.style.cssText =
       'position:absolute;transform-origin:0 0;outline:none;white-space:pre-wrap;word-break:break-word;min-width:1px;min-height:1em;cursor:text;';
     this.dom.addEventListener('keydown', (e) => this.onKeyDown(e));
@@ -266,7 +266,7 @@ export class RichTextEditor extends Disposable {
 
   private syncTransform(): void {
     if (this.lastRect && this.lastMode) {
-      // P0-2：视口变化只重放几何/样式——**不回灌内容**。
+      // 视口变化只重放几何/样式——**不回灌内容**。
       // lastHtml 是进编辑时的快照（attachAndRemember 唯一赋值点），编辑中
       // 滚轮缩放/平移会走到这里，用它 setContent 会把已输入文字回退到快照
       // （emitUpdate:false 使回退静默、模型与 DOM 分叉，退出落库即丢字）

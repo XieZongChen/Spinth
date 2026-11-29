@@ -95,7 +95,7 @@ test('批次3：线上文字沿路径滑移——拖动改 textRatio 落库、un
   expect(frame.minWidth).toBe('60px');
   expect(frame.maxWidth).toBe('240px');
   expect(parseFloat(frame.width)).toBeCloseTo(60, 0);
-  // 编辑期镂空 = 编辑器框实测矩形（揪出：空文字未落库时
+  // 编辑期镂空 = 编辑器框实测矩形（空文字未落库时
   // 无镂空、线从框下穿过）——空内容即断线，框宽 = min-width 60px
   const knockout0 = await page.evaluate(
     () =>
@@ -135,7 +135,7 @@ test('批次3：线上文字沿路径滑移——拖动改 textRatio 落库、un
   const ratio0 = s0.textRatio;
   // 文字中心 = pointAtRatio(ratio0)——ELBOWED 路径多点（两端走廊+水平段），
   // ratio 是全路径弧长比，须按弧长参数化反算（线性插值 pts[0]→pts[1] 会按在
-  // 第一段走廊上、出文字 bbox——首跑实锤）。evaluate 内联折线弧长插值。
+  // 第一段走廊上、出文字 bbox——首跑）。evaluate 内联折线弧长插值。
   const textPt = await page.evaluate(
     ({ pts, ratio }: { pts: Array<[number, number]>; ratio: number }) => {
       let total = 0;

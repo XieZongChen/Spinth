@@ -4,7 +4,7 @@ import type { IRect } from '../../../common/geometry';
 import type { TreeMapVm } from '../vm/treeMapVm';
 
 /**
- * 树拖拽拖影管理（自 treeDragController 拆出，审查返工 P0-6 保 400 行铁律；
+ * 树拖拽拖影管理（自 treeDragController 拆出，保 400 行铁律；
  * docs/11 §6「本体半透明 + generateTexture 快照」语义逐字迁移）：
  * 惰性创建（拖动成立才建——按下即建会让「第一次单击」闪现）、快照绝对定位
  * 无状态化（docs/14）、销毁时纹理随删 + 本体恢复不透明。

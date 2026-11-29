@@ -104,7 +104,7 @@ export class DbProvider extends Disposable {
     opts?: { replay?: boolean; readOnly?: boolean },
   ): Promise<void> {
     this.readOnly = opts?.readOnly === true;
-    // P0-5：旧库迁移改为「先读入内存 → 开新库 → 合并态
+    // 旧库迁移改为「先读入内存 → 开新库 → 合并态
     // 快照落新库（写事务确认后）→ 删旧库」——原实现读入内存后立即删旧库且不
     // 向新库写任何内容，首次打开看似正常（内存有数据）、二次刷新全丢且旧库
     // 已删不可恢复
@@ -148,7 +148,7 @@ export class DbProvider extends Disposable {
     // 页面隐藏/关闭时冲刷写缓冲（IDB 事务异步，尽力落盘——best effort）：
     // pagehide 兜关页/跳转；visibilitychange(hidden) 兜切后台长挂后直接杀
     // 进程的窗口（Safari 等场景切后台不触发 pagehide——注释曾声称注册而实现
-    // 缺失， nit#1 收口补齐）
+    // 缺失，收口补齐）
     if (typeof globalThis.addEventListener === 'function') {
       const onHide = (): void => {
         void this.flushPendingWrites();
@@ -198,7 +198,7 @@ export class DbProvider extends Disposable {
   /**
    * 把写缓冲单事务批量落盘（顺序保持；写失败时批退回缓冲待下次重试）。
    * pagehide / visibilitychange(hidden) / dispose 均触发——「flush 必须在关库
-   * 之前」经验族。pendingCount 按条累加：compaction 阈值语义不变（外部审查 DoD #2）。
+   * 之前」经验族。pendingCount 按条累加：compaction 阈值语义不变。
    */
   flushPendingWrites(): Promise<void> {
     // 只读不拦 flush：已发生的写必须落盘（切只读前的缓冲 / pagehide / dispose
@@ -222,8 +222,8 @@ export class DbProvider extends Disposable {
 
   /**
    * 单事务 clear + 写全量快照（原子：崩溃时要么旧增量在、要么快照在）。
-   * 前置冲刷写缓冲（快照必须包含缓冲内的 op——外部审查 DoD #3）。
-   * 跨标签合并（P0-4）：同一 docId 的其他标签页会向
+   * 前置冲刷写缓冲（快照必须包含缓冲内的 op）。
+   * 跨标签合并：同一 docId 的其他标签页会向
    * updates 落盘本实例未见过的增量——快照若只取本实例内存 doc，clear 会把
    * 那些增量永久抹掉（双活标签 A compact → B 已落盘写入消失）。**同一 IDB
    * 写事务内先 getAll 重读**：applyUpdate 幂等（已知增量 no-op、未知增量并入
@@ -266,7 +266,7 @@ export class DbProvider extends Disposable {
    *  Tx A readonly getAll → U；worker 算快照 S（纯盘上状态重建，≡ 内存 doc+盘合并——
    *  compact 前已 flushPendingWrites，磁盘=已提交全集含他标签）；Tx B readwrite 再
    *  getAll → U'，U'≡U（逐字节）才 clear+put——B 内 getAll→clear 同回调链（活性同
-   *  P0-4 论证）+ 同 store 串行化 ⇒ 落盘时 S 必为提交全集；U'≠U（他标签间隙写入，
+   *   论证）+ 同 store 串行化 ⇒ 落盘时 S 必为提交全集；U'≠U（他标签间隙写入，
    *  稀有）重试，3 轮后由调用方退同步路径 */
   private async compactViaWorker(): Promise<void> {
     const compute = await this.ensureSnapshotCompute();

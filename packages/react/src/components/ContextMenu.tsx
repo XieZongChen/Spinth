@@ -25,7 +25,7 @@ interface IMenuPanelOptions {
  *  视口内，键盘打开聚焦首项不会触发滚屏），useLayoutEffect 实测与估算不同才
  *  setState，React 在绘制前同步重渲染，用户看不到中间帧。
  *  曾经的 state + useEffect 量宽被回滚有两宗罪：跨菜单打开残留旧翻转（右缘开过
- *  菜单后到中央再开，先按左侧渲染再闪回右侧，实测揪出）、修正晚一帧造成闪烁。
+ *  菜单后到中央再开，先按左侧渲染再闪回右侧，实测）、修正晚一帧造成闪烁。
  *  现方案用 layout effect 消除晚一帧，用打开签名（x/y/onWidget）隔离实测值消除
  *  残留——菜单开着时再按 Shift+F10 不会重挂载面板，签名变了即回落估算。
  *  键盘协议（specs/a11y-closeout §5.3）：外层只判空（hooks 顺序

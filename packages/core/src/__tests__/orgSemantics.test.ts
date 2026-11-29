@@ -9,7 +9,7 @@ import { orgKind } from '../widgets/tree/kinds/org';
 import { ORG_LINE } from '../widgets/tree/connector/org';
 import type { ITreeNodeSpec } from '../types/tree';
 
-/** org 语义统一单测（审查返工 P0-4，specs/tree-diagrams §4.3/§7）：
+/** org 语义统一单测（specs/tree-diagrams §4.3/§7）：
  *  建节点文案/字段零污染（成员 N、无 direction/lineColor）、buildYTree kind
  *  投影、连线兜底色（org 恒 ORG_LINE 不走分支色）。 */
 

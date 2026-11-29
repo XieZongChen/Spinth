@@ -495,7 +495,7 @@ test('批次2：quick-add 手势被打断（pointercancel）→ 零长草稿线�
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
 
   // 选中 A → 按下右连接点（startConnectorFrom 立即建零长草稿线）→ 不松手直接打断。
-  // cancel 事件坐标必须给按下点（复审教训：分支判定依赖事件坐标，坐标是实验变量）
+  // cancel 事件坐标必须给按下点（教训：分支判定依赖事件坐标，坐标是实验变量）
   await page.mouse.click(a.x + a.w / 2 + c.left, a.y + a.h / 2 + c.top);
   await page.waitForTimeout(250);
   const dotX = a.x + a.w + 24 + c.left;

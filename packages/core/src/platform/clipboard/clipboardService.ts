@@ -62,7 +62,7 @@ export class ClipboardService extends Disposable {
 
   private handleCopy(e: ClipboardEvent, isCut: boolean): void {
     if (!this.viewport.editable$.value) return;
-    // 输入态守卫（P0-1）：富文本编辑器/INPUT 内的 Cmd+C/X
+    // 输入态守卫：富文本编辑器/INPUT 内的 Cmd+C/X
     // 是文字操作——不劫持、不污染内部 buffer；cut 分支若漏此守卫会把被编辑
     // 控件整个 removeByIds（键盘层 hotkeys.filter 早有同款闸门，document 级
     // 剪贴板通道漏配即本缺口）
@@ -96,7 +96,7 @@ export class ClipboardService extends Disposable {
 
   private handlePaste(e: ClipboardEvent): void {
     if (!this.viewport.editable$.value) return;
-    // 输入态守卫（P0-1 同款）：编辑器/INPUT 内粘贴是文字操作，不建画布件
+    // 输入态守卫（同款）：编辑器/INPUT 内粘贴是文字操作，不建画布件
     if (isEditableTarget(e.target)) return;
     // 截图/复制图片：clipboardData.files 检出 image → 交 ImageService 落画布
     const imgFile = Array.from(e.clipboardData?.files ?? []).find((f) =>

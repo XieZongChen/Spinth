@@ -20,7 +20,7 @@ import {
 export const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
 
 /** 视觉语义折线（effectivePath 折叠——overlay 的 hover 判定与手柄刷新共用，
- *  自 lineHoverOverlay 拆入，返工行铁律） */
+ *  自 lineHoverOverlay 拆入，行铁律） */
 export function effectiveLinePts(state: {
   points: Array<[number, number]>;
   lineType?: 'STRAIGHT' | 'ELBOWED' | 'CURVE' | null;
@@ -130,7 +130,7 @@ export function resolveLineHover(
       hoverSegIndex = seg.index;
       // 胶囊高亮与所见同源（有字 = 文字两侧双胶囊，无字 = 主段）——findIndex
       // 必须在与渲染（lineSegmentHandles.show）相同的**过滤后**锚点数组上进行，
-      // 否则锚定长首/末段被过滤后 activeIndex 指错位/不亮（返工）
+      // 否则锚定长首/末段被过滤后 activeIndex 指错位/不亮
       const k = capsuleAnchors(pts, scale, knockout, anchored).findIndex(
         ({ index }) => index === seg.index,
       );

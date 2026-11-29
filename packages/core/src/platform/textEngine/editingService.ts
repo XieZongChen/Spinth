@@ -115,7 +115,7 @@ export class EditingService extends Disposable implements IEditingService {
     // 全局互斥：抢占前先干净退出旧会话——**同内核同目标除外**（IME 重入：
     // plain kernel 按 widgetId+nodeKey 短路不重建编辑器，保住合成会话）。
     // 同目标重入（样式跟随）先 flush：把编辑器现值落库——否则重放的
-    // getContent 读到节流前的旧 model 值，未落库输入被回退（C3 实测揪出）
+    // getContent 读到节流前的旧 model 值，未落库输入被回退（C3 实测）
     const sameTarget =
       this.session !== null &&
       this.session.kernel === descriptor.kernel &&
@@ -209,10 +209,10 @@ export class EditingService extends Disposable implements IEditingService {
     this.session = null;
     this.sessionGen++;
     s.onExit?.(isEmpty, { discarded: discard });
-    // 不在此 stopCapturing（P0-3 子项，落地即撤）：SHAPE 撑高等
+    // 不在此 stopCapturing（子项，落地即撤）：SHAPE 撑高等
     // 编辑提交的锚定线重路由是**微任务相**写入（渲染后广播才 reattach），靠
     // captureTimeout 开窗并入同一撤销项——exit 时关窗会把它裂成第二个 undo
-    // 项（autoHeight E2E 实锤：undo 一步高度不回）。「尾字与下一操作并项」的
+    // 项（autoHeight E2E：undo 一步高度不回）。「尾字与下一操作并项」的
     // 体验小账让位于 undo 裂项家族守卫（docs/05 §7 急切重路由同款不变量）
     this.session$.next();
   }
@@ -220,10 +220,10 @@ export class EditingService extends Disposable implements IEditingService {
   private scheduleCommit(html: string): void {
     // 同值过滤：与**模型现状**同值的 update 不调度——进编辑的 TipTap focus/
     // 规范化会产生一次「空 update」，空 commit 的测高会把用户拖大的便签压回
-    // 单行内容高（揪出）。精确相等优先（marks 变化内容
+    // 单行内容高。精确相等优先（marks 变化内容
     // 相同也须 commit）；空文档内容级特判（'' ≡ '<p></p>'）。基准必须是模型
     // 现值而非会话起点快照——keep 策略件「输入→全删→退出」时全删 update 与
-    // 起点快照双空特判命中被滤，删除静默丢失、退出后内容复活（🟠 实证）
+    // 起点快照双空特判命中被滤，删除静默丢失、退出后内容复活（实证）
     if (this.session && html === this.session.getContent()) return;
     if (
       this.session &&
@@ -248,7 +248,7 @@ export class EditingService extends Disposable implements IEditingService {
     this.session.onCommit(html);
   }
 
-  /** 编辑中撤销/重做（P0-3）：① 先 flush pending——
+  /** 编辑中撤销/重做：① 先 flush pending——
    *  34ms 节流窗里的尾字未落库，不 flush 会先回滚上一事务、timer 到点又把
    *  pending 写回，被撤销的内容「复活」；② 再 undo/redo；③ 重同步——DOM
    *  仍显示撤销前内容，下一次 onUpdate 会以 DOM 为准把 undo 冲掉，须把

@@ -16,7 +16,7 @@ import {
 } from './shapeMetrics';
 
 /**
- * 形状路径绘制（docs/04 §8.2）——从 shapeVm 抽离的纯路径生成（🟡-2
+ * 形状路径绘制（docs/04 §8.2）——从 shapeVm 抽离的纯路径生成（-2
  * 处置：437 行再砍一刀清零 <400 铁律；输入 Graphics + 型 + 宽高，无 VM/状态依赖）。
  * 描边/填充由调用方（shapeVm render）统一施加；细节线（内弧/双竖线）单独出口。
  * 几何常量单源在 shapeMetrics（specs/flowchart-closeout §7.2——与锚点轮廓同参，
@@ -126,7 +126,7 @@ export function drawShapePath(g: Graphics, shapeType: ShapeType, w: number, h: n
     }
     case 'delay': {
       // D 形（流程图 Delay 延迟）：左侧直边 + 右半圆——quadratic 近似（控制点
-      // 在圆心外 2r 处，中点精确，同端帽口径）。**r 下钳 w**（🟠：扁高
+      // 在圆心外 2r 处，中点精确，同端帽口径）。**r 下钳 w**（扁高
       // 形状 w < h/2 时 a 为负、路径越出 bbox 左侧——退化时收为窄月牙仍守界）
       const r = Math.min(h / 2, w);
       const a = w - r; // 直边区右界（r 钳后 a ≥ 0 恒成立）

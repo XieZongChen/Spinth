@@ -38,7 +38,7 @@ export interface IRectEditorRotateHost {
   followRotatePreview(vm: IBaseWidgetVm): void;
   /** θ 落库 + 锚定线急切重路由**同事务**（= 一步 undo）——比「两事务靠
    *  captureTimeout 窗口合并」结构性更强：实测窗口合并在页面环境对紧邻两事务
-   *  不稳定（E2E 实锤裂项），显式 transact 免疫 */
+   *  不稳定（E2E 裂项），显式 transact 免疫 */
   commitRotate(vmId: string, vm: IBaseWidgetVm, theta: number): void;
   /** 手势终止 / 取消后的编辑框复位 */
   reposition(): void;
