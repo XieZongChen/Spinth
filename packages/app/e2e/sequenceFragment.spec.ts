@@ -1,10 +1,13 @@
 /** UML 时序图 E2E——批次 4：组合片段（FRAME 预设）与分隔线（specs/sequence-diagram §11.2
- *  Q-12 及分隔线用例）。片段 / 分隔线一律经 UI 手势创建（时序图工具 → 二级菜单选种类）；
- *  落库断言读 model.toJSON() 文档真值。 */
+ *  Q-12 及分隔线用例）；批次 5 追加 Q-13 的片段内建原场景。片段 / 分隔线一律经 UI 手势创建
+ *  （时序图工具 → 二级菜单选种类）；落库断言读 model.toJSON() 文档真值。 */
 import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 import {
+  activationDoc,
+  activationsOf,
   backToCursor,
+  clickCreateLifeline,
   clickWorld,
   cursorModeOf,
   docOf,
@@ -225,5 +228,48 @@ test('片段预设不泄漏：时序图工具里建过 alt 片段后，切到容
   // 普通容器的创建数据只有类型 / 层级 / 几何 / 底色——没有预设的两个键
   expect('fill' in d).toBe(false);
   expect('title' in d).toBe(false);
+  await cleanupDoc(page, docId);
+});
+
+test('Q-13 不进容器（片段内建的原场景）：alt 片段内单击建生命线、在其轴上拖出激活条 → 两件文档无 parentId、绑定成立；拖片段它们不动', async ({
+  page,
+}) => {
+  const docId = docIdOf('q13-fragment');
+  await openBoardDoc(page, docId);
+  // 先有片段（x 100…900、y 160…740，高 580 装得下默认 120×520 的生命线；顶边离视口上沿
+  //  > 120px——标题带落进边缘热区会让拖动触发自动滚屏），再在里面建时序图件
+  await pressSequenceKind(page, 'alt');
+  await dragWorld(page, 100, 160, 900, 740);
+  await expect.poll(() => cursorModeOf(page)).toBe('cursor');
+  await expect.poll(async () => (await framesOf(page)).length).toBe(1);
+  const f = (await framesOf(page))[0]!;
+  const f0 = await docOf(page, f.id);
+
+  // 片段内部空白不拦截：时序图工具单击落生命线，按下点居中 → 完全落在片段内
+  await pressSequenceKind(page, '生命线');
+  const l = await clickCreateLifeline(page, 500, 450);
+  expect(rectOf(l)).toEqual([440, 190, 120, 520]);
+  // 在它的轴（x = 500）上向下拖出激活条：贴轴即绑定
+  await pressSequenceKind(page, '激活条');
+  await dragWorld(page, 500, 500, 500, 580);
+  await expect.poll(async () => (await activationsOf(page)).length).toBe(1);
+  const bar = (await activationsOf(page))[0]!;
+
+  // 文档真值：两件都完全落在片段里却没有 parentId（容器归属排除时序图件——创建即归属
+  // 路径拒绝）；激活条绑定到新建的生命线；片段文档没变
+  expect('parentId' in (await docOf(page, l.id))!).toBe(false);
+  const barDoc = (await activationDoc(page, bar.id))!;
+  expect('parentId' in barDoc).toBe(false);
+  expect(barDoc.lifelineId).toBe(l.id);
+  expect(await docOf(page, f.id)).toEqual(f0);
+
+  // 拖片段标题带：只动片段，生命线与激活条不随行（时序图件不归片段管）
+  const l0 = await docOf(page, l.id);
+  await dragWorld(page, f.x + 60, f.y + 12, f.x + 110, f.y + 42);
+  await expect
+    .poll(async () => rectOf((await framesOf(page))[0]!))
+    .toEqual([f.x + 50, f.y + 30, f.width, f.height]);
+  expect(await docOf(page, l.id)).toEqual(l0);
+  expect(await activationDoc(page, bar.id)).toEqual(barDoc);
   await cleanupDoc(page, docId);
 });

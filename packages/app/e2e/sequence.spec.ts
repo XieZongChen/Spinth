@@ -1,13 +1,15 @@
 /** UML 时序图 E2E——批次 1：生命线（specs/sequence-diagram §10 Q-1 / Q-2 / Q-16 /
- *  Q-18 / Q-20…Q-23）；批次 4 追加 Q-18 的三组二级菜单与 Q-19 的 actor 头。断言走
- *  __spinthDebug.__debug 探针（世界坐标），指针坐标经公开查询 toScreenPoint 现算；
- *  批量路径后的断言读 model.toJSON() 文档真值。
+ *  Q-18 / Q-20…Q-23）；批次 4 追加 Q-18 的三组二级菜单与 Q-19 的 actor 头；批次 5 追加
+ *  Q-17（登录时序样本的项目文件往返与导出）。断言走 __spinthDebug.__debug 探针（世界
+ *  坐标），指针坐标经公开查询 toScreenPoint 现算；批量路径后的断言读 model.toJSON()
+ *  文档真值。
  *  轴锚定 / 消息 / 激活条 / 片段的手势用例在各自的 spec（sequenceMessage /
  *  sequenceActivation / sequenceFragment），不在本 spec。 */
 import { expect, test } from '@playwright/test';
 import { openBoardDoc, waitForSynced } from './helpers/boardE2e';
 import {
   backToCursor,
+  canUndoOf,
   clickCreateLifeline,
   clickWorld,
   cursorModeOf,
@@ -15,6 +17,7 @@ import {
   dragWorld,
   editorFrameOf,
   engineAdd,
+  framesOf,
   lifelinesOf,
   lineDoc,
   linesOf,
@@ -37,6 +40,7 @@ import {
 } from './helpers/projectFileE2e';
 import { MOBILE, boxWithin, noDocHScroll, openBoard } from './helpers/layoutE2e';
 import { barPick } from './helpers/widgetProbeE2e';
+import { buildSequenceSample, expectSequenceSample } from './helpers/sequenceSampleE2e';
 
 const docIdOf = (tag: string): string => `e2e-seq-${tag}-${Date.now()}`;
 
@@ -580,11 +584,91 @@ test('Q-23 刷新恢复与项目文件往返：生命线几何与标签保真', 
   // 项目文件往返：导出 .spinth.zip → 导入为新文档
   const { path } = await exportViaMenu(page);
   await importViaInput(page, path);
-  await waitForImportedNav(page, docId);
+  const importedId = await waitForImportedNav(page, docId);
   await expect.poll(async () => (await lifelinesOf(page)).length).toBe(1);
   const imported = (await lifelinesOf(page))[0]!;
   expect(rectOf(imported)).toEqual([140, 40, 320, 520]);
   expect(imported.label).toBe('订单服务');
 
   await cleanupDoc(page, docId);
+  await cleanupDoc(page, importedId);
+});
+
+/** 全文档快照（Q-17 往返 / 刷新前后比对）：id → model.toJSON()（含矩形与 zOrder）。
+ *  项目文件是 Yjs 状态的原样导出，id 不变——按 id 逐件相等即字段保真 */
+async function snapshotDocs(
+  page: import('@playwright/test').Page,
+): Promise<Record<string, unknown>> {
+  return page.evaluate(() => {
+    const d = (
+      window as unknown as {
+        __spinthDebug: {
+          __debug: {
+            vmStates: Array<{ id: string }>;
+            engine: { getModelById(i: string): { toJSON(): unknown } | undefined };
+          };
+        };
+      }
+    ).__spinthDebug.__debug;
+    const out: Record<string, unknown> = {};
+    for (const s of [...d.vmStates].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+      out[s.id] = d.engine.getModelById(s.id)?.toJSON() ?? null;
+    }
+    return out;
+  });
+}
+
+test('Q-17 项目文件往返与导出：全部时序图件字段保真（actor 头 / 激活条绑定 / 消息端口与文字侧别 / 自消息 / 片段 / 分隔线）；刷新恢复撤销栈为空；画布 PNG 与选区 PNG', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const docId = docIdOf('q17');
+  await openBoardDoc(page, docId);
+  const sample = await buildSequenceSample(page);
+  await expectSequenceSample(page, sample);
+  const before = await snapshotDocs(page);
+  expect(Object.keys(before)).toHaveLength(13); // 3 生命线 + 2 条 + 6 消息 + 分隔线 + 片段
+
+  // 刷新恢复（先等防抖持久化落盘）：文档逐件相同、撤销栈清空
+  await waitSaved(page);
+  await page.reload();
+  await waitForSynced(page);
+  await expect.poll(() => snapshotDocs(page)).toEqual(before);
+  expect(await canUndoOf(page)).toBe(false);
+  await expectSequenceSample(page, sample);
+
+  // 项目文件往返：导出 .spinth.zip → 导入为新文档
+  const { path } = await exportViaMenu(page);
+  await importViaInput(page, path);
+  const importedId = await waitForImportedNav(page, docId);
+  await expect.poll(() => snapshotDocs(page)).toEqual(before);
+  expect(await canUndoOf(page)).toBe(false);
+  await expectSequenceSample(page, sample);
+
+  // 导出 PNG：整画布（右键菜单）与选中集（ActionBar 公共尾部；选 alt 片段——无填充的 FRAME）
+  await page.keyboard.press('Escape');
+  await page.mouse.click(100, 500, { button: 'right' });
+  const menu = page.locator('[data-spinth-context-menu]');
+  await expect(menu).toBeVisible();
+  let dl = page.waitForEvent('download', { timeout: 10_000 });
+  await menu.getByRole('menuitem', { name: '导出画布 PNG' }).click();
+  let download = await dl;
+  expect(download.suggestedFilename()).toBe('spinth-board.png');
+  const boardPath = `/tmp/${download.suggestedFilename()}`;
+  await download.saveAs(boardPath);
+  expect((await import('node:fs')).statSync(boardPath).size).toBeGreaterThan(1000);
+
+  const f = (await framesOf(page))[0]!;
+  await clickWorld(page, f.x + 60, f.y + 12);
+  await expect.poll(() => selectedIdsOf(page)).toEqual([f.id]);
+  dl = page.waitForEvent('download', { timeout: 10_000 });
+  await page.locator('[data-spinth-action-bar] button[aria-label="导出 PNG"]').click();
+  download = await dl;
+  expect(download.suggestedFilename()).toBe('spinth-selection.png');
+  const selPath = `/tmp/${download.suggestedFilename()}`;
+  await download.saveAs(selPath);
+  expect((await import('node:fs')).statSync(selPath).size).toBeGreaterThan(1000);
+
+  await cleanupDoc(page, docId);
+  await cleanupDoc(page, importedId);
 });

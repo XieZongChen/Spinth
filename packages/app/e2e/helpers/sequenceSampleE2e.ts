@@ -52,12 +52,22 @@ export const SEQ_SAMPLE = {
   messages: [
     // 跨轴消息：from / to 是两端轴，y 是按下高度（终点高度锁定为起点高度）；
     // 自消息（from = to）在轴右侧按下，y → y2 纵向拖出，textRatio 把标签放到环的顶段上方（0.15 时左沿贴着服务端条边）
-    { from: USER, to: CLIENT, y: 112, kind: '同步消息', text: '输入账号密码' },
-    { from: CLIENT, to: SERVER, y: 192, kind: '同步消息', text: '登录请求' },
-    { from: SERVER, to: SERVER, y: 272, y2: 332, kind: '同步消息', text: '校验', textRatio: 0.2 },
-    { from: SERVER, to: CLIENT, y: 352, kind: '返回消息', text: '令牌' },
-    { from: CLIENT, to: USER, y: 480, kind: '返回消息', text: '进入首页' },
-    { from: CLIENT, to: USER, y: 592, kind: '返回消息', text: '提示失败' },
+    // xs = 落定的 points 各点 x：该高度上有激活条的两端停在条边（轴 x），无条的轴内让出一个线端留隙（轴 ∓ 5）
+    { from: USER, to: CLIENT, y: 112, kind: '同步消息', text: '输入账号密码', xs: [295, 625] },
+    { from: CLIENT, to: SERVER, y: 192, kind: '同步消息', text: '登录请求', xs: [620, 940] },
+    {
+      from: SERVER,
+      to: SERVER,
+      y: 272,
+      y2: 332,
+      kind: '同步消息',
+      text: '校验',
+      textRatio: 0.2,
+      xs: [940, 970, 970, 940],
+    },
+    { from: SERVER, to: CLIENT, y: 352, kind: '返回消息', text: '令牌', xs: [940, 620] },
+    { from: CLIENT, to: USER, y: 480, kind: '返回消息', text: '进入首页', xs: [620, 295] },
+    { from: CLIENT, to: USER, y: 592, kind: '返回消息', text: '提示失败', xs: [620, 295] },
   ],
   /** alt 片段 x 160…1040、y 412…652（标题带底 440；「进入首页」y 480 让标签不压标题带） */
   fragment: { x: 160, y: 412, x2: 1040, y2: 652, title: 'alt [令牌有效]' },
@@ -215,7 +225,8 @@ export async function expectSequenceSample(page: Page, ids: SequenceSampleIds): 
     });
     near(doc.points[0]![1], m.y);
     near(doc.points.at(-1)![1], 'y2' in m ? m.y2 : m.y);
-    expect(doc.points).toHaveLength(self ? 4 : 2);
+    // 条边让位 / 轴内留隙：各点 x 逐值（端口还原只影响 y）
+    expect(doc.points.map((p) => p[0])).toEqual(m.xs);
   }
 
   const divider = (await lineDoc(page, ids.dividerId))!;
