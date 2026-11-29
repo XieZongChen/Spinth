@@ -143,7 +143,7 @@ describe('FrameService 创建工具（§4.1）', () => {
     const svc = new FrameService(
       {} as never,
       engine as never,
-      {} as never,
+      { getAllVms: () => [] } as never,
       {} as never,
       {} as never,
       null,
@@ -174,6 +174,45 @@ describe('FrameService 创建工具（§4.1）', () => {
     create(10, 10, 320, 220);
     expect('title' in added[2]!).toBe(false);
     expect('fill' in added[2]!).toBe(false);
+  });
+
+  it('预设置底（specs/sequence-diagram §19.6）：有预设的 FRAME 创建即取「置底」键——在最底层；无预设的容器仍取 genInitialOrder', () => {
+    // 片段的标题带与边框环是它的命中区：在最上层会截走下层消息 / 轴上的点击。
+    // 键 = layerOps「置底」纯函数对新件的结果（generateKeyBetween(null, 最小键)）
+    const added: Array<Record<string, unknown>> = [];
+    const engine = {
+      add: (w: Record<string, unknown>) => {
+        added.push(w);
+        return { id: String(w.id) };
+      },
+      genInitialOrder: () => 'a5',
+    };
+    const vms = ['a1', 'a2', 'a4'].map((zOrder, i) => ({
+      id: `w${i}`,
+      root: { zOrder },
+      getBounds: () => ({ x: 0, y: 0, width: 10, height: 10 }),
+    }));
+    const svc = new FrameService(
+      {} as never,
+      engine as never,
+      { getAllVms: () => vms } as never,
+      {} as never,
+      {} as never,
+      null,
+    );
+    const create = (): string =>
+      (
+        svc as unknown as {
+          createWidget: (a: number, b: number, c: number, d: number) => string;
+        }
+      ).createWidget(0, 0, 300, 200);
+    svc.createPreset = () => ({ title: 'alt', fill: 'none' });
+    create();
+    expect(added[0]!.zOrder).not.toBe('a5');
+    expect((added[0]!.zOrder as string) < 'a1').toBe(true); // 在所有既有件之下
+    svc.createPreset = null;
+    create();
+    expect(added[1]!.zOrder).toBe('a5'); // 容器工具：缺省置顶
   });
 });
 

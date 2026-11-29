@@ -21,6 +21,7 @@ import {
   pressSequenceKind,
   rectOf,
   selectedIdsOf,
+  vmStates,
   type FrameSnap,
   type LineSnap,
 } from './helpers/sequenceE2e';
@@ -271,5 +272,37 @@ test('Q-13 不进容器（片段内建的原场景）：alt 片段内单击建�
     .toEqual([f.x + 50, f.y + 30, f.width, f.height]);
   expect(await docOf(page, l.id)).toEqual(l0);
   expect(await activationDoc(page, bar.id)).toEqual(barDoc);
+  await cleanupDoc(page, docId);
+});
+
+test('片段自动置底（§19.6）：片段盖住生命线后标题带下的轴上点击选到生命线、能起消息；标题带没压住的部分照常选片段', async ({
+  page,
+}) => {
+  const docId = docIdOf('auto-bottom');
+  await openBoardDoc(page, docId);
+  await engineAdd(page, LIFELINES);
+  // 片段顶边 150：标题带（y 150…178）盖住两条生命线的轴段
+  await pressSequenceKind(page, 'alt');
+  await dragWorld(page, 180, 150, 740, 460);
+  await expect.poll(() => cursorModeOf(page)).toBe('cursor');
+  const f = (await framesOf(page))[0]!;
+  // 层级：片段在最底（生命线之下）——标题带与边框环是它的命中区，在最上层会截走下层的点击
+  const states = await vmStates<{ id: string; zOrder?: string }>(page);
+  const zOf = (id: string): string => states.find((s) => s.id === id)!.zOrder!;
+  expect(zOf(f.id) < zOf('qa')).toBe(true);
+  expect(zOf(f.id) < zOf('qb')).toBe(true);
+
+  // 标题带下的轴上点击 → 选到生命线
+  await clickWorld(page, 300, 164);
+  await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
+  // 标题带没压住生命线的部分 → 照常选片段
+  await clickWorld(page, f.x + 30, f.y + 12);
+  await expect.poll(() => selectedIdsOf(page)).toEqual([f.id]);
+  await page.keyboard.press('Escape');
+
+  // 标题带下的轴上能起消息（片段在上层时按下落在片段上、无端口 → 不建线）
+  await pressMessageTool(page, '同步消息');
+  const m = await drawLine(page, [300, 164], [620, 164]);
+  expect(m).toMatchObject({ startNodeId: 'qa', endNodeId: 'qb', lineType: 'STRAIGHT' });
   await cleanupDoc(page, docId);
 });

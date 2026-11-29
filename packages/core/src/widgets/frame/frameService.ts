@@ -12,6 +12,7 @@ import type {
   IViewportService,
 } from '../../types';
 import type { IRect } from '../../common/geometry';
+import { computeLayerChanges, type ILayerItem } from '../../platform/layer/layerOps';
 import { FRAME_DEFAULT_COLOR, FRAME_DEFAULT_SIZE, FRAME_MIN_SIZE } from './frameGeometry';
 import {
   clampFrameZOrder,
@@ -112,20 +113,39 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
 
   override createWidget(x: number, y: number, width: number, height: number): string {
     const id = genId();
+    const preset = this.createPreset?.();
+    // 组合片段（有预设）创建即置底（specs/sequence-diagram §19.6）：它的标题带与边框环
+    // 是命中区，在最上层会截走下层消息 / 轴上的点击。键 = layerOps「置底」纯函数对新件
+    // 的结果——创建数据一次写对，不多一笔层级写。容器工具（无预设）仍取 genInitialOrder
+    const zOrder = preset
+      ? this.bottomOrderOf(id, { x, y, width, height })
+      : this.engine.genInitialOrder();
     // 样式缺省走 schema parse（title ''/borderStyle solid/color 缺省白——老文档
     // 零迁移口径），只写类型/层级/几何/显式底色；预设（片段等）的键覆盖其上
     this.engine.add({
       id,
       type: 'FRAME',
-      zOrder: this.engine.genInitialOrder(),
+      zOrder,
       color: FRAME_DEFAULT_COLOR,
       x,
       y,
       width,
       height,
-      ...this.createPreset?.(),
+      ...preset,
     } as never);
     return id;
+  }
+
+  /** 新件落到底层的 zOrder：把新件当作选中集对全部既有件做一次「置底」（纯函数，
+   *  与右键「置底」同源）；空文档时结果与 genInitialOrder 相同 */
+  private bottomOrderOf(id: string, bounds: IRect): string {
+    const items: ILayerItem[] = this.vmEngine.getAllVms().map((vm) => ({
+      id: vm.id,
+      zOrder: vm.root.zOrder ?? '',
+      bounds: vm.getBounds(),
+    }));
+    items.push({ id, zOrder: '', bounds });
+    return computeLayerChanges(items, [id], 'back')[0]?.zOrder ?? this.engine.genInitialOrder();
   }
 
   // ---------- IFrameLookup：查询与级联 ----------
