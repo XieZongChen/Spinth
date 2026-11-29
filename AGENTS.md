@@ -425,9 +425,36 @@ bbox）；激活条渲染落点与数据矩形对齐（局部原点 = 左上，p
 （项目文件往返 + 导出 PNG + 刷新恢复）与 Q-13 原场景 E2E。改渲染后重生成 darwin 基线
 先删旧 PNG——`--update-snapshots` 在 2% 容差内不重写既有文件。
 
-当前实测基线：`pnpm verify` 通过；1861 单测（core 1732 + react 91 + app 38）；
-E2E 62 spec / 381 例（主配置 374 --list 实测，含 @visual 11；pwa 7 独立配置；
-全量实测 379 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed；时序图批次 5 E2E +3 例
+UML 时序图遗留收口已落地（4.5 审计后批次，specs/sequence-diagram §19.6）：可见缺陷
+五项（暗色 actor 标签可读——标签色单源 `lifelineLabelColor`；标签编辑框与画布文字同
+中心；拖动轴消息时端点圆点与段胶囊跟随预览；自消息标签锚在环外侧；短件边热区让出
+中段，厚度 = min(10, 屏幕边长 − 8)，任何件选中后中段至少 8 屏幕 px 可拖）；已登记
+P2 三项（片段自动置底——带预设的 FRAME 创建即取「置底」键；消息手势只认轴宿主，
+悬停非轴宿主不出连接点反馈；切头部样式同事务重判激活条绑定）；测试空档补齐（Q-16
+实拖、Q-7 ↓ / →、§7.2 五格子、键盘微移的绑定重判编排 + 真引擎单测）；时序图样本
+暗色主题基线（同一用例内 reload 切主题，13 个 stem）；`Icon.tsx` 拆成 `icons/` 下
+语义名清单 / lucide 直映表 / 自绘表（注册表完备性 = 类型三方互锁 + golden 单测，
+eslint 的 lucide 豁免收窄到直映表一个文件）；时序图 E2E 手势 helper 去重（
+`sequenceGestureE2e.ts`，净删 166 行）。审计判定不改的两项：消息端点圆点画在数据
+端点（全量连线共用的单源设计）；`hitWidget` 容差环在 FRAME 内部空白拾到 FRAME
+（容器底座既有行为，只收消息手势下的悬停反馈）。
+
+4.5 当前挂账（全量，开 4.6 前核对）：轴悬停圆点未按 vpScale 补偿（与全部连接点同款
+存量）；缩放预览拉伸固定尺寸部件（瞬态）；自消息两端只有一端被条覆盖时环微斜
+（罕见）；选中消息的段胶囊贴着标签下沿（密度）；悬停重画只画点不画角——已选
+ELBOWED 线的四角手柄在悬停期间消失；缩放后选区框不重同步；暗色 theme linux 基线
+`--stability` 首轮偶发 ±1 抗锯齿抖动（复跑全等，根因未定位）；`lineVm.ts` 397 /
+`lineHoverOverlay.ts` 387 / `selectorService.ts` 398 贴上限（动前先下沉纯函数）；
+选中态（消息圆点与胶囊、生命线 ┬ 轮廓、激活条编辑框）只有单测、无截图基线；spec
+§11.5 十步人工验收无执行记录。发版事项（`v1.0.1` 不含 4.1–4.5、CHANGELOG 无条目、
+docs/13「1.0.x 只修 bug」与新增控件冲突、Pages 推 main 即部署不等 CI）另立发版批次。
+
+当前实测基线：`pnpm verify` 通过；1887 单测（core 1755 + react 94 + app 38）；
+E2E 62 spec / 385 例（主配置 378 --list 实测，含 @visual 11；pwa 7 独立配置；
+最近一次全量实测 379 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed
+（时序图批次 5 末，遗留收口批次的全量见其 §19.6 收尾实测）；时序图遗留收口 E2E +4 例
+（sequenceActivation +3、sequenceFragment +1）+ 单测 +26（specs/sequence-diagram
+§19.6）；时序图批次 5 E2E +3 例
 （visual 时序图样本、sequence Q-17、sequenceFragment Q-13）+ 单测 +17（specs/sequence-diagram
 §19.5）；时序图批次 4 E2E +8 例（sequenceFragment.spec 5、sequenceMessage +2、sequence +1）+ 单测 +51
 （specs/sequence-diagram §19.4）；时序图批次 3 E2E +10 例（sequenceActivation.spec）+ 单测 +78
@@ -439,8 +466,9 @@ E2E 62 spec / 381 例（主配置 374 --list 实测，含 @visual 11；pwa 7 独
 单测 +105（specs/container-frame §8）；树形图族 19 例；flowchart 15 例；
 存量修复五项 E2E +6 例（lineStyle 线型切回折线 5、imageResize 1）+
 单测 +38（specs/flowchart-closeout §24、specs/image-ratio-lock）；
-视觉 11/11 双平台（12 张基线含 network-sample 网络拓扑样本——4.3 交付、
-container-sample 三泳道样本——4.4 交付、sequence-sample 登录时序样本——4.5 交付；theme
+视觉 11/11 双平台（13 张基线含 network-sample 网络拓扑样本——4.3 交付、
+container-sample 三泳道样本——4.4 交付、sequence-sample 登录时序样本及其暗色主题
+`sequence-sample-dark`——4.5 交付；theme
 双态 darwin/linux 随工具坞时序图钮重生成）；
 图片/资产专项 12/12；a11y 6/6；mobile 9/9；a11yKeyboard 12/12；
 a11yLayout 10/10；textScale 6/6；touchPen 3/3；debugSurface 3/3；
@@ -453,8 +481,8 @@ check 为 `gate`。
 下一阶段：常见图能力续批（docs/13 阶段 4，按 跨职能 / 泳道 → UML 时序 →
 UML 类图 / ER → BPMN 顺序；标准流程图、树形图族、网络拓扑 4.3、UML 时序图 4.5 已完成，
 Phase 4 可选增强见 specs/tree-diagrams §13；**下一步规划 4.6 UML 类图 / ER**（箭头族
-扩展与两端标签在 4.6 首发，docs/13 §4.6；轴锚定 / 线上文字侧别 / 选中轮廓探针等底座
-已就位；涉及工具坞入镜内容变化的基线按 specs/container-frame 的做法强制重生成；
+扩展与两端标签在 4.6 首发，docs/13 §4.6；轴锚定 / 线上文字侧别 / 选中轮廓探针 /
+FRAME 创建预设 / 级联复合查找等底座已就位；涉及工具坞入镜内容变化的基线按 specs/container-frame 的做法强制重生成；
 动 lineVm / lineHoverOverlay / selectorService 前先下沉纯函数）→
 协同最后（docs/10，不进入默认启动路径）；
 1.0 后可访问性与平台遗留按资源并行（docs/13 §3）。

@@ -13,7 +13,12 @@
 
 ## 2. 当前基线
 
-- 单测：1861 passed（core 1732 + react 91 + app 38）。时序图批次 5 +17
+- 单测：1887 passed（core 1755 + react 94 + app 38）。时序图遗留收口 +26
+  （rectEditorHotZone 4 / lineSelectHandles 4 / alignCommand +3 / sequenceBinding +3 /
+  styleCommands +1 / lineDrawPolicy +1 / sequenceHeadChange +1 / shapeContrast +1 /
+  lifelineLabelEditor +1 / lifelineGeometry +1 / lifelineVmRender +1 / frameService +1 /
+  lineTextSide +2，specs/sequence-diagram §19.6；iconRegistry 3 golden，Icon 拆分护栏）。
+  时序图批次 5 +17
   （selectionVm 6 / lifelineGeometry +4 / lifelineVmRender +2 / selectorOutline 4 /
   activationVm +1，specs/sequence-diagram §19.5）。时序图批次 4 +51
   （lineTextSide 16 / sequenceHeadChange 5（真 Yjs + 真引擎 + 真 VM + 真
@@ -48,9 +53,13 @@
   announcement +2；lineAnchorFollow +6 / styleCommands 3，
   specs/flowchart-closeout §24；resizeMath 17 / rectEditorRatio 8，
   specs/image-ratio-lock §4）。
-- E2E：62 个 spec（主配置 61 + pwa 1）、381 例 = 主配置 374（--list 实测，
-  含 @visual 11）+ pwa 7。全量实测 379 通过 + 2 跳过（旋转手柄用例暂跳，
-  specs/rotate-hide），0 failed。时序图批次 5 +3 例（`visual.spec` 时序图样本
+- E2E：62 个 spec（主配置 61 + pwa 1）、385 例 = 主配置 378（--list 实测，
+  含 @visual 11）+ pwa 7。时序图遗留收口 +4 例（`sequenceActivation.spec` +3——再点
+  已选中条无操作 / 消息单删与删生命线→消息解绑 / 生命线顶对齐随行条；
+  `sequenceFragment.spec` +1 片段自动置底；同一用例内扩：Q-16 只读下拖动不写、
+  Q-7 ↓ / →、Q-6 自消息标签在环外侧，specs/sequence-diagram §19.6）。全量实测
+  379 通过 + 2 跳过（旋转手柄用例暂跳，
+  specs/rotate-hide），0 failed（时序图批次 5 末）。时序图批次 5 +3 例（`visual.spec` 时序图样本
   @visual；`sequence.spec` Q-17 项目文件往返 + 导出 PNG + 刷新恢复——登录时序样本
   逐件比对文档真值，Q-23 补导入文档清理；`sequenceFragment.spec` Q-13 片段内建
   原场景——断言读 `model.toJSON()` 文档真值，specs/sequence-diagram §19.5）；
@@ -84,7 +93,9 @@
   374 − @visual 11 − @timing/@bench 5 = fast 358 + pwa 7 = CI gate 365；
   四层全量 381（gate 365 + nightly @visual 11 + @timing/@bench 5）；
   混跑不作门禁，各层跑法见 `.github/workflows/ci.yml`。
-- 视觉：11/11（主配置 @visual 11 例，darwin 系统 Chrome / linux 容器 Chromium，双平台基线 12 张齐全
+- 视觉：11/11（主配置 @visual 11 例，darwin 系统 Chrome / linux 容器 Chromium，双平台基线 13 张齐全
+  （+sequence-sample-dark 时序图样本暗色主题，同一用例内 reload 切主题再截，
+  specs/sequence-diagram §19.6）
   （+mind-horizontal/mind-vertical/org-sample，specs/tree-diagrams §14.3；
   flowchart-sample 为流程图收口样本，specs/flowchart-closeout；
   network-sample 为网络拓扑样本，specs/network-diagram §12.2；
@@ -199,5 +210,7 @@
   （docs/02 §6.1；阈值/降级/申请语义有分支覆盖）。
 - 项目导出/导入已有 68 单测 + 7 E2E 覆盖；规格见 [20-project-file](20-project-file.md)。
 - 测试文件不套用 400 行上限：按文件/功能域拆分（单测按 describe 域，E2E 一个
-  spec 一个用户流程域）；当前 E2E 单文件最大 lineQuickAdd 460 行，是流程域自然结果，
-  不作为行数门禁。
+  spec 一个用户流程域）；行数不作为门禁，但同一手势 helper 不在各 spec 里复制
+  （时序图 spec 的指针手势与坐标换算在 `helpers/sequenceGestureE2e.ts`，带断言的
+  建件 / 画线在 `helpers/sequenceE2e.ts`）。E2E 目录不在 tsconfig 的 include 里，
+  引用错误只能靠真跑发现——判定只认退出码与 passed / failed / skipped 汇总行。

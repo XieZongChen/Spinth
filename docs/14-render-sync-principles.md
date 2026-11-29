@@ -75,6 +75,11 @@ getBounds(): IRect {
 - points 重映射用无状态纯函数（`translatePoints / mapPointsRect`）。
 - 新增控件 = 实现四个方法 + `hitTestPoint/hitTestRect`；禁止在交互服务里加类型分支。
 - 拖拽创建类工具首帧创建后必须持续 `updateRect` 跟随光标，否则尺寸停在阈值触发帧。
+- 边界：本条约束的是交互几何（拖拽 / 缩放 / 微移 / 对齐的四个方法与交互服务）。剪贴板
+  粘贴是批处理，按数据形状分支是允许的——points 型平移 points、LINE 端点引用重映射、
+  ACTIVATION 的 `lifelineId` 重映射与「同批容器 / 生命线先于其子件 / 条入批」的入批
+  序都是数据分支（`clipboardService`），不是交互服务里的类型分支；随行与归属仍经
+  `IFrameLookup` 复合查找，不在 selector 里判 type。
 
 ## 调试方法论
 
