@@ -451,8 +451,8 @@ docs/13「1.0.x 只修 bug」与新增控件冲突、Pages 推 main 即部署不
 
 当前实测基线：`pnpm verify` 通过；1887 单测（core 1755 + react 94 + app 38）；
 E2E 62 spec / 385 例（主配置 378 --list 实测，含 @visual 11；pwa 7 独立配置；
-最近一次全量实测 379 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed
-（时序图批次 5 末，遗留收口批次的全量见其 §19.6 收尾实测）；时序图遗留收口 E2E +4 例
+全量实测 376 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed（时序图遗留
+收口批次末）；时序图遗留收口 E2E +4 例
 （sequenceActivation +3、sequenceFragment +1）+ 单测 +26（specs/sequence-diagram
 §19.6）；时序图批次 5 E2E +3 例
 （visual 时序图样本、sequence Q-17、sequenceFragment Q-13）+ 单测 +17（specs/sequence-diagram

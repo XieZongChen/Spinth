@@ -58,8 +58,8 @@
   已选中条无操作 / 消息单删与删生命线→消息解绑 / 生命线顶对齐随行条；
   `sequenceFragment.spec` +1 片段自动置底；同一用例内扩：Q-16 只读下拖动不写、
   Q-7 ↓ / →、Q-6 自消息标签在环外侧，specs/sequence-diagram §19.6）。全量实测
-  379 通过 + 2 跳过（旋转手柄用例暂跳，
-  specs/rotate-hide），0 failed（时序图批次 5 末）。时序图批次 5 +3 例（`visual.spec` 时序图样本
+  376 通过 + 2 跳过（旋转手柄用例暂跳，
+  specs/rotate-hide），0 failed。时序图批次 5 +3 例（`visual.spec` 时序图样本
   @visual；`sequence.spec` Q-17 项目文件往返 + 导出 PNG + 刷新恢复——登录时序样本
   逐件比对文档真值，Q-23 补导入文档清理；`sequenceFragment.spec` Q-13 片段内建
   原场景——断言读 `model.toJSON()` 文档真值，specs/sequence-diagram §19.5）；
