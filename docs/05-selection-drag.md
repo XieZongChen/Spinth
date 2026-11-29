@@ -19,6 +19,10 @@
 选中态视觉语言：
 
 - 一个元素任何时刻只有一层选中视觉；脑图节点焦点框也走同一 `SelectionVm`。
+- 单选件实现了 `getSelectionOutline(rect?)` 探针时（生命线 = 头区 ∪ 轴带，docs/04
+  §8.5），蒙层画该多边形而不是 bbox 圆角框——平台层按探针分发、不按 type 分支；拖拽 /
+  缩放跟随把目标矩形交回探针现算（`SelectionVm.showOutline` 的投影器）。单选连线不画
+  框（docs/08 §10.3）；编辑框与手柄仍按 bbox。
 - 框 = 2px 实线 + 6px 圆角 + 8% 透明填充；线宽屏幕恒定（`/scale` 补偿）。
 - 功能蓝 `#2878ff`，与缩放手柄一致；手柄白心蓝边。
 - 常量唯一色源：`common/selectionStyle.ts`。

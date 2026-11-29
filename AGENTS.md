@@ -149,7 +149,7 @@ Linux 视觉基线已落地（specs/linux-visual）：`@playwright/test` 精确 
 构建期 fc 断言，镜像 tag 含环境指纹）、`pnpm visual:linux` 容器执行器
 （`--update` 自带新容器复验，提交前先跑 `--stability` 双跑全等——specs §10.3
 仪式，脚本不强制）、基线齐全护栏接入 verify 与 CI gate、visual job 真门禁
-（update dispatch 跳过校验直接生成）；darwin/linux 双平台各 5 张基线。
+（update dispatch 跳过校验直接生成）；darwin/linux 双平台各 12 张基线。
 
 边缘自动滚屏已落地（specs/edge-auto-scroll）：元素/脑图节点拖拽进 120px
 边缘热区按帧平移视口（速度随距边缘距离连续线性增长 `v = 1080 × (1 − d/120)`
@@ -411,11 +411,25 @@ UML 时序图批次 4（组合片段 + 打磨）已落地（specs/sequence-diagr
 旧轴顶下方带内的钳到新轴顶，一步 undo 同回；几何观察者的 diff 键不含 head，不能等它
 来算）。工具坞二级菜单三组（图元含分隔线 / 消息 / 片段——片段项以关键字文字呈现）。
 操作栏 LINE 八项抽 `lineActionBar.ts`、LIFELINE 一项在 `lifelineActionBar.ts`（LINE 栏
-宽护栏 430 → 480，实测 451）。批次 5（`sequence-sample` 视觉基线与收尾）待规划。
+宽护栏 430 → 480，实测 451）。
 
-当前实测基线：`pnpm verify` 通过；1844 单测（core 1715 + react 91 + app 38）；
-E2E 62 spec / 378 例（主配置 371 --list 实测，含 @visual 10；pwa 7 独立配置；
-全量实测 376 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed；时序图批次 4 E2E +8 例（sequenceFragment.spec 5、sequenceMessage +2、sequence +1）+ 单测 +51
+UML 时序图批次 5（视觉基线 + 收尾）已落地，4.5 五批全部完成（specs/sequence-diagram，
+实施记录与偏差见其 §19.5）：`sequence-sample` 登录时序样本进视觉基线双平台
+（`e2e/helpers/sequenceSampleE2e.ts` 的 `buildSequenceSample` 搭建——生命线 / 激活条
+`engine.add`，消息 / 片段 / 分隔线走 UI 手势；样本整体比 spec 初稿上移 108 避开底部
+工具坞；用例断言清点、逐条消息文档真值与「截图区不与工具坞相交」）；生命线选中蒙层 =
+头区 ∪ 轴带（`getSelectionOutline(rect?)` 探针 → `SelectionVm.showOutline`，跟随时把目标
+矩形交回探针现算；平台层按探针分发，`selectorService.ts` 零改动；编辑框与手柄仍按
+bbox）；激活条渲染落点与数据矩形对齐（局部原点 = 左上，pivot 式根变换约定——此前整条
+偏 (−宽/2, −高/2)，文档矩形 / 命中 / 编辑框读数据矩形全对，只有像素能发现）；Q-17
+（项目文件往返 + 导出 PNG + 刷新恢复）与 Q-13 原场景 E2E。改渲染后重生成 darwin 基线
+先删旧 PNG——`--update-snapshots` 在 2% 容差内不重写既有文件。
+
+当前实测基线：`pnpm verify` 通过；1861 单测（core 1732 + react 91 + app 38）；
+E2E 62 spec / 381 例（主配置 374 --list 实测，含 @visual 11；pwa 7 独立配置；
+全量实测 379 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed；时序图批次 5 E2E +3 例
+（visual 时序图样本、sequence Q-17、sequenceFragment Q-13）+ 单测 +17（specs/sequence-diagram
+§19.5）；时序图批次 4 E2E +8 例（sequenceFragment.spec 5、sequenceMessage +2、sequence +1）+ 单测 +51
 （specs/sequence-diagram §19.4）；时序图批次 3 E2E +10 例（sequenceActivation.spec）+ 单测 +78
 （specs/sequence-diagram §19.3）；时序图批次 2 E2E +10 例（sequenceMessage.spec）+ 单测 +91
 （specs/sequence-diagram §19.2）；时序图批次 1 E2E +8 例（sequence.spec）+ 单测 +97
@@ -425,9 +439,9 @@ E2E 62 spec / 378 例（主配置 371 --list 实测，含 @visual 10；pwa 7 独
 单测 +105（specs/container-frame §8）；树形图族 19 例；flowchart 15 例；
 存量修复五项 E2E +6 例（lineStyle 线型切回折线 5、imageResize 1）+
 单测 +38（specs/flowchart-closeout §24、specs/image-ratio-lock）；
-视觉 10/10 双平台（11 张基线含 network-sample 网络拓扑样本——4.3 交付、
-container-sample 三泳道样本——4.4 交付；theme 双态 darwin/linux 随工具坞
-时序图钮重生成）；
+视觉 11/11 双平台（12 张基线含 network-sample 网络拓扑样本——4.3 交付、
+container-sample 三泳道样本——4.4 交付、sequence-sample 登录时序样本——4.5 交付；theme
+双态 darwin/linux 随工具坞时序图钮重生成）；
 图片/资产专项 12/12；a11y 6/6；mobile 9/9；a11yKeyboard 12/12；
 a11yLayout 10/10；textScale 6/6；touchPen 3/3；debugSurface 3/3；
 pwa 7/7 含 P7 零探针 + dev 不注册 1）。
@@ -437,16 +451,13 @@ public，线上地址 `https://xiezongchen.github.io/Spinth/`，`main` 的 requi
 check 为 `gate`。
 
 下一阶段：常见图能力续批（docs/13 阶段 4，按 跨职能 / 泳道 → UML 时序 →
-UML 类图 / ER → BPMN 顺序；标准流程图、树形图族、网络拓扑 4.3 已完成，
-Phase 4 可选增强见 specs/tree-diagrams §13；**UML 时序图（4.5）分批实施中——
-批次 1（地基 + 生命线）、批次 2（轴锚定 + 消息）、批次 3（激活条）、批次 4（组合片段
-
-- 打磨）已落地**，下一步规划批次 5（`sequence-sample` 视觉基线双平台 → 最终 docs 与
-  roadmap §4.5；涉及工具坞入镜内容变化的基线按 specs/container-frame 的做法强制重生成；
-  动 lineVm / lineHoverOverlay / selectorService 前先下沉纯函数）——
-  specs/sequence-diagram.md §12）→
-  协同最后（docs/10，不进入默认启动路径）；
-  1.0 后可访问性与平台遗留按资源并行（docs/13 §3）。
+UML 类图 / ER → BPMN 顺序；标准流程图、树形图族、网络拓扑 4.3、UML 时序图 4.5 已完成，
+Phase 4 可选增强见 specs/tree-diagrams §13；**下一步规划 4.6 UML 类图 / ER**（箭头族
+扩展与两端标签在 4.6 首发，docs/13 §4.6；轴锚定 / 线上文字侧别 / 选中轮廓探针等底座
+已就位；涉及工具坞入镜内容变化的基线按 specs/container-frame 的做法强制重生成；
+动 lineVm / lineHoverOverlay / selectorService 前先下沉纯函数）→
+协同最后（docs/10，不进入默认启动路径）；
+1.0 后可访问性与平台遗留按资源并行（docs/13 §3）。
 
 可访问性遗留（画布内容朗读/幽灵对比度等）见 docs/13 §3 与
 specs/a11y-closeout §13.5；PWA 安装与移动端真机待人工项见 specs/pwa.md §14

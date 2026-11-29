@@ -3,9 +3,9 @@
 > 对应 docs/13 阶段 4.5「UML 时序图」，走该节「补足 / 开发」的 A 路线（图元套件）；
 > B 路线（SEQUENCE 语义控件：参与者 / 消息序列 / 自动布局 / 编号）明确后置。
 >
-> 状态：**分批实施——批次 1–4 已落地**（生命线 / 轴锚定 + 消息 / 激活条 / 组合片段 +
-> 打磨），**批次 5（视觉基线 + 选中蒙层 + 收尾）实施中**；批次划分见 §12、实施记录见
-> §19。十项拍板（2026-11-26）全部按推荐方案定稿，结论见 §0.2，
+> 状态：**五批全部落地**——批次 1 地基 + 生命线 / 批次 2 轴锚定 + 消息 / 批次 3 激活条 /
+> 批次 4 组合片段 + 打磨 / 批次 5 视觉基线 + 选中蒙层 + 收尾；批次划分见 §12、实施
+> 记录见 §19。十项拍板（2026-11-26）全部按推荐方案定稿，结论见 §0.2，
 > 取舍理由见 §15；被否决的分支已从正文删除。
 >
 > 依据：docs 00–22 相关篇目；specs/container-frame、specs/symbol-widget、
@@ -1341,6 +1341,13 @@ pre-push 钩子跑完整 `pnpm verify`，所以**每笔提交都必须自洽全�
       `lineHoverOverlay.ts` 395 / `selectorService.ts` 398，新增文件最大 `sequenceService.ts`
       272；`selectorService.ts` / `lineRoute.ts` / `lineRouteSelfLoop.ts` / `FrameService` 的归属
       方法零改动；公开面 71 不变。
+- [x] 批次 5：选中蒙层按探针分发——选择器改动里没有新增 type 分支（`getSelectionOutline` /
+      `lifelineSelectionOutline` / `SelectionVm.showOutline`；`syncSelectionFrame` 里既有的 LINE
+      检查是存量）；新用例在旧实现上 6 + 8 例红，变异（关掉探针分支）2 例转红；
+      `selectorService.ts` 398 行零改动，`rectEditorService` / `rectEditorVm` 零改动；激活条
+      渲染落点有像素级用例（`activationVm.test`，旧实现红）；`sequence-sample` 双平台基线，
+      `--stability` 12 张逐字节全等，其余 11 张 linux 基线容器内重生成后逐字节相同；
+      Q-17 / Q-13 原场景绿（Q-17 的变异 = 装载路径对激活条写一次 → 刷新后快照不等，转红）。
 - [x] 批次 2：轴宿主判定没有 type 分支（`getAxisAnchor` / `isAxisMessage` 探针）；消息草稿不入撤销栈——
       落空取消后撤销栈不变、慢拖后撤销不复活草稿（单测用真 Yjs + UndoManager 取 captureTimeout 0；
       E2E Q-5 把栈规整成一步后验一次撤销恰好清空）；`canQuickAdd` 是 quick-add 与四向连接点的唯一资格判定；
@@ -1616,5 +1623,35 @@ darwin `@visual` 10 例基线未变（按钮数不变、二级菜单只在工具
 | 缩放视图后的选区框                               | 不重同步是存量行为（线宽补偿同样停在上次同步时的比例），轮廓的轴带半宽同款；下一次指针事件即恢复                                    | 不属本批；修它要在 `selectorService` 订阅 `vpScale$`，先挂账                                                                                                                                         |
 | 实施发现：激活条渲染偏移（批次 3 起的存量缺陷）  | `ActivationVm.render` 改按左上原点画条（`rect(0, 0, w, h)`，与 `FrameVm` / pivot 式根变换一致）；`activationVm.test` 加像素落点用例 | 原实现按「原点 = 中心」画条，又被 `applyRootTransform` 的 pivot 挪一次 → 整条偏 (−宽/2, −高/2)；文档矩形 / 命中 / 编辑框读数据矩形全对，批次 3 的单测与 E2E 只断言数据——`sequence-sample` 目检才发现 |
 | 实施发现：darwin `--update-snapshots` 的容差陷阱 | 改渲染后重生成基线必须先删旧 PNG（md5 + 目检）                                                                                      | 两条 10px 宽的激活条挪位不到截图面积的 2%，带 `--update-snapshots` 的用例照样通过、文件不重写                                                                                                        |
+| Q-13 原场景（未写夹具几何）                      | 片段顶边放在世界 y 160（页面 204）                                                                                                  | 标题带落在页面 y < 120 的边缘热区时，拖标题带触发边缘自动滚屏把片段推走（首次夹具 y 60 起时片段被推到 13 / −38）                                                                                     |
+| 自消息 `textRatio`（开工前订正为 0.15）          | 实施中改为 0.2                                                                                                                      | 0.15 时标签左沿贴着服务端条边（基线目检）                                                                                                                                                            |
+| Q-17 的变异验证                                  | 装载路径写一次（`vmEngine.onModelCreated` 对激活条 y +1）→ 刷新后快照不等，转红；`reattach` 侧的非幂等变异对 Q-17 不可见            | 装载不经过 `reattach`——装载路径没有时序图专属的写入点，正是 Q-17 守的不变量                                                                                                                          |
+| 样本断言（实施中补强）                           | 六条消息各点 x 逐值（条边让位 620 / 940、轴内留隙 295 / 625、自消息环 940 → 970）                                                   | 端口还原只影响 y，x 是让位逻辑的直接读数                                                                                                                                                             |
 
-**提交**（实施中填写）
+**提交**（每笔 pre-push `pnpm verify` 全绿后推送）
+
+| #   | 提交      | 内容                                                                                                                   | 实测                                                                                                                                                    |
+| --- | --------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | `313c540` | docs(spec)：开工前订正，打开 §19.5                                                                                     | —                                                                                                                                                       |
+| 1   | `ba129df` | feat：`SelectionVm.showOutline` + 跟随投影（68 → 125 行）                                                              | +6 单测（selectionVm），旧实现 6 例红；`renderSync.test` 不改一字全绿                                                                                   |
+| 2   | `2465384` | feat：`getSelectionOutline` 探针、`lifelineSelectionOutline`、`syncSelectionFrame` 按探针分发；spec §9.4 订正 `IPoint` | +10 单测（lifelineGeometry +4 / lifelineVmRender +2 / selectorOutline 4），旧实现 8 例红；变异（关掉探针分支）2 例转红；临时截图目检（已删）；core 1731 |
+| fix | `1187824` | fix：激活条渲染落点——按左上原点画条                                                                                    | +1 单测（activationVm 像素落点，旧实现红）；core 1732                                                                                                   |
+| 3   | `3392fe6` | test：`sequence-sample` 视觉基线双平台 + 样本 helper（`sequenceSampleE2e.ts`）                                         | linux `--update` 471s（含新容器复验）+ `--stability` 376s，12 张 SHA-256 逐字节全等，其余 11 张 linux 基线逐字节未变；darwin `@visual` 11 例            |
+| 4   | `b530bc2` | test：Q-17 / Q-13 原场景 / Q-23 清理 / 样本端点 x                                                                      | 四个时序图 spec 38 例；Q-17 变异转红                                                                                                                    |
+| 5   | 见 git    | docs：文档收尾（docs/05 / 13 / 15、本 spec、AGENTS.md）                                                                | 见 docs/15                                                                                                                                              |
+
+**批次收尾实测**：单测 1861（core 1732 + react 91 + app 38，+17）。全量 E2E 主配置 374 例
+（`--retries=0`）372 通过 + 2 跳过（旋转手柄用例暂跳，specs/rotate-hide），0 failed；
+pwa 7 例紧接主配置连跑 7/7。darwin `@visual` 11 例，既有 10 张基线未变；linux `--update`
+重生成后其余 11 张逐字节相同，`--stability` 12 张全等。四个时序图 spec 38 例
+（sequence 10 / sequenceMessage 12 / sequenceActivation 10 / sequenceFragment 6）。挂账
+（已报人类）：
+
+- 缩放视图后选区框不重同步是存量行为（线宽补偿与轮廓轴带半宽都停在上次同步时的比例），
+  下一次指针事件即恢复；修它要在 `selectorService` 订阅 `vpScale$`。
+- 暗色 theme linux 基线 `--stability` 偶发 ±1 抖动（本批两轮未出现，根因仍未定位）。
+- 批次 3 / 4 的挂账不变：激活条 ActionBar 空栏、不钳层级、最矮 16px 条可抓区域约 8px；
+  `nudgeSelected` 对普通件无急刻重路由；`hitWidget` 容差环在 FRAME 内部空白会拾到 FRAME；
+  PNG 选区导出不含侧别文字；切换头部样式不重判激活条绑定；「片段自动置底」；`head` 未知值
+  是校验失败。
+- §11.5 的十步手工验收没有执行记录（待人工）；`sequence-sample` 双平台基线待人工过目。

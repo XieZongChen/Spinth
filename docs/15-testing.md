@@ -13,7 +13,9 @@
 
 ## 2. 当前基线
 
-- 单测：1844 passed（core 1715 + react 91 + app 38）。时序图批次 4 +51
+- 单测：1861 passed（core 1732 + react 91 + app 38）。时序图批次 5 +17
+  （selectionVm 6 / lifelineGeometry +4 / lifelineVmRender +2 / selectorOutline 4 /
+  activationVm +1，specs/sequence-diagram §19.5）。时序图批次 4 +51
   （lineTextSide 16 / sequenceHeadChange 5（真 Yjs + 真引擎 + 真 VM + 真
   LineAnchorFollow）/ lineDrawPolicy +4 / sequenceService +5 / styleCommands +5 /
   lineAxisAnchor +3 / lifelineGeometry +3 / lifelineVmRender +3 / editingService +2 /
@@ -46,9 +48,13 @@
   announcement +2；lineAnchorFollow +6 / styleCommands 3，
   specs/flowchart-closeout §24；resizeMath 17 / rectEditorRatio 8，
   specs/image-ratio-lock §4）。
-- E2E：62 个 spec（主配置 61 + pwa 1）、378 例 = 主配置 371（--list 实测，
-  含 @visual 10）+ pwa 7。全量实测 376 通过 + 2 跳过（旋转手柄用例暂跳，
-  specs/rotate-hide），0 failed。时序图批次 4 +8 例
+- E2E：62 个 spec（主配置 61 + pwa 1）、381 例 = 主配置 374（--list 实测，
+  含 @visual 11）+ pwa 7。全量实测 379 通过 + 2 跳过（旋转手柄用例暂跳，
+  specs/rotate-hide），0 failed。时序图批次 5 +3 例（`visual.spec` 时序图样本
+  @visual；`sequence.spec` Q-17 项目文件往返 + 导出 PNG + 刷新恢复——登录时序样本
+  逐件比对文档真值，Q-23 补导入文档清理；`sequenceFragment.spec` Q-13 片段内建
+  原场景——断言读 `model.toJSON()` 文档真值，specs/sequence-diagram §19.5）；
+  时序图批次 4 +8 例
   （sequenceFragment.spec 5 例——Q-12 预设落库 / 框内穿透与拖片段不动 / 分隔线 /
   分隔线在片段内 / 预设不泄漏；sequenceMessage.spec +2 例——Q-4 标签在线上方与
   「文字位置」往返、右→左标签方向；sequence.spec +1 例 Q-19 actor 头并把 Q-18 扩到
@@ -75,14 +81,15 @@
   （network.spec N-1..N-11，specs/network-diagram §12.1）；线型切回折线 +5 例
   （lineStyle.spec，断言读文档真值，specs/flowchart-closeout §24）；图片比例锁
   +1 例（imageResize.spec，specs/image-ratio-lock §4）。分层对账 = 主配置
-  371 − @visual 10 − @timing/@bench 5 = fast 356 + pwa 7 = CI gate 363；
-  四层全量 378（gate 363 + nightly @visual 10 + @timing/@bench 5）；
+  374 − @visual 11 − @timing/@bench 5 = fast 358 + pwa 7 = CI gate 365；
+  四层全量 381（gate 365 + nightly @visual 11 + @timing/@bench 5）；
   混跑不作门禁，各层跑法见 `.github/workflows/ci.yml`。
-- 视觉：10/10（主配置 @visual 10 例，darwin 系统 Chrome / linux 容器 Chromium，双平台基线 11 张齐全
+- 视觉：11/11（主配置 @visual 11 例，darwin 系统 Chrome / linux 容器 Chromium，双平台基线 12 张齐全
   （+mind-horizontal/mind-vertical/org-sample，specs/tree-diagrams §14.3；
   flowchart-sample 为流程图收口样本，specs/flowchart-closeout；
   network-sample 为网络拓扑样本，specs/network-diagram §12.2；
-  container-sample 为容器三泳道样本，specs/container-frame §8.3）。
+  container-sample 为容器三泳道样本，specs/container-frame §8.3；
+  sequence-sample 为登录时序样本，specs/sequence-diagram §11.3）。
 - 可访问性专项：a11y.spec 6 例（对比度护栏：21 组令牌配对 × 浅/深 + 实际元素
   （激活工具钮/flyout 选中项/菜单 kbd/删除项）——从浏览器计算样式取色，不在测试里
   持有颜色字面量；错误态 ×2：IndexedDB 注入 → role=alert/标题聚焦/390 无横滚/两主题
@@ -163,8 +170,9 @@
 - 适用：主题双态整帧、marks 粗细/颜色、旋转/形变。
 - 禁用：动画/光标/时间敏感、外部资源依赖、高频 DOM 文本。
 - 基线：`packages/app/e2e/visual.spec.ts-snapshots/`，按平台分文件（`-darwin.png`
-  与 `-linux.png` 各 11 张）。容差 `maxDiffPixelRatio: 0.02`；不得用未跟踪截图
-  代替基线。
+  与 `-linux.png` 各 12 张）。容差 `maxDiffPixelRatio: 0.02`；不得用未跟踪截图
+  代替基线。改渲染后重生成 darwin 基线先删旧 PNG：`--update-snapshots` 在容差内
+  不重写既有文件（细小改动不到截图面积 2% 时用例照过、基线不动）。
 - darwin：系统 Chrome（`channel: chrome`）本地直接跑；`@visual` 用例另带 DPR=1 /
   WebGL / 字体就绪三项环境断言（只影响失败信息，不改像素）。
 - linux：容器固定环境生成与校验（specs/linux-visual）——`pnpm visual:linux`
