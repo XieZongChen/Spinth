@@ -170,6 +170,41 @@ export function lifelineHitTestRect(
   });
 }
 
+/** 选中蒙层轮廓（§3.3）：头框 ∪ 轴带的 ┬ 形多边形（世界坐标，顺时针，自动闭合）。
+ *  轴带半宽沿用命中半宽——蒙层 = 命中区域；无轴的退化件只剩头框 4 点 */
+export function lifelineSelectionOutline(
+  rect: IRect,
+  head: LifelineHead | undefined,
+  half: number,
+): IPoint[] {
+  const left = rect.x;
+  const top = rect.y;
+  const right = rect.x + rect.width;
+  const headRect = lifelineHeadRect(rect, head);
+  const headBottom = headRect.y + headRect.height;
+  const axis = lifelineAxisOf(rect, head);
+  if (axis.bottom <= axis.top) {
+    return [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: right, y: headBottom },
+      { x: left, y: headBottom },
+    ];
+  }
+  const bandLeft = axis.x - half;
+  const bandRight = axis.x + half;
+  return [
+    { x: left, y: top },
+    { x: right, y: top },
+    { x: right, y: headBottom },
+    { x: bandRight, y: headBottom },
+    { x: bandRight, y: axis.bottom },
+    { x: bandLeft, y: axis.bottom },
+    { x: bandLeft, y: headBottom },
+    { x: left, y: headBottom },
+  ];
+}
+
 /** 标签文字区（局部系：控件矩形左上角为原点）：头框内缩左右 PAD_X，占头区高的
  *  下部一条；actor 头的标签在小人下方 */
 export function lifelineLabelRect(width: number, head?: LifelineHead): IRect {

@@ -8,6 +8,7 @@ import {
   lifelineAxisHitHalf,
   LIFELINE_LABEL_PAD_X,
   LIFELINE_HEAD_HEIGHT,
+  lifelineSelectionOutline,
 } from '../widgets/sequence/lifelineGeometry';
 import { setTextTheme } from '../platform/textEngine/theme';
 import { collectRouteObstacles } from '../widgets/line/lineRoute';
@@ -306,6 +307,30 @@ describe('几何（rect 型语义，旋转恒 0）', () => {
     expect(
       vm.getAxisAnchor({ rect: { x: 0, y: 0, width: 100, height: 200 }, rotation: 0 })?.top,
     ).toBe(72);
+  });
+
+  it('getSelectionOutline（§3.3 探针）：头框 ∪ 轴带、半宽 = 命中半宽；跟随矩形显式传入时按它现算', () => {
+    const vm = make();
+    const data = { x: 200, y: 100, width: 120, height: 520 };
+    expect(vm.getSelectionOutline()).toEqual(lifelineSelectionOutline(data, undefined, 6));
+    // 选区框跟随的目标矩形（拖拽 / 缩放）按该矩形现算——不是平移旧点列
+    const target = { x: 0, y: 0, width: 100, height: 200 };
+    expect(vm.getSelectionOutline(target)).toEqual(lifelineSelectionOutline(target, undefined, 6));
+    expect(vm.getSelectionOutline(target)[3]).toEqual({ x: 56, y: 36 });
+  });
+
+  it('getSelectionOutline 含预览（root 位置与 scale）、头部样式读模型、半宽随 getScale', () => {
+    const vm = make(() => 0.5);
+    vm.root.position.set(vm.root.x + 10, vm.root.y + 4);
+    vm.root.scale.set(0.5, 0.5);
+    const shown = vm.getBounds();
+    expect(shown).toEqual({ x: 240, y: 234, width: 60, height: 260 });
+    expect(vm.getSelectionOutline()).toEqual(lifelineSelectionOutline(shown, undefined, 12));
+    // 头部样式读模型（与 getAxisAnchor 同口径）：切换样式的命令事务里 state 还是旧投影
+    Object.defineProperty(vm, 'model', {
+      value: { yData: { get: (k: string) => (k === 'head' ? 'actor' : undefined) } },
+    });
+    expect(vm.getSelectionOutline()).toEqual(lifelineSelectionOutline(shown, 'actor', 12));
   });
 
   it('退化件（轴长 < 1）回落基类的 bbox 锚点', () => {

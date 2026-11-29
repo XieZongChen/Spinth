@@ -17,6 +17,7 @@ import {
   lifelineHitTest,
   lifelineHitTestRect,
   lifelineLabelRect,
+  lifelineSelectionOutline,
   lifelineAxis,
   truncateLifelineLabel,
 } from '../widgets/sequence/lifelineGeometry';
@@ -124,6 +125,57 @@ describe('生命线几何：框选命中（不用整 bbox）', () => {
     expect(lifelineHitTestRect(r(400, 300, 50, 50), RECT, undefined, 6)).toBe(false);
     const tiny: IRect = { x: 0, y: 0, width: 120, height: 20 };
     expect(lifelineHitTestRect(r(50, 25, 20, 20), tiny, undefined, 6)).toBe(false);
+  });
+});
+
+describe('生命线几何：选中蒙层轮廓 = 头框 ∪ 轴带（§3.3）', () => {
+  const pt = (x: number, y: number) => ({ x, y });
+
+  it('box 头：┬ 形 8 点（顺时针）——头框横跨整条宽，轴带宽 2 × half、自头框底边到 bbox 底', () => {
+    expect(lifelineSelectionOutline(RECT, undefined, 6)).toEqual([
+      pt(200, 100),
+      pt(320, 100),
+      pt(320, 136),
+      pt(266, 136),
+      pt(266, 620),
+      pt(254, 620),
+      pt(254, 136),
+      pt(200, 136),
+    ]);
+  });
+
+  it('actor 头：头区 72 高，轴带自 172 起；半宽原样透传（调用方给命中半宽）', () => {
+    expect(lifelineSelectionOutline(RECT, 'actor', 12)).toEqual([
+      pt(200, 100),
+      pt(320, 100),
+      pt(320, 172),
+      pt(272, 172),
+      pt(272, 620),
+      pt(248, 620),
+      pt(248, 172),
+      pt(200, 172),
+    ]);
+  });
+
+  it('退化（无轴）：只剩头框 4 点', () => {
+    const tiny: IRect = { x: 0, y: 0, width: 120, height: 20 };
+    expect(lifelineSelectionOutline(tiny, undefined, 6)).toEqual([
+      pt(0, 0),
+      pt(120, 0),
+      pt(120, 20),
+      pt(0, 20),
+    ]);
+  });
+
+  it('轮廓点全落在 bbox 内（深缩放时轴带 48 宽仍小于最小宽 60）', () => {
+    for (const half of [6, 12, 24]) {
+      for (const p of lifelineSelectionOutline(RECT, undefined, half)) {
+        expect(p.x).toBeGreaterThanOrEqual(RECT.x);
+        expect(p.x).toBeLessThanOrEqual(RECT.x + RECT.width);
+        expect(p.y).toBeGreaterThanOrEqual(RECT.y);
+        expect(p.y).toBeLessThanOrEqual(RECT.y + RECT.height);
+      }
+    }
   });
 });
 

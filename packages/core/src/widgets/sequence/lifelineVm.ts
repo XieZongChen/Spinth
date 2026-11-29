@@ -22,6 +22,7 @@ import {
   lifelineHitTest,
   lifelineHitTestRect,
   lifelineLabelRect,
+  lifelineSelectionOutline,
   truncateLifelineLabel,
 } from './lifelineGeometry';
 
@@ -210,13 +211,26 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
 
   /** 轴锚定宿主探针（§4.1）：轴 = 头区底边到 bbox 底边；轴长 < 1 的退化件返回
    *  null（连线按普通件处理）。geom 显式传入以该几何为准（急刻重路由）。
-   *  头部样式读模型：切换头部样式的命令事务里（§7.2）要立刻按新轴重算消息，
-   *  那时 state.head 还是微任务合批前的旧投影；没有模型（单测直构造）回落 state */
+   *  头部样式读模型，理由见 headOf */
   getAxisAnchor(geom?: IHostGeom): IAxisAnchor | null {
     const r = (geom ?? this.getHostGeom()).rect;
-    const head =
-      (this.model?.yData.get('head') as LifelineData['head'] | undefined) ?? this.state.head;
-    return lifelineAxis(r, head);
+    return lifelineAxis(r, this.headOf());
+  }
+
+  /** 头部样式读模型：切换头部样式的命令事务里（§7.2）要立刻按新轴重算消息，那时
+   *  state.head 还是微任务合批前的旧投影；没有模型（单测直构造）回落 state */
+  private headOf(): LifelineData['head'] | undefined {
+    return (this.model?.yData.get('head') as LifelineData['head'] | undefined) ?? this.state.head;
+  }
+
+  /** 选中轮廓探针（§3.3）：头框 ∪ 轴带，半宽 = 命中半宽（蒙层 = 命中区域）。
+   *  rect 显式传入 = 选区框跟随的目标矩形（拖拽 / 缩放）；缺省取含预览的视觉矩形 */
+  getSelectionOutline(rect?: IRect): IPoint[] {
+    return lifelineSelectionOutline(
+      rect ?? this.visualRect(),
+      this.headOf(),
+      lifelineAxisHitHalf(this.getScale()),
+    );
   }
 
   /** 轴锚点（§3.2）：y = 轴上高度；x = 轴 + sign(join) × (激活条半宽 − 线端留隙)。

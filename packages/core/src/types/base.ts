@@ -112,6 +112,11 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
    *  只取手柄方向的纵向分量（se → s），横向不参与参考线吸附与网格量化 */
   resizeAxis?(): 'v' | null;
 
+  /** 选中轮廓（specs/sequence-diagram §3.3；LifelineVm 实现）：世界坐标多边形
+   *  （自动闭合），选中蒙层画它而不是 bbox 圆角框——蒙层 = 命中区域。rect 显式传入
+   *  = 拖拽 / 缩放跟随的目标矩形；缺省 = 含预览的视觉矩形。null / 不实现 = 用 bbox */
+  getSelectionOutline?(rect?: IRect): IPoint[] | null;
+
   readonly onStateChanged$: Subject<IOnStateChangedInfo>;
   readonly onSelected$: BehaviorSubject<boolean>;
   readonly onRemoved$: Subject<void>;

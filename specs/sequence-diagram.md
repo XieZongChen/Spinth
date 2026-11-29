@@ -971,16 +971,17 @@ constrainResize?(start: IRect, next: IRect, dir: ResizeDir): IRect;
 onResizeCommitted: ((id: string, next: IRect, start: IRect) => void) | null;
 // IBaseWidgetVm：可选选中轮廓探针（§3.3；批次 5）——缺省 / null = 用 bbox 圆角框。
 // 传入 rect 时按该矩形现算（拖拽 / 缩放跟随的目标矩形），缺省取含预览的视觉矩形
-getSelectionOutline?(rect?: IRect): IPt[] | null;
+getSelectionOutline?(rect?: IRect): IPoint[] | null;
 // widgets/sequence/lifelineGeometry.ts（批次 5）：头区 ∪ 轴带的 ┬ 形多边形
 export function lifelineSelectionOutline(
   rect: IRect,
   head: LifelineHead | undefined,
   half: number,
-): IPt[];
+): IPoint[];
 // platform/selection/selectionVm.ts（批次 5）：project 把跟随时的目标矩形投影回轮廓，
-// 返回 null 回落 bbox 圆角框
-showOutline(points: IPt[], project: (rect: IRect) => IPt[] | null): void;
+// 返回 null 回落 bbox 圆角框；只读 outline = 当前轮廓点列（圆角框态 null）
+export type SelectionOutlineProject = (rect: IRect) => IPoint[] | null;
+showOutline(points: IPoint[], project: SelectionOutlineProject): void;
 
 // ---- widgets/line/lineAxisMessage.ts（纯函数） ----
 export type AxisMessageKind = 'horizontal' | 'self' | null;
@@ -1603,6 +1604,15 @@ darwin `@visual` 10 例基线未变（按钮数不变、二级菜单只在工具
 | §11.2：Q-17、Q-13                                                                                                          | Q-17 落 `sequence.spec.ts`（复用样本搭建）；Q-13 的片段内建原场景追加 `sequenceFragment.spec.ts`                                                                | 验收表对应用例此前未覆盖（Q-13 批次 3 只用普通容器验证）；人类拍板本批补齐                                            |
 | 状态头、§12 尾注                                                                                                           | 改为当前事实（批次 1–4 已落地、批次 5 实施中）                                                                                                                  | 陈旧陈述                                                                                                              |
 
-**实施偏差与实施发现**（实施中填写）
+**实施偏差与实施发现（相对本 spec 正文；正文已同步改写，这里记原因）**
+
+| 事项                                       | 实际做法                                                                                                                | 原因                                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| §9.4：探针返回类型 `IPt[]`                 | `IPoint[]`                                                                                                              | `IPt` 是 `widgets/line/lineMathTypes` 的本地别名；平台层契约（`types/base.ts`）用 `common/geometry` 的 `IPoint` |
+| §9.4（未写）：`SelectionVm` 的读回面       | 增只读 `outline`（当前轮廓点列，圆角框态 null）与类型 `SelectionOutlineProject`                                         | 单测要读回轮廓态；投影器签名单源                                                                                |
+| §3.3（未写）：不足 3 点的轮廓              | 按空处理 = 隐藏（与空选区同款）                                                                                         | 画不成多边形                                                                                                    |
+| §3.3：`getAxisAnchor` 的「头部样式读模型」 | 抽成私有 `headOf()`，两个探针共用                                                                                       | 同一口径不写两遍（零行为）                                                                                      |
+| 选中蒙层的 E2E                             | 不配 E2E 探针：`selectionFrame` 是各点并集（= 整 bbox），读不出形状；加新键要在 `selectorService.ts`（398 行）加 getter | 用三层单测（几何 / `SelectionVm` / 真 `SelectorService` 分发）+ 临时截图目检代替；`selectorService.ts` 零改动   |
+| 缩放视图后的选区框                         | 不重同步是存量行为（线宽补偿同样停在上次同步时的比例），轮廓的轴带半宽同款；下一次指针事件即恢复                        | 不属本批；修它要在 `selectorService` 订阅 `vpScale$`，先挂账                                                    |
 
 **提交**（实施中填写）

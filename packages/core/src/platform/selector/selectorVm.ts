@@ -1,6 +1,7 @@
 import { Graphics, Point } from 'pixi.js';
 import { markRender } from '../../common/render';
-import type { IRect } from '../../common/geometry';
+import type { IPoint, IRect } from '../../common/geometry';
+import type { SelectionOutlineProject } from '../selection/selectionVm';
 
 /** 框选手势状态（start 按下点 / cur 当前点，世界坐标） */
 export interface MarqueeState {
@@ -21,12 +22,21 @@ export function marqueeRectOf(m: MarqueeState): IRect {
 /**
  * 选区框同步（自 selectorService.syncSelectionVm 拆出——审查返工 400 行拆分，
  * 逻辑逐字搬移）：空选区/拖拽中隐藏；单选树焦点画节点框；单选连线不画 bbox
- * （U 形线补第四边）；其余画选中集 union 框。
+ * （U 形线补第四边）；单选件给出选中轮廓时画轮廓（生命线 = 头区 ∪ 轴带，
+ * specs/sequence-diagram §3.3）；其余画选中集 union 框。
  */
 export function syncSelectionFrame(args: {
-  selectionVm: { hide(): void; showBounds(b: IRect[]): void };
+  selectionVm: {
+    hide(): void;
+    showBounds(b: IRect[]): void;
+    showOutline?(points: IPoint[], project: SelectionOutlineProject): void;
+  };
   ids: string[];
-  getVmById: (id: string) => { type: string; getBounds(): IRect } | undefined;
+  getVmById: (
+    id: string,
+  ) =>
+    | { type: string; getBounds(): IRect; getSelectionOutline?(rect?: IRect): IPoint[] | null }
+    | undefined;
   getFocusFrame: () => IRect | null | undefined;
   dragMoved: boolean;
 }): void {
@@ -50,6 +60,15 @@ export function syncSelectionFrame(args: {
     const only = getVmById(ids[0]!);
     if (only?.type === 'LINE') {
       selectionVm.hide();
+      return;
+    }
+    // 单选件给出选中轮廓（生命线 = 头区 ∪ 轴带）：蒙层画轮廓而不是整 bbox。按探针
+    // 分发，不按 type 分支（docs/14 规则 6）。跟随时的目标矩形交回探针按 rect 现算
+    // ——轮廓不是 bbox 的平移关系；以方法形式调用（this = vm）
+    const outline = only?.getSelectionOutline?.() ?? null;
+    if (outline && outline.length >= 3 && selectionVm.showOutline) {
+      const host = only!;
+      selectionVm.showOutline(outline, (rect) => host.getSelectionOutline!(rect) ?? null);
       return;
     }
   }
