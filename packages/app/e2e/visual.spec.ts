@@ -920,4 +920,20 @@ test('视觉快照 @visual：时序图样本（登录时序：3 生命线 + acto
   await expect(page).toHaveScreenshot('sequence-sample.png', {
     clip: SEQ_SAMPLE_CLIP,
   });
+
+  // 切深色再截一张：actor 头小人 / actor 标签 / 轴虚线 / 消息标签随主题变，头框描边与
+  // 矩形头标签固定墨色——暗色下标签可读性只有这张基线在像素层把守（对比度单测之外）。
+  // 切换走主题双态用例同款的 reload：刷新恢复顺带复核文档真值不变
+  await page.evaluate(() => {
+    localStorage.setItem('spinth.theme', 'dark');
+    window.location.reload();
+  });
+  await ready(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expectSequenceSample(page, sample);
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(200);
+  await expect(page).toHaveScreenshot('sequence-sample-dark.png', {
+    clip: SEQ_SAMPLE_CLIP,
+  });
 });
