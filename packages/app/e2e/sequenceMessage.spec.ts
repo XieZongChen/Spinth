@@ -337,7 +337,7 @@ test('Q-7 消息平移：拖线身只动 y（一步 undo）；↑ 微移有效�
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await lineDoc(page, m.id))!.points[0]![1]).toBeLessThan(300.5);
 
-  // 键盘微移：↑ 有效；← 零写入
+  // 键盘微移：↑ ↓ 有效（两端同移）；← → 零写入（横向位移对轴消息无意义）
   await clickWorld(page, 460, 300);
   await expect.poll(() => selectedIdsOf(page)).toEqual([m.id]);
   await page.keyboard.press('ArrowUp');
@@ -346,9 +346,18 @@ test('Q-7 消息平移：拖线身只动 y（一步 undo）；↑ 微移有效�
   near(up.points[1]![1], up.points[0]![1]);
   await page.keyboard.press('ArrowLeft');
   expect(await lineDoc(page, m.id)).toEqual(up);
+  await page.keyboard.press('ArrowRight');
+  expect(await lineDoc(page, m.id)).toEqual(up);
+  await page.keyboard.press('ArrowDown');
+  await expect
+    .poll(async () => (await lineDoc(page, m.id))!.points[0]![1])
+    .toBeGreaterThan(up.points[0]![1]);
+  const down = (await lineDoc(page, m.id))!;
+  near(down.points[1]![1], down.points[0]![1]);
+  expect(down.startPort).not.toBe(up.startPort);
 
   // 拖出轴底：从线身拖到 y = 700 → 两端钳到轴底 620
-  await dragWorld(page, 460, up.points[0]![1], 460, 700);
+  await dragWorld(page, 460, down.points[0]![1], 460, 700);
   const clamped = (await lineDoc(page, m.id))!;
   near(clamped.points[0]![1], 620);
   near(clamped.points[1]![1], 620);

@@ -4,11 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import type { IBoardCommandHost } from '../boardHost';
 import { updateSelectedStyle } from '../styleCommands';
 
-function makeHost(current: string): { host: IBoardCommandHost; calls: string[] } {
+function makeHost(
+  current: string,
+  doc: Record<string, unknown> = {},
+): { host: IBoardCommandHost; calls: string[] } {
   const calls: string[] = [];
   let depth = 0;
   const model = {
-    toJSON: () => ({ lineType: current }),
+    toJSON: () => ({ lineType: current, ...doc }),
     update: vi.fn(() => {
       calls.push('update');
     }),
@@ -47,6 +50,18 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
   it('线型没变（重复点选当前项）：不重路由', () => {
     const { host, calls } = makeHost('ELBOWED');
     updateSelectedStyle(host, { lineType: 'ELBOWED' });
+    expect(calls).toEqual(['update']);
+  });
+
+  it('自消息（落定即 ELBOWED、两端同轴）：点选折线不触发 rerouteLine——重路由只挂在「切回折线」上（specs/sequence-diagram §11.1）', () => {
+    const { host, calls } = makeHost('ELBOWED', {
+      startNodeId: 'l1',
+      endNodeId: 'l1',
+      startJoin: 'right',
+      endJoin: 'right',
+    });
+    updateSelectedStyle(host, { lineType: 'ELBOWED' });
+    expect(host.lineService?.rerouteLine).not.toHaveBeenCalled();
     expect(calls).toEqual(['update']);
   });
 

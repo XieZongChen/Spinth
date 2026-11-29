@@ -178,7 +178,8 @@ test('Q-16 只读（follower 标签）：按 Q 钳回 cursor、工具钮禁用�
   const docId = docIdOf('q16');
   await openBoardDoc(page, docId);
   await pressSequenceTool(page);
-  await clickCreateLifeline(page, 300, 300);
+  // (240,40,120,520)：轴 x = 300、y 76…560
+  const l = await clickCreateLifeline(page, 300, 300);
 
   const pageB = await context.newPage();
   await pageB.goto(`/?doc=${docId}`);
@@ -198,10 +199,13 @@ test('Q-16 只读（follower 标签）：按 Q 钳回 cursor、工具钮禁用�
   await pageB.waitForTimeout(300);
   expect(await cursorModeOf(pageB)).toBe('cursor');
 
-  // 画布上按下拖动：不写文档
-  await dragWorld(pageB, 600, 200, 700, 500);
+  // 在生命线的轴上按下拖动（可写时会把整条线拖走 120px）：不写文档——几何逐值不变。
+  // 曾拖在空白处（x 600…700，离生命线 240px），断言是空的
+  await dragWorld(pageB, 300, 300, 420, 300);
   expect(await modelCountOf(pageB)).toBe(1);
-  expect((await lifelinesOf(pageB)).length).toBe(1);
+  const still = (await lifelinesOf(pageB))[0]!;
+  expect([still.id, ...rectOf(still)]).toEqual([l.id, 240, 40, 120, 520]);
+  expect(await selectedIdsOf(pageB)).toEqual([]);
 
   // 点头框两次：只读不建选区、不进标签编辑、无操作栏
   await clickWorld(pageB, 300, 58);
