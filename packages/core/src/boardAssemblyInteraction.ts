@@ -103,6 +103,8 @@ export function assembleInteraction(sdk: BoardSDK): void {
   );
   // 统一编辑会话（docs/17 批 1：TEXT/STICKY 先接入；LINE 批 2、mind 批 3）
   sdk.editingService = new EditingService(sdk.viewport!, sdk.engine!, sdk.selector!, sdk.history!);
+  // 内核预取订阅（选区 / 工具变化幂等预取，docs/17 §3.1）
+  sdk.editingService.initialize();
   // 编辑会话闸门（specs/edge-auto-scroll S7）：进会话即停滚屏（订阅随服务
   // 生命周期，同下方 toolOption/resizeMove 订阅先例）
   sdk.editingService.session$.subscribe(() => sdk.edgeScroll?.stop());

@@ -217,7 +217,8 @@ follower 角色渲染，说明本页只读与接管行为，提供「刷新」�
    注册失败（隐私模式/CSP）吞错降级为在线使用。
 3. React 挂载 `Board`；`docState !== 'synced'` 时显示“正在恢复画布…”。
 4. SDK 初始化完成 → onReady → 隐藏 loading；空画布显示快捷键引导（只读态不显示——
-   引导全是写指令，docs/21 §4）。
+   引导全是写指令，docs/21 §4）。初始化收尾另按 idle 调度富文本内核预取（独立于
+   资产维护链，只读标签不预取，docs/17 §3.1）。
 5. 新版本送达：`waiting` 出现时顶部居中横幅「新版本可用」（`PwaUpdateBanner`，
    `role=status`、与 OfflineBar 同锚点且互斥）；用户点击「刷新」→ `SKIP_WAITING`
    → 仅点击方 reload；「稍后」= 本会话不再提示（specs/pwa.md）。

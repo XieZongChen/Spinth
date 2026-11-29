@@ -1,13 +1,21 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { EditingService } from '../platform/textEngine/editingService';
+import {
+  getLoadedRichTextEditor,
+  loadRichTextEditor,
+} from '../platform/textEngine/richTextEditorLoader';
 import type { IEditSessionDescriptor } from '../types';
 
 /**
  * 统一编辑会话编排桩测试（docs/17 §5 批 4 护栏）：全局互斥抢占 / 退出序列
  * 时序（flush → 空文本策略 → onExit → detach）/ discard 语义 / 同目标重入
  * （IME）/ dispose 兜底。修过一次的编排 bug 必须留下桩测试（docs/15 §3）。
+ *
+ * html 内核模块按需加载（docs/17 §3.1）：这里用真 TipTap 并在 begin 后同步断言
+ * DOM，所以先预加载内核，全部用例跑在「已就绪」快路径上；待装载窗口另由
+ * editingServiceLazy.test 以注入加载器覆盖。
  */
 
 function makeHarness() {
@@ -44,6 +52,22 @@ function makeHarness() {
 }
 
 describe('EditingService 统一编辑会话（docs/17）', () => {
+  beforeAll(async () => {
+    await loadRichTextEditor();
+  });
+
+  it('内核已就绪：begin 同步 attach（不待微任务，docs/17 §3.1 快路径回归锁）', () => {
+    expect(getLoadedRichTextEditor()).not.toBeNull();
+    const { svc, desc } = makeHarness();
+    svc.begin(desc());
+    const dom = document.querySelector<HTMLElement>('#spinth-text-layer > div');
+    expect(dom?.style.opacity).toBe('1');
+    expect(dom?.querySelector('[contenteditable="true"]')).not.toBeNull();
+    svc.exitActive();
+    expect(dom?.style.opacity).toBe('0');
+    svc.dispose();
+  });
+
   it('begin/exitActive 基本面：会话身份 + session$ 开始/结束各广播一次', () => {
     const { svc, desc } = makeHarness();
     const events: string[] = [];

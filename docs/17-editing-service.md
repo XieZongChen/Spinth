@@ -82,6 +82,32 @@ onExit → 内核 detach`。
 | IME    | TipTap 承载；同内容重入不重建                                                                                                                                   | 同节点重入不重建；首键竞态走“进编辑 + 全选”                                                            |
 | 空文本 | emptyTextPolicy 声明                                                                                                                                            | keep（删节点走 Delete；FRAME / LIFELINE 空文本保留控件）                                               |
 
+### 3.1 html 内核按需加载
+
+`richTextEditor` 模块不在启动图里：`editingService` 只以类型引用它，运行时经
+`richTextEditorLoader`（单例 Promise，失败清缓存可重试；`loaded` 同步读）动态
+`import`。产物里 TipTap 及其依赖是独立 chunk，`index.html` 不预加载它。
+
+预取（幂等，已就绪即零开销）：
+
+- 启动收尾按 idle 调度一次（`requestIdleCallback`，无则 `setTimeout` 兜底）——
+  独立于资产维护链的闸门（维护链可被配置 / E2E 关闭，预取不受影响）；只读标签
+  不预取。
+- 选区变为非空、工具切换时各触发一次。不按控件类型判定：注册表没有「编辑
+  内核」声明，内核写死在各 descriptor 工厂里，服务内再维护一份类型清单只会
+  成为第二事实源。
+
+`begin()` 签名保持同步，两种路径：
+
+- **已就绪**：同步 attach、量框、重取 `getRect`——IME、同目标重入 flush、LINE
+  首帧量框都依赖这一次同步完成。
+- **待装载**（预取尚未完成）：照常登记会话、调用 `onEnter`、广播 `session$`；
+  attach 延后到加载完成，且只有该会话仍是当前会话（会话代次校验）时才执行。
+  期间 `exitActive` / 抢占 / `dispose` 都安全：没有编辑器内容可 flush，空文本
+  判定读 `descriptor.getContent()` 现值，空文本策略照常；加载失败记错并退出
+  会话，不留「有会话无编辑器」的状态。窗口内键入不缓冲，焦点在 attach 时才
+  落到编辑器；`onEnter` 已清出画布文字而编辑框尚未出现，文本在窗口内不可见。
+
 ## 4. profile 与 per-实例排版
 
 - 每个控件类型一个 profile 工厂 `styleOf(model) => style`，收编编辑视觉常量。

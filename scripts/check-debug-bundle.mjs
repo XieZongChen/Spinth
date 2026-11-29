@@ -12,6 +12,9 @@
  * - 探针字面量 `lastRouteObstacles`（specs/flowchart-closeout §18.2）：只允许
  *   存在于 dev 入口（debugSnapshot 快照键，DCE 剥离）——任何构建产物必须 0 处
  *   （生产侧 getter 走中性名 routeObstaclesProbe，字段 recentObstacles）。
+ * - 首屏分包形态（specs/lazy-rich-editor）：`index.html` 的 modulepreload 不得含
+ *   `tiptap-*.js`（富文本内核动态加载；对 richTextEditor 的静态值导入一回归，
+ *   首屏就重新预加载整包），且该 chunk 必须仍在产物里（内核随产物发布）。
  * 用法：node scripts/check-debug-bundle.mjs [distDir]（默认 packages/app/dist）。
  * 退出码：0 通过 / 1 校验失败（含 dist 缺失）。纯 Node，不 import TS。
  */
@@ -77,6 +80,25 @@ if (IS_E2E) {
   if (totals.public === 0) fail('SPINTH_E2E=1 构建缺少 __spinth 只读探针（e2eProbe 应在位）');
   if (totals.debugGlobal === 0) fail('SPINTH_E2E=1 构建缺少 __spinthDebug 只读探针');
   if (totals.debugBag === 0) fail('SPINTH_E2E=1 构建缺少 __debug 只读字段');
+}
+
+// ---- 首屏分包形态（specs/lazy-rich-editor）----
+/** 按需加载的 vendor chunk：vite.config 的 manualChunks 把 @tiptap / prosemirror 归入的名字 */
+const LAZY_CHUNK_RE = /(^|\/)tiptap-[\w-]+\.js$/;
+const htmlPath = join(distDir, 'index.html');
+if (!existsSync(htmlPath)) {
+  fail(`缺少 ${htmlPath}——无法校验首屏分包形态`);
+} else {
+  const preloads = [...readFileSync(htmlPath, 'utf8').matchAll(/<link\b[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => /\brel="modulepreload"/.test(tag))
+    .map((tag) => (tag.match(/\bhref="([^"]*)"/) ?? [])[1] ?? '');
+  for (const href of preloads) {
+    if (LAZY_CHUNK_RE.test(href))
+      fail(`index.html 预加载了 tiptap chunk（${href}）——富文本内核应按需加载`);
+  }
+  if (!files.some((rel) => LAZY_CHUNK_RE.test(rel)))
+    fail('产物缺少 assets/tiptap-*.js——TipTap 内核 chunk 应独立发布');
 }
 
 if (failures.length > 0) {

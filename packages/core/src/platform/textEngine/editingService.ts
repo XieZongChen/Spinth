@@ -1,4 +1,4 @@
-import { Subject } from 'rxjs';
+import { Subject, skip } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import type {
   IDataEngineService,
@@ -8,7 +8,12 @@ import type {
   ISelectorService,
   IViewportService,
 } from '../../types';
-import { RichTextEditor, type IEditorAttachStyle } from './richTextEditor';
+import type { RichTextEditor, IEditorAttachStyle } from './richTextEditor';
+import {
+  richTextEditorLoader,
+  type IRichTextEditorLoader,
+  type RichTextEditorCtor,
+} from './richTextEditorLoader';
 import { PlainTextKernel } from './plainTextKernel';
 import { htmlToPlainText } from './plainText';
 
@@ -22,17 +27,25 @@ import { htmlToPlainText } from './plainText';
  * 双内核（docs/17 §3）：html = RichTextEditor/TipTap（TEXT/STICKY/LINE）；
  * plain = PlainTextKernel/textarea（mind 节点，批 3）——34ms 节流在各自内核
  * 内单源（html 走本类 timer，plain 走 kernel timer），退出统一经 exitActive。
+ *
+ * html 内核模块按需加载（docs/17 §3.1）：类引用只有类型（不进启动图），经
+ * loader 动态 import。`begin` 签名保持同步——已就绪同步 attach；未就绪先登记
+ * 会话，attach 延后并按会话代次校验。
  */
 
 /** 编辑内容节流（docs/07 §7：34ms throttle——原三处消费方逐字重复，收单源） */
 const COMMIT_THROTTLE_MS = 34;
 
 export class EditingService extends Disposable implements IEditingService {
-  /** 内核惰性创建（首会话按需）：不触碰另一内核的 DOM 前置——node/垫片
-   *  环境的纯文本测试不加载 TipTap，单机纯画布文档零富文本初始化 */
+  /** 编辑器实例首会话按需创建：不触碰另一内核的 DOM 前置——node/垫片环境的纯
+   *  文本测试不实例化 TipTap，单机纯画布文档零富文本初始化。待装载会话期间为
+   *  null（docs/17 §3.1），html 分支不得对它做非空断言 */
   private richEditor: RichTextEditor | null = null;
   private plainKernel: PlainTextKernel | null = null;
   private session: IEditSessionDescriptor | null = null;
+  /** 会话代次：begin / exit / dispose 递增——待装载的 attach 续体凭它判断自己
+   *  的会话是否已被退出、抢占或整个服务已销毁 */
+  private sessionGen = 0;
   private pendingUpdate: string | null = null;
   private throttleTimer = 0;
   readonly session$ = new Subject<void>();
@@ -42,13 +55,31 @@ export class EditingService extends Disposable implements IEditingService {
     private readonly engine: IDataEngineService,
     private readonly selector: ISelectorService,
     private readonly history: IHistoryService,
+    // 缺省 = 模块级默认加载器；单测注入可控加载器驱动待装载路径
+    private readonly richLoader: IRichTextEditorLoader = richTextEditorLoader,
   ) {
     super();
   }
 
-  private ensureRichEditor(): RichTextEditor {
+  /**
+   * 选区 / 工具变化的幂等预取（docs/17 §3.1）。不按控件类型判定：注册表没有
+   * 「编辑内核」声明，内核写死在各 descriptor 工厂里，服务内再维护一份类型清单
+   * 只会成为第二事实源；触发本身在内核就绪后是 O(1) 早退。两个流都是
+   * BehaviorSubject——订阅即推当前值，初始的空选区 / 初始工具不触发预取（前者
+   * 天然为空，后者跳过首发射）。
+   */
+  initialize(): void {
+    this.addDisposable(
+      this.selector.selected$.subscribe((ids) => {
+        if (ids.length > 0) this.richLoader.prefetch();
+      }),
+      this.viewport.cursorMode$.pipe(skip(1)).subscribe(() => this.richLoader.prefetch()),
+    );
+  }
+
+  private ensureRichEditor(Ctor: RichTextEditorCtor): RichTextEditor {
     if (!this.richEditor) {
-      this.richEditor = new RichTextEditor(this.viewport, {
+      this.richEditor = new Ctor(this.viewport, {
         onUpdate: (html) => {
           this.scheduleCommit(html);
           // 打字变宽不等节流——同步量框（LINE 喂镂空先例泛化；不实现者零开销）
@@ -96,24 +127,55 @@ export class EditingService extends Disposable implements IEditingService {
       this.flushCommit();
     }
     this.session = descriptor;
+    this.sessionGen++;
     descriptor.onEnter?.();
     if (descriptor.kernel === 'html') {
-      const editor = this.ensureRichEditor();
-      editor.attachAndRemember(
-        descriptor.getRect(),
-        descriptor.getContent(),
-        'edit',
-        descriptor.style as IEditorAttachStyle,
-      );
-      // attach 同步完成后 DOM 已布局——立即量框（LINE 空文字首帧即断线，不等节流）
-      descriptor.onFrameChange?.(editor.layoutSize);
-      // getRect 可以依赖框尺寸（LINE 侧别文字：编辑框离线 = 框高 / 2 + 留隙）——量到
-      // 框后重取一次；矩形没变 editor.move 不动，其余描述符零行为变化
-      editor.move(descriptor.getRect());
+      const Ctor = this.richLoader.loaded;
+      if (Ctor) {
+        // 已就绪：同步 attach——IME、同目标重入 flush、LINE 首帧量框都依赖这一次
+        // 同步完成，与内核随启动加载时的行为逐帧一致
+        this.attachRichSession(this.ensureRichEditor(Ctor), descriptor);
+      } else {
+        this.attachWhenLoaded(descriptor, this.sessionGen);
+      }
     } else {
       this.ensurePlainKernel().begin(descriptor);
     }
     this.session$.next();
+  }
+
+  /**
+   * 待装载（docs/17 §3.1）：会话已登记，内核加载完成后仍是当前会话才 attach——
+   * 期间退出 / 抢占 / dispose 使代次失效即放弃；加载失败记错并退出会话，不留
+   * 「有会话无编辑器」的僵尸态。
+   */
+  private attachWhenLoaded(descriptor: IEditSessionDescriptor, gen: number): void {
+    void this.richLoader.load().then(
+      (Ctor) => {
+        if (!this.isCurrentSession(descriptor, gen)) return;
+        this.attachRichSession(this.ensureRichEditor(Ctor), descriptor);
+      },
+      (err: unknown) => {
+        console.error('[spinth:editor] 富文本内核加载失败，退出编辑会话', err);
+        if (this.isCurrentSession(descriptor, gen)) this.exitActive();
+      },
+    );
+  }
+
+  private isCurrentSession(descriptor: IEditSessionDescriptor, gen: number): boolean {
+    return this.session === descriptor && this.sessionGen === gen;
+  }
+
+  /**
+   * html 会话 attach 的唯一出口（begin 已就绪 / 待装载续体 / kernelUndo 重同步
+   * 共用）。attach 同步完成后 DOM 已布局——立即量框（LINE 空文字首帧即断线，
+   * 不等节流）；getRect 可以依赖框尺寸（LINE 侧别文字：编辑框离线 = 框高 / 2 +
+   * 留隙）——量到框后重取一次，矩形没变 editor.move 不动，其余描述符零行为变化。
+   */
+  private attachRichSession(editor: RichTextEditor, d: IEditSessionDescriptor): void {
+    editor.attachAndRemember(d.getRect(), d.getContent(), 'edit', d.style as IEditorAttachStyle);
+    d.onFrameChange?.(editor.layoutSize);
+    editor.move(d.getRect());
   }
 
   exitActive(opts?: { discard?: boolean }): void {
@@ -131,18 +193,21 @@ export class EditingService extends Disposable implements IEditingService {
       } else {
         this.flushCommit();
       }
-      // 空文本判定读编辑器现值（flush 刚落库，与 model.text 一致）
-      isEmpty = !htmlToPlainText(this.richEditor!.getHTML()).trim();
+      const editor = this.richEditor;
+      // 空文本判定读编辑器现值（flush 刚落库，与 model.text 一致）。待装载期退出
+      // 没有编辑器：无内容可 flush，判定读描述符现值，空文本策略照常执行
+      isEmpty = !htmlToPlainText(editor ? editor.getHTML() : s.getContent()).trim();
       if (isEmpty && !discard && s.emptyTextPolicy === 'delete-widget') {
         this.engine.removeByIds([s.widgetId]);
         this.selector.setSelected([]);
       }
-      this.richEditor!.detach();
+      editor?.detach();
     } else {
       isEmpty = !(this.plainKernel?.currentValue ?? '').trim();
       this.plainKernel!.end(discard);
     }
     this.session = null;
+    this.sessionGen++;
     s.onExit?.(isEmpty, { discarded: discard });
     // 不在此 stopCapturing（2026-10-17 审查 P0-3 子项，落地即撤）：SHAPE 撑高等
     // 编辑提交的锚定线重路由是**微任务相**写入（渲染后广播才 reattach），靠
@@ -194,16 +259,7 @@ export class EditingService extends Disposable implements IEditingService {
     if (action === 'undo') this.history.undo();
     else this.history.redo();
     const s = this.session;
-    if (s && this.richEditor) {
-      this.richEditor.attachAndRemember(
-        s.getRect(),
-        s.getContent(),
-        'edit',
-        s.style as IEditorAttachStyle,
-      );
-      s.onFrameChange?.(this.richEditor.layoutSize);
-      this.richEditor.move(s.getRect()); // 框高随内容变（同 begin：量到框后重取）
-    }
+    if (s && this.richEditor) this.attachRichSession(this.richEditor, s); // 框高随内容变
   }
 
   override dispose(): void {

@@ -6,6 +6,7 @@ import { assembleProject } from './boardAssemblyProject';
 import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';
 import { scheduleMaintenance } from './boardMaintenanceSchedule';
+import { scheduleRichEditorPrefetchFor } from './platform/textEngine/richTextEditorLoader';
 
 /**
  * BoardSDK 组装体（Batch 2 · app.ts 三分批 B，2026-10-18）：原 initialize()
@@ -57,4 +58,8 @@ export async function composeBoard(
 
   // 12. 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 boardMaintenanceSchedule）
   scheduleMaintenance(sdk, config);
+
+  // 13. 富文本内核 idle 预取（docs/17 §3.1）：与维护链分开调度——维护链可被
+  //     assetMaintenance 关掉，预取只看 editable（只读标签不进编辑，不预取）
+  scheduleRichEditorPrefetchFor(config);
 }

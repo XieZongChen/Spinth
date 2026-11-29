@@ -71,6 +71,8 @@ P3  TextVm.render 全量重建（平移复用已落地）
   LRU 逐出、pagehide 清空闲，specs/texture-keepalive）。
 - 资产 GC 启动成本收口：空库零扫描短路、批量删除（单批 64 行两事务）、
   每篇扫描/每块删除协作让出、单轮软预算 1500ms、mark 中断零删除（docs/19 §5）。
+- 富文本内核（TipTap）按需加载：独立 chunk，不进首屏预加载；启动 idle 与
+  选区 / 工具切换两处预取，待装载语义见 docs/17 §3.1（specs/lazy-rich-editor）。
 
 有意保留：
 

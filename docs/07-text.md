@@ -99,6 +99,7 @@ descriptor（控件侧声明）→ EditingService.begin → 内核 attach
 ```
 
 - 打字变宽不等节流：`onFrameChange` 同步量框（LINE 喂镂空）。
+- html 内核模块按需加载：内核未就绪时 attach 延后到加载完成（docs/17 §3.1）。
 - 详细会话契约（互斥/重入/discard）见 docs/17 §2。
 
 ### 7.5 per-实例排版与主题化
