@@ -72,11 +72,23 @@ export default tseslint.config(
     },
   },
 
-  // 图标注册表本身是唯一的例外（Icon.tsx）
+  // 图标注册表的 lucide 直映表是唯一的例外（components/icons/lucideIcons.tsx）；
+  // 自绘表与合并处的 Icon.tsx 不碰图标库，照常受限
   {
-    files: ['packages/react/src/components/Icon.tsx'],
+    files: ['packages/react/src/components/icons/lucideIcons.tsx'],
     rules: {
-      'no-restricted-imports': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['pixi.js', 'pixi-*', 'yjs', 'y-*'],
+              message:
+                '@spinth/react 是胶水层，禁止直接操作渲染引擎与数据引擎（见 docs/12-ui-layer.md）',
+            },
+          ],
+        },
+      ],
     },
   },
 

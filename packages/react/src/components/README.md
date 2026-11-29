@@ -21,6 +21,10 @@ Tailwind 源扫描五项契约（docs/12 §5「react 包的宿主契约」）。
 - `MindAddButtons.tsx`：脑图节点 +/- 按钮（纯算术定位）
 - `ToolGhost.tsx`：工具幽灵（可创建工具的指针跟随示意；自监听 pointermove +
   ref 直写 transform——高频流纪律，docs/12 §5）
-- `Icon.tsx`：图标统一封装（语义名注册表：lucide-react + svgIcon 内联自绘；
-  项目内禁止直接 import 图标库）
+- `Icon.tsx`：图标统一封装（合并 `icons/` 下两张表 + 组件；项目内禁止直接
+  import 图标库，eslint `no-restricted-imports` 只豁免 `icons/lucideIcons.tsx`）
+- `icons/iconNames.ts`：语义名清单（golden，`__tests__/iconRegistry.render.test.tsx`
+  逐字冻结）+ lucide / 自绘两个名字子集，值级断言二者恰好划分全部语义名
+- `icons/lucideIcons.tsx`：lucide 直映表（唯一 import 图标库的文件）
+- `icons/svgIcons.tsx`：`svgIcon` 内联 SVG 工厂 + 自绘表
 - `DotGrid.tsx`：画布点阵（CSS radial-gradient；命令式重定位不进 React 渲染）
