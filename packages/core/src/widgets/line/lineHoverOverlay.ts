@@ -1,7 +1,7 @@
 import { Disposable } from '../../base/disposable';
 import type { IHostGeom, IRect } from '../../common/geometry';
 import type { ISelectorService, IVmEngineService, IViewportService } from '../../types';
-import { capsuleAnchors, outlineAnchorsOf, type IPt, type JoinDir } from './lineMath';
+import { outlineAnchorsOf, type IPt, type JoinDir } from './lineMath';
 import { axisHoverPoint } from './lineAxisAnchor';
 import { canQuickAdd } from './lineHitTest';
 import {
@@ -17,6 +17,7 @@ import { LineAnchorIndicator } from './lineAnchorIndicator';
 import { LineEndpointHandles } from './lineEndpointHandles';
 import { LineSegmentHandles } from './lineSegmentHandles';
 import { LineGhostPreview } from './lineGhostPreview';
+import { LineSelectHandles } from './lineSelectHandles';
 import type { LineVm } from './lineVm';
 
 /**
@@ -58,9 +59,8 @@ export class LineHoverOverlay extends Disposable {
 
   private anchorHoverSnapshot: Array<{ x: number; y: number }> | null = null;
   private anchorActiveSnapshot: number | null = null;
-  private segmentSnapshot: Array<{ x: number; y: number }> | null = null;
-  private segmentActiveSnapshot: number | null = null;
-  private endpointActiveSnapshot: number | null = null;
+  /** 选中连线的线柄 + 探针快照（段胶囊 / 端点高亮）——lineSelectHandles */
+  private readonly lineHandles: LineSelectHandles;
   private hoverTarget: { id: string; geom: IHostGeom } | null = null;
 
   constructor(
@@ -73,6 +73,7 @@ export class LineHoverOverlay extends Disposable {
     this.indicator = new LineAnchorIndicator(viewport.optionLayer);
     this.endpointHandles = new LineEndpointHandles(viewport.optionLayer);
     this.segmentHandles = new LineSegmentHandles(viewport.optionLayer);
+    this.lineHandles = new LineSelectHandles(this.endpointHandles, this.segmentHandles);
     this.ghostPreview = new LineGhostPreview(viewport.optionLayer);
   }
 
@@ -101,13 +102,13 @@ export class LineHoverOverlay extends Disposable {
     return this.anchorActiveSnapshot;
   }
   get segmentSnapshotDebug(): Array<{ x: number; y: number }> | null {
-    return this.segmentSnapshot;
+    return this.lineHandles.segmentSnapshot;
   }
   get segmentActiveDebug(): number | null {
-    return this.segmentActiveSnapshot;
+    return this.lineHandles.segmentActiveSnapshot;
   }
   get endpointActiveDebug(): number | null {
-    return this.endpointActiveSnapshot;
+    return this.lineHandles.endpointActiveSnapshot;
   }
   get ghostVisible(): boolean {
     return this.ghostPreview.visible;
@@ -141,23 +142,15 @@ export class LineHoverOverlay extends Disposable {
       return;
     }
     if (first.type === 'LINE') {
-      // 单选连线：端点手柄（拖拽重锚定/解绑）+ 段中点手柄（批次 3 选中态复刻）
+      // 单选连线：端点手柄（拖拽重锚定/解绑）+ 段中点手柄（批次 3 选中态复刻）；
+      // 模型几何变化（落库 / 微移 / undo）→ 手柄跟随
       const lvm = first as LineVm;
-      const update = (): void => {
+      const refresh = (): void => {
         if (this.host.isEditing()) return; // 编辑期 targetSub 重入守卫（同上）
-        const pts = effectiveLinePts(lvm.state);
-        if (pts.length < 2) return;
-        const scale = this.viewport.vpScale$.value || 1;
-        this.endpointHandles.show([pts[0]!, pts[pts.length - 1]!], scale);
-        // 拐点手柄（G-11）：仅 ELBOWED 且 ≥3 点（两点的直线无内部拐点）
-        const corners =
-          (lvm.state.lineType ?? 'ELBOWED') === 'ELBOWED' && pts.length >= 3
-            ? pts.slice(1, -1)
-            : null;
-        this.showSegmentHandles(pts, scale, null, lvm, corners);
+        this.lineHandles.show(lvm, this.viewport.vpScale$.value || 1, null, true);
       };
-      update();
-      this.targetSub = lvm.onStateChanged$.subscribe(() => update());
+      refresh();
+      this.targetSub = lvm.onStateChanged$.subscribe(() => refresh());
       return;
     }
     // 不出四向连接点（只留选中框）：无 quick-add 资格——画笔（2026-10-08 用户
@@ -249,9 +242,8 @@ export class LineHoverOverlay extends Disposable {
             lineAnchorFlags(line.state),
             line.isAxisMessage(), // 轴消息线身 ns-resize（specs/sequence-diagram §4.5）
           );
-          this.endpointHandles.show([pts[0]!, pts[pts.length - 1]!], scale, hit.endpointActive);
-          this.showSegmentHandles(pts, scale, hit.segmentActive, line);
-          this.endpointActiveSnapshot = hit.endpointActive;
+          // 悬停重画沿用既有口径：不画拐点方块
+          this.lineHandles.show(line, scale, hit, false);
           // cursor 反馈（判定单源 lineHoverMath）：端点 = grab（拖拽重锚定）、
           // 段身 = 拖动方向（法向）的双向箭头；离开恢复模式默认
           if (hit.hoverCursor) {
@@ -316,11 +308,7 @@ export class LineHoverOverlay extends Disposable {
   hideAll(): void {
     this.indicator.hide();
     this.ghostPreview.hide();
-    this.segmentHandles.hide();
-    this.endpointHandles.hide(); // 收线场景两类手柄对称（此前漏收端点圆）
-    this.segmentSnapshot = null;
-    this.segmentActiveSnapshot = null;
-    this.endpointActiveSnapshot = null;
+    this.lineHandles.hide(); // 收线场景两类手柄对称（此前漏收端点圆）
     this.hoverTarget = null;
     this.anchorHoverSnapshot = null;
     this.anchorActiveSnapshot = null;
@@ -329,16 +317,11 @@ export class LineHoverOverlay extends Disposable {
   /** 线手柄 + 快照全收（进入编辑 / 进入端点/段拖拽手势——编辑期与手势期
    *  手柄语义相同：路由将变，旧手柄失效） */
   hideHandles(): void {
-    this.endpointHandles.hide();
-    this.segmentHandles.hide();
-    this.segmentSnapshot = null;
-    this.segmentActiveSnapshot = null;
-    this.endpointActiveSnapshot = null;
+    this.lineHandles.hide();
   }
 
-  /** 段手柄显示 + 探针快照（锚点 = capsuleAnchors 单一事实源：无字主段
-   *  中点 / 有字文字两侧各一，vm 提供 knockout 单源（最近一次 drawLine）；
-   *  anchored 同源于 vm.state——锚定端相邻段不出胶囊，2026-11 近形禁拖） */
+  /** 段手柄显示 + 探针快照（端点拖拽跟随入口；胶囊锚点 = capsuleAnchors 单一事实源，
+   *  见 lineSelectHandles） */
   showSegmentHandles(
     pts: IPt[],
     scale: number,
@@ -346,14 +329,7 @@ export class LineHoverOverlay extends Disposable {
     vm?: LineVm,
     corners?: readonly IPt[] | null,
   ): void {
-    const knockout = vm ? vm.knockoutRectDebug : null;
-    const anchored = vm ? lineAnchorFlags(vm.state) : undefined;
-    this.segmentHandles.show(pts, scale, activeIndex, knockout, corners ?? null, anchored);
-    this.segmentSnapshot = capsuleAnchors(pts, scale, knockout, anchored).map(({ geom }) => ({
-      x: geom.mid.x,
-      y: geom.mid.y,
-    }));
-    this.segmentActiveSnapshot = activeIndex;
+    this.lineHandles.showSegments(pts, scale, activeIndex, vm ?? null, corners ?? null);
   }
 
   hideSegmentHandles(): void {
