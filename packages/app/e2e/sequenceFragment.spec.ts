@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 import {
+  type FrameSnap,
   activationDoc,
   activationsOf,
   backToCursor,
@@ -12,18 +13,16 @@ import {
   cursorModeOf,
   docOf,
   dragWorld,
+  drawLineWorld,
   engineAdd,
   framesOf,
   lineDoc,
-  linesOf,
   modelCountOf,
   pressMessageTool,
   pressSequenceKind,
   rectOf,
   selectedIdsOf,
   vmStates,
-  type FrameSnap,
-  type LineSnap,
 } from './helpers/sequenceE2e';
 import { cleanupDoc } from './helpers/projectFileE2e';
 
@@ -36,18 +35,6 @@ const LIFELINES = [
 ];
 
 /** 用当前图元拉一条线，返回新线的文档真值（恰好新建一条） */
-async function drawLine(
-  page: Page,
-  from: [number, number],
-  to: [number, number],
-): Promise<LineSnap> {
-  const before = new Set((await linesOf(page)).map((l) => l.id));
-  await dragWorld(page, from[0], from[1], to[0], to[1]);
-  const created = (await linesOf(page)).filter((l) => !before.has(l.id));
-  expect(created, '应恰好新建一条线').toHaveLength(1);
-  return (await lineDoc(page, created[0]!.id))!;
-}
-
 const frameDocOf = async (page: Page, id: string): Promise<FrameSnap> =>
   (await docOf(page, id)) as unknown as FrameSnap;
 
@@ -105,7 +92,7 @@ test('Q-12 片段不拦截也不带动：框内点消息线身选中消息；拖
     { id: 'bar1', type: 'ACTIVATION', x: 295, y: 240, width: 10, height: 120, lifelineId: 'qa' },
   ]);
   await pressMessageTool(page, '同步消息');
-  const m = await drawLine(page, [302, 400], [622, 400]);
+  const m = await drawLineWorld(page, [302, 400], [622, 400]);
   await backToCursor(page);
   const others = ['qa', 'qb', 'bar1'] as const;
   const snap0 = await Promise.all(others.map((id) => docOf(page, id)));
@@ -145,7 +132,7 @@ test('分隔线：空白拖出 → 两端自由的虚线直线（无箭头、无
   await pressSequenceKind(page, '分隔线');
   const before = await modelCountOf(page);
   // 从 A 左侧空白拖到 B 右侧空白——中途穿过两条轴，两端都不被吸走
-  const line = await drawLine(page, [180, 400], [740, 400]);
+  const line = await drawLineWorld(page, [180, 400], [740, 400]);
   expect(line).toMatchObject({
     type: 'LINE',
     lineType: 'STRAIGHT',
@@ -188,7 +175,7 @@ test('分隔线在片段内：起止点落在片段内部空白不被吸走；�
   expect(await modelCountOf(page)).toBe(count0);
 
   // 在片段内部空白画：两端落自由点（片段的边框环与标题带都不在起止点上）
-  const line = await drawLine(page, [330, 460], [590, 460]);
+  const line = await drawLineWorld(page, [330, 460], [590, 460]);
   expect(line).toMatchObject({
     lineType: 'STRAIGHT',
     dashed: true,
@@ -302,7 +289,7 @@ test('片段自动置底（§19.6）：片段盖住生命线后标题带下的�
 
   // 标题带下的轴上能起消息（片段在上层时按下落在片段上、无端口 → 不建线）
   await pressMessageTool(page, '同步消息');
-  const m = await drawLine(page, [300, 164], [620, 164]);
+  const m = await drawLineWorld(page, [300, 164], [620, 164]);
   expect(m).toMatchObject({ startNodeId: 'qa', endNodeId: 'qb', lineType: 'STRAIGHT' });
   await cleanupDoc(page, docId);
 });

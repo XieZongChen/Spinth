@@ -14,19 +14,18 @@ import {
   cursorModeOf,
   docOf,
   dragWorld,
+  drawLineWorld,
   engineAdd,
   holdDrag,
+  lifelinesOf,
   lineDoc,
   linePreviewOf,
-  lifelinesOf,
   linesOf,
   modelCountOf,
   pasteAtWorld,
   pressActivationTool,
   pressMessageTool,
-  type LineSnap,
   selectedIdsOf,
-  toPage,
   waitSaved,
 } from './helpers/sequenceE2e';
 import { cleanupDoc } from './helpers/projectFileE2e';
@@ -91,35 +90,6 @@ function near(a: number, b: number, note?: string): void {
 }
 
 /** 画一条消息，返回新线的文档真值（恰好新建一条） */
-async function drawMessage(
-  page: Page,
-  from: [number, number],
-  to: [number, number],
-): Promise<LineSnap> {
-  const before = new Set((await linesOf(page)).map((l) => l.id));
-  const a = await toPage(page, from[0], from[1]);
-  const b = await toPage(page, to[0], to[1]);
-  await page.mouse.move(a.x, a.y);
-  await page.mouse.down();
-  await page.mouse.move(b.x, b.y, { steps: 8 });
-  await page.mouse.up();
-  await page.waitForTimeout(300);
-  const created = (await linesOf(page)).filter((l) => !before.has(l.id));
-  expect(created, '应恰好新建一条线').toHaveLength(1);
-  return (await lineDoc(page, created[0]!.id))!;
-}
-
-/** 已选中控件的手柄从世界 (x1,y1) 拖到 (x2,y2) */
-async function dragHandle(
-  page: Page,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-): Promise<void> {
-  await holdDrag(page, x1, y1, x2, y2);
-}
-
 const undo = (page: Page): Promise<void> => page.keyboard.press('ControlOrMeta+z');
 const redo = (page: Page): Promise<void> => page.keyboard.press('ControlOrMeta+Shift+z');
 
@@ -228,7 +198,7 @@ test('Q-9（激活条部分）拖生命线：条随行、绑定不变、消息�
     [bar('bar', AX, 300, { lifelineId: 'qa' })],
   );
   await pressMessageTool(page);
-  const m = await drawMessage(page, [AX + 2, 340], [BX + 2, 340]);
+  const m = await drawLineWorld(page, [AX + 2, 340], [BX + 2, 340]);
   near(m.points[0]![0], AX, '条覆盖该高度：起点让到条边（锚点 = 轴）');
   near(m.points[1]![0], BX + 5);
   await backToCursor(page);
@@ -237,7 +207,7 @@ test('Q-9（激活条部分）拖生命线：条随行、绑定不变、消息�
   await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
 
   // 水平拖 +120：条同位移、消息跟随
-  await dragHandle(page, AX, 500, AX + 120, 500);
+  await holdDrag(page, AX, 500, AX + 120, 500);
   expect((await docOf(page, 'qa'))!.x).toBe(AX - 60 + 120);
   expect(await activationDoc(page, 'bar')).toMatchObject({
     x: 295 + 120,
@@ -264,7 +234,7 @@ test('Q-11 条边让位：无条时箭头停轴上；建覆盖该高度的条后
     { id: 'qb', x: BX - 60 },
   ]);
   await pressMessageTool(page);
-  const m = await drawMessage(page, [AX + 2, 340], [BX + 2, 340]);
+  const m = await drawLineWorld(page, [AX + 2, 340], [BX + 2, 340]);
   // 无条：锚点 = 轴 − 线端留隙 5（箭尖停在轴上）
   near(m.points[0]![0], AX - 5);
   near(m.points[1]![0], BX + 5);
@@ -314,8 +284,8 @@ test('Q-11 条加长后翻转：条下方的消息原停轴上；拖底边手柄
     [bar('bar', AX, 300, { lifelineId: 'qa' })],
   ); // 300…380
   await pressMessageTool(page);
-  const inBar = await drawMessage(page, [AX + 2, 340], [BX + 2, 340]); // 条内
-  const below = await drawMessage(page, [AX + 2, 440], [BX + 2, 440]); // 条下方
+  const inBar = await drawLineWorld(page, [AX + 2, 340], [BX + 2, 340]); // 条内
+  const below = await drawLineWorld(page, [AX + 2, 440], [BX + 2, 440]); // 条下方
   near(inBar.points[0]![0], AX);
   near(below.points[0]![0], AX - 5);
 
@@ -323,7 +293,7 @@ test('Q-11 条加长后翻转：条下方的消息原停轴上；拖底边手柄
   await clickWorld(page, AX, 320);
   await expect.poll(() => selectedIdsOf(page)).toEqual(['bar']);
   // 底边手柄 380 → 480：盖过下方消息（440）
-  await dragHandle(page, AX, 380, AX, 480);
+  await holdDrag(page, AX, 380, AX, 480);
   expect(await activationDoc(page, 'bar')).toMatchObject({ x: 295, y: 300, height: 180 });
   near((await lineDoc(page, below.id))!.points[0]![0], AX, '下方消息翻到条边');
   near((await lineDoc(page, inBar.id))!.points[0]![0], AX);
@@ -348,7 +318,7 @@ test('Q-11 删条端点复位（一步 undo 条与端点同回、redo 可用）�
     [bar('bar', AX, 300, { lifelineId: 'qa' })],
   );
   await pressMessageTool(page);
-  const m = await drawMessage(page, [AX + 2, 340], [BX + 2, 340]);
+  const m = await drawLineWorld(page, [AX + 2, 340], [BX + 2, 340]);
   near(m.points[0]![0], AX);
 
   // 删条 → 端点复位到轴 − 5
@@ -484,13 +454,13 @@ test('补充：缩放只改高度（宽恒 10、x 不变）；← 微移绑定�
     [bar('bar', AX, 300, { lifelineId: 'qa' })],
   );
   await pressMessageTool(page);
-  const m = await drawMessage(page, [AX + 2, 340], [BX + 2, 340]);
+  const m = await drawLineWorld(page, [AX + 2, 340], [BX + 2, 340]);
   await backToCursor(page);
 
   // se 手柄外拖：只留高度
   await clickWorld(page, AX, 320);
   await expect.poll(() => selectedIdsOf(page)).toEqual(['bar']);
-  await dragHandle(page, AX + 5, 380, AX + 45, 480);
+  await holdDrag(page, AX + 5, 380, AX + 45, 480);
   expect(await activationDoc(page, 'bar')).toMatchObject({
     x: 295,
     y: 300,
@@ -551,7 +521,7 @@ test('§7.2 删除：消息单删只删自己；删生命线时既有消息解�
     { id: 'qb', x: BX - 60 },
   ]);
   await pressMessageTool(page);
-  const m1 = await drawMessage(page, [AX + 2, 300], [BX - 2, 300]);
+  const m1 = await drawLineWorld(page, [AX + 2, 300], [BX - 2, 300]);
   await backToCursor(page);
 
   // 消息单删
@@ -564,7 +534,7 @@ test('§7.2 删除：消息单删只删自己；删生命线时既有消息解�
 
   // 删生命线 → 另一条消息解绑（起点失宿）但线还在
   await pressMessageTool(page);
-  const m2 = await drawMessage(page, [AX + 2, 360], [BX - 2, 360]);
+  const m2 = await drawLineWorld(page, [AX + 2, 360], [BX - 2, 360]);
   await backToCursor(page);
   await clickWorld(page, AX, 118); // qa 的头框
   await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
@@ -592,7 +562,7 @@ test('§7.2 对齐：两条顶边不齐的生命线「顶对齐」→ 随行激�
     bar('bb', BX, 330, { lifelineId: 'qb' }),
   ]);
   await pressMessageTool(page);
-  const m = await drawMessage(page, [AX + 2, 360], [BX - 2, 360]);
+  const m = await drawLineWorld(page, [AX + 2, 360], [BX - 2, 360]);
   await backToCursor(page);
   await page.keyboard.press('Escape');
 

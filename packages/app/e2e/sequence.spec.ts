@@ -18,6 +18,7 @@ import {
   editorFrameOf,
   engineAdd,
   framesOf,
+  holdDrag as dragHandle,
   lifelinesOf,
   lineDoc,
   linesOf,
@@ -47,25 +48,6 @@ const docIdOf = (tag: string): string => `e2e-seq-${tag}-${Date.now()}`;
 /** |a − b| < tol（端口 4 位小数还原高度的容差） */
 function near(a: number, b: number, tol = 0.5): void {
   expect(Math.abs(a - b), `${a} 应约等于 ${b}（±${tol}）`).toBeLessThan(tol);
-}
-
-/** 已选中控件的某个手柄从世界 (x1, y1) 拖到 (x2, y2)；onDrag 在按住时回调（断言拖拽中状态） */
-async function dragHandle(
-  page: import('@playwright/test').Page,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  onDrag?: () => Promise<void>,
-): Promise<void> {
-  const a = await toPage(page, x1, y1);
-  const b = await toPage(page, x2, y2);
-  await page.mouse.move(a.x, a.y);
-  await page.mouse.down();
-  await page.mouse.move(b.x, b.y, { steps: 6 });
-  await onDrag?.();
-  await page.mouse.up();
-  await page.waitForTimeout(300); // 等 RectEditor 手柄按新几何重挂
 }
 
 test('Q-1 创建：单击落默认 120×520 按下点居中、工具保持、不选中；滑移 8px 仍按单击；拖拽跟手松手选中回 cursor', async ({

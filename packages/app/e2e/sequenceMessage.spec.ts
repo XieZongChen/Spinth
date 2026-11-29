@@ -11,6 +11,7 @@ import {
   cursorModeOf,
   docOf,
   dragWorld,
+  drawLineWorld,
   engineAdd,
   holdDrag,
   lineAnchorsOf,
@@ -20,8 +21,8 @@ import {
   linePreviewOf,
   modelCountOf,
   pressMessageTool,
-  type LineSnap,
   selectedIdsOf,
+  strokeWorld,
   toPage,
 } from './helpers/sequenceE2e';
 import { cleanupDoc } from './helpers/projectFileE2e';
@@ -81,54 +82,6 @@ function near(a: number, b: number, tol = 0.5): void {
 }
 
 /** 按下 (x1,y1) 拖到 (x2,y2) 松手（holdMs = 按住不动多久，模拟慢拖） */
-async function drawGesture(
-  page: Page,
-  from: [number, number],
-  to: [number, number],
-  holdMs = 0,
-): Promise<void> {
-  const a = await toPage(page, from[0], from[1]);
-  const b = await toPage(page, to[0], to[1]);
-  await page.mouse.move(a.x, a.y);
-  await page.mouse.down();
-  await page.mouse.move(b.x, b.y, { steps: 8 });
-  if (holdMs) await page.waitForTimeout(holdMs);
-  await page.mouse.up();
-  await page.waitForTimeout(300);
-}
-
-/** 画一条消息，返回新线的文档真值（恰好新建一条） */
-async function drawMessage(
-  page: Page,
-  from: [number, number],
-  to: [number, number],
-): Promise<LineSnap> {
-  const before = new Set((await linesOf(page)).map((l) => l.id));
-  await drawGesture(page, from, to);
-  const created = (await linesOf(page)).filter((l) => !before.has(l.id));
-  expect(created, '应恰好新建一条线').toHaveLength(1);
-  return (await lineDoc(page, created[0]!.id))!;
-}
-
-/** 已选中控件的手柄从世界 (x1,y1) 拖到 (x2,y2)；onDrag 在按住时回调 */
-async function dragHandle(
-  page: Page,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  onDrag?: () => Promise<void>,
-): Promise<void> {
-  const a = await toPage(page, x1, y1);
-  const b = await toPage(page, x2, y2);
-  await page.mouse.move(a.x, a.y);
-  await page.mouse.down();
-  await page.mouse.move(b.x, b.y, { steps: 6 });
-  await onDrag?.();
-  await page.mouse.up();
-  await page.waitForTimeout(300);
-}
-
 const canvasCursor = (page: Page): Promise<string> =>
   page.evaluate(() => document.querySelector('canvas')!.style.cursor);
 
@@ -141,7 +94,7 @@ test('Q-3 同步消息：A 轴按下拖到 B 轴 → STRAIGHT 实心箭头，两
   ]);
   await pressMessageTool(page, '同步消息');
   // 按下 (302, 300)：轴右侧 2px；松手 (622, 350)：指针比起点低 50——高度仍锁定在 300
-  const m = await drawMessage(page, [302, 300], [622, 350]);
+  const m = await drawLineWorld(page, [302, 300], [622, 350]);
   expect(m).toMatchObject({
     type: 'LINE',
     lineType: 'STRAIGHT',
@@ -183,7 +136,7 @@ test('Q-4 异步 / 返回消息：预设落库（返回 = 开放箭头 + 虚线�
     { id: 'qb', x: 560 },
   ]);
   await pressMessageTool(page, '返回消息');
-  const ret = await drawMessage(page, [302, 220], [622, 260]);
+  const ret = await drawLineWorld(page, [302, 220], [622, 260]);
   expect(ret).toMatchObject({
     lineType: 'STRAIGHT',
     startArrow: 'none',
@@ -191,7 +144,7 @@ test('Q-4 异步 / 返回消息：预设落库（返回 = 开放箭头 + 虚线�
     dashed: true,
   });
   await pressMessageTool(page, '异步消息');
-  const asy = await drawMessage(page, [302, 320], [622, 360]);
+  const asy = await drawLineWorld(page, [302, 320], [622, 360]);
   expect(asy).toMatchObject({ lineType: 'STRAIGHT', endArrow: 'arrow', dashed: false });
   expect((await linesOf(page)).map((l) => l.id).sort()).toEqual([asy.id, ret.id].sort());
   await cleanupDoc(page, docId);
@@ -228,10 +181,10 @@ test('Q-5 落空取消：松手在空白 / 普通形状 → 模型与撤销栈�
 
   await pressMessageTool(page);
   const base = await modelCountOf(page);
-  await drawGesture(page, [302, 300], [1050, 650]); // 空白
-  await drawGesture(page, [302, 300], [900, 160]); // 普通形状上
-  await drawGesture(page, [900, 160], [622, 300]); // 起点在普通形状上
-  await drawGesture(page, [302, 300], [1050, 650], 700); // 慢拖（超过捕获窗口）后落空
+  await strokeWorld(page, [302, 300], [1050, 650]); // 空白
+  await strokeWorld(page, [302, 300], [900, 160]); // 普通形状上
+  await strokeWorld(page, [900, 160], [622, 300]); // 起点在普通形状上
+  await strokeWorld(page, [302, 300], [1050, 650], 700); // 慢拖（超过捕获窗口）后落空
   expect(await modelCountOf(page)).toBe(base);
 
   // 撤销栈不变：一次撤销恰好清空画板并清栈。判别——草稿若入过栈（慢拖时创建与取消
@@ -251,7 +204,7 @@ test('Q-6 自消息：同轴纵向拖 ≥ 8 → ELBOWED 四点环朝按下侧；
   ]);
   await pressMessageTool(page);
   // A 轴右侧按下（302）、向下拖 60
-  const right = await drawMessage(page, [302, 200], [302, 260]);
+  const right = await drawLineWorld(page, [302, 200], [302, 260]);
   expect(right).toMatchObject({
     lineType: 'ELBOWED',
     startNodeId: 'qa',
@@ -268,7 +221,7 @@ test('Q-6 自消息：同轴纵向拖 ≥ 8 → ELBOWED 四点环朝按下侧；
   near(100 + HEAD_H + AXIS_LEN * right.startPort!, 200);
   near(100 + HEAD_H + AXIS_LEN * right.endPort!, 260);
   // B 轴左侧按下（618）
-  const left = await drawMessage(page, [618, 200], [618, 260]);
+  const left = await drawLineWorld(page, [618, 200], [618, 260]);
   expect(left).toMatchObject({
     startNodeId: 'qb',
     endNodeId: 'qb',
@@ -300,7 +253,7 @@ test('Q-6 自消息：同轴纵向拖 ≥ 8 → ELBOWED 四点环朝按下侧；
 
   // 纵向间距 5（< 8）：不画环，落定取消
   const base = await modelCountOf(page);
-  await drawGesture(page, [302, 400], [302, 405]);
+  await strokeWorld(page, [302, 400], [302, 405]);
   expect(await modelCountOf(page)).toBe(base);
   await cleanupDoc(page, docId);
 });
@@ -314,7 +267,7 @@ test('Q-7 消息平移：拖线身只动 y（一步 undo）；↑ 微移有效�
     { id: 'qb', x: 560 },
   ]);
   await pressMessageTool(page);
-  const m = await drawMessage(page, [302, 300], [622, 350]);
+  const m = await drawLineWorld(page, [302, 300], [622, 350]);
   await backToCursor(page);
 
   // 线身中点 (460, 300)：按下即选中并拖动 +60；按住期间端点圆点 / 段胶囊随预览走
@@ -376,7 +329,7 @@ test('Q-8 加长保高度：拖底边加长 / 顶边下移 / 顶边拖回，消�
     { id: 'qb', x: 560, height: 300 },
   ]);
   await pressMessageTool(page);
-  const m = await drawMessage(page, [302, 250], [622, 280]);
+  const m = await drawLineWorld(page, [302, 250], [622, 280]);
   const yOf = async (): Promise<number> => (await lineDoc(page, m.id))!.points[0]![1];
   const startPortOf = async (): Promise<number> => (await lineDoc(page, m.id))!.startPort!;
   near(await yOf(), 250);
@@ -387,7 +340,7 @@ test('Q-8 加长保高度：拖底边加长 / 顶边下移 / 顶边拖回，消�
   await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
 
   // 底边手柄 (300, 400) 拖到 600：轴加长 200，消息高度不变、A 侧端口按新轴长重写
-  await dragHandle(page, 300, 400, 300, 600);
+  await holdDrag(page, 300, 400, 300, 600);
   expect((await docOf(page, 'qa'))!.height).toBe(500);
   near(await yOf(), 250);
   const portAfterGrow = await startPortOf();
@@ -404,20 +357,20 @@ test('Q-8 加长保高度：拖底边加长 / 顶边下移 / 顶边拖回，消�
   await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
 
   // 顶边手柄 (300, 100) 下移到 160：轴顶下移，消息高度不变
-  await dragHandle(page, 300, 100, 300, 160);
+  await holdDrag(page, 300, 100, 300, 160);
   expect((await docOf(page, 'qa'))!.y).toBe(160);
   near(await yOf(), 250);
   const portAfterTopDown = await startPortOf();
   expect(portAfterTopDown).toBeLessThan(portAfterGrow);
 
   // 顶边拖回 100：端口回到加长后的值（幂等）
-  await dragHandle(page, 300, 160, 300, 100);
+  await holdDrag(page, 300, 160, 300, 100);
   expect((await docOf(page, 'qa'))!.y).toBe(100);
   near(await yOf(), 250);
   expect(await startPortOf()).toBe(portAfterGrow);
 
   // 缩短：底边从 600 拖到 220（下限高 120）→ 消息落到轴外，A 侧钳到底（t = 1）
-  await dragHandle(page, 300, 600, 300, 220);
+  await holdDrag(page, 300, 600, 300, 220);
   expect((await docOf(page, 'qa'))!.height).toBe(120);
   const clamped = (await lineDoc(page, m.id))!;
   near(clamped.points[0]![1], 220);
@@ -436,14 +389,14 @@ test('Q-9 生命线拖动 → 消息跟随（拖拽中预览 = 落库）；拖�
     { id: 'qb', x: 560, y: 100 },
   ]);
   await pressMessageTool(page);
-  const m = await drawMessage(page, [302, 300], [622, 350]);
+  const m = await drawLineWorld(page, [302, 300], [622, 350]);
   await backToCursor(page);
   // 选中 A（点头框）
   await clickWorld(page, 300, 158);
   await expect.poll(() => selectedIdsOf(page)).toEqual(['qa']);
 
   // 水平拖 A +60：从轴上按下；拖拽中消息预览跟随
-  await dragHandle(page, 300, 420, 360, 420, async () => {
+  await holdDrag(page, 300, 420, 360, 420, async () => {
     const preview = await linePreviewOf(page);
     expect(preview, '拖拽中应有消息预览路由').not.toBeNull();
     near(preview![0]![0], 355);
@@ -480,7 +433,7 @@ test('Q-15 流程图回归：普通形状间拉线仍落 0.5 中点、无 startP
   await page.keyboard.press('l');
   await expect.poll(() => cursorModeOf(page)).toBe('line');
   const before = (await linesOf(page)).length;
-  await drawGesture(page, [335, 240], [565, 240]);
+  await strokeWorld(page, [335, 240], [565, 240]);
   const created = (await linesOf(page)).filter((l) => l.type === 'LINE');
   expect(created).toHaveLength(before + 1);
   const line = (await lineDoc(page, created[0]!.id))!;
@@ -542,7 +495,7 @@ test('Q-19（批次 2 部分）轴消息线身 hover 光标 ns-resize；端点�
   ]);
   await pressMessageTool(page);
   // hover 判定只对单选连线生效
-  const m = await drawMessage(page, [302, 300], [622, 350]);
+  const m = await drawLineWorld(page, [302, 300], [622, 350]);
   // 切回选择工具会清选区——点线身重新选中
   await backToCursor(page);
   await clickWorld(page, 460, 300);
@@ -642,7 +595,7 @@ test('Q-4（批次 4）消息标签在线上方：双击线身建字 → textSid
     { id: 'qb', x: 560 },
   ]);
   await pressMessageTool(page, '同步消息');
-  const m = await drawMessage(page, [302, 300], [622, 300]);
+  const m = await drawLineWorld(page, [302, 300], [622, 300]);
   // 新建的消息就带侧别预设
   expect(m.textSide).toBe('above');
 
@@ -687,7 +640,7 @@ test('右→左画的消息：标签同样在线上方（侧别按视觉方向�
   ]);
   await pressMessageTool(page, '返回消息');
   // 从 B 轴按下拖到 A 轴：起点在右
-  const m = await drawMessage(page, [618, 220], [302, 260]);
+  const m = await drawLineWorld(page, [618, 220], [302, 260]);
   expect(m.startNodeId).toBe('qb');
   expect(m.endNodeId).toBe('qa');
   // 路径自右向左：靠 B 侧 1/4 处（x = 625 − 330 / 4 = 542.5）

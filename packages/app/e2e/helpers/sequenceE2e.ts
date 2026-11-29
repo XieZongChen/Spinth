@@ -1,10 +1,21 @@
 import { expect, type Page } from '@playwright/test';
+// 手势在本文件内部也要用（clickCreateLifeline / drawLineWorld）：`export … from` 不引入
+// 本地绑定，必须单独 import 一份再转出
+import {
+  clickWorld,
+  dragWorld,
+  holdDrag,
+  pasteAtWorld,
+  strokeWorld,
+  toPage,
+  TOP_BAR,
+} from './sequenceGestureE2e';
 
 /** 时序图 E2E 公共 helper（specs/sequence-diagram §10）：断言走 __spinthDebug.__debug
- *  探针（世界坐标）；指针坐标经公开查询 toScreenPoint 现算（世界 → 画布局部 +
- *  顶栏 44），不硬编码视口原点与缩放。批量路径后的断言读 model.toJSON() 文档真值。 */
+ *  探针（世界坐标）；指针手势与坐标换算在 sequenceGestureE2e（这里 re-export，
+ *  调用方 import 路径不变）。批量路径后的断言读 model.toJSON() 文档真值。 */
 
-export const TOP_BAR = 44;
+export { clickWorld, dragWorld, holdDrag, pasteAtWorld, strokeWorld, toPage, TOP_BAR };
 
 export interface LifelineSnap {
   id: string;
@@ -17,21 +28,6 @@ export interface LifelineSnap {
   y: number;
   width: number;
   height: number;
-}
-
-/** 世界 → 页面坐标（公开查询 toScreenPoint：画布局部 + 顶栏） */
-export async function toPage(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
-  return page.evaluate(
-    ([wx, wy, bar]) => {
-      const s = (
-        window as unknown as {
-          __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
-        }
-      ).__spinth.toScreenPoint({ x: wx, y: wy });
-      return { x: Math.round(s.x), y: Math.round(s.y + bar) };
-    },
-    [x, y, TOP_BAR],
-  );
 }
 
 export async function vmStates<T = Record<string, unknown>>(page: Page): Promise<T[]> {
@@ -163,6 +159,20 @@ export async function lineDoc(page: Page, id: string): Promise<LineSnap | null> 
   return docOf(page, id) as unknown as LineSnap | null;
 }
 
+/** 画一条连线（消息 / 自由线 / 分隔线）并返回新线的文档真值——恰好新建一条，
+ *  多了少了都是夹具或手势出了问题，先于后续断言暴露 */
+export async function drawLineWorld(
+  page: Page,
+  from: [number, number],
+  to: [number, number],
+): Promise<LineSnap> {
+  const before = new Set((await linesOf(page)).map((l) => l.id));
+  await strokeWorld(page, from, to);
+  const created = (await linesOf(page)).filter((l) => !before.has(l.id));
+  expect(created, '应恰好新建一条线').toHaveLength(1);
+  return (await lineDoc(page, created[0]!.id))!;
+}
+
 /** 连线工具 / 选中态的连接点快照（E2E 探针 lineAnchors；null = 未显示） */
 export async function lineAnchorsOf(page: Page): Promise<Array<{ x: number; y: number }> | null> {
   return page.evaluate(
@@ -219,28 +229,6 @@ export async function pressSequenceTool(page: Page): Promise<void> {
 export async function backToCursor(page: Page): Promise<void> {
   await page.keyboard.press('v');
   await expect.poll(() => cursorModeOf(page)).toBe('cursor');
-}
-
-export async function clickWorld(page: Page, x: number, y: number): Promise<void> {
-  const p = await toPage(page, x, y);
-  await page.mouse.click(p.x, p.y);
-}
-
-export async function dragWorld(
-  page: Page,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  steps = 8,
-): Promise<void> {
-  const a = await toPage(page, x1, y1);
-  const b = await toPage(page, x2, y2);
-  await page.mouse.move(a.x, a.y);
-  await page.mouse.down();
-  await page.mouse.move(b.x, b.y, { steps });
-  await page.mouse.up();
-  await page.waitForTimeout(250);
 }
 
 /** 时序图工具已激活：在世界 (x, y) 单击创建一条生命线（默认尺寸按下点居中），
@@ -357,37 +345,4 @@ export async function canRedoOf(page: Page): Promise<boolean> {
       window as unknown as { __spinth: { canRedo$: { getValue(): boolean } } }
     ).__spinth.canRedo$.getValue(),
   );
-}
-
-/** 粘贴到指定世界点（公开命令 pasteAt：快照左上角落点），等一拍让新件建好 */
-export async function pasteAtWorld(page: Page, x: number, y: number): Promise<void> {
-  await page.evaluate(
-    (target) => {
-      (
-        window as unknown as { __spinth: { pasteAt(t: { x: number; y: number }): void } }
-      ).__spinth.pasteAt(target);
-    },
-    { x, y },
-  );
-  await page.waitForTimeout(300);
-}
-
-/** 已选中控件的手柄 / 条身从世界 (x1,y1) 按住拖到 (x2,y2)；按住期间回调 onDrag
- *  （读拖拽预览），最后才松手 */
-export async function holdDrag(
-  page: Page,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  onDrag?: () => Promise<void>,
-): Promise<void> {
-  const a = await toPage(page, x1, y1);
-  const b = await toPage(page, x2, y2);
-  await page.mouse.move(a.x, a.y);
-  await page.mouse.down();
-  await page.mouse.move(b.x, b.y, { steps: 6 });
-  await onDrag?.();
-  await page.mouse.up();
-  await page.waitForTimeout(300);
 }

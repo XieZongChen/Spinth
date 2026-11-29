@@ -1,14 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 import {
+  type FrameSnap,
   backToCursor,
   docOf,
   dragWorld,
+  drawLineWorld,
   engineAdd,
   framesOf,
-  type FrameSnap,
   lineDoc,
-  type LineSnap,
-  linesOf,
   pressMessageTool,
   pressSequenceKind,
   rectOf,
@@ -87,18 +86,6 @@ export interface SequenceSampleIds {
 }
 
 /** 拉一条线，返回新线的文档真值（恰好新建一条）——sequenceFragment 的 drawLine 同款 */
-async function drawLine(
-  page: Page,
-  from: [number, number],
-  to: [number, number],
-): Promise<LineSnap> {
-  const before = new Set((await linesOf(page)).map((l) => l.id));
-  await dragWorld(page, from[0], from[1], to[0], to[1]);
-  const created = (await linesOf(page)).filter((l) => !before.has(l.id));
-  expect(created, '应恰好新建一条线').toHaveLength(1);
-  return (await lineDoc(page, created[0]!.id))!;
-}
-
 /** 文档直写（文字 / 标题 / 标签位置）；可选键只在给了值时写 */
 async function updateDoc(page: Page, id: string, patch: Record<string, unknown>): Promise<void> {
   await page.evaluate(
@@ -150,7 +137,7 @@ export async function buildSequenceSample(page: Page): Promise<SequenceSampleIds
     await pressMessageTool(page, m.kind);
     const press = [m.from.x + (m.from === m.to ? 2 : 0), m.y] as [number, number];
     const release = [m.to.x, 'y2' in m ? m.y2 : m.y] as [number, number];
-    const line = await drawLine(page, press, release);
+    const line = await drawLineWorld(page, press, release);
     messageIds.push(line.id);
   }
   for (const [i, m] of s.messages.entries()) {
@@ -172,7 +159,7 @@ export async function buildSequenceSample(page: Page): Promise<SequenceSampleIds
   await page.keyboard.press('Escape');
   await pressSequenceKind(page, '分隔线');
   const d = s.divider;
-  const divider = await drawLine(page, [d.x1, d.y], [d.x2, d.y]);
+  const divider = await drawLineWorld(page, [d.x1, d.y], [d.x2, d.y]);
 
   await page.waitForTimeout(400);
   return {
