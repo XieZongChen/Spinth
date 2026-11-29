@@ -11,6 +11,7 @@ import type { IPoint, IRect } from '../../common/geometry';
 import { rectsIntersect } from '../../common/geometry';
 import { truncateLabelToWidth } from '../../platform/textEngine/labelText';
 import { createCanvasMeasurer, type ITextStyleProps } from '../../platform/textEngine/measure';
+import { defaultTextColor } from '../../platform/textEngine/theme';
 import type { IAxisAnchor, ResizeDir } from '../../types/base';
 
 /** 头部样式：box = 矩形头框；actor = 小人（标签在小人下方） */
@@ -36,6 +37,13 @@ export const LIFELINE_LABEL_FONT_SIZE = 14;
 export const LIFELINE_LABEL_LINE_HEIGHT = 20;
 /** 标签左右内边距 */
 export const LIFELINE_LABEL_PAD_X = 8;
+
+/** 标签色单源（渲染 / 编辑器 / 对比度护栏共用）：矩形头的标签压在白底头框上，取固定
+ *  深色；actor 头不画框、标签直接落在画布上，取主题墨色——写死深色在暗色画布上只有
+ *  约 1.35:1。浅色主题的墨色与固定深色同值，矩形头与浅色渲染逐字节不变 */
+export function lifelineLabelColor(head?: LifelineHead): string {
+  return head === 'actor' ? defaultTextColor() : LIFELINE_HEAD_BORDER;
+}
 /** 轴命中半宽：屏幕 px，命中时折算世界值；折算后的世界值上限 */
 export const LIFELINE_AXIS_HIT_SCREEN = 6;
 export const LIFELINE_AXIS_HIT_MAX = 24;

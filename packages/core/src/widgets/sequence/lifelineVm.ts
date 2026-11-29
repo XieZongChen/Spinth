@@ -21,6 +21,7 @@ import {
   lifelineHeadHeight,
   lifelineHitTest,
   lifelineHitTestRect,
+  lifelineLabelColor,
   lifelineLabelRect,
   lifelineSelectionOutline,
   truncateLifelineLabel,
@@ -144,7 +145,7 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
         style: {
           fontFamily: 'sans-serif',
           fontSize: LIFELINE_LABEL_FONT_SIZE,
-          fill: hexToNum(LIFELINE_HEAD_BORDER),
+          fill: hexToNum(lifelineLabelColor(next.head)),
         },
       });
       this.labelText.anchor.set(0.5);

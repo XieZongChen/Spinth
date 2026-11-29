@@ -140,6 +140,25 @@ describe('渲染（§3.6：头框 + 居中标签 + 竖直虚线轴）', () => {
     }
   });
 
+  it('actor 标签 fill 随主题（light #333333 / dark #ededf2）；矩形头标签恒 #333333（压在白底框上）', () => {
+    const fillOf = (vm: LifelineVm): number => labelOf(vm)!.style.fill as number;
+    const actor = new LifelineVm();
+    actor.setState({ ...state, head: 'actor' });
+    actor.flushUpdate();
+    const box = make();
+    expect(fillOf(actor)).toBe(hexToNum('#333333'));
+    expect(fillOf(box)).toBe(hexToNum('#333333'));
+    setTextTheme('dark');
+    try {
+      actor.refresh();
+      box.refresh();
+      expect(fillOf(actor)).toBe(hexToNum('#ededf2'));
+      expect(fillOf(box)).toBe(hexToNum('#333333'));
+    } finally {
+      setTextTheme('light');
+    }
+  });
+
   it('退化尺寸不抛错（宽 < 24 标签为空；高 < 头高无轴）', () => {
     const vm = new LifelineVm();
     expect(() => {

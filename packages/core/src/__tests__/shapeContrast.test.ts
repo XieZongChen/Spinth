@@ -7,7 +7,11 @@ import {
   resolveShapeTextStyle,
 } from '../widgets/shape/shapeVm';
 import { SHAPE_PALETTE, TEXT_COLOR_PALETTE } from '../actionBarOptions';
-import { LIFELINE_HEAD_BORDER, LIFELINE_HEAD_COLOR } from '../widgets/sequence/lifelineGeometry';
+import {
+  LIFELINE_HEAD_BORDER,
+  LIFELINE_HEAD_COLOR,
+  lifelineLabelColor,
+} from '../widgets/sequence/lifelineGeometry';
 import { ACTIVATION_BORDER, ACTIVATION_FILL } from '../widgets/sequence/sequenceOps';
 import { defaultTextColor } from '../platform/textEngine/theme';
 
@@ -110,6 +114,20 @@ describe('容器标题缺省色 vs 带底色（specs/container-frame §5.4 双�
 describe('生命线配色（specs/sequence-diagram §3.6）', () => {
   it('标签 / 描边色对白头框底 ≥ 4.5:1（写死配色，不随主题）', () => {
     expect(contrastRatio(LIFELINE_HEAD_BORDER, LIFELINE_HEAD_COLOR)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('actor 标签色 = 主题墨色（没有底框，直接压在画布上）：dark 下对画布底 #1b1b22 ≥ 4.5:1；矩形头标签色不随主题', () => {
+    expect(lifelineLabelColor(undefined)).toBe(LIFELINE_HEAD_BORDER);
+    setTextTheme('dark');
+    try {
+      expect(lifelineLabelColor('actor')).toBe('#ededf2');
+      expect(contrastRatio(lifelineLabelColor('actor'), '#1b1b22')).toBeGreaterThanOrEqual(4.5);
+      // 常量 #333333 对暗色画布只有约 1.35:1——actor 标签曾写死这个色
+      expect(contrastRatio(LIFELINE_HEAD_BORDER, '#1b1b22')).toBeLessThan(1.5);
+      expect(lifelineLabelColor('box')).toBe(LIFELINE_HEAD_BORDER);
+    } finally {
+      setTextTheme('light');
+    }
   });
 
   it('轴色 = 主题墨色：dark 下对画布底 #1b1b22 ≥ 4.5:1', () => {

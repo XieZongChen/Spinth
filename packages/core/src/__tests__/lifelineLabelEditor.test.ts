@@ -11,6 +11,7 @@ import {
   LIFELINE_LABEL_PAD_X,
 } from '../widgets/sequence/lifelineGeometry';
 import { graphemes } from '../platform/textEngine/measure';
+import { setTextTheme } from '../platform/textEngine/theme';
 
 /** 生命线标签 plain 编辑会话（specs/sequence-diagram §3.7）：descriptor 语义、
  *  同值跳过、落库清洗（空白折一 / 截 64 字素）、空标签 keep、Enter 恒提交、
@@ -122,6 +123,23 @@ describe('LifelineLabelEditor（§3.7）', () => {
     actor.editor.enterLabelEdit('l1');
     expect((actor.getDescriptor()!.style as IPlainEditorStyle).background).toBe('transparent');
     actor.editor.exitLabelEdit(false);
+  });
+
+  it('编辑器字色与画布标签同源：actor 头随主题（dark #ededf2），矩形头恒 #333333', () => {
+    const box = makeHarness();
+    box.editor.enterLabelEdit('l1');
+    expect((box.getDescriptor()!.style as IPlainEditorStyle).color).toBe(LIFELINE_HEAD_BORDER);
+    box.editor.exitLabelEdit(false);
+    const actor = makeHarness();
+    actor.data.head = 'actor';
+    setTextTheme('dark');
+    try {
+      actor.editor.enterLabelEdit('l1');
+      expect((actor.getDescriptor()!.style as IPlainEditorStyle).color).toBe('#ededf2');
+    } finally {
+      actor.editor.exitLabelEdit(false);
+      setTextTheme('light');
+    }
   });
 
   it('getRect 实时求值：落库 / 拖拽后跟随数据几何', () => {
