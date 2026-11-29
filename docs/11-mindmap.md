@@ -200,7 +200,7 @@ dragEnd:   命中 → move()（目标图内按 index 插入，序列化→删除
   `getFocused` 自愈到最近折叠祖先。
 - 只读：折叠是文档写，只读态全部入口禁用；追随者看到写者的折叠布局。
 
-### 8.2 竖向排列（specs/tree-diagrams §5.3/§8.1，Phase 2）
+### 8.2 竖向排列（specs/tree-diagrams §5.3/§8.1）
 
 - 数据：图字段 `orientation?: 'horizontal' | 'vertical'`（optional，缺省横向、
   老文档零迁移）；`direction` 恒逻辑侧 left/right——vertical 时 left=上、

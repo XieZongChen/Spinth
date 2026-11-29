@@ -92,9 +92,11 @@ P3  TextVm.render 全量重建（平移复用已落地）
 
 仍需关注：
 
-- 源文件 >400 行已清零（docs/13 阶段 1.1 拆分收口，方案见
-  specs/split-large-files）；纹理保活已落地（specs/texture-keepalive）；
-  后续关注点为阶段 1.3-1.4（边缘滚屏/运行时收窄）。
+- 富文本内核待装载窗口：冷路径下 `begin` 先登记会话、编辑器 attach 延后，
+  窗口内键入不缓冲、焦点后到（docs/17 §3.1，specs/lazy-rich-editor）。
+- `schema.pick` 缓存的键集基数：每个 schema 的键集子集各缓存一个实例
+  （WeakMap 按 schema 隔离）；单键热路径恒定，多键组合多时内存随子集数增长
+  （docs/16 §3）。
 
 ## 7. 性能基准
 
