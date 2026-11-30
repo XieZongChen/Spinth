@@ -9,7 +9,7 @@ import { ProjectFileError } from '../platform/projectFile/projectFileError';
 import { hashProjectBytes, parseProjectManifest } from '../platform/projectFile/projectManifest';
 import { DEFAULT_PROJECT_FILE_LIMITS } from '../types/projectFile';
 
-const NOW = new Date('2026-10-21T08:00:00.000Z');
+const NOW = new Date('2020-01-02T03:04:05.000Z');
 const id = (n: number): string => n.toString(16).padStart(64, '0') as string;
 
 /** 最小 widget Y.Map（导出只关心 type/src；其余字段对快照透明） */
@@ -91,7 +91,7 @@ describe('exportProject', () => {
     expect(result.stats.assetBytes).toBe(4);
     expect(result.stats.archiveBytes).toBe(result.blob.size);
     expect(result.warnings).toEqual([]);
-    expect(result.fileName).toBe('spinth-a1b2c3d4-20261021-080000.spinth.zip');
+    expect(result.fileName).toBe('spinth-a1b2c3d4-20200102-030405.spinth.zip');
 
     // 导出是纯读：不产生任何 Yjs update
     expect(updates).toEqual([]);
@@ -144,7 +144,7 @@ describe('exportProject', () => {
     });
     // manifest 保留原始 sourceDocId（§4.1）
     expect(result.manifest.sourceDocId).toBe(weird);
-    expect(result.fileName).toMatch(/^spinth-x{32}-20261021-080000\.spinth\.zip$/);
+    expect(result.fileName).toMatch(/^spinth-x{32}-20200102-030405\.spinth\.zip$/);
     const allUnsafe = await exportProject({
       getDoc: () => makeDoc('///***', []),
       assetStore: store,

@@ -8,7 +8,7 @@ import {
 } from '../platform/projectFile/projectManifest';
 import { ProjectFileError } from '../platform/projectFile/projectFileError';
 
-const NOW = new Date('2026-10-21T08:00:00.000Z');
+const NOW = new Date('2020-01-02T03:04:05.000Z');
 const LIMITS = { assetCount: 256 };
 
 /** 64 位十六进制填充（合法形状；具体哈希值由 hashProjectBytes 现算） */
@@ -38,7 +38,7 @@ describe('buildProjectManifest', () => {
     });
     expect(manifest.format).toBe(PROJECT_FORMAT);
     expect(manifest.version).toBe(PROJECT_FORMAT_VERSION);
-    expect(manifest.createdAt).toBe('2026-10-21T08:00:00.000Z');
+    expect(manifest.createdAt).toBe('2020-01-02T03:04:05.000Z');
     expect(manifest.generator).toEqual({ name: 'spinth', version: '0.3.0' });
     expect(manifest.document.bytes).toBe(3);
     expect(manifest.document.sha256).toBe(await hashProjectBytes(documentBytes));

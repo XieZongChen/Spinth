@@ -62,7 +62,7 @@ describe('project round-trip', () => {
       getDoc: () => ({ yDoc: sourceDoc, yWidgets: sourceWidgets, docId: 'rt-source' }),
       assetStore: exportStore,
       appVersion: '0.3.0',
-      now: () => new Date('2026-10-21T08:00:00.000Z'),
+      now: () => new Date('2020-01-02T03:04:05.000Z'),
     });
     expect(exported.stats.widgets).toBe(8);
     expect(exported.stats.assetCount).toBe(2);
