@@ -83,7 +83,7 @@ describe('拐点微移 <4px 松手：线身回提交态', () => {
   });
 });
 
-describe('段滑移微移 <4px 松手：线身回提交态（二轮返工同款）', () => {
+describe('段滑移微移 <4px 松手：线身回提交态', () => {
   it('微移预览后松手 → 最后一次 previewRoute = 提交态路径，零模型写', () => {
     const { slide, previewCalls, updates, state } = makeSlide();
     // 主线身段 (0,200)-(400,200) 中点附近按下（线身任意点即拖）
@@ -101,7 +101,7 @@ describe('段滑移微移 <4px 松手：线身回提交态（二轮返工同款�
   });
 });
 
-describe('文字滑移微移 <4px 松手：文字回提交态 ratio（二轮返工同款）', () => {
+describe('文字滑移微移 <4px 松手：文字回提交态 ratio', () => {
   it('微移预览后松手 → 最后一次 previewTextRatio = 提交态 0.5，零模型写', () => {
     const { slide, previewRatioCalls, updates } = makeSlide();
     expect(slide.maybeTextSlideGrab('L1', { x: 200, y: 200 })).toBe(true);

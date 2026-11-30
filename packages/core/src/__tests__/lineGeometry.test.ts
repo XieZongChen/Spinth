@@ -61,7 +61,7 @@ describe('lineMath（docs/08 §3）', () => {
   });
 });
 
-describe('segmentGeoms 段几何（docs/08 §10 批次 3，段中点手柄/滑移共用）', () => {
+describe('segmentGeoms 段几何（docs/08 §10，段中点手柄/滑移共用）', () => {
   it('直线 2 点 → 1 段：中点/水平角/段长', () => {
     const segs = segmentGeoms([
       { x: 100, y: 200 },
@@ -103,7 +103,7 @@ describe('segmentGeoms 段几何（docs/08 §10 批次 3，段中点手柄/滑�
   });
 });
 
-describe('nearestSegBody 段身抓取（2026-09-30 参考视频对齐——线身任意点可拖）', () => {
+describe('nearestSegBody 段身抓取（参考视频对齐——线身任意点可拖）', () => {
   it('U 形：按在首段 1/4 处命中段 0，按在长中段端部命中段 2', () => {
     const pts = [
       { x: 0, y: 0 },

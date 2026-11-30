@@ -267,7 +267,7 @@ describe('measureDoc 行内 marks（docs/17 §4 marks 渲染刀 1）', () => {
     expect(line.spans.reduce((w, s) => w + s.rect.width, 0)).toBe(60);
   });
 
-  it('italic 参与宽度与断行（2026-10-10）：斜体字素更宽改变断行位置，(italic) 切分 span', () => {
+  it('italic 参与宽度与断行：斜体字素更宽改变断行位置，(italic) 切分 span', () => {
     // 斜体 15px、常规 10px/字：8 字 maxWidth 96 —— 全斜 8×15=120 超宽 → 6 字斜体（90）+ 换行 2 字
     const italicMono: IMeasurer = {
       measure: (text, s) => text.length * (s.italic ? 15 : 10),

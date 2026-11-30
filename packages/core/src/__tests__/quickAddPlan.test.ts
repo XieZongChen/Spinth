@@ -56,7 +56,7 @@ function makeQuickAdd(
   );
 }
 
-describe('quickAddPlan 决策树（docs/08 §10 批次 2）', () => {
+describe('quickAddPlan 决策树（docs/08 §10）', () => {
   it('方向空闲：正对创建（偏移 0），新形状在 GAP 110 外、对边接入', () => {
     const qa = makeQuickAdd([]);
     const plan = qa.plan('src', SB, { x: 220, y: 140 }, 'right', null);

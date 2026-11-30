@@ -88,7 +88,7 @@ class WebsocketProviderLike {
   readonly tag = 'origin-like';
 }
 
-describe('HistoryService redo 面（docs/10 §5——盘点补齐：canRedo$/redo 栈互转）', () => {
+describe('HistoryService redo 面（docs/10 §5：盘点 canRedo$/redo 栈互转）', () => {
   it('undo → redo 往返：数据与栈互转（redoStack 消费后可再 undo）', () => {
     const doc = new Y.Doc();
     const w = doc.getArray('widgets');

@@ -114,8 +114,8 @@ function makeTwoMaps() {
   return { svc, src, tgt, rectOf, selector };
 }
 
-describe('跨图拖拽深层落点（2026-09-22 用户实测：只能触发一级）', () => {
-  it('悬停目标图深层节点：应命中（用户实测：深层无预置块）', () => {
+describe('跨图拖拽深层落点（只能触发一级）', () => {
+  it('悬停目标图深层节点：应命中（深层无预置块）', () => {
     const { svc, src, tgt, rectOf } = makeTwoMaps();
     const a = src.root.children[0]!;
     const l1 = tgt.root.children[0]!;

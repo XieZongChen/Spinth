@@ -126,7 +126,7 @@ describe('org addChild/addSibling 语义（kind 消费）', () => {
   });
 });
 
-describe('org 连线兜底色（审查 P0-4）', () => {
+describe('org 连线兜底色', () => {
   it('ORG_LINE 为固定灰（#64748b），与白卡对比 ≥4.5:1 由 orgChart.test 锁定', () => {
     expect(ORG_LINE).toBe('#64748b');
     expect(orgKind.connectorFallback).toBe(ORG_LINE);

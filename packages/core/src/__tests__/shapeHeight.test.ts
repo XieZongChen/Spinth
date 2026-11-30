@@ -11,7 +11,7 @@ import {
 
 /** 图形内文字（docs/17 §6）：撑高公式 + 排版解析（override → 图形常量默认） */
 
-describe('shapeHeightFromTextHeight 撑高公式（docs/17 §6 autoHeight，2026-10-10 四点拍板）', () => {
+describe('shapeHeightFromTextHeight 撑高公式（docs/17 §6 autoHeight）', () => {
   it('rect/round-rect = textH + 2×padding（textH 60 → 90）', () => {
     expect(shapeHeightFromTextHeight('rect', 60)).toBe(90);
     expect(shapeHeightFromTextHeight('round-rect', 60)).toBe(90);

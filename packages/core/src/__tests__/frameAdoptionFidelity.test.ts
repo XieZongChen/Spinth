@@ -12,7 +12,7 @@ describe('创建即归属的作用域（真 Yjs + 真 HistoryService）', () => 
     h.dispose();
   });
 
-  it('粘贴批（engine.transact 内连发 add）：已有父的框外子保持父——审查三轮 P2 红探针', () => {
+  it('粘贴批（engine.transact 内连发 add）：已有父的框外子保持父——红探针', () => {
     const h = makeFrameEnv();
     h.addFrame('f1', 0, 0, 300, 300);
     h.addShape('c1', 10, 10); // 归属 f1

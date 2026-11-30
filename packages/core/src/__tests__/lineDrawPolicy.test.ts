@@ -481,7 +481,7 @@ describe('有策略：自消息', () => {
   });
 });
 
-describe('分隔线策略：freeEnds（specs/sequence-diagram §4.3 / §6.2，批次 4）', () => {
+describe('分隔线策略：freeEnds（specs/sequence-diagram §4.3 / §6.2）', () => {
   const finalOf = (h: ReturnType<typeof makeHarness>, call = 1): Record<string, unknown> =>
     h.engine.add.mock.calls[call]![0] as Record<string, unknown>;
 

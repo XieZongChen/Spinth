@@ -114,7 +114,7 @@ function setRects(
   rects.set(c1Id, { x: 400, y: 100, width: 60, height: 24 });
 }
 
-describe('move 颜色规则（docs/11 §6，复审遗留②）', () => {
+describe('move 颜色规则（docs/11 §6）', () => {
   it('移入普通节点：lineColor 清空（继承新父分支色）——曾透传保留旧色', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A'), spec('C', [spec('C1')])]));
     const a = model.root.children[0]!;
@@ -175,7 +175,7 @@ describe('move 颜色规则（docs/11 §6，复审遗留②）', () => {
   });
 });
 
-describe('根层取色撞色规避（复审遗留③）', () => {
+describe('根层取色撞色规避', () => {
   it('nextBranchColor：中间插入位被占用时取第一个未占用色', () => {
     const used = new Set([BRANCH_COLORS[0], BRANCH_COLORS[2]]);
     expect(nextBranchColor(used, 2)).toBe(BRANCH_COLORS[3]!); // 位 2 已占 → 顺延

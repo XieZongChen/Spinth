@@ -9,7 +9,7 @@ import { writeWidget } from './helpers/dbProviderFixture';
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
-describe('Batch 2 · compaction 乐观双事务（可注入 compute）', () => {
+describe('compaction 乐观双事务（可注入 compute）', () => {
   it("间隙写入竞态：Tx A 后他标签插一条 → U'≠U 重试 → 快照含全部数据", async () => {
     const docId = `t-opt-${Date.now()}`;
     const doc = new Y.Doc();

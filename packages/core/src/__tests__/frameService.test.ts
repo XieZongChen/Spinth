@@ -331,7 +331,7 @@ describe('reconcileParents 归属判定与写入（§2.4/§4.2）', () => {
     expect(env.updates).toEqual([]);
   });
 
-  it('REVIEW 返工（P1）：拖入归属后容器必须在子之下——先内容后画容器的场景', () => {
+  it('拖入归属后容器必须在子之下——先内容后画容器的场景', () => {
     // 场景：先有形状（zOrder 低）、后画泳道（zOrder 高、白底盖住形状）、
     // 再把形状拖进泳道——parentId 写入的同时容器必须钳到形状之下，
     // 否则形状被容器底色盖住「看不见」（数据在、可命中）
@@ -389,7 +389,7 @@ describe('reconcileParents 归属判定与写入（§2.4/§4.2）', () => {
     expect(env.updates).toEqual([]); // 只读早退
   });
 
-  it('adoptOnCreate：已有父的件不重判（审查三轮 P2 红探针）——即使完全在父容器外', () => {
+  it('adoptOnCreate：已有父的件不重判（红探针）——即使完全在父容器外', () => {
     // 「缩小容器」会让子元素完全落在父框外而仍持有 parentId（缩放不重判）；
     // 粘贴/恢复带着这个 parentId 重建模型时，创建路径不得按 rule 3 清父
     const env = makeEnv([

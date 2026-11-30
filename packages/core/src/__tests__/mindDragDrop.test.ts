@@ -53,7 +53,7 @@ describe('拖拽落点热区（docs/11 §6，对齐既有设计 DropArea 三层 
   });
 });
 
-describe('拖拽拖影（docs/11 §6：本体半透明 + 快照跟随光标，2026-09-21 补缺）', () => {
+describe('拖拽拖影（docs/11 §6：本体半透明 + 快照跟随光标）', () => {
   it('拖影惰性：按下无视觉；超阈值后半透明+快照；dragEnd 恢复', () => {
     const { svc, model, rects, layerChildren, alphaCalls } = makeService(spec('根', [spec('A')]));
     const a = model.root.children[0]!;
@@ -87,7 +87,7 @@ describe('拖拽拖影（docs/11 §6：本体半透明 + 快照跟随光标，20
   });
 });
 
-describe('拖拽重排后重选被拖节点（docs/11 §6「move → 重选中」，2026-09-22 用户实测揪出）', () => {
+describe('拖拽重排后重选被拖节点（docs/11 §6「move → 重选中」）', () => {
   it('同图搬移：焦点 = 重建后的新节点（曾回退根节点）', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A'), spec('B')]));
     const a = model.root.children[0]!;

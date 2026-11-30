@@ -358,7 +358,7 @@ describe('nudgeSelected 容器级联与事务内归属（specs/container-frame �
   });
 });
 
-describe('随行件与条边让位（specs/sequence-diagram §1.2 G-11 / §9.6 陷阱 9，批次 3）', () => {
+describe('随行件与条边让位（specs/sequence-diagram §1.2 G-11 / §9.6 陷阱 9）', () => {
   type H = ReturnType<typeof harness>;
   const inject = (h: H): Record<string, unknown> => h.sdk as unknown as Record<string, unknown>;
   const vmOf = (h: H, id: string): Record<string, unknown> =>

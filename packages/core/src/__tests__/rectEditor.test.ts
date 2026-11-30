@@ -398,7 +398,7 @@ describe('RectEditor.cancelGesture 只读降级收口（docs/21 §4）', () => {
   });
 });
 
-describe('手势指针生命周期（审查 P2：window 监听只认手势指针）', () => {
+describe('手势指针生命周期（window 监听只认手势指针）', () => {
   const START = { x: 100, y: 100, width: 50, height: 50 };
   const startResizeWith = (svc: RectEditorService, pointerId?: number): void => {
     (

@@ -121,7 +121,7 @@ describe('PenModel points Y.Array 化（docs/16 §2）', () => {
   });
 
   describe('PenVm 渲染（strokeWidth 改名回归）', () => {
-    it('描边用 strokeWidth 而非几何 rect.width（2026-09 改名残留回归）', async () => {
+    it('描边用 strokeWidth 而非几何 rect.width（改名残留回归）', async () => {
       // 笔画宽 5；几何 width 300——若误读 next.width 会把 300 当线宽
       const doc = new Y.Doc();
       const processor = new DataProcessor(doc);

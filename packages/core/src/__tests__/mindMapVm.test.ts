@@ -67,7 +67,7 @@ describe('TreeMapModel + TreeMapVm（docs/11 §2/§4）', () => {
     vm.dispose();
   });
 
-  it('深层建子渲染（回归 2026-09 实测）：Tab 建孙节点后 Vm 树与 Model 树一致', async () => {
+  it('深层建子渲染（回归）：Tab 建孙节点后 Vm 树与 Model 树一致', async () => {
     const { model, doc, processor } = makeMapModel(spec('根', [spec('子')]));
     const vm = new MindMapVm();
     vm.setModel(model as never);
@@ -100,7 +100,7 @@ describe('TreeMapModel + TreeMapVm（docs/11 §2/§4）', () => {
     vm.dispose();
   });
 
-  it('getBounds 语义 = 视觉包围盒（含左树负向偏移），选区框/框选/命中共用（2026-09 修正）', async () => {
+  it('getBounds 语义 = 视觉包围盒（含左树负向偏移），选区框/框选/命中共用', async () => {
     const { model } = makeMapModel(spec('根', [spec('左', [], 'left'), spec('右')]));
     const vm = new MindMapVm();
     vm.setModel(model as never);

@@ -203,7 +203,7 @@ describe('流程图样式批（specs/flowchart-closeout §4.2：白底黑框/无
   });
 });
 
-describe('主题版本守卫（specs/flowchart-closeout §16 二轮：无填充字色随主题）', () => {
+describe('主题版本守卫（specs/flowchart-closeout §16：无填充字色随主题）', () => {
   it('setTheme 后 render(state,state) 不被快速路径吞掉——docDisplay 重建换新字色', () => {
     const vm = new ShapeVm(null);
     vm.setState({ ...state }); // 有文字（守卫在 hasText 档）

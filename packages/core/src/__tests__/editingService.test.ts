@@ -176,7 +176,7 @@ describe('EditingService 统一编辑会话（docs/17）', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
-  it('P0-3 编辑中 Cmd+Z：先 flush pending 再 undo（次序锁），撤销后编辑器重同步 model 现值', () => {
+  it('编辑中 Cmd+Z：先 flush pending 再 undo（次序锁），撤销后编辑器重同步 model 现值', () => {
     const { svc, history, desc } = makeHarness();
     const order: string[] = [];
     let modelText = '<p>hello</p>';
@@ -209,7 +209,7 @@ describe('EditingService 统一编辑会话（docs/17）', () => {
     svc.dispose();
   });
 
-  it('P0-3 exitActive 不 stopCapturing（微任务相重路由须靠开窗并入同一撤销项——落地即撤教训）', () => {
+  it('exitActive 不 stopCapturing（微任务相重路由须靠开窗并入同一撤销项——落地即撤教训）', () => {
     const { svc, history, desc } = makeHarness();
     svc.begin(desc());
     svc.exitActive();

@@ -169,7 +169,7 @@ describe('StorageStatusService（docs/02 §6.1）', () => {
     expect(svc.status$.value.persistence).toBe('persisted');
   });
 
-  it('dispose：流 complete；请求中状态收口为 false；此后不再发射（A12/复审 #3）', async () => {
+  it('dispose：流 complete；请求中状态收口为 false；此后不再发射', async () => {
     const gate = deferred<boolean>();
     const svc = new StorageStatusService({
       persist: () => gate.promise,

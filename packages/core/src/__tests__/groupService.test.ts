@@ -220,7 +220,7 @@ describe('GroupService 组切换单钮 getGroupActionState（docs/18 §3.4 七�
     expect(env.svc.getGroupActionState()).toEqual({ id: 'ungroup', disabled: false });
   });
 
-  it('多整组 → 编组（合并意图，2026-10-17 二轮拍板）', () => {
+  it('多整组 → 编组（合并意图）', () => {
     const env = makeEnv([
       { id: 'a', type: 'SHAPE', zOrder: 'a0', groupId: 'G1' },
       { id: 'b', type: 'SHAPE', zOrder: 'a1', groupId: 'G1' },

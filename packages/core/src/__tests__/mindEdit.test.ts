@@ -12,7 +12,7 @@ import { createTypeToEditHandlers } from '../widgets/tree/service/treeTypeToEdit
  * keyCode 等 init 不可设属性）驱动同款行为。
  */
 
-describe('IME 首键竞态（2026-09-26）：合成首键不得当普通字符全量替换', () => {
+describe('IME 首键竞态：合成首键不得当普通字符全量替换', () => {
   /** 事件桩（node 环境无键盘管线——直接喂 handler，同拆分前口径）。
    *  preventDefault/stopPropagation 补真实签名（handler 消费路径需要） */
   type Handlers = ReturnType<typeof createTypeToEditHandlers>;

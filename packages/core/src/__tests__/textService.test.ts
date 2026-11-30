@@ -189,7 +189,7 @@ describe('textService styleWatch 防回环（docs/17 C3）', () => {
   });
 });
 
-describe('SHAPE autoHeight（docs/17 §6，2026-10-10 四点拍板）', () => {
+describe('SHAPE autoHeight（docs/17 §6）', () => {
   // 椭圆 240×60：node 垫片测宽 9.6px/字（16×0.6），20 字 = 192 > 内接宽
   // 240/√2 ≈ 169.7 → 折 2 行 → 文字高 2×24 = 48 → 撑高公式 48×√2 ≈ 67.88 > 60
   const tallText = '<p>一二三四五六七八九十一二三四五六七八九十</p>';

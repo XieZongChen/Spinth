@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveStickyColor, STICKY_DEFAULT_COLOR } from '../widgets/sticky/stickyVm';
 
-describe('resolveStickyColor（2026-09 数据模型统一 hex）', () => {
+describe('resolveStickyColor（数据模型统一 hex）', () => {
   it('hex 直通', () => {
     expect(resolveStickyColor('#c8ecd0')).toBe('#c8ecd0');
   });

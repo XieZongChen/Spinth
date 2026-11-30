@@ -16,7 +16,7 @@ function makeService(): LineService {
 }
 
 describe('LineService 默认线型（会话级工具参数）', () => {
-  it('默认 ELBOWED（2026-09 拍板——新线一律正交折线）', () => {
+  it('默认 ELBOWED（新线一律正交折线）', () => {
     const svc = makeService();
     expect(svc.defaultLineType).toBe('ELBOWED');
     expect(svc.defaultLineType$.value).toBe('ELBOWED');

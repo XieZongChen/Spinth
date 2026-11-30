@@ -60,7 +60,7 @@ describe('Tooltip（docs/12 §5）', () => {
   });
 });
 
-describe('ErrorBoundary（Batch 1 · 1.14 兜底卡）', () => {
+describe('ErrorBoundary（兜底卡）', () => {
   it('子组件 throw → 兜底卡（文案 + 重新加载），reload 可点击', () => {
     const Boom = (): never => {
       throw new Error('render boom');
@@ -83,7 +83,7 @@ describe('ErrorBoundary（Batch 1 · 1.14 兜底卡）', () => {
   });
 });
 
-describe('ErrorState（批次 A · A2 共享错误态）', () => {
+describe('ErrorState（共享错误态）', () => {
   it('role=alert + 标题聚焦 + 说明/详情渲染 + 主按钮触发 onAction', () => {
     let fired = 0;
     render(

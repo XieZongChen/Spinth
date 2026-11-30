@@ -135,7 +135,7 @@ describe('delay 延迟 D 形（流程图八型 docs/04 §8.2）', () => {
     expect(shapeHeightFromTextHeight('delay', 60)).toBe(90);
   });
 
-  it('侵蚀钳半宽：极端扁高下 inset 收敛不再无界收窄（32 轮 🟠-1）', () => {
+  it('侵蚀钳半宽：极端扁高下 inset 收敛不再无界收窄', () => {
     // 无钳制时 h=500 → 侵食 125 → 宽 120-30-125=-35（钳 1px 细条，正反馈发散）
     const half = (120 - 30) / 2; // 45
     expect(insetRectOf('delay', 120, 500).width).toBeCloseTo(half, 6);

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { makeTreeService, spec } from './helpers/mindServiceFixture';
 
-describe('框选节点级命中（4.9 focusFromMarquee，2026-09-26）', () => {
+describe('框选节点级命中（4.9 focusFromMarquee）', () => {
   it('框中根本体 = 焦点回根；框中子节点 bbox = 节点级选中；空隙不动', () => {
     const { svc, model, vmEngine } = makeTreeService(spec('根', [spec('a'), spec('b')]));
     svc.initialize();

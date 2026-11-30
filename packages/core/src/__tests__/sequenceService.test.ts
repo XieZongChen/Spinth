@@ -367,7 +367,7 @@ describe('LifelineService：不自行注册、创建与标签编辑入口', () =
   });
 });
 
-describe('SequenceService：分隔线与片段的转发（specs/sequence-diagram §6.1 / §7.1，批次 4）', () => {
+describe('SequenceService：分隔线与片段的转发（specs/sequence-diagram §6.1 / §7.1）', () => {
   function makeKindHarness() {
     const cursorMode$ = new BehaviorSubject('sequence');
     const registered = new Map<string, IPointerHandlers>();

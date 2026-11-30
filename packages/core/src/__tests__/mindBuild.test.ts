@@ -249,7 +249,7 @@ describe('TreeService 建节点 + 焦点流（docs/11 §8，4.6 AddButtons 支�
   });
 });
 
-describe('分支色着色（2026-09 样式审查：色板曾只定义未消费）', () => {
+describe('分支色着色（色板曾只定义未消费）', () => {
   it('根下建子按插入位分配分支色；深层建子不落 lineColor（继承）', () => {
     const h = makeTreeService(spec('根'));
     h.svc.addChild('right');
@@ -282,7 +282,7 @@ describe('分支色着色（2026-09 样式审查：色板曾只定义未消费�
   });
 });
 
-describe('AddButtons 槽位避让（2026-09 样式审查：左右按钮曾压住同侧子树）', () => {
+describe('AddButtons 槽位避让（左右按钮曾压住同侧子树）', () => {
   it('槽位边 = 焦点节点本体左右边（既有设计 mindAddBtn 定位，不扩到后代最远端）', () => {
     const doc = new Y.Doc();
     const processor = new DataProcessor(doc);

@@ -256,7 +256,7 @@ describe('undo 裂项守卫：onDragCommitted 夹在 transact 与 stopCapturing 
   });
 });
 
-describe('选中元素被 undo 删除 → 选区清理（2026-09-22 用户实测：框残留原地）', () => {
+describe('选中元素被 undo 删除 → 选区清理（框残留原地）', () => {
   it('onModelRemoved$ 剔除已删 id 并隐藏选区框', async () => {
     const { SelectorService } = await import('../platform/selector/selectorService');
     const { BehaviorSubject, Subject } = await import('rxjs');
@@ -314,7 +314,7 @@ describe('选中元素被 undo 删除 → 选区清理（2026-09-22 用户实测
   });
 });
 
-describe('createDragState 纯线选区不建会话（2026-11 三轮审查下沉）', () => {
+describe('createDragState 纯线选区不建会话', () => {
   type VmLike = { type: string; getLocalRect?: () => unknown; getBounds?: () => unknown };
   const mkCtx = (vms: Record<string, VmLike>) =>
     ({ vmEngine: { getVmById: (id: string) => vms[id] ?? null } }) as never;

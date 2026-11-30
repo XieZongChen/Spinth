@@ -54,7 +54,7 @@ describe('htmlToDoc（marks 解析）', () => {
     expect(a).toBe(b);
   });
 
-  it('italic mark：<em>/<i> 内文本带 italic（2026-10-10 补齐，此前静默降级）', () => {
+  it('italic mark：<em>/<i> 内文本带 italic（此前静默降级）', () => {
     const doc = htmlToDoc('<p>前<em>中斜</em>后</p>');
     expect(doc[0]!.spans).toEqual([{ text: '前' }, { text: '中斜', italic: true }, { text: '后' }]);
     expect(htmlToDoc('<p><i>斜</i></p>')[0]!.spans).toEqual([{ text: '斜', italic: true }]);

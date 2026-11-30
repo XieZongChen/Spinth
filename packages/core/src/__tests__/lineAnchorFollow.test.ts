@@ -178,7 +178,7 @@ describe('LineAnchorFollow.unbindFrom 删除解绑', () => {
   });
 });
 
-describe('LineAnchorFollow 同边多线单点（2026-11-15 B；原 §7.3/G-05 自动错开已取消）', () => {
+describe('LineAnchorFollow 同边多线单点（决策 B；原 §7.3/G-05 自动错开已取消）', () => {
   const GEOM = { rect: { x: 0, y: 0, width: 10, height: 10 }, rotation: 0 };
 
   function makeFollow(lines: Array<{ id: string; data: Record<string, unknown> }>, geom = GEOM) {
@@ -289,7 +289,7 @@ describe('LineAnchorFollow 同边多线单点（2026-11-15 B；原 §7.3/G-05 �
     expect(models.get('LB')!.model.update).not.toHaveBeenCalled();
   });
 
-  it('同边自环整条豁免错开（specs/flowchart-closeout §7.5 二轮返工）：两端恒 0.5', () => {
+  it('同边自环整条豁免错开（specs/flowchart-closeout §7.5）：两端恒 0.5', () => {
     const { follow, models } = makeFollow([
       {
         id: 'LA',
@@ -333,7 +333,7 @@ describe('LineAnchorFollow 同边多线单点（2026-11-15 B；原 §7.3/G-05 �
     expect(models.get('LZ')!.model.update).not.toHaveBeenCalled();
   });
 
-  it('同边双自环嵌套（§7.5 三轮）：id 序内环 80 / 外环 120 + 车道分层不重叠', () => {
+  it('同边双自环嵌套（§7.5）：id 序内环 80 / 外环 120 + 车道分层不重叠', () => {
     const geom = { rect: { x: 0, y: 0, width: 120, height: 80 }, rotation: 0 };
     const loop = (id: string) => ({
       id,
@@ -644,7 +644,7 @@ describe('LineAnchorFollow.rerouteLine 切回 ELBOWED（与锚定跟随同一路
   });
 });
 
-describe('LineAnchorFollow 条边让位（specs/sequence-diagram §3.2 / §4.5，批次 3）', () => {
+describe('LineAnchorFollow 条边让位（specs/sequence-diagram §3.2 / §4.5）', () => {
   /** 轴宿主桩：锚点走连线层的同一纯函数，条半宽按「纵向覆盖该高度的条」取最大 */
   function axisHost(id: string, axis: IAxisAnchor, bars: () => IRect[]) {
     const geom = { rect: { x: axis.x - 60, y: 100, width: 120, height: 600 }, rotation: 0 };

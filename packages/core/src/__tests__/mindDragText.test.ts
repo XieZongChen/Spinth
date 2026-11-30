@@ -13,7 +13,7 @@ import { makeService, spec } from './helpers/mindDragFixture';
  * 整棵子树静默消失（数据丢失级）。
  */
 
-describe('dragEnd 单击/拖动区分（2026-09-20 用户实测：点子节点整树被拆成新图）', () => {
+describe('dragEnd 单击/拖动区分（点子节点整树被拆成新图）', () => {
   it('单击（无 move）：返回 click，树完整、焦点落按下节点', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A')]));
     const a = model.root.children[0]!;
@@ -275,7 +275,7 @@ describe('dragEnd 单击/拖动区分（2026-09-20 用户实测：点子节点�
   });
 });
 
-describe('exitNodeEdit 焦点恢复条件化（2026-09-22 用户实测：blur 抢焦点）', () => {
+describe('exitNodeEdit 焦点恢复条件化（blur 抢焦点）', () => {
   it('blur 落库时焦点已被 pointerdown 接管 → 不写回被编辑节点', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A'), spec('B')]));
     const a = model.root.children[0]!;

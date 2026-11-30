@@ -98,7 +98,7 @@ describe('AwarenessService（docs/10 §3）', () => {
     expect(awareness.getLocalState()).toBeNull();
   });
 
-  it('构造时种子快照：连接先于订阅建立时不漏已在线 peer（2026-09 已知遗留修复）', () => {
+  it('构造时种子快照：连接先于订阅建立时不漏已在线 peer', () => {
     const { awareness, service } = makeService({
       states: new Map<number, unknown>([
         [111, { userId: 'u-a', userName: 'A', userColor: '#f5484d', cursorPos: { x: 1, y: 2 } }],

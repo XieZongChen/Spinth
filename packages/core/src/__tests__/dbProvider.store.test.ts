@@ -153,7 +153,7 @@ describe('DbProvider 双 store（docs/10 §7）', () => {
     expect(exists).toBe(false);
   });
 
-  it('P0-5 迁移后二次 attach 数据在位：合并态快照落新库后才删旧库', async () => {
+  it('迁移后二次 attach 数据在位：合并态快照落新库后才删旧库', async () => {
     const docId = `t-migrate2-${Date.now()}`;
     // 造旧库（同上用例）
     const oldDoc = new Y.Doc();
@@ -197,7 +197,7 @@ describe('DbProvider 双 store（docs/10 §7）', () => {
     oldDoc.destroy();
   }, 15000);
 
-  it('P0-4 双活标签 compaction 不互删：A compact 前在同一事务内重读合并 B 已落盘增量', async () => {
+  it('双活标签 compaction 不互删：A compact 前在同一事务内重读合并 B 已落盘增量', async () => {
     const docId = `t-dual-live-${Date.now()}`;
     const docA = new Y.Doc();
     const docB = new Y.Doc();

@@ -9,7 +9,7 @@ import {
   type IPt,
 } from '../widgets/line/lineMath';
 
-describe('slideSegment 段滑移（docs/08 §10 批次 3 waypoint）', () => {
+describe('slideSegment 段滑移（docs/08 §10 waypoint）', () => {
   it('水平中段沿法向平移：拐点更新、其余点不动', () => {
     const pts = [
       { x: 0, y: 100 },
@@ -53,7 +53,7 @@ describe('slideSegment 段滑移（docs/08 §10 批次 3 waypoint）', () => {
   });
 });
 
-describe('majorSegments 主段过滤（docs/08 §10 批次 3.6——短段胶囊贴端点手柄）', () => {
+describe('majorSegments 主段过滤（docs/08 §10——短段胶囊贴端点手柄）', () => {
   it('短段（<60/scale）与零长段一并过滤；index = 真实段号', () => {
     const pts = [
       { x: 0, y: 0 },
@@ -78,7 +78,7 @@ describe('majorSegments 主段过滤（docs/08 §10 批次 3.6——短段胶囊
   });
 });
 
-describe('capsuleAnchors 胶囊锚点（2026-10-02 参考规格——有字连线两侧双胶囊）', () => {
+describe('capsuleAnchors 胶囊锚点（参考规格——有字连线两侧双胶囊）', () => {
   it('无字（knockout=null）= majorSegments 现状口径', () => {
     const pts = [
       { x: 0, y: 0 },
@@ -150,7 +150,7 @@ describe('capsuleAnchors 胶囊锚点（2026-10-02 参考规格——有字连�
   });
 });
 
-describe('slideSegment 首末段（2026-09-30 两档：长段拆几字形保正交 / 短段斜连）', () => {
+describe('slideSegment 首末段（两档：长段拆几字形保正交 / 短段斜连）', () => {
   const u: IPt[] = [
     { x: 100, y: 400 }, // 锚点端（左下）
     { x: 100, y: 100 }, // 左上拐
@@ -219,7 +219,7 @@ describe('slideSegment 首末段（2026-09-30 两档：长段拆几字形保正�
     expect(next).toEqual(u);
   });
 
-  it('唯一段（两点线）：两端保持 + 拆五点正交（参考视频实锤——拖水平直连线成「几」形）', () => {
+  it('唯一段（两点线）：两端保持 + 拆五点正交（参考视频——拖水平直连线成「几」形）', () => {
     const next = slideSegment(
       [
         { x: 0, y: 0 },
@@ -268,7 +268,7 @@ describe('slideSegment 首末段（2026-09-30 两档：长段拆几字形保正�
   });
 });
 
-describe('branchSlotOffset 交替落位槽位（docs/08 §10 批次 2，2026-10-02 参考视频）', () => {
+describe('branchSlotOffset 交替落位槽位（docs/08 §10，参考视频）', () => {
   it('槽位交替：n=1 → -1、n=2 → +1、n=3 → -2、n=4 → +2（负侧 = 水平上方/垂直左方）', () => {
     const perp = 200; // stride = 200 + 70 = 270（整卡位 + 净间隙）
     expect(branchSlotOffset(1, perp)).toBe(-270);
@@ -289,7 +289,7 @@ describe('branchSlotOffset 交替落位槽位（docs/08 §10 批次 2，2026-10-
   });
 });
 
-describe('segmentBodyGrabbable 近形禁拖（2026-11 二次拍板：距锚定端 30 屏显 px 内 + 短段整段）', () => {
+describe('segmentBodyGrabbable 近形禁拖（距锚定端 30 屏显 px 内 + 短段整段）', () => {
   // U 形三段折线（各 100 长 ≥30 世界）：段 0（首/贴起点）、段 1（中）、段 2（末/贴终点）
   const U: IPt[] = [
     { x: 0, y: 0 },
@@ -304,7 +304,7 @@ describe('segmentBodyGrabbable 近形禁拖（2026-11 二次拍板：距锚定�
   const g = (a: { start: boolean; end: boolean }, pts: IPt[], i: number, grab: IPt, scale = 1) =>
     segmentBodyGrabbable(a, pts, i, grab, scale);
 
-  it('中段恒可拖；自由端相邻段不受限（任意抓取点，含自由短段——2026-11 三轮审查 P1）', () => {
+  it('中段恒可拖；自由端相邻段不受限（任意抓取点，含自由短段）', () => {
     expect(g(ANCH_BOTH, U, 1, { x: 100, y: 50 })).toBe(true);
     expect(g(ANCH_E, U, 0, { x: 20, y: 0 })).toBe(true); // start 自由 → 首段全程可拖
     expect(g(FREE, U, 0, { x: 5, y: 0 })).toBe(true); // 全自由线不受限
@@ -330,7 +330,7 @@ describe('segmentBodyGrabbable 近形禁拖（2026-11 二次拍板：距锚定�
     expect(g(ANCH_E, U, 2, { x: 168, y: 100 })).toBe(true); // 32
   });
 
-  it('唯一段（两点直线）：中点距两端 >30 可拖（2026-11 用户截图场景），近任一端拒', () => {
+  it('唯一段（两点直线）：中点距两端 >30 可拖（用户截图场景），近任一端拒', () => {
     const L: IPt[] = [
       { x: 0, y: 0 },
       { x: 140, y: 0 },

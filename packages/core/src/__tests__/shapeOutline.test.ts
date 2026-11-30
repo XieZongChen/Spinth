@@ -81,7 +81,7 @@ describe('outlineAnchor 全型守卫（specs/flowchart-closeout §7.2）', () =>
   });
 });
 
-describe('锚点 vs 真实曲线（drawShapePath 同参数高密度收敛，specs/flowchart-closeout 返工）', () => {
+describe('锚点 vs 真实曲线（drawShapePath 同参数高密度收敛，specs/flowchart-closeout）', () => {
   /** 二次贝塞尔高密度采样（真曲线基准——drawShapePath 的 quadraticCurveTo 同控制点） */
   const quadPts = (
     p0: { x: number; y: number },

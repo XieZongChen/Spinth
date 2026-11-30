@@ -144,7 +144,7 @@ const plain = (r: { x: number; y: number; width: number; height: number } | null
   r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
 
 describe('computeLineTextKnockout（镂空 vs 文字盒）', () => {
-  it('缺省：镂空 = 文字盒（文字实测尺寸 + 内边距），锚点在路径点上', () => {
+  it('缺省：镂空 = 文字盒（文字尺寸 + 内边距），锚点在路径点上', () => {
     const r = computeLineTextKnockout(
       LR,
       { text: '登录', textRatio: 0.5 },
@@ -305,7 +305,7 @@ describe('LineTextEditor.getRect（编辑框跟随侧别）', () => {
     expect(h.descriptor().getRect()).toEqual({ x: 50, y: 0, width: 0, height: 0 });
   });
 
-  it('above：编辑框中心在线上方，偏移按编辑器框高（onFrameChange 喂入的实测高度）', () => {
+  it('above：编辑框中心在线上方，偏移按编辑器框高（onFrameChange 喂入的高度）', () => {
     const h = makeEditor({ points, text: '登录', textRatio: 0.5, textSide: 'above' });
     // 首帧还没有框高：先按 0 高落位（框贴线），收到框高后上移——与 vm 侧同一盒高
     h.descriptor().onFrameChange?.({ width: 200, height: 40 });

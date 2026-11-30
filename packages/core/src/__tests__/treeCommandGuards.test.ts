@@ -52,7 +52,7 @@ function harness(opts: { editable: boolean; selected: string[]; treeVmType?: str
   return { sdk, svc, focusCtl, focusCalls };
 }
 
-describe('树命令只读与 kind 守卫（审查 P0-1）', () => {
+describe('树命令只读与 kind 守卫', () => {
   it('只读态：toggleTreeCollapse/setTreeOrientation 早退，不触 treeService', () => {
     const { sdk, svc } = harness({ editable: false, selected: ['tree-1'] });
     sdk.toggleTreeCollapse();
@@ -84,7 +84,7 @@ import { OrgChartModel, buildYTree } from '../widgets/tree/model/treeMapModel';
 import { TreeService } from '../widgets/tree/service/treeService';
 import { EditingService } from '../platform/textEngine/editingService';
 
-describe('applySelection 对 ORG_CHART 的焦点归属（审查 P0-2）', () => {
+describe('applySelection 对 ORG_CHART 的焦点归属', () => {
   it('选中 org 图：焦点落该图根（不再被 MIND_MAP 判定清掉）', () => {
     const doc = new Y.Doc();
     const processor = new DataProcessor(doc);

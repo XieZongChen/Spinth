@@ -133,7 +133,7 @@ describe('effectivePath 视图语义路径（STRAIGHT 残留拐点退化）', ()
   });
 });
 
-describe('insetEnds 视觉端点收缩（2026-09-30 用户拍板留隙——只动渲染层）', () => {
+describe('insetEnds 视觉端点收缩（用户留隙——只动渲染层）', () => {
   it('两端各沿首/末段方向缩进 gap，中间拐点不动', () => {
     const pts = [
       { x: 0, y: 0 },
@@ -175,7 +175,7 @@ describe('insetEnds 视觉端点收缩（2026-09-30 用户拍板留隙——只�
   });
 });
 
-describe('曲线线型（docs/08 §4 批次 4，参考图三 S 形）', () => {
+describe('曲线线型（docs/08 §4，参考图三 S 形）', () => {
   it('curveControlPoints：锚定走廊点定切向——S 形四控制点', () => {
     // 起点 (0,300) 走廊向上，终点 (600,0) 走廊向下（两端反向 → S 弯）
     const pts = [

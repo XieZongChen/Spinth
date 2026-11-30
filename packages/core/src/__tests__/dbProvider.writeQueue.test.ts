@@ -35,7 +35,7 @@ describe('写入守卫 ignoreOrigin（docs/10 §2 纪律：replay 不回写）',
   });
 });
 
-describe('写聚合（docs/16 P2#1，2026-09-28）', () => {
+describe('写聚合（docs/02 §6）', () => {
   it('窗口内多次写缓冲合并：flush 前不落盘，冲刷后顺序保持', async () => {
     const docId = `t-batch-${Date.now()}`;
     const doc = new Y.Doc();
@@ -85,7 +85,7 @@ describe('写聚合（docs/16 P2#1，2026-09-28）', () => {
     delete g.dispatchEvent;
   });
 
-  it('visibilitychange(hidden) 冲刷：切后台时写缓冲落盘（nit#1——注册曾缺失）', async () => {
+  it('visibilitychange(hidden) 冲刷：切后台时写缓冲落盘（注册曾缺失）', async () => {
     const target = new EventTarget();
     const g = globalThis as unknown as {
       addEventListener?: (type: string, fn: (e: Event) => void) => void;
@@ -114,7 +114,7 @@ describe('写聚合（docs/16 P2#1，2026-09-28）', () => {
     delete g.document;
   });
 
-  it('写失败指数退避：重试延迟翻倍封顶 5s，成功复位；缓冲退回队首保序（nit#2）', async () => {
+  it('写失败指数退避：重试延迟翻倍封顶 5s，成功复位；缓冲退回队首保序', async () => {
     const docId = `t-backoff-${Date.now()}`;
     const doc = new Y.Doc();
     const db = new DbProvider();

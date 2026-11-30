@@ -131,7 +131,7 @@ const fire = (type: string, x: number, y: number): void => {
   window.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y }));
 };
 
-describe('端点重锚定 onUp 触发 host.onSettled（五轮返工）', () => {
+describe('端点重锚定 onUp 触发 host.onSettled', () => {
   it('拖拽命中重锚定 → update 落库后、onSettled 恰好调用一次（重排并入同事务）', () => {
     const { drag, updates, settledCalls } = makeDrag();
     expect(drag.begin('L1', 'end')).toBe(true);
