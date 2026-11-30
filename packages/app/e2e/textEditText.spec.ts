@@ -92,7 +92,7 @@ test('STICKY：单击已选中进编辑 → 输入点外退出落库', async ({ 
     .toContain('便签内容');
 });
 
-test('STICKY 输入→全删→退出：删除不丢失、内容不复活（38 轮 🟠 行为锁）', async ({ page }) => {
+test('STICKY 输入→全删→退出：删除不丢失、内容不复活（行为锁）', async ({ page }) => {
   const docId = `e2e-sticky-undelete-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -141,9 +141,7 @@ test('STICKY 输入→全删→退出：删除不丢失、内容不复活（38 �
   expect(count).toBe(1); // keep：空便签保留
 });
 
-test('STICKY 编辑框全盖 + 空内容退出保留（2026-10-16 用户实测揪出 + 拍板 keep）', async ({
-  page,
-}) => {
+test('STICKY 编辑框全盖 + 空内容退出保留（keep）', async ({ page }) => {
   const docId = `e2e-sticky-full-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -220,7 +218,7 @@ test('STICKY 编辑框全盖 + 空内容退出保留（2026-10-16 用户实测�
   expect(count).toBe(1);
 });
 
-test('P0-2 编辑中视口缩放不回退内容：滚轮 zoom 后输入保留、退出落库完整', async ({ page }) => {
+test('编辑中视口缩放不回退内容：滚轮 zoom 后输入保留、退出落库完整', async ({ page }) => {
   const docId = `e2e-text-zoomkeep-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

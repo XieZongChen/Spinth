@@ -263,7 +263,7 @@ test.describe('Q-18 390px', () => {
   });
 });
 
-test('Q-19（批次 4）ActionBar「头部样式」切小人：head 落库、其上消息高度不变、一步 undo 同回；点小人进标签编辑；切回矩形', async ({
+test('Q-19 ActionBar「头部样式」切小人：head 落库、其上消息高度不变、一步 undo 同回；点小人进标签编辑；切回矩形', async ({
   page,
 }) => {
   const docId = docIdOf('q19');

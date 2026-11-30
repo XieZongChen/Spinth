@@ -151,7 +151,7 @@ test('拖拽松手：锚定线跟随并入同一撤销项（docs/05 §4.3 挂账
   expect(ptsUndone.every((p, i) => close(p[1]!, ptsBefore[i]![1]!, 0.05))).toBe(true);
 });
 
-test('MIND_MAP 宿主根增高：锚定线跟随（微任务相）与文字编辑并入同一撤销项（二十四轮观察项定案）', async ({
+test('MIND_MAP 宿主根增高：锚定线跟随（微任务相）与文字编辑并入同一撤销项（观察项定案）', async ({
   page,
 }) => {
   const docId = `e2e-align-mindhost-${Date.now()}`;

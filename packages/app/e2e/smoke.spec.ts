@@ -293,10 +293,7 @@ test('单机启动：wsState=off、无 wsProvider、无外部网络请求', asyn
   expect(await logo.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(169);
 });
 
-test('单机断网不变量（批次 A · A4）：断网仍可创建/撤销/落盘，无阻断提示', async ({
-  context,
-  page,
-}) => {
+test('单机断网不变量：断网仍可创建/撤销/落盘，无阻断提示', async ({ context, page }) => {
   const docId = `e2e-offline-edit-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitBoardReady(page);

@@ -22,9 +22,7 @@ test('主题化默认文字色（docs/17 C2）：深色主题下编辑器默认�
   await expect(editor).toHaveCSS('color', 'rgb(237, 237, 242)');
 });
 
-test('默认档入表（2026-10-16 用户实测揪出）：字号/行高触发钮显示各类型默认值而非占位圈', async ({
-  page,
-}) => {
+test('默认档入表：字号/行高触发钮显示各类型默认值而非占位圈', async ({ page }) => {
   const docId = `e2e-typo-default-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

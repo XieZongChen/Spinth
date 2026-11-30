@@ -15,9 +15,7 @@ async function lineTextState(page: Page): Promise<{ text: string; textRatio: num
   });
 }
 
-test('批次3：线上文字沿路径滑移——拖动改 textRatio 落库、undo 回退、点击进编辑', async ({
-  page,
-}) => {
+test('线上文字沿路径滑移——拖动改 textRatio 落库、undo 回退、点击进编辑', async ({ page }) => {
   const docId = `e2e-batch3-slide-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

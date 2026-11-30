@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { lineProbe, createRect } from './helpers/widgetProbeE2e';
 
-test('批次2：选中形状四点常显；hover 连接点放大出影子；拖点建线两端锚定', async ({ page }) => {
+test('选中形状四点常显；hover 连接点放大出影子；拖点建线两端锚定', async ({ page }) => {
   const docId = `e2e-quickbtn-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -67,7 +67,7 @@ test('批次2：选中形状四点常显；hover 连接点放大出影子；拖�
   void c;
 });
 
-test('批次2：点击连接点 = quick-add（连线 + 默认矩形自动创建）', async ({ page }) => {
+test('点击连接点 = quick-add（连线 + 默认矩形自动创建）', async ({ page }) => {
   const logs: string[] = [];
   page.on('console', (m) => logs.push(m.text()));
   const docId = `e2e-quickadd-${Date.now()}`;
@@ -133,9 +133,7 @@ test('批次2：点击连接点 = quick-add（连线 + 默认矩形自动创建�
   expect(Math.abs(Number(newShape.x) + Number(newShape.width) / 2 - 450)).toBeLessThanOrEqual(2);
 });
 
-test('批次2：quick-add 方向被形状占据 → 只建连线锚定它（参考：无新形状、选中连线）', async ({
-  page,
-}) => {
+test('quick-add 方向被形状占据 → 只建连线锚定它（参考：无新形状、选中连线）', async ({ page }) => {
   const docId = `e2e-quickadd-occupied-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -221,9 +219,7 @@ test('批次2：quick-add 方向被形状占据 → 只建连线锚定它（参�
   expect(after).toBe(3); // 空闲方向正常建新形状
 });
 
-test('批次2：quick-add 方向已有带连线元素 → 新形状一上一下交替错开（参考折线分支）', async ({
-  page,
-}) => {
+test('quick-add 方向已有带连线元素 → 新形状一上一下交替错开（参考折线分支）', async ({ page }) => {
   const docId = `e2e-quickadd-stagger-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -378,7 +374,7 @@ test('批次2：quick-add 方向已有带连线元素 → 新形状一上一下�
   }
 });
 
-test('批次2：quick-add 垂直方向已有带连线元素 → 新形状一右一左错开', async ({ page }) => {
+test('quick-add 垂直方向已有带连线元素 → 新形状一右一左错开', async ({ page }) => {
   const docId = `e2e-quickadd-stagger-v-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -473,7 +469,7 @@ test('批次2：quick-add 垂直方向已有带连线元素 → 新形状一右�
   expect(s.selectedIds).toEqual([right.id]);
 });
 
-test('批次2：quick-add 手势被打断（pointercancel）→ 零长草稿线清理不残留', async ({ page }) => {
+test('quick-add 手势被打断（pointercancel）→ 零长草稿线清理不残留', async ({ page }) => {
   const docId = `e2e-quickadd-cancel-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

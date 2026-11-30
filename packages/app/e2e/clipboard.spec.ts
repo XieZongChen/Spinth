@@ -296,9 +296,7 @@ test('纯文本粘贴生成 TEXT（docs/09 留白销账）：转义换行落库 
   await expect.poll(async () => (await probe(page)).modelCount, { timeout: 5_000 }).toBe(0);
 });
 
-test('P0-1 输入态守卫：编辑器内 Cmd+A/Cmd+X 是文字剪切——不删控件、退出落库完整', async ({
-  page,
-}) => {
+test('输入态守卫：编辑器内 Cmd+A/Cmd+X 是文字剪切——不删控件、退出落库完整', async ({ page }) => {
   const docId = `e2e-clip-guard-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);

@@ -204,7 +204,7 @@ test('备份入口：面板「打开项目菜单」打开 ProjectMenu，Escape �
   await cleanupDoc(page, docId);
 });
 
-test('外部重开清旧错误：坏包错误 → 关闭 → 存储面板重开为干净菜单（复审 #2）', async ({ page }) => {
+test('外部重开清旧错误：坏包错误 → 关闭 → 存储面板重开为干净菜单', async ({ page }) => {
   const docId = `e2e-st-clear-${Date.now()}`;
   await stubStorage(page, { persistedValue: true, usage: 10 * MB, quota: 100 * MB });
   await page.goto(`/?doc=${docId}`);

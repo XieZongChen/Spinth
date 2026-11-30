@@ -134,7 +134,7 @@ async function lineStyle(
   });
 }
 
-test('批次3：ActionBar 线型/箭头切换——折线与菱形落库 + undo 回退', async ({ page }) => {
+test('ActionBar 线型/箭头切换——折线与菱形落库 + undo 回退', async ({ page }) => {
   const docId = `e2e-batch3-style-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -187,7 +187,7 @@ test('批次3：ActionBar 线型/箭头切换——折线与菱形落库 + undo 
 
 /** ActionBar v2 多级控件：点触发钮展开二级面板 → 点选项应用 */
 
-test('批次4：曲线线型——ActionBar 切换 CURVE 落库 + undo + 选中态端点圆无段条', async ({ page }) => {
+test('曲线线型——ActionBar 切换 CURVE 落库 + undo + 选中态端点圆无段条', async ({ page }) => {
   const docId = `e2e-batch4-curve-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -371,9 +371,7 @@ test('ActionBar v2：多级 popover + 中文 tooltip + bar 收窄（参考视频
   expect(await page.locator('[data-spinth-popover-panel]').count()).toBe(0);
 });
 
-test('ActionBar popover 互斥：连点两个触发钮同屏至多一面板（2026-11 用户实测）', async ({
-  page,
-}) => {
+test('ActionBar popover 互斥：连点两个触发钮同屏至多一面板', async ({ page }) => {
   const docId = `e2e-bar-mutex-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

@@ -123,7 +123,7 @@ test('T2 200% 精确性：根字号 32px 时字号/行高/菜单宽全部 ×2', 
   expect(await readChromeTypography(page)).toEqual(expected(32));
 });
 
-test('T3 200% 右键菜单：实测尺寸翻转夹取、行不重叠、行高 68、过高时内滚', async ({ page }) => {
+test('T3 200% 右键菜单：尺寸翻转夹取、行不重叠、行高 68、过高时内滚', async ({ page }) => {
   await openBoard(page, `e2e-ts3-${Date.now()}`);
   await setRootFontSize(page, 32);
   // 右下角：宽 432 / 行高 68 的实测尺寸参与翻转——只按 216 常量夹取会右缘越界
@@ -205,7 +205,7 @@ test('T5 200% 键盘打开：Shift+F10 不滚屏、焦点在菜单、Esc 归还 
   await expect(stage).toBeFocused();
 });
 
-test('T6 200% 元素菜单：7 项菜单实测 432×536、行不重叠、在视口内', async ({ page }) => {
+test('T6 200% 元素菜单：7 项菜单 432×536、行不重叠、在视口内', async ({ page }) => {
   await openBoard(page, `e2e-ts6-${Date.now()}`);
   await setRootFontSize(page, 32);
   // 选中态 → Shift+F10 开元素菜单（最长菜单：7 项 + 2 分隔——容器批加「移出容器」，

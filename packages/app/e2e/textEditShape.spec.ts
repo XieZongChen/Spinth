@@ -216,7 +216,7 @@ test('SHAPE 图形类型四态补全（docs/04 §8）：菱形/圆角矩形切�
   await expect.poll(async () => (await stateOf()).shapeType, { timeout: 5_000 }).toBe('rect');
 });
 
-test('SHAPE autoHeight（docs/17 §6 四点拍板）：长文撑高 + 锚定线跟随 + undo 一步 + 手动拖高解除', async ({
+test('SHAPE autoHeight（docs/17 §6）：长文撑高 + 锚定线跟随 + undo 一步 + 手动拖高解除', async ({
   page,
 }) => {
   const docId = `e2e-shape-autoh-${Date.now()}`;
@@ -430,7 +430,7 @@ test('1.7 旋转件测高同源：45° SHAPE 两次编辑提交高度稳定（�
   expect((await shapeState()).height).toBeCloseTo(h1, 0); // 同文重复提交不二次撑高
 });
 
-test('SHAPE 编辑器字色随填充自适应（specs/flowchart-closeout §16 二轮返工）：黑填充 → 编辑器白字', async ({
+test('SHAPE 编辑器字色随填充自适应（specs/flowchart-closeout §16）：黑填充 → 编辑器白字', async ({
   page,
 }) => {
   const docId = `e2e-shape-darkfill-${Date.now()}`;
@@ -479,7 +479,7 @@ test('SHAPE 编辑器字色随填充自适应（specs/flowchart-closeout §16 �
   expect(s.textColor).toBeUndefined();
 });
 
-test('SHAPE 无填充编辑器字色随主题（dark → #ededf2，specs/flowchart-closeout §16 二轮）', async ({
+test('SHAPE 无填充编辑器字色随主题（dark → #ededf2，specs/flowchart-closeout §16）', async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem('spinth.theme', 'dark'));

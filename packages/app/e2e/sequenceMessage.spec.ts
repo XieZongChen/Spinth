@@ -485,7 +485,7 @@ test('Q-15 流程图回归：普通形状间拉线仍落 0.5 中点、无 startP
   await cleanupDoc(page, docId);
 });
 
-test('Q-19（批次 2 部分）轴消息线身 hover 光标 ns-resize；端点附近 grab；普通 STRAIGHT 线无光标', async ({
+test('Q-19 轴消息线身 hover 光标 ns-resize；端点附近 grab；普通 STRAIGHT 线无光标', async ({
   page,
 }) => {
   const docId = docIdOf('q19');
@@ -585,7 +585,7 @@ async function labelLine(page: Page, body: [number, number], text: string): Prom
   await page.waitForTimeout(300);
 }
 
-test('Q-4（批次 4）消息标签在线上方：双击线身建字 → textSide above、文字盒在线上方且线完整；操作栏「文字位置」可切回线上 / 下方', async ({
+test('Q-4 消息标签在线上方：双击线身建字 → textSide above、文字盒在线上方且线完整；操作栏「文字位置」可切回线上 / 下方', async ({
   page,
 }) => {
   const docId = docIdOf('q4label');

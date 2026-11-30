@@ -120,7 +120,7 @@ test('快捷键面：Esc 清选区', async ({ page }) => {
   await expect.poll(async () => (await probe(page)).selected.length).toBe(0);
 });
 
-test('P0-7 缩放锚点：屏幕中心的世界点在缩放前后不动（animate/immediate 双路径 + 平移后轨道） @timing', async ({
+test('缩放锚点：屏幕中心的世界点在缩放前后不动（animate/immediate 双路径 + 平移后轨道） @timing', async ({
   page,
 }) => {
   const docId = `e2e-zoom-anchor-${Date.now()}`;

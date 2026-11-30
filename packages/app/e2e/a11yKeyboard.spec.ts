@@ -299,7 +299,7 @@ test.describe('W4 屏读语义（specs/a11y-closeout §8）', () => {
   });
 });
 
-test('右键已选中件不开内联编辑器（指针主键过滤显式断言，复审 P2）', async ({ page }) => {
+test('右键已选中件不开内联编辑器（指针主键过滤显式断言）', async ({ page }) => {
   await openBoard(page, `e2e-kb6-${Date.now()}`);
   await drawShape(page); // 建件并保持选中——建件路径自动开的内联编辑器正开着，
   // 右键路径必须先收口它（ContextMenuService.exitEdit）且不再经「单击激活」重开

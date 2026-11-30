@@ -93,7 +93,7 @@ test('单钮切换（docs/18 §3.4）：建组后按钮翻「解组」，点击�
   await expect(bar.locator('button[aria-label="编组"]')).toBeEnabled();
 });
 
-test('单钮切换：两个整组选中显示「编组」（合并拍板）→ 合为一组后翻「解组」', async ({ page }) => {
+test('单钮切换：两个整组选中显示「编组」（合并）→ 合为一组后翻「解组」', async ({ page }) => {
   const docId = `e2e-group-merge-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

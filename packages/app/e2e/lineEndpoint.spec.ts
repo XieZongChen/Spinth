@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createRect } from './helpers/widgetProbeE2e';
 
-test('批次2：端点拖拽重锚定——拖离解绑为自由端、拖入新形状锚定', async ({ page }) => {
+test('端点拖拽重锚定——拖离解绑为自由端、拖入新形状锚定', async ({ page }) => {
   const docId = `e2e-endpoint-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -89,7 +89,7 @@ test('批次2：端点拖拽重锚定——拖离解绑为自由端、拖入新�
   expect(d.endNodeId).not.toBeNull(); // 重锚定到 B
 });
 
-test('批次2：解绑——删除锚定形状，连线保留且端点保持原位', async ({ page }) => {
+test('解绑——删除锚定形状，连线保留且端点保持原位', async ({ page }) => {
   const docId = `e2e-unbind-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -140,9 +140,7 @@ test('批次2：解绑——删除锚定形状，连线保留且端点保持原�
 
 /**：线样式探针（vmStates 投影的 lineType/箭头字段） */
 
-test('五轮/六轮：端点拖成同边自环触发全量重排——已有自环让位外环不重叠 + 撤销一步', async ({
-  page,
-}) => {
+test('端点拖成同边自环触发全量重排——已有自环让位外环不重叠 + 撤销一步', async ({ page }) => {
   const docId = `e2e-endpoint-respread-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

@@ -51,9 +51,7 @@ test('锚定线跟随：宿主注入 90° → 线重路由；undo 回旋转、�
   await expect.poll(async () => (await probe(page)).lines[0]!.points).toEqual(line0.points);
 });
 
-test('锚定线扫角无穿体（2026-10-16 用户实测揪出——quantizeJoin 出线方向 + 首末段避让豁免）', async ({
-  page,
-}) => {
+test('锚定线扫角无穿体（quantizeJoin 出线方向 + 首末段避让豁免）', async ({ page }) => {
   await page.goto(`/?doc=e2e-rotate-sweep-${Date.now()}`);
   await waitForSynced(page);
 

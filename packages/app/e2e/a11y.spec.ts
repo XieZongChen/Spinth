@@ -280,7 +280,7 @@ test.describe('实际元素对比度（真实 DOM 计算样式）', () => {
   }
 });
 
-test.describe('错误态（批次 A · A2：IndexedDB 不可用 → ErrorState）', () => {
+test.describe('错误态（IndexedDB 不可用 → ErrorState）', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`${theme}：role=alert + 焦点落标题 + 390 无横滚 + 对比度`, async ({ page }) => {
       // D6：注入生产路径真实失败源——indexedDB getter 抛错 → openDb reject →

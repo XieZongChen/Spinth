@@ -104,7 +104,7 @@ test('4.10 线不可整体拖动/缩放：拖线身与拖缩放角均无效果',
   );
 });
 
-test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高亮', async ({ page }) => {
+test('单选连线选中态——段中点蓝条 + hover 段/端点高亮', async ({ page }) => {
   const docId = `e2e-batch3-select-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -236,7 +236,7 @@ test('批次3：单选连线选中态——段中点蓝条 + hover 段/端点高
 
 /**：LINE 段滑移状态探针（points + pinned） */
 
-test('批次3：段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形保持', async ({ page }) => {
+test('段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形保持', async ({ page }) => {
   const docId = `e2e-batch3-segslide-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -371,7 +371,7 @@ test('批次3：段滑移——拖中段落库 pinned、undo 回退、锚定移�
   expect(bodyAfter.segments).not.toBeNull();
 });
 
-test('批次3.7：近形带内外分界（2026-11 二次拍板：距锚定端 30 屏显 px）', async ({ page }) => {
+test('近形带内外分界（距锚定端 30 屏显 px）', async ({ page }) => {
   const docId = `e2e-seg-edge-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

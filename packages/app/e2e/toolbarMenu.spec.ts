@@ -411,9 +411,7 @@ test('形状 20 型：新型切换 + 带字建件内接 + undo（扩展批守卫
   await expect.poll(async () => (await shapeState()).shapeType).toBe('stadium');
 });
 
-test('390px 移动端：二级菜单 portal/fixed + 视口 clamp——完全可点（第三轮审查修复）', async ({
-  page,
-}) => {
+test('390px 移动端：二级菜单 portal/fixed + 视口 clamp——完全可点（修复）', async ({ page }) => {
   const docId = `e2e-390-${Date.now()}`;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/?doc=${docId}`);

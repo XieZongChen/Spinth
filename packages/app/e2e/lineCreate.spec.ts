@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { lineProbe, createRect } from './helpers/widgetProbeE2e';
 
-test('批次1：line 工具悬停对象显示四边连接点、移开消失', async ({ page }) => {
+test('line 工具悬停对象显示四边连接点、移开消失', async ({ page }) => {
   const docId = `e2e-line-anchor-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -52,7 +52,7 @@ test('批次1：line 工具悬停对象显示四边连接点、移开消失', as
   expect(p.lineAnchorActive).toBe(0);
 });
 
-test('批次1：连线工具创建后保持激活——连续画两条不必切工具', async ({ page }) => {
+test('连线工具创建后保持激活——连续画两条不必切工具', async ({ page }) => {
   const docId = `e2e-line-stay-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -87,7 +87,7 @@ test('批次1：连线工具创建后保持激活——连续画两条不必切�
   expect((await lineProbe(page)).cursorMode).toBe('cursor');
 });
 
-test('批次1：拖动锚定图形时连线实时跟随（预览跟随 + 松手落库）', async ({ page }) => {
+test('拖动锚定图形时连线实时跟随（预览跟随 + 松手落库）', async ({ page }) => {
   const docId = `e2e-line-follow-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -159,7 +159,7 @@ test('批次1：拖动锚定图形时连线实时跟随（预览跟随 + 松手�
   }
 });
 
-test('批次1：绘制中拖入目标元素触发指示器（端点吸附反馈）', async ({ page }) => {
+test('绘制中拖入目标元素触发指示器（端点吸附反馈）', async ({ page }) => {
   const docId = `e2e-line-drawanchor-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

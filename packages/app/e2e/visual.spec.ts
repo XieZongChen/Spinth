@@ -46,9 +46,7 @@ async function ready(page: Page): Promise<void> {
 
 const canvasClip = { x: 0, y: 44, width: 1440, height: 856 };
 
-test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 bbox——32 轮 🟠-2 沉淀）', async ({
-  page,
-}) => {
+test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 bbox）', async ({ page }) => {
   const docId = `e2e-vis-delay-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);

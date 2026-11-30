@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { imageState, persisted, PNG_B64 } from './helpers/imageProbeE2e';
 
-test('资产服务（Batch 2）：贴图入资产库——src 是 spinth-asset 引用非 data URL，文档体积塌缩', async ({
+test('资产服务：贴图入资产库——src 是 spinth-asset 引用非 data URL，文档体积塌缩', async ({
   page,
 }) => {
   const docId = `e2e-asset-${Date.now()}`;
@@ -99,9 +99,7 @@ test('资产服务（Batch 2）：贴图入资产库——src 是 spinth-asset �
   }, docId);
 });
 
-test('存量迁移（Batch 2 二期）：旧式 dataURL 文档 → 启动迁移改引用 + 不入 undo + 幂等', async ({
-  page,
-}) => {
+test('存量迁移：旧式 dataURL 文档 → 启动迁移改引用 + 不入 undo + 幂等', async ({ page }) => {
   const docId = `e2e-mig-${Date.now()}`;
   // 第一段不开维护链（assetMaint=1 会让 requestIdleCallback 空闲即跑——抢在
   // 「造存量→读前提」之前把 dataURL 迁掉，前提断言翻车）；导航时再开启
@@ -230,9 +228,7 @@ test('存量迁移（Batch 2 二期）：旧式 dataURL 文档 → 启动迁移�
   }, docId);
 });
 
-test('objectURL 配平回归（第三轮审查）：删图进保活持 1/1、到期归零 revoke；undo 恢复计数=1', async ({
-  page,
-}) => {
+test('objectURL 配平回归：删图进保活持 1/1、到期归零 revoke；undo 恢复计数=1', async ({ page }) => {
   const docId = `e2e-refbal-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -355,7 +351,7 @@ test('objectURL 配平回归（第三轮审查）：删图进保活持 1/1、到
   }, docId);
 });
 
-test('资产 GC（Batch 2 二期）：删图 → 下会话启动清孤儿 blob', async ({ page }) => {
+test('资产 GC：删图 → 下会话启动清孤儿 blob', async ({ page }) => {
   const docId = `e2e-gc-${Date.now()}`;
   await page.goto(`/?doc=${docId}&assetMaint=1`); // 维护链专项开启（同上）
   await waitForSynced(page);

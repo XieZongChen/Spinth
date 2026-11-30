@@ -162,7 +162,7 @@ test('粘贴保组：拷贝组粘贴 = 新 groupId 一组，源组不变', async
   expect(p.selectedIds).toHaveLength(2); // 粘贴后选中拷贝组
 });
 
-test('混入锚定线：编组键禁用（仅自由元素拍板）', async ({ page }) => {
+test('混入锚定线：编组键禁用（仅自由元素）', async ({ page }) => {
   const docId = `e2e-group-reject-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
