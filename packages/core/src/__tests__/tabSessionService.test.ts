@@ -235,7 +235,7 @@ describe('TabSessionService', () => {
     const s = makeService(port, { onPromoted });
     await s.start();
     holder.release();
-    // 第一轮：授予 → onPromoted（不导航）→ fallback 释放回 follower
+    // 步骤 1：授予 → onPromoted（不导航）→ fallback 释放回 follower
     await vi.advanceTimersByTimeAsync(PROMOTION_DELAY_MS + PROMOTION_FALLBACK_MS);
     expect(onPromoted).toHaveBeenCalledTimes(1);
     expect(s.state$.value).toEqual({ role: 'follower', writable: false });

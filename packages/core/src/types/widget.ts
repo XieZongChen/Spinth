@@ -318,9 +318,9 @@ export type WidgetFamily = 'widget' | 'tree';
 export type IWidgetData = z.infer<typeof WidgetDataUnion> & IRect;
 
 // ---------------------------------------------------------------------------
-// 类型注册表（· 类型注册表）：type → { family,
-// schema, capabilities } 单源——schema 域先收口（Model/Vm/Service 创建注册化与
-// ActionBar/编辑/命中 per-type 注册化是后续刀，见 docs/16 §8 节）。
+// 类型注册表：type → { family, schema, capabilities } 单源——schema 域先收口
+// （Model/Vm/Service 创建注册化与 ActionBar/编辑/命中 per-type 注册化是后续刀，
+// 见 docs/04 §3 / §6）。
 // IWidgetData 手写联合暂保留，由 widgetRegistry.test 的**编译期等价锁**防漂移
 // （注册表派生联合 ≠ 手写联合即测红）；全量替换手写联合是。
 // ----------------------------------------------------------------------------

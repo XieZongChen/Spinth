@@ -35,7 +35,7 @@ const FIXTURE: ILayoutNode = {
   ],
 };
 
-/** 基准值由实现实跑生成（b67fcce 前的 mind/mindLayout.ts 同值） */
+/** 基准值由实现实跑生成（抽取前的 mind/mindLayout.ts 同值） */
 const GOLDEN_POSITIONS: Record<string, [number, number]> = {
   root: [0, 0],
   A: [220, -27.5],

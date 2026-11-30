@@ -11,7 +11,7 @@ import { MindMapModel, buildYTree, type IMindNodeSpec } from '../widgets/tree/mo
 import { DataProcessor } from '../platform/dataEngine/dataProcessor';
 
 /**
- * 焦点高亮跨图切换回归（7ea28df 引入的残留 bug）：
+ * 焦点高亮跨图切换回归（曾引入的残留 bug）：
  * emitFocus 焦点换图时直接覆盖 focusMapId——旧图的紫色焦点描边不清除。
  * 场景：图 A 有焦点高亮 → 点选图 B 节点 → A 图节点描边永久残留。
  */
@@ -90,7 +90,7 @@ function makeTwoMapService() {
   return { svc, a, b, selected$ };
 }
 
-describe('焦点换图语义（7ea28df 回归——高亮通道已删，改验焦点归属）', () => {
+describe('焦点换图语义（高亮通道已删，改验焦点归属）', () => {
   it('焦点换图：focusMapId 切换 + 双图广播（旧图残留曾因 focusMapId 直接覆盖）', () => {
     const { svc, a, b, selected$ } = makeTwoMapService();
     let fired = 0;

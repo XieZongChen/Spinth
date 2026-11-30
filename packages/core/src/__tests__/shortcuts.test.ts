@@ -15,7 +15,7 @@ const chromeTarget = (hit: boolean) =>
   }) as unknown as EventTarget;
 
 /**
- * 快捷键注册表结构守卫（b6980b9 产品级修复的回归窗）：
+ * 快捷键注册表结构守卫（产品级修复的回归窗）：
  * - cmd 系必有 ctrl 系孪生：hotkeys-js 的 cmd = metaKey 位专指（3.13.15 映射表
  *   核实、无 mod 平台自适应键名），单注册 cmd 时 Linux/Windows 真实用户按
  *   平台标准 Ctrl+Z 静默失效——E2E 用 ControlOrMeta 掩盖了「ctrl 条目缺失」

@@ -329,7 +329,7 @@ export class TreeDragController extends Disposable {
    * 跨脑图命中（既有设计 mindController.hitTestDrop：遍历所有 MIND_MAP 取首个命中）。
    * 源脑图排在最前——同图重排是高频操作，不应被其它图抢走。
    * 装配与树级命中在 mindDropHit.ts 纯函数模块；热区集按拖拽会话缓存
-   * （首批 move 惰性建、dragEnd 释放，0b50168）。
+   * （首批 move 惰性建、dragEnd 释放）。
    */
   private hitDropAnyMap(
     world: { x: number; y: number },

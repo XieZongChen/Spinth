@@ -73,7 +73,7 @@ export class HistoryService extends Disposable implements IHistoryService {
     }
   };
 
-  /** 长会话监控计数（docs/16 P3#3）：自上次达到阈值以来新增的栈项数 */
+  /** 长会话监控计数（docs/16 §6）：自上次达到阈值以来新增的栈项数 */
   private stackItemsSinceWarn = 0;
 
   private onStackChanged = (): void => {
@@ -82,7 +82,7 @@ export class HistoryService extends Disposable implements IHistoryService {
   };
 
   /**
-   * 长会话内存监控（docs/16 P3#3）：Y.UndoManager 无外部修剪 API
+   * 长会话内存监控（docs/16 §6）：Y.UndoManager 无外部修剪 API
    * （仅 clear() = 丢全部撤销，不可用）——撤销栈随会话单调增长，内存有界性
    * 依赖「会话结束即重建」。行业参照：部分桌面编辑器会话内不限步数、仅受内存
    * 约束；部分默认 50、上限 1000；办公软件硬上限 100 级。spinth 采用会话内
