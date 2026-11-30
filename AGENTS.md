@@ -130,11 +130,11 @@ network-sample 基线，specs/network-diagram）、多选/编组/对齐/
 多标签单写者/只读跟随（docs/21）、资产/图片生命周期（加载会话/纹理共享/
 纹理保活/重试/GC 分片预算，docs/19 + specs/texture-keepalive）、只读态收口
 （右键不建选区、呈现门禁、运行时降级序列，
-docs/21 §4）、可访问性与移动端收口批次 A（语义色 WCAG AA + 对比度护栏、共享
+docs/21 §4）、可访问性与移动端收口（语义色 WCAG AA + 对比度护栏、共享
 错误态 role=alert、390px 九面布局矩阵、单机断网不变量，specs/a11y-mobile）、
 公共 API 收口与 P2 架构收口（`BoardPublicApi` allowlist + 分类编译锁、
 `boardCommands` 宿主契约类型化、`app.ts` 门面化 + `BoardFacade` 纯委托基类、
-`WIDGET_RUNTIME` 类型注册表单源，specs/api-surface）、可访问性挂账收口批次 B
+`WIDGET_RUNTIME` 类型注册表单源，specs/api-surface）、可访问性挂账收口
 （右键菜单键盘协议 roving + Shift+F10 + 菜单期快捷键闸门、工具主题色 `-ink`
 按角色拆分 4.5:1、320 重排/200% 缩放/安全区矩阵、画布 role=application +
 Announcer 播报器，specs/a11y-closeout）。
@@ -156,7 +156,7 @@ Linux 视觉基线已落地（specs/linux-visual）：`@playwright/test` 精确 
 屏幕 px/s、dt 钳 50ms；56px 三档已由线性斜坡修订取代），补偿走输入层
 `replayLastPointerMove`（同一屏幕坐标重放 move，世界坐标每帧现算）；越阻尼
 才启用、松手/取消/离容器/管线拒发即停，落库语义不变（一次拖拽一次撤销）；
-复审返工补齐回归测试与异常兜底、抽 `selectorMarquee.ts`；手工验收五项待人工
+补齐回归测试与异常兜底、抽 `selectorMarquee.ts`；手工验收五项待人工
 （specs/edge-auto-scroll §13.5）。
 
 滚屏拖拽 culling 误剔已修复：拖拽预览只改 root、空间索引停在旧几何，边缘
@@ -184,7 +184,7 @@ scale，使选区/编辑框脱离图形（selectorDrag + rectEditor 手势指针
 同一 `EdgeAutoScrollService`，以屏幕位移 ≥10px（`MARQUEE_TRACTION_SCREEN` 锁存）
 为起拖判据且只门控滚屏（矩形/选中从 down 起过程即结果不变），选中集按帧与上次
 写入序列去重（滚屏稳态零 `setSelected`），selector marquee 分支净增一行上报
-（仍在 400 行铁律内）；零 Yjs 写、零公开 API/调试探针变更；复审返工收口（E2E 假绿
+（仍在 400 行铁律内）；零 Yjs 写、零公开 API/调试探针变更；收口（E2E 假绿
 补强、基线数字重测、docs/05 Esc 停滚偏差修正，specs §13.5）；手工验收五项
 待人工（specs/marquee-auto-scroll §8.4）。
 
@@ -199,7 +199,7 @@ lastAssetMaintenance 四个不可枚举逃生口，经 `@spinth/core/dev` 动态
 E2E 探针路径全量迁移 `__spinthDebug.__debug`，公开化 `toScreenPoint`/
 `persistState$`/`selected$`，新增 debugSurface.spec 与 pwa P7 零探针用例。
 
-可访问性遗留 P0 批次已落地（specs/a11y-closeout §13.5 第 1/7/8/9 条）：宿主浮层
+可访问性遗留 P0 已落地（specs/a11y-closeout §13.5）：宿主浮层
 （项目菜单/存储面板）打 `data-spinth-ui-modal` 标记、经 `IBoardConfig.isUiModalOpen`
 注入并入快捷键闸门（`menuOpen`→`uiModalOpen`，与右键菜单取或）；指针主键过滤补
 真值表单测与 CDP 触摸/笔 E2E；操作栏定位几何抽 `actionBarLayout.ts`、安全区移入
@@ -220,7 +220,7 @@ nightly 视觉门禁已修复（specs/linux-visual §14.9）：base 按 digest p
 （14 条夹具自检）进 verify 与 CI gate；1x 铬件逐值零漂移，根字号 32px 下
 textScale T1–T6 全绿；浏览器默认字号设置页与 Safari 两项待人工（specs §12）。
 
-参考线吸附手感批已落地（specs/refline-snap-feel，含独立复审全量收口）：吸附
+参考线吸附手感批已落地（specs/refline-snap-feel，含全量收口）：吸附
 粘滞（上一帧命中线由 RefLineService 持有、显式传参绕过方向过滤——拖过线
 1~阈值 px 拉回、越阈即释放，更近新线照常切换；docs/14 规则 3：交互数学禁
 **隐式**读取上一帧，跨帧会话状态由 Service 显式传参）；方向过滤带
@@ -244,12 +244,11 @@ F 中置中心正中。
 默认尺寸、以按下点为中心、工具保持可连击、不选中；单击手抖不再画出 8×8 小
 图形。便签门控维持两轴各 ≥ 24px，单击落点同为按下点居中（shape/sticky 一致）。
 
-标准流程图能力已落地（docs/13 阶段 4.1，specs/flowchart-closeout，含两轮复审
-返工全量收口）：形状样式三字段（fill/borderColor/borderWidth——白底黑框一次配出、
+标准流程图能力已落地（docs/13 阶段 4.1，specs/flowchart-closeout）：形状样式三字段（fill/borderColor/borderWidth——白底黑框一次配出、
 无填充两态、无填充态 ActionBar 如实显示）；20 型轮廓锚点单源
 （`getAnchorPoint` → `outlineAnchor`，反馈层指示器/外移快照/抓取热区/quick-add
 ghost 起点与落线起点同源，非矩形形状锚点贴轮廓）；同边多线默认单点
-（2026-11-15 B：自动错开取消，同边线共享 0.5 中点引出、允许重叠；需要分开时
+（决策 B：自动错开取消，同边线共享 0.5 中点引出、允许重叠；需要分开时
 手动拖端点写显式 port；同边自环两端恒 0.5，U 形跨度由 routeSelfLoop 按目标
 展开，多自环嵌套跨度保留）；ELBOWED 全局避障 + 紧凑自环 +
 拐点手柄（微移 <4px 线身/文字回提交态，三类手势同款）+ 悬空线一键清理；网格吸附
@@ -271,23 +270,23 @@ line-body-drag-near-shape）：ActionBar popover 开合单源互斥（openPopove
 单源门控抓取/胶囊/hover 光标：近形带 = 距锚定端 30 屏显 px + 锚定侧段长
 <30 世界整段，锚定侧带外可拖均为正交拆段（自由端侧首/末段——非唯一段——
 短段走斜连退化，自由唯一段仍拆五点正交）、端点
-圆点拖拽保留，docs/08 §10.3 二次拍板；纯线选区不建拖拽会话——空会话曾致
+圆点拖拽保留，docs/08 §10.3 拍板；纯线选区不建拖拽会话——空会话曾致
 ActionBar 停隐不恢复）。
-审查返工收口同批落地：hover 胶囊高亮索引空间对齐过滤后锚点集（resolveLineHover
-带 anchored，lineHoverMath 单测补齐 5 例）；lineText 双胶囊用例经二次拍板恢复双胶囊断言（远端胶囊照常）；lineService/lineHoverOverlay 拆回 400 行内
+收口同批落地：hover 胶囊高亮索引空间对齐过滤后锚点集（resolveLineHover
+带 anchored，lineHoverMath 单测补齐 5 例）；lineText 双胶囊用例经拍板恢复双胶囊断言（远端胶囊照常）；lineService/lineHoverOverlay 拆回 400 行内
 （quick-add host 工厂迁 lineQuickAddHost + hover 几何纯函数迁 lineHoverMath）；
 popover 只读往返清开合 + 栏内收起回焦触发钮；quick-add 单撤销单元收口（LineVm
 初始 state 默认 ELBOWED 对齐「新线一律折线」+ quickAddConnectedShape 的
 stopCapturing 经 queueMicrotask 延后一拍——新建形状首帧几何广播的挂线 reattach
 滞后写并入同捕获窗，一次 quick-add 恒一步 undo、不暴露 [0,0] 草稿中间态）。
 
-树形图族（specs/tree-diagrams，docs/22）已落地并完成一轮审查返工（f7948fd..2c41d54）：
+树形图族（specs/tree-diagrams，docs/22）已落地：
 树命令只读早退与 kind 守卫、applySelection family 化（org 选中不再清焦点）、
 org 语义统一（AddButtons 下+右/成员 N/零 direction+lineColor 污染/连线 ORG_LINE
 固定灰蓝/卡片 min 120 宽）、徽标 hiddenCount 不冒泡（仅自身折叠节点显示）、
 focusAfterDelete 经 kind 策略分派、preview 圆角、Toolbar 稳定 id、
 treeService 383 行/treeDragController 375 行（400 铁律内），treeMapVm 300 /
-treeFocusController 271 / treeOps 255（设计预算内）。三轮返工（a96681f 后）：
+treeFocusController 271 / treeOps 255（设计预算内）。后续收口：
 org 多子 ↓ 的 spanOf 主轴分派（top-down 沿 x——曾落 else 恒选最左子）、
 getFocusedOrientation 对齐 TreeOrientation、darwin 三张基线经容差陷阱
 （--update 在 2% 容差内不重写）删后强制重生成（md5 变化 + 目视 +
@@ -318,17 +317,16 @@ selectedIds 单独保持，归属只判用户选中件）；缩放不缩放子�
 「移出容器」（updateSelectedStyle parentId 分流 detachSelection）；标题缺省
 色随带底自适应（defaultTextColorForFill 同款判据，双态护栏 ≥4.5:1）。
 E2E container.spec C-1..C-17 + 视觉 container-sample 双平台基线
-（--stability 11 张逐字节全等）；老文档零迁移、老客户端开新文档 FRAME 隔离、parentId 未知键保留。审查返工已
-收口：归属写入同事务钳制容器 zOrder（拖入路径 I3 补全 + C-7/C-10 补强 +
+（--stability 11 张逐字节全等）；老文档零迁移、老客户端开新文档 FRAME 隔离、parentId 未知键保留。已收口：归属写入同事务钳制容器 zOrder（拖入路径 I3 补全 + C-7/C-10 补强 +
 darwin theme 基线强制重生成 + I2 口径改「运行时排除」+ ActionBar/selector
-拆分全部 <400 行）；三轮收口：undo·redo 恢复不重判（批量上下文 + 已有父两道
+拆分全部 <400 行）；收口：undo·redo 恢复不重判（批量上下文 + 已有父两道
 守卫，橡皮拆段继承 parentId，真引擎集成测试）、粘贴批容器先入批（同事务内创建
 后钳制对 vm 观察者不可见——文档钳了渲染没动）、E2E 归属断言读文档真值；后续
 拍板实施：VM 基类 `setState` 的 diff 基准含待合批 partial（同 tick 写回已应用值
 不再丢弃）、画笔与连线不参与自动归属（模型矩形是占位值）、粘贴落点归属（无父
 副本完全落进容器即归属，与粘贴同一步 undo），specs/container-frame §16。
 
-UML 时序图批次 1（地基 + 生命线）已落地（specs/sequence-diagram，实施记录
+UML 时序图地基 + 生命线已落地（specs/sequence-diagram，实施记录
 见其 §19.1）：LIFELINE 控件——头框 + 居中标签 + 竖直虚线轴，命中 = 头框 ∪
 轴带（半宽按屏幕 px 折算，轴旁空白不命中），缩放经 `constrainResize` 探针整形
 （被拖边跟手、宽度以轴对称、下限 60×120），`isRouteObstacle()` 豁免避障，
@@ -343,7 +341,7 @@ E2E sequence.spec 8 例（Q-1/Q-2/Q-16/Q-18/Q-20…Q-23）；theme 双态 4 张�
 工具坞第 12 钮重生成。挂账：暗色 theme linux 基线 `--stability` 首轮出现一次
 ±1 抗锯齿抖动（复跑 11 张全等，根因未定位，specs §19.1）。
 
-UML 时序图批次 2（轴锚定 + 消息）已落地（specs/sequence-diagram，实施记录与偏差
+UML 时序图轴锚定 + 消息已落地（specs/sequence-diagram，实施记录与偏差
 见其 §19.2）：生命线实现 `getAxisAnchor` 探针并覆写 `getAnchorPoint`——连线落在
 轴上（四个 join 的 t 都是轴上高度比例，x 让出一个线端留隙）；轴宿主无 quick-add
 资格（`lineHitTest.canQuickAdd` 单源：不出四向连接点，连线工具悬停出轴上单点；
@@ -366,7 +364,7 @@ sequenceMessage.spec 10 例（Q-3…Q-9、Q-15、Q-19 悬停光标部分、轴�
 关键门控做过变异验证）。贴上限待下沉：`lineVm.ts` 397、`lineHoverOverlay.ts` 395、
 `selectorService.ts` 398 行。
 
-UML 时序图批次 3（激活条）已落地（specs/sequence-diagram，实施记录与偏差见其
+UML 时序图激活条已落地（specs/sequence-diagram，实施记录与偏差见其
 §19.3）：ACTIVATION 控件——贴在生命线轴上的恒宽 10 细条（白底 `#333333` 描边，绑定
 与否外观相同；缩放只改高度：`constrainResize` 锁宽 + 新探针 `resizeAxis` 只沿纵轴
 吸附且不出左右边热区——两条隐形热区会盖满条身使已选中的条拖不动；不作连线目标、
@@ -388,7 +386,7 @@ layer 注入点零改动，命令宿主增内部成员 `cascade`（公开面 71 
 同批指向副本、批外删键并按落点重绑（粘贴入批序改层级排序：容器最先、生命线先于
 激活条）。
 
-UML 时序图批次 4（组合片段 + 打磨）已落地（specs/sequence-diagram，实施记录与偏差
+UML 时序图组合片段 + 打磨已落地（specs/sequence-diagram，实施记录与偏差
 见其 §19.4）：组合片段 = FRAME 预设——`FrameService.createPreset` 会话态，`createWidget`
 逐次合并其返回值（缺省 null 容器工具不变）；alt / opt / loop / par 四类
 `{ title: 关键字, fill: 'none' }`（无填充只有边框与标题，创建手势同容器工具）。预设由
@@ -413,7 +411,7 @@ UML 时序图批次 4（组合片段 + 打磨）已落地（specs/sequence-diagr
 操作栏 LINE 八项抽 `lineActionBar.ts`、LIFELINE 一项在 `lifelineActionBar.ts`（LINE 栏
 宽护栏 430 → 480，实测 451）。
 
-UML 时序图批次 5（视觉基线 + 收尾）已落地，4.5 五批全部完成（specs/sequence-diagram，
+UML 时序图视觉基线 + 收尾已落地，4.5 全部完成（specs/sequence-diagram，
 实施记录与偏差见其 §19.5）：`sequence-sample` 登录时序样本进视觉基线双平台
 （`e2e/helpers/sequenceSampleE2e.ts` 的 `buildSequenceSample` 搭建——生命线 / 激活条
 `engine.add`，消息 / 片段 / 分隔线走 UI 手势；样本整体比 spec 初稿上移 108 避开底部
@@ -425,7 +423,7 @@ bbox）；激活条渲染落点与数据矩形对齐（局部原点 = 左上，p
 （项目文件往返 + 导出 PNG + 刷新恢复）与 Q-13 原场景 E2E。改渲染后重生成 darwin 基线
 先删旧 PNG——`--update-snapshots` 在 2% 容差内不重写既有文件。
 
-UML 时序图遗留收口已落地（4.5 审计后批次，specs/sequence-diagram §19.6）：可见缺陷
+UML 时序图遗留收口已落地（4.5 审计后，specs/sequence-diagram §19.6）：可见缺陷
 五项（暗色 actor 标签可读——标签色单源 `lifelineLabelColor`；标签编辑框与画布文字同
 中心；拖动轴消息时端点圆点与段胶囊跟随预览；自消息标签锚在环外侧；短件边热区让出
 中段，厚度 = min(10, 屏幕边长 − 8)，任何件选中后中段至少 8 屏幕 px 可拖）；已登记
@@ -447,32 +445,13 @@ ELBOWED 线的四角手柄在悬停期间消失；缩放后选区框不重同步
 `lineHoverOverlay.ts` 387 / `selectorService.ts` 398 贴上限（动前先下沉纯函数）；
 选中态（消息圆点与胶囊、生命线 ┬ 轮廓、激活条编辑框）只有单测、无截图基线；spec
 §11.5 十步人工验收无执行记录。发版事项（`v1.0.1` 不含 4.1–4.5、CHANGELOG 无条目、
-docs/13「1.0.x 只修 bug」与新增控件冲突、Pages 推 main 即部署不等 CI）另立发版批次。
+docs/13「1.0.x 只修 bug」与新增控件冲突、Pages 推 main 即部署不等 CI）另立发版事项。
 
-当前实测基线：`pnpm verify` 通过；1887 单测（core 1755 + react 94 + app 38）；
-E2E 62 spec / 385 例（主配置 378 --list 实测，含 @visual 11；pwa 7 独立配置；
-全量实测 376 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed（时序图遗留
-收口批次末）；时序图遗留收口 E2E +4 例
-（sequenceActivation +3、sequenceFragment +1）+ 单测 +26（specs/sequence-diagram
-§19.6）；时序图批次 5 E2E +3 例
-（visual 时序图样本、sequence Q-17、sequenceFragment Q-13）+ 单测 +17（specs/sequence-diagram
-§19.5）；时序图批次 4 E2E +8 例（sequenceFragment.spec 5、sequenceMessage +2、sequence +1）+ 单测 +51
-（specs/sequence-diagram §19.4）；时序图批次 3 E2E +10 例（sequenceActivation.spec）+ 单测 +78
-（specs/sequence-diagram §19.3）；时序图批次 2 E2E +10 例（sequenceMessage.spec）+ 单测 +91
-（specs/sequence-diagram §19.2）；时序图批次 1 E2E +8 例（sequence.spec）+ 单测 +97
-（specs/sequence-diagram §19.1）；符号控件 E2E +9（symbol S-1..S-9）+ 单测 +46；
-网络拓扑 +11 例 network.spec N-1..N-11 含避障豁免回归/同边
-多线/项目文件往返+PNG/只读；容器底座 +18 例 container.spec C-1..C-18 +
-单测 +105（specs/container-frame §8）；树形图族 19 例；flowchart 15 例；
-存量修复五项 E2E +6 例（lineStyle 线型切回折线 5、imageResize 1）+
-单测 +38（specs/flowchart-closeout §24、specs/image-ratio-lock）；
-视觉 11/11 双平台（13 张基线含 network-sample 网络拓扑样本——4.3 交付、
-container-sample 三泳道样本——4.4 交付、sequence-sample 登录时序样本及其暗色主题
-`sequence-sample-dark`——4.5 交付；theme
-双态 darwin/linux 随工具坞时序图钮重生成）；
-图片/资产专项 12/12；a11y 6/6；mobile 9/9；a11yKeyboard 12/12；
-a11yLayout 10/10；textScale 6/6；touchPen 3/3；debugSurface 3/3；
-pwa 7/7 含 P7 零探针 + dev 不注册 1）。
+当前实测基线：`pnpm verify` 通过；1914 单测（core 1782 + react 94 + app 38）；
+E2E 62 spec / 385 例（主配置 378 --list，含 @visual 11；pwa 7 独立配置；
+全量 376 通过 + 2 跳过（旋转手柄暂跳 specs/rotate-hide），0 failed）；
+视觉双平台基线齐全（13 张）；专项 a11y 6/6、mobile 9/9、a11yKeyboard 12/12、
+a11yLayout 10/10、textScale 6/6、touchPen 3/3、debugSurface 3/3、pwa 7/7。
 
 发布状态：当前版本 `1.0.1` 已发布（tag `v1.0.1` + GitHub Release）；仓库
 public，线上地址 `https://xiezongchen.github.io/Spinth/`，`main` 的 required
@@ -480,7 +459,7 @@ check 为 `gate`。
 
 下一阶段：常见图能力续批（docs/13 阶段 4，按 跨职能 / 泳道 → UML 时序 →
 UML 类图 / ER → BPMN 顺序；标准流程图、树形图族、网络拓扑 4.3、UML 时序图 4.5 已完成，
-Phase 4 可选增强见 specs/tree-diagrams §13；**下一步规划 4.6 UML 类图 / ER**（箭头族
+阶段 4 可选增强见 specs/tree-diagrams §13；**下一步规划 4.6 UML 类图 / ER**（箭头族
 扩展与两端标签在 4.6 首发，docs/13 §4.6；轴锚定 / 线上文字侧别 / 选中轮廓探针 /
 FRAME 创建预设 / 级联复合查找等底座已就位；涉及工具坞入镜内容变化的基线按 specs/container-frame 的做法强制重生成；
 动 lineVm / lineHoverOverlay / selectorService 前先下沉纯函数）→

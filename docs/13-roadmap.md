@@ -103,7 +103,7 @@
 - 断头线一键清理：`pruneDanglingLines`（恰好一端 null），右键菜单入口，
   单事务一步撤销；500ms 捕获窗与前一删除命令隔离（前置 stopCapturing）。
 
-**验收**：`flowchart.spec.ts` 15 例（F-1…F-8 + F-3b/c 轮廓锚点、F-5b/c 同边自环/
+**验收**：`flowchart.spec.ts`（F-1…F-8 + F-3b/c 轮廓锚点、F-5b/c 同边自环/
 双环嵌套、F-6b/c/d 网格三路）；视觉基线 `flowchart-sample` 双平台；`pnpm verify`
 与全量 E2E 绿。
 
@@ -153,7 +153,7 @@ N-1..N-11（创建/命名/锚定/区域编组/避障/豁免回归/同边多线/�
   同边多线默认 0.5 单点，需要时手动端口。
 - 二期（不阻塞）：符号控件吸收「IMAGE 当图标」场景（用户自带图标 / 符号包）。
 
-**验收**：`network.spec.ts` 11 例（N-1…N-11）+ 视觉基线 `network-sample` 双平台；符号控件
+**验收**：`network.spec.ts`（N-1…N-11）+ 视觉基线 `network-sample` 双平台；符号控件
 自身单测 / E2E 见 specs/symbol-widget.md §9。
 
 **依赖**：4.1 锚点 / 网格 / 全局避障（已落地）；4.4 容器（集群完整语义后置）。
