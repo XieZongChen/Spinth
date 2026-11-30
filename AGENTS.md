@@ -85,31 +85,31 @@ Node >= 24，pnpm 11.28.5。
 完整阅读路径与任务路由见 [docs/README.md](docs/README.md)；代码注释中的 `docs/NN §M`
 必须能在对应篇目中找到。
 
-| 篇目                      | 主题                                 |
-| ------------------------- | ------------------------------------ |
-| 00-overview               | 产品定位、架构铁律、包边界           |
-| 01-conventions            | 仓库约定、技术栈、ADR、AI 工作流     |
-| 02-data-engine            | Yjs、IndexedDB、undo、replay、持久化 |
-| 03-render-engine          | PIXI、视口、分层、按需渲染、导出     |
-| 04-widget-system          | Model/Vm/Service、注册表、能力位     |
-| 05-selection-drag         | 选中、拖拽、缩放、旋转、对齐/分布    |
-| 06-refline                | 参考线吸附、等间距                   |
-| 07-text                   | 三态文本、测量引擎、两级渲染         |
-| 08-line                   | 连线、路由、锚定、线上文字           |
-| 09-clipboard-shortcuts    | 剪贴板、快捷键、闸门                 |
-| 10-collaboration          | 未来协同边界（当前不启用）           |
-| 11-mindmap                | 脑图数据、布局、拖拽、导航           |
-| 12-ui-layer               | zustand 桥、DOM UI、主题、启动链路   |
-| 13-roadmap                | 路线图、优先级、决策台账             |
-| 14-render-sync-principles | 拖拽/缩放六条同步规则                |
-| 15-testing                | 单测/编排/E2E/视觉基线               |
-| 16-performance            | 空间索引、culling、性能债            |
-| 17-editing-service        | 统一编辑会话、双内核、profile        |
-| 18-group                  | 编组数据模型、命令、选择集成         |
-| 19-assets                 | 本地资产、GC、失败回退               |
-| 20-project-file           | 项目文件格式、导出/导入              |
-| 21-multi-tab              | 多标签单写者、只读跟随、接管         |
-| 22-tree-diagrams          | 树形图族架构、kind 注册、扩展指南    |
+| 篇目                      | 主题                                                     |
+| ------------------------- | -------------------------------------------------------- |
+| 00-overview               | 产品定位、架构铁律、包边界                               |
+| 01-conventions            | 仓库约定、技术栈、ADR、AI 工作流                         |
+| 02-data-engine            | Yjs 文档、DataProcessor、IndexedDB、undo、replay、持久化 |
+| 03-render-engine          | PIXI、视口、分层、按需渲染、导出                         |
+| 04-widget-system          | Model/Vm/Service、注册表、能力位                         |
+| 05-selection-drag         | 选中、拖拽、缩放、旋转、对齐/分布                        |
+| 06-refline                | 参考线吸附、等间距                                       |
+| 07-text                   | 三态文本、测量引擎、两级渲染                             |
+| 08-line                   | 连线、路由、锚定、线上文字                               |
+| 09-clipboard-shortcuts    | 剪贴板、快捷键、闸门                                     |
+| 10-collaboration          | 未来协同边界（当前不启用）                               |
+| 11-mindmap                | 脑图数据、布局、拖拽、导航                               |
+| 12-ui-layer               | zustand 桥、DOM UI、主题、启动链路                       |
+| 13-roadmap                | 路线图、优先级、决策台账                                 |
+| 14-render-sync-principles | 拖拽/缩放六条同步规则                                    |
+| 15-testing                | 单测/编排/E2E/视觉基线                                   |
+| 16-performance            | 空间索引、culling、性能债                                |
+| 17-editing-service        | 统一编辑会话、双内核、profile                            |
+| 18-group                  | 编组数据模型、命令、选择集成                             |
+| 19-assets                 | 本地资产、GC、失败回退、导出边界                         |
+| 20-project-file           | 项目文件格式、导出/导入                                  |
+| 21-multi-tab              | 多标签单写者、只读跟随、接管                             |
+| 22-tree-diagrams          | 树形图族架构、kind 注册、扩展指南                        |
 
 ## AI 工作流
 
