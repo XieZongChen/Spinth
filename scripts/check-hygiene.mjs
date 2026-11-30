@@ -228,6 +228,53 @@ function countTraceDates(file, text) {
   return [...hits.entries()].map(([line, snippet]) => ({ line, snippet }));
 }
 
+/** 测试标题过程痕迹（add-on）：只查 describe/it/test 的首个字符串参数，夹具字符串不拦 */
+const TITLE_TRACE_RULES = [
+  /\b20\d{2}-(?:0[1-9]|1[0-2])(?:-[0-3]\d)?\b/,
+  /Batch\s*\d+/,
+  /批次/,
+  /第[一二三四五六七八九十\d]+\s*轮/,
+  /[一二三四五六七八九十\d]+\s*轮\s*(?:审查|复审|返工|拍板)/,
+  /\d+\s*轮\s*[🟠🟡🔴]/u,
+  /复审|返工|揪出|实锤|审计补测/,
+  /\bREVIEW\b/i,
+];
+
+function countTestTitleTraces(file, text) {
+  if (!/\.(?:test|spec)\.tsx?$/.test(file)) return [];
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  let sf;
+  try {
+    sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+  } catch {
+    return [];
+  }
+  const hits = [];
+  const visit = (node) => {
+    if (ts.isCallExpression(node)) {
+      const e = node.expression;
+      const name = ts.isIdentifier(e)
+        ? e.text
+        : ts.isPropertyAccessExpression(e)
+          ? e.name.text
+          : '';
+      if (name === 'describe' || name === 'it' || name === 'test') {
+        const arg = node.arguments[0];
+        if (arg && (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))) {
+          const title = arg.text;
+          if (TITLE_TRACE_RULES.some((re) => re.test(title))) {
+            const { line } = sf.getLineAndCharacterOfPosition(arg.getStart(sf));
+            hits.push({ line: line + 1, snippet: title.slice(0, 200) });
+          }
+        }
+      }
+    }
+    node.forEachChild(visit);
+  };
+  visit(sf);
+  return hits;
+}
+
 /** 每次运行先自检：正/负夹具，防止规则被静默改坏 */
 function runSelfTest() {
   const cases = [
@@ -250,7 +297,22 @@ function runSelfTest() {
       process.exit(1);
     }
   }
-  console.log('[hygiene] self-test OK（日期规则 11 例）');
+  const titleCases = [
+    ['packages/core/src/__tests__/x.test.ts', "describe('写聚合（docs/02 §6）', () => {});", 0],
+    ['packages/core/src/__tests__/x.test.ts', "describe('批次1：line 工具', () => {});", 1],
+    ['packages/app/e2e/x.spec.ts', "test('Q-19（批次 4）ActionBar', async () => {});", 1],
+    ['packages/core/src/__tests__/x.test.ts', "it('默认 ELBOWED（2026-09 拍板）', () => {});", 1],
+    ['packages/core/src/__tests__/x.test.ts', "it('还原（32 轮 🟠 行为锁）', () => {});", 1],
+    ['packages/core/src/__tests__/x.test.ts', "it('历史（复审 #2）', () => {});", 1],
+  ];
+  for (const [file, text, expected] of titleCases) {
+    const got = countTestTitleTraces(file, text).length;
+    if (got !== expected) {
+      console.error('[hygiene] title self-test 失败：', file, text, '期望', expected, '实得', got);
+      process.exit(1);
+    }
+  }
+  console.log('[hygiene] self-test OK（日期规则 11 例 + 测试标题规则 6 例）');
 }
 
 function main() {
@@ -280,6 +342,7 @@ function main() {
 
   const findings = [];
   const traceFindings = [];
+  const titleFindings = [];
   const seen = new Set();
   const add = (file, reason) => {
     const key = `${file}\0${reason}`;
@@ -297,6 +360,7 @@ function main() {
     const text = readText(file);
     if (text === null) continue;
     for (const hit of countTraceDates(file, text)) traceFindings.push({ file, ...hit });
+    for (const hit of countTestTitleTraces(file, text)) titleFindings.push({ file, ...hit });
     const isDoc = file.startsWith('docs/') || file === 'AGENTS.md';
     const scopedRules = localScopedRules
       .filter((s) => file.startsWith(s.prefix))
@@ -314,7 +378,7 @@ function main() {
     }
   }
 
-  if (findings.length === 0 && traceFindings.length === 0) {
+  if (findings.length === 0 && traceFindings.length === 0 && titleFindings.length === 0) {
     console.log(`[hygiene] OK (${STAGED ? 'staged' : 'tracked'} files)`);
     return;
   }
@@ -334,6 +398,13 @@ function main() {
       console.error(`  - ${file}:${line}: ${snippet}`);
     }
     console.error('[hygiene] 删除日期；格式样例放 docs/20-project-file.md 或 specs/。');
+  }
+  if (titleFindings.length > 0) {
+    console.error('[hygiene] 测试标题含日期/批次/轮次/审查痕迹：');
+    for (const { file, line, snippet } of titleFindings) {
+      console.error(`  - ${file}:${line}: ${snippet}`);
+    }
+    console.error('[hygiene] 测试标题只描述行为与断言；过程信息写入 specs/ 或 git 提交信息。');
   }
   process.exitCode = 1;
 }
