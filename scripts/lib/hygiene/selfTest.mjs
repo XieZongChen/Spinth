@@ -15,7 +15,7 @@ export function runSelfTest() {
     ['docs/13-roadmap.md', '2026-11 决策 B', 1],
     ['docs/20-project-file.md', '2026-10-17', 0],
     ['specs/x.md', '2026-10-17', 0],
-    ['AGENTS.md', '2026-10-17', 0],
+    ['AGENTS.md', '2026-10-17', 1],
     ['docs/13-roadmap.md', '2019-2026 年间', 0],
     ['docs/13-roadmap.md', '2026-13', 0],
   ];
