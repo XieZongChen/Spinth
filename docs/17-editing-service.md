@@ -1,6 +1,6 @@
 # 17 — 统一编辑会话：EditingService 设计规格
 
-## 0. 背景与现状
+## 0. 控件与内核映射
 
 文字编辑能力统一到 `platform/textEngine/editingService.ts`：
 
@@ -14,9 +14,6 @@
 | `widgets/frame/frameTitleEditor.ts`       | FRAME 标题    | 裸 textarea（plain） | 标题带内定位（实时求值）/Enter 恒提交/空标题保留                                                                 |
 | `widgets/sequence/lifelineLabelEditor.ts` | LIFELINE 标签 | 裸 textarea（plain） | 头框标签区居中（`textAlign: 'center'`）/Enter 恒提交/空标签保留/落库清洗 ≤64 字素（specs/sequence-diagram §3.7） |
 
-抽取动机：34ms 节流器三份重复、跨控件编辑无显式互斥、空文本策略散落、排版常量四散。
-内核已经统一参数化——要抽的是编排层，不是重写编辑器。
-
 ## 1. 设计目标与落点
 
 - **高可用**：显式全局互斥（单会话状态机）；退出路径统一 `exitActive`；
@@ -25,7 +22,7 @@
   视口变化重放保留。
 - **高扩展**：descriptor 是唯一接入面；新控件 = descriptor 工厂 + profile，
   零改引擎；内核注册制可扩。
-- **高稳定**：四个消费方 public 面与流签名不变；每批全量验证；可单批回退。
+- **高稳定**：四个消费方 public 面与流签名不变；全量验证；可独立回退。
 
 ## 2. descriptor 协议
 
@@ -57,6 +54,7 @@ export interface IEditingService {
   exitActive(opts?: { discard?: boolean }): void;
   readonly editingWidgetId: string | null;
   readonly activeKernel: EditKernelKind | null;
+  readonly richAttachPending: boolean;
   readonly session$: Subject<void>;
 }
 ```
@@ -136,7 +134,7 @@ editStyleOf` 统一解析。
   - 主题默认色：light/dark 两套；per-实例 textColor 优先；STICKY/SHAPE 不主题化。
   - ActionBar 字号六档/对齐三态/文字色板/行高四档 + 改档重排。
 
-### C2 默认文字色主题化
+### 默认文字色主题化
 
 TEXT/LINE 没有 per-实例 `textColor` 时，默认色随主题切换：app 壳 theme state →
 `Board` theme prop → 门面 `setTheme`（公共投影）→ `setTextTheme` +
@@ -154,19 +152,12 @@ STICKY/SHAPE 的底色固定，文字默认色不参与主题化。
   trim → 截 64 字素 → 只写 `label`（不改几何）；空文本 keep（空标签合法，
   标签带不塌陷）。
 
-## 5. 迁移与验证
+## 5. 验证锚点
 
-迁移按内核与控件分步完成，验证锚点如下：
-
-| 步骤 | 内容                          | 验证锚点                                          |
-| ---- | ----------------------------- | ------------------------------------------------- |
-| 0    | 本篇 + 接口 + tokens          | lint/typecheck                                    |
-| 1    | html 内核 + TEXT/STICKY 迁移  | textEditText.spec + 手动                          |
-| 2    | LINE 迁移（descriptor 工厂）  | 线上文字组 E2E                                    |
-| 3    | mind 并入（plain 内核）       | mindService.test + mindNodeEdit.spec 像素对齐/IME |
-| 4    | 交叉互斥桩测试 + 编辑专项 E2E | 全套 E2E + 区分验证                               |
-
-迁移已完成；协议修订回写本篇。
+- html 内核 + TEXT/STICKY：`textEditText.spec`。
+- LINE：线上文字组 E2E。
+- mind：`mindService.test` + `mindNodeEdit.spec`（像素对齐 / IME）。
+- 交叉互斥与编辑专项：编辑会话单测 + 全套 E2E。
 
 ## 6. 扩展点
 
