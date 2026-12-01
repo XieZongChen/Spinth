@@ -110,6 +110,9 @@ P3  TextVm.render 全量重建（平移复用已落地）
 - headless 软渲染空转 p95 ≈18ms 是环境噪声；load >8 时边缘可能超限 26–28ms。
 - 启动维护链走 `requestIdleCallback`，超时兜底 3s；GC 单轮软预算 1500ms、
   每篇扫描/每块删除协作让出。
+- 首屏 JS 预算：`dist/index.html` 入口 + modulepreload 的 gzip 和上限
+  465,920 B（455 KiB，`scripts/bundle-budget.json`）；只允许人工下调，
+  超限 `check-bundle-budget` 失败并打印各 chunk 明细。
 
 ## 8. 性能审查机制
 
