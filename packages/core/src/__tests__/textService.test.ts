@@ -38,6 +38,7 @@ function makeHarness() {
     exitActive: (opts) => exits.push(opts),
     editingWidgetId: null,
     activeKernel: null,
+    richAttachPending: false,
     session$: new Subject<void>(),
   };
   const added: Array<Record<string, unknown>> = [];

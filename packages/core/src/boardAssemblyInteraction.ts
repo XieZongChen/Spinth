@@ -16,13 +16,14 @@ import { rewirePortsAfterResize } from './widgets/line/lineAxisResize';
 import { CullingService } from './platform/spatial/cullingService';
 import { EdgeAutoScrollService } from './platform/viewport/edgeAutoScrollService';
 import type { BoardSDK } from './app';
+import type { IBoardConfig } from './boardConfig';
 
 /**
  * 装配阶段 9：交互服务（specs/split-large-files §4.9 顺序契约步骤 9，
  * 原位置 181–299）。culling 先于恢复事件消费；lineService.initialize 后接
  * resizeMove$ 订阅——顺序不可重排。
  */
-export function assembleInteraction(sdk: BoardSDK): void {
+export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // 交互服务（refLine 与 selector 相互依赖，getter 解环）
   // 视口 culling（docs/16 §1）：vpBounds/数据/创建变化 → renderable 翻转
   // （装配晚于 IndexedDB 恢复，initialize 内立即全量一次）；预览 id 闭包晚绑定
@@ -103,8 +104,8 @@ export function assembleInteraction(sdk: BoardSDK): void {
   );
   // 统一编辑会话（docs/17：TEXT/STICKY 先接入；LINE、mind）
   sdk.editingService = new EditingService(sdk.viewport!, sdk.engine!, sdk.selector!, sdk.history!);
-  // 内核预取订阅（选区 / 工具变化幂等预取，docs/17 §3.1）
-  sdk.editingService.initialize();
+  // 内核预取订阅（选区 / 工具变化幂等预取，docs/17 §3.1）；只读标签不订阅
+  sdk.editingService.initialize({ editable: config.editable !== false });
   // 编辑会话闸门（specs/edge-auto-scroll S7）：进会话即停滚屏（订阅随服务
   // 生命周期，同下方 toolOption/resizeMove 订阅先例）
   sdk.editingService.session$.subscribe(() => sdk.edgeScroll?.stop());

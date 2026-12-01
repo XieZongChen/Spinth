@@ -41,6 +41,7 @@ function makeSymbolHarness(label: string, color?: string) {
     exitActive: () => {},
     editingWidgetId: null,
     activeKernel: null,
+    richAttachPending: false,
     session$: new Subject<void>(),
   };
   const svc = new TextService(

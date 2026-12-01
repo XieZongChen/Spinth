@@ -62,15 +62,7 @@ export class RichTextEditorLoader implements IRichTextEditorLoader {
 /** 默认加载器：模块级单例——内核类随模块缓存，跨 board 实例复用 */
 export const richTextEditorLoader = new RichTextEditorLoader();
 
-export function loadRichTextEditor(): Promise<RichTextEditorCtor> {
-  return richTextEditorLoader.load();
-}
-
-export function getLoadedRichTextEditor(): RichTextEditorCtor | null {
-  return richTextEditorLoader.loaded;
-}
-
-export function prefetchRichTextEditor(): void {
+function prefetchRichTextEditor(): void {
   richTextEditorLoader.prefetch();
 }
 

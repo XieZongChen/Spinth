@@ -120,6 +120,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   group: GroupService | null = null;
   textService: TextService | null = null;
   editingService: EditingService | null = null;
+  /** 启动 idle 富文本预取取消函数（disposeBoard 收口；只读标签为 null） */
+  cancelRichEditorPrefetch: (() => void) | null = null;
   lineService: LineService | null = null;
   penService: PenService | null = null;
   eraserService: EraserService | null = null;

@@ -52,6 +52,7 @@ function makeHarness(editable = true) {
     exitActive: vi.fn(),
     editingWidgetId: null,
     activeKernel: null,
+    richAttachPending: false,
     session$: { subscribe: () => ({ unsubscribe: () => {} }) } as never,
   };
   const stopCapturing = vi.fn();

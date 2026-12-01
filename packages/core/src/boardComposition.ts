@@ -44,7 +44,7 @@ export async function composeBoard(
   sdk.textRender!.attachRenderer(sdk.viewport!.renderer!);
 
   // 9. 交互服务（culling 先于恢复事件消费；lineService.initialize 后接 resizeMove）
-  assembleInteraction(sdk);
+  assembleInteraction(sdk, config);
   // 10. 工具与外围服务（contextMenu 先于 keyboard；mind 先于 awareness）
   assembleTools(sdk, config);
 
@@ -61,5 +61,5 @@ export async function composeBoard(
 
   // 13. 富文本内核 idle 预取（docs/17 §3.1）：与维护链分开调度——维护链可被
   //     assetMaintenance 关掉，预取只看 editable（只读标签不进编辑，不预取）
-  scheduleRichEditorPrefetchFor(config);
+  sdk.cancelRichEditorPrefetch = scheduleRichEditorPrefetchFor(config);
 }

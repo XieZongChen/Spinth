@@ -13,6 +13,7 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.disposed = true;
   // 编辑会话先收口（flush 尾字——先于服务拆序，避免 detach 依赖已拆组件）
   host.editingService?.exitActive();
+  host.cancelRichEditorPrefetch?.();
   host.projectFile?.dispose();
   host.storageStatus?.dispose();
   host.keyboard?.dispose();

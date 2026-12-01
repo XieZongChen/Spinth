@@ -1,11 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
-import {
-  cursorMode,
-  holdRichEditorModule,
-  modelCount,
-  targetId,
-} from './helpers/lazyEditorE2e';
+import { cursorMode, holdRichEditorModule, modelCount, targetId } from './helpers/lazyEditorE2e';
 
 /**
  * 富文本内核加载窗口（R1）：路由扣住模块，begin 已登记但编辑器未 attach。

@@ -149,7 +149,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
         shortcutGateAllows({
           editableAtCapture: false,
           uiModalOpen: false,
-        editInputPending: false,
+          editInputPending: false,
           target: plainTarget,
           key,
         }),
@@ -234,8 +234,13 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
 
   it('target 为 null / 无 closest → 不抛错且 true', () => {
     expect(
-      shortcutGateAllows({ editableAtCapture: false, uiModalOpen: false,
-        editInputPending: false, target: null, key: 'v' }),
+      shortcutGateAllows({
+        editableAtCapture: false,
+        uiModalOpen: false,
+        editInputPending: false,
+        target: null,
+        key: 'v',
+      }),
     ).toBe(true);
     // plainTarget 无 closest 方法（document 等非 Element 目标同形态）
     expect(

@@ -12,7 +12,9 @@ describe('ClipboardService 加载窗口闸门', () => {
         toJSON: () => ({ id: 'w1', type: 'SHAPE' }),
       })),
     };
-    const vmEngine = { getVmById: vi.fn(() => ({ getBounds: () => ({ x: 0, y: 0, width: 1, height: 1 }) })) };
+    const vmEngine = {
+      getVmById: vi.fn(() => ({ getBounds: () => ({ x: 0, y: 0, width: 1, height: 1 }) })),
+    };
     const selector = { selected$: new BehaviorSubject(['w1']), setSelected: vi.fn() };
     const viewport = { editable$: new BehaviorSubject(true) };
     const history = { stopCapturing: vi.fn() };

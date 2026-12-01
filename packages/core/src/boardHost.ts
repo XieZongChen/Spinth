@@ -137,6 +137,8 @@ export interface IBoardTeardownHost extends IBoardServices {
   registry: ServiceRegistry;
   initialized: boolean;
   disposed: boolean;
+  /** 启动 idle 富文本预取取消函数（未调度/只读为 null） */
+  cancelRichEditorPrefetch: (() => void) | null;
   cullingForgetSub: { unsubscribe(): void } | null;
   /** gridSnap localStorage 持久化订阅（boardAssemblyInteraction 存入、teardown 退订） */
   gridSnapPersistSub: { unsubscribe(): void } | null;

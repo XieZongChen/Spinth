@@ -116,6 +116,7 @@ export type BoardInternalMember =
   | 'group'
   | 'textService'
   | 'editingService'
+  | 'cancelRichEditorPrefetch'
   | 'lineService'
   | 'penService'
   | 'eraserService'

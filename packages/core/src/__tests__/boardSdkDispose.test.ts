@@ -32,13 +32,16 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     const sdk = new BoardSDK();
     const w = sdk as unknown as Record<string, unknown>;
     const editingExit = vi.fn();
+    const cancelPrefetch = vi.fn();
     w.editingService = { exitActive: editingExit, dispose: vi.fn() };
+    w.cancelRichEditorPrefetch = cancelPrefetch;
     w.keyboard = { dispose: vi.fn() };
     w.clipboard = { dispose: vi.fn() };
     w.layer = { dispose: vi.fn() };
     w.registry = { dispose: vi.fn() };
     sdk.dispose();
     expect(editingExit).toHaveBeenCalledTimes(1);
+    expect(cancelPrefetch).toHaveBeenCalledTimes(1);
     expect(() => sdk.dispose()).not.toThrow(); // 幂等
     expect(editingExit).toHaveBeenCalledTimes(1); // 二次不再执行
   });

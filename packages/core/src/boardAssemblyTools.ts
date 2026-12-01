@@ -75,55 +75,59 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.network = new NetworkService({ blockOnOffline: !!config.wsUrl });
   sdk.network.initialize();
 
-  sdk.keyboard = new KeyboardService(sdk.viewport!, {
-    setCursorMode: (mode) => sdk.setCursorMode(mode),
-    zoomIn: () => sdk.zoomIn(),
-    zoomOut: () => sdk.zoomOut(),
-    zoomTo100: () => sdk.setPageScale(1, undefined, true),
-    zoomToFit: () => sdk.zoomToFit(),
-    undo: () => {
-      if (sdk.viewport!.editable$.value) sdk.undo();
+  sdk.keyboard = new KeyboardService(
+    sdk.viewport!,
+    {
+      setCursorMode: (mode) => sdk.setCursorMode(mode),
+      zoomIn: () => sdk.zoomIn(),
+      zoomOut: () => sdk.zoomOut(),
+      zoomTo100: () => sdk.setPageScale(1, undefined, true),
+      zoomToFit: () => sdk.zoomToFit(),
+      undo: () => {
+        if (sdk.viewport!.editable$.value) sdk.undo();
+      },
+      redo: () => {
+        if (sdk.viewport!.editable$.value) sdk.redo();
+      },
+      removeSelected: () => {
+        if (sdk.viewport!.editable$.value) sdk.removeSelected();
+      },
+      clearSelection: () => {
+        // 加载窗口：Esc 的唯一语义是退出待 attach 的会话（空文本策略照常）
+        if (sdk.editingService?.richAttachPending) {
+          sdk.editingService.exitActive();
+          return;
+        }
+        sdk.selector?.setSelected([]);
+        sdk.setCursorMode('cursor');
+      },
+      bringForward: () => {
+        if (sdk.viewport!.editable$.value) sdk.bringForward();
+      },
+      sendBackward: () => {
+        if (sdk.viewport!.editable$.value) sdk.sendBackward();
+      },
+      bringToFront: () => {
+        if (sdk.viewport!.editable$.value) sdk.bringToFront();
+      },
+      sendToBack: () => {
+        if (sdk.viewport!.editable$.value) sdk.sendToBack();
+      },
+      groupSelection: () => {
+        if (sdk.viewport!.editable$.value) sdk.groupSelection();
+      },
+      ungroupSelection: () => {
+        if (sdk.viewport!.editable$.value) sdk.ungroupSelection();
+      },
+      nudge: (dx, dy, shift) => sdk.commands.nudgeSelected(dx, dy, shift),
+      eraserSize: (delta) => sdk.eraserService?.adjustRadius(delta),
+      mindAddChild: () => sdk.treeService?.addChild() ?? false,
+      mindAddSibling: () => sdk.treeService?.addSibling() ?? false,
+      mindNavigate: (key) => sdk.treeService?.navigate(key) ?? false,
+      treeToggleCollapse: () => sdk.treeService?.toggleCollapseFocused(),
     },
-    redo: () => {
-      if (sdk.viewport!.editable$.value) sdk.redo();
-    },
-    removeSelected: () => {
-      if (sdk.viewport!.editable$.value) sdk.removeSelected();
-    },
-    clearSelection: () => {
-      // 加载窗口：Esc 的唯一语义是退出待 attach 的会话（空文本策略照常）
-      if (sdk.editingService?.richAttachPending) {
-        sdk.editingService.exitActive();
-        return;
-      }
-      sdk.selector?.setSelected([]);
-      sdk.setCursorMode('cursor');
-    },
-    bringForward: () => {
-      if (sdk.viewport!.editable$.value) sdk.bringForward();
-    },
-    sendBackward: () => {
-      if (sdk.viewport!.editable$.value) sdk.sendBackward();
-    },
-    bringToFront: () => {
-      if (sdk.viewport!.editable$.value) sdk.bringToFront();
-    },
-    sendToBack: () => {
-      if (sdk.viewport!.editable$.value) sdk.sendToBack();
-    },
-    groupSelection: () => {
-      if (sdk.viewport!.editable$.value) sdk.groupSelection();
-    },
-    ungroupSelection: () => {
-      if (sdk.viewport!.editable$.value) sdk.ungroupSelection();
-    },
-    nudge: (dx, dy, shift) => sdk.commands.nudgeSelected(dx, dy, shift),
-    eraserSize: (delta) => sdk.eraserService?.adjustRadius(delta),
-    mindAddChild: () => sdk.treeService?.addChild() ?? false,
-    mindAddSibling: () => sdk.treeService?.addSibling() ?? false,
-    mindNavigate: (key) => sdk.treeService?.navigate(key) ?? false,
-    treeToggleCollapse: () => sdk.treeService?.toggleCollapseFocused(),
-  }, () => sdk.editingService?.richAttachPending ?? false);
+    () => sdk.editingService?.richAttachPending ?? false,
+  );
   sdk.keyboard.isBlocked = () => sdk.network?.editBlocked$.value ?? false;
   // UI 模态浮层快捷键闸门（specs/a11y-closeout §5.5/§13.5-1）：右键菜单或
   // 宿主浮层（项目菜单/存储面板）任一开着，hotkeys 全静默（D3——菜单内容
