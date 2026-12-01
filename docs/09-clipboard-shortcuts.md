@@ -93,6 +93,9 @@ interface IShortcutDef {
 ### filter 闸门
 
 - contentEditable / INPUT / TEXTAREA 内不触发；TipTap `.ProseMirror` 区分编辑/选中态。
+- 富文本内核待 attach（`richAttachPending`，docs/17 §3.1）：编辑器尚未出现、焦点
+  仍在画布，闸门按 pending 判定——除 Esc 外全静默；Esc 退出会话。剪贴板
+  document 通道同窗口内 no-op（不建件、不改内部 buffer）。
 - UI 模态浮层（右键菜单 / 项目菜单 / 存储面板）开着时全静默——浮层内容基于打开
   瞬间的状态，撤销/删除会让它指向已失效对象；浮层内操作走浮层自身控件。闸门在
   `shortcutGateAllows` 纯函数（shortcuts.ts，真值表单测在彼）；来源双源取或：

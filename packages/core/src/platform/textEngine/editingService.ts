@@ -16,6 +16,7 @@ import {
 } from './richTextEditorLoader';
 import { PlainTextKernel } from './plainTextKernel';
 import { htmlToPlainText } from './plainText';
+import { isEditableTarget, isHostChromeTarget } from '../keyboard/shortcuts';
 
 /**
  * 统一编辑会话服务（docs/17）：跨控件编辑互斥 + 会话生命周期/节流单源。
@@ -48,6 +49,8 @@ export class EditingService extends Disposable implements IEditingService {
   private sessionGen = 0;
   private pendingUpdate: string | null = null;
   private throttleTimer = 0;
+  /** 待装载期点外退出监听（只在编辑器不存在时存在） */
+  private pendingPointerHandler: ((e: PointerEvent) => void) | null = null;
   readonly session$ = new Subject<void>();
 
   constructor(
@@ -68,7 +71,9 @@ export class EditingService extends Disposable implements IEditingService {
    * BehaviorSubject——订阅即推当前值，初始的空选区 / 初始工具不触发预取（前者
    * 天然为空，后者跳过首发射）。
    */
-  initialize(): void {
+  initialize(opts: { editable: boolean } = { editable: true }): void {
+    // 只读标签不进编辑：不订阅选区/工具，避免任何预取触发
+    if (!opts.editable) return;
     this.addDisposable(
       this.selector.selected$.subscribe((ids) => {
         if (ids.length > 0) this.richLoader.prefetch();
@@ -111,6 +116,10 @@ export class EditingService extends Disposable implements IEditingService {
     return this.session?.kernel ?? null;
   }
 
+  get richAttachPending(): boolean {
+    return this.session?.kernel === 'html' && this.richEditor === null;
+  }
+
   begin(descriptor: IEditSessionDescriptor): void {
     // 全局互斥：抢占前先干净退出旧会话——**同内核同目标除外**（IME 重入：
     // plain kernel 按 widgetId+nodeKey 短路不重建编辑器，保住合成会话）。
@@ -137,6 +146,7 @@ export class EditingService extends Disposable implements IEditingService {
         this.attachRichSession(this.ensureRichEditor(Ctor), descriptor);
       } else {
         this.attachWhenLoaded(descriptor, this.sessionGen);
+        this.armPendingOutsideExit();
       }
     } else {
       this.ensurePlainKernel().begin(descriptor);
@@ -153,6 +163,17 @@ export class EditingService extends Disposable implements IEditingService {
     void this.richLoader.load().then(
       (Ctor) => {
         if (!this.isCurrentSession(descriptor, gen)) return;
+        // 目标可能已被 Delete/undo/API 删掉：不 attach 到不存在的控件，丢弃会话
+        if (!this.engine.getModelById(descriptor.widgetId)) {
+          this.exitActive({ discard: true });
+          return;
+        }
+        // 用户已把焦点移到输入控件/宿主铬件：正常退出，不抢焦点
+        const active = typeof document !== 'undefined' ? document.activeElement : null;
+        if (isEditableTarget(active) || isHostChromeTarget(active)) {
+          this.exitActive();
+          return;
+        }
         this.attachRichSession(this.ensureRichEditor(Ctor), descriptor);
       },
       (err: unknown) => {
@@ -173,12 +194,14 @@ export class EditingService extends Disposable implements IEditingService {
    * 留隙）——量到框后重取一次，矩形没变 editor.move 不动，其余描述符零行为变化。
    */
   private attachRichSession(editor: RichTextEditor, d: IEditSessionDescriptor): void {
+    this.clearPendingOutsideExit();
     editor.attachAndRemember(d.getRect(), d.getContent(), 'edit', d.style as IEditorAttachStyle);
     d.onFrameChange?.(editor.layoutSize);
     editor.move(d.getRect());
   }
 
   exitActive(opts?: { discard?: boolean }): void {
+    this.clearPendingOutsideExit();
     const s = this.session;
     if (!s) return;
     const discard = opts?.discard ?? false;
@@ -215,6 +238,18 @@ export class EditingService extends Disposable implements IEditingService {
     // 项（autoHeight E2E：undo 一步高度不回）。「尾字与下一操作并项」的
     // 体验小账让位于 undo 裂项家族守卫（docs/05 §7 急切重路由同款不变量）
     this.session$.next();
+  }
+
+  private armPendingOutsideExit(): void {
+    if (this.pendingPointerHandler || typeof document === 'undefined') return;
+    this.pendingPointerHandler = () => this.exitActive();
+    document.addEventListener('pointerdown', this.pendingPointerHandler, true);
+  }
+
+  private clearPendingOutsideExit(): void {
+    if (!this.pendingPointerHandler || typeof document === 'undefined') return;
+    document.removeEventListener('pointerdown', this.pendingPointerHandler, true);
+    this.pendingPointerHandler = null;
   }
 
   private scheduleCommit(html: string): void {
@@ -263,6 +298,7 @@ export class EditingService extends Disposable implements IEditingService {
   }
 
   override dispose(): void {
+    this.clearPendingOutsideExit();
     if (this.throttleTimer) window.clearTimeout(this.throttleTimer);
     // 兜底：编辑中 dispose 也走统一退出序列（flush 尾字——原实现只清 timer 丢 pending）
     this.exitActive();

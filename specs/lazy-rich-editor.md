@@ -209,8 +209,8 @@ pwa 7）：
 - **待装载窗口只在冷路径出现**：预取尚未完成就进入 html 编辑。窗口内键入不
   缓冲、焦点在 attach 时才落到编辑器；`onEnter` 已清出画布文字而编辑框未出现，
   文本在窗口内不可见。
-- **焦点后到**：窗口内若用户已把焦点移到别处，attach 时的 `focus()` 会把焦点
-  拉回编辑器；随后点外即退出（内核既有的点外退出）。
+- **焦点后到**：attach 前校验 `document.activeElement`；焦点已移到输入控件或
+  宿主铬件时正常退出，不再把焦点拉回编辑器。
 - SW 预缓存仍在安装期后台拉取该 chunk（离线可用，属预期）；收益是它离开了首屏
   关键路径。
 - 浏览器可能缓存失败的动态 import，加载器的重试不保证成功；失败路径以退出
@@ -224,3 +224,17 @@ pwa 7）：
 2. 双击一个 TEXT 进入编辑并立即输入：文字落进编辑器，画布文字无残影。
 3. 弱网（Network 节流）下刷新并立刻双击 TEXT 输入：确认窗口期表现与 §6 一致。
 4. 只读标签打开同一文档：Network 里不出现 `tiptap-*.js`。
+
+## 8. 输入闸门（R1）
+
+窗口内焦点仍在画布，单靠 `isEditableTarget` 看不到“正在进入编辑”。本批将
+`richAttachPending` 作为一等状态接入闸门：
+
+- 快捷键：pending 时除 Esc 外全静默；Esc = `exitActive`（空文本策略照常）。
+- 剪贴板：copy/cut/paste、`pasteAt`、`copySelected` 全部 no-op。
+- 指针：pending 期 capture pointerdown 点外即退出；工具/撤销按钮/右键同款。
+- attach：目标 model 不存在 → `exitActive({ discard: true })`；焦点已移到输入
+  控件/铬件 → 正常退出；否则 attach，已就绪同步路径不变。
+- E2E：`page.route` 扣住 `richTextEditor`/tiptap 模块，主动放行；覆盖
+  Backspace/Delete、字母工具键、粘贴、Esc、点空白、API 删除六例。负向验证：
+  去掉 pending 闸门后 Backspace 例删件转红。

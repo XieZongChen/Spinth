@@ -2,10 +2,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { EditingService } from '../platform/textEngine/editingService';
-import {
-  getLoadedRichTextEditor,
-  loadRichTextEditor,
-} from '../platform/textEngine/richTextEditorLoader';
+import { richTextEditorLoader } from '../platform/textEngine/richTextEditorLoader';
 import type { IEditSessionDescriptor } from '../types';
 
 /**
@@ -53,11 +50,11 @@ function makeHarness() {
 
 describe('EditingService 统一编辑会话（docs/17）', () => {
   beforeAll(async () => {
-    await loadRichTextEditor();
+    await richTextEditorLoader.load();
   });
 
   it('内核已就绪：begin 同步 attach（不待微任务，docs/17 §3.1 快路径回归锁）', () => {
-    expect(getLoadedRichTextEditor()).not.toBeNull();
+    expect(richTextEditorLoader.loaded).not.toBeNull();
     const { svc, desc } = makeHarness();
     svc.begin(desc());
     const dom = document.querySelector<HTMLElement>('#spinth-text-layer > div');

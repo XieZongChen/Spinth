@@ -185,6 +185,8 @@ export interface IShortcutGateInput {
   /** UI 模态浮层（右键菜单 / 宿主面板）开着：全静默（D3——菜单内容基于打开
    *  瞬间的选中集，撤销/删除会让它指向已失效对象；菜单内操作走菜单项） */
   uiModalOpen: boolean;
+  /** html 编辑会话待 attach（加载窗口）：焦点仍在画布，除 Esc 外全静默 */
+  editInputPending: boolean;
   target: EventTarget | null;
   key: string;
 }
@@ -196,6 +198,9 @@ export interface IShortcutGateInput {
  * 动机：闸门规则真值表可单测（specs/a11y-closeout §5.8）。
  */
 export function shortcutGateAllows(input: IShortcutGateInput): boolean {
+  // 加载窗口：编辑器尚未出现，焦点仍在画布，isEditableTarget 看不到这段状态。
+  // 只放行 Esc（退出会话）；其余快捷键一律不生效，避免删件/切工具/粘贴。
+  if (input.editInputPending) return input.key === 'escape';
   if (input.editableAtCapture) return false;
   if (isEditableTarget(input.target)) return false;
   if (isHostChromeTarget(input.target)) return false;

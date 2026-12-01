@@ -63,7 +63,11 @@ function makeHarness() {
   const loader = new RichTextEditorLoader(importModule as never);
   const selected$ = new BehaviorSubject<string[]>([]);
   const cursorMode$ = new BehaviorSubject<string>('cursor');
-  const engine = { removeByIds: vi.fn() };
+  const engine = {
+    removeByIds: vi.fn(),
+    // 目标存在性校验（R1）：默认所有 widget id 都存在；缺模型用例单独覆盖
+    getModelById: vi.fn((id: string) => ({ id })),
+  };
   const selector = { setSelected: vi.fn(), selected$ };
   const history = { undo: vi.fn(), redo: vi.fn(), stopCapturing: vi.fn() };
   const svc = new EditingService(
@@ -272,6 +276,68 @@ describe('EditingService html 内核待装载（docs/17 §3.1）', () => {
   });
 });
 
+describe('EditingService 加载窗口输入闸门与 attach 校验（R1）', () => {
+  it('richAttachPending 从 begin 到 attach / 失效翻转', async () => {
+    const h = makeHarness();
+    h.svc.begin(h.desc());
+    expect(h.svc.richAttachPending).toBe(true);
+    h.settle();
+    await flush();
+    expect(h.svc.richAttachPending).toBe(false);
+    h.svc.exitActive();
+    expect(h.svc.richAttachPending).toBe(false);
+    h.svc.dispose();
+  });
+
+  it('目标模型已不存在：不 attach，discard 退出', async () => {
+    const h = makeHarness();
+    const onExit = vi.fn();
+    h.engine.getModelById.mockImplementation((() => undefined) as never);
+    h.svc.begin(h.desc({ onExit }));
+    h.settle();
+    await flush();
+    expect(calls).toEqual([]);
+    expect(FakeEditor.built).toBe(0);
+    expect(onExit).toHaveBeenCalledWith(false, { discarded: true });
+    expect(h.svc.editingWidgetId).toBeNull();
+    h.svc.dispose();
+  });
+
+  it('焦点已移到输入控件：正常退出、不 attach、不抢焦点', async () => {
+    const h = makeHarness();
+    const onExit = vi.fn();
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.focus();
+    try {
+      h.svc.begin(h.desc({ onExit }));
+      h.settle();
+      await flush();
+      expect(calls).toEqual([]);
+      expect(FakeEditor.built).toBe(0);
+      expect(onExit).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(input);
+    } finally {
+      input.remove();
+      h.svc.dispose();
+    }
+  });
+
+  it('待装载期点外 pointerdown：立即退出，加载后不 attach', async () => {
+    const h = makeHarness();
+    const onExit = vi.fn();
+    h.svc.begin(h.desc({ onExit }));
+    document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(h.svc.editingWidgetId).toBeNull();
+    expect(onExit).toHaveBeenCalledTimes(1);
+    h.settle();
+    await flush();
+    expect(calls).toEqual([]);
+    expect(FakeEditor.built).toBe(0);
+    h.svc.dispose();
+  });
+});
+
 describe('EditingService 内核预取订阅（选区 / 工具切换）', () => {
   /** 每次都失败的导入：失败会清缓存，调用次数即可观察每次预取 */
   function rejectingHarness() {
@@ -306,5 +372,14 @@ describe('EditingService 内核预取订阅（选区 / 工具切换）', () => {
     h.selected$.next(['w1']);
     h.cursorMode$.next('text');
     expect(h.importModule).toHaveBeenCalledTimes(0);
+  });
+
+  it('只读 initialize：不订阅，选区/工具变化零预取', () => {
+    const h = rejectingHarness();
+    h.svc.initialize({ editable: false });
+    h.selected$.next(['w1']);
+    h.cursorMode$.next('text');
+    expect(h.importModule).toHaveBeenCalledTimes(0);
+    h.svc.dispose();
   });
 });

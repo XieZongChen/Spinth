@@ -91,6 +91,11 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
       if (sdk.viewport!.editable$.value) sdk.removeSelected();
     },
     clearSelection: () => {
+      // 加载窗口：Esc 的唯一语义是退出待 attach 的会话（空文本策略照常）
+      if (sdk.editingService?.richAttachPending) {
+        sdk.editingService.exitActive();
+        return;
+      }
       sdk.selector?.setSelected([]);
       sdk.setCursorMode('cursor');
     },
@@ -118,7 +123,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     mindAddSibling: () => sdk.treeService?.addSibling() ?? false,
     mindNavigate: (key) => sdk.treeService?.navigate(key) ?? false,
     treeToggleCollapse: () => sdk.treeService?.toggleCollapseFocused(),
-  });
+  }, () => sdk.editingService?.richAttachPending ?? false);
   sdk.keyboard.isBlocked = () => sdk.network?.editBlocked$.value ?? false;
   // UI 模态浮层快捷键闸门（specs/a11y-closeout §5.5/§13.5-1）：右键菜单或
   // 宿主浮层（项目菜单/存储面板）任一开着，hotkeys 全静默（D3——菜单内容
@@ -138,6 +143,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     // 容器复制带子 / 粘贴重映射惰性解环（specs/container-frame §4.7）；级联复合查找
     // （specs/sequence-diagram §5.3）在下方时序图装配段合成，未合成时回落 frame
     () => sdk.cascade ?? sdk.frame,
+    () => sdk.editingService?.richAttachPending ?? false,
   );
   sdk.clipboard.initialize();
   sdk.clipboard.onPasteImage = (blob) => sdk.imageService?.pasteImage(blob);

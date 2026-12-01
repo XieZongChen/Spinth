@@ -103,6 +103,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: true,
         uiModalOpen: false,
+        editInputPending: false,
         target: plainTarget,
         key: 'z',
       }),
@@ -114,6 +115,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: inputTarget,
         key: 'z',
       }),
@@ -125,6 +127,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: true,
+        editInputPending: false,
         target: plainTarget,
         key: 'z',
       }),
@@ -133,6 +136,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: true,
+        editInputPending: false,
         target: plainTarget,
         key: 'meta',
       }),
@@ -145,6 +149,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
         shortcutGateAllows({
           editableAtCapture: false,
           uiModalOpen: false,
+        editInputPending: false,
           target: plainTarget,
           key,
         }),
@@ -157,6 +162,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: plainTarget,
         key: 'v',
       }),
@@ -165,6 +171,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: null,
         key: 'delete',
       }),
@@ -178,6 +185,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: chromeTarget(true),
         key: 'delete',
       }),
@@ -189,6 +197,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: chromeTarget(true),
         key: 'meta',
       }),
@@ -200,21 +209,40 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: chromeTarget(false),
         key: 'delete',
       }),
     ).toBe(true);
   });
 
+  it('加载窗口：除 Esc 外全静默，Esc 放行且优先于输入态', () => {
+    const base = {
+      editableAtCapture: false,
+      uiModalOpen: false,
+      editInputPending: true,
+      target: plainTarget,
+    };
+    expect(shortcutGateAllows({ ...base, key: 'delete' })).toBe(false);
+    expect(shortcutGateAllows({ ...base, key: 'v' })).toBe(false);
+    expect(shortcutGateAllows({ ...base, key: 'meta' })).toBe(false);
+    expect(shortcutGateAllows({ ...base, key: 'escape' })).toBe(true);
+    expect(
+      shortcutGateAllows({ ...base, editableAtCapture: true, target: inputTarget, key: 'escape' }),
+    ).toBe(true);
+  });
+
   it('target 为 null / 无 closest → 不抛错且 true', () => {
     expect(
-      shortcutGateAllows({ editableAtCapture: false, uiModalOpen: false, target: null, key: 'v' }),
+      shortcutGateAllows({ editableAtCapture: false, uiModalOpen: false,
+        editInputPending: false, target: null, key: 'v' }),
     ).toBe(true);
     // plainTarget 无 closest 方法（document 等非 Element 目标同形态）
     expect(
       shortcutGateAllows({
         editableAtCapture: false,
         uiModalOpen: false,
+        editInputPending: false,
         target: {} as EventTarget,
         key: 'v',
       }),

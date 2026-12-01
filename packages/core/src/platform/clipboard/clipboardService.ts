@@ -35,6 +35,8 @@ export class ClipboardService extends Disposable {
     /** 容器归属惰性获取（specs/container-frame §4.7）：null = 无容器语义
      *  （复制不展开、粘贴不重映射——既有单测桩零改动） */
     private getFrames: () => IFrameLookup | null = () => null,
+    /** html 会话待 attach（加载窗口）：所有剪贴板入口直接 no-op */
+    private readonly isEditInputPending: () => boolean = () => false,
   ) {
     super();
   }
@@ -61,6 +63,7 @@ export class ClipboardService extends Disposable {
   }
 
   private handleCopy(e: ClipboardEvent, isCut: boolean): void {
+    if (this.isEditInputPending()) return;
     if (!this.viewport.editable$.value) return;
     // 输入态守卫：富文本编辑器/INPUT 内的 Cmd+C/X
     // 是文字操作——不劫持、不污染内部 buffer；cut 分支若漏此守卫会把被编辑
@@ -95,6 +98,7 @@ export class ClipboardService extends Disposable {
   onPasteImage: ((blob: Blob) => void) | null = null;
 
   private handlePaste(e: ClipboardEvent): void {
+    if (this.isEditInputPending()) return;
     if (!this.viewport.editable$.value) return;
     // 输入态守卫（同款）：编辑器/INPUT 内粘贴是文字操作，不建画布件
     if (isEditableTarget(e.target)) return;
@@ -131,6 +135,7 @@ export class ClipboardService extends Disposable {
 
   /** SDK 命令入口（右键菜单等 UI 调用；接鼠标落点） */
   pasteAt(target: { x: number; y: number }): void {
+    if (this.isEditInputPending()) return;
     if (!this.viewport.editable$.value) return;
     if (!this.buffer) return;
     this.pasteSnapshots(this.buffer, target);
@@ -248,6 +253,7 @@ export class ClipboardService extends Disposable {
 
   /** 程序化复制（右键菜单用）：建内部缓冲 + 尽力写系统剪贴板 */
   async copySelected(isCut = false): Promise<void> {
+    if (this.isEditInputPending()) return;
     if (!this.viewport.editable$.value) return;
     const ids = this.expandForCopy(this.selector.selected$.value);
     if (ids.length === 0) return;

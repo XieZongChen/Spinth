@@ -382,6 +382,8 @@ export interface IEditingService {
   readonly editingWidgetId: string | null;
   /** 活动内核（无会话 null）——键位分流/手柄守卫用 */
   readonly activeKernel: EditKernelKind | null;
+  /** html 会话已登记但编辑器尚未 attach（加载窗口；docs/17 §3.1） */
+  readonly richAttachPending: boolean;
   /** 会话开始/结束广播（手柄守卫/选区框/awareness 跟随的重算触发器） */
   readonly session$: Subject<void>;
 }

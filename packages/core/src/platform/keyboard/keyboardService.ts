@@ -43,6 +43,8 @@ export class KeyboardService extends Disposable {
   constructor(
     private viewport: IViewportService,
     private handlers: IShortcutHandlers,
+    /** 加载窗口查询（组合根注入 editingService.richAttachPending；缺省 false） */
+    private readonly isEditInputPending: () => boolean = () => false,
   ) {
     super();
   }
@@ -54,6 +56,7 @@ export class KeyboardService extends Disposable {
       shortcutGateAllows({
         editableAtCapture: this.editableAtCapture,
         uiModalOpen: this.isUiModalOpen(),
+        editInputPending: this.isEditInputPending(),
         target: event.target,
         key: (event.key ?? '').toLowerCase(),
       });

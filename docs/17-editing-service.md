@@ -108,6 +108,19 @@ onExit → 内核 detach`。
   会话，不留「有会话无编辑器」的状态。窗口内键入不缓冲，焦点在 attach 时才
   落到编辑器；`onEnter` 已清出画布文字而编辑框尚未出现，文本在窗口内不可见。
 
+**加载窗口输入闸门**（`richAttachPending`）：
+
+- 键盘：pending 时焦点仍在画布，`shortcutGateAllows` 只看 DOM 焦点看不到这段
+  状态；闸门显式判 pending——除 Esc 外全部快捷键不生效，Esc 走 `exitActive`
+  （空文本策略照常）。避免 Backspace 删目标、字母切工具、Cmd+V 建件。
+- 剪贴板：document 级 copy/cut/paste 与 `pasteAt` / `copySelected` 在 pending
+  时一律 no-op（不建件、不改内部 buffer、不碰系统剪贴板）。
+- 点外：pending 期挂 capture `pointerdown`，任意点外（画布空白、工具、撤销
+  按钮、右键）立即退出；加载完成后不 attach、不抢焦点。
+- attach 前校验：目标 model 仍存在；`document.activeElement` 不是输入控件 /
+  宿主铬件；否则正常退出或 `exitActive({ discard: true })`。已就绪的同步路径
+  不经过这些分支，逐帧行为不变。
+
 ## 4. profile 与 per-实例排版
 
 - 每个控件类型一个 profile 工厂 `styleOf(model) => style`，收编编辑视觉常量。
