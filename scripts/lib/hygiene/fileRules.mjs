@@ -24,6 +24,9 @@ export const genericRules = [
 /** 逐文件豁免（按 reason 精确匹配） */
 export const FILE_EXEMPTIONS = new Map([['THIRD_PARTY_NOTICES.md', new Set(['邮箱地址'])]]);
 
+/** 一次性脚本/扫描产物目录（staged 模式也拦截） */
+export const isCacheScratch = (file) => file.startsWith('.cache/');
+
 export const docsRules = [
   {
     re: /^\s*#{1,6}\s*(?:\d+[.、]\s*)?(?:变更记录|更新记录|历史记录|验收记录|实施记录)(?:\s|$|[（(：:])/m,

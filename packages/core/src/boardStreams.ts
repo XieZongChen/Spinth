@@ -18,7 +18,7 @@ import type { IBoardStreamHost } from './boardHost';
 export class BoardOutputs {
   constructor(private readonly host: IBoardStreamHost) {}
 
-  /** 组装前输出流兜底（批 B：bridge 订阅早于 composeBoard 完成——null 服务
+  /** 组装前输出流兜底（组装完成前：bridge 订阅早于 composeBoard 完成——null 服务
    *  读 getter 曾整树崩（ghostSuppressed/editBlocked 族）；各流返回与
    *  真实初值同源的 BehaviorSubject，组装完成后真值流接管（订阅方拿到的是
    *  fallback 实例的消费者在组装完成前已存在的极早期 bridge 订阅——react
@@ -88,7 +88,7 @@ export class BoardOutputs {
   }
 
   /** 物理断网（阻断编辑；ws 断连仅提示不阻断——docs/10 §4）。组装前兜底
-   *  false（批 B：bridge 订阅早于 boardCompletion 完成） */
+   *  false（组装完成前：bridge 订阅早于 boardCompletion 完成） */
   get editBlocked$() {
     if (this.host.network) return this.host.network.editBlocked$;
     this.editBlockedFallback ??= new BehaviorSubject<boolean>(false);
@@ -144,7 +144,7 @@ export class BoardOutputs {
   private gridSnapFallback: BehaviorSubject<boolean> | null = null;
 
   get contextMenuOptions$(): BehaviorSubject<IContextMenuState> {
-    // 组装前兜底（批 B 输出流族最后一员）：静止菜单
+    // 组装前兜底（组装完成前输出流族最后一员）：静止菜单
     if (this.host.contextMenu) return this.host.contextMenu.options$;
     this.ctxMenuFallback ??= new BehaviorSubject<IContextMenuState>({
       show: false,
@@ -166,7 +166,7 @@ export class BoardOutputs {
   }
 
   /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（幽灵 DOM 化）。
-   *  批 B 三分后组装在 boardComposition、bridge 订阅可能早于组装完成——
+   *  组装体拆分后组装在 boardComposition、bridge 订阅可能早于组装完成——
    *  BehaviorSubject(false) 兜底（treeService 就绪后返回真值流） */
   get mindGhostSuppressed$(): import('rxjs').BehaviorSubject<boolean> {
     if (this.host.treeService) return this.host.treeService.ghostSuppressed$;
@@ -176,7 +176,7 @@ export class BoardOutputs {
   private mindGhostFallback: BehaviorSubject<boolean> | null = null;
 
   /** 脑图焦点节点变化（导航/建删/点击落点——AddButtons 重算触发器之一）。
-   *  组装前兜底 dead Subject（批 B 同 mindGhostSuppressed） */
+   *  组装前兜底 dead Subject（组装完成前同 mindGhostSuppressed） */
   get mindFocusChanged$(): Subject<void> {
     if (this.host.treeService) return this.host.treeService.focusChanged$;
     this.mindFocusFallback ??= new Subject<void>();

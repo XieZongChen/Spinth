@@ -17,9 +17,16 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { deniedPaths, docsRules, FILE_EXEMPTIONS, genericRules } from './lib/hygiene/fileRules.mjs';
+import {
+  deniedPaths,
+  docsRules,
+  FILE_EXEMPTIONS,
+  genericRules,
+  isCacheScratch,
+} from './lib/hygiene/fileRules.mjs';
 import { countTraceDates } from './lib/hygiene/dateRule.mjs';
 import { countTestTitleTraces } from './lib/hygiene/testTitleRule.mjs';
+import { countCommentProcessTraces } from './lib/hygiene/processRule.mjs';
 import { loadLocalRules } from './lib/hygiene/localRules.mjs';
 import { runSelfTest } from './lib/hygiene/selfTest.mjs';
 
@@ -88,6 +95,7 @@ function main() {
   const findings = [];
   const traceFindings = [];
   const titleFindings = [];
+  const processFindings = [];
   const seen = new Set();
   const add = (file, reason) => {
     const key = `${file}\0${reason}`;
@@ -99,6 +107,9 @@ function main() {
   for (const file of listFiles()) {
     // 扫描器/规则模块自身包含规则字面量，跳过内容扫描以免自匹配。
     if (file === 'scripts/check-hygiene.mjs' || file.startsWith('scripts/lib/hygiene/')) continue;
+    if (STAGED && isCacheScratch(file)) {
+      add(file, '.cache 一次性脚本/扫描产物不入库');
+    }
     for (const rule of [...deniedPaths, ...localPathRules]) {
       if (rule.re.test(file)) add(file, rule.reason);
     }
@@ -106,6 +117,7 @@ function main() {
     if (text === null) continue;
     for (const hit of countTraceDates(file, text)) traceFindings.push({ file, ...hit });
     for (const hit of countTestTitleTraces(file, text)) titleFindings.push({ file, ...hit });
+    for (const hit of countCommentProcessTraces(file, text)) processFindings.push({ file, ...hit });
     const isDoc = file.startsWith('docs/') || file === 'AGENTS.md';
     const scopedRules = localScopedRules
       .filter((s) => file.startsWith(s.prefix))
@@ -123,7 +135,12 @@ function main() {
     }
   }
 
-  if (findings.length === 0 && traceFindings.length === 0 && titleFindings.length === 0) {
+  if (
+    findings.length === 0 &&
+    traceFindings.length === 0 &&
+    titleFindings.length === 0 &&
+    processFindings.length === 0
+  ) {
     console.log(`[hygiene] OK (${STAGED ? 'staged' : 'tracked'} files)`);
     return;
   }
@@ -150,6 +167,13 @@ function main() {
       console.error(`  - ${file}:${line}: ${snippet}`);
     }
     console.error('[hygiene] 测试标题只描述行为与断言；过程信息写入 specs/ 或 git 提交信息。');
+  }
+  if (processFindings.length > 0) {
+    console.error('[hygiene] 注释含批次/过程编号或残句：');
+    for (const { file, line, snippet } of processFindings) {
+      console.error(`  - ${file}:${line}: ${snippet}`);
+    }
+    console.error('[hygiene] 保留“为什么”，删掉批次/轮次与孤立括号。');
   }
   process.exitCode = 1;
 }

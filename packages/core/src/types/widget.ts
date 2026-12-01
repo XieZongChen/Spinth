@@ -34,7 +34,7 @@ export const LineTypeSchema = z.enum(['STRAIGHT', 'ELBOWED', 'CURVE']);
 export type LineType = z.infer<typeof LineTypeSchema>;
 export type ShapeType = z.infer<typeof ShapeTypeSchema>;
 
-/** 排版 override 字段（docs/17 §4 per-实例排版，打磨批 A）：optional 无 default——
+/** 排版 override 字段（docs/17 §4 per-实例排版）：optional 无 default——
  *  老文档零迁移；编辑器 profile 与渲染 Vm 同源消费「override → 控件常量默认」 */
 export const TypoFields = {
   fontSize: z.number().optional(),
@@ -42,7 +42,7 @@ export const TypoFields = {
   textColor: z.string().optional(),
   align: z.enum(['left', 'center', 'right']).optional(),
   /** 行高（倍数，1.5 = 1.5×fontSize）。LINE 不引用：编辑/渲染经 LINE_TEXT_LINE_HEIGHT
-   *  常量同源（批 C 顺修），但连线文字单行居多不暴露 per-实例 */
+   *  常量同源，但连线文字单行居多不暴露 per-实例 */
   lineHeight: z.number().optional(),
 } as const;
 

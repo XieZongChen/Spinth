@@ -88,7 +88,7 @@ export function App() {
           h1 sr-only 供屏读页面级定位 */}
       <h1 className="sr-only">spinth 白板</h1>
       <Announcer />
-      {/* 安全区（批次 B W3）：pt 垫高 safe-top（内容区仍 44，M1 不回归）、
+      {/* 安全区（安全区）：pt 垫高 safe-top（内容区仍 44，M1 不回归）、
           左右内边距计 safe-left/right；<380 紧凑变体（max-[379px]，不用 419——
           390 的 M1 依赖胶囊截断，断点覆盖 390 基线即漂，specs/a11y-closeout §7.3） */}
       <header className="z-20 flex h-[calc(2.75rem+var(--spinth-safe-top))] shrink-0 items-center justify-between border-b border-edge bg-surface pt-[var(--spinth-safe-top)] pl-[calc(1rem+var(--spinth-safe-left))] pr-[calc(1rem+var(--spinth-safe-right))] max-[379px]:pl-[calc(0.5rem+var(--spinth-safe-left))] max-[379px]:pr-[calc(0.5rem+var(--spinth-safe-right))]">

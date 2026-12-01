@@ -95,7 +95,7 @@ export class LineTextEditor extends Disposable {
       },
       getContent: () => (plain.trim() ? data.text : '<p></p>'),
       style: {
-        // per-实例排版 override（docs/17 §4 打磨批 A）：model 字段 → 常量默认
+        // per-实例排版 override（docs/17 §4 per-实例排版）：model 字段 → 常量默认
         fontSize: data.fontSize ?? LINE_TEXT_FONT_SIZE,
         color: data.textColor ?? defaultLineTextColor(),
         lineHeight: LINE_TEXT_LINE_HEIGHT,

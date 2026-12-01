@@ -25,7 +25,7 @@ const REFERENCE_TYPES = new Set(TYPES_WHERE('referenceable'));
 /** 吸附阈值：6 屏幕像素（换算世界坐标） */
 const ADSORB_DISTANCE_SCREEN = 6;
 /** 深缩放保护：阈值 < 1 世界单位（zoom > 6x）时跳过吸附——阈值已小于 1 世界
- *  像素，吸附只剩幻影抖动（既有设计先例，误差修复批 A2 一并收口） */
+ *  像素，吸附只剩幻影抖动（既有设计先例，误差修复一并收口） */
 const MIN_ADSORB_DISTANCE_WORLD = 1;
 
 /**

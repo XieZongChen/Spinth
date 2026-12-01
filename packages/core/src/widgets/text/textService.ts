@@ -282,7 +282,7 @@ export class TextService extends Disposable {
     this.styleWatch = null;
   }
 
-  /** 外部改排版后的高度重排（docs/17 §4 打磨批 B：ActionBar 改字号/切图形类型时
+  /** 外部改排版后的高度重排（docs/17 §4 per-实例排版：ActionBar 改字号/切图形类型时
    *  调用——autoHeight 只在编辑提交路径触发，外部改排版需显式重测。SHAPE 闸门
    *  读模型事实：autoHeight 开（默认）才重排，关着的形状高度恒用户控制） */
   reflowHeight(id: string): void {

@@ -130,7 +130,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
         }`}
       >
         <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden />
-        {/* <380 仅圆点（紧凑顶栏，批次 B W3）：aria-label 已含「已保存/保存失败」
+        {/* <380 仅圆点（紧凑顶栏）：aria-label 已含「已保存/保存失败」
             状态，可访问名不随文本隐藏丢失 */}
         <span className="max-[379px]:hidden">{label}</span>
       </button>

@@ -16,7 +16,7 @@ import { exportPNG as exportPNGImpl } from './exportCommand';
 import { danglingLineIds } from './widgets/line/linePrune';
 
 /**
- * BoardSDK 命令区（· app.ts 三分批 A）：原门面 856-1192 行
+ * BoardSDK 命令区（app.ts 命令区拆分）：原门面 856-1192 行
  * 命令方法整体迁出——BoardSDK 保留同名单行委托（公开 API 与桩测注入面零改动）。
  * ctx 是宿主 BoardSDK 的窄引用（服务字段直读——组装完成即非空，访问式与原
  * 门面 optional chaining 等价）。

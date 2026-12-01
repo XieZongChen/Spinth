@@ -109,7 +109,7 @@ describe('EditingService 统一编辑会话（docs/17）', () => {
     svc.dispose();
   });
 
-  it('同内核同目标重入：不触发抢占退出（IME 合成会话保护，批 3 契约）', () => {
+  it('同内核同目标重入：不触发抢占退出（IME 合成会话保护，同内核同目标重入契约，docs/17 §3）', () => {
     const { svc, desc } = makeHarness();
     const exitA = vi.fn();
     svc.begin(desc({ nodeKey: 'n1', onExit: exitA }));

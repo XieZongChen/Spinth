@@ -37,7 +37,7 @@ export interface ITextEditStyle {
   align: 'left' | 'center' | 'right';
 }
 
-/** 编辑样式按控件类型分流 + per-实例排版 override（docs/17 §4 打磨批 A：
+/** 编辑样式按控件类型分流 + per-实例排版 override（docs/17 §4 per-实例排版：
  *  STICKY 与 TEXT 共用编辑会话，内边距分流量；fontSize/textColor/lineHeight 读
  *  model 可选字段 → 控件常量默认——与渲染 Vm 的 resolveTextStyle 同源语义；
  *  SHAPE 分支（docs/17 §6）：图形常量 + align 默认 center（与渲染对称） */

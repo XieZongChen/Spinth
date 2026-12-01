@@ -30,7 +30,7 @@ export const TEXT_LINE_HEIGHT = 1.5;
 export const TEXT_MIN_WIDTH = 40;
 export const TEXT_PADDING = 8;
 /** 点击创建的默认控件宽（文字元素特性：初始容纳一行标题/短句——曾 40+16=56
- *  窄框致密集换行，挂账清理批 C1；各元素默认尺寸矩阵见 docs/17） */
+ *  窄框致密集换行，挂账清理；各元素默认尺寸矩阵见 docs/17） */
 export const TEXT_DEFAULT_WIDTH = 240;
 
 /** HTML → 纯文本（自本文件收单源至 platform/textEngine/plainText.ts，

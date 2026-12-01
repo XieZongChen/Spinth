@@ -16,7 +16,7 @@ export interface IActionBarOption {
   icon?: string;
   /** 色块选项的 hex 渲染色 */
   swatch?: string;
-  /** 文本选项的显示字（字号档位等数字型值，docs/17 §4 排版打磨批 B） */
+  /** 文本选项的显示字（字号档位等数字型值，docs/17 §4 per-实例排版） */
   text?: string;
 }
 

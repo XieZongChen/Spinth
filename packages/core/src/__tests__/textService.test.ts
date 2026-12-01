@@ -63,7 +63,7 @@ function makeHarness() {
   return { svc, model, vm, descriptors, exits, styleWatchHandlers, added, selector };
 }
 
-describe('textService descriptor 工厂（docs/17 批 1）', () => {
+describe('textService descriptor 工厂（docs/17 §2）', () => {
   it('enterEdit：向 EditingService 声明 delete-widget 空文本策略 + 默认排版 style', () => {
     const h = makeHarness();
     h.svc.enterEdit('w1');

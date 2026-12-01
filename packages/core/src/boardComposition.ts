@@ -9,10 +9,10 @@ import { scheduleMaintenance } from './boardMaintenanceSchedule';
 import { scheduleRichEditorPrefetchFor } from './platform/textEngine/richTextEditorLoader';
 
 /**
- * BoardSDK 组装体（· app.ts 三分批 B）：原 initialize()
+ * BoardSDK 组装体（app.ts 组装体拆分）：原 initialize()
  * 275 行组装+接线整体迁出——时序注释原样保留（组装时序是语义：vmEngine 先于
  * engine.initialize 订阅、横切订阅先于恢复数据到达……见各段注释）。
- * sdk 即宿主门面（组装即字段赋值过程——批 B 以 friend 函数形式访问 private
+ * sdk 即宿主门面（组装即字段赋值过程——组装体以 friend 函数形式访问 private
  * 字段；非公开 API，BoardSDK.initialize 是唯一调用方）。
  *
  * 装配阶段拆分（specs/split-large-files §4.9）：各阶段本体在 boardAssembly*

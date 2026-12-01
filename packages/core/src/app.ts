@@ -84,12 +84,12 @@ import type { TreeOrientation } from './types/tree';
  * 本文件只留字段、生命周期与单行委托。
  */
 export class BoardSDK extends BoardFacade implements IBoardCommandHost {
-  // ---------- @internal 组装/命令层（批 B 三分）共享服务字段 ----------
+  // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
   // 原逐字段重复的 @internal 注释合并为本区块头（specs/api-surface Step 5）。
   // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
   // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
   registry = new ServiceRegistry();
-  /** 命令区实现（批 A 三分）——委托面在 BoardFacade 基类 */
+  /** 命令区实现（命令区）——委托面在 BoardFacade 基类 */
   readonly commands = new BoardCommands(this);
   /** 输出流区实现（specs/api-surface Step 2）——委托面在 BoardFacade 基类；
    *  构造器只存宿主引用（类字段初始化顺序 = 声明顺序，此刻服务字段尚 null） */
@@ -170,7 +170,7 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
         throw new DOMException('BoardSDK.initialize aborted', 'AbortError');
       }
     };
-    // 组装体在 boardComposition.ts（批 B 三分）——async：内部含 engine/
+    // 组装体在 boardComposition.ts（组装区）——async：内部含 engine/
     // viewport 的 await；时序语义注释见彼处
     await composeBoard(this, config, root, throwIfAborted);
   }
@@ -278,10 +278,10 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
     disposeBoard(this);
   }
 
-  /** @internal 组装/命令层（批 B 三分）共享字段 */
+  /** @internal 组装/命令层（组装区）共享字段 */
   disposed = false;
-  /** @internal 组装/命令层（批 B 三分）共享字段 */
+  /** @internal 组装/命令层（组装区）共享字段 */
   cullingForgetSub: { unsubscribe(): void } | null = null;
-  /** @internal 组装/命令层（批 B 三分）共享字段（gridSnap 持久化订阅） */
+  /** @internal 组装/命令层（组装区）共享字段（gridSnap 持久化订阅） */
   gridSnapPersistSub: { unsubscribe(): void } | null = null;
 }
