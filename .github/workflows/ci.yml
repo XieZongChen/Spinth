@@ -77,6 +77,9 @@ jobs:
       - name: typecheck
         run: pnpm typecheck
 
+      - name: 文档锚点检查
+        run: node scripts/check-doc-refs.mjs
+
       - name: 单测（core / react）
         run: pnpm -r test
 

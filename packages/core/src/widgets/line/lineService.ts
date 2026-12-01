@@ -206,7 +206,7 @@ export class LineService extends Disposable {
     this.addDisposable(
       this.selector.selected$.subscribe((ids) => this.overlay?.refreshHandles(ids)),
     );
-    // 解绑（docs/08 §8）：锚定形状被删 → 该端锚定字段置空，端点保持原位；
+    // 解绑（docs/08 §3）：锚定形状被删 → 该端锚定字段置空，端点保持原位；
     // 与删除同处 500ms 捕获窗（UndoManager 默认）→ 合并为一个撤销单元
     this.addDisposable(
       this.engine.onModelRemoved$.subscribe((ids) => this.anchorFollow?.unbindFrom(ids)),
