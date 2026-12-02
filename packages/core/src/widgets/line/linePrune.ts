@@ -1,4 +1,4 @@
-import type { ILineAnchorData } from './lineQuickAdd';
+import type { ILineAnchorData } from './draw/lineQuickAdd';
 
 /**
  * 悬空连线扫描与清理（specs/flowchart-closeout §7.6，G-09）：

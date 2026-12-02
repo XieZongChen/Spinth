@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LineSelectHandles } from '../widgets/line/lineSelectHandles';
+import { LineSelectHandles } from '../widgets/line/handles/lineSelectHandles';
 import type { LineVm } from '../widgets/line/lineVm';
 
 /**

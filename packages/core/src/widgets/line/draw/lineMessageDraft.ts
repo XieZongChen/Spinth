@@ -1,17 +1,17 @@
-import { genId } from '../../utils/id';
-import type { IDataEngineService, IVmEngineService, LineType } from '../../types';
-import type { IAxisAnchor } from '../../types/base';
-import type { IHostGeom, IPoint } from '../../common/geometry';
-import { routeSelfLoop, type JoinDir } from './route/lineMath';
-import { nodeAnchorPoint } from './route/lineGeometry';
+import { genId } from '../../../utils/id';
+import type { IDataEngineService, IVmEngineService, LineType } from '../../../types';
+import type { IAxisAnchor } from '../../../types/base';
+import type { IHostGeom, IPoint } from '../../../common/geometry';
+import { routeSelfLoop, type JoinDir } from '../route/lineMath';
+import { nodeAnchorPoint } from '../route/lineGeometry';
 import {
   axisAnchorWithInset,
   axisPortFor,
   normalizeMessageJoins,
   type ILineDrawPolicy,
-} from './anchor/lineAxisAnchor';
-import { selfLoopSpanOf } from './route/lineSelfLoopSpan';
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
+} from '../anchor/lineAxisAnchor';
+import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
+import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 
 /**
  * 消息拉线路径（specs/sequence-diagram §4.4 / §4.6）：有拉线策略时，

@@ -1,12 +1,12 @@
-import { Disposable } from '../../base/disposable';
-import type { IHostGeom, IRect } from '../../common/geometry';
+import { Disposable } from '../../../base/disposable';
+import type { IHostGeom, IRect } from '../../../common/geometry';
 import type {
   IDataEngineService,
   IHistoryService,
   IVmEngineService,
   IViewportService,
-} from '../../types';
-import { quantizeGrid } from '../../common/grid';
+} from '../../../types';
+import { quantizeGrid } from '../../../common/grid';
 import {
   anchorOf,
   collectRouteObstacles,
@@ -17,13 +17,13 @@ import {
   r2,
   routeElbow,
   type JoinDir,
-} from './route/lineMath';
-import { resolveAnchorPick } from './anchor/lineAxisAnchor';
-import { selfLoopSpanOf } from './route/lineSelfLoopSpan';
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
-import type { LineVm } from './lineVm';
-import type { LineHoverOverlay } from './hover/lineHoverOverlay';
-import type { ILineAnchorData } from './lineQuickAdd';
+} from '../route/lineMath';
+import { resolveAnchorPick } from '../anchor/lineAxisAnchor';
+import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
+import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
+import type { LineVm } from '../lineVm';
+import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
+import type { ILineAnchorData } from '../draw/lineQuickAdd';
 /**
  * 端点拖拽协作者（自 lineService 拆出， A1 整理5）：
  * 单选连线拖端点手柄重锚定 / 拖离解绑。previewRoute 视觉预览 +

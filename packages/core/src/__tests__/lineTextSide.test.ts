@@ -4,9 +4,9 @@ import {
   computeLineTextKnockout,
   KNOCKOUT_PADDING,
   textAnchorOf,
-} from '../widgets/line/lineVmText';
+} from '../widgets/line/text/lineVmText';
 import { hitTestLineText } from '../widgets/line/lineVmHit';
-import { LineTextEditor, type ILineEditorHost } from '../widgets/line/lineTextEditor';
+import { LineTextEditor, type ILineEditorHost } from '../widgets/line/text/lineTextEditor';
 import type { IEditSessionDescriptor, IEditingService, LineData } from '../types';
 
 /**

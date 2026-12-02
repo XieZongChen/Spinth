@@ -1,6 +1,6 @@
 import { Container, Point, Text } from 'pixi.js';
 import { effectivePath, polylineHit } from './route/lineMath';
-import { KNOCKOUT_PADDING, lineTextIsOffLine, textAnchorOf } from './lineVmText';
+import { KNOCKOUT_PADDING, lineTextIsOffLine, textAnchorOf } from './text/lineVmText';
 import type { LineData } from '../../types';
 
 /** 连线命中域：点命中（线身）与线上文字 bbox 命中。接收 root/state/textSprite

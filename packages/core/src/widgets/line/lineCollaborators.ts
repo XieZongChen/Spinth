@@ -8,12 +8,12 @@ import type {
   ShapeType,
 } from '../../types';
 import { LineHoverOverlay, type ILineOverlayHost } from './hover/lineHoverOverlay';
-import { LineDrawSession } from './lineDrawSession';
-import { LineQuickAdd } from './lineQuickAdd';
-import { createQuickAddHost } from './lineQuickAddHost';
+import { LineDrawSession } from './draw/lineDrawSession';
+import { LineQuickAdd } from './draw/lineQuickAdd';
+import { createQuickAddHost } from './draw/lineQuickAddHost';
 import { LineAnchorFollow } from './anchor/lineAnchorFollow';
-import { LineEndpointDrag } from './lineEndpointDrag';
-import { LineSegTextSlide } from './lineSegTextSlide';
+import { LineEndpointDrag } from './handles/lineEndpointDrag';
+import { LineSegTextSlide } from './text/lineSegTextSlide';
 import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
 import { hitWidget } from './route/lineHitTest';
 

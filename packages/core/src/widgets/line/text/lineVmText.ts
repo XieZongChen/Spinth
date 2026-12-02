@@ -1,9 +1,9 @@
 import { Rectangle, Text } from 'pixi.js';
-import { hexToNum } from '../../common/color';
-import { pointAtRatio, type IPt } from './route/lineMath';
-import { htmlToPlainText } from '../text/textVm';
-import { defaultLineTextColor } from '../../platform/textEngine/theme';
-import type { LineData } from '../../types';
+import { hexToNum } from '../../../common/color';
+import { pointAtRatio, type IPt } from '../route/lineMath';
+import { htmlToPlainText } from '../../text/textVm';
+import { defaultLineTextColor } from '../../../platform/textEngine/theme';
+import type { LineData } from '../../../types';
 
 /** 线上文字渲染域（docs/07 §2 LINE 落地）：文字常量、常驻 Text 节点工厂、
  *  per-实例排版应用与镂空矩形计算。纯函数 + 工厂，不持有渲染副作用——

@@ -2,10 +2,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LineService } from '../widgets/line/lineService';
-import { LineQuickAdd } from '../widgets/line/lineQuickAdd';
+import { LineQuickAdd } from '../widgets/line/draw/lineQuickAdd';
 import { LineAnchorFollow } from '../widgets/line/anchor/lineAnchorFollow';
-import { LineEndpointDrag } from '../widgets/line/lineEndpointDrag';
-import { LineSegTextSlide } from '../widgets/line/lineSegTextSlide';
+import { LineEndpointDrag } from '../widgets/line/handles/lineEndpointDrag';
+import { LineSegTextSlide } from '../widgets/line/text/lineSegTextSlide';
 
 /**
  * LineService 的装配护栏（specs/sequence-diagram §7.1 前置重构）：

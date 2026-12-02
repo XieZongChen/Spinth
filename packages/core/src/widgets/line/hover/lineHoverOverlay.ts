@@ -14,10 +14,10 @@ import {
   resolveLineHover,
 } from './lineHoverMath';
 import { LineAnchorIndicator } from '../anchor/lineAnchorIndicator';
-import { LineEndpointHandles } from '../lineEndpointHandles';
-import { LineSegmentHandles } from '../lineSegmentHandles';
+import { LineEndpointHandles } from '../handles/lineEndpointHandles';
+import { LineSegmentHandles } from '../handles/lineSegmentHandles';
 import { LineGhostPreview } from './lineGhostPreview';
-import { LineSelectHandles } from '../lineSelectHandles';
+import { LineSelectHandles } from '../handles/lineSelectHandles';
 import type { LineVm } from '../lineVm';
 
 /**

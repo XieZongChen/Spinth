@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { BehaviorSubject } from 'rxjs';
-import { LineDrawSession } from '../widgets/line/lineDrawSession';
+import { LineDrawSession } from '../widgets/line/draw/lineDrawSession';
 import {
   axisAnchorWithInset,
   DIVIDER_POLICY,

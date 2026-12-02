@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveCorner } from '../widgets/line/lineHandles';
+import { moveCorner } from '../widgets/line/handles/lineHandles';
 
 /**
  * 拐点拖拽纯函数（specs/flowchart-closeout §6.4/§10，G-11）：

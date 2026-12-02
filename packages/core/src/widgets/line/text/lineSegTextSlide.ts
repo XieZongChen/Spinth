@@ -1,10 +1,10 @@
-import { Disposable } from '../../base/disposable';
+import { Disposable } from '../../../base/disposable';
 import type {
   IDataEngineService,
   IHistoryService,
   IVmEngineService,
   IViewportService,
-} from '../../types';
+} from '../../../types';
 import {
   capsuleAnchors,
   effectivePath,
@@ -16,9 +16,9 @@ import {
   segmentBodyGrabbable,
   slideSegment,
   SEGMENT_BODY_TOLERANCE,
-} from './route/lineMath';
-import type { LineVm } from './lineVm';
-import type { LineHoverOverlay } from './hover/lineHoverOverlay';
+} from '../route/lineMath';
+import type { LineVm } from '../lineVm';
+import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { Point } from 'pixi.js';
 
 /**

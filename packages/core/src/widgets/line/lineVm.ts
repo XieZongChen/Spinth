@@ -13,7 +13,7 @@ import {
   slicePathExcludingRect,
   type IPt,
 } from './route/lineMath';
-import { computeLineTextKnockout, createLineTextNode } from './lineVmText';
+import { computeLineTextKnockout, createLineTextNode } from './text/lineVmText';
 import { hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
 import type { ISequenceLookup, LineData } from '../../types';
@@ -21,7 +21,7 @@ import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './ancho
 
 // 线上文字常量单源在 lineVmText（编辑 DOM 与渲染同源消费）；此处 re-export
 // 保持 lineTextEditor 等外部消费者的 import 路径不变
-export { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT } from './lineVmText';
+export { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT } from './text/lineVmText';
 
 const ARROW_LEN = 10;
 const ARROW_ANGLE = Math.PI / 7; // ~26° 开放箭头

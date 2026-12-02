@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineQuickAdd } from '../widgets/line/lineQuickAdd';
+import { LineQuickAdd } from '../widgets/line/draw/lineQuickAdd';
 import type { IRect } from '../common/geometry';
 
 /**

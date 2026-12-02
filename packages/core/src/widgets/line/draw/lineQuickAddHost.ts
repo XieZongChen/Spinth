@@ -1,5 +1,5 @@
-import type { IPt, JoinDir } from './route/lineMathTypes';
-import type { LineType, ShapeType } from '../../types';
+import type { IPt, JoinDir } from '../route/lineMathTypes';
+import type { LineType, ShapeType } from '../../../types';
 
 /**
  * quick-add 宿主契约与组装（自 lineQuickAdd/lineService 拆出，

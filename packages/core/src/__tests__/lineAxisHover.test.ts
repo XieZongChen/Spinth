@@ -5,7 +5,7 @@ import { Container } from 'pixi.js';
 import { canQuickAdd, hitWidget } from '../widgets/line/route/lineHitTest';
 import { LineAnchorIndicator } from '../widgets/line/anchor/lineAnchorIndicator';
 import { LineHoverOverlay } from '../widgets/line/hover/lineHoverOverlay';
-import { LineQuickAdd } from '../widgets/line/lineQuickAdd';
+import { LineQuickAdd } from '../widgets/line/draw/lineQuickAdd';
 import { anchorOf } from '../widgets/line/route/lineGeometry';
 import type { IHostGeom, IRect } from '../common/geometry';
 

@@ -15,7 +15,7 @@ import {
   type JoinDir,
 } from '../route/lineMath';
 import type { LineVm } from '../lineVm';
-import type { ILineAnchorData } from '../lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAdd';
 import {
   collectLineDatas,
   computeSelfLoopSpans,

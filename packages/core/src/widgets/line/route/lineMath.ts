@@ -77,4 +77,4 @@ export {
   segmentBodyGrabbable,
   SEG_SLIDE_STUB,
   slideSegment,
-} from '../lineHandles';
+} from '../handles/lineHandles';

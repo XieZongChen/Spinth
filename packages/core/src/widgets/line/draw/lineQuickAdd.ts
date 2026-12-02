@@ -1,13 +1,13 @@
-import { Disposable } from '../../base/disposable';
-import { genId } from '../../utils/id';
-import type { IHostGeom, IRect } from '../../common/geometry';
+import { Disposable } from '../../../base/disposable';
+import { genId } from '../../../utils/id';
+import type { IHostGeom, IRect } from '../../../common/geometry';
 import type {
   IDataEngineService,
   IHistoryService,
   ISelectorService,
   IVmEngineService,
   IViewportService,
-} from '../../types';
+} from '../../../types';
 import {
   anchorOf,
   ANCHOR_JOINS,
@@ -21,11 +21,11 @@ import {
   routeElbow,
   type IPt,
   type JoinDir,
-} from './route/lineMath';
-import { canQuickAdd, nearestAnchorDot } from './route/lineHitTest';
+} from '../route/lineMath';
+import { canQuickAdd, nearestAnchorDot } from '../route/lineHitTest';
 import type { ILineQuickAddHost } from './lineQuickAddHost';
 import { Rectangle } from 'pixi.js';
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
+import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 
 /**
  * quick-add 协作者（自 lineService 拆出， A1 整理3）：

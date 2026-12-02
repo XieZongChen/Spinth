@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeSelfLoopSpans, selfLoopSpanOf } from '../widgets/line/route/lineSelfLoopSpan';
-import type { ILineAnchorData } from '../widgets/line/lineQuickAdd';
+import type { ILineAnchorData } from '../widgets/line/draw/lineQuickAdd';
 
 /** 自环嵌套分档纯函数（specs/flowchart-closeout §7.5；同边多线自动错开已于  B 取消） */
 

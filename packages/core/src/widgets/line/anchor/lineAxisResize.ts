@@ -1,7 +1,7 @@
 import type { IHostGeom } from '../../../common/geometry';
 import type { IAxisAnchor } from '../../../types';
 import { axisAnchorPoint, axisPortFor } from './lineAxisAnchor';
-import type { ILineAnchorData } from '../lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAdd';
 import { collectLineDatas } from '../route/lineSelfLoopSpan';
 
 /**

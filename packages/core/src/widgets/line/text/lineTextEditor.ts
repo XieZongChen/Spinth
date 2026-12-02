@@ -1,11 +1,11 @@
-import { Disposable } from '../../base/disposable';
-import { markRender } from '../../common/render';
-import type { IDataEngineService, IEditingService, IVmEngineService } from '../../types';
-import { htmlToPlainText } from '../../platform/textEngine/plainText';
-import { ratioAtPoint } from './route/lineMath';
-import { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT, type LineVm } from './lineVm';
+import { Disposable } from '../../../base/disposable';
+import { markRender } from '../../../common/render';
+import type { IDataEngineService, IEditingService, IVmEngineService } from '../../../types';
+import { htmlToPlainText } from '../../../platform/textEngine/plainText';
+import { ratioAtPoint } from '../route/lineMath';
+import { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT, type LineVm } from '../lineVm';
 import { textAnchorOf } from './lineVmText';
-import { defaultLineTextColor } from '../../platform/textEngine/theme';
+import { defaultLineTextColor } from '../../../platform/textEngine/theme';
 
 /**
  * 线上文字编辑协作者（自 lineService 拆出， A1 整理1——照

@@ -3,7 +3,7 @@ import { stubPixiCanvasDocument } from './helpers/pixiNodeEnv';
 stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
-import { LineEndpointDrag } from '../widgets/line/lineEndpointDrag';
+import { LineEndpointDrag } from '../widgets/line/handles/lineEndpointDrag';
 import { axisAnchorWithInset } from '../widgets/line/anchor/lineAxisAnchor';
 import type { IHostGeom, IRect } from '../common/geometry';
 import type { JoinDir } from '../widgets/line/route/lineMathTypes';

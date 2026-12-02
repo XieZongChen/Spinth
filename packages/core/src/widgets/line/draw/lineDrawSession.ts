@@ -1,5 +1,5 @@
-import { Disposable } from '../../base/disposable';
-import { genId } from '../../utils/id';
+import { Disposable } from '../../../base/disposable';
+import { genId } from '../../../utils/id';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -8,7 +8,7 @@ import type {
   IViewportService,
   IVmEngineService,
   LineType,
-} from '../../types';
+} from '../../../types';
 import {
   anchorOf,
   collectRouteObstacles,
@@ -19,20 +19,20 @@ import {
   nodeAnchorPoint,
   type IPt,
   type JoinDir,
-} from './route/lineMath';
-import { isAxisHost, resolveAnchorPick, type ILineDrawPolicy } from './anchor/lineAxisAnchor';
+} from '../route/lineMath';
+import { isAxisHost, resolveAnchorPick, type ILineDrawPolicy } from '../anchor/lineAxisAnchor';
 import {
   LINE_DRAFT_ORIGIN,
   LineMessageDraft,
   type IMessageDraft,
   type IStartAnchor,
 } from './lineMessageDraft';
-import { selfLoopSpanOf } from './route/lineSelfLoopSpan';
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
-import { quantizeGrid } from '../../common/grid';
-import type { IHostGeom, IPoint, IRect } from '../../common/geometry';
-import type { LineHoverOverlay } from './hover/lineHoverOverlay';
-import { hitWidget } from './route/lineHitTest';
+import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
+import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
+import { quantizeGrid } from '../../../common/grid';
+import type { IHostGeom, IPoint, IRect } from '../../../common/geometry';
+import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
+import { hitWidget } from '../route/lineHitTest';
 
 /** 拉线过程路由落库节流（每个 pointermove 全量写 Yjs 无节流） */
 const DRAW_MOVE_THROTTLE_MS = 34;
