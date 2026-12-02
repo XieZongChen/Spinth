@@ -45,6 +45,15 @@ export default tseslint.config(
     },
   },
 
+  // ---- 文件规模预警：非测试源码 350 行 ----
+  {
+    files: ['packages/*/src/**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/e2e/**'],
+    rules: {
+      'max-lines': ['warn', { max: 350, skipBlankLines: false, skipComments: false }],
+    },
+  },
+
   // ---- packages/react：胶水层 ----
   {
     files: ['packages/react/**/*.{ts,tsx}'],
