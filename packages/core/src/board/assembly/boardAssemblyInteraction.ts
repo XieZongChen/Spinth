@@ -1,22 +1,22 @@
-import { HistoryService } from './platform/history/historyService';
-import { isTreeWidgetType } from './types';
-import { SelectorService } from './platform/selector/selectorService';
-import { RectEditorService } from './platform/rectEditor/rectEditorService';
-import { GridSnapService } from './platform/viewport/gridSnapService';
-import { RefLineService } from './platform/refLine/refLineService';
-import { LayerService } from './platform/layer/layerService';
-import { GroupService } from './platform/selector/groupService';
-import { ShapeService } from './widgets/shape/shapeService';
-import { SymbolService } from './widgets/symbol/symbolService';
-import { FrameService } from './widgets/frame/frameService';
-import { TextService } from './widgets/text/textService';
-import { EditingService } from './platform/textEngine/editingService';
-import { LineService } from './widgets/line/lineService';
-import { rewirePortsAfterResize } from './widgets/line/anchor/lineAxisResize';
-import { CullingService } from './platform/spatial/cullingService';
-import { EdgeAutoScrollService } from './platform/viewport/edgeAutoScrollService';
-import type { BoardSDK } from './app';
-import type { IBoardConfig } from './boardConfig';
+import { HistoryService } from '../../platform/history/historyService';
+import { isTreeWidgetType } from '../../types';
+import { SelectorService } from '../../platform/selector/selectorService';
+import { RectEditorService } from '../../platform/rectEditor/rectEditorService';
+import { GridSnapService } from '../../platform/viewport/gridSnapService';
+import { RefLineService } from '../../platform/refLine/refLineService';
+import { LayerService } from '../../platform/layer/layerService';
+import { GroupService } from '../../platform/selector/groupService';
+import { ShapeService } from '../../widgets/shape/shapeService';
+import { SymbolService } from '../../widgets/symbol/symbolService';
+import { FrameService } from '../../widgets/frame/frameService';
+import { TextService } from '../../widgets/text/textService';
+import { EditingService } from '../../platform/textEngine/editingService';
+import { LineService } from '../../widgets/line/lineService';
+import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize';
+import { CullingService } from '../../platform/spatial/cullingService';
+import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
+import type { BoardSDK } from '../../app';
+import type { IBoardConfig } from '../../boardConfig';
 
 /**
  * 装配阶段 9：交互服务（specs/split-large-files §4.9 顺序契约步骤 9，

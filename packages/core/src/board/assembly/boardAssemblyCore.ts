@@ -1,17 +1,17 @@
-import type { Token } from './platform/registry/serviceRegistry';
-import type { IBaseModel, IBaseWidgetVm } from './types';
-import { Tokens } from './tokens';
-import { WIDGET_RUNTIME } from './widgetRuntime';
-import { ViewportService } from './platform/viewport/viewportService';
-import { DataEngineService } from './platform/dataEngine/dataEngineService';
-import { VmEngineService } from './platform/vmEngine/vmEngineService';
-import { TextRenderService } from './platform/textEngine/textRenderService';
-import { ImageVm } from './widgets/image/imageVm';
-import { ImageTextureCache } from './widgets/image/imageTextureCache';
-import { browserImageCodec } from './widgets/image/imageCodec';
-import { SpatialIndex } from './platform/spatial/spatialIndex';
-import { AssetStore, assetIdOf, isAssetSrc } from './platform/dataEngine/assetStore';
-import type { BoardSDK } from './app';
+import type { Token } from '../../platform/registry/serviceRegistry';
+import type { IBaseModel, IBaseWidgetVm } from '../../types';
+import { Tokens } from '../../tokens';
+import { WIDGET_RUNTIME } from '../../widgetRuntime';
+import { ViewportService } from '../../platform/viewport/viewportService';
+import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
+import { VmEngineService } from '../../platform/vmEngine/vmEngineService';
+import { TextRenderService } from '../../platform/textEngine/textRenderService';
+import { ImageVm } from '../../widgets/image/imageVm';
+import { ImageTextureCache } from '../../widgets/image/imageTextureCache';
+import { browserImageCodec } from '../../widgets/image/imageCodec';
+import { SpatialIndex } from '../../platform/spatial/spatialIndex';
+import { AssetStore, assetIdOf, isAssetSrc } from '../../platform/dataEngine/assetStore';
+import type { BoardSDK } from '../../app';
 
 /**
  * 装配阶段 1：同步构造（specs/split-large-files §4.9 顺序契约步骤 1）。

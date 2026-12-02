@@ -6,7 +6,7 @@ import type { GroupService } from './platform/selector/groupService';
 import { BoardCommands } from './boardCommands';
 import { BoardOutputs } from './boardStreams';
 import { BoardFacade } from './boardFacade';
-import { composeBoard } from './boardComposition';
+import { composeBoard } from './board/assembly/boardComposition';
 import { RectEditorService } from './platform/rectEditor/rectEditorService';
 import { RefLineService } from './platform/refLine/refLineService';
 import type { EdgeAutoScrollService } from './platform/viewport/edgeAutoScrollService';
@@ -54,7 +54,7 @@ import {
   getTreeAddButtons as getTreeAddButtonsImpl,
   toScreenPoint as toScreenPointImpl,
 } from './boardQueries';
-import { disposeBoard } from './boardTeardown';
+import { disposeBoard } from './board/assembly/boardTeardown';
 import {
   exportProject as exportProjectImpl,
   importProject as importProjectImpl,

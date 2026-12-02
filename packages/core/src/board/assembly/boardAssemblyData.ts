@@ -1,5 +1,5 @@
-import type { IBoardConfig } from './boardConfig';
-import type { BoardSDK } from './app';
+import type { IBoardConfig } from '../../boardConfig';
+import type { BoardSDK } from '../../app';
 
 /**
  * 装配阶段 2：数据恢复（specs/split-large-files §4.9 顺序契约步骤 3）。

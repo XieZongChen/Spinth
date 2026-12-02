@@ -1,12 +1,12 @@
-import type { IBoardConfig } from './boardConfig';
-import type { BoardSDK } from './app';
+import type { IBoardConfig } from '../../boardConfig';
+import type { BoardSDK } from '../../app';
 import { assembleCore } from './boardAssemblyCore';
 import { attachData } from './boardAssemblyData';
 import { assembleProject } from './boardAssemblyProject';
 import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';
 import { scheduleMaintenance } from './boardMaintenanceSchedule';
-import { scheduleRichEditorPrefetchFor } from './platform/textEngine/richTextEditorLoader';
+import { scheduleRichEditorPrefetchFor } from '../../platform/textEngine/richTextEditorLoader';
 
 /**
  * BoardSDK 组装体（app.ts 组装体拆分）：原 initialize()

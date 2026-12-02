@@ -1,9 +1,9 @@
 import {
   ASSET_MAINTENANCE_DELAY_MS,
   runAssetMaintenance,
-} from './platform/dataEngine/assetMigration';
-import type { IBoardConfig } from './boardConfig';
-import type { BoardSDK } from './app';
+} from '../../platform/dataEngine/assetMigration';
+import type { IBoardConfig } from '../../boardConfig';
+import type { BoardSDK } from '../../app';
 
 /**
  * 装配阶段 12：资产维护链 idle 调度（specs/split-large-files §4.9 顺序契约步骤 12）。

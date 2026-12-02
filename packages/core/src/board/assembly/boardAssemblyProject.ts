@@ -1,12 +1,12 @@
-import { createDocFromSnapshot } from './platform/dataEngine/dbProvider';
-import { ProjectFileService } from './platform/projectFile/projectFileService';
+import { createDocFromSnapshot } from '../../platform/dataEngine/dbProvider';
+import { ProjectFileService } from '../../platform/projectFile/projectFileService';
 import {
   StorageStatusService,
   createBrowserStorageManager,
-} from './platform/storage/storageStatusService';
-import { SPINTH_VERSION } from './version';
-import type { IBoardConfig } from './boardConfig';
-import type { BoardSDK } from './app';
+} from '../../platform/storage/storageStatusService';
+import { SPINTH_VERSION } from '../../version';
+import type { IBoardConfig } from '../../boardConfig';
+import type { BoardSDK } from '../../app';
 
 /**
  * 装配阶段 5：项目文件门面 + 存储状态（specs/split-large-files §4.9 顺序契约步骤 5）。

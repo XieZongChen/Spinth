@@ -1,23 +1,23 @@
 import { Rectangle } from 'pixi.js';
-import { KeyboardService } from './platform/keyboard/keyboardService';
-import { ClipboardService } from './platform/clipboard/clipboardService';
-import { ContextMenuService } from './platform/contextMenu/contextMenuService';
-import { NetworkService } from './platform/network/networkService';
-import { AwarenessService } from './platform/awareness/awarenessService';
-import { AwarenessVm } from './platform/awareness/awarenessVm';
-import { PenService } from './widgets/pen/penService';
-import { EraserService } from './widgets/eraser/eraserService';
-import { StickyService } from './widgets/sticky/stickyService';
-import { ImageService } from './widgets/image/imageService';
-import { TreeService } from './widgets/tree/service/treeService';
-import { LifelineService } from './widgets/sequence/lifelineService';
-import { SequenceService } from './widgets/sequence/sequenceService';
-import { composeCascadeLookup } from './widgets/sequence/sequenceCascade';
-import { countDanglingLines } from './widgets/line/linePrune';
-import { ViewportService } from './platform/viewport/viewportService';
-import { Tokens } from './tokens';
-import type { IBoardConfig } from './boardConfig';
-import type { BoardSDK } from './app';
+import { KeyboardService } from '../../platform/keyboard/keyboardService';
+import { ClipboardService } from '../../platform/clipboard/clipboardService';
+import { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
+import { NetworkService } from '../../platform/network/networkService';
+import { AwarenessService } from '../../platform/awareness/awarenessService';
+import { AwarenessVm } from '../../platform/awareness/awarenessVm';
+import { PenService } from '../../widgets/pen/penService';
+import { EraserService } from '../../widgets/eraser/eraserService';
+import { StickyService } from '../../widgets/sticky/stickyService';
+import { ImageService } from '../../widgets/image/imageService';
+import { TreeService } from '../../widgets/tree/service/treeService';
+import { LifelineService } from '../../widgets/sequence/lifelineService';
+import { SequenceService } from '../../widgets/sequence/sequenceService';
+import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
+import { countDanglingLines } from '../../widgets/line/linePrune';
+import { ViewportService } from '../../platform/viewport/viewportService';
+import { Tokens } from '../../tokens';
+import type { IBoardConfig } from '../../boardConfig';
+import type { BoardSDK } from '../../app';
 
 /**
  * 装配阶段 10：工具与外围服务（specs/split-large-files §4.9 顺序契约步骤 10，
