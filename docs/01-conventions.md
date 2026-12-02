@@ -35,6 +35,11 @@ packages/app/src/
 └── App.tsx、main.tsx、theme.ts、styles/
 ```
 
+### 文件规模
+
+- 非测试源码（含 `types/` 契约文件）单文件目标 <400 行；超过拆 Service/Vm/工具。
+- 测试文件按文件/功能域拆分，不适用 400 行上限。
+
 ## 3. 命名与风格
 
 - 文件：`xxxService.ts`（交互/逻辑）、`xxxVm.ts`（PIXI 视图）、

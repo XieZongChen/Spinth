@@ -1,0 +1,27 @@
+import { z } from 'zod';
+
+/** 容器（specs/container-frame §2.1）：标题带 + 背景 + 边框，内部不承载文字；
+ *  子元素归属是扁平文档上的 parentId 标记（容器不存 childIds）。optional 无
+ *  default 的字段一律「缺省由消费侧常量兜底」，旧文档零迁移 */
+export const FrameSchema = z.object({
+  id: z.string(),
+  type: z.literal('FRAME'),
+  zOrder: z.string(),
+  /** 标题（纯文本单行，非 HTML——plain 内核编辑；空串 = 只有带、无文字） */
+  title: z.string().default(''),
+  /** 背景色（hex）；fill 'none' 时不画底 */
+  color: z.string().default('#ffffff'),
+  /** 填充态：'solid'（缺省）= 填充 color；'none' = 无底只有边框 */
+  fill: z.enum(['solid', 'none']).optional(),
+  /** 边框：未写 borderColor = 缺省常量 #94a3b8（写死不自适应，frameVm 单源） */
+  borderColor: z.string().optional(),
+  borderWidth: z.number().optional(),
+  borderStyle: z.enum(['solid', 'dashed', 'none']).default('solid'),
+  /** 标题带位置：top（缺省，标题条在上）/ left（行泳道，左侧表头列） */
+  headerSide: z.enum(['top', 'left']).optional(),
+  /** 标题文字色；缺省随带底自适应（specs/container-frame §5.4 双态护栏：
+   *  白底深字/深底浅字，defaultTextColorForFill 同源——「主题墨色」仅在
+   *  无填充对画布时成立） */
+  titleColor: z.string().optional(),
+});
+export type FrameData = z.infer<typeof FrameSchema>;
