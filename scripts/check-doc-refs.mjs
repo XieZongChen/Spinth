@@ -58,7 +58,7 @@ function validateText(text, docs) {
 function selfTest() {
   const docs = docsIndex();
   const valid = validateText('docs/17 §3.1 docs/04 §8.5 specs/lazy-rich-editor.md', docs);
-  const invalid = validateText('docs/08 §8 specs/__missing__.md', docs);
+  const invalid = validateText('docs/08 §999 specs/__missing__.md', docs);
   if (valid.length !== 0 || invalid.length !== 2) {
     console.error('[doc-refs] self-test 失败', { valid, invalid });
     process.exit(1);

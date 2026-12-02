@@ -42,6 +42,7 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     sdk.dispose();
     expect(editingExit).toHaveBeenCalledTimes(1);
     expect(cancelPrefetch).toHaveBeenCalledTimes(1);
+    expect(w.cancelRichEditorPrefetch).toBeNull();
     expect(() => sdk.dispose()).not.toThrow(); // 幂等
     expect(editingExit).toHaveBeenCalledTimes(1); // 二次不再执行
   });

@@ -21,9 +21,19 @@ if (!existsSync(budgetPath)) {
 }
 
 const html = readFileSync(htmlPath, 'utf8');
+const attr = (tag, name) => (tag.match(new RegExp(`\\b${name}="([^"]*)"`)) ?? [])[1];
 const refs = [];
-for (const m of html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)) refs.push(m[1]);
-for (const m of html.matchAll(/<script[^>]+type="module"[^>]+src="([^"]+)"/g)) refs.push(m[1]);
+for (const m of html.matchAll(/<(?:link|script)\b[^>]*>/g)) {
+  const tag = m[0];
+  if (/^<link\b/i.test(tag) && attr(tag, 'rel') === 'modulepreload') {
+    const href = attr(tag, 'href');
+    if (href) refs.push(href);
+  }
+  if (/^<script\b/i.test(tag) && attr(tag, 'type') === 'module') {
+    const src = attr(tag, 'src');
+    if (src) refs.push(src);
+  }
+}
 const files = [...new Set(refs.map((u) => join(dist, u.replace(/^\/+/, ''))))];
 if (files.length === 0) {
   console.error('[bundle-budget] index.html 没有入口 / modulepreload');
