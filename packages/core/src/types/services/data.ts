@@ -1,0 +1,58 @@
+import type { BehaviorSubject, Subject } from 'rxjs';
+import type * as Y from 'yjs';
+import type { IBaseModel } from '../base';
+import type { IWidgetData } from '../widget';
+
+/** yjs 文档类型别名（契约层不扩散 yjs 命名空间导入） */
+export type YDoc = Y.Doc;
+
+export type DocState = 'idle' | 'loading' | 'synced';
+
+/** ws 连接态（docs/10 §2 状态语义拆分）：off = 本地模式 */
+export type WsState = 'off' | 'connecting' | 'synced' | 'disconnected';
+
+export interface IDataEngineService {
+  initialize(config: {
+    docId: string;
+    wsUrl?: string;
+    userName?: string;
+    /** false = 只读标签：DbProvider 拒绝文档写入（docs/21 §4）。默认可写 */
+    writeEnabled?: boolean;
+  }): Promise<void>;
+  dispose(): void;
+  /** 运行时切换写授权（updateEditable 同步调用——只读宿主不落盘，切回不丢写） */
+  setWriteEnabled(v: boolean): void;
+
+  add(data: IWidgetData): IBaseModel<IWidgetData>;
+  removeByIds(ids: string[]): void;
+  genInitialOrder(): string;
+
+  getModelById(id: string): IBaseModel<IWidgetData> | undefined;
+
+  readonly onModelCreated$: Subject<IBaseModel<IWidgetData>>;
+  readonly onModelRemoved$: Subject<string[]>;
+  /** 文档任意 update（本地写/undo/redo/远端/replay）——几何变化通知面（docs/06 §3 置脏） */
+  readonly onModelUpdated$: Subject<void>;
+  readonly docState$: BehaviorSubject<DocState>;
+  /** ws 连接态（GC 等维护任务的单机态判定：off = 本地模式） */
+  readonly wsState$: BehaviorSubject<WsState>;
+
+  /** @internal · SDK 写面收窄：命令层事务入口，宿主勿调；
+   *  origin 非 null 不进 undo 栈（维护写，如 dataURL 迁移） */
+  transact<T>(fn: () => T, origin?: unknown): T;
+  /** @internal 维护写后的立即 compaction（磁盘塌缩） */
+  compactNow(): Promise<void>;
+  readonly yWidgets: Y.Array<unknown>;
+  /** 底层 Y.Doc（HistoryService 事务监听等内部消费） */
+  readonly yDoc: YDoc;
+}
+
+export interface IHistoryService {
+  initialize(): void;
+  dispose(): void;
+  undo(): void;
+  redo(): void;
+  stopCapturing(): void;
+  readonly canUndo$: BehaviorSubject<boolean>;
+  readonly canRedo$: BehaviorSubject<boolean>;
+}
