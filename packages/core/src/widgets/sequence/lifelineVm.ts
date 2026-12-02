@@ -6,7 +6,7 @@ import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import type { IAxisAnchor, ISequenceLookup, LifelineData, ResizeDir } from '../../types';
-import { axisAnchorPoint, axisAnchorWithInset } from '../line/lineAxisAnchor';
+import { axisAnchorPoint, axisAnchorWithInset } from '../line/anchor/lineAxisAnchor';
 import {
   constrainLifelineResize,
   LIFELINE_ACTOR_STROKE,

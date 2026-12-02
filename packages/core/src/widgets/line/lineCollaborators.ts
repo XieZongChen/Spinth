@@ -7,15 +7,15 @@ import type {
   LineType,
   ShapeType,
 } from '../../types';
-import { LineHoverOverlay, type ILineOverlayHost } from './lineHoverOverlay';
+import { LineHoverOverlay, type ILineOverlayHost } from './hover/lineHoverOverlay';
 import { LineDrawSession } from './lineDrawSession';
 import { LineQuickAdd } from './lineQuickAdd';
 import { createQuickAddHost } from './lineQuickAddHost';
-import { LineAnchorFollow } from './lineAnchorFollow';
+import { LineAnchorFollow } from './anchor/lineAnchorFollow';
 import { LineEndpointDrag } from './lineEndpointDrag';
 import { LineSegTextSlide } from './lineSegTextSlide';
-import type { ILineDrawPolicy } from './lineAxisAnchor';
-import { hitWidget } from './lineHitTest';
+import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
+import { hitWidget } from './route/lineHitTest';
 
 /**
  * 连线服务协作者工厂（specs/sequence-diagram §7.1 前置重构，给 LineService 腾

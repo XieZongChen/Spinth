@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { markRender } from '../../common/render';
 import { CORNER_HANDLE_SCREEN } from './lineHandles';
-import { capsuleAnchors, type IPt } from './lineMath';
+import { capsuleAnchors, type IPt } from './route/lineMath';
 import type { IRect } from '../../common/geometry';
 
 /**

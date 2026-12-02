@@ -1,4 +1,4 @@
-import type { IAxisAnchor } from '../../types';
+import type { IAxisAnchor } from '../../../types';
 import { axisAnchorPoint, axisPortFor } from './lineAxisAnchor';
 
 /**

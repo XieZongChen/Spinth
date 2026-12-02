@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Point } from 'pixi.js';
 import { SequenceService } from '../widgets/sequence/sequenceService';
 import { LifelineService } from '../widgets/sequence/lifelineService';
-import { MESSAGE_RETURN_POLICY, DIVIDER_POLICY } from '../widgets/line/lineAxisAnchor';
+import { MESSAGE_RETURN_POLICY, DIVIDER_POLICY } from '../widgets/line/anchor/lineAxisAnchor';
 import {
   SEQUENCE_ELEMENT_KINDS,
   SEQUENCE_ELEMENT_OPTIONS,

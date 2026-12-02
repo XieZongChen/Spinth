@@ -1,9 +1,9 @@
 import type { IRect } from '../../common/geometry';
 import { rotatePointAround } from '../../platform/rectEditor/rotateMath';
-import type { IPt, JoinDir } from './lineMathTypes';
-import { anchorOf, intersectLine, nearestSegBody, type ISegmentGeom } from './lineGeometry';
-import { slicePathExcludingRect } from './linePath';
-import { NODE_MARGIN } from './lineRoute';
+import type { IPt, JoinDir } from './route/lineMathTypes';
+import { anchorOf, intersectLine, nearestSegBody, type ISegmentGeom } from './route/lineGeometry';
+import { slicePathExcludingRect } from './route/linePath';
+import { NODE_MARGIN } from './route/lineRoute';
 
 /** 连线手柄域（docs/08 §10）：主段/胶囊手柄锚点、quick-add 落位槽位、连接点
  *  外移点、段身容差、段滑移。依赖 lineGeometry/linePath/lineRoute 的下层几何。 */

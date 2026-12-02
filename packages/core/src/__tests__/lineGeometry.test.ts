@@ -6,7 +6,7 @@ import {
   sqDistToSegment,
   polylineHit,
   nearestSegBody,
-} from '../widgets/line/lineMath';
+} from '../widgets/line/route/lineMath';
 
 const RECT = { x: 100, y: 100, width: 200, height: 100 };
 

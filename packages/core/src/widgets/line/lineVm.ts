@@ -12,12 +12,12 @@ import {
   slicePathByDash,
   slicePathExcludingRect,
   type IPt,
-} from './lineMath';
+} from './route/lineMath';
 import { computeLineTextKnockout, createLineTextNode } from './lineVmText';
 import { hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
 import type { ISequenceLookup, LineData } from '../../types';
-import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './lineAxisMessage';
+import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './anchor/lineAxisMessage';
 
 // 线上文字常量单源在 lineVmText（编辑 DOM 与渲染同源消费）；此处 re-export
 // 保持 lineTextEditor 等外部消费者的 import 路径不变

@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { markRender } from '../../common/render';
-import type { IRect } from '../../common/geometry';
-import type { IPt } from './lineMath';
+import { markRender } from '../../../common/render';
+import type { IRect } from '../../../common/geometry';
+import type { IPt } from '../route/lineMath';
 
 /**
  * quick-add 影子预览（docs/08 §10，参考同款）：hover 快捷按钮时

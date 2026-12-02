@@ -2,7 +2,7 @@ import { Disposable } from '../../base/disposable';
 import { markRender } from '../../common/render';
 import type { IDataEngineService, IEditingService, IVmEngineService } from '../../types';
 import { htmlToPlainText } from '../../platform/textEngine/plainText';
-import { ratioAtPoint } from './lineMath';
+import { ratioAtPoint } from './route/lineMath';
 import { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT, type LineVm } from './lineVm';
 import { textAnchorOf } from './lineVmText';
 import { defaultLineTextColor } from '../../platform/textEngine/theme';

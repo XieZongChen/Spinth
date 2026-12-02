@@ -1,6 +1,6 @@
 import { Rectangle, Text } from 'pixi.js';
 import { hexToNum } from '../../common/color';
-import { pointAtRatio, type IPt } from './lineMath';
+import { pointAtRatio, type IPt } from './route/lineMath';
 import { htmlToPlainText } from '../text/textVm';
 import { defaultLineTextColor } from '../../platform/textEngine/theme';
 import type { LineData } from '../../types';

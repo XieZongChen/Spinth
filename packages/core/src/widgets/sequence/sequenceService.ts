@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import type { IRect } from '../../common/geometry';
-import type { ILineDrawPolicy } from '../line/lineAxisAnchor';
+import type { ILineDrawPolicy } from '../line/anchor/lineAxisAnchor';
 import type { LineService } from '../line/lineService';
 import type {
   IActivationLookup,
@@ -16,9 +16,9 @@ import type {
   IVmEngineService,
   LifelineData,
 } from '../../types';
-import { isAxisHost } from '../line/lineAxisAnchor';
-import { rewiredPorts } from '../line/lineAxisResize';
-import { collectLineDatas } from '../line/lineSelfLoopSpan';
+import { isAxisHost } from '../line/anchor/lineAxisAnchor';
+import { rewiredPorts } from '../line/anchor/lineAxisResize';
+import { collectLineDatas } from '../line/route/lineSelfLoopSpan';
 import type { FrameService } from '../frame/frameService';
 import type { LifelineService } from './lifelineService';
 import { ActivationService } from './activationService';

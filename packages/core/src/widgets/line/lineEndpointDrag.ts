@@ -17,12 +17,12 @@ import {
   r2,
   routeElbow,
   type JoinDir,
-} from './lineMath';
-import { resolveAnchorPick } from './lineAxisAnchor';
-import { selfLoopSpanOf } from './lineSelfLoopSpan';
+} from './route/lineMath';
+import { resolveAnchorPick } from './anchor/lineAxisAnchor';
+import { selfLoopSpanOf } from './route/lineSelfLoopSpan';
 import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 import type { LineVm } from './lineVm';
-import type { LineHoverOverlay } from './lineHoverOverlay';
+import type { LineHoverOverlay } from './hover/lineHoverOverlay';
 import type { ILineAnchorData } from './lineQuickAdd';
 /**
  * 端点拖拽协作者（自 lineService 拆出， A1 整理5）：

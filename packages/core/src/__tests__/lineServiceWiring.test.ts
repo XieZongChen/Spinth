@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LineService } from '../widgets/line/lineService';
 import { LineQuickAdd } from '../widgets/line/lineQuickAdd';
-import { LineAnchorFollow } from '../widgets/line/lineAnchorFollow';
+import { LineAnchorFollow } from '../widgets/line/anchor/lineAnchorFollow';
 import { LineEndpointDrag } from '../widgets/line/lineEndpointDrag';
 import { LineSegTextSlide } from '../widgets/line/lineSegTextSlide';
 

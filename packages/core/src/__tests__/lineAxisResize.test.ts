@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rewirePortsAfterResize, rewiredPorts } from '../widgets/line/lineAxisResize';
+import { rewirePortsAfterResize, rewiredPorts } from '../widgets/line/anchor/lineAxisResize';
 import type { ILineAnchorData } from '../widgets/line/lineQuickAdd';
 import type { IHostGeom, IRect } from '../common/geometry';
 

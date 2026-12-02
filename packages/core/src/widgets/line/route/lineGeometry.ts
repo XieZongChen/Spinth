@@ -1,5 +1,5 @@
-import { bboxAnchor, type IHostGeom, type IRect, type JoinDir } from '../../common/geometry';
-import { rotatePointAround, inverseRotatePoint } from '../../platform/rectEditor/rotateMath';
+import { bboxAnchor, type IHostGeom, type IRect, type JoinDir } from '../../../common/geometry';
+import { rotatePointAround, inverseRotatePoint } from '../../../platform/rectEditor/rotateMath';
 import type { IPt } from './lineMathTypes';
 
 /** 连线基础几何（docs/08 §3）：锚点 / 最近边 / 段方向 / 点线距离 / 折线命中 /

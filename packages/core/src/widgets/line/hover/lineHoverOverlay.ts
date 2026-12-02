@@ -1,9 +1,9 @@
-import { Disposable } from '../../base/disposable';
-import type { IHostGeom, IRect } from '../../common/geometry';
-import type { ISelectorService, IVmEngineService, IViewportService } from '../../types';
-import { outlineAnchorsOf, type IPt, type JoinDir } from './lineMath';
-import { axisHoverPoint } from './lineAxisAnchor';
-import { canQuickAdd } from './lineHitTest';
+import { Disposable } from '../../../base/disposable';
+import type { IHostGeom, IRect } from '../../../common/geometry';
+import type { ISelectorService, IVmEngineService, IViewportService } from '../../../types';
+import { outlineAnchorsOf, type IPt, type JoinDir } from '../route/lineMath';
+import { axisHoverPoint } from '../anchor/lineAxisAnchor';
+import { canQuickAdd } from '../route/lineHitTest';
 import {
   dotSnapshots,
   effectiveLinePts,
@@ -13,12 +13,12 @@ import {
   nearestDot,
   resolveLineHover,
 } from './lineHoverMath';
-import { LineAnchorIndicator } from './lineAnchorIndicator';
-import { LineEndpointHandles } from './lineEndpointHandles';
-import { LineSegmentHandles } from './lineSegmentHandles';
+import { LineAnchorIndicator } from '../anchor/lineAnchorIndicator';
+import { LineEndpointHandles } from '../lineEndpointHandles';
+import { LineSegmentHandles } from '../lineSegmentHandles';
 import { LineGhostPreview } from './lineGhostPreview';
-import { LineSelectHandles } from './lineSelectHandles';
-import type { LineVm } from './lineVm';
+import { LineSelectHandles } from '../lineSelectHandles';
+import type { LineVm } from '../lineVm';
 
 /**
  * 连线悬停/选中浮层协作者（自 lineService 拆出， A1 整理2）：

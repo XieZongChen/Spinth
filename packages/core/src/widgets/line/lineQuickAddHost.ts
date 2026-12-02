@@ -1,4 +1,4 @@
-import type { IPt, JoinDir } from './lineMathTypes';
+import type { IPt, JoinDir } from './route/lineMathTypes';
 import type { LineType, ShapeType } from '../../types';
 
 /**

@@ -1,7 +1,7 @@
 import type { Point } from 'pixi.js';
-import type { IHostGeom } from '../../common/geometry';
-import type { IBaseWidgetVm, IViewportService, IVmEngineService } from '../../types';
-import { isAxisHost } from './lineAxisAnchor';
+import type { IHostGeom } from '../../../common/geometry';
+import type { IBaseWidgetVm, IViewportService, IVmEngineService } from '../../../types';
+import { isAxisHost } from '../anchor/lineAxisAnchor';
 import { anchorDotCenter, type IPt, type JoinDir } from './lineMath';
 
 const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];

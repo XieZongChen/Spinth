@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { markRender } from '../../common/render';
-import type { IHostGeom } from '../../common/geometry';
-import { anchorOf, rotatePointAround, type IPt, type JoinDir } from './lineMath';
+import { markRender } from '../../../common/render';
+import type { IHostGeom } from '../../../common/geometry';
+import { anchorOf, rotatePointAround, type IPt, type JoinDir } from '../route/lineMath';
 
 /**
  * line 工具悬停连接点指示器（docs/08 §10）：悬停对象渲染四边中点
@@ -21,7 +21,7 @@ const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
 /** 连接点外移距离（形状外 24px，参考同款——边中点已被缩放手柄占用）。
  *  常量单源在 lineMath（dotOffsetCenter 纯函数同源），此处 re-export 保持
  *  既有 import 路径不破 */
-import { ANCHOR_DOT_OFFSET } from './lineMath';
+import { ANCHOR_DOT_OFFSET } from '../route/lineMath';
 export { ANCHOR_DOT_OFFSET };
 
 const JOIN_NORMALS: Record<JoinDir, IPt> = {

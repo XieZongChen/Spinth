@@ -21,8 +21,8 @@ import {
   routeElbow,
   type IPt,
   type JoinDir,
-} from './lineMath';
-import { canQuickAdd, nearestAnchorDot } from './lineHitTest';
+} from './route/lineMath';
+import { canQuickAdd, nearestAnchorDot } from './route/lineHitTest';
 import type { ILineQuickAddHost } from './lineQuickAddHost';
 import { Rectangle } from 'pixi.js';
 import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';

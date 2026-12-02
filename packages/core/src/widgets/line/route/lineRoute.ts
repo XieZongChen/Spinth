@@ -1,5 +1,5 @@
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
-import type { IRect } from '../../common/geometry';
+import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
+import type { IRect } from '../../../common/geometry';
 import type { IPt, JoinDir } from './lineMathTypes';
 import { JOIN_DIRS, pathLength, segmentIntersectsRect } from './lineGeometry';
 

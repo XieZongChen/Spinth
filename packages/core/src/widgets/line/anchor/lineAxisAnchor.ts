@@ -1,8 +1,8 @@
-import type { IHostGeom, IPoint, JoinDir } from '../../common/geometry';
-import type { IAxisAnchor } from '../../types/base';
-import type { LineData } from '../../types';
-import { nearestJoin } from './lineGeometry';
-import { LINE_END_GAP } from './linePath';
+import type { IHostGeom, IPoint, JoinDir } from '../../../common/geometry';
+import type { IAxisAnchor } from '../../../types/base';
+import type { LineData } from '../../../types';
+import { nearestJoin } from '../route/lineGeometry';
+import { LINE_END_GAP } from '../route/linePath';
 
 /**
  * 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2）：连线层的纯函数，生命线

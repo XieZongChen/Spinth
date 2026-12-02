@@ -1,6 +1,6 @@
 import type { IRect } from '../../common/geometry';
-import { capsuleAnchors, type IPt } from './lineMath';
-import { effectiveLinePts, lineAnchorFlags } from './lineHoverMath';
+import { capsuleAnchors, type IPt } from './route/lineMath';
+import { effectiveLinePts, lineAnchorFlags } from './hover/lineHoverMath';
 import type { LineEndpointHandles } from './lineEndpointHandles';
 import type { LineSegmentHandles } from './lineSegmentHandles';
 import type { LineVm } from './lineVm';

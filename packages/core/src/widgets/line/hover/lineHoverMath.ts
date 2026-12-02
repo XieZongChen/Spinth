@@ -7,7 +7,7 @@ import {
   SEGMENT_BODY_TOLERANCE,
   type IPt,
   type JoinDir,
-} from './lineMath';
+} from '../route/lineMath';
 
 /** 连线悬停几何域（docs/08 §10 /3）：外移点坐标/快照、最近外移点、
  *  连线端点/段身 hover 判定与光标方向。纯函数，只依赖锚点集合/points/

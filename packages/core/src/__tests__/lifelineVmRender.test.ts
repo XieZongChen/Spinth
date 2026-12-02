@@ -11,8 +11,8 @@ import {
   lifelineSelectionOutline,
 } from '../widgets/sequence/lifelineGeometry';
 import { setTextTheme } from '../platform/textEngine/theme';
-import { collectRouteObstacles } from '../widgets/line/lineRoute';
-import { LINE_END_GAP } from '../widgets/line/linePath';
+import { collectRouteObstacles } from '../widgets/line/route/lineRoute';
+import { LINE_END_GAP } from '../widgets/line/route/linePath';
 import type { IRect } from '../common/geometry';
 
 /**

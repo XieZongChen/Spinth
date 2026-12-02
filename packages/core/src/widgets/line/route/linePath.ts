@@ -1,4 +1,4 @@
-import type { IRect } from '../../common/geometry';
+import type { IRect } from '../../../common/geometry';
 import type { IPt } from './lineMathTypes';
 import { clipSegmentToRect, pathLength, segmentDirection } from './lineGeometry';
 

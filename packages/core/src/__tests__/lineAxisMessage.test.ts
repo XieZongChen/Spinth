@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { axisMessageKind, shiftedAxisPorts } from '../widgets/line/lineAxisMessage';
+import { axisMessageKind, shiftedAxisPorts } from '../widgets/line/anchor/lineAxisMessage';
 
 /**
  * 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5）：纯函数，

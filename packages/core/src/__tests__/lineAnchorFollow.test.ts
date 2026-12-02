@@ -1,10 +1,14 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { LineAnchorFollow } from '../widgets/line/lineAnchorFollow';
-import { axisAnchorPoint, axisAnchorWithInset, axisPortFor } from '../widgets/line/lineAxisAnchor';
+import { LineAnchorFollow } from '../widgets/line/anchor/lineAnchorFollow';
+import {
+  axisAnchorPoint,
+  axisAnchorWithInset,
+  axisPortFor,
+} from '../widgets/line/anchor/lineAxisAnchor';
 import type { IAxisAnchor } from '../types/base';
 import type { IRect } from '../common/geometry';
-import type { JoinDir } from '../widgets/line/lineMathTypes';
+import type { JoinDir } from '../widgets/line/route/lineMathTypes';
 
 /**
  * 锚定跟随协作者守卫（此前零直接单测）：

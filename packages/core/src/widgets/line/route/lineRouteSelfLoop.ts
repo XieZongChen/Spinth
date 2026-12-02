@@ -1,4 +1,4 @@
-import type { IRect } from '../../common/geometry';
+import type { IRect } from '../../../common/geometry';
 import type { IPt, JoinDir } from './lineMathTypes';
 import { JOIN_DIRS, NODE_MARGIN } from './lineGeometry';
 

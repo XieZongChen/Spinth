@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Graphics } from 'pixi.js';
-import { anchorOf } from '../widgets/line/lineMath';
+import { anchorOf } from '../widgets/line/route/lineMath';
 import { setTextTheme } from '../platform/textEngine/theme';
 import { ShapeVm } from '../widgets/shape/shapeVm';
 

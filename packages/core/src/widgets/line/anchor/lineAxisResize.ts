@@ -1,8 +1,8 @@
-import type { IHostGeom } from '../../common/geometry';
-import type { IAxisAnchor } from '../../types';
+import type { IHostGeom } from '../../../common/geometry';
+import type { IAxisAnchor } from '../../../types';
 import { axisAnchorPoint, axisPortFor } from './lineAxisAnchor';
-import type { ILineAnchorData } from './lineQuickAdd';
-import { collectLineDatas } from './lineSelfLoopSpan';
+import type { ILineAnchorData } from '../lineQuickAdd';
+import { collectLineDatas } from '../route/lineSelfLoopSpan';
 
 /**
  * 加长保高度（specs/sequence-diagram §4.7，G-06）：轴宿主缩放后，对其上每个锚定端

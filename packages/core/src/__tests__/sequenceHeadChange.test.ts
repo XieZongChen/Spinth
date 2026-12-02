@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SequenceService } from '../widgets/sequence/sequenceService';
-import { LineAnchorFollow } from '../widgets/line/lineAnchorFollow';
+import { LineAnchorFollow } from '../widgets/line/anchor/lineAnchorFollow';
 import { VmEngineService } from '../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../platform/spatial/spatialIndex';
 import { ServiceRegistry, type Token } from '../platform/registry/serviceRegistry';
@@ -11,8 +11,8 @@ import { Tokens } from '../tokens';
 import { WIDGET_RUNTIME } from '../widgetRuntime';
 import { createEngineForTest } from './helpers/createEngineForTest';
 import { updateSelectedStyle } from '../styleCommands';
-import { axisPortFor } from '../widgets/line/lineAxisAnchor';
-import { LINE_END_GAP } from '../widgets/line/linePath';
+import { axisPortFor } from '../widgets/line/anchor/lineAxisAnchor';
+import { LINE_END_GAP } from '../widgets/line/route/linePath';
 import type { IBaseWidgetVm } from '../types';
 
 /**

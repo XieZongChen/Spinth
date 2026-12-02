@@ -4,7 +4,7 @@ stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { LineSegTextSlide } from '../widgets/line/lineSegTextSlide';
-import { effectivePath } from '../widgets/line/lineMath';
+import { effectivePath } from '../widgets/line/route/lineMath';
 import type { LineVm } from '../widgets/line/lineVm';
 
 /**

@@ -15,7 +15,7 @@
 export type { IPt, JoinDir } from './lineMathTypes';
 
 // 旋转数学单源在 rectEditor/rotateMath（docs/05 §8）；此处 re-export 供锚定链消费
-export { rotatePointAround, inverseRotatePoint } from '../../platform/rectEditor/rotateMath';
+export { rotatePointAround, inverseRotatePoint } from '../../../platform/rectEditor/rotateMath';
 
 export {
   anchorOf,
@@ -77,4 +77,4 @@ export {
   segmentBodyGrabbable,
   SEG_SLIDE_STUB,
   slideSegment,
-} from './lineHandles';
+} from '../lineHandles';

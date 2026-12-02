@@ -16,9 +16,9 @@ import {
   segmentBodyGrabbable,
   slideSegment,
   SEGMENT_BODY_TOLERANCE,
-} from './lineMath';
+} from './route/lineMath';
 import type { LineVm } from './lineVm';
-import type { LineHoverOverlay } from './lineHoverOverlay';
+import type { LineHoverOverlay } from './hover/lineHoverOverlay';
 import type { Point } from 'pixi.js';
 
 /**

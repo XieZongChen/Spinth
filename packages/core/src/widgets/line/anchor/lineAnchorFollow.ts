@@ -1,7 +1,7 @@
-import { Disposable } from '../../base/disposable';
-import { type IHostGeom, type IRect } from '../../common/geometry';
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
-import type { IDataEngineService, ISelectorService, IVmEngineService } from '../../types';
+import { Disposable } from '../../../base/disposable';
+import { type IHostGeom, type IRect } from '../../../common/geometry';
+import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
+import type { IDataEngineService, ISelectorService, IVmEngineService } from '../../../types';
 import {
   anchorOf,
   collectRouteObstacles,
@@ -13,10 +13,14 @@ import {
   routeElbow,
   type IPt,
   type JoinDir,
-} from './lineMath';
-import type { LineVm } from './lineVm';
-import type { ILineAnchorData } from './lineQuickAdd';
-import { collectLineDatas, computeSelfLoopSpans, type ISelfLoopSpans } from './lineSelfLoopSpan';
+} from '../route/lineMath';
+import type { LineVm } from '../lineVm';
+import type { ILineAnchorData } from '../lineQuickAdd';
+import {
+  collectLineDatas,
+  computeSelfLoopSpans,
+  type ISelfLoopSpans,
+} from '../route/lineSelfLoopSpan';
 
 /** points 内容级同值判定（reattach 幂等守卫） */
 function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boolean {

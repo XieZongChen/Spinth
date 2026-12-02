@@ -9,7 +9,7 @@ import {
   curveControlPoints,
   flattenCurve,
   type IPt,
-} from '../widgets/line/lineMath';
+} from '../widgets/line/route/lineMath';
 
 describe('线上文字定位（docs/08 §6）', () => {
   const L_SHAPE: IPt[] = [

@@ -13,21 +13,21 @@ import type {
   ShapeType,
   LineType,
 } from '../../types';
-import { effectivePath } from './lineMath';
+import { effectivePath } from './route/lineMath';
 import type { LineVm } from './lineVm';
 import type { IHostGeom, IRect } from '../../common/geometry';
 import type { Point } from 'pixi.js';
-import type { LineHoverOverlay } from './lineHoverOverlay';
+import type { LineHoverOverlay } from './hover/lineHoverOverlay';
 import type { LineQuickAdd, ILineAnchorData } from './lineQuickAdd';
 import { createLineCollaborators } from './lineCollaborators';
-import type { LineAnchorFollow } from './lineAnchorFollow';
+import type { LineAnchorFollow } from './anchor/lineAnchorFollow';
 import type { LineEndpointDrag } from './lineEndpointDrag';
 import type { LineSegTextSlide } from './lineSegTextSlide';
 import { LineTextEditor } from './lineTextEditor';
-import type { ILineDrawPolicy } from './lineAxisAnchor';
+import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
 import type { LineDrawSession } from './lineDrawSession';
 import { LINE_WIDTH_STEPS } from './lineOptions';
-import { nearestLineEndpoint } from './lineHitTest';
+import { nearestLineEndpoint } from './route/lineHitTest';
 
 /**
  * 连接线交互层（docs/08 §7）：line 工具按下→拖出→松手；

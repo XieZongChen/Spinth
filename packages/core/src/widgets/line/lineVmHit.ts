@@ -1,5 +1,5 @@
 import { Container, Point, Text } from 'pixi.js';
-import { effectivePath, polylineHit } from './lineMath';
+import { effectivePath, polylineHit } from './route/lineMath';
 import { KNOCKOUT_PADDING, lineTextIsOffLine, textAnchorOf } from './lineVmText';
 import type { LineData } from '../../types';
 

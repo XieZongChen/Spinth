@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { markRender } from '../../common/render';
-import { ANCHOR_COLOR, DOT_RADIUS, RING_COLOR } from './lineAnchorIndicator';
-import type { IPt } from './lineMath';
+import { ANCHOR_COLOR, DOT_RADIUS, RING_COLOR } from './anchor/lineAnchorIndicator';
+import type { IPt } from './route/lineMath';
 
 /**
  * 连线端点手柄（docs/08 §10，用户拍板统一）：单选连线时

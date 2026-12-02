@@ -12,7 +12,7 @@ import { FrameService } from './widgets/frame/frameService';
 import { TextService } from './widgets/text/textService';
 import { EditingService } from './platform/textEngine/editingService';
 import { LineService } from './widgets/line/lineService';
-import { rewirePortsAfterResize } from './widgets/line/lineAxisResize';
+import { rewirePortsAfterResize } from './widgets/line/anchor/lineAxisResize';
 import { CullingService } from './platform/spatial/cullingService';
 import { EdgeAutoScrollService } from './platform/viewport/edgeAutoScrollService';
 import type { BoardSDK } from './app';

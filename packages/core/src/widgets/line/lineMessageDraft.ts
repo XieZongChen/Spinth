@@ -2,15 +2,15 @@ import { genId } from '../../utils/id';
 import type { IDataEngineService, IVmEngineService, LineType } from '../../types';
 import type { IAxisAnchor } from '../../types/base';
 import type { IHostGeom, IPoint } from '../../common/geometry';
-import { routeSelfLoop, type JoinDir } from './lineMath';
-import { nodeAnchorPoint } from './lineGeometry';
+import { routeSelfLoop, type JoinDir } from './route/lineMath';
+import { nodeAnchorPoint } from './route/lineGeometry';
 import {
   axisAnchorWithInset,
   axisPortFor,
   normalizeMessageJoins,
   type ILineDrawPolicy,
-} from './lineAxisAnchor';
-import { selfLoopSpanOf } from './lineSelfLoopSpan';
+} from './anchor/lineAxisAnchor';
+import { selfLoopSpanOf } from './route/lineSelfLoopSpan';
 import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 
 /**

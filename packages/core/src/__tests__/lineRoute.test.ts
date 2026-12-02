@@ -10,7 +10,7 @@ import {
   NODE_MARGIN,
   routeSelfLoop,
   type IPt,
-} from '../widgets/line/lineMath';
+} from '../widgets/line/route/lineMath';
 
 // ---------------------------------------------------------------------------
 // ELBOWED 正交路由（docs/08 §4 候选走廊法）
@@ -444,7 +444,7 @@ describe('全局避障：第三方障碍只进穿模过滤', () => {
 
 describe('collectRouteObstacles 收集（G-06 单源）', () => {
   it('无填充 SHAPE 豁免（specs/network-diagram §5.2）：isRouteObstacle false 不入，缺省仍入', async () => {
-    const { collectRouteObstacles } = await import('../widgets/line/lineRoute');
+    const { collectRouteObstacles } = await import('../widgets/line/route/lineRoute');
     const rect = (x: number, y: number, fillNone = false) => ({
       id: `v${x}_${y}`,
       type: 'SHAPE',
@@ -471,7 +471,8 @@ describe('collectRouteObstacles 收集（G-06 单源）', () => {
   });
 
   it('排除两端节点/LINE/PEN，按距离升序、截断 MAX_OBSTACLES', async () => {
-    const { collectRouteObstacles, MAX_OBSTACLES } = await import('../widgets/line/lineRoute');
+    const { collectRouteObstacles, MAX_OBSTACLES } =
+      await import('../widgets/line/route/lineRoute');
     const rect = (
       x: number,
       y: number,
@@ -519,7 +520,7 @@ describe('routeSelfLoop 紧凑自环路由', () => {
   const M = NODE_MARGIN;
 
   it('top→top 锚点重合：按跨度 80 展开出 U 形（全轴对齐、车道在边外 M）', async () => {
-    const { routeSelfLoop } = await import('../widgets/line/lineRoute');
+    const { routeSelfLoop } = await import('../widgets/line/route/lineRoute');
     const pts = routeSelfLoop({
       start: { x: 160, y: 100 },
       end: { x: 160, y: 100 },
@@ -537,7 +538,7 @@ describe('routeSelfLoop 紧凑自环路由', () => {
   });
 
   it('right→right 显式不同 port：端点保持传入锚点，U 形不展开', async () => {
-    const { routeSelfLoop } = await import('../widgets/line/lineRoute');
+    const { routeSelfLoop } = await import('../widgets/line/route/lineRoute');
     const pts = routeSelfLoop({
       start: { x: 220, y: 124 },
       end: { x: 220, y: 156 },
@@ -552,7 +553,7 @@ describe('routeSelfLoop 紧凑自环路由', () => {
   });
 
   it('top→bottom 对边：矩形环绕右侧车道（锚点均在中线 → 取右）', async () => {
-    const { routeSelfLoop } = await import('../widgets/line/lineRoute');
+    const { routeSelfLoop } = await import('../widgets/line/route/lineRoute');
     const pts = routeSelfLoop({
       start: { x: 160, y: 100 },
       end: { x: 160, y: 180 },
@@ -572,7 +573,7 @@ describe('routeSelfLoop 紧凑自环路由', () => {
   });
 
   it('top→left 邻边：外角点（水平出线 x + 垂直出线 y）五点环', async () => {
-    const { routeSelfLoop } = await import('../widgets/line/lineRoute');
+    const { routeSelfLoop } = await import('../widgets/line/route/lineRoute');
     const pts = routeSelfLoop({
       start: { x: 160, y: 100 },
       end: { x: 100, y: 140 },

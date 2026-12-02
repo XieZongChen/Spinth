@@ -5,7 +5,7 @@ import {
   MESSAGE_RETURN_POLICY,
   MESSAGE_SYNC_POLICY,
   type ILineDrawPolicy,
-} from '../line/lineAxisAnchor';
+} from '../line/anchor/lineAxisAnchor';
 
 /** 时序图工具的图元种类（specs/sequence-diagram §7.1）：一个 CursorMode 对应多种
  *  图元。加种类 = 本表加一项 + 对应组的选项 + SequenceService 的转发分支。选项表与

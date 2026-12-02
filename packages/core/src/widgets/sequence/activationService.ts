@@ -11,8 +11,8 @@ import type { IAxisAnchor } from '../../types/base';
 import type { IRect } from '../../common/geometry';
 import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
 import { genId } from '../../utils/id';
-import { hitWidget } from '../line/lineHitTest';
-import { isAxisHost } from '../line/lineAxisAnchor';
+import { hitWidget } from '../line/route/lineHitTest';
+import { isAxisHost } from '../line/anchor/lineAxisAnchor';
 import type { LineService } from '../line/lineService';
 import {
   ACTIVATION_DEFAULT_DROP,

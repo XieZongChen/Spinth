@@ -10,9 +10,9 @@ import {
   MESSAGE_RETURN_POLICY,
   MESSAGE_SYNC_POLICY,
   type ILineDrawPolicy,
-} from '../widgets/line/lineAxisAnchor';
+} from '../widgets/line/anchor/lineAxisAnchor';
 import type { IRect } from '../common/geometry';
-import type { JoinDir } from '../widgets/line/lineMathTypes';
+import type { JoinDir } from '../widgets/line/route/lineMathTypes';
 
 /**
  * 消息拉线策略（specs/sequence-diagram §4.2–§4.4 / §4.6）：

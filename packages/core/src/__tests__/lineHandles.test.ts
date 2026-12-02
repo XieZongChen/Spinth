@@ -7,7 +7,7 @@ import {
   mergeCollinear,
   segmentBodyGrabbable,
   type IPt,
-} from '../widgets/line/lineMath';
+} from '../widgets/line/route/lineMath';
 
 describe('slideSegment 段滑移（docs/08 §10 waypoint）', () => {
   it('水平中段沿法向平移：拐点更新、其余点不动', () => {

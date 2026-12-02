@@ -4,9 +4,9 @@ stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { LineEndpointDrag } from '../widgets/line/lineEndpointDrag';
-import { axisAnchorWithInset } from '../widgets/line/lineAxisAnchor';
+import { axisAnchorWithInset } from '../widgets/line/anchor/lineAxisAnchor';
 import type { IHostGeom, IRect } from '../common/geometry';
-import type { JoinDir } from '../widgets/line/lineMathTypes';
+import type { JoinDir } from '../widgets/line/route/lineMathTypes';
 
 /**
  * 端点重锚定到轴宿主（specs/sequence-diagram §4.2）：落点走 resolveAnchorPick

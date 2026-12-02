@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quantizeJoin } from '../widgets/line/lineMath';
+import { quantizeJoin } from '../widgets/line/route/lineMath';
 
 /** 出线方向旋转量化（docs/05 §8 旋转穿体修复） */
 const PI = Math.PI;

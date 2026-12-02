@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveLineHover } from '../widgets/line/lineHoverMath';
+import { resolveLineHover } from '../widgets/line/hover/lineHoverMath';
 
 /**
  * 连线端点/段身 hover 判定单测（补——此前该纯函数零单测，

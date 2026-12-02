@@ -10,8 +10,8 @@ import {
   MESSAGE_RETURN_POLICY,
   MESSAGE_SYNC_POLICY,
   resolveAnchorPick,
-} from '../widgets/line/lineAxisAnchor';
-import { LINE_END_GAP } from '../widgets/line/linePath';
+} from '../widgets/line/anchor/lineAxisAnchor';
+import { LINE_END_GAP } from '../widgets/line/route/linePath';
 
 /**
  * 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2）：连线层的纯函数，

@@ -7,9 +7,9 @@ import {
   outlineAnchorsOf,
   type IPt,
   type JoinDir,
-} from '../widgets/line/lineMath';
-import { dotSnapshots, nearestDot } from '../widgets/line/lineHoverMath';
-import { nearestAnchorDot } from '../widgets/line/lineHitTest';
+} from '../widgets/line/route/lineMath';
+import { dotSnapshots, nearestDot } from '../widgets/line/hover/lineHoverMath';
+import { nearestAnchorDot } from '../widgets/line/route/lineHitTest';
 import { outlineAnchor } from '../widgets/shape/shapeOutline';
 
 /** 轮廓 vm 桩：getAnchorPoint 走 shapeOutline（与 ShapeVm 覆写同式，不含平移/旋转） */
