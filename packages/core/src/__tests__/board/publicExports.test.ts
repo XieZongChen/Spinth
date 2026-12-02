@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as spinth from '../index';
+import * as spinth from '../../index';
 
 /**
  * 包入口公开导出冻结（specs/tree-diagrams §11.2 /）：1.0 是公开 API

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CURRENT_PHASE, SPINTH_NAME, SPINTH_VERSION } from '../index';
+import { CURRENT_PHASE, SPINTH_NAME, SPINTH_VERSION } from '../../index';
 
 describe('@spinth/core smoke', () => {
   it('exports package meta', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ServiceRegistry, token } from '../platform/registry/serviceRegistry';
-import { unionRects, rectsIntersect, rectContainsPoint } from '../common/geometry';
+import { ServiceRegistry, token } from '../../platform/registry/serviceRegistry';
+import { unionRects, rectsIntersect, rectContainsPoint } from '../../common/geometry';
 
 interface Dep {
   name: string;

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { Container, Graphics } from 'pixi.js';
-import { BaseWidgetVm } from '../base/baseWidgetVm';
-import { SelectionVm } from '../platform/selection/selectionVm';
-import { resizeRect, type HandleDir } from '../platform/rectEditor/resizeMath';
-import type { IBaseModel, IOnStateChangedInfo } from '../types';
-import type { IWidgetData } from '../types';
+import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { SelectionVm } from '../../platform/selection/selectionVm';
+import { resizeRect, type HandleDir } from '../../platform/rectEditor/resizeMath';
+import type { IBaseModel, IOnStateChangedInfo } from '../../types';
+import type { IWidgetData } from '../../types';
 
 /**
  * 渲染同步回归测试（docs/14 五规则）。

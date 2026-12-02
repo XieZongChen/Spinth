@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { DataEngineService } from '../platform/dataEngine/dataEngineService';
-import { DataProcessor } from '../platform/dataEngine/dataProcessor';
-import { ServiceRegistry, token, type Token } from '../platform/registry/serviceRegistry';
-import { ShapeModel } from '../widgets/shape/shapeModel';
-import type { IBaseModel, IWidgetData } from '../types';
+import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
+import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { ServiceRegistry, token, type Token } from '../../platform/registry/serviceRegistry';
+import { ShapeModel } from '../../widgets/shape/shapeModel';
+import type { IBaseModel, IWidgetData } from '../../types';
 
 /** BaseModel.update 局部校验（docs/16 §3，4.8 P1）：只 pick+parse 变更键 */
 describe('BaseModel.update 局部校验', () => {

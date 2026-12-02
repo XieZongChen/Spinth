@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LineSchema } from '../types';
-import { ShapeSchema } from '../types/widget';
+import { LineSchema } from '../../types';
+import { ShapeSchema } from '../../types/widget';
 
 /**
  * 流程图样式批 schema 增量（specs/flowchart-closeout §11.1）：SHAPE 的

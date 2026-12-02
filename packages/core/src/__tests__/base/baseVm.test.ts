@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BaseVm } from '../base/baseVm';
+import { BaseVm } from '../../base/baseVm';
 
 interface TestState {
   n: number;

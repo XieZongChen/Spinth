@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createBoard } from '../createBoard';
-import { getBoardRuntime } from '../board/api/boardRuntime';
-import type { BoardPublicApi } from '../board/api/boardPublicApi';
+import { createBoard } from '../../createBoard';
+import { getBoardRuntime } from '../../board/api/boardRuntime';
+import type { BoardPublicApi } from '../../board/api/boardPublicApi';
 // 经 dev 子路径入口导入：覆盖 re-export（coverage 不豁免 dev.ts）
-import { attachBoardDebug, BOARD_DEBUG_ENTRY, createBoardDebugApi } from '../dev';
+import { attachBoardDebug, BOARD_DEBUG_ENTRY, createBoardDebugApi } from '../../dev';
 
 /**
  * DEV 调试入口护栏（specs/runtime-narrowing §6.1）：零值快照、四个不可枚举

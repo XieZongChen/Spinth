@@ -7,9 +7,9 @@ import {
   type IWidgetData,
   type TreeWidgetType,
   ShapeSchema,
-} from '../types/widget';
-import { WIDGET_RUNTIME } from '../widgetRuntime';
-import type { IRect } from '../common/geometry';
+} from '../../types/widget';
+import { WIDGET_RUNTIME } from '../../widgetRuntime';
+import type { IRect } from '../../common/geometry';
 
 /**
  * 类型注册表：schema 域单源。核心护栏是**编译期等价锁**——
@@ -49,7 +49,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
   });
 
   it('TYPES_WHERE 派生集（第五刀）：编辑四类/参照八类（含 FRAME、LIFELINE、ACTIVATION）/可擦一类', async () => {
-    const { TYPES_WHERE } = await import('../types/widget');
+    const { TYPES_WHERE } = await import('../../types/widget');
     expect(TYPES_WHERE('editable').sort()).toEqual(['SHAPE', 'STICKY', 'SYMBOL', 'TEXT']);
     expect(TYPES_WHERE('referenceable').sort()).toEqual([
       'ACTIVATION',

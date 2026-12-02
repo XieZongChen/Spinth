@@ -1,13 +1,13 @@
 import 'fake-indexeddb/auto';
-import { stubPixiCanvasDocument } from './helpers/pixiNodeEnv';
+import { stubPixiCanvasDocument } from '../helpers/pixiNodeEnv';
 stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { ShapeModel } from '../widgets/shape/shapeModel';
-import { PenModel } from '../widgets/pen/penModel';
-import { MindMapModel, buildYTree } from '../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../platform/dataEngine/dataProcessor';
-import { projectIncremental } from '../base/projection';
+import { ShapeModel } from '../../widgets/shape/shapeModel';
+import { PenModel } from '../../widgets/pen/penModel';
+import { MindMapModel, buildYTree } from '../../widgets/tree/model/treeMapModel';
+import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { projectIncremental } from '../../base/projection';
 
 /**
  * observe→toJSON 增量投影（docs/16 §4，4.8 P2）：

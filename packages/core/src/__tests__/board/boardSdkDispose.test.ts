@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { BoardSDK } from '../app';
+import { BoardSDK } from '../../app';
 
 /**
  * 命令层只读守卫 + dispose 幂等（Board.tsx StrictMode

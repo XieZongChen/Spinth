@@ -1,8 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { BoardSDK } from '../app';
-import { nudgeSelected } from '../alignCommands';
-import { composeCascadeLookup } from '../widgets/sequence/sequenceCascade';
+import { BoardSDK } from '../../app';
+import { nudgeSelected } from '../../alignCommands';
+import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 
 /**
  * 对齐/分布命令层守卫（docs/05 §7；——此前仅 E2E 护栏）：

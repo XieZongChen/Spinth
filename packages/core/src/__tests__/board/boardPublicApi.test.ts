@@ -1,11 +1,11 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { BoardSDK } from '../app';
+import { BoardSDK } from '../../app';
 import {
   BOARD_PUBLIC_MEMBERS,
   projectBoardPublicApi,
   type BoardPublicApi,
   type BoardPublicMember,
-} from '../board/api/boardPublicApi';
+} from '../../board/api/boardPublicApi';
 
 /**
  * 公共面 allowlist 护栏（specs/api-surface §6.2）：运行时成员在位（继承成员
