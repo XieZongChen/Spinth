@@ -9,7 +9,7 @@ import './common/zodRuntime';
 // 唯一公开构造入口：返回 BOARD_PUBLIC_MEMBERS 冻结投影（specs/runtime-narrowing
 // §3.4）；内部组合根类 BoardSDK 不导出（core 单测与 friend 装配走 src/app.ts）
 export { createBoard } from './createBoard';
-export type { IBoardConfig } from './boardConfig';
+export type { IBoardConfig } from './board/api/boardConfig';
 
 // 多选几何命令（docs/05 §7）
 export type { AlignMode, DistributeAxis, IDelta } from './platform/selector/alignOps';
@@ -143,8 +143,8 @@ export { UI_CHROME_ATTR } from './platform/keyboard/shortcuts';
  * internal 服务字段不可枚举、不可读、不可调用（specs/runtime-narrowing）；
  * DEV 调试入口经 @spinth/core/dev 子路径，不在此面。
  */
-export type { BoardPublicApi, BoardPublicMember } from './boardPublicApi';
-export { BOARD_PUBLIC_MEMBERS } from './boardPublicApi';
+export type { BoardPublicApi, BoardPublicMember } from './board/api/boardPublicApi';
+export { BOARD_PUBLIC_MEMBERS } from './board/api/boardPublicApi';
 
 // 产品身份常量单一源在 version.ts（docs/20 §5.3：项目文件模块需要版本号，
 // 从 index.ts import 会成环）——此处仅 re-export，公共面不变

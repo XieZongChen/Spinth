@@ -1,4 +1,4 @@
-import type { IBoardConfig } from '../../boardConfig';
+import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../../app';
 
 /**

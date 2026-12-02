@@ -2,7 +2,7 @@ import {
   ASSET_MAINTENANCE_DELAY_MS,
   runAssetMaintenance,
 } from '../../platform/dataEngine/assetMigration';
-import type { IBoardConfig } from '../../boardConfig';
+import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../../app';
 
 /**

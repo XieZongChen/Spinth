@@ -4,10 +4,14 @@
  * 唯一消费方是 react Board.tsx 的 DEV 动态 import；生产构建整个分支被 DCE，
  * 产物扫描（scripts/check-debug-bundle.mjs）兜底零残留。
  */
-export { attachBoardDebug, createBoardDebugApi, BOARD_DEBUG_ENTRY } from './boardDevTools';
+export {
+  attachBoardDebug,
+  createBoardDebugApi,
+  BOARD_DEBUG_ENTRY,
+} from './board/dev/boardDevTools';
 export type {
   BoardDebugBag,
   BoardDebugSnapshot,
   IBoardDebugApi,
   IBoardDebugEscapes,
-} from './boardDevTools';
+} from './board/dev/boardDevTools';

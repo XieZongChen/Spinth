@@ -11,7 +11,7 @@
  * `Readonly<Pick>`；运行时层是 `projectBoardPublicApi`——只把 allowlist 成员
  * 定义到冻结投影上，内部字段不可枚举、不可读、不可调用。
  */
-import type { BoardSDK } from './app';
+import type { BoardSDK } from '../../app';
 
 export const BOARD_PUBLIC_MEMBERS = [
   // 生命周期

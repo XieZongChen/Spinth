@@ -5,10 +5,10 @@
  * 生产构建不进产物）；E2E 探针引用是形状硬断言，逐字段语义不变。
  */
 import { buildDebugSnapshot } from './debugSnapshot';
-import { BoardApplication } from './platform/viewport/boardApplication';
-import { SHAPE_TYPE_OPTIONS } from './widgets/shape/shapeService';
-import type { IBaseWidgetVm } from './types';
-import type { IBoardDebugHost } from './boardHost';
+import { BoardApplication } from '../../platform/viewport/boardApplication';
+import { SHAPE_TYPE_OPTIONS } from '../../widgets/shape/shapeService';
+import type { IBaseWidgetVm } from '../../types';
+import type { IBoardDebugHost } from '../api/boardHost';
 
 export function buildBoardDebugSnapshot(host: IBoardDebugHost) {
   return buildDebugSnapshot({

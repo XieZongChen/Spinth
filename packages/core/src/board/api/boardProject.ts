@@ -8,9 +8,9 @@ import type {
   IProjectExportResult,
   IProjectImportOptions,
   IProjectImportResult,
-} from './types/projectFile';
-import { ProjectFileError } from './platform/projectFile/projectFileError';
-import type { ProjectFileService } from './platform/projectFile/projectFileService';
+} from '../../types/projectFile';
+import { ProjectFileError } from '../../platform/projectFile/projectFileError';
+import type { ProjectFileService } from '../../platform/projectFile/projectFileService';
 import type { IBoardProjectHost } from './boardHost';
 
 /** 组装前/释放后调用项目文件门面 → 统一 NOT_READY（与 getDoc 判空同源） */

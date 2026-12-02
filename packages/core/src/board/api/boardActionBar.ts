@@ -3,15 +3,15 @@
  * 逐字迁入（仅多选参与数改为回调注入）。不 import app.ts / boardCommands.ts：
  * 多选参与数 `() => number` 回调传入，避免为一行计数引入值环。
  */
-import type { IActionBarItem, IActionBarOption, IActionBarSchema } from './types';
+import type { IActionBarItem, IActionBarOption, IActionBarSchema } from '../../types';
 import type { IActionBarHost } from './boardHost';
-import { SHAPE_TYPE_OPTIONS } from './widgets/shape/shapeService';
-import { SYMBOL_OPTIONS } from './widgets/symbol/symbolService';
-import { resolveSymbolColor } from './widgets/symbol/symbolGeometry';
-import { PEN_WIDTH_OPTIONS } from './widgets/pen/penService';
-import { STICKY_COLOR_OPTIONS } from './widgets/sticky/stickyVm';
-import { BRANCH_COLORS } from './widgets/tree/model/treeMapModel';
-import { TREE_ORIENTATION_OPTIONS } from './widgets/tree/kinds/mind';
+import { SHAPE_TYPE_OPTIONS } from '../../widgets/shape/shapeService';
+import { SYMBOL_OPTIONS } from '../../widgets/symbol/symbolService';
+import { resolveSymbolColor } from '../../widgets/symbol/symbolGeometry';
+import { PEN_WIDTH_OPTIONS } from '../../widgets/pen/penService';
+import { STICKY_COLOR_OPTIONS } from '../../widgets/sticky/stickyVm';
+import { BRANCH_COLORS } from '../../widgets/tree/model/treeMapModel';
+import { TREE_ORIENTATION_OPTIONS } from '../../widgets/tree/kinds/mind';
 import {
   LINE_PALETTE,
   SHAPE_PALETTE,
@@ -20,11 +20,11 @@ import {
   swatches,
   TEXT_COLOR_PALETTE,
   typoItems,
-} from './actionBarOptions';
-import { darkenHex, numToHex } from './common/color';
-import { frameActionBarItems } from './widgets/frame/frameActionBar';
-import { lineActionBarItems } from './widgets/line/lineActionBar';
-import { lifelineActionBarItems } from './widgets/sequence/lifelineActionBar';
+} from '../../actionBarOptions';
+import { darkenHex, numToHex } from '../../common/color';
+import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
+import { lineActionBarItems } from '../../widgets/line/lineActionBar';
+import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
 
 /**
  * ActionBar schema v2（docs/12 §4/§5，参考视频对齐）：单选按

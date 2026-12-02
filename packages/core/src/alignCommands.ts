@@ -4,7 +4,7 @@
  * 单事务批量位移。BoardCommands 同名方法一行委托至此；公开签名与编排时序
  * 零变化（alignCommand.test 的时序断言是护栏）。
  */
-import type { IBoardCommandHost } from './boardHost';
+import type { IBoardCommandHost } from './board/api/boardHost';
 import type { IHostGeom, IRect } from './common/geometry';
 import { translatePoints } from './common/geometry';
 import {

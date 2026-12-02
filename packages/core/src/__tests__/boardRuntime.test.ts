@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BoardSDK } from '../app';
 import { createBoard } from '../createBoard';
-import { getBoardRuntime } from '../boardRuntime';
-import type { BoardPublicApi } from '../boardPublicApi';
+import { getBoardRuntime } from '../board/api/boardRuntime';
+import type { BoardPublicApi } from '../board/api/boardPublicApi';
 
 /**
  * 内部实例注册表护栏（specs/runtime-narrowing §6.1）：createBoard 注册后可查回

@@ -8,11 +8,11 @@
  * 对 app.ts 只允许 import type（值依赖由 app.ts → 本模块单向注入）。
  */
 import { BehaviorSubject, Subject } from 'rxjs';
-import type { IRect } from './common/geometry';
-import type { CursorMode, ShapeType } from './types';
-import type { IContextMenuState } from './platform/contextMenu/contextMenuService';
-import type { IStorageStatus } from './types/storage';
-import { INITIAL_STORAGE_STATUS } from './types/storage';
+import type { IRect } from '../../common/geometry';
+import type { CursorMode, ShapeType } from '../../types';
+import type { IContextMenuState } from '../../platform/contextMenu/contextMenuService';
+import type { IStorageStatus } from '../../types/storage';
+import { INITIAL_STORAGE_STATUS } from '../../types/storage';
 import type { IBoardStreamHost } from './boardHost';
 
 export class BoardOutputs {

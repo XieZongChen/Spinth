@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import type { IActionBarHost } from '../boardHost';
-import { buildActionBarSchema } from '../boardActionBar';
+import type { IActionBarHost } from '../board/api/boardHost';
+import { buildActionBarSchema } from '../board/api/boardActionBar';
 
 /**
  * ActionBar schema 分支锁（specs/api-surface §6.1）：迁移到 boardActionBar.ts

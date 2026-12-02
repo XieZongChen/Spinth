@@ -4,7 +4,7 @@
  * 不允许「顺手整理」：diff 只允许文件位置变化，不允许行序变化；
  * boardSdkDispose.test 的幂等断言是护栏。
  */
-import type { IBoardTeardownHost } from '../../boardHost';
+import type { IBoardTeardownHost } from '../api/boardHost';
 
 export function disposeBoard(host: IBoardTeardownHost): void {
   // 幂等：Board.tsx StrictMode 双挂载会双调 dispose——

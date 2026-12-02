@@ -1,6 +1,6 @@
-import type { BoardSDK } from './app';
-import type { BoardPublicApi } from './boardPublicApi';
-import { getBoardRuntime } from './boardRuntime';
+import type { BoardSDK } from '../../app';
+import type { BoardPublicApi } from '../api/boardPublicApi';
+import { getBoardRuntime } from '../api/boardRuntime';
 import { buildBoardDebugSnapshot } from './boardDebug';
 
 /**

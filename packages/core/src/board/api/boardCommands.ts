@@ -1,9 +1,9 @@
-import type { ShapeType, LineType, CursorMode } from './types';
-import { isTreeWidgetType } from './types';
-import type { TreeOrientation } from './types/tree';
-import { setTextTheme } from './platform/textEngine/theme';
-import type { AlignMode, DistributeAxis } from './platform/selector/alignOps';
-import type { ICollapsedPart } from './platform/selector/groupOps';
+import type { ShapeType, LineType, CursorMode } from '../../types';
+import { isTreeWidgetType } from '../../types';
+import type { TreeOrientation } from '../../types/tree';
+import { setTextTheme } from '../../platform/textEngine/theme';
+import type { AlignMode, DistributeAxis } from '../../platform/selector/alignOps';
+import type { ICollapsedPart } from '../../platform/selector/groupOps';
 import type { IBoardCommandHost } from './boardHost';
 import {
   alignSelection as alignSelectionImpl,
@@ -11,9 +11,9 @@ import {
   nudgeSelected as nudgeSelectedImpl,
   collectCollapsedParticipants as collectCollapsedParticipantsImpl,
   type IAlignParticipant,
-} from './alignCommands';
-import { exportPNG as exportPNGImpl } from './exportCommand';
-import { danglingLineIds } from './widgets/line/linePrune';
+} from '../../alignCommands';
+import { exportPNG as exportPNGImpl } from '../../exportCommand';
+import { danglingLineIds } from '../../widgets/line/linePrune';
 
 /**
  * BoardSDK 命令区（app.ts 命令区拆分）：原门面 856-1192 行

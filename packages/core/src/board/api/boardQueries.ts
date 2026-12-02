@@ -3,12 +3,12 @@
  * toScreenPoint / getMindAddButtons 自 app.ts 逐字迁入（脑图焦点分支与四个
  * 早退逐字保留）。对 app.ts 只允许 import type；BoardSDK 同名方法一行委托。
  */
-import type { IRect } from './common/geometry';
-import { unionRects } from './common/geometry';
-import type { IMindAddButtonsState, ITreeAddButtonsState } from './types';
+import type { IRect } from '../../common/geometry';
+import { unionRects } from '../../common/geometry';
+import type { IMindAddButtonsState, ITreeAddButtonsState } from '../../types';
 import type { IBoardQueryHost } from './boardHost';
-import { isTreeWidgetType } from './types';
-import { TREE_KINDS } from './widgets/tree/registry';
+import { isTreeWidgetType } from '../../types';
+import { TREE_KINDS } from '../../widgets/tree/registry';
 
 /** 选中元素世界坐标外接矩形（无选中返回 null） */
 export function getSelectionBounds(host: IBoardQueryHost): IRect | null {

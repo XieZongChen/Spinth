@@ -1,6 +1,6 @@
 import { BoardSDK } from './app';
-import { projectBoardPublicApi, type BoardPublicApi } from './boardPublicApi';
-import { registerBoardRuntime } from './boardRuntime';
+import { projectBoardPublicApi, type BoardPublicApi } from './board/api/boardPublicApi';
+import { registerBoardRuntime } from './board/api/boardRuntime';
 
 /**
  * 唯一公开构造入口（specs/runtime-narrowing §3.4）：内部 new BoardSDK →

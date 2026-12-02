@@ -11,8 +11,8 @@ import {
   SEQUENCE_FRAGMENT_OPTIONS,
   SEQUENCE_MESSAGE_OPTIONS,
 } from '../widgets/sequence/sequenceOptions';
-import { BoardCommands } from '../boardCommands';
-import type { IBoardCommandHost } from '../boardHost';
+import { BoardCommands } from '../board/api/boardCommands';
+import type { IBoardCommandHost } from '../board/api/boardHost';
 import type { IPointerEventInfo, IPointerHandlers } from '../types';
 
 /**

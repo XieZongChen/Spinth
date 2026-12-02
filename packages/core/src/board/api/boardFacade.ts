@@ -9,11 +9,11 @@
  * 依赖方向 app.ts → boardFacade.ts 单向，无环。
  */
 import { BehaviorSubject, Subject } from 'rxjs';
-import type { IRect } from './common/geometry';
-import type { AlignMode, DistributeAxis } from './platform/selector/alignOps';
-import type { CursorMode, ShapeType } from './types';
-import type { TreeOrientation } from './types/tree';
-import type { IContextMenuState } from './platform/contextMenu/contextMenuService';
+import type { IRect } from '../../common/geometry';
+import type { AlignMode, DistributeAxis } from '../../platform/selector/alignOps';
+import type { CursorMode, ShapeType } from '../../types';
+import type { TreeOrientation } from '../../types/tree';
+import type { IContextMenuState } from '../../platform/contextMenu/contextMenuService';
 import type { BoardCommands } from './boardCommands';
 import type { BoardOutputs } from './boardStreams';
 

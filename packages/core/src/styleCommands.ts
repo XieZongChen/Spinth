@@ -4,7 +4,7 @@
  * 门面在用的方法）；BoardSDK.updateSelectedStyle 一行委托至此，公开签名不变。
  * 自带 editable 判断（与命令层 assertEditable 语义同源，独立守卫）。
  */
-import type { IBoardCommandHost } from './boardHost';
+import type { IBoardCommandHost } from './board/api/boardHost';
 import type { LifelineData } from './types';
 
 /** ActionBar 样式写入：一个事务覆盖全部选中（schema 字段经 zod strip 防越权） */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBoard } from '../createBoard';
-import { getBoardRuntime } from '../boardRuntime';
-import type { BoardPublicApi } from '../boardPublicApi';
+import { getBoardRuntime } from '../board/api/boardRuntime';
+import type { BoardPublicApi } from '../board/api/boardPublicApi';
 // 经 dev 子路径入口导入：覆盖 re-export（coverage 不豁免 dev.ts）
 import { attachBoardDebug, BOARD_DEBUG_ENTRY, createBoardDebugApi } from '../dev';
 

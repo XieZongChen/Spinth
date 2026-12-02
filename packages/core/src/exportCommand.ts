@@ -4,7 +4,7 @@
  * canvasTokenColor 随迁收口为单源（此前 app.ts 侧副本已随迁消失）。
  */
 import { Rectangle } from 'pixi.js';
-import type { IBoardCommandHost } from './boardHost';
+import type { IBoardCommandHost } from './board/api/boardHost';
 import type { IRect } from './common/geometry';
 
 /** 画布底色 token（导出底色，docs/03 §8）——core 内单源 */

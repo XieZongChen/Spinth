@@ -16,7 +16,7 @@ import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 import { countDanglingLines } from '../../widgets/line/linePrune';
 import { ViewportService } from '../../platform/viewport/viewportService';
 import { Tokens } from '../../tokens';
-import type { IBoardConfig } from '../../boardConfig';
+import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../../app';
 
 /**

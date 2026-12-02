@@ -1,7 +1,7 @@
 /** updateSelectedStyle 的切回折线编排：重路由并入切型事务（一步撤销），
  *  线型没变不触发。宿主用最小桩——只验证调用次序与事务嵌套深度 */
 import { describe, expect, it, vi } from 'vitest';
-import type { IBoardCommandHost } from '../boardHost';
+import type { IBoardCommandHost } from '../board/api/boardHost';
 import { updateSelectedStyle } from '../styleCommands';
 
 function makeHost(

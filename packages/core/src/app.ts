@@ -3,9 +3,9 @@ import type { IRect } from './common/geometry';
 import { ServiceRegistry } from './platform/registry/serviceRegistry';
 import { DataEngineService } from './platform/dataEngine/dataEngineService';
 import type { GroupService } from './platform/selector/groupService';
-import { BoardCommands } from './boardCommands';
-import { BoardOutputs } from './boardStreams';
-import { BoardFacade } from './boardFacade';
+import { BoardCommands } from './board/api/boardCommands';
+import { BoardOutputs } from './board/api/boardStreams';
+import { BoardFacade } from './board/api/boardFacade';
 import { composeBoard } from './board/assembly/boardComposition';
 import { RectEditorService } from './platform/rectEditor/rectEditorService';
 import { RefLineService } from './platform/refLine/refLineService';
@@ -44,21 +44,21 @@ import type {
   IProjectImportOptions,
   IProjectImportResult,
 } from './types/projectFile';
-import type { IBoardCommandHost } from './boardHost';
-import type { IBoardConfig } from './boardConfig';
-import { buildActionBarSchema } from './boardActionBar';
+import type { IBoardCommandHost } from './board/api/boardHost';
+import type { IBoardConfig } from './board/api/boardConfig';
+import { buildActionBarSchema } from './board/api/boardActionBar';
 import { updateSelectedStyle as updateSelectedStyleImpl } from './styleCommands';
 import {
   getSelectionBounds as getSelectionBoundsImpl,
   getMindAddButtons as getMindAddButtonsImpl,
   getTreeAddButtons as getTreeAddButtonsImpl,
   toScreenPoint as toScreenPointImpl,
-} from './boardQueries';
+} from './board/api/boardQueries';
 import { disposeBoard } from './board/assembly/boardTeardown';
 import {
   exportProject as exportProjectImpl,
   importProject as importProjectImpl,
-} from './boardProject';
+} from './board/api/boardProject';
 import type {
   IActionBarSchema,
   IHistoryService,

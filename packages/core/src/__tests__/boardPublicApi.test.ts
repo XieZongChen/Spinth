@@ -5,7 +5,7 @@ import {
   projectBoardPublicApi,
   type BoardPublicApi,
   type BoardPublicMember,
-} from '../boardPublicApi';
+} from '../board/api/boardPublicApi';
 
 /**
  * 公共面 allowlist 护栏（specs/api-surface §6.2）：运行时成员在位（继承成员

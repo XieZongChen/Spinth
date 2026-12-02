@@ -16,7 +16,7 @@ import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import type { BoardSDK } from '../../app';
-import type { IBoardConfig } from '../../boardConfig';
+import type { IBoardConfig } from '../api/boardConfig';
 
 /**
  * 装配阶段 9：交互服务（specs/split-large-files §4.9 顺序契约步骤 9，

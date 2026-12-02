@@ -8,48 +8,48 @@
  * 测试桩只覆盖用到的字段时必须显式 `as unknown as IBoardCommandHost`——
  * 桩的不完整性可见，不伪装成合法契约。
  */
-import type { IRect } from './common/geometry';
+import type { IRect } from '../../common/geometry';
 import type {
   IViewportService,
   IVmEngineService,
   IHistoryService,
   ISelectorService,
   IFrameLookup,
-} from './types';
-import type { DataEngineService } from './platform/dataEngine/dataEngineService';
-import type { ServiceRegistry } from './platform/registry/serviceRegistry';
-import type { ShapeService } from './widgets/shape/shapeService';
-import type { SymbolService } from './widgets/symbol/symbolService';
-import type { FrameService } from './widgets/frame/frameService';
-import type { LifelineService } from './widgets/sequence/lifelineService';
-import type { SequenceService } from './widgets/sequence/sequenceService';
-import type { RectEditorService } from './platform/rectEditor/rectEditorService';
-import type { LayerService } from './platform/layer/layerService';
-import type { RefLineService } from './platform/refLine/refLineService';
-import type { KeyboardService } from './platform/keyboard/keyboardService';
-import type { GroupService } from './platform/selector/groupService';
-import type { TextService } from './widgets/text/textService';
-import type { EditingService } from './platform/textEngine/editingService';
-import type { LineService } from './widgets/line/lineService';
-import type { PenService } from './widgets/pen/penService';
-import type { EraserService } from './widgets/eraser/eraserService';
-import type { StickyService } from './widgets/sticky/stickyService';
-import type { TreeService } from './widgets/tree/service/treeService';
-import type { ContextMenuService } from './platform/contextMenu/contextMenuService';
-import type { ClipboardService } from './platform/clipboard/clipboardService';
-import type { CullingService } from './platform/spatial/cullingService';
-import type { NetworkService } from './platform/network/networkService';
-import type { StorageStatusService } from './platform/storage/storageStatusService';
-import type { ProjectFileService } from './platform/projectFile/projectFileService';
-import type { TextRenderService } from './platform/textEngine/textRenderService';
-import type { SpatialIndex } from './platform/spatial/spatialIndex';
-import type { AwarenessService } from './platform/awareness/awarenessService';
-import type { AwarenessVm } from './platform/awareness/awarenessVm';
-import type { ImageService } from './widgets/image/imageService';
-import type { AssetStore } from './platform/dataEngine/assetStore';
-import type { ImageTextureCache } from './widgets/image/imageTextureCache';
-import type { EdgeAutoScrollService } from './platform/viewport/edgeAutoScrollService';
-import type { GridSnapService } from './platform/viewport/gridSnapService';
+} from '../../types';
+import type { DataEngineService } from '../../platform/dataEngine/dataEngineService';
+import type { ServiceRegistry } from '../../platform/registry/serviceRegistry';
+import type { ShapeService } from '../../widgets/shape/shapeService';
+import type { SymbolService } from '../../widgets/symbol/symbolService';
+import type { FrameService } from '../../widgets/frame/frameService';
+import type { LifelineService } from '../../widgets/sequence/lifelineService';
+import type { SequenceService } from '../../widgets/sequence/sequenceService';
+import type { RectEditorService } from '../../platform/rectEditor/rectEditorService';
+import type { LayerService } from '../../platform/layer/layerService';
+import type { RefLineService } from '../../platform/refLine/refLineService';
+import type { KeyboardService } from '../../platform/keyboard/keyboardService';
+import type { GroupService } from '../../platform/selector/groupService';
+import type { TextService } from '../../widgets/text/textService';
+import type { EditingService } from '../../platform/textEngine/editingService';
+import type { LineService } from '../../widgets/line/lineService';
+import type { PenService } from '../../widgets/pen/penService';
+import type { EraserService } from '../../widgets/eraser/eraserService';
+import type { StickyService } from '../../widgets/sticky/stickyService';
+import type { TreeService } from '../../widgets/tree/service/treeService';
+import type { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
+import type { ClipboardService } from '../../platform/clipboard/clipboardService';
+import type { CullingService } from '../../platform/spatial/cullingService';
+import type { NetworkService } from '../../platform/network/networkService';
+import type { StorageStatusService } from '../../platform/storage/storageStatusService';
+import type { ProjectFileService } from '../../platform/projectFile/projectFileService';
+import type { TextRenderService } from '../../platform/textEngine/textRenderService';
+import type { SpatialIndex } from '../../platform/spatial/spatialIndex';
+import type { AwarenessService } from '../../platform/awareness/awarenessService';
+import type { AwarenessVm } from '../../platform/awareness/awarenessVm';
+import type { ImageService } from '../../widgets/image/imageService';
+import type { AssetStore } from '../../platform/dataEngine/assetStore';
+import type { ImageTextureCache } from '../../widgets/image/imageTextureCache';
+import type { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
+import type { GridSnapService } from '../../platform/viewport/gridSnapService';
 
 /** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */
 export interface IBoardServices {

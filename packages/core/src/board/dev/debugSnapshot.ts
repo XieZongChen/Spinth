@@ -1,5 +1,5 @@
-import type { IRect } from './common/geometry';
-import { htmlToDoc } from './platform/textEngine/htmlDoc';
+import type { IRect } from '../../common/geometry';
+import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 
 /**
  * dev/E2E 探针快照纯聚合：消费方是 boardDebug.ts 适配器（DEV 调试入口

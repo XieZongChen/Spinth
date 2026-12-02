@@ -1,4 +1,4 @@
-import type { BoardSDK } from './app';
+import type { BoardSDK } from '../../app';
 import type { BoardPublicApi } from './boardPublicApi';
 
 /**

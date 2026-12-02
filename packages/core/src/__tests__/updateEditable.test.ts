@@ -1,8 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import type { CursorMode } from '../types';
-import type { IBoardCommandHost } from '../boardHost';
-import { BoardCommands } from '../boardCommands';
+import type { IBoardCommandHost } from '../board/api/boardHost';
+import { BoardCommands } from '../board/api/boardCommands';
 
 /**
  * 运行时只读降级序列（docs/21 §4）：exitActive → 手势收口（恰好一次）→
