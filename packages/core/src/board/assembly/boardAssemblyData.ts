@@ -10,6 +10,7 @@ export async function attachData(sdk: BoardSDK, config: IBoardConfig): Promise<v
   await sdk.engine!.initialize({
     docId: config.docId,
     wsUrl: config.wsUrl,
+    syncProviderFactory: config.syncProviderFactory,
     userName: config.userName,
     // 只读标签连磁盘写入一起拒绝（docs/21 §4）——editable 从第一帧起就是终值
     writeEnabled: config.editable !== false,

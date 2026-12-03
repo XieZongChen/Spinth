@@ -4,11 +4,11 @@
 内容覆盖 `pnpm build` 产物中随分发的运行时依赖闭包（不含 devDependencies）。
 spinth 自身以 MIT 许可发布，见 [LICENSE](./LICENSE)。
 
-运行时依赖共 86 个包，涉及 7 种许可。
+运行时依赖共 84 个包，涉及 7 种许可。
 
 | 许可 | 包数 |
 | ---- | ---- |
-| MIT | 78 |
+| MIT | 76 |
 | BSD-3-Clause | 2 |
 | ISC | 2 |
 | 0BSD | 1 |
@@ -101,8 +101,6 @@ spinth 自身以 MIT 许可发布，见 [LICENSE](./LICENSE)。
 | tslib | 2.8.1 | 0BSD | — |
 | unicode-trie | 2.0.0 | MIT | Copyright 2018 |
 | w3c-keyname | 2.2.8 | MIT | Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
-| y-protocols | 1.0.7 | MIT | Copyright (c) 2019 Kevin Jahns <kevin.jahns@protonmail.com>. |
-| y-websocket | 3.1.0 | MIT | Copyright (c) 2025 Kevin Jahns <kevin.jahns@protonmail.com>. |
 | yjs | 13.6.33 | MIT | Copyright (c) 2023 |
 | zod | 4.6.7 | MIT | Copyright (c) 2025 Colin McDonnell |
 | zustand | 5.0.15 | MIT | Copyright (c) 2019 Paul Henschel |
@@ -111,7 +109,7 @@ spinth 自身以 MIT 许可发布，见 [LICENSE](./LICENSE)。
 
 ### MIT
 
-适用包：@floating-ui/core@1.8.0、@floating-ui/dom@1.8.0、@floating-ui/react@0.27.20、@floating-ui/react-dom@2.1.9、@floating-ui/utils@0.2.12、@pixi/colord@2.9.6、@tiptap/core@3.32.0、@tiptap/extension-blockquote@3.32.0、@tiptap/extension-bold@3.32.0、@tiptap/extension-bullet-list@3.32.0、@tiptap/extension-code@3.32.0、@tiptap/extension-code-block@3.32.0、@tiptap/extension-color@3.32.0、@tiptap/extension-document@3.32.0、@tiptap/extension-dropcursor@3.32.0、@tiptap/extension-gapcursor@3.32.0、@tiptap/extension-hard-break@3.32.0、@tiptap/extension-heading@3.32.0、@tiptap/extension-horizontal-rule@3.32.0、@tiptap/extension-italic@3.32.0、@tiptap/extension-link@3.32.0、@tiptap/extension-list@3.32.0、@tiptap/extension-list-item@3.32.0、@tiptap/extension-list-keymap@3.32.0、@tiptap/extension-ordered-list@3.32.0、@tiptap/extension-paragraph@3.32.0、@tiptap/extension-strike@3.32.0、@tiptap/extension-text@3.32.0、@tiptap/extension-text-style@3.32.0、@tiptap/extension-underline@3.32.0、@tiptap/extensions@3.32.0、@tiptap/pm@3.32.0、@tiptap/starter-kit@3.32.0、@types/earcut@3.0.0、@xmldom/xmldom@0.8.15、base64-js@0.0.8、eventemitter3@5.0.4、fflate@0.8.3、gifuct-js@2.1.2、grapheme-splitter@1.0.4、hotkeys-js@3.13.15、ismobilejs@1.1.1、isomorphic.js@0.2.5、js-binary-schema-parser@2.0.3、lib0@0.2.119、linebreak@1.1.0、linkifyjs@4.3.3、orderedmap@2.1.1、pako@0.2.9、parse-svg-path@0.2.0、pixi-viewport@6.0.3、pixi.js@8.22.0、prosemirror-changeset@2.4.4、prosemirror-commands@1.7.2、prosemirror-dropcursor@1.8.4、prosemirror-gapcursor@1.4.1、prosemirror-history@1.5.1、prosemirror-inputrules@1.5.1、prosemirror-keymap@1.2.3、prosemirror-model@1.25.12、prosemirror-schema-list@1.5.1、prosemirror-state@1.4.4、prosemirror-tables@1.8.5、prosemirror-transform@1.12.2、prosemirror-view@1.42.6、react@19.3.1、react-dom@19.3.1、rope-sequence@1.3.4、scheduler@0.28.0、tabbable@6.5.0、tiny-inflate@1.0.3、unicode-trie@2.0.0、w3c-keyname@2.2.8、y-protocols@1.0.7、y-websocket@3.1.0、yjs@13.6.33、zod@4.6.7、zustand@5.0.15
+适用包：@floating-ui/core@1.8.0、@floating-ui/dom@1.8.0、@floating-ui/react@0.27.20、@floating-ui/react-dom@2.1.9、@floating-ui/utils@0.2.12、@pixi/colord@2.9.6、@tiptap/core@3.32.0、@tiptap/extension-blockquote@3.32.0、@tiptap/extension-bold@3.32.0、@tiptap/extension-bullet-list@3.32.0、@tiptap/extension-code@3.32.0、@tiptap/extension-code-block@3.32.0、@tiptap/extension-color@3.32.0、@tiptap/extension-document@3.32.0、@tiptap/extension-dropcursor@3.32.0、@tiptap/extension-gapcursor@3.32.0、@tiptap/extension-hard-break@3.32.0、@tiptap/extension-heading@3.32.0、@tiptap/extension-horizontal-rule@3.32.0、@tiptap/extension-italic@3.32.0、@tiptap/extension-link@3.32.0、@tiptap/extension-list@3.32.0、@tiptap/extension-list-item@3.32.0、@tiptap/extension-list-keymap@3.32.0、@tiptap/extension-ordered-list@3.32.0、@tiptap/extension-paragraph@3.32.0、@tiptap/extension-strike@3.32.0、@tiptap/extension-text@3.32.0、@tiptap/extension-text-style@3.32.0、@tiptap/extension-underline@3.32.0、@tiptap/extensions@3.32.0、@tiptap/pm@3.32.0、@tiptap/starter-kit@3.32.0、@types/earcut@3.0.0、@xmldom/xmldom@0.8.15、base64-js@0.0.8、eventemitter3@5.0.4、fflate@0.8.3、gifuct-js@2.1.2、grapheme-splitter@1.0.4、hotkeys-js@3.13.15、ismobilejs@1.1.1、isomorphic.js@0.2.5、js-binary-schema-parser@2.0.3、lib0@0.2.119、linebreak@1.1.0、linkifyjs@4.3.3、orderedmap@2.1.1、pako@0.2.9、parse-svg-path@0.2.0、pixi-viewport@6.0.3、pixi.js@8.22.0、prosemirror-changeset@2.4.4、prosemirror-commands@1.7.2、prosemirror-dropcursor@1.8.4、prosemirror-gapcursor@1.4.1、prosemirror-history@1.5.1、prosemirror-inputrules@1.5.1、prosemirror-keymap@1.2.3、prosemirror-model@1.25.12、prosemirror-schema-list@1.5.1、prosemirror-state@1.4.4、prosemirror-tables@1.8.5、prosemirror-transform@1.12.2、prosemirror-view@1.42.6、react@19.3.1、react-dom@19.3.1、rope-sequence@1.3.4、scheduler@0.28.0、tabbable@6.5.0、tiny-inflate@1.0.3、unicode-trie@2.0.0、w3c-keyname@2.2.8、yjs@13.6.33、zod@4.6.7、zustand@5.0.15
 
 ```text
 MIT License

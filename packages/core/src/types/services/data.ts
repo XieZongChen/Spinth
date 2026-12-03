@@ -2,6 +2,7 @@ import type { BehaviorSubject, Subject } from 'rxjs';
 import type * as Y from 'yjs';
 import type { IBaseModel } from '../base';
 import type { IWidgetData } from '../widget';
+import type { ISyncProviderFactory } from '../../platform/dataEngine/syncProvider';
 
 /** yjs 文档类型别名（契约层不扩散 yjs 命名空间导入） */
 export type YDoc = Y.Doc;
@@ -15,6 +16,7 @@ export interface IDataEngineService {
   initialize(config: {
     docId: string;
     wsUrl?: string;
+    syncProviderFactory?: ISyncProviderFactory;
     userName?: string;
     /** false = 只读标签：DbProvider 拒绝文档写入（docs/21 §4）。默认可写 */
     writeEnabled?: boolean;

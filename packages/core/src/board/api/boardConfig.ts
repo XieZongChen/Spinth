@@ -1,3 +1,5 @@
+import type { ISyncProviderFactory } from '../../platform/dataEngine/syncProvider';
+
 /**
  * BoardSDK 配置契约（specs/api-surface §3.1 Step 5）——自 app.ts 迁出，
  * 避免门面文件背配置类型。消费方：BoardSDK.initialize / boardComposition /
@@ -7,6 +9,8 @@ export interface IBoardConfig {
   docId: string;
   /** 接入；空 = 本地模式 */
   wsUrl?: string;
+  /** 可选同步传输工厂；未注入且 wsUrl 存在时动态加载 y-websocket */
+  syncProviderFactory?: ISyncProviderFactory;
   userName?: string;
   editable?: boolean;
   /** 启动资产维护链（存量迁移 + GC，默认开）。DEV/测试环境建议关——

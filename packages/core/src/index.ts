@@ -10,6 +10,7 @@ import './common/zodRuntime';
 // §3.4）；内部组合根类 BoardSDK 不导出（core 单测与 friend 装配走 src/app.ts）
 export { createBoard } from './createBoard';
 export type { IBoardConfig } from './board/api/boardConfig';
+export type { ISyncProvider, ISyncProviderFactory } from './platform/dataEngine/syncProvider';
 
 // 多选几何命令（docs/05 §7）
 export type { AlignMode, DistributeAxis, IDelta } from './platform/selector/alignOps';

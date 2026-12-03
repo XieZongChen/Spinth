@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
+import { Awareness } from 'y-protocols/awareness';
 import { DataEngineService } from '../../../platform/dataEngine/dataEngineService';
 import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
 import { DbProvider } from '../../../platform/dataEngine/dbProvider';
@@ -8,6 +9,10 @@ import { generateKeyBetween } from 'fractional-indexing';
 import { ServiceRegistry, token, type Token } from '../../../platform/registry/serviceRegistry';
 import { ShapeModel } from '../../../widgets/shape/shapeModel';
 import type { IBaseModel, IWidgetData } from '../../../types';
+import type {
+  ISyncProvider,
+  ISyncProviderFactory,
+} from '../../../platform/dataEngine/syncProvider';
 
 /** 数据引擎集成测试：真实 Model 工厂 + undo/redo 删除传导（docs/02 §3） */
 describe('DataEngineService', () => {
@@ -258,4 +263,47 @@ it('writeEnabled 透传：initialize 与 setWriteEnabled 联动 db 只读（docs
   engine.dispose();
   attachSpy.mockRestore();
   roSpy.mockRestore();
+});
+
+it('syncProviderFactory 注入：create 参数、状态回调与 destroy 收口', async () => {
+  const attachSpy = vi.spyOn(DbProvider.prototype, 'attach').mockResolvedValue(undefined);
+  const awareness = new Awareness(new Y.Doc());
+  let statusCb: ((event: { status: string }) => void) | undefined;
+  let syncCb: (() => void) | undefined;
+  const provider = {
+    awareness,
+    on: vi.fn((event: string, cb: unknown) => {
+      if (event === 'status') statusCb = cb as (event: { status: string }) => void;
+      else syncCb = cb as () => void;
+    }),
+    destroy: vi.fn(),
+  } as unknown as ISyncProvider;
+  const factory: ISyncProviderFactory = { create: vi.fn(() => provider) };
+  const engine = new DataEngineService(new ServiceRegistry(), new Map());
+  try {
+    await engine.initialize({
+      docId: 'sync-test',
+      wsUrl: 'ws://example.test',
+      syncProviderFactory: factory,
+    });
+    expect(factory.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'ws://example.test',
+        room: 'spinth/sync-test',
+        doc: engine.yDoc,
+        connect: true,
+      }),
+    );
+    expect(engine.wsState$.value).toBe('connecting');
+    statusCb!({ status: 'connected' });
+    expect(engine.wsState$.value).toBe('connecting');
+    statusCb!({ status: 'disconnected' });
+    expect(engine.wsState$.value).toBe('disconnected');
+    syncCb!();
+    expect(engine.wsState$.value).toBe('synced');
+    engine.dispose();
+    expect(provider.destroy).toHaveBeenCalledTimes(1);
+  } finally {
+    attachSpy.mockRestore();
+  }
 });

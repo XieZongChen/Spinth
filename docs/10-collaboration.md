@@ -6,6 +6,8 @@
 ## 1. 当前边界
 
 - 启动主路径不传 `wsUrl`；`y-websocket` 只在显式配置时动态加载。
+- `y-websocket` / `y-protocols` 在 core 是 **optional peer + dev dependency**：单机运行不加载，
+  宿主未安装时仍可独立使用；monorepo 用 devDependency 做类型检查与单测。
 - 没有 `packages/server`；未来协同服务端必须独立成包，不能进入 core/react 的默认依赖。
 - 本地文档是唯一副本：导出/导入、IndexedDB 持久化、资产库优先于协同。
 - 协同只复用 Yjs 文档、origin 纪律、asset provider 边界，不把服务端逻辑带进单机主路径。
@@ -16,7 +18,8 @@
 new WebsocketProvider(wsUrl, 'spinth/<docId>', yDoc);
 ```
 
-- 只有 `config.wsUrl` 存在时才动态 `import('y-websocket')`；加载失败降级为单机可编辑。
+- 宿主可注入 `syncProviderFactory`（`ISyncProviderFactory`）：有 `wsUrl` 时优先用注入工厂。
+- 未注入工厂且 `config.wsUrl` 存在时，才动态 `import('y-websocket')`；加载失败降级为单机可编辑。
 - 连接状态：
   - `off`：本地模式（默认）；
   - `connecting`：连接中/首同步未完成；

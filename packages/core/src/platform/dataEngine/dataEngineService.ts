@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
-import type { WebsocketProvider } from 'y-websocket';
+import type { ISyncProvider, ISyncProviderFactory } from './syncProvider';
+import { createYWebsocketProvider } from './syncProvider';
 import { generateKeyBetween } from 'fractional-indexing';
 import { BehaviorSubject, Subject } from 'rxjs';
 
@@ -64,13 +65,14 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     this.db.setReadOnly(!v);
   }
 
-  private ws: WebsocketProvider | null = null;
+  private ws: ISyncProvider | null = null;
 
   private _yWidgets!: Y.Array<unknown>;
 
   async initialize(config: {
     docId: string;
     wsUrl?: string;
+    syncProviderFactory?: ISyncProviderFactory;
     userName?: string;
     writeEnabled?: boolean;
   }): Promise<void> {
@@ -111,13 +113,20 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     // **动态 import**：协同传输是可选能力——单机版（无 wsUrl）产物
     // 不打包 y-websocket 栈，协作模式按需加载
     if (config.wsUrl) {
+      const wsUrl = config.wsUrl;
       this.wsState$.next('connecting');
       try {
-        const { WebsocketProvider } = await import('y-websocket');
-        this.ws = new WebsocketProvider(config.wsUrl, `spinth/${config.docId}`, this._yDoc, {
+        const options = {
+          url: wsUrl,
+          room: `spinth/${config.docId}`,
+          doc: this._yDoc,
           connect: true,
-        });
-        this.ws.on('status', (event: { status: string }) => {
+        };
+        const provider = config.syncProviderFactory
+          ? await config.syncProviderFactory.create(options)
+          : await createYWebsocketProvider(options);
+        this.ws = provider;
+        provider.on('status', (event: { status: string }) => {
           // connected（尚未完成首同步）并入 connecting；断线重连的中间态也并入
           const status = event.status;
           if (status === 'connecting' || status === 'connected') {
@@ -126,7 +135,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
             this.wsState$.next('disconnected');
           }
         });
-        this.ws.on('sync', () => this.wsState$.next('synced'));
+        provider.on('sync', () => this.wsState$.next('synced'));
       } catch (err) {
         // 协同 chunk 加载失败（如离线启用 ?ws 且协同 chunk 未被缓存）：本地编辑
         // 不受影响——落 disconnected（ws 断连可编辑口径），不卡死在 connecting
@@ -136,7 +145,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     }
   }
 
-  get wsProvider(): WebsocketProvider | null {
+  get wsProvider(): ISyncProvider | null {
     return this.ws;
   }
 
