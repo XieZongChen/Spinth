@@ -47,15 +47,13 @@ export default defineConfig({
         'packages/app/src/pwa/**/*.ts',
       ],
       exclude: ['**/__tests__/**', '**/*.test.*', '**/index.ts', '**/*.md'],
-      // 回退门禁：（并入 app pwa 单测后）Stmts 67.48 / Branch
-      // 59.04 / Funcs 58.19 / Lines 69.4；按 specs/pwa §11.1 规则取实测下浮
-      // 1.5% 且不低于旧阈值（61/51/63/52）。
+      // 阈值随实测上调：floor((实测 - 1.5) * 10) / 10，且不低于上一门槛；
       // 只在 coverage 启用时生效；CI 也跑 pnpm test:coverage（.github/workflows/ci.yml）。
       thresholds: {
-        statements: 66,
-        branches: 58,
-        lines: 68,
-        functions: 57,
+        statements: 74.8,
+        branches: 68.2,
+        lines: 77.1,
+        functions: 67.0,
       },
     },
   },
