@@ -91,6 +91,9 @@ P3  TextVm.render 全量重建（平移复用已落地）
 - `worldToClient` 每次调 `getBoundingClientRect`（调用点已节流 34ms）。
 - GC 引用集仍是逐文档全量扫描（无落盘引用索引）；软预算保证不卡启动，
   文档极多时靠多轮清完。
+- compaction worker 自包含打包 yjs（约 79KB）：Vite worker 是独立 Rollup 图，
+  `worker.format: 'es'` 只改变 worker 输出格式，不共享主图 chunk；保持自包含，
+  避免跨图 chunk、CSP 与 SW 预缓存耦合。
 
 仍需关注：
 
