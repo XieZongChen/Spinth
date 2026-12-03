@@ -25,6 +25,10 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
 
   protected constructor(protected processor: DataProcessor) {}
 
+  private get schemaObject(): z.ZodObject<z.ZodRawShape> | null {
+    return this.schema instanceof z.ZodObject ? (this.schema as z.ZodObject<z.ZodRawShape>) : null;
+  }
+
   /** zod schema：类型与校验同源 */
   protected abstract readonly schema: z.ZodType<D>;
 
@@ -64,13 +68,12 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
    *  ② 长度上限——text/points 超限截断（防渲染/内存放大）；
    *  ③ 几何消毒——x/y/w/h 非有限数修默认、超界 clamp（与 updateRect 同表） */
   private sanitizeYData(yData: Y.Map<unknown>): void {
-    const schemaObj = this.schema as unknown as z.ZodObject<z.ZodRawShape>;
+    const schemaObj = this.schemaObject;
     const drops: string[] = [];
-    if (schemaObj instanceof z.ZodObject) {
+    if (schemaObj) {
       for (const k of Array.from(yData.keys())) {
         if (k === 'rect' || k === 'id' || k === 'type' || k === 'zOrder') continue;
-        const shape = schemaObj.shape[k] as unknown as
-          { safeParse(v: unknown): { success: boolean } } | undefined;
+        const shape = schemaObj.shape[k] as z.ZodType | undefined;
         if (!shape) continue; // 未知键保留（前向兼容）
         if (!shape.safeParse(yData.get(k)).success) drops.push(k);
       }
@@ -126,10 +129,10 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
 
   /** 更新扁平属性：合并旧值 → schema 校验 → DataProcessor */
   update(patch: Partial<D>): void {
-    const patchRec = patch as unknown as Record<string, unknown>;
-    const schemaObj = this.schema as unknown as z.ZodObject<z.ZodRawShape>;
+    const patchRec = patch as Record<string, unknown>;
+    const schemaObj = this.schemaObject;
     let parsed: Record<string, unknown>;
-    if (schemaObj instanceof z.ZodObject) {
+    if (schemaObj) {
       // 局部校验（docs/16 §3）：控件 schema 字段独立（无跨字段 refine），
       // 只 pick + parse 变更键——pen 逐点写/样式切换不再全量 parse。
       // pick 结果按键集缓存（zod pick 克隆 + JIT 按实例编译，热路径不能每次新建）。
@@ -149,7 +152,7 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
       if (keys.length > 1) parsed = reorderParsedByKeys(parsed, keys);
     } else {
       // 非 ZodObject（effects 包装等兜底）：原全量路径
-      const next = { ...(this.toJSON() as unknown as Record<string, unknown>), ...patchRec };
+      const next = { ...(this.toJSON() as Record<string, unknown>), ...patchRec };
       parsed = this.schema.parse(next) as unknown as Record<string, unknown>;
       for (const k of RECT_KEYS) delete parsed[k];
     }

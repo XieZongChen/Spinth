@@ -44,7 +44,7 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
   }
 
   get type(): D['type'] {
-    return (this.state as unknown as D).type;
+    return this.state.type;
   }
 
   get model(): IBaseModel<D> | null {

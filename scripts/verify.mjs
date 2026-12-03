@@ -35,6 +35,7 @@ const stages = [
         cmd: process.execPath,
         args: ['scripts/check-visual-baselines.mjs'],
       },
+      { name: 'casts', cmd: process.execPath, args: ['scripts/check-casts.mjs'] },
     ],
   },
   {

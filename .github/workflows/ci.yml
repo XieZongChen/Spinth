@@ -64,6 +64,9 @@ jobs:
       - name: 字号单位检查
         run: node scripts/check-font-units.mjs
 
+      - name: 强转棘轮
+        run: node scripts/check-casts.mjs
+
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
 
