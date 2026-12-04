@@ -339,3 +339,29 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
   三条腿的汇聚点/爪尖位置与圆前/后缘距离。修正后首屏 gzip 465115
   （较初版 +29 B，余量 805 B），仍低于 465920；本次无功能增量，预算数值
   不变；批次 2/3 功能增量按 `docs/16 §7` 新口径按需上调并记录。
+
+### 批次 2 — 两端标签 / 多重性
+
+- 提交：`c1bb53a`（docs/08/17/12/13 规格）、`9e62195`（schema + 锚点/渲染/
+  命中 + 单测）、`6fb71ce`（plain 编辑 + ActionBar 入口 + E2E + 预算）。
+- 交付：`LineSchema.startLabel/endLabel`（optional 无 default，≤64，旧文档
+  零迁移）；`lineEndLabel.ts`（锚点单源/惰性 Text/命中）；`lineEndLabelEditor.ts`
+  （plain 内核）；双击标签优先于中部文字、ActionBar「起点/终点标签」入口；
+  模型字段空串写 `undefined`。
+- 锚点：`d = min(24, totalLen * 0.22)`，视觉上方法向偏移 `盒高/2 + 6`；
+  水平双向均在视觉上方，竖直线退化为沿线一侧；不切线/不镂空。渲染/命中/编辑框
+  共用 `endLabelAnchorOf`，11px / 行高 11 与 plain 编辑器同源。
+- ActionBar：整合进现有 `textSide` popover（label「文字与标签」，位置三项 +
+  标签两项），一级项仍 9 个、宽度 451px < 480 护栏；新增 `IActionBarOption.action`
+  让选后关面板但不回焦触发钮（回焦会 blur 刚建立的 plain 编辑器）。
+- 选择框：有标签时 `LineVm.getBounds` 上沿抬 17px（11 行高 + 6 间隙），
+  ActionBar 落在标签上方，双击标签不被浮动栏挡住；无标签旧文档零变化。
+- 验证：core 全量 1842 tests（新增 22 例：锚点/命中 11 + 编辑会话 6 +
+  schema 3 + styleCommands 2）；react 新增 1 例（action 选项不回焦）；
+  `lineEndLabel.spec` 2/2、`lineStyle.spec` 10/10、`lineText.spec` 3/3、
+  `sequenceMessage` Q-4 2/2、`visual.spec` 11/11；`pnpm verify:log` 全绿
+  （115.68s），最终 pre-push 全量 verify 108.79s。
+- 体积：首屏 gzip 465115 → 466662（+1547 B）；预算 465920 → 471040
+  （460 KiB，实测向上取整到 5 KiB，+5120 B）。
+- 行数：`lineVm.ts` 349、`lineService.ts` 399、`lineEndLabel.ts` 160、
+  `lineEndLabelEditor.ts` 145。
