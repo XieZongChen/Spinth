@@ -29,6 +29,7 @@ export type {
 export {
   ShapeTypeSchema,
   LineTypeSchema,
+  LineArrowSchema,
   ShapeSchema,
   TextSchema,
   LineSchema,
@@ -50,6 +51,7 @@ export {
 export type {
   ShapeType,
   LineType,
+  LineArrow,
   ShapeData,
   TextData,
   LineData,

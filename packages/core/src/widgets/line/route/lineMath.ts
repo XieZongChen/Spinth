@@ -52,6 +52,7 @@ export {
   effectivePath,
   LINE_END_GAP,
   insetEnds,
+  insetPathEndsAsym,
   curveControlPoints,
   flattenCurve,
   pointAtRatio,

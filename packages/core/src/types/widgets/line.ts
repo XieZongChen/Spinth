@@ -5,6 +5,11 @@ export const LineTypeSchema = z.enum(['STRAIGHT', 'ELBOWED', 'CURVE']);
 export type LineType = z.infer<typeof LineTypeSchema>;
 
 export const LineJoinSchema = z.enum(['top', 'right', 'bottom', 'left']);
+
+/** 箭头族（specs/uml-er.md §2.1）：首尾独立；默认 start=none / end=arrow 零迁移 */
+export const LineArrowSchema = z.enum(['none', 'arrow', 'solid', 'diamond']);
+export type LineArrow = z.infer<typeof LineArrowSchema>;
+
 export const LineSchema = z.object({
   id: z.string(),
   type: z.literal('LINE'),
@@ -18,8 +23,8 @@ export const LineSchema = z.object({
   /** 线宽。原名 width 与几何 RECT_KEYS 同名——create 被分流进 rect、update 被
    *  strip，线宽从未真正可写（数值巧合在工作）；改名后独立于几何 */
   strokeWidth: z.number().default(2),
-  startArrow: z.enum(['none', 'arrow', 'solid', 'diamond']).default('none'),
-  endArrow: z.enum(['none', 'arrow', 'solid', 'diamond']).default('arrow'),
+  startArrow: LineArrowSchema.default('none'),
+  endArrow: LineArrowSchema.default('arrow'),
   /** 线型：直线 / 正交折线 / 曲线（docs/08 §4；CURVE=三次贝塞尔 S 形）。
    *  schema default 'STRAIGHT' 是 zod 兜底——**创建链实读 LineService 会话默认**
    *  （初始 ELBOWED，拍板；工具坞二级菜单可切，docs/04 §2 会话态优先） */

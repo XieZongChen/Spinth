@@ -3,16 +3,16 @@ import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { hexToNum } from '../../common/color';
 import { rectsIntersect, type IRect } from '../../common/geometry';
 import {
-  ELBOW_RADIUS,
   effectivePath,
   insetEnds,
+  insetPathEndsAsym,
   LINE_END_GAP,
   r2,
-  segmentDirection,
-  slicePathByDash,
   slicePathExcludingRect,
   type IPt,
 } from './route/lineMath';
+import { arrowTailInset, drawLineArrow } from './route/lineArrowGeom';
+import { strokeLinePath } from './route/lineStroke';
 import { computeLineTextKnockout, createLineTextNode } from './text/lineVmText';
 import { hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
@@ -22,11 +22,6 @@ import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './ancho
 // 线上文字常量单源在 lineVmText（编辑 DOM 与渲染同源消费）；此处 re-export
 // 保持 lineTextEditor 等外部消费者的 import 路径不变
 export { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT } from './text/lineVmText';
-
-const ARROW_LEN = 10;
-const ARROW_ANGLE = Math.PI / 7; // ~26° 开放箭头
-/** 虚线周期（视觉规格：与 shape dashed 同节奏） */
-const DASH_PATTERN = [8, 6] as const;
 
 /**
  * 连接线视图层：STRAIGHT/ELBOWED 双线型渲染 + 圆角拐点 + 逐段箭头 + 线上文字镂空
@@ -144,6 +139,14 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     // 圆按钮悬空嵌在空隙里——只影响 stroke/箭头/镂空，文字锚点与命中检测
     // 仍按原始 pts（ratio 落库/反算/滑移语义不变）
     const vpts = insetEnds(pts, LINE_END_GAP);
+    // 线身再按箭头尾部退让（空心/ER 带圆不穿线）：只改 stroke/镂空输入，
+    // points、命中、端点圆柄与箭头 tip 仍按 vpts/原 points
+    const strokePts = insetPathEndsAsym(
+      vpts,
+      arrowTailInset(style.startArrow),
+      arrowTailInset(style.endArrow),
+      style.lineType === 'CURVE',
+    );
 
     // 线上文字：先取实测尺寸的 Text 节点（决定镂空矩形），再切分路径。
     // 镂空宽用 Text 实测而非字符数估算——中文每字约 1em，0.62 系数会窄 40%，
@@ -164,18 +167,31 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     // border 框内透明底露画布，参考同款）
     textNode.visible = hasText && !this._textEditing;
 
-    const visible = knockout ? slicePathExcludingRect(vpts, knockout) : [vpts];
+    const visible =
+      strokePts.length < 2
+        ? []
+        : knockout
+          ? slicePathExcludingRect(strokePts, knockout)
+          : [strokePts];
     for (const piece of visible) {
-      this.strokePath(piece, style);
+      strokeLinePath(this.g, piece, style);
     }
 
     // 箭头方向取首/尾段（ELBOWED 折线箭头沿最后一段方向，docs/08 §5）——
-    // 画在收缩后端点（悬空贴元素，参考同款）
+    // 画在收缩后端点（悬空贴元素，参考同款）；线身退让不影响 tip 坐标
+    const arrowColor = hexToNum(style.color);
     if (style.endArrow !== 'none') {
-      this.drawArrow(vpts[vpts.length - 2]!, vpts[vpts.length - 1]!, 'end', style);
+      drawLineArrow(
+        this.g,
+        vpts[vpts.length - 2]!,
+        vpts[vpts.length - 1]!,
+        style.endArrow,
+        style.strokeWidth,
+        arrowColor,
+      );
     }
     if (style.startArrow !== 'none') {
-      this.drawArrow(vpts[1]!, vpts[0]!, 'start', style);
+      drawLineArrow(this.g, vpts[1]!, vpts[0]!, style.startArrow, style.strokeWidth, arrowColor);
     }
 
     if (textAnchor) {
@@ -190,107 +206,6 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       this.g.addChild(this.textSprite);
     }
     return this.textSprite;
-  }
-
-  /** 一条可见折线 → stroke（虚线切分 / ELBOWED 圆角拐点） */
-  private strokePath(piece: IPt[], style: LineData): void {
-    const segments = style.dashed
-      ? slicePathByDash(piece, DASH_PATTERN[0], DASH_PATTERN[1])
-      : [piece];
-    for (const seg of segments) {
-      if (style.lineType === 'ELBOWED') {
-        this.strokeRounded(seg, style);
-      } else if (style.lineType === 'CURVE' && seg.length > 2) {
-        // 曲线：piece = flattenCurve 采样折线，逐点连线（弦高误差
-        // <0.3% 视觉平滑；虚线切分同管线——slicePathByDash 天然可用）
-        this.g.moveTo(seg[0]!.x, seg[0]!.y);
-        for (let i = 1; i < seg.length; i++) {
-          this.g.lineTo(seg[i]!.x, seg[i]!.y);
-        }
-        this.g.stroke({
-          width: style.strokeWidth,
-          color: hexToNum(style.color),
-          cap: 'round',
-          join: 'round',
-        });
-      } else {
-        this.g
-          .moveTo(seg[0]!.x, seg[0]!.y)
-          .lineTo(seg[seg.length - 1]!.x, seg[seg.length - 1]!.y)
-          .stroke({ width: style.strokeWidth, color: hexToNum(style.color), cap: 'round' });
-      }
-    }
-  }
-
-  /** ELBOWED：逐拐点 R8 二次贝塞尔圆角（首尾端点精确，箭头贴齐） */
-  private strokeRounded(seg: IPt[], style: LineData): void {
-    const g = this.g;
-    const color = hexToNum(style.color);
-    if (seg.length === 2) {
-      g.moveTo(seg[0]!.x, seg[0]!.y)
-        .lineTo(seg[1]!.x, seg[1]!.y)
-        .stroke({ width: style.strokeWidth, color, cap: 'round' });
-      return;
-    }
-    g.moveTo(seg[0]!.x, seg[0]!.y);
-    for (let i = 1; i + 1 < seg.length; i++) {
-      const prev = seg[i - 1]!;
-      const c = seg[i]!;
-      const next = seg[i + 1]!;
-      const inDir = segmentDirection(prev, c);
-      const outDir = segmentDirection(c, next);
-      const prevLen = Math.hypot(c.x - prev.x, c.y - prev.y);
-      const nextLen = Math.hypot(next.x - c.x, next.y - c.y);
-      const rIn = Math.min(ELBOW_RADIUS, prevLen / 2);
-      const rOut = Math.min(ELBOW_RADIUS, nextLen / 2);
-      const before = { x: c.x - inDir.x * rIn, y: c.y - inDir.y * rIn };
-      const after = { x: c.x + outDir.x * rOut, y: c.y + outDir.y * rOut };
-      g.lineTo(before.x, before.y);
-      g.quadraticCurveTo(c.x, c.y, after.x, after.y);
-    }
-    const last = seg[seg.length - 1]!;
-    g.lineTo(last.x, last.y);
-    g.stroke({ width: style.strokeWidth, color, cap: 'round', join: 'round' });
-  }
-
-  private drawArrow(from: IPt, to: IPt, variant: 'start' | 'end', next: LineData): void {
-    const variantStyle = variant === 'end' ? next.endArrow : next.startArrow;
-    const dir = segmentDirection(from, to);
-    const tip = { x: to.x, y: to.y };
-    const ang = Math.atan2(dir.y, dir.x);
-    const color = hexToNum(next.color);
-    const p1 = {
-      x: tip.x - ARROW_LEN * Math.cos(ang - ARROW_ANGLE),
-      y: tip.y - ARROW_LEN * Math.sin(ang - ARROW_ANGLE),
-    };
-    const p2 = {
-      x: tip.x - ARROW_LEN * Math.cos(ang + ARROW_ANGLE),
-      y: tip.y - ARROW_LEN * Math.sin(ang + ARROW_ANGLE),
-    };
-    if (variantStyle === 'solid') {
-      this.g.moveTo(tip.x, tip.y).lineTo(p1.x, p1.y).lineTo(p2.x, p2.y).closePath().fill({ color });
-    } else if (variantStyle === 'diamond') {
-      // 菱形箭头（docs/05 §5 第四种，落地）：长轴沿箭向、前顶点贴 tip
-      // （线画到端点，菱形覆盖线端）；实心填充与 solid 同色
-      const len = ARROW_LEN * 1.4;
-      const wid = ARROW_LEN * 0.7;
-      const back = { x: tip.x - dir.x * len, y: tip.y - dir.y * len };
-      const n = { x: -dir.y, y: dir.x };
-      const mid = { x: tip.x - dir.x * (len / 2), y: tip.y - dir.y * (len / 2) };
-      this.g
-        .moveTo(tip.x, tip.y)
-        .lineTo(mid.x + (n.x * wid) / 2, mid.y + (n.y * wid) / 2)
-        .lineTo(back.x, back.y)
-        .lineTo(mid.x - (n.x * wid) / 2, mid.y - (n.y * wid) / 2)
-        .closePath()
-        .fill({ color });
-    } else {
-      this.g
-        .moveTo(p1.x, p1.y)
-        .lineTo(tip.x, tip.y)
-        .lineTo(p2.x, p2.y)
-        .stroke({ width: next.strokeWidth, color, cap: 'round' });
-    }
   }
 
   hitTestPoint(p: Point): boolean {

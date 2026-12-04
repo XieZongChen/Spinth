@@ -51,6 +51,113 @@ export function insetEnds(pts: readonly IPt[], gap: number): IPt[] {
   return out;
 }
 
+/** 非对称端点收缩（箭头尾退让，specs/uml-er.md §2.3）：只用于线身渲染路径。
+ *  默认每端最多收到首/末段长、不越相邻拐点；`crossCorners` 供曲线 flatten
+ *  采样路径沿折线逐段退让（采样弦短，按首段钳制会退让不足、空心箭头穿线）。 */
+const INSET_EPS = 1e-6;
+
+const dist = (a: IPt, b: IPt): number => Math.hypot(b.x - a.x, b.y - a.y);
+
+const along = (a: IPt, b: IPt, d: number): IPt => {
+  const len = dist(a, b);
+  if (len <= INSET_EPS) return { ...a };
+  const t = d / len;
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+};
+
+const dedupeConsecutive = (pts: IPt[]): IPt[] => {
+  const out: IPt[] = [];
+  for (const p of pts) {
+    const prev = out[out.length - 1];
+    if (!prev || dist(prev, p) > INSET_EPS) out.push(p);
+  }
+  return out;
+};
+
+/** 从起点沿路径消费 gap（允许越过采样拐点；仅供曲线路径） */
+const trimStart = (pts: IPt[], gap: number): IPt[] => {
+  let remaining = gap;
+  let i = 0;
+  while (i + 1 < pts.length && remaining > INSET_EPS) {
+    const seg = dist(pts[i]!, pts[i + 1]!);
+    if (seg <= INSET_EPS) {
+      i += 1;
+      continue;
+    }
+    if (remaining < seg) {
+      pts[i] = along(pts[i]!, pts[i + 1]!, remaining);
+      remaining = 0;
+    } else {
+      remaining -= seg;
+      i += 1;
+    }
+  }
+  return remaining > INSET_EPS ? [] : pts.slice(i);
+};
+
+/** 从终点沿路径消费 gap（允许越过采样拐点；仅供曲线路径） */
+const trimEnd = (pts: IPt[], gap: number): IPt[] => {
+  let remaining = gap;
+  let i = pts.length - 1;
+  while (i > 0 && remaining > INSET_EPS) {
+    const seg = dist(pts[i - 1]!, pts[i]!);
+    if (seg <= INSET_EPS) {
+      i -= 1;
+      continue;
+    }
+    if (remaining < seg) {
+      pts[i] = along(pts[i]!, pts[i - 1]!, remaining);
+      remaining = 0;
+    } else {
+      remaining -= seg;
+      i -= 1;
+    }
+  }
+  return remaining > INSET_EPS ? [] : pts.slice(0, i + 1);
+};
+
+export function insetPathEndsAsym(
+  pts: readonly IPt[],
+  startGap: number,
+  endGap: number,
+  crossCorners = false,
+): IPt[] {
+  const cloned = pts.map((p) => ({ ...p }));
+  if (cloned.length < 2) return cloned;
+  const g0 = Math.max(0, startGap);
+  const g1 = Math.max(0, endGap);
+  // 旧箭头 gap 全为 0：原样返回，保证既有像素几何逐值不变
+  if (g0 === 0 && g1 === 0) return cloned;
+  const path = dedupeConsecutive(cloned);
+  if (path.length < 2) return [];
+  if (path.length === 2) {
+    const len = dist(path[0]!, path[1]!);
+    // 单段两端退让和吃满：返回空，绝不反转线段方向
+    if (len <= INSET_EPS || g0 + g1 >= len) return [];
+    if (g0 > 0) path[0] = along(path[0]!, path[1]!, g0);
+    if (g1 > 0) path[1] = along(path[1]!, path[0]!, g1);
+    return path;
+  }
+  if (crossCorners) {
+    const endTrimmed = trimEnd(path, g1);
+    if (endTrimmed.length < 2) return [];
+    const both = trimStart(endTrimmed, g0);
+    return both.length < 2 ? [] : both;
+  }
+  const firstLen = dist(path[0]!, path[1]!);
+  const lastLen = dist(path[path.length - 2]!, path[path.length - 1]!);
+  if (g0 > 0) path[0] = along(path[0]!, path[1]!, Math.min(g0, firstLen));
+  if (g1 > 0) {
+    path[path.length - 1] = along(
+      path[path.length - 1]!,
+      path[path.length - 2]!,
+      Math.min(g1, lastLen),
+    );
+  }
+  const result = dedupeConsecutive(path);
+  return result.length < 2 ? [] : result;
+}
+
 // ---------------------------------------------------------------------------
 // 曲线线型（docs/08 §4，参考图三 S 形）：三次贝塞尔
 // ---------------------------------------------------------------------------
