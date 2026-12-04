@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* global process, console */
-/** 首屏 JS 预算：dist/index.html 入口 + modulepreload 的 raw/gzip 和；预算只人工下调 */
+/** 首屏 JS 预算：dist/index.html 入口 + modulepreload 的 raw/gzip 和；默认只人工下调，4.6 功能增量按 docs/16 §7 口径人工上调 */
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
