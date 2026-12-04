@@ -6,6 +6,12 @@ import {
   expectSequenceSample,
   SEQ_SAMPLE_CLIP,
 } from './helpers/sequenceSampleE2e';
+import {
+  ER_SAMPLE_CLIP,
+  UML_CLASS_SAMPLE_CLIP,
+  buildErSample,
+  buildUmlClassSample,
+} from './helpers/umlErE2e';
 
 /**
  * 视觉快照回归（docs/15 §4，盘点 P3——此前像素级视觉验证为零）：
@@ -41,10 +47,31 @@ async function ready(page: Page): Promise<void> {
       '视觉环境断言失败：WebGL 不可用——容器内检查 E2E_VISUAL_CHANNEL=bundled 的 SwiftShader flags（specs/linux-visual §5.5）',
     );
   }
+  // __spinthDebug 由 Board.tsx 的 DEV 动态 import 晚于 synced 挂载；视觉层
+  // 直接读探针的用例（delay / 样本数据）不等会偶发 undefined（linux 容器更明显）
+  await page.waitForFunction(
+    () => !!(window as unknown as { __spinthDebug?: unknown }).__spinthDebug,
+    undefined,
+    { timeout: 10_000 },
+  );
+  // StrictMode 双挂载会短暂 attach/detach 调试面；等一拍稳定后再读
+  await page.waitForTimeout(1500);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
 const canvasClip = { x: 0, y: 44, width: 1440, height: 856 };
+
+/** 调试面可能在 StrictMode 双挂载窗口短暂 detach——读探针前再等一次 */
+async function waitDebug(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const d = (window as unknown as { __spinthDebug?: { __debug?: unknown } }).__spinthDebug;
+      return !!d?.__debug;
+    },
+    undefined,
+    { timeout: 20_000 },
+  );
+}
 
 test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 bbox）', async ({ page }) => {
   const docId = `e2e-vis-delay-${Date.now()}`;
@@ -55,6 +82,8 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
   const flyout = page.locator('[data-spinth-tool-flyout]');
   await page.keyboard.press('r');
   await flyout.locator('button[aria-label="延迟"]').click();
+  // React 状态提交后再画：容器负载下 click 与 setDefaultToolOption 之间可能隔一帧
+  await expect(flyout.locator('button[aria-label="延迟"]')).toHaveAttribute('aria-checked', 'true');
   await page.mouse.move(400, 244);
   await page.mouse.down();
   await page.mouse.move(520, 324, { steps: 5 });
@@ -76,6 +105,7 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
 
   // 3. 数据探针：30×240 精确落库（绘制守界走快照；WebGL 无 preserveDrawingBuffer
   //    不可 drawImage 读回——坑②）
+  await waitDebug(page);
   const st = await page.evaluate(() => {
     const s0 = (
       window as unknown as {
@@ -933,5 +963,39 @@ test('视觉快照 @visual：时序图样本（登录时序：3 生命线 + acto
   await page.waitForTimeout(200);
   await expect(page).toHaveScreenshot('sequence-sample-dark.png', {
     clip: SEQ_SAMPLE_CLIP,
+  });
+});
+
+test('视觉快照 @visual：UML 类图样本（auth 包 + 类/接口 + 组合/实现/聚合/依赖 + 多重性）', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const docId = `e2e-vis-uml-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await ready(page);
+  await buildUmlClassSample(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('uml-class-sample.png', {
+    clip: UML_CLASS_SAMPLE_CLIP,
+  });
+});
+
+test('视觉快照 @visual：ER 实体样本（3 表 + PK/FK + 1:N / N:M 鸦爪 + 两端标签）', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const docId = `e2e-vis-er-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await ready(page);
+  await buildErSample(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('er-sample.png', {
+    clip: ER_SAMPLE_CLIP,
   });
 });
