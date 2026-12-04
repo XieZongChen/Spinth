@@ -384,13 +384,13 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
   一栏，entity→class 补第二栏），减栏同口径，**不丢文本**；ER 行首
   `FK,PK` 归一为 `['PK','FK']`。class 默认两栏由 Service/创建预设负责，
   schema 保持 `['', '']` 以满足旧数据零迁移。
-- 验证：`pnpm verify:log` 全绿（97.47s，pre-push 97.54s）；core 1842 → 1869
+- 验证：`pnpm verify:log` 全绿（最终修复后复跑 100.89s）；core 1842 → 1869
   tests（新增 25：布局 8 + 模型 3 + VM 3 + 编辑 5 + Service 6；boardActionBar/
   styleCommands 各增 1，共 +27）；react 95 tests 不变；`compartment.spec` 5/5；
   `container.spec` 18 + `lineStyle.spec` 10 + `lineText.spec` 3 +
   `visual.spec` 11 = 42/42 零回归。
-- 体积：首屏 gzip 466662 → 470337（+3675 B），预算 471040 B 不变（余量
-  703 B）；未触发功能增量上调，docs/16 数字无需改。
+- 体积：首屏 gzip 466662 → 470334（+3672 B），预算 471040 B 不变（余量
+  706 B）；未触发功能增量上调，docs/16 数字无需改。
 - 行数：`compartmentLayout` 152、`compartmentPaint` 232、
-  `compartmentVm` 124、`compartmentEditor` 151、`compartmentService` 163、
+  `compartmentVm` 119、`compartmentEditor` 151、`compartmentService` 163、
   `compartmentActionBar` 70、类型 30；均 < 350。`as unknown as` 85/85 不增。

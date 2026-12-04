@@ -81,7 +81,7 @@ export function drawCompartmentFrame(
   g.clear();
   g.roundRect(0, 0, width, height, 8).fill({ color: hexToNum(colors.fill) });
   g.roundRect(0, 0, width, height, 8).stroke({
-    width: data.borderWidth,
+    width: data.borderWidth ?? 1.5,
     color: hexToNum(colors.border),
   });
   // 头区底色：顶部圆角与外壳贴合，底部由正文 fill 承接

@@ -116,9 +116,4 @@ export class CompartmentVm extends BaseWidgetVm<CompartmentData & IRect> {
       this.model?.update({ autoHeight: false } as never);
     }
   }
-
-  override dispose(): void {
-    this.textLayer.removeChildren();
-    super.dispose();
-  }
 }
