@@ -319,9 +319,11 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
   搬出）；`lineVm.ts` 396 → 311 行；`ARROW_BAR_OPTIONS` 10 项；6 个自绘箭头
   图标；`lineStyle.spec` UML/ER 切换 + undo/redo + 刷新持久化用例。
 - 几何参数：空心三角长 12、底宽 12；空心菱形 16.8 × 8.4；ER 短杠半长 5、
-  `er-one` 双杠距 tip 4/10、鸦爪腿长 10/半张 5、鸦爪后短杠距 tip 14、
-  带圆两态 R4 圆心距 tip 16、线尾退让 20。旧开/实心箭长 10、实心菱形 14 × 7
-  逐值冻结（visual.spec 11/11 通过）。
+  `er-one` 双杠距 tip 4/10、`er-many` 鸦爪爪尖贴实体端（法向 ±5）/向后
+  汇聚到距 tip 10 的轴线点、鸦爪后短杠距 tip 14；`er-zero-one` R4 圆心距
+  tip 16 + `tip → 圆前缘` 轴线（退让 20），`er-zero-many` R4 圆心距 tip 14、
+  鸦爪汇聚点贴圆前缘（退让 18）。旧开/实心箭长 10、实心菱形 14 × 7 逐值
+  冻结（visual.spec 11/11 通过）。
 - 偏差：只抽 `drawArrow` 后 `lineVm.ts` 仍约 365 行，故把 `strokePath` /
   `strokeRounded` 原样搬到 `lineStroke.ts`（纯搬运、零行为变化）；
   `insetPathEndsAsym` 增加可选 `crossCorners` 供 CURVE flatten 采样路径逐段
@@ -331,3 +333,9 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
   用例）、`visual.spec` 11/11、line*/flowchart 相关 32/32；390px 实测箭头
   面板 `scrollWidth=332 / clientWidth=332 / right=342`，无溢出。
 - 体积：首屏 gzip 463818 → 465086（+1268 B，预算 465920）。
+- 复审修正（`7d6f355`）：ER 鸦爪方向翻转为爪尖贴实体端、向后汇聚；
+  `er-zero-one` 补 `tip → 圆前缘` 轴线，`er-zero-many` 圆心 16 → 14、
+  鸦爪汇聚点贴圆前缘（退让 20 → 18）；画布与 SVG 图标同步。单测锁定鸦爪
+  三条腿的汇聚点/爪尖位置与圆前/后缘距离。修正后首屏 gzip 465115
+  （较初版 +29 B，余量 805 B），仍低于 465920；本次无功能增量，预算数值
+  不变；批次 2/3 功能增量按 `docs/16 §7` 新口径按需上调并记录。
