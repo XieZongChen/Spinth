@@ -309,3 +309,25 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
 ## 11. 实施记录（实施阶段回写）
 
 > 本节在批次 1–4 实施时逐批补充提交哈希、偏差说明与实测门禁结果。
+
+### 批次 1 — 箭头族底座
+
+- 提交：`728ddc0`（spec 入库）、`e664a20`（docs/08 语义矩阵）、`f703432`
+  （抽出箭头/描边模块）、`d6e9c55`（十态箭头 + 图标 + ActionBar + 测试）。
+- 交付：`LineArrowSchema` 10 态（旧默认 none/arrow 零迁移）；`lineArrowGeom.ts`
+  几何/绘制/尾退；`linePath.insetPathEndsAsym`；`lineStroke.ts`（线身描边原样
+  搬出）；`lineVm.ts` 396 → 311 行；`ARROW_BAR_OPTIONS` 10 项；6 个自绘箭头
+  图标；`lineStyle.spec` UML/ER 切换 + undo/redo + 刷新持久化用例。
+- 几何参数：空心三角长 12、底宽 12；空心菱形 16.8 × 8.4；ER 短杠半长 5、
+  `er-one` 双杠距 tip 4/10、鸦爪腿长 10/半张 5、鸦爪后短杠距 tip 14、
+  带圆两态 R4 圆心距 tip 16、线尾退让 20。旧开/实心箭长 10、实心菱形 14 × 7
+  逐值冻结（visual.spec 11/11 通过）。
+- 偏差：只抽 `drawArrow` 后 `lineVm.ts` 仍约 365 行，故把 `strokePath` /
+  `strokeRounded` 原样搬到 `lineStroke.ts`（纯搬运、零行为变化）；
+  `insetPathEndsAsym` 增加可选 `crossCorners` 供 CURVE flatten 采样路径逐段
+  退让（默认仍按首/末段钳制）；路由 `MIN_ANCHOR_APPROACH=20` 保持不变。
+- 验证：`pnpm verify:log` 全绿；core 全量 1820 tests；新增单测 28 例
+  （`lineArrowGeom` 26 + schema 2）；`lineStyle.spec` 10/10（含新增 UML/ER
+  用例）、`visual.spec` 11/11、line*/flowchart 相关 32/32；390px 实测箭头
+  面板 `scrollWidth=332 / clientWidth=332 / right=342`，无溢出。
+- 体积：首屏 gzip 463818 → 465086（+1268 B，预算 465920）。
