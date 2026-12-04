@@ -71,7 +71,12 @@ describe('CompartmentEditor（specs/uml-er §4.3）', () => {
     expect(d.nodeKey).toBe('header');
     expect(d.getContent()).toBe('User');
     const expectRect = layoutCompartment(h.data as never, 200, 132).headerTextRect;
-    expect(d.getRect()).toEqual(expectRect);
+    expect(d.getRect()).toEqual({
+      x: 10 + expectRect.x,
+      y: 20 + expectRect.y,
+      width: expectRect.width,
+      height: expectRect.height,
+    });
     expect(d.emptyTextPolicy).toBe('keep');
     d.onCommit('Account');
     expect(h.updates).toEqual([{ header: 'Account' }]);
@@ -96,7 +101,12 @@ describe('CompartmentEditor（specs/uml-er §4.3）', () => {
     const d = h.descriptors[0]!;
     expect(d.nodeKey).toBe('section:0');
     expect(d.getContent()).toBe('- id');
-    expect(d.getRect()).toMatchObject({ height: 1 * SECTION_LINE_H + 8 });
+    expect(d.getRect()).toEqual({
+      x: 10,
+      y: 20 + 32,
+      width: 200,
+      height: 1 * SECTION_LINE_H + 8,
+    });
     d.onCommit('- id\n- name');
     expect(h.updates[0]).toEqual({ sections: ['- id\n- name', '+ save()'] });
     const key = (over: Partial<KeyboardEvent>): boolean =>

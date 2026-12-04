@@ -54,9 +54,14 @@ export class CompartmentEditor extends Disposable {
         const d = this.data(id);
         if (!d) return { x: 0, y: 0, width: 0, height: 0 };
         const layout = layoutCompartment(d, d.width, d.height);
-        if (isHeader) return { ...layout.headerTextRect };
+        // layout 是控件局部坐标（0 起）；plain kernel 的 getRect 要世界坐标
+        if (isHeader) {
+          const r = layout.headerTextRect;
+          return { x: d.x + r.x, y: d.y + r.y, width: r.width, height: r.height };
+        }
         const index = Math.min(part, Math.max(0, layout.sectionRects.length - 1));
-        return { ...layout.sectionRects[index]! };
+        const r = layout.sectionRects[index]!;
+        return { x: d.x + r.x, y: d.y + r.y, width: r.width, height: r.height };
       },
       getContent: () => {
         const d = this.data(id);

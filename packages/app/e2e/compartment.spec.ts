@@ -79,6 +79,24 @@ async function layoutOf(page: Page): Promise<Layout | null> {
   );
 }
 
+async function worldToClient(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
+  return page.evaluate(
+    ({ x, y }) => {
+      const vp = (
+        window as unknown as {
+          __spinthDebug: {
+            __debug: {
+              viewport: { worldToClient(p: { x: number; y: number }): { x: number; y: number } };
+            };
+          };
+        }
+      ).__spinthDebug.__debug.viewport;
+      return vp.worldToClient({ x, y });
+    },
+    { x, y },
+  );
+}
+
 async function engineAdd(page: Page, widgets: Array<Record<string, unknown>>): Promise<string[]> {
   const ids = await page.evaluate((ws) => {
     const eng = (
@@ -168,6 +186,14 @@ test('类框：标题/两栏逐栏编辑、autoHeight、手动缩放锁定、刷
   await dblWorld(page, 400, 216);
   const ta = page.locator('textarea');
   await expect(ta).toBeVisible();
+  // 编辑框必须落在类框世界坐标内（漏加 d.x/d.y 会飞到画布原点）
+  const cptAtEdit = (await modelOf(page, id))!;
+  const origin = await worldToClient(page, cptAtEdit.x, cptAtEdit.y);
+  const box = (await ta.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(origin.x - 2);
+  expect(box.y).toBeGreaterThanOrEqual(origin.y - 2);
+  expect(box.x + box.width).toBeLessThanOrEqual(origin.x + cptAtEdit.width + 2);
+  expect(box.y + box.height).toBeLessThanOrEqual(origin.y + cptAtEdit.height + 2);
   await ta.fill('Account');
   await page.keyboard.press('Enter');
   await expect(ta).toHaveCount(0);
