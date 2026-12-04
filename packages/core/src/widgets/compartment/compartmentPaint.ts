@@ -79,17 +79,20 @@ export function drawCompartmentFrame(
   const width = layout.headerRect.width;
   const colors = resolveCompartmentColors(data);
   g.clear();
+  // 先填底色；头区顶部圆角 + 底部方形，避免头区底色盖住外框描边或露出圆角缺口
   g.roundRect(0, 0, width, height, 8).fill({ color: hexToNum(colors.fill) });
+  if (colors.headerBg !== colors.fill) {
+    const headerH = layout.headerRect.height;
+    g.roundRect(0, 0, width, headerH, 8).fill({ color: hexToNum(colors.headerBg) });
+    if (headerH > 8) {
+      g.rect(0, 8, width, headerH - 8).fill({ color: hexToNum(colors.headerBg) });
+    }
+  }
+  // 描边与分割线始终最后画，压在头区底色之上
   g.roundRect(0, 0, width, height, 8).stroke({
     width: data.borderWidth ?? 1.5,
     color: hexToNum(colors.border),
   });
-  // 头区底色：顶部圆角与外壳贴合，底部由正文 fill 承接
-  if (colors.headerBg !== colors.fill) {
-    g.roundRect(0, 0, width, layout.headerRect.height, 8).fill({
-      color: hexToNum(colors.headerBg),
-    });
-  }
   for (const y of layout.dividerYs) {
     g.rect(0, y, width, 1).fill({ color: hexToNum(colors.border) });
   }
