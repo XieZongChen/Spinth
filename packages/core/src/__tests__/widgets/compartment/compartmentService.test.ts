@@ -79,6 +79,16 @@ describe('CompartmentService（specs/uml-er §4.2/§4.4）', () => {
     expect(h.added[2]).toMatchObject({ variant: 'class', stereotype: 'interface' });
   });
 
+  it('applyStyle 只声明专用键：颜色/边框色返回 false 交还通用通道', () => {
+    const h = makeHarness();
+    expect(h.service.applyStyle('c1', { color: '#d1fae5' })).toBe(false);
+    expect(h.service.applyStyle('c1', { borderColor: '#2563eb' })).toBe(false);
+    expect(h.rects).toHaveLength(0);
+    expect(h.state.color).toBe('#ffffff');
+    expect(h.state.borderColor).toBe('#1f2937');
+    expect(h.service.applyStyle('c1', { variant: 'class' })).toBe(true); // 同值仍 handled
+  });
+
   it('variant class→entity 合并非空栏；entity→class 至少扩到两栏', () => {
     const h = makeHarness();
     expect(h.service.applyStyle('c1', { variant: 'entity' })).toBe(true);

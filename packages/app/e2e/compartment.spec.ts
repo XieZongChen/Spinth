@@ -304,6 +304,12 @@ test('实体表：ER 行回显、变体/构造型/分栏 ActionBar、只读双�
     .poll(async () => (await modelOf(page, id))?.sections?.[0])
     .toBe('PK id uuid\nFK user_id uuid\nemail varchar');
 
+  // 项 0.1：颜色/边框色必须走通用通道落库
+  await barPick(page, '背景色', '#d1fae5');
+  await expect.poll(async () => (await modelOf(page, id))?.color).toBe('#d1fae5');
+  await barPick(page, '边框色', '#2563eb');
+  await expect.poll(async () => (await modelOf(page, id))?.borderColor).toBe('#2563eb');
+
   await page.evaluate(() => {
     (
       window as unknown as { __spinth: { updateEditable(v: boolean): void } }

@@ -95,6 +95,9 @@ export class CompartmentService extends Disposable {
   applyStyle(id: string, patch: Record<string, unknown>): boolean {
     const data = this.data(id);
     if (!data || data.type !== 'COMPARTMENT') return false;
+    // 只认专用键；color / borderColor 等未命中必须交还 styleCommands 通用通道
+    const specialized = 'variant' in patch || 'stereotype' in patch || 'sectionCount' in patch;
+    if (!specialized) return false;
     const next: Partial<CompartmentData> = {};
     let changed = false;
     if (patch.variant === 'class' || patch.variant === 'entity') {
