@@ -18,6 +18,7 @@ export type IconName =
   | 'orgchart' // 脑图
   | 'frame' // 容器
   | 'sequence' // 时序图
+  | 'uml' // 类图 / ER 工具
   | 'sequence-message-sync' // 同步消息（实心箭头）
   | 'sequence-message-async' // 异步消息（开放箭头）
   | 'sequence-message-return' // 返回消息（虚线 + 开放箭头）
@@ -194,6 +195,7 @@ export type LucideIconName =
 /** 自绘 SVG 的名字子集（icons/svgIcons.tsx 的键集） */
 export type SvgIconName =
   | 'sequence'
+  | 'uml'
   | 'sequence-message-sync'
   | 'sequence-message-async'
   | 'sequence-message-return'

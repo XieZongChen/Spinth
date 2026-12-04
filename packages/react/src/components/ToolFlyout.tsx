@@ -121,8 +121,8 @@ export function ToolFlyout({
           ? `repeat(${Math.ceil((groups[0]?.options.length ?? 0) / 2)}, max-content)`
           : undefined,
       }}
-      className={`flyout-in z-20 gap-0.5 rounded-xl border border-edge bg-surface p-1.5 shadow-dock ${
-        twoRow ? 'grid justify-center' : 'flex items-center justify-center'
+      className={`flyout-in z-20 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-edge bg-surface p-1.5 shadow-dock ${
+        twoRow ? 'grid justify-center' : 'flex flex-wrap items-center justify-center'
       }`}
     >
       {groups.map((grp, gi) => (

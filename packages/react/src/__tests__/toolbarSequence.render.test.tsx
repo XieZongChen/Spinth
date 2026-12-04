@@ -47,11 +47,11 @@ describe('工具坞「时序图」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('工具坞共 12 个工具钮，时序图是最后一钮：「时序图 (Q)」+ 二级菜单语义', () => {
+  it('工具坞共 13 个工具钮（时序图后接 UML）：「时序图 (Q)」+ 二级菜单语义', () => {
     render(<Toolbar />);
     const tools = toolButtons();
-    expect(tools).toHaveLength(12);
-    const seq = tools.at(-1)!;
+    expect(tools).toHaveLength(13);
+    const seq = tools.find((b) => b.title === '时序图 (Q)')!;
     expect(seq.title).toBe('时序图 (Q)');
     expect(seq.getAttribute('aria-label')).toBe('时序图 (Q)');
     expect(seq.getAttribute('aria-pressed')).toBe('false');
@@ -64,7 +64,7 @@ describe('工具坞「时序图」入口', () => {
   it('点击 → setCursorMode(sequence)；激活后 aria-pressed=true 并出图元组二级菜单', () => {
     const setMode = vi.spyOn(spinthCommands, 'setCursorMode');
     render(<Toolbar />);
-    click(toolButtons().at(-1)!);
+    click(toolButtons().find((b) => b.title === '时序图 (Q)')!);
     expect(setMode).toHaveBeenCalledWith('sequence');
     act(() =>
       useSpinthStore.setState({
@@ -72,7 +72,7 @@ describe('工具坞「时序图」入口', () => {
         defaultToolOptions: { sequence: { kind: 'lifeline' } },
       }),
     );
-    const seq = toolButtons().at(-1)!;
+    const seq = toolButtons().find((b) => b.title === '时序图 (Q)')!;
     expect(seq.getAttribute('aria-pressed')).toBe('true');
     expect(seq.getAttribute('aria-expanded')).toBe('true');
     const items = [

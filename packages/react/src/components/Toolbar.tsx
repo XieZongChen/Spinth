@@ -6,7 +6,6 @@ import { Icon, type IconName } from './Icon';
 import { ToolFlyout } from './ToolFlyout';
 import {
   SHAPE_TYPE_OPTIONS,
-  SYMBOL_OPTIONS,
   LINE_TYPE_OPTIONS,
   LINE_WIDTH_OPTIONS,
   PEN_COLOR_OPTIONS,
@@ -14,47 +13,8 @@ import {
   STICKY_COLOR_OPTIONS,
   FONT_SIZE_OPTIONS,
   ERASER_SIZE_OPTIONS,
-  TREE_KIND_OPTIONS,
-  SEQUENCE_ELEMENT_OPTIONS,
-  SEQUENCE_MESSAGE_OPTIONS,
-  SEQUENCE_FRAGMENT_OPTIONS,
-  type CursorMode,
-  type IActionBarOption,
 } from '@spinth/core';
-
-/** 工具主题色：激活态点亮的颜色（记号笔托盘隐喻，tokens.css 工具色板） */
-type ToolTone = 'ink' | 'hand' | 'shape' | 'text' | 'line' | 'pen' | 'sticky' | 'mind';
-
-interface ToolSubMenuGroup {
-  /** 聚合表内层键（docs/04 §2 嵌套结构：mode → 参数名 → 选项 id） */
-  key: string;
-  options: IActionBarOption[];
-}
-
-/** ToolFlyout 的组数据形状（静态组映射与动态组（树形图类型菜单）同构） */
-interface ToolFlyoutGroupInput {
-  options: IActionBarOption[];
-  current: string;
-  activeClass: string;
-  onPick: (id: string) => void;
-}
-
-interface ToolDef {
-  /** 稳定 id（P1-10：React key 用它——树形图切 kind 时 mode 变化
-   *  不再 remount 按钮/flyout，roving 焦点与锚点不丢） */
-  id: string;
-  mode: CursorMode;
-  icon: IconName;
-  title: string;
-  tone: ToolTone;
-  /** 常驻二级菜单（可选，docs/12 §4）：分组变体选项（线宽笔宽批起一工具可多组，
-   *  current = 聚合表 [mode][key] 查表，onPick = setDefaultToolOption(mode, key, id)） */
-  subMenuGroups?: ToolSubMenuGroup[];
-  /** 动态组（specs/tree-diagrams §10.1：树形图类型菜单不走工具默认参数聚合） */
-  buildSubMenuGroups?: () => ToolFlyoutGroupInput[];
-  /** 自定义激活（树形图入口 = setCursorMode(记忆 kind)；缺省 setCursorMode(mode)） */
-  activate?: () => void;
-}
+import { TONE_ACTIVE, buildCompositeTools, type ToolDef } from './toolbarCompositeTools';
 
 /** 静态八件（shape 槽位由默认型动态生成，见下方 SHAPE_SLOT） */
 const BASE_TOOLS: ToolDef[] = [
@@ -111,20 +71,6 @@ const BASE_TOOLS: ToolDef[] = [
 /** shape 在工具序中的槽位（cursor/hand 之后——图标与 title 随默认型动态变化） */
 const SHAPE_SLOT = 2;
 
-/** 激活态按工具主题色染色；完整类名字符串保证被 Tailwind 扫描到。
- *  前景用 -ink（soft 底 4.5:1，——flyout 选中项含纯文本，图标与
- *  文字统一按文字对比度定值）；本体色留给画布图形/色点/幽灵预览 */
-const TONE_ACTIVE: Record<ToolTone, string> = {
-  ink: 'bg-surface-active text-ink',
-  hand: 'bg-tool-hand-soft text-tool-hand-ink',
-  shape: 'bg-tool-shape-soft text-tool-shape-ink',
-  text: 'bg-tool-text-soft text-tool-text-ink',
-  line: 'bg-tool-line-soft text-tool-line-ink',
-  pen: 'bg-tool-pen-soft text-tool-pen-ink',
-  sticky: 'bg-tool-sticky-soft text-tool-sticky-ink',
-  mind: 'bg-tool-mind-soft text-tool-mind-ink',
-};
-
 /**
  * 底部中央工具坞（docs/12 §4）：画布是主角，铬件悬浮且安静——
  * 白色胶囊 + 细边 + 停靠投影；选中哪个工具就点亮哪种颜色（选中即点亮，工具坞的活力来源）。
@@ -168,93 +114,23 @@ export function Toolbar() {
     tone: 'shape',
     subMenuGroups: [{ key: 'type', options: SHAPE_TYPE_OPTIONS }],
   };
-  // 符号条目（specs/symbol-widget §6.4）：图标随当前默认种类（shape 同款体验），
-  // 标题固定「符号 (N)」（spec 文案）；主题色沿用 shape 槽位（不新增 tool-symbol-*
-  // 安全类与对比度护栏）；二级菜单 13 项平铺（>8 自动两行 grid，与形状同款）
-  const symbolCur = toolOptions['symbol']?.kind ?? 'net-server';
-  const symbolOpt = SYMBOL_OPTIONS.find((o) => o.id === symbolCur) ?? SYMBOL_OPTIONS[0]!;
-  const symbolDef: ToolDef = {
-    id: 'symbol',
-    mode: 'symbol',
-    icon: (symbolOpt.icon ?? 'symbol') as IconName,
-    title: '符号 (N)',
-    tone: 'shape',
-    subMenuGroups: [{ key: 'kind', options: SYMBOL_OPTIONS }],
-  };
-  // 容器条目（specs/container-frame §5.1）：单一按钮、无二级菜单；主题色
-  // shape 槽位（symbol 同款——不新增 tool-frame-* 安全类，避免对比度护栏扩散）
-  const frameDef: ToolDef = {
-    id: 'frame',
-    mode: 'frame',
-    icon: 'frame',
-    title: '容器 (C)',
-    tone: 'shape',
-  };
-  // 树形图单入口（specs/tree-diagrams §10.1）：不再有独立 org 按钮——
-  // 图标/标题/aria 随当前 kind；二级菜单 = 类型组（切换保持激活）；kind 记忆
-  // 随 M/O 直达更新（bridge 镜像）。标题含当前 kind 名，脑图态保留「脑图」字样
-  // （既有 E2E 的 /脑图/ 选择器零迁移）
+  // 树形图状态参与复合工具标题/菜单；其余复合定义在 toolbarCompositeTools
   const treeKind = useSpinthStore((tk) => tk.treeKind);
-  const treeLabel = treeKind === 'org' ? '树形图 · 组织架构 (O)' : '树形图 · 脑图 (M)';
-  const treeDef: ToolDef = {
-    id: 'tree',
-    mode: treeKind,
-    icon: 'tree',
-    title: treeLabel,
-    tone: 'mind',
-    activate: () => spinthCommands.setCursorMode(treeKind),
-    buildSubMenuGroups: () => [
-      {
-        options: TREE_KIND_OPTIONS as unknown as IActionBarOption[],
-        current: treeKind,
-        activeClass: TONE_ACTIVE.mind,
-        onPick: (id) => spinthCommands.setCursorMode(id as 'mind' | 'org'),
-      },
-    ],
-  };
-  // 时序图单入口（specs/sequence-diagram §8.1，第 12 钮）：一个 CursorMode 对应多种
-  // 图元——二级菜单 = 图元组 + 消息组，走动态组让各组**共用一个当前值**（静态组每组
-  // 各算一次 current）；种类记忆走工具默认参数聚合表（符号同款，经 kind 参数分发）；
-  // 主题色沿用 shape 槽位（D11——不新增安全类）
-  const sequenceKind = toolOptions['sequence']?.kind ?? '';
-  const pickSequenceKind = (id: string): void =>
-    spinthCommands.setDefaultToolOption('sequence', 'kind', id);
-  const sequenceDef: ToolDef = {
-    id: 'sequence',
-    mode: 'sequence',
-    icon: 'sequence',
-    title: '时序图 (Q)',
-    tone: 'shape',
-    buildSubMenuGroups: () => [
-      {
-        options: SEQUENCE_ELEMENT_OPTIONS,
-        current: sequenceKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickSequenceKind,
-      },
-      {
-        options: SEQUENCE_MESSAGE_OPTIONS,
-        current: sequenceKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickSequenceKind,
-      },
-      {
-        // 组合片段（specs/sequence-diagram §8.1）：alt / opt / loop / par，文字项
-        options: SEQUENCE_FRAGMENT_OPTIONS,
-        current: sequenceKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickSequenceKind,
-      },
-    ],
-  };
+  const composite = buildCompositeTools({
+    toolOptions,
+    treeKind,
+    setCursorMode: (mode) => spinthCommands.setCursorMode(mode),
+    setDefaultToolOption: (tool, key, id) => spinthCommands.setDefaultToolOption(tool, key, id),
+  });
   const tools = [
     ...BASE_TOOLS.slice(0, SHAPE_SLOT),
     shapeDef,
-    symbolDef,
-    frameDef,
+    composite.symbolDef,
+    composite.frameDef,
     ...BASE_TOOLS.slice(SHAPE_SLOT),
-    treeDef,
-    sequenceDef,
+    composite.treeDef,
+    composite.sequenceDef,
+    composite.umlDef,
   ];
 
   return (

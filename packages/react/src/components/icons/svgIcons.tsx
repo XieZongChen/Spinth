@@ -48,6 +48,16 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <path d="M13 10.8 L15.8 13 L13 15.2" />
     </>,
   ),
+  // 类图 / ER（specs/uml-er §5.1）：三栏类框——与 COMPARTMENT 的标题/属性/方法
+  // 分区同语义
+  uml: svgIcon(
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <line x1="3" y1="9" x2="21" y2="9" />
+      <line x1="3" y1="15" x2="21" y2="15" />
+      <line x1="9" y1="9" x2="9" y2="15" />
+    </>,
+  ),
   // 时序图消息三类（specs/sequence-diagram §4.3）：两条虚线轴 + 一条消息，图标区分
   // 箭头形态——实心 / 开放 / 虚线（与落库的 endArrow / dashed 预设同语义）
   'sequence-message-sync': svgIcon(
