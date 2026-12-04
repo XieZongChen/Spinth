@@ -18,6 +18,9 @@ export interface IActionBarOption {
   swatch?: string;
   /** 文本选项的显示字（字号档位等数字型值，docs/17 §4 per-实例排版） */
   text?: string;
+  /** 选项点击会打开编辑会话（如 LINE 两端标签）：面板关闭但不回焦触发钮——
+   *  回焦会 blur 刚建立的 plain 编辑器并立刻提交退出 */
+  action?: boolean;
 }
 
 export interface IActionBarItem {

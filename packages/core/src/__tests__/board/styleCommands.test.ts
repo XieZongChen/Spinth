@@ -75,15 +75,17 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
 });
 
 describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequence-diagram §4.9）', () => {
-  function makePatchHost() {
+  function makePatchHost(selected: string[] = ['L1']) {
     const model = { toJSON: () => ({}), update: vi.fn() };
+    const enterEndLabelEdit = vi.fn();
     const host = {
-      selector: { selected$: { value: ['L1'] } },
+      selector: { selected$: { value: selected } },
       viewport: { editable$: { value: true } },
       engine: { transact: (fn: () => void) => fn(), getModelById: () => model },
       history: { stopCapturing: vi.fn() },
+      lineService: { enterEndLabelEdit },
     } as unknown as IBoardCommandHost;
-    return { host, model };
+    return { host, model, enterEndLabelEdit };
   }
 
   it('选项 id on 不是合法枚举值 → 写 textSide: undefined（读回即缺省）', () => {
@@ -102,6 +104,25 @@ describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequen
     const b = makePatchHost();
     updateSelectedStyle(b.host, { color: '#2563eb' });
     expect(b.model.update.mock.calls[0]![0]).toEqual({ color: '#2563eb', fill: 'solid' });
+  });
+
+  it('起点/终点标签：分流到 LineService，不写 textSide / 不碰模型', () => {
+    for (const [id, end] of [
+      ['start-label', 'start'],
+      ['end-label', 'end'],
+    ] as const) {
+      const h = makePatchHost();
+      updateSelectedStyle(h.host, { textSide: id });
+      expect(h.enterEndLabelEdit).toHaveBeenCalledWith('L1', end);
+      expect(h.model.update).not.toHaveBeenCalled();
+    }
+  });
+
+  it('标签入口多选不触发（ActionBar LINE 仅单选，双保险）', () => {
+    const h = makePatchHost(['L1', 'L2']);
+    updateSelectedStyle(h.host, { textSide: 'start-label' });
+    expect(h.enterEndLabelEdit).not.toHaveBeenCalled();
+    expect(h.model.update).not.toHaveBeenCalled();
   });
 });
 

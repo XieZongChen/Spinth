@@ -9,11 +9,14 @@ import type { IActionBarItem, IActionBarOption } from '../../types';
 import { ARROW_BAR_OPTIONS, LINE_PALETTE, swatches, typoItems } from '../../actionBarOptions';
 import { LINE_TYPE_OPTIONS, LINE_WIDTH_OPTIONS } from './lineService';
 
-/** 线上文字位置三态：线上（骑线镂空，缺省）/ 上方 / 下方 */
-export const LINE_TEXT_SIDE_OPTIONS: IActionBarOption[] = [
+/** 线上文字位置 + 两端标签编辑入口：位置三项走 textSide；标签两项由
+ *  styleCommands 分流到 LineService（id 不是 textSide 合法枚举值） */
+export const LINE_TEXT_OPTIONS: IActionBarOption[] = [
   { id: 'on', label: '线上', icon: 'obj-align-vcenter' },
   { id: 'above', label: '上方', icon: 'obj-align-top' },
   { id: 'below', label: '下方', icon: 'obj-align-bottom' },
+  { id: 'start-label', label: '起点标签', icon: 'text', action: true },
+  { id: 'end-label', label: '终点标签', icon: 'text', action: true },
 ];
 
 export function lineActionBarItems(data: Record<string, unknown>): IActionBarItem[] {
@@ -66,9 +69,9 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
       // 枚举值——styleCommands 转写为 textSide: undefined（读回即缺省）
       id: 'textSide',
       kind: 'popover',
-      label: '文字位置',
+      label: '文字与标签',
       value: data.textSide === 'above' || data.textSide === 'below' ? data.textSide : 'on',
-      options: LINE_TEXT_SIDE_OPTIONS,
+      options: LINE_TEXT_OPTIONS,
     },
   ];
 }

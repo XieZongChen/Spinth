@@ -169,7 +169,10 @@ export function PopoverControl({
                   tabIndex={-1}
                   onClick={() => {
                     onPick(item.id, opt.id);
-                    closeAndRefocus();
+                    // 打开编辑会话的选项：关闭面板但不回焦触发钮——回焦会
+                    // blur 刚 focus 的 plain 编辑器，会话立即提交退出
+                    if (opt.action === true) onOpenChange(false);
+                    else closeAndRefocus();
                   }}
                   className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 ${
                     active

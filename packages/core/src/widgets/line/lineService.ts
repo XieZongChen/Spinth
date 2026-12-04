@@ -24,6 +24,8 @@ import type { LineAnchorFollow } from './anchor/lineAnchorFollow';
 import type { LineEndpointDrag } from './handles/lineEndpointDrag';
 import type { LineSegTextSlide } from './text/lineSegTextSlide';
 import { LineTextEditor } from './text/lineTextEditor';
+import { LineEndLabelEditor } from './text/lineEndLabelEditor';
+import type { LineEnd } from './text/lineEndLabel';
 import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
 import type { LineDrawSession } from './draw/lineDrawSession';
 import { LINE_WIDTH_STEPS } from './lineOptions';
@@ -113,8 +115,10 @@ export class LineService extends Disposable {
 
   /** 线上文字编辑协作者（A1 整理1：TipTap 生命周期/节流落库/镂空喂框） */
   private textEditor: LineTextEditor | null = null;
+  /** 两端标签 plain 编辑协作者 */
+  private endLabelEditor: LineEndLabelEditor | null = null;
   private get editingLineId(): string | null {
-    return this.textEditor?.editingWidgetId ?? null;
+    return this.endLabelEditor?.editingWidgetId ?? this.textEditor?.editingWidgetId ?? null;
   }
 
   constructor(
@@ -126,21 +130,31 @@ export class LineService extends Disposable {
     editing: IEditingService,
   ) {
     super();
-    this.textEditor = new LineTextEditor(this.engine, this.vmEngine, editing, {
+    const editorHost = {
       hideEditOverlays: () => {
         // 编辑期手柄全收（refreshHandles 有编辑守卫不再 show；此处收掉进入前
         // 已显示的端点圆/段条——编辑框内压着胶囊手柄）
         this.overlay?.hideHandles();
       },
-      refreshHandles: (ids) => {
+      refreshHandles: (ids: string[]) => {
         // 仍单选该线才恢复（原判定语义保持）
         const selected = this.selector.selected$.value;
         if (ids.length === 1 && selected.length === 1 && selected[0] === ids[0]) {
           this.overlay?.refreshHandles(ids);
         }
       },
-    });
+    };
+    this.textEditor = new LineTextEditor(this.engine, this.vmEngine, editing, editorHost);
+    this.endLabelEditor = new LineEndLabelEditor(
+      this.viewport,
+      this.engine,
+      this.vmEngine,
+      this.history,
+      editing,
+      editorHost,
+    );
     this.addDisposable(this.textEditor);
+    this.addDisposable(this.endLabelEditor);
   }
 
   initialize(): void {
@@ -226,6 +240,7 @@ export class LineService extends Disposable {
     // 的双击，坐标换算到画布后若线恰在其后方会误进编辑（A3）
     if (!(e.target instanceof HTMLCanvasElement)) return;
     if (
+      !this.viewport.editable$.value ||
       this.viewport.cursorMode$.value !== 'cursor' ||
       this.drawSession.isDrawing ||
       this.editingLineId
@@ -234,6 +249,9 @@ export class LineService extends Disposable {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     for (const vm of this.vmEngine.getVmByPoint({ x: world.x, y: world.y } as Point)) {
       if (vm.type === 'LINE') {
+        // 两端标签优先于中部文字：命中标签盒进 plain 对应端，否则沿用 html 中部
+        const end = (vm as LineVm).hitTestEndLabel(world as Point);
+        if (end && this.enterEndLabelEdit(vm.id, end)) return;
         this.enterTextEdit(vm.id, world);
         return;
       }
@@ -364,13 +382,15 @@ export class LineService extends Disposable {
 
   // ---------- 线上文字（docs/08 §6；编辑器本体在 LineTextEditor 协作者） ----------
 
-  /** 双击已选中的线 → 进入文字编辑（onLineDblClick 入口；转发协作者） */
+  /** 双击已选中的线 → 进入中部文字编辑（onLineDblClick 入口；转发协作者） */
   enterTextEdit(id: string, world?: { x: number; y: number }): void {
+    if (!this.viewport.editable$.value) return;
     this.textEditor?.enterTextEdit(id, world);
   }
 
-  exitEdit(): void {
-    this.textEditor?.exitEdit();
+  /** 两端标签编辑入口（ActionBar / 双击标签）；true = 已开会话 */
+  enterEndLabelEdit(id: string, end: LineEnd): boolean {
+    return this.endLabelEditor?.enterEndLabelEdit(id, end) ?? false;
   }
 
   get editingWidgetId(): string | null {

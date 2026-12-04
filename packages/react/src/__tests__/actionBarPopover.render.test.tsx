@@ -153,6 +153,35 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     restore();
   });
 
+  it('action 选项（打开编辑会话）：收起面板但不回焦触发钮', () => {
+    const actionSchema: IActionBarSchema = {
+      type: 'LINE',
+      items: [
+        {
+          id: 'textSide',
+          kind: 'popover',
+          label: '文字与标签',
+          value: 'on',
+          options: [
+            { id: 'on', label: '线上' },
+            { id: 'start-label', label: '起点标签', action: true },
+          ],
+        },
+      ],
+    };
+    setState({ editable: true, actionBar: { schema: actionSchema, bounds } });
+    render(<ActionBar />);
+    fire(trigger('文字与标签'), 'pointerdown');
+    fire(trigger('文字与标签'), 'click');
+    const option = host.querySelector<HTMLButtonElement>('button[aria-label="起点标签"]');
+    if (!option) throw new Error('action option not found');
+    fire(option, 'click');
+    expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(0);
+    // 普通选项回焦触发钮；action 选项不能——会把 plain 编辑器的 focus 抢走
+    expect(document.activeElement).not.toBe(trigger('文字与标签'));
+    restore();
+  });
+
   it('宿主重渲染（bounds 变、schema 引用不变）不重挂 Esc/外点监听', () => {
     mount();
     fire(trigger('填充'), 'pointerdown');

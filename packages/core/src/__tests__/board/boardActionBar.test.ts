@@ -212,7 +212,7 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(byId6.textColor?.displaySwatch).toBeUndefined(); // 非 SHAPE 不注入
   });
 
-  it('LINE：9 项顺序固定（线型/线宽/虚线/双箭头/颜色 + 字号/文字色/文字位置）', () => {
+  it('LINE：9 项顺序固定（线型/线宽/虚线/双箭头/颜色 + 字号/文字色/文字与标签）', () => {
     const s = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'LINE' }, data: {} }),
       () => 0,
@@ -243,13 +243,20 @@ describe('buildActionBarSchema 单选分支', () => {
       'er-many',
       'er-zero-many',
     ]);
-    // 文字位置（specs/sequence-diagram §4.9）：缺省 = 线上（选项 id on，经 styleCommands
-    // 转写为 textSide: undefined）；当前值如实反映文档；三项顺序 线上 / 上方 / 下方
+    // 文字位置 + 两端标签入口（specs/sequence-diagram §4.9 / specs/uml-er.md §3.2）：
+    // 缺省 = 线上（选项 id on，经 styleCommands 转写为 textSide: undefined）；当前值
+    // 如实反映文档；位置三项 + 标签两项顺序固定
     const side = s?.items.find((i) => i.id === 'textSide');
     expect(side?.kind).toBe('popover');
-    expect(side?.label).toBe('文字位置');
+    expect(side?.label).toBe('文字与标签');
     expect(side?.value).toBe('on');
-    expect(side?.options?.map((o) => o.id)).toEqual(['on', 'above', 'below']);
+    expect(side?.options?.map((o) => o.id)).toEqual([
+      'on',
+      'above',
+      'below',
+      'start-label',
+      'end-label',
+    ]);
     const below = buildActionBarSchema(
       makeHost({
         selected: ['w1'],

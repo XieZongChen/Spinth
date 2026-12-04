@@ -31,6 +31,15 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     ctx.frame?.detachSelection();
     return;
   }
+  // 两端标签入口：popover 的「起点标签 / 终点标签」不是 textSide
+  // 合法值——分流到 LineService 开 plain 会话，不写样式字段（treeCollapsed 先例）
+  if (patch.textSide === 'start-label' || patch.textSide === 'end-label') {
+    const id = ids[0];
+    if (ids.length === 1 && id) {
+      ctx.lineService?.enterEndLabelEdit(id, patch.textSide === 'start-label' ? 'start' : 'end');
+    }
+    return;
+  }
   // 4.9：脑图节点级选中的样式写入分流（分支色走 TreeService 落节点，
   // 不经 widget 级 update——MIND_MAP schema 对树内字段是放行的 z.unknown）
   if (ids.length === 1 && typeof patch.lineColor === 'string' && patch.lineColor.startsWith('#')) {

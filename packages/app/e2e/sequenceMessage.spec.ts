@@ -585,7 +585,7 @@ async function labelLine(page: Page, body: [number, number], text: string): Prom
   await page.waitForTimeout(300);
 }
 
-test('Q-4 消息标签在线上方：双击线身建字 → textSide above、文字盒在线上方且线完整；操作栏「文字位置」可切回线上 / 下方', async ({
+test('Q-4 消息标签在线上方：双击线身建字 → textSide above、文字盒在线上方且线完整；操作栏「文字与标签」可切回线上 / 下方', async ({
   page,
 }) => {
   const docId = docIdOf('q4label');
@@ -614,14 +614,14 @@ test('Q-4 消息标签在线上方：双击线身建字 → textSide above、文
   near(above.y + above.height + 4, lineY, 0.1);
   near(above.x + above.width / 2, 377.5, 12);
 
-  // 操作栏「文字位置」→ 线上：骑线镂空（textSide 读回缺省），文字盒跨线
-  await barPick(page, '文字位置', '线上');
+  // 操作栏「文字与标签」→ 线上：骑线镂空（textSide 读回缺省），文字盒跨线
+  await barPick(page, '文字与标签', '线上');
   await expect.poll(async () => (await lineDoc(page, m.id))!.textSide).toBeUndefined();
   const onLine = (await lineKnockoutOf(page))!;
   expect(onLine.y).toBeLessThan(lineY);
   expect(onLine.y + onLine.height).toBeGreaterThan(lineY);
   // → 下方：盒顶 − 内边距 4 = 线 y
-  await barPick(page, '文字位置', '下方');
+  await barPick(page, '文字与标签', '下方');
   await expect.poll(async () => (await lineDoc(page, m.id))!.textSide).toBe('below');
   const below = (await lineKnockoutOf(page))!;
   near(below.y - 4, lineY, 0.1);
