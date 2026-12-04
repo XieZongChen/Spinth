@@ -17,6 +17,7 @@ import { ClipboardService } from './platform/clipboard/clipboardService';
 import { ShapeService } from './widgets/shape/shapeService';
 import { SymbolService } from './widgets/symbol/symbolService';
 import { FrameService } from './widgets/frame/frameService';
+import { CompartmentService } from './widgets/compartment/compartmentService';
 import { LifelineService } from './widgets/sequence/lifelineService';
 import { SequenceService } from './widgets/sequence/sequenceService';
 import { TextService } from './widgets/text/textService';
@@ -107,6 +108,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   symbolService: SymbolService | null = null;
   /** 容器工具与归属服务（specs/container-frame）：交互装配阶段构造 */
   frame: FrameService | null = null;
+  /** 分栏控件服务（specs/uml-er §4）：逐栏编辑 + autoHeight + ActionBar 分流 */
+  compartment: CompartmentService | null = null;
   /** 时序图：'sequence' 模式处理器的唯一注册者（specs/sequence-diagram §7.1） */
   sequence: SequenceService | null = null;
   /** 生命线工具（不注册，由 sequence 转发） */

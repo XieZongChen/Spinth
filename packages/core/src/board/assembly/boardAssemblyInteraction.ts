@@ -9,6 +9,7 @@ import { GroupService } from '../../platform/selector/groupService';
 import { ShapeService } from '../../widgets/shape/shapeService';
 import { SymbolService } from '../../widgets/symbol/symbolService';
 import { FrameService } from '../../widgets/frame/frameService';
+import { CompartmentService } from '../../widgets/compartment/compartmentService';
 import { TextService } from '../../widgets/text/textService';
 import { EditingService } from '../../platform/textEngine/editingService';
 import { LineService } from '../../widgets/line/lineService';
@@ -121,6 +122,14 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.editingService!,
   );
   sdk.frame.initialize();
+  // 分栏控件（specs/uml-er §4）：逐栏 plain 会话，editingService 之后构造
+  sdk.compartment = new CompartmentService(
+    sdk.viewport!,
+    sdk.engine!,
+    sdk.vmEngine!,
+    sdk.history!,
+    sdk.editingService!,
+  );
   sdk.textService = new TextService(
     sdk.viewport!,
     sdk.engine!,
@@ -145,6 +154,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     // 容器：再点一次已选中（点标题带）→ 进标题 plain 编辑
     //（specs/container-frame §4.10——不走 TYPES_WHERE('editable') 富文本通道）
     else if (type === 'FRAME') sdk.frame?.enterTitleEdit(id);
+    // 分栏：再点一次已选中 → 按点击位置命中的标题/栏进 plain 编辑
+    else if (type === 'COMPARTMENT' && world) sdk.compartment?.enterEditAt(id, world);
     // 生命线：再点一次已选中（点头框）→ 进标签 plain 编辑（点轴不算，按 world 判）
     else if (type === 'LIFELINE' && world) sdk.lifeline?.enterLabelEdit(id, world);
     // 脑图：再点一次已选中 → 按点击位置命中节点进节点编辑（既有设计同款）

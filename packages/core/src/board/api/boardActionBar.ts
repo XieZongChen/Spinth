@@ -24,6 +24,7 @@ import {
 import { darkenHex, numToHex } from '../../common/color';
 import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { lineActionBarItems } from '../../widgets/line/lineActionBar';
+import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
 import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
 
 /**
@@ -214,6 +215,8 @@ export function buildActionBarSchema(
       // 连线样式项——items 拆至 widgets/line/lineActionBar（时序图：
       // boardActionBar 已 382 行，文字位置项与生命线头部样式项同批加入）
       return { type: vm.type, items: lineActionBarItems(data) };
+    case 'COMPARTMENT':
+      return { type: vm.type, items: compartmentActionBarItems(data) };
     case 'PEN':
       return {
         type: vm.type,

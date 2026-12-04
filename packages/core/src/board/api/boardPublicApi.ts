@@ -107,6 +107,7 @@ export type BoardInternalMember =
   | 'shapeService'
   | 'symbolService'
   | 'frame'
+  | 'compartment'
   | 'sequence'
   | 'lifeline'
   | 'cascade'

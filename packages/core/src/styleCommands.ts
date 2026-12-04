@@ -31,6 +31,9 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     ctx.frame?.detachSelection();
     return;
   }
+  // 分栏控件：变体 / 构造型 / 分栏数需要默认栏合并与 autoHeight 重排，
+  // 先于通用 update 分流；其它样式键（颜色/边框色）继续走通用通道
+  if (ids.length === 1 && ctx.compartment?.applyStyle(ids[0]!, patch)) return;
   // 两端标签入口：popover 的「起点标签 / 终点标签」不是 textSide
   // 合法值——分流到 LineService 开 plain 会话，不写样式字段（treeCollapsed 先例）
   if (patch.textSide === 'start-label' || patch.textSide === 'end-label') {

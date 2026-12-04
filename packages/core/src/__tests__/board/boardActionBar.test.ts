@@ -268,6 +268,45 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(below?.items.find((i) => i.id === 'textSide')?.value).toBe('below');
   });
 
+  it('COMPARTMENT：class 五项 / entity 三项；构造型与分栏仅 class 出现', () => {
+    const cls = buildActionBarSchema(
+      makeHost({
+        selected: ['c1'],
+        vm: { id: 'c1', type: 'COMPARTMENT' },
+        data: { variant: 'class', sections: ['', ''], color: '#ffffff' },
+      }),
+      () => 0,
+    );
+    expect(cls?.items.map((i) => i.id)).toEqual([
+      'variant',
+      'stereotype',
+      'sectionCount',
+      'color',
+      'borderColor',
+    ]);
+    expect(cls?.items.find((i) => i.id === 'variant')?.options?.map((o) => o.id)).toEqual([
+      'class',
+      'entity',
+    ]);
+    expect(cls?.items.find((i) => i.id === 'sectionCount')?.value).toBe('2');
+    expect(cls?.items.find((i) => i.id === 'stereotype')?.options?.map((o) => o.id)).toEqual([
+      'none',
+      'interface',
+      'abstract',
+      'enum',
+    ]);
+
+    const entity = buildActionBarSchema(
+      makeHost({
+        selected: ['c1'],
+        vm: { id: 'c1', type: 'COMPARTMENT' },
+        data: { variant: 'entity', sections: ['PK id uuid'] },
+      }),
+      () => 0,
+    );
+    expect(entity?.items.map((i) => i.id)).toEqual(['variant', 'color', 'borderColor']);
+  });
+
   it('LIFELINE：「头部样式」一项（矩形 / 小人），缺省值 box、当前值如实；ACTIVATION 仍是空栏', () => {
     const s = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'LIFELINE' }, data: { label: '用户' } }),

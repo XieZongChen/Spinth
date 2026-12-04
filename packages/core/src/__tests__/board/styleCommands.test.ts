@@ -75,17 +75,19 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
 });
 
 describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequence-diagram §4.9）', () => {
-  function makePatchHost(selected: string[] = ['L1']) {
+  function makePatchHost(selected: string[] = ['L1'], compartmentHandled = false) {
     const model = { toJSON: () => ({}), update: vi.fn() };
     const enterEndLabelEdit = vi.fn();
+    const applyStyle = vi.fn(() => compartmentHandled);
     const host = {
       selector: { selected$: { value: selected } },
       viewport: { editable$: { value: true } },
       engine: { transact: (fn: () => void) => fn(), getModelById: () => model },
       history: { stopCapturing: vi.fn() },
       lineService: { enterEndLabelEdit },
+      compartment: { applyStyle },
     } as unknown as IBoardCommandHost;
-    return { host, model, enterEndLabelEdit };
+    return { host, model, enterEndLabelEdit, applyStyle };
   }
 
   it('选项 id on 不是合法枚举值 → 写 textSide: undefined（读回即缺省）', () => {
@@ -116,6 +118,17 @@ describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequen
       expect(h.enterEndLabelEdit).toHaveBeenCalledWith('L1', end);
       expect(h.model.update).not.toHaveBeenCalled();
     }
+  });
+
+  it('COMPARTMENT 变体/构造型/分栏：applyStyle 分流，不写通用 model', () => {
+    const h = makePatchHost(['C1'], true);
+    updateSelectedStyle(h.host, { variant: 'entity' });
+    expect(h.applyStyle).toHaveBeenCalledWith('C1', { variant: 'entity' });
+    expect(h.model.update).not.toHaveBeenCalled();
+    const miss = makePatchHost(['S1'], false);
+    updateSelectedStyle(miss.host, { color: '#2563eb' });
+    expect(miss.applyStyle).toHaveBeenCalled();
+    expect(miss.model.update).toHaveBeenCalledTimes(1);
   });
 
   it('标签入口多选不触发（ActionBar LINE 仅单选，双保险）', () => {
