@@ -6,7 +6,7 @@
 - 控件与编辑：SHAPE / TEXT / STICKY / LINE / PEN / IMAGE / MIND_MAP /
   ORG_CHART（树形图族，docs/22）/ SYMBOL（符号控件，docs/04 §8.4）/ FRAME
   （容器，docs/04 §8）/ LIFELINE（时序图生命线，docs/04 §8.5）/ ACTIVATION（激活条，
-  docs/04 §8.7）；多选 / 编组 /
+  docs/04 §8.7）/ COMPARTMENT（UML 类框 / ER 实体表，docs/04 §8.9）；多选 / 编组 /
   对齐 / 分布 / 参考线；富文本 / 排版 / 橡皮分段擦除；旋转手柄入口暂隐藏
   （rotation 数据能力保留，specs/rotate-hide）。
 - 数据与平台：Yjs + IndexedDB 持久化 / undo / compaction；本地资产与图片生命周期；
@@ -65,8 +65,8 @@
 | 选中轮廓探针（VM 探针 `getSelectionOutline` → `SelectionVm.showOutline`，蒙层 = 命中区域）**已落地**                               | 4.5 时序    | 4.6 类图（参与者框）、4.7 泳道      | 平台层按探针分发不按 type 分支；跟随按目标矩形现算；编辑框与手柄仍按 bbox（docs/05 §2）    |
 | 全局避障路由（第三方 obstacles）                                                                                                   | 4.1 流程图  | 4.3–4.7                             | 扩 `IRouteElbowOptions`；先正确后视口过滤                                                  |
 | 锚点沿边滑动 / 端口                                                                                                                | 4.1 流程图  | 4.3 网络、4.6 类图                  | 同时解决同边多线汇聚与非矩形 bbox 浮空锚                                                   |
-| 箭头族扩展（空心 / 鸦爪 / 虚线）                                                                                                   | 4.6 类图/ER | 4.5 时序、4.7 BPMN                  | 首尾独立语义不变；旧文档零迁移                                                             |
-| 两端标签 / 多重性                                                                                                                  | 4.6 类图/ER | 4.5 时序、4.7 BPMN                  | 单标签模型兼容扩展                                                                         |
+| 箭头族扩展（空心 / 鸦爪 / 虚线）**已落地**                                                                                         | 4.6 类图/ER | 4.5 时序、4.7 BPMN                  | 首尾独立语义不变；旧文档零迁移                                                             |
+| 两端标签 / 多重性**已落地**                                                                                                        | 4.6 类图/ER | 4.5 时序、4.7 BPMN                  | 单标签模型兼容扩展                                                                         |
 | 符号注册（网络 / BPMN）                                                                                                            | 4.3 网络    | 4.7                                 | SYMBOL 控件 + 内置 SVG 资产（specs/symbol-widget）；UML 分栏另做                           |
 | 网格吸附                                                                                                                           | 4.1 流程图  | 4.2–4.4、4.6、4.7                   | 只门控落点量化，不改交互期零 Yjs 写                                                        |
 | 矢量导出 / SVG                                                                                                                     | 不承诺      | —                                   | 本阶段只做 PNG；SVG 需独立路径抽象，列 backlog                                             |
@@ -251,6 +251,8 @@ docs/08 / 04 同步。
 **规格**：specs/sequence-diagram.md。
 
 #### 4.6 UML 类图 / ER
+
+**状态**：已完成（specs/uml-er.md）。
 
 **现状（审计起点）**：SHAPE 单文本框；无分栏；箭头 open / solid / diamond +
 none；单标签；无表格；无空心三角 / 菱形 / 鸦爪；包 / 框架依赖 4.4。

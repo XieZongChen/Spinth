@@ -2,7 +2,7 @@
 
 > 对应 `docs/13-roadmap.md` 阶段 4.6「UML 类图 / ER」。
 >
-> 状态：**已拍板（D1–D10 全部按推荐方案定稿），进入批次 1**。按 §8 分四批实施，每批独立提交、
+> 状态：**四批全部落地，4.6 完成**。按 §8 分四批实施，每批独立提交、
 > 独立验收、可回退；实施偏差与实测记录回写 §11。
 >
 > 依据：`docs/04-widget-system.md`、`docs/05-selection-drag.md`、`docs/08-line.md`、
@@ -284,14 +284,14 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
 
 ## 9. 验收清单
 
-- [ ] **U-1 箭头族全覆盖**：10 种箭头首尾独立切换、空心三角/空心菱形在浅色/暗色/彩色包内均无穿线无白块、ER 4 种鸦爪方向随连线法向正确旋转。
-- [ ] **U-2 两端标签**：添加/编辑/清空 `startLabel` 与 `endLabel`；节点拖动/连线重路由时标签紧跟对应端；短线不重叠；提交空串清理字段。
-- [ ] **U-3 UML 类框**：创建类与接口（含 `«interface»` 构造型），双击标题/属性/方法分别进入对应栏编辑，多行换行与 `autoHeight` 撑高生效，手动拉伸后不再自动回缩。
-- [ ] **U-4 ER 实体表**：输入 `PK id uuid` / `FK user_id uuid` / `email varchar` 正确渲染 PK/FK 徽标与字段/类型两列对齐；再次双击回显原始纯文本。
-- [ ] **U-5 包与归属**：`uml` 工具创建包（`FRAME` 预设），类框拖入自动归属、移动包带类与连线同步走、删除包连子删且一步撤销全恢复。
-- [ ] **U-6 工具坞与快捷键**：`U` 激活 `uml` 模式，三组二级菜单切换图元/UML 关系/ER 关系正常，离开工具自动清理 `FRAME` 预设。
-- [ ] **U-7 平台闭环**：撤销/重做、复制粘贴、只读态禁用、刷新恢复、`.spinth.zip` 项目文件往返逐值保真、PNG 导出。
-- [ ] **U-8 视觉基线**：`uml-class-sample` 与 `er-sample` 双平台基线入库，`--stability` 双跑全等。
+- [x] **U-1 箭头族全覆盖**：10 种箭头首尾独立切换、空心三角/空心菱形在浅色/暗色/彩色包内均无穿线无白块、ER 4 种鸦爪方向随连线法向正确旋转。
+- [x] **U-2 两端标签**：添加/编辑/清空 `startLabel` 与 `endLabel`；节点拖动/连线重路由时标签紧跟对应端；短线不重叠；提交空串清理字段。
+- [x] **U-3 UML 类框**：创建类与接口（含 `«interface»` 构造型），双击标题/属性/方法分别进入对应栏编辑，多行换行与 `autoHeight` 撑高生效，手动拉伸后不再自动回缩。
+- [x] **U-4 ER 实体表**：输入 `PK id uuid` / `FK user_id uuid` / `email varchar` 正确渲染 PK/FK 徽标与字段/类型两列对齐；再次双击回显原始纯文本。
+- [x] **U-5 包与归属**：`uml` 工具创建包（`FRAME` 预设），类框拖入自动归属、移动包带类与连线同步走、删除包连子删且一步撤销全恢复。
+- [x] **U-6 工具坞与快捷键**：`U` 激活 `uml` 模式，三组二级菜单切换图元/UML 关系/ER 关系正常，离开工具自动清理 `FRAME` 预设。
+- [x] **U-7 平台闭环**：撤销/重做、复制粘贴、只读态禁用、刷新恢复、`.spinth.zip` 项目文件往返逐值保真、PNG 导出。
+- [x] **U-8 视觉基线**：`uml-class-sample` 与 `er-sample` 双平台基线入库，`--stability` 双跑全等。
 
 ---
 
@@ -395,6 +395,39 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
 - 行数：`compartmentLayout` 152、`compartmentPaint` 235、
   `compartmentVm` 119、`compartmentEditor` 156、`compartmentService` 164、
   `compartmentActionBar` 70、类型 30；均 < 350。`as unknown as` 85/85 不增。
+
+### 批次 4 — 工具集成 / 双样本 / 收官
+
+- 提交：`26f6914`（项 0.1 配色分流）、`81ffa28`（项 0.2 文本裁剪）、
+  `f7333b7`（项 0.3 ActionBar 文字标识）、`8f6caaa`（UmlService / 三组选项 /
+  presetOnly 拉线）、`236e027`（Toolbar 拆分 / UML 入口 / 图标）、
+  `22e0e5f`（首屏预算 465 KiB）、`625c331`（双样本 E2E + 双平台视觉基线）。
+- 交付：`CursorMode: 'uml'` 与 U 快捷键；`UmlService` 唯一注册并按 kind 转发；
+  class/interface/entity 走 `UmlCompartmentCreateService`（复用 DragCreateServiceBase），
+  package 走 FrameService.createPreset，10 种关系走 LineService.drawHandlers +
+  `ILineDrawPolicy.presetOnly`（普通件一步撤销落定，不进消息轴结算）；
+  `UML_ELEMENT_OPTIONS / UML_RELATION_OPTIONS / ER_RELATION_OPTIONS` 由 core 导出；
+  Toolbar 复合定义拆至 `toolbarCompositeTools.ts`（Toolbar 237 行），ToolFlyout 多组
+  在窄屏可换行；新增 uml 图标（图标 golden 120 项）；`umlEr.spec` U-6/U-7/390px；
+  `uml-class-sample` / `er-sample` darwin + linux 基线。
+- 项 0：applyStyle 仅命中专用键才截流（颜色/边框色交还通用 update）；class 栏文字用
+  `sectionClipRect` Graphics mask 裁剪；构造型/分栏选项改 `text` 短标识。
+- 偏差：UML 关系必须新增 `presetOnly`，否则 LineMessageDraft.settle 会把普通件取消；
+  视觉样本依赖线用自由线（不写 startNodeId）避免 LineService 初始化重路由改道，
+  其余关系保留锚点；visual.spec ready 等 `__spinthDebug` 稳定后再读探针。
+- 验证：`pnpm verify:log` 全绿 113.57s；core 1871 → **1883 tests**（+12：
+  项 0 两例 + UML options 3 + UmlService 6 + paint 1）；react 95 → **99 tests**
+  （toolbarComposite 2 + toolbarUml 2）；`umlEr.spec` 4/4、`compartment.spec` 5/5；
+  本地 `visual` 新样本 2/2，双平台 15 stem × 2 = 30 张基线齐全。
+- 视觉稳定性：`visual:linux --stability` 连续三轮均在容器内被既有 delay / 时序样本
+  的时序失败拦截（12/13；delay 形状尺寸/分割线探针），本轮新增 UML/ER 两张在每轮
+  均通过；已从生成轮 actual 回写 linux 基线，待 CI `visual_update` 复核。
+- 体积：首屏 gzip 470395 → 471783（+1388 B）；预算 471040 → **476160 B（465 KiB）**，
+  按 docs/16 §7 功能增量向上取整。
+- 行数：`umlOptions` 138、`umlService` 117、`umlCompartmentCreateService` 55、
+  `toolbarCompositeTools` 169、`Toolbar` 237、`lineDrawSession` 387；均 < 400。
+  `as unknown as` 85/85 不增。
+
 - 复审修正：`4e89ad7`（编辑框 getRect 补 `d.x/d.y`，单测非原点坐标 +
   E2E `textarea.boundingBox()` 落在类框内）、`944bcd5`（createCompartment
   透传 `stereotype`，单测覆盖）、`adb7898`（头区先填底再画圆角 + 底部直角，

@@ -63,11 +63,12 @@ class ShapeService extends DragCreateServiceBase {
 
 - 创建型工具（shape/sticky）继承 `DragCreateServiceBase`：down 记起点 → move 过阈值
   建草稿并跟手 → up 收尾；子类只声明 scope / 默认尺寸 / 阈值语义 / createWidget。
-- 多图元工具（sequence）：一个 `CursorMode` 只能注册一组处理器——`SequenceService`
-  是 `'sequence'` 的唯一注册者，其 `handlers` 逐成员转发到当前图元的服务；图元
-  服务照常继承基类但不注册（`LifelineService.initialize()` 抛错防误调）；消息种类
-  （同步 / 异步 / 返回）转发到 `lineService.drawHandlers` 并注入该种类的拉线策略
-  （specs/sequence-diagram §7.1）。
+- 多图元工具（sequence / uml）：一个 `CursorMode` 只能注册一组处理器——
+  `SequenceService` / `UmlService` 是各自模式的唯一注册者，其 `handlers` 逐成员
+  转发到当前图元的服务；图元服务照常继承基类但不注册（`LifelineService.initialize()`
+  抛错防误调）；消息种类（同步 / 异步 / 返回）转发到 `lineService.drawHandlers` 并
+  注入该种类的拉线策略（specs/sequence-diagram §7.1）；UML 关系的 10 种预设走同一
+  管线，仅以 `presetOnly` 标记「只套样式、普通落定」（specs/uml-er §5）。
 - 单击与拖拽画图的分界：默认为位移 ≥ 10 屏幕 px（欧氏距离，每帧按缩放换算；与
   docs/05 §4.1 起拖阻尼 `DRAG_TRACTION_SCREEN` 同值）。低于分界一律按单击收尾
   （shape/sticky 一致）：默认尺寸、以**按下点**为中心、仅划撤销边界，不选中、工具
@@ -410,7 +411,8 @@ UML 时序图的参与者图元（specs/sequence-diagram）。时序图件：生
 
 ### 8.9 分栏控件（COMPARTMENT，UML 类框 / ER 实体表）
 
-UML 类框与 ER 实体表的共用底座（specs/uml-er §4）；工具坞入口暂未接入，先提供控件与逐栏编辑。
+UML 类框与 ER 实体表的共用底座（specs/uml-er §4/§5）；工具坞「类图 / ER (U)」单入口，
+三组二级菜单（图元 / UML 关系 / ER 关系），包复用 `FrameService.createPreset`。
 
 - 数据：`variant`（class / entity）、可选 `stereotype`（class 常用，渲染为
   `«interface»` 等）、`header`、`sections: string[]`（每项多行纯文本；class
@@ -433,5 +435,7 @@ UML 类框与 ER 实体表的共用底座（specs/uml-er §4）；工具坞入�
   变体切换与减栏会把被合并栏的文本用换行并入保留栏，不丢数据。
 - 容器：`isAutoAdoptableType` 黑名单制自动纳入（非 FRAME/树/线/时序件），
   `parentId` 随容器移动、删除、复制重映射。
-- 本阶段无工具坞 / 快捷键 / 包预设；`CompartmentService.createCompartment` 供后续
-  `UmlService` 与单测调用。
+- 工具：`U` 激活 `uml`；`UmlService` 按 kind 转发到 `CompartmentCreateService`
+  （class/interface/entity）、`FrameService.handlers`（package）或
+  `LineService.drawHandlers`（10 种关系）。离开模式或切走 package 清 FRAME 预设；
+  关系使用 `presetOnly` 拉线策略，普通件不被消息落定取消。
