@@ -3,6 +3,8 @@ import { Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ARROW_LEN,
+  ER_ZERO_INSET,
+  HOLLOW_DIAMOND_LEN,
   arrowTailInset,
   computeLineArrow,
   drawLineArrow,
@@ -16,15 +18,31 @@ const A: IPt = { x: 0, y: 0 };
 const B: IPt = { x: 100, y: 0 };
 const tipOf = (to: IPt = B): IPt => ({ ...to });
 
-describe('arrowTailInset（线尾退让）', () => {
-  const BASE_ARROWS: LineArrow[] = ['none', 'arrow', 'solid', 'diamond'];
+const LEGACY_ARROWS: LineArrow[] = ['none', 'arrow', 'solid', 'diamond'];
+const NEW_ARROWS: LineArrow[] = [
+  'hollow-triangle',
+  'hollow-diamond',
+  'er-one',
+  'er-zero-one',
+  'er-many',
+  'er-zero-many',
+];
 
+describe('arrowTailInset（线尾退让）', () => {
   it('历史四态不退让', () => {
-    for (const arrow of BASE_ARROWS) expect(arrowTailInset(arrow)).toBe(0);
+    for (const arrow of LEGACY_ARROWS) expect(arrowTailInset(arrow)).toBe(0);
   });
 
-  it('空心族常量单源（ARROW_LEN=12）', () => {
+  it('空心族：三角 12、菱形 16.8；ER 无圆 0、带圆 20', () => {
     expect(ARROW_LEN).toBe(12);
+    expect(HOLLOW_DIAMOND_LEN).toBeCloseTo(16.8, 6);
+    expect(ER_ZERO_INSET).toBe(20);
+    expect(arrowTailInset('hollow-triangle')).toBe(12);
+    expect(arrowTailInset('hollow-diamond')).toBeCloseTo(16.8, 6);
+    expect(arrowTailInset('er-one')).toBe(0);
+    expect(arrowTailInset('er-many')).toBe(0);
+    expect(arrowTailInset('er-zero-one')).toBe(20);
+    expect(arrowTailInset('er-zero-many')).toBe(20);
   });
 });
 
@@ -105,6 +123,115 @@ describe('computeLineArrow 历史几何逐值冻结', () => {
   });
 });
 
+describe('computeLineArrow 空心族与 ER（4.6）', () => {
+  it('hollow-triangle：闭合三角、长 12、半宽 6、无 fill', () => {
+    const g = computeLineArrow(A, B, 'hollow-triangle');
+    expect(g.fill).toEqual([]);
+    expect(g.polylines).toEqual([]);
+    const tri = g.outline[0]!;
+    expect(tri[0]).toEqual(tipOf());
+    expect(tri).toHaveLength(3);
+    expect(dist(tri[1]!, tipOf())).toBeCloseTo(Math.hypot(12, 6), 6);
+    expect(dist(tri[2]!, tipOf())).toBeCloseTo(Math.hypot(12, 6), 6);
+    expect(tri[1]!.x).toBeCloseTo(88, 6);
+    expect(tri[1]!.y).toBeCloseTo(6, 6);
+    expect(tri[2]!.y).toBeCloseTo(-6, 6);
+  });
+
+  it('hollow-diamond：长 16.8、宽 8.4、无 fill', () => {
+    const g = computeLineArrow(A, B, 'hollow-diamond');
+    expect(g.fill).toEqual([]);
+    const quad = g.outline[0]!;
+    expect(quad).toHaveLength(4);
+    expect(quad[0]).toEqual(tipOf());
+    expect(quad[2]!.x).toBeCloseTo(83.2, 6);
+    expect(quad[1]!.x).toBeCloseTo(91.6, 6);
+    expect(quad[1]!.y).toBeCloseTo(4.2, 6);
+    expect(quad[3]!.y).toBeCloseTo(-4.2, 6);
+  });
+
+  it('er-one：两条垂直短杠（距 tip 4 / 10，半长 5）', () => {
+    const g = computeLineArrow(A, B, 'er-one');
+    expect(g.fill).toEqual([]);
+    expect(g.outline).toEqual([]);
+    expect(g.circles).toEqual([]);
+    expect(g.polylines).toHaveLength(2);
+    const [near, far] = g.polylines as [IPt[], IPt[]];
+    expect(near[0]!.x).toBeCloseTo(96, 6);
+    expect(far[0]!.x).toBeCloseTo(90, 6);
+    for (const bar of [near, far]) {
+      expect(bar[0]!.y).toBeCloseTo(5, 6);
+      expect(bar[1]!.y).toBeCloseTo(-5, 6);
+      expect(bar[0]!.x).toBeCloseTo(bar[1]!.x, 6);
+    }
+  });
+
+  it('er-zero-one：靠 tip 短杠 + 靠线身空心圆，退让到圆外缘', () => {
+    const g = computeLineArrow(A, B, 'er-zero-one');
+    expect(g.fill).toEqual([]);
+    expect(g.polylines).toHaveLength(1);
+    expect(g.circles).toHaveLength(1);
+    const circle = g.circles[0]!;
+    expect(circle.center.x).toBeCloseTo(84, 6);
+    expect(circle.radius).toBe(4);
+    expect(dist(circle.center, tipOf()) + circle.radius).toBeCloseTo(ER_ZERO_INSET, 6);
+    expect(g.polylines[0]![0]!.x).toBeCloseTo(96, 6);
+  });
+
+  it('er-many：鸦爪三叉 + 鸦爪后短杠（距 tip 14）', () => {
+    const g = computeLineArrow(A, B, 'er-many');
+    expect(g.fill).toEqual([]);
+    expect(g.circles).toEqual([]);
+    expect(g.polylines).toHaveLength(4);
+    const crow = g.polylines.slice(0, 3);
+    expect(crow[0]![1]).toEqual({ x: 90, y: 0 });
+    expect(crow[1]![1]).toEqual({ x: 90, y: 5 });
+    expect(crow[2]![1]).toEqual({ x: 90, y: -5 });
+    for (const leg of crow) expect(leg[0]).toEqual(tipOf());
+    const bar = g.polylines[3]!;
+    expect(bar[0]!.x).toBeCloseTo(86, 6);
+    expect(bar[0]!.y).toBeCloseTo(5, 6);
+  });
+
+  it('er-zero-many：鸦爪三叉 + 靠线身空心圆', () => {
+    const g = computeLineArrow(A, B, 'er-zero-many');
+    expect(g.fill).toEqual([]);
+    expect(g.polylines).toHaveLength(3);
+    expect(g.circles).toHaveLength(1);
+    expect(g.circles[0]!.center.x).toBeCloseTo(84, 6);
+    expect(g.circles[0]!.radius).toBe(4);
+  });
+
+  it('新箭头方向旋转：竖直/斜线/反向均无 NaN 且图元数量稳定', () => {
+    const cases: Array<[IPt, IPt]> = [
+      [
+        { x: 50, y: 50 },
+        { x: 50, y: 150 },
+      ],
+      [
+        { x: 0, y: 0 },
+        { x: 60, y: 80 },
+      ],
+      [B, A],
+    ];
+    for (const [from, to] of cases) {
+      for (const arrow of NEW_ARROWS) {
+        const g = computeLineArrow(from, to, arrow);
+        const all = [...g.fill.flat(), ...g.outline.flat(), ...g.polylines.flat()];
+        expect(all.length, arrow).toBeGreaterThan(0);
+        for (const p of all) {
+          expect(Number.isFinite(p.x), arrow).toBe(true);
+          expect(Number.isFinite(p.y), arrow).toBe(true);
+        }
+        for (const c of g.circles) {
+          expect(Number.isFinite(c.center.x), arrow).toBe(true);
+          expect(Number.isFinite(c.center.y), arrow).toBe(true);
+        }
+      }
+    }
+  });
+});
+
 describe('drawLineArrow（PIXI 绘制分支）', () => {
   it('实心箭头 fill；开箭头只 stroke', () => {
     const g = new Graphics();
@@ -117,6 +244,19 @@ describe('drawLineArrow（PIXI 绘制分支）', () => {
     drawLineArrow(g, A, B, 'arrow', 2, 0);
     expect(fill).not.toHaveBeenCalled();
     expect(stroke).toHaveBeenCalledTimes(1);
+  });
+
+  it('空心/ER 只 stroke 不 fill（真正透底）', () => {
+    const g = new Graphics();
+    const fill = vi.spyOn(g, 'fill');
+    const stroke = vi.spyOn(g, 'stroke');
+    for (const arrow of NEW_ARROWS) {
+      fill.mockClear();
+      stroke.mockClear();
+      drawLineArrow(g, A, B, arrow, 2, 0);
+      expect(fill, arrow).not.toHaveBeenCalled();
+      expect(stroke, arrow).toHaveBeenCalled();
+    }
   });
 });
 

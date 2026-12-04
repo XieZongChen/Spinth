@@ -6,7 +6,13 @@ import { createRect, createTwoRects, barPick, lineSelectionState } from './helpe
 type Pt = [number, number];
 
 /** 线的文档真值（model.toJSON）——undo·redo 路径上 vm.state 可能滞后，断言读文档 */
-async function lineDoc(page: Page): Promise<{ lineType: string; points: Pt[]; pinned: boolean }> {
+async function lineDoc(page: Page): Promise<{
+  lineType: string;
+  points: Pt[];
+  pinned: boolean;
+  startArrow: string;
+  endArrow: string;
+}> {
   return page.evaluate(() => {
     const dbg = (
       window as unknown as {
@@ -23,8 +29,16 @@ async function lineDoc(page: Page): Promise<{ lineType: string; points: Pt[]; pi
       lineType: string;
       points: Pt[];
       pinned?: boolean;
+      startArrow?: string;
+      endArrow?: string;
     };
-    return { lineType: data.lineType, points: data.points, pinned: data.pinned ?? false };
+    return {
+      lineType: data.lineType,
+      points: data.points,
+      pinned: data.pinned ?? false,
+      startArrow: String(data.startArrow ?? 'none'),
+      endArrow: String(data.endArrow ?? 'arrow'),
+    };
   });
 }
 
@@ -183,6 +197,63 @@ test('ActionBar 线型/箭头切换——折线与菱形落库 + undo 回退', a
   await page.keyboard.press('ControlOrMeta+z');
   await page.waitForTimeout(250);
   expect((await lineStyle(page)).endArrow).toBe('arrow');
+});
+
+test('UML/ER 箭头族：十项面板、模型落库、undo/redo、刷新持久化', async ({ page }) => {
+  const docId = `e2e-uml-arrows-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  await createLinkedRects(page);
+  await clickLineMid(page, (await lineDoc(page)).points);
+
+  // 起点箭头面板 10 项（既有 4 + UML/ER 6）；390px 下由 Popover 的
+  // max-w + flex-wrap 收纳（10×28 + 9×4 + 16 ≈ 332 < 374 可用宽）
+  const bar = page.locator('[data-spinth-action-bar]');
+  await bar.locator('button[aria-label="起点箭头"]').click();
+  const panel = page.locator('[data-spinth-popover-panel]');
+  await expect(panel.locator('button[role="menuitemradio"]')).toHaveCount(10);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+
+  // UML 空心族：起点空心三角 / 终点空心菱形
+  await barPick(page, '起点箭头', '空心三角');
+  await barPick(page, '终点箭头', '空心菱形');
+  await page.waitForTimeout(250);
+  expect(await lineDoc(page)).toMatchObject({
+    startArrow: 'hollow-triangle',
+    endArrow: 'hollow-diamond',
+  });
+
+  // undo 一步回退终点箭头；redo 恢复（每次选项 = 单事务 + stopCapturing）
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForTimeout(250);
+  expect((await lineDoc(page)).endArrow).toBe('arrow');
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await page.waitForTimeout(250);
+  expect((await lineDoc(page)).endArrow).toBe('hollow-diamond');
+
+  // ER 族：起点唯一 / 终点一或多
+  await barPick(page, '起点箭头', 'ER 唯一（1）');
+  await barPick(page, '终点箭头', 'ER 一或多（1..N）');
+  await page.waitForTimeout(250);
+  expect(await lineDoc(page)).toMatchObject({ startArrow: 'er-one', endArrow: 'er-many' });
+
+  // 刷新持久化：模型字段逐值保真（vmStates 出现 LINE 后再读 model）
+  await page.waitForTimeout(300);
+  await page.reload();
+  await waitForSynced(page);
+  await expect
+    .poll(async () =>
+      page.evaluate(() =>
+        (
+          window as unknown as {
+            __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
+          }
+        ).__spinthDebug.__debug.vmStates.some((s) => s.type === 'LINE'),
+      ),
+    )
+    .toBe(true);
+  expect(await lineDoc(page)).toMatchObject({ startArrow: 'er-one', endArrow: 'er-many' });
 });
 
 /** ActionBar v2 多级控件：点触发钮展开二级面板 → 点选项应用 */

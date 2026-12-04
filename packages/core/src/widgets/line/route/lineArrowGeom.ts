@@ -6,15 +6,30 @@ import { segmentDirection } from './lineGeometry';
 /**
  * 连线箭头几何与绘制（specs/uml-er.md §2.3）：纯几何 `computeLineArrow` 供
  * vitest 直测顶点/圆心/线段；`drawLineArrow` 是唯一 PIXI 绘制入口。
- * 旧开/实心/菱形箭头的顶点公式逐字沿用 lineVm 内联实现——像素几何逐值冻结。
+ * 旧开/实心/菱形箭头的顶点公式逐字沿用 lineVm 内联实现——像素几何逐值冻结；
+ * 空心族只 stroke 不 fill，由 lineVm 的 `arrowTailInset` 让线身退到图形尾部。
  */
 
 /** 空心族箭长（世界像素）；历史开/实心箭头仍为 10（specs/uml-er.md §2.2） */
 export const ARROW_LEN = 12;
+/** 空心菱形长轴（1.4× 空心族箭长） */
+export const HOLLOW_DIAMOND_LEN = ARROW_LEN * 1.4;
+/** ER 零基数圆的外缘退让（圆心距 16 + R4；线身不穿圆内部） */
+export const ER_ZERO_INSET = 20;
 const LEGACY_LEN = 10;
 const OPEN_ANGLE = Math.PI / 7;
 const SOLID_DIAMOND_LEN = LEGACY_LEN * 1.4;
 const SOLID_DIAMOND_WID = LEGACY_LEN * 0.7;
+const HOLLOW_TRI_HALF = ARROW_LEN * 0.5;
+const HOLLOW_DIA_HALF = (ARROW_LEN * 0.7) / 2;
+const ER_BAR_NEAR = 4;
+const ER_BAR_FAR = 10;
+const ER_BAR_HALF = 5;
+const ER_CROW_LEN = 10;
+const ER_CROW_HALF = 5;
+const ER_MANY_BAR = 14;
+const ER_CIRCLE_CENTER = 16;
+const ER_CIRCLE_RADIUS = 4;
 
 export interface ILineArrowGeom {
   /** 实心闭合多边形（solid / diamond） */
@@ -35,6 +50,12 @@ const TAIL_INSET: Record<LineArrow, number> = {
   arrow: 0,
   solid: 0,
   diamond: 0,
+  'hollow-triangle': ARROW_LEN,
+  'hollow-diamond': HOLLOW_DIAMOND_LEN,
+  'er-one': 0,
+  'er-zero-one': ER_ZERO_INSET,
+  'er-many': 0,
+  'er-zero-many': ER_ZERO_INSET,
 };
 
 export function arrowTailInset(arrow: LineArrow): number {
@@ -48,6 +69,11 @@ export function computeLineArrow(from: IPt, to: IPt, arrow: LineArrow): ILineArr
   const tip = { x: to.x, y: to.y };
   const ang = Math.atan2(dir.y, dir.x);
   const n = { x: -dir.y, y: dir.x };
+  /** 距 tip 沿箭向 `along`、沿法向 `side` 的点 */
+  const p = (along: number, side = 0): IPt => ({
+    x: tip.x - dir.x * along + n.x * side,
+    y: tip.y - dir.y * along + n.y * side,
+  });
   if (arrow === 'arrow') {
     const p1 = {
       x: tip.x - LEGACY_LEN * Math.cos(ang - OPEN_ANGLE),
@@ -70,24 +96,66 @@ export function computeLineArrow(from: IPt, to: IPt, arrow: LineArrow): ILineArr
     };
     return { ...empty(), fill: [[tip, p1, p2]] };
   }
-  // diamond：长轴沿箭向、前顶点贴 tip（旧实现逐字保留）
-  const back = { x: tip.x - dir.x * SOLID_DIAMOND_LEN, y: tip.y - dir.y * SOLID_DIAMOND_LEN };
-  const mid = {
-    x: tip.x - dir.x * (SOLID_DIAMOND_LEN / 2),
-    y: tip.y - dir.y * (SOLID_DIAMOND_LEN / 2),
-  };
-  const half = SOLID_DIAMOND_WID / 2;
-  return {
-    ...empty(),
-    fill: [
-      [
-        tip,
-        { x: mid.x + n.x * half, y: mid.y + n.y * half },
-        back,
-        { x: mid.x - n.x * half, y: mid.y - n.y * half },
+  if (arrow === 'diamond') {
+    // 长轴沿箭向、前顶点贴 tip（旧实现逐字保留，浮点运算顺序不改）
+    const back = { x: tip.x - dir.x * SOLID_DIAMOND_LEN, y: tip.y - dir.y * SOLID_DIAMOND_LEN };
+    const mid = {
+      x: tip.x - dir.x * (SOLID_DIAMOND_LEN / 2),
+      y: tip.y - dir.y * (SOLID_DIAMOND_LEN / 2),
+    };
+    const half = SOLID_DIAMOND_WID / 2;
+    return {
+      ...empty(),
+      fill: [
+        [
+          tip,
+          { x: mid.x + n.x * half, y: mid.y + n.y * half },
+          back,
+          { x: mid.x - n.x * half, y: mid.y - n.y * half },
+        ],
       ],
-    ],
-  };
+    };
+  }
+  if (arrow === 'hollow-triangle') {
+    return {
+      ...empty(),
+      outline: [[tip, p(ARROW_LEN, HOLLOW_TRI_HALF), p(ARROW_LEN, -HOLLOW_TRI_HALF)]],
+    };
+  }
+  if (arrow === 'hollow-diamond') {
+    return {
+      ...empty(),
+      outline: [
+        [
+          tip,
+          p(HOLLOW_DIAMOND_LEN / 2, HOLLOW_DIA_HALF),
+          p(HOLLOW_DIAMOND_LEN),
+          p(HOLLOW_DIAMOND_LEN / 2, -HOLLOW_DIA_HALF),
+        ],
+      ],
+    };
+  }
+  const bar = (along: number): IPt[] => [p(along, ER_BAR_HALF), p(along, -ER_BAR_HALF)];
+  const crow = (): IPt[][] => [
+    [tip, p(ER_CROW_LEN)],
+    [tip, p(ER_CROW_LEN, ER_CROW_HALF)],
+    [tip, p(ER_CROW_LEN, -ER_CROW_HALF)],
+  ];
+  const circle = (): Array<{ center: IPt; radius: number }> => [
+    { center: p(ER_CIRCLE_CENTER), radius: ER_CIRCLE_RADIUS },
+  ];
+  switch (arrow) {
+    case 'er-one':
+      return { ...empty(), polylines: [bar(ER_BAR_NEAR), bar(ER_BAR_FAR)] };
+    case 'er-zero-one':
+      return { ...empty(), polylines: [bar(ER_BAR_NEAR)], circles: circle() };
+    case 'er-many':
+      return { ...empty(), polylines: [...crow(), bar(ER_MANY_BAR)] };
+    case 'er-zero-many':
+      return { ...empty(), polylines: crow(), circles: circle() };
+    default:
+      return empty();
+  }
 }
 
 const trace = (g: Graphics, poly: IPt[]): Graphics => {

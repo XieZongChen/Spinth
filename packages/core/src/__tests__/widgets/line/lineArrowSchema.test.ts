@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineSchema } from '../../../types';
+import { LineArrowSchema, LineSchema, type LineArrow } from '../../../types';
 
 const base = {
   id: 'l1',
@@ -11,15 +11,34 @@ const base = {
   ] as Array<[number, number]>,
 };
 
-/**：菱形箭头（docs/05 §5 第四种）——schema 枚举放行 + 默认值不回归 */
+/** 4.6 箭头族（specs/uml-er.md §2.1）：十态首尾独立，旧文档默认值零迁移 */
+const ALL_ARROWS: LineArrow[] = [
+  'none',
+  'arrow',
+  'solid',
+  'diamond',
+  'hollow-triangle',
+  'hollow-diamond',
+  'er-one',
+  'er-zero-one',
+  'er-many',
+  'er-zero-many',
+];
+
 describe('LineSchema 箭头枚举', () => {
-  it('diamond 两端放行', () => {
-    const d = LineSchema.parse({ ...base, startArrow: 'diamond', endArrow: 'diamond' });
-    expect(d.startArrow).toBe('diamond');
-    expect(d.endArrow).toBe('diamond');
+  it('十态首尾独立放行', () => {
+    for (const arrow of ALL_ARROWS) {
+      const d = LineSchema.parse({ ...base, startArrow: arrow, endArrow: arrow });
+      expect(d.startArrow, arrow).toBe(arrow);
+      expect(d.endArrow, arrow).toBe(arrow);
+    }
   });
 
-  it('既有枚举与默认值不回归（strip 防越权语义不变）', () => {
+  it('LineArrowSchema 选项顺序固定（UI 面板同源）', () => {
+    expect(LineArrowSchema.options).toEqual(ALL_ARROWS);
+  });
+
+  it('既有默认值与 strip 语义不回归', () => {
     const def = LineSchema.parse(base);
     expect(def.startArrow).toBe('none');
     expect(def.endArrow).toBe('arrow');
@@ -29,5 +48,6 @@ describe('LineSchema 箭头枚举', () => {
 
   it('未知枚举值仍被拒', () => {
     expect(() => LineSchema.parse({ ...base, startArrow: 'triangle' })).toThrow();
+    expect(() => LineSchema.parse({ ...base, endArrow: 'crow-foot' })).toThrow();
   });
 });

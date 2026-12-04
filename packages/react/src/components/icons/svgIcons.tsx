@@ -32,7 +32,7 @@ export const svgIcon = (draw: ReactNode): SvgIconCmp =>
     );
   };
 
-/** 自绘图标表（54 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
+/** 自绘图标表（60 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
  *  时序图件 / 符号控件——造型与 core lineMath 绘制语义一致。与 lucide 表合并成
  *  完整注册表的是 Icon.tsx。 */
 export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
@@ -113,6 +113,48 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
     <>
       <line x1="3" y1="12" x2="11" y2="12" />
       <path d="M17 8 L21.5 12 L17 16 L12.5 12 Z" fill="currentColor" stroke="none" />
+    </>,
+  ),
+  // 4.6 UML/ER 箭头族（specs/uml-er.md §2.2）：空心三角/菱形只描边，ER 短杠/
+  // 鸦爪/圆圈与画布几何同语义；线条量级与既有 4 个箭头图标一致
+  'arrow-hollow-triangle': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="10" y2="12" />
+      <path d="M20 12 L10 6.5 V17.5 Z" />
+    </>,
+  ),
+  'arrow-hollow-diamond': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="7.2" y2="12" />
+      <path d="M21 12 L14.6 7.8 L7.2 12 L14.6 16.2 Z" />
+    </>,
+  ),
+  'arrow-er-one': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="15" y1="7.5" x2="15" y2="16.5" />
+      <line x1="20" y1="7.5" x2="20" y2="16.5" />
+    </>,
+  ),
+  'arrow-er-zero-one': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="12" y2="12" />
+      <circle cx="14.5" cy="12" r="2.5" />
+      <line x1="20" y1="7.5" x2="20" y2="16.5" />
+    </>,
+  ),
+  'arrow-er-many': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="20" y2="12" />
+      <path d="M20 12 L12 7 M20 12 L12 12 M20 12 L12 17" />
+      <line x1="9.5" y1="7.5" x2="9.5" y2="16.5" />
+    </>,
+  ),
+  'arrow-er-zero-many': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="9.3" y2="12" />
+      <circle cx="11.5" cy="12" r="2.2" />
+      <path d="M21 12 L14 7.5 M21 12 L14 12 M21 12 L14 16.5" />
     </>,
   ),
   'border-solid': svgIcon(<rect x="5" y="5" width="14" height="14" rx="2.5" />),

@@ -7,7 +7,18 @@ export type LineType = z.infer<typeof LineTypeSchema>;
 export const LineJoinSchema = z.enum(['top', 'right', 'bottom', 'left']);
 
 /** 箭头族（specs/uml-er.md §2.1）：首尾独立；默认 start=none / end=arrow 零迁移 */
-export const LineArrowSchema = z.enum(['none', 'arrow', 'solid', 'diamond']);
+export const LineArrowSchema = z.enum([
+  'none',
+  'arrow',
+  'solid',
+  'diamond',
+  'hollow-triangle',
+  'hollow-diamond',
+  'er-one',
+  'er-zero-one',
+  'er-many',
+  'er-zero-many',
+]);
 export type LineArrow = z.infer<typeof LineArrowSchema>;
 
 export const LineSchema = z.object({

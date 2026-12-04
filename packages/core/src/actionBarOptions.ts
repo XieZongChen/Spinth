@@ -54,6 +54,12 @@ export const ARROW_BAR_OPTIONS: IActionBarOption[] = [
   { id: 'arrow', label: '开箭头', icon: 'arrow-open' },
   { id: 'solid', label: '实心箭头', icon: 'arrow-solid' },
   { id: 'diamond', label: '菱形箭头', icon: 'arrow-diamond' },
+  { id: 'hollow-triangle', label: '空心三角', icon: 'arrow-hollow-triangle' },
+  { id: 'hollow-diamond', label: '空心菱形', icon: 'arrow-hollow-diamond' },
+  { id: 'er-one', label: 'ER 唯一（1）', icon: 'arrow-er-one' },
+  { id: 'er-zero-one', label: 'ER 零或一（0..1）', icon: 'arrow-er-zero-one' },
+  { id: 'er-many', label: 'ER 一或多（1..N）', icon: 'arrow-er-many' },
+  { id: 'er-zero-many', label: 'ER 零或多（0..N）', icon: 'arrow-er-zero-many' },
 ];
 
 /** 行高档位（lineHeight per-实例批：倍数语义；TEXT/STICKY 专属，LINE 不暴露）。
