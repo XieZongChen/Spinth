@@ -14,7 +14,13 @@ import {
 import { arrowTailInset, drawLineArrow } from './route/lineArrowGeom';
 import { strokeLinePath } from './route/lineStroke';
 import { computeLineTextKnockout, createLineTextNode } from './text/lineVmText';
-import { hitTestLinePoint, hitTestLineText } from './lineVmHit';
+import {
+  END_LABEL_OFFSET,
+  LINE_END_LABEL_LINE_HEIGHT,
+  LineEndLabelLayer,
+  type LineEnd,
+} from './text/lineEndLabel';
+import { hitTestLineEndLabel, hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
 import type { ISequenceLookup, LineData } from '../../types';
 import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './anchor/lineAxisMessage';
@@ -25,11 +31,11 @@ export { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT } from './text/lineVmText';
 
 /**
  * 连接线视图层：STRAIGHT/ELBOWED 双线型渲染 + 圆角拐点 + 逐段箭头 + 线上文字镂空
- * + 虚线 + 锚定端点重算（数据驱动）。锚定跟随：绑定节点移动 → 重路由写 points
- * （由 LineService 订阅编排，docs/08 §3）。
+ * + 虚线 + 锚定端点重算；锚定跟随由 LineService 订阅编排（docs/08 §3）。
  */
 export class LineVm extends BaseWidgetVm<LineData & IRect> {
   private readonly g = new Graphics();
+  private readonly endLabels: LineEndLabelLayer;
   private textSprite: Text | null = null;
   /**
    * 线上文字编辑态（docs/07 §2「edit 态纹理隐藏」在 LINE 的落地）：文字由
@@ -81,6 +87,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     } as unknown as LineData & IRect);
     this.root.eventMode = 'none';
     this.root.addChild(this.g);
+    this.endLabels = new LineEndLabelLayer(this.g);
   }
 
   override render(_prev: LineData & IRect, next: LineData & IRect): void {
@@ -111,6 +118,20 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       this.state.points.map((p) => ({ x: p[0], y: p[1] })),
       this.state,
     );
+  }
+
+  setEndLabelEditing(end: LineEnd | null): void {
+    if (this.endLabels.editingEnd === end) return;
+    this.endLabels.setEditing(end);
+    this.drawLine(
+      this.state.points.map((p) => ({ x: p[0], y: p[1] })),
+      this.state,
+    );
+    markRender();
+  }
+
+  get endLabelAnchorsDebug(): { start: IPt | null; end: IPt | null } {
+    return this.endLabels.anchors;
   }
 
   /** 编辑器框尺寸（打字变宽时即时喂入）；null = 非编辑态回退文字 bbox 镂空 */
@@ -197,6 +218,8 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     if (textAnchor) {
       textNode.position.set(textAnchor.x, textAnchor.y);
     }
+    // 两端标签：不切线/不镂空，独立于线身切分；编辑该端时由 layer 隐藏 sprite
+    this.endLabels.render(pts, style);
   }
 
   /** 线上文字节点（常驻，drawLine 只更新 text/style/visible/position） */
@@ -209,8 +232,19 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   }
 
   hitTestPoint(p: Point): boolean {
-    // 命中数学单源在 lineVmHit（视觉语义路径 + 屏幕恒定容差）
-    return hitTestLinePoint(p, this.root, this.state);
+    // 命中数学单源在 lineVmHit（视觉语义路径 + 屏幕恒定容差）；
+    // 标签盒并入：点标签先选中线，双击才有 VM 候选进标签编辑
+    return hitTestLinePoint(p, this.root, this.state) || this.hitTestEndLabel(p) !== null;
+  }
+
+  hitTestEndLabel(p: Point): LineEnd | null {
+    return hitTestLineEndLabel(
+      p,
+      this.root,
+      this.state,
+      this.endLabels.spriteOf('start'),
+      this.endLabels.spriteOf('end'),
+    );
   }
 
   /** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6）。
@@ -242,11 +276,14 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     const ys = pts.map((p) => p.y);
     const minX = Math.min(...xs);
     const minY = Math.min(...ys);
+    // 抬选择盒上沿到标签顶：避免 ActionBar 盖住标签（有标签才抬，旧文档零变化）
+    const hasLabel = Boolean(this.state.startLabel?.trim() || this.state.endLabel?.trim());
+    const labelLift = hasLabel ? LINE_END_LABEL_LINE_HEIGHT + END_LABEL_OFFSET : 0;
     return {
       x: minX + this.root.x,
-      y: minY + this.root.y,
+      y: minY + this.root.y - labelLift,
       width: Math.max(...xs) - minX,
-      height: Math.max(...ys) - minY,
+      height: Math.max(...ys) - minY + labelLift,
     };
   }
 
@@ -306,6 +343,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
 
   override dispose(): void {
     this.textSprite = null;
+    this.endLabels.dispose();
     super.dispose();
   }
 }

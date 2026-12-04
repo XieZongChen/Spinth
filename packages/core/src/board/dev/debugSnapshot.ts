@@ -9,7 +9,17 @@ import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- 探针跨服务读内部映射与
  * vm.state（dev 专用面，不在公共契约上） */
-type AnyVm = { id: string; type: string; root: { zOrder?: string }; state: any };
+type AnyVm = {
+  id: string;
+  type: string;
+  root: { zOrder?: string };
+  state: any;
+  /** LINE 两端标签锚点探针（E2E 双击定位） */
+  endLabelAnchorsDebug?: {
+    start: { x: number; y: number } | null;
+    end: { x: number; y: number } | null;
+  } | null;
+};
 
 export interface IDebugSnapshotDeps {
   engine: { modelMapping?: Map<string, unknown> } | null;
@@ -108,6 +118,16 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
      *  check-debug-bundle 扫描本字面量在产物中为零） */
     lastRouteObstacles: d.lineService?.routeObstaclesProbe ?? null,
     lineKnockout: d.lineService?.lineKnockoutDebug ?? null,
+    /** LINE 两端标签锚点（世界坐标；优先选中线，否则首条线）——E2E 双击标签 */
+    lineEndLabels: (() => {
+      const selectedId = d.selector?.selected$.value.find(
+        (sid) => d.vmMapping.get(sid)?.type === 'LINE',
+      );
+      const vm = selectedId
+        ? d.vmMapping.get(selectedId)
+        : [...d.vmMapping.values()].find((v) => v.type === 'LINE');
+      return vm?.endLabelAnchorsDebug ?? null;
+    })(),
     mindNodes: d.treeService?.nodesDebug ?? [],
     dropPreview: d.treeService?.dropPreviewDebug ?? null,
     /** marks 渲染探针（docs/17 §4 刀 3）：首个 TEXT/STICKY 的渲染 span 清单

@@ -53,6 +53,10 @@ export const LineSchema = z.object({
   /** 线上文字侧别（specs/sequence-diagram §4.9）：缺省 = 骑线镂空（旧文档逐字节
    *  不变）；above / below = 线上方 / 线下方，不切线 */
   textSide: z.enum(['above', 'below']).optional(),
+  /** 起点/终点标签（多重性如 1 / 0..* / 角色名，纯文本；optional 无 default，
+   *  旧文档零迁移） */
+  startLabel: z.string().max(64).optional(),
+  endLabel: z.string().max(64).optional(),
   /** 锚点沿边参数（docs/08 §3）：optional 无 default——缺失 = 边中点
    *  （同边多线默认同点引出，允许重叠）；显式写入 = 用户手工固定该端，
    *  用于把同边多条线分开。端点重锚定时由投影计算写入 */

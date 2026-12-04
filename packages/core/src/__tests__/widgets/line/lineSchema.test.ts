@@ -31,3 +31,37 @@ describe('LineSchema 箭头默认值（旧文档零迁移）', () => {
     expect(line.endArrow).toBe('arrow');
   });
 });
+
+describe('LineSchema 两端标签（specs/uml-er.md §3.1）', () => {
+  const base = {
+    id: 'l1',
+    type: 'LINE' as const,
+    zOrder: 'a',
+    points: [
+      [0, 0],
+      [10, 0],
+    ] as Array<[number, number]>,
+  };
+
+  it('合法值：1 / 0..* / 角色名，两端独立', () => {
+    const line = LineSchema.parse({ ...base, startLabel: '1', endLabel: '0..*' });
+    expect(line.startLabel).toBe('1');
+    expect(line.endLabel).toBe('0..*');
+    const one = LineSchema.parse({ ...base, startLabel: 'owner' });
+    expect(one.startLabel).toBe('owner');
+    expect(one.endLabel).toBeUndefined();
+  });
+
+  it('64 字符合法、65 字符拒绝', () => {
+    expect(LineSchema.parse({ ...base, startLabel: 'x'.repeat(64) }).startLabel).toHaveLength(64);
+    expect(() => LineSchema.parse({ ...base, endLabel: 'x'.repeat(65) })).toThrow();
+  });
+
+  it('旧文档缺省 undefined（无 default、无幻影字段）', () => {
+    const line = LineSchema.parse(base);
+    expect(line.startLabel).toBeUndefined();
+    expect(line.endLabel).toBeUndefined();
+    expect('startLabel' in line).toBe(false);
+    expect('endLabel' in line).toBe(false);
+  });
+});
