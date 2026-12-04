@@ -51,6 +51,10 @@ const LineSchema = z.object({
   textRatio: z.number().min(0).max(1).default(0.5),
   // 线上文字位置（§6）：缺省 = 骑线镂空；above / below = 线上方 / 线下方，不切线
   textSide: z.enum(['above', 'below']).optional(),
+  // 两端标签（§6.1，多重性 1 / 0..* / 角色名）：纯文本 optional 无 default，
+  // 旧文档零迁移
+  startLabel: z.string().max(64).optional(),
+  endLabel: z.string().max(64).optional(),
   fontSize: z.number().optional(),
   textColor: z.string().optional(),
 });
@@ -195,9 +199,30 @@ routeElbow(start, startJoin, end, endJoin, startNode?, endNode?, obstacles?):
   编辑期 = 编辑器框高（编辑框没有 Text 节点）。时序图工具建的消息带 `textSide: 'above'`。
 - 侧别文字的参照盒是字形盒（不外扩 4px）：留隙已经落在字形与线之间，再外扩盒边会
   压回线上，胶囊手柄拿它切路径会把整条线切没。胶囊因此回到路径中点口径。
-- 操作栏「文字位置」（线上 / 上方 / 下方）走 `updateSelectedStyle`：「线上」的选项
-  id `on` 不是合法枚举值，由 `styleCommands` 转写为 `textSide: undefined`（Yjs 对
-  undefined 不删键：键以 undefined 值留存，读回即缺省）。
+- 操作栏「文字与标签」（线上 / 上方 / 下方 / 起点标签 / 终点标签）走
+  `updateSelectedStyle`：「线上」的选项 id `on` 不是合法枚举值，由 `styleCommands`
+  转写为 `textSide: undefined`（Yjs 对 undefined 不删键：键以 undefined 值留存，
+  读回即缺省）；「起点标签 / 终点标签」也不是 `textSide` 合法值，由
+  `styleCommands` 分流到 `LineService.enterEndLabelEdit`，不写样式字段。
+
+### 6.1 两端标签（多重性）
+
+- 数据：`startLabel` / `endLabel` 为 optional 纯文本（≤64，无 default，旧文档零迁移）；
+  空串提交写 `undefined` 清理，不留空字符串。
+- 锚点单源 `endLabelAnchorOf(pts, end, boxHeight)`：沿有效路径从起点（或终点反向）
+  走 `d = min(24, totalLen * 0.22)` 取参考点与切向；沿视觉上方左侧法向偏移
+  `boxHeight / 2 + 6px`——屏幕系 y 向下，路径朝左（`dir.x < 0`）时翻转；竖直线段
+  退化为沿线一侧（向下在右、向上在左）。`pts.length < 2` 或零长度时端点 + 默认
+  法向偏移，不产生 NaN。
+- 不切线、不镂空：标签不参与线身镂空切分，避免把端点附近短线段切碎。
+- 渲染：两个惰性常驻 Pixi `Text`（11px，行高 11px，anchor 0.5）；默认色
+  `defaultLineTextColor()`，per-实例 `textColor` 优先；无文字不创建/隐藏；编辑该端
+  时隐藏对应 sprite。
+- 命中：`hitTestLineEndLabel` 与 `endLabelAnchorOf` + sprite 实测宽高同源；`LineVm`
+  的 `hitTestPoint` 并入标签盒——点标签先选中线，双击才进编辑。
+- 编辑：双击已有标签，或操作栏「文字与标签」→「起点标签 / 终点标签」；plain 内核，
+  `nodeKey = 'startLabel' / 'endLabel'`，与中部 HTML 标签互斥；Enter 提交、Esc 丢弃、
+  点外 blur 提交；只读态不进编辑。
 
 ## 7. 交互流程
 
@@ -240,21 +265,23 @@ pointerup
 
 ### 7.5 lineService 拆分
 
-| 协作者                | 职责                                                     |
-| --------------------- | -------------------------------------------------------- |
-| `lineTextEditor.ts`   | 线上文字编辑 descriptor 工厂                             |
-| `lineHoverOverlay.ts` | 选中/hover 浮层四渲染件 + 探针快照                       |
-| `lineQuickAdd.ts`     | 连接点手势 + quickAddPlan 单一决策                       |
-| `lineAnchorFollow.ts` | 模型→路由域（reattach/rerouteLine/previewFollow/unbind） |
-| `lineEndpointDrag.ts` | 端点重锚定/解绑手势                                      |
-| `lineSegTextSlide.ts` | 文字滑移 + 段滑移 waypoint 两个手势会话                  |
-| `lineAxisAnchor.ts`   | 轴上几何 / 落点 / 拉线策略与预设（纯函数）               |
-| `lineMessageDraft.ts` | 有拉线策略时的终点 / 草稿路由 / 落定（消息路径）         |
-| `lineAxisMessage.ts`  | 轴消息判定（纯派生）与端口平移（纯函数）                 |
-| `lineAxisResize.ts`   | 轴宿主缩放后的端口重写（加长保高度）                     |
-| `lineActionBar.ts`    | 连线操作栏样式项（含「文字位置」选项表）                 |
-| `lineArrowGeom.ts`    | 十态箭头几何/绘制 + 线尾退让（纯几何与 PIXI 绘制）       |
-| `lineStroke.ts`       | 线身描边：直线 / ELBOWED 圆角 / 虚线切分                 |
+| 协作者                  | 职责                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| `lineTextEditor.ts`     | 线上文字编辑 descriptor 工厂                             |
+| `lineHoverOverlay.ts`   | 选中/hover 浮层四渲染件 + 探针快照                       |
+| `lineQuickAdd.ts`       | 连接点手势 + quickAddPlan 单一决策                       |
+| `lineAnchorFollow.ts`   | 模型→路由域（reattach/rerouteLine/previewFollow/unbind） |
+| `lineEndpointDrag.ts`   | 端点重锚定/解绑手势                                      |
+| `lineSegTextSlide.ts`   | 文字滑移 + 段滑移 waypoint 两个手势会话                  |
+| `lineAxisAnchor.ts`     | 轴上几何 / 落点 / 拉线策略与预设（纯函数）               |
+| `lineMessageDraft.ts`   | 有拉线策略时的终点 / 草稿路由 / 落定（消息路径）         |
+| `lineAxisMessage.ts`    | 轴消息判定（纯派生）与端口平移（纯函数）                 |
+| `lineAxisResize.ts`     | 轴宿主缩放后的端口重写（加长保高度）                     |
+| `lineActionBar.ts`      | 连线操作栏样式项（含「文字与标签」选项表）               |
+| `lineEndLabel.ts`       | 两端标签锚点/精灵/命中（不切线）                         |
+| `lineEndLabelEditor.ts` | 两端标签 plain 编辑会话（进入/提交/退出/只读守卫）       |
+| `lineArrowGeom.ts`      | 十态箭头几何/绘制 + 线尾退让（纯几何与 PIXI 绘制）       |
+| `lineStroke.ts`         | 线身描边：直线 / ELBOWED 圆角 / 虚线切分                 |
 
 ## 9. 挂账
 

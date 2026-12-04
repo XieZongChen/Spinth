@@ -8,6 +8,7 @@
 | ----------------------------------------- | ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `widgets/text/textService.ts`             | TEXT + STICKY | TipTap（html）       | enterEdit/34ms 节流/autoHeight/空删控件                                                                          |
 | `widgets/line/lineTextEditor.ts`          | LINE 文字     | TipTap（html）       | ratio 锚定/镂空喂框/空保线                                                                                       |
+| `widgets/line/lineEndLabelEditor.ts`      | LINE 两端标签 | 裸 textarea（plain） | 固定端距法向偏移/Enter 恒提交/空清理字段/只读早退                                                                |
 | `widgets/tree/edit/treeNodeEditor.ts`     | 树节点        | 裸 textarea（plain） | 树重排落库/Tab 建子/像素级对齐                                                                                   |
 | SHAPE 图形内文字                          | SHAPE         | TipTap（html）       | 内接矩形/autoHeight                                                                                              |
 | 符号外置标签                              | SYMBOL        | TipTap（html）       | 标签带中心/纯文本落库（specs/symbol-widget §5）                                                                  |
@@ -72,7 +73,7 @@ onExit → 内核 detach`。
 
 | 维度   | html 内核（TipTap）                                                                                                                                             | plain 内核（textarea）                                                                                 |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 控件   | TEXT / STICKY / LINE / SHAPE                                                                                                                                    | mind 节点 / FRAME 标题 / LIFELINE 标签                                                                 |
+| 控件   | TEXT / STICKY / LINE / SHAPE                                                                                                                                    | mind 节点 / FRAME 标题 / LIFELINE 标签 / LINE 两端标签                                                 |
 | 数据   | TipTap HTML 字符串                                                                                                                                              | 纯字符串                                                                                               |
 | 落库   | `model.update({ text })`                                                                                                                                        | `MindNodeModel.setText` → observeSelf → 树重排                                                         |
 | 定位   | attachAndRemember + 视口重放；量到首帧框高后重取一次 `getRect`，矩形变了才重定位（`getRect` 依赖框尺寸的描述符用——LINE 侧别文字的编辑框离线 = 框高 / 2 + 留隙） | commit 后重取 getRect 重定位                                                                           |
@@ -155,7 +156,7 @@ STICKY/SHAPE 的底色固定，文字默认色不参与主题化。
 ## 5. 验证锚点
 
 - html 内核 + TEXT/STICKY：`textEditText.spec`。
-- LINE：线上文字组 E2E。
+- LINE：线上文字组 E2E；两端标签 `lineEndLabel.spec`。
 - mind：`mindService.test` + `mindNodeEdit.spec`（像素对齐 / IME）。
 - 交叉互斥与编辑专项：编辑会话单测 + 全套 E2E。
 
