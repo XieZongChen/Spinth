@@ -7,15 +7,18 @@ import { segmentDirection } from './lineGeometry';
  * 连线箭头几何与绘制（specs/uml-er.md §2.3）：纯几何 `computeLineArrow` 供
  * vitest 直测顶点/圆心/线段；`drawLineArrow` 是唯一 PIXI 绘制入口。
  * 旧开/实心/菱形箭头的顶点公式逐字沿用 lineVm 内联实现——像素几何逐值冻结；
- * 空心族只 stroke 不 fill，由 lineVm 的 `arrowTailInset` 让线身退到图形尾部。
+ * 空心族只 stroke 不 fill，由 lineVm 的 `arrowTailInset` 让线身退到图形尾部；
+ * ER 鸦爪爪尖贴实体端张开、向后汇聚到轴线一点，带圆两态由连接轴线补齐。
  */
 
 /** 空心族箭长（世界像素）；历史开/实心箭头仍为 10（specs/uml-er.md §2.2） */
 export const ARROW_LEN = 12;
 /** 空心菱形长轴（1.4× 空心族箭长） */
 export const HOLLOW_DIAMOND_LEN = ARROW_LEN * 1.4;
-/** ER 零基数圆的外缘退让（圆心距 16 + R4；线身不穿圆内部） */
-export const ER_ZERO_INSET = 20;
+/** ER 零或一：R4 圆心距 16 + 半径；线身停在圆后缘 20 */
+export const ER_ZERO_ONE_INSET = 20;
+/** ER 零或多：R4 圆心距 14 + 半径；鸦爪汇聚点贴圆前缘，线身停在 18 */
+export const ER_ZERO_MANY_INSET = 18;
 const LEGACY_LEN = 10;
 const OPEN_ANGLE = Math.PI / 7;
 const SOLID_DIAMOND_LEN = LEGACY_LEN * 1.4;
@@ -28,7 +31,8 @@ const ER_BAR_HALF = 5;
 const ER_CROW_LEN = 10;
 const ER_CROW_HALF = 5;
 const ER_MANY_BAR = 14;
-const ER_CIRCLE_CENTER = 16;
+const ER_ZERO_ONE_CENTER = 16;
+const ER_ZERO_MANY_CENTER = 14;
 const ER_CIRCLE_RADIUS = 4;
 
 export interface ILineArrowGeom {
@@ -53,9 +57,9 @@ const TAIL_INSET: Record<LineArrow, number> = {
   'hollow-triangle': ARROW_LEN,
   'hollow-diamond': HOLLOW_DIAMOND_LEN,
   'er-one': 0,
-  'er-zero-one': ER_ZERO_INSET,
+  'er-zero-one': ER_ZERO_ONE_INSET,
   'er-many': 0,
-  'er-zero-many': ER_ZERO_INSET,
+  'er-zero-many': ER_ZERO_MANY_INSET,
 };
 
 export function arrowTailInset(arrow: LineArrow): number {
@@ -136,23 +140,29 @@ export function computeLineArrow(from: IPt, to: IPt, arrow: LineArrow): ILineArr
     };
   }
   const bar = (along: number): IPt[] => [p(along, ER_BAR_HALF), p(along, -ER_BAR_HALF)];
+  /** 鸦爪：爪尖贴实体端（tip 侧）张开，向后汇聚到轴线一点（IE 记法 —|<） */
   const crow = (): IPt[][] => [
+    [p(0, ER_CROW_HALF), p(ER_CROW_LEN)],
     [tip, p(ER_CROW_LEN)],
-    [tip, p(ER_CROW_LEN, ER_CROW_HALF)],
-    [tip, p(ER_CROW_LEN, -ER_CROW_HALF)],
+    [p(0, -ER_CROW_HALF), p(ER_CROW_LEN)],
   ];
-  const circle = (): Array<{ center: IPt; radius: number }> => [
-    { center: p(ER_CIRCLE_CENTER), radius: ER_CIRCLE_RADIUS },
+  const circle = (centerAlong: number): Array<{ center: IPt; radius: number }> => [
+    { center: p(centerAlong), radius: ER_CIRCLE_RADIUS },
   ];
   switch (arrow) {
     case 'er-one':
       return { ...empty(), polylines: [bar(ER_BAR_NEAR), bar(ER_BAR_FAR)] };
     case 'er-zero-one':
-      return { ...empty(), polylines: [bar(ER_BAR_NEAR)], circles: circle() };
+      return {
+        ...empty(),
+        // 短杠靠 tip；补轴线从 tip 穿过短杠接到圆前缘（16 - 4 = 12）
+        polylines: [bar(ER_BAR_NEAR), [tip, p(ER_ZERO_ONE_CENTER - ER_CIRCLE_RADIUS)]],
+        circles: circle(ER_ZERO_ONE_CENTER),
+      };
     case 'er-many':
       return { ...empty(), polylines: [...crow(), bar(ER_MANY_BAR)] };
     case 'er-zero-many':
-      return { ...empty(), polylines: crow(), circles: circle() };
+      return { ...empty(), polylines: crow(), circles: circle(ER_ZERO_MANY_CENTER) };
     default:
       return empty();
   }

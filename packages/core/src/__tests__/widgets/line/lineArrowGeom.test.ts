@@ -3,7 +3,8 @@ import { Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ARROW_LEN,
-  ER_ZERO_INSET,
+  ER_ZERO_MANY_INSET,
+  ER_ZERO_ONE_INSET,
   HOLLOW_DIAMOND_LEN,
   arrowTailInset,
   computeLineArrow,
@@ -33,16 +34,17 @@ describe('arrowTailInset（线尾退让）', () => {
     for (const arrow of LEGACY_ARROWS) expect(arrowTailInset(arrow)).toBe(0);
   });
 
-  it('空心族：三角 12、菱形 16.8；ER 无圆 0、带圆 20', () => {
+  it('空心族：三角 12、菱形 16.8；ER 无圆 0、零或一 20、零或多 18', () => {
     expect(ARROW_LEN).toBe(12);
     expect(HOLLOW_DIAMOND_LEN).toBeCloseTo(16.8, 6);
-    expect(ER_ZERO_INSET).toBe(20);
+    expect(ER_ZERO_ONE_INSET).toBe(20);
+    expect(ER_ZERO_MANY_INSET).toBe(18);
     expect(arrowTailInset('hollow-triangle')).toBe(12);
     expect(arrowTailInset('hollow-diamond')).toBeCloseTo(16.8, 6);
     expect(arrowTailInset('er-one')).toBe(0);
     expect(arrowTailInset('er-many')).toBe(0);
     expect(arrowTailInset('er-zero-one')).toBe(20);
-    expect(arrowTailInset('er-zero-many')).toBe(20);
+    expect(arrowTailInset('er-zero-many')).toBe(18);
   });
 });
 
@@ -166,40 +168,54 @@ describe('computeLineArrow 空心族与 ER（4.6）', () => {
     }
   });
 
-  it('er-zero-one：靠 tip 短杠 + 靠线身空心圆，退让到圆外缘', () => {
+  it('er-zero-one：短杠 + tip→圆前缘轴线 + 空心圆，退让到圆后缘', () => {
     const g = computeLineArrow(A, B, 'er-zero-one');
     expect(g.fill).toEqual([]);
-    expect(g.polylines).toHaveLength(1);
+    expect(g.polylines).toHaveLength(2);
     expect(g.circles).toHaveLength(1);
+    const [bar, link] = g.polylines as [IPt[], IPt[]];
+    expect(bar[0]!.x).toBeCloseTo(96, 6); // 短杠距 tip 4
+    expect(link).toEqual([tipOf(), { x: 88, y: 0 }]); // tip → 圆前缘 12
     const circle = g.circles[0]!;
     expect(circle.center.x).toBeCloseTo(84, 6);
     expect(circle.radius).toBe(4);
-    expect(dist(circle.center, tipOf()) + circle.radius).toBeCloseTo(ER_ZERO_INSET, 6);
-    expect(g.polylines[0]![0]!.x).toBeCloseTo(96, 6);
+    const front = dist(circle.center, tipOf()) - circle.radius;
+    const back = dist(circle.center, tipOf()) + circle.radius;
+    expect(front).toBeCloseTo(12, 6);
+    expect(link[1]!.x).toBeCloseTo(B.x - front, 6);
+    expect(back).toBeCloseTo(ER_ZERO_ONE_INSET, 6);
   });
 
-  it('er-many：鸦爪三叉 + 鸦爪后短杠（距 tip 14）', () => {
+  it('er-many：鸦爪爪尖贴实体端、向后汇聚 + 鸦爪后短杠', () => {
     const g = computeLineArrow(A, B, 'er-many');
     expect(g.fill).toEqual([]);
     expect(g.circles).toEqual([]);
     expect(g.polylines).toHaveLength(4);
     const crow = g.polylines.slice(0, 3);
-    expect(crow[0]![1]).toEqual({ x: 90, y: 0 });
-    expect(crow[1]![1]).toEqual({ x: 90, y: 5 });
-    expect(crow[2]![1]).toEqual({ x: 90, y: -5 });
-    for (const leg of crow) expect(leg[0]).toEqual(tipOf());
+    for (const leg of crow) expect(leg[1]).toEqual({ x: 90, y: 0 }); // 汇聚点距 tip 10
+    expect(crow[0]![0]).toEqual({ x: 100, y: 5 });
+    expect(crow[1]![0]).toEqual(tipOf());
+    expect(crow[2]![0]).toEqual({ x: 100, y: -5 });
     const bar = g.polylines[3]!;
-    expect(bar[0]!.x).toBeCloseTo(86, 6);
+    expect(bar[0]!.x).toBeCloseTo(86, 6); // 后短杠距 tip 14
     expect(bar[0]!.y).toBeCloseTo(5, 6);
   });
 
-  it('er-zero-many：鸦爪三叉 + 靠线身空心圆', () => {
+  it('er-zero-many：鸦爪汇聚点贴圆前缘 + 靠线身空心圆', () => {
     const g = computeLineArrow(A, B, 'er-zero-many');
     expect(g.fill).toEqual([]);
     expect(g.polylines).toHaveLength(3);
     expect(g.circles).toHaveLength(1);
-    expect(g.circles[0]!.center.x).toBeCloseTo(84, 6);
-    expect(g.circles[0]!.radius).toBe(4);
+    const crow = g.polylines;
+    for (const leg of crow) expect(leg[1]).toEqual({ x: 90, y: 0 });
+    expect(crow[0]![0]).toEqual({ x: 100, y: 5 });
+    expect(crow[1]![0]).toEqual(tipOf());
+    expect(crow[2]![0]).toEqual({ x: 100, y: -5 });
+    const circle = g.circles[0]!;
+    expect(circle.center.x).toBeCloseTo(86, 6);
+    expect(circle.radius).toBe(4);
+    expect(dist(circle.center, tipOf()) - circle.radius).toBeCloseTo(10, 6); // 圆前缘 = 鸦爪汇聚点
+    expect(dist(circle.center, tipOf()) + circle.radius).toBeCloseTo(ER_ZERO_MANY_INSET, 6);
   });
 
   it('新箭头方向旋转：竖直/斜线/反向均无 NaN 且图元数量稳定', () => {

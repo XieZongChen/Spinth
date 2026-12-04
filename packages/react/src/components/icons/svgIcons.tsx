@@ -140,21 +140,23 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
     <>
       <line x1="3" y1="12" x2="12" y2="12" />
       <circle cx="14.5" cy="12" r="2.5" />
+      <line x1="17" y1="12" x2="21" y2="12" />
       <line x1="20" y1="7.5" x2="20" y2="16.5" />
     </>,
   ),
+  // 鸦爪爪尖贴实体端（右侧）张开、向后汇聚到轴线一点；与画布 —|< 同向
   'arrow-er-many': svgIcon(
     <>
-      <line x1="3" y1="12" x2="20" y2="12" />
-      <path d="M20 12 L12 7 M20 12 L12 12 M20 12 L12 17" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <path d="M21 7 L13 12 M21 12 L13 12 M21 17 L13 12" />
       <line x1="9.5" y1="7.5" x2="9.5" y2="16.5" />
     </>,
   ),
   'arrow-er-zero-many': svgIcon(
     <>
-      <line x1="3" y1="12" x2="9.3" y2="12" />
-      <circle cx="11.5" cy="12" r="2.2" />
-      <path d="M21 12 L14 7.5 M21 12 L14 12 M21 12 L14 16.5" />
+      <line x1="3" y1="12" x2="8.6" y2="12" />
+      <circle cx="10.8" cy="12" r="2.2" />
+      <path d="M21 7 L13 12 M21 12 L13 12 M21 17 L13 12" />
     </>,
   ),
   'border-solid': svgIcon(<rect x="5" y="5" width="14" height="14" rx="2.5" />),
