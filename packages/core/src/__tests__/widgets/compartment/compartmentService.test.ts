@@ -72,6 +72,11 @@ describe('CompartmentService（specs/uml-er §4.2/§4.4）', () => {
       width: 220,
       height: 120,
     });
+    h.service.createCompartment({ x: 8, y: 9, width: 0, height: 0 }, {
+      variant: 'class',
+      stereotype: 'interface',
+    } as Partial<CompartmentData>);
+    expect(h.added[2]).toMatchObject({ variant: 'class', stereotype: 'interface' });
   });
 
   it('variant class→entity 合并非空栏；entity→class 至少扩到两栏', () => {

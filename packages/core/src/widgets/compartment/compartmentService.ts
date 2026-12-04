@@ -53,6 +53,7 @@ export class CompartmentService extends Disposable {
       type: 'COMPARTMENT',
       zOrder: this.engine.genInitialOrder(),
       variant,
+      stereotype: preset.stereotype,
       header: preset.header ?? (variant === 'entity' ? 'Entity' : 'Class'),
       sections,
       color: preset.color ?? '#ffffff',
