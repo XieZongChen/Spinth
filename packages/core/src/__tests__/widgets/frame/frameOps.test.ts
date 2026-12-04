@@ -262,8 +262,8 @@ describe('mergeFramesIntoSelection 框选归并（§4.3 四条规则）', () => 
 });
 
 describe('isAutoAdoptableType（创建 / 粘贴落点的参与资格，§2.4）', () => {
-  it('自由七类可归属；FRAME / 树 / 画笔 / 连线 / LIFELINE / ACTIVATION 不参与', () => {
-    for (const t of ['SHAPE', 'TEXT', 'STICKY', 'IMAGE', 'SYMBOL']) {
+  it('自由六类可归属；FRAME / 树 / 画笔 / 连线 / LIFELINE / ACTIVATION 不参与', () => {
+    for (const t of ['SHAPE', 'TEXT', 'STICKY', 'IMAGE', 'SYMBOL', 'COMPARTMENT']) {
       expect(isAutoAdoptableType(t), t).toBe(true);
     }
     // 时序图件不进容器（specs/sequence-diagram §2.5 S5：schema 无 parentId + 双重拒绝）

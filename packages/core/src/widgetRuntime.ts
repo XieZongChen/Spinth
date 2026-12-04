@@ -36,6 +36,8 @@ import { LifelineModel } from './widgets/sequence/lifelineModel';
 import { LifelineVm } from './widgets/sequence/lifelineVm';
 import { ActivationModel } from './widgets/sequence/activationModel';
 import { ActivationVm } from './widgets/sequence/activationVm';
+import { CompartmentModel } from './widgets/compartment/compartmentModel';
+import { CompartmentVm } from './widgets/compartment/compartmentVm';
 import { MindMapModel, OrgChartModel } from './widgets/tree/model/treeMapModel';
 import { MindMapVm, OrgChartVm } from './widgets/tree/vm/treeMapVm';
 
@@ -111,6 +113,12 @@ export const WIDGET_RUNTIME = {
     createModel: (r: ServiceRegistry) => new ActivationModel(r.resolve(Tokens.DataProcessor)),
     // 激活条不持服务引用：绑定读自身模型，条边让位由宿主（生命线）那一侧查 barsOf
     createVm: () => new ActivationVm(),
+  },
+  COMPARTMENT: {
+    modelToken: token<IBaseModel>('CompartmentModel'),
+    vmToken: token<IBaseWidgetVm>('CompartmentVm'),
+    createModel: (r: ServiceRegistry) => new CompartmentModel(r.resolve(Tokens.DataProcessor)),
+    createVm: () => new CompartmentVm(),
   },
   MIND_MAP: {
     modelToken: token<IBaseModel>('MindMapModel'),

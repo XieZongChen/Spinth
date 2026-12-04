@@ -17,9 +17,10 @@ import type { IRect } from '../../common/geometry';
  * 任一侧加字段/加类型未同步即此处编译红/测红（防两套真相漂移）。
  */
 describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
-  it('注册表覆盖全部十二类型', () => {
+  it('注册表覆盖全部十三类型', () => {
     expect(Object.keys(WIDGET_REGISTRY).sort()).toEqual([
       'ACTIVATION',
+      'COMPARTMENT',
       'FRAME',
       'IMAGE',
       'LIFELINE',
@@ -53,6 +54,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     expect(TYPES_WHERE('editable').sort()).toEqual(['SHAPE', 'STICKY', 'SYMBOL', 'TEXT']);
     expect(TYPES_WHERE('referenceable').sort()).toEqual([
       'ACTIVATION',
+      'COMPARTMENT',
       'FRAME',
       'IMAGE',
       'LIFELINE',
@@ -109,6 +111,19 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     // ACTIVATION（specs/sequence-diagram §2.4）：能力位与生命线一致——可缩放
     // （只改高度，经 constrainResize 锁宽）、中心线吸生命线中心参考线
     expect(WIDGET_REGISTRY.ACTIVATION.capabilities).toEqual(WIDGET_REGISTRY.LIFELINE.capabilities);
+    // COMPARTMENT（specs/uml-er §4.1）：逐栏 plain 会话（editable:false）、
+    // 可缩放/编组/参考线，不旋转/不保持比例/不擦除
+    expect(WIDGET_REGISTRY.COMPARTMENT.capabilities).toMatchObject({
+      rotatable: false,
+      groupable: true,
+      resizable: true,
+      movable: true,
+      selectable: true,
+      keepRatio: false,
+      editable: false,
+      referenceable: true,
+      erasable: false,
+    });
   });
 
   it('ACTIVATION：lifelineId 可缺省（未绑定）；groupId 保留；parentId 被 schema 剥离（不进容器，S5）', () => {

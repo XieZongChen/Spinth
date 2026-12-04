@@ -31,6 +31,11 @@ export function defaultLineTextColor(): string {
   return currentTheme === 'dark' ? '#a6a6b3' : '#1f2937';
 }
 
+/** 当前主题（非文字专用控件做主题适配底色时读取） */
+export function currentTextTheme(): TextTheme {
+  return currentTheme;
+}
+
 /** 主题版本（textVm 快速路径守卫消费——主题变化使「纯平移」判定失效强制重建） */
 export function textThemeVersion(): number {
   return version;

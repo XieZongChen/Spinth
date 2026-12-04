@@ -19,6 +19,15 @@ type AnyVm = {
     start: { x: number; y: number } | null;
     end: { x: number; y: number } | null;
   } | null;
+  /** COMPARTMENT 布局探针（E2E 定位标题/栏中心） */
+  layoutDebug?: {
+    headerRect: IRect;
+    headerTextRect: IRect;
+    stereotypeRect: IRect | null;
+    sectionRects: IRect[];
+    dividerYs: number[];
+    contentHeight: number;
+  } | null;
 };
 
 export interface IDebugSnapshotDeps {
@@ -127,6 +136,15 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
         ? d.vmMapping.get(selectedId)
         : [...d.vmMapping.values()].find((v) => v.type === 'LINE');
       return vm?.endLabelAnchorsDebug ?? null;
+    })(),
+    compartmentLayout: (() => {
+      const selectedId = d.selector?.selected$.value.find(
+        (sid) => d.vmMapping.get(sid)?.type === 'COMPARTMENT',
+      );
+      const vm = selectedId
+        ? d.vmMapping.get(selectedId)
+        : [...d.vmMapping.values()].find((v) => v.type === 'COMPARTMENT');
+      return vm?.layoutDebug ?? null;
     })(),
     mindNodes: d.treeService?.nodesDebug ?? [],
     dropPreview: d.treeService?.dropPreviewDebug ?? null,

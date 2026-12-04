@@ -8,6 +8,7 @@ export * from './widgets/image';
 export * from './widgets/symbol';
 export * from './widgets/frame';
 export * from './widgets/sequence';
+export * from './widgets/compartment';
 export * from './widgets/capabilities';
 export * from './widgets/derived';
 export * from './widgets/union';

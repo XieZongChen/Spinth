@@ -1,0 +1,232 @@
+import { Container, Graphics, Text } from 'pixi.js';
+import { hexToNum } from '../../common/color';
+import { contrastRatio } from '../../common/contrast';
+import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
+import type { CompartmentData } from '../../types';
+import {
+  CLASS_TEXT_SIZE,
+  COMPARTMENT_BORDER,
+  COMPARTMENT_HEADER_BG_DARK,
+  COMPARTMENT_HEADER_BG_LIGHT,
+  COMPARTMENT_PAD_X,
+  HEADER_TEXT_SIZE,
+  SECTION_LINE_H,
+  SECTION_PAD_Y,
+  STEREOTYPE_TEXT_SIZE,
+  parseEntityRow,
+  type ICompartmentLayout,
+} from './compartmentLayout';
+
+/** COMPARTMENT 的配色/绘制：样式解析（缺省派生、深浅底对比度）单源，
+ *  VM 只负责生命周期与编辑态开关。 */
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const safe = (value: string | undefined, fallback: string): string =>
+  value && HEX.test(value) ? value : fallback;
+
+export type CompartmentEditingPart = 'header' | number | null;
+
+export interface ICompartmentColors {
+  fill: string;
+  border: string;
+  headerBg: string;
+  headerText: string;
+  bodyText: string;
+  muted: string;
+  badgePkBg: string;
+  badgePkText: string;
+  badgeFkBg: string;
+  badgeFkText: string;
+}
+
+const textOn = (bg: string): string =>
+  contrastRatio('#333333', bg) >= 4.5 ? '#333333' : '#ffffff';
+
+export function resolveCompartmentColors(data: CompartmentData): ICompartmentColors {
+  const fill = safe(data.color, '#ffffff');
+  const border = safe(data.borderColor, COMPARTMENT_BORDER);
+  const headerBg =
+    safe(
+      data.headerBg,
+      data.variant === 'entity'
+        ? currentTextTheme() === 'dark'
+          ? COMPARTMENT_HEADER_BG_DARK
+          : COMPARTMENT_HEADER_BG_LIGHT
+        : fill,
+    ) ?? fill;
+  const bodyText = textOn(fill);
+  return {
+    fill,
+    border,
+    headerBg,
+    headerText: textOn(headerBg),
+    bodyText,
+    muted: bodyText === '#ffffff' ? '#cbd5e1' : '#6b7280',
+    badgePkBg: '#fef3c7',
+    badgePkText: '#92400e',
+    badgeFkBg: '#e2e8f0',
+    badgeFkText: '#334155',
+  };
+}
+
+export function drawCompartmentFrame(
+  g: Graphics,
+  data: CompartmentData,
+  layout: ICompartmentLayout,
+  editingPart: CompartmentEditingPart,
+  height: number,
+): void {
+  const width = layout.headerRect.width;
+  const colors = resolveCompartmentColors(data);
+  g.clear();
+  g.roundRect(0, 0, width, height, 8).fill({ color: hexToNum(colors.fill) });
+  g.roundRect(0, 0, width, height, 8).stroke({
+    width: data.borderWidth,
+    color: hexToNum(colors.border),
+  });
+  // 头区底色：顶部圆角与外壳贴合，底部由正文 fill 承接
+  if (colors.headerBg !== colors.fill) {
+    g.roundRect(0, 0, width, layout.headerRect.height, 8).fill({
+      color: hexToNum(colors.headerBg),
+    });
+  }
+  for (const y of layout.dividerYs) {
+    g.rect(0, y, width, 1).fill({ color: hexToNum(colors.border) });
+  }
+  if (data.variant !== 'entity') return;
+  // ER 行徽标（编辑该栏时隐藏，textarea 独占视觉）
+  layout.sectionRects.forEach((rect, section) => {
+    if (editingPart === section) return;
+    const rows = (data.sections[section] ?? '').split('\n');
+    rows.forEach((row, i) => {
+      const y = rect.y + SECTION_PAD_Y + i * SECTION_LINE_H;
+      if (y + 14 > height) return;
+      const parsed = parseEntityRow(row);
+      parsed.badges.forEach((badge, k) => {
+        g.roundRect(COMPARTMENT_PAD_X + k * 24, y + 2, 22, 14, 3).fill({
+          color: hexToNum(badge === 'PK' ? colors.badgePkBg : colors.badgeFkBg),
+        });
+      });
+    });
+  });
+}
+
+function addText(
+  layer: Container,
+  text: string,
+  x: number,
+  y: number,
+  style: Record<string, unknown>,
+  anchorX = 0,
+  anchorY = 0,
+): void {
+  if (text.length === 0) return;
+  const node = new Text({
+    text,
+    style: {
+      fontFamily: 'sans-serif',
+      fill: hexToNum(defaultTextColor()),
+      ...style,
+    } as never,
+  });
+  node.anchor.set(anchorX, anchorY);
+  node.position.set(x, y);
+  layer.addChild(node);
+}
+
+export function renderCompartmentText(
+  layer: Container,
+  data: CompartmentData,
+  layout: ICompartmentLayout,
+  editingPart: CompartmentEditingPart,
+  height: number,
+): void {
+  for (const child of layer.removeChildren()) child.destroy();
+  const colors = resolveCompartmentColors(data);
+  const width = layout.headerRect.width;
+  const mutedStyle = { fontSize: STEREOTYPE_TEXT_SIZE, fill: hexToNum(colors.muted) };
+  const headerStyle = {
+    fontSize: HEADER_TEXT_SIZE,
+    fontWeight: '600',
+    fill: hexToNum(colors.headerText),
+  };
+  if (editingPart !== 'header') {
+    if (layout.stereotypeRect) {
+      addText(
+        layer,
+        '«' + (data.stereotype ?? '').trim() + '»',
+        width / 2,
+        layout.stereotypeRect.y + layout.stereotypeRect.height / 2,
+        mutedStyle,
+        0.5,
+        0.5,
+      );
+    }
+    addText(
+      layer,
+      data.header,
+      width / 2,
+      layout.headerTextRect.y + layout.headerTextRect.height / 2,
+      headerStyle,
+      0.5,
+      0.5,
+    );
+  }
+  if (data.variant === 'class') {
+    layout.sectionRects.forEach((rect, section) => {
+      if (editingPart === section) return;
+      addText(layer, data.sections[section] ?? '', COMPARTMENT_PAD_X, rect.y + SECTION_PAD_Y, {
+        fontSize: CLASS_TEXT_SIZE,
+        lineHeight: SECTION_LINE_H,
+        fill: hexToNum(colors.bodyText),
+        wordWrap: true,
+        wordWrapWidth: Math.max(0, width - COMPARTMENT_PAD_X * 2),
+      });
+    });
+    return;
+  }
+  layout.sectionRects.forEach((rect, section) => {
+    if (editingPart === section) return;
+    const rows = (data.sections[section] ?? '').split('\n');
+    rows.forEach((row, i) => {
+      const y = rect.y + SECTION_PAD_Y + i * SECTION_LINE_H;
+      if (y + SECTION_LINE_H > height) return;
+      const parsed = parseEntityRow(row);
+      if (parsed.name.length === 0 && parsed.badges.length === 0) return;
+      const badgeStyle = {
+        fontSize: 9,
+        fontWeight: '600',
+        fill: hexToNum(colors.badgePkText),
+      };
+      parsed.badges.forEach((badge, k) => {
+        addText(
+          layer,
+          badge,
+          COMPARTMENT_PAD_X + k * 24 + 11,
+          y + 9,
+          {
+            ...badgeStyle,
+            fill: hexToNum(badge === 'PK' ? colors.badgePkText : colors.badgeFkText),
+          },
+          0.5,
+          0.5,
+        );
+      });
+      const nameX = COMPARTMENT_PAD_X + parsed.badges.length * 24 + (parsed.badges.length ? 4 : 0);
+      addText(layer, parsed.name, nameX, y, {
+        fontSize: CLASS_TEXT_SIZE,
+        lineHeight: SECTION_LINE_H,
+        fill: hexToNum(colors.bodyText),
+      });
+      addText(
+        layer,
+        parsed.typeText,
+        width - COMPARTMENT_PAD_X,
+        y,
+        { fontSize: 11, lineHeight: SECTION_LINE_H, fill: hexToNum(colors.muted) },
+        1,
+        0,
+      );
+    });
+  });
+}

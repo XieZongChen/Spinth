@@ -9,6 +9,7 @@ import { ImageSchema } from './image';
 import { SymbolSchema } from './symbol';
 import { FrameSchema } from './frame';
 import { LifelineSchema, ActivationSchema } from './sequence';
+import { CompartmentSchema } from './compartment';
 
 /** 控件实现族（specs/tree-diagrams D1）：family 是引擎层的唯一判据——
  *  `family: 'tree'` 的唯一含义是「节点不是 widget、几何由树布局派生、
@@ -234,6 +235,23 @@ export const WIDGET_REGISTRY = {
       keepRatio: false,
       editable: false,
       // 参考线可吸附：条的垂直中心线吸到生命线的中心参考线，沿轴拖天然保持贴合
+      referenceable: true,
+      erasable: false,
+    },
+  },
+  COMPARTMENT: {
+    family: 'widget',
+    schema: CompartmentSchema,
+    capabilities: {
+      // 不旋转（矩形分栏；旋转会让栏内文字/编辑框几何无解）
+      rotatable: false,
+      groupable: true,
+      resizable: true,
+      movable: true,
+      selectable: true,
+      keepRatio: false,
+      // 逐栏走自有 plain 会话（specs/uml-er §4.3），不走富文本 editable 通道
+      editable: false,
       referenceable: true,
       erasable: false,
     },
