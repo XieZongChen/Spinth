@@ -1,0 +1,311 @@
+# UML 类图 / ER（4.6）技术方案
+
+> 对应 `docs/13-roadmap.md` 阶段 4.6「UML 类图 / ER」。
+>
+> 状态：**已拍板（D1–D10 全部按推荐方案定稿），进入批次 1**。按 §8 分四批实施，每批独立提交、
+> 独立验收、可回退；实施偏差与实测记录回写 §11。
+>
+> 依据：`docs/04-widget-system.md`、`docs/05-selection-drag.md`、`docs/08-line.md`、
+> `docs/12-ui-layer.md`、`docs/13-roadmap.md`、`docs/17-editing-service.md`；
+> 先例：`specs/container-frame.md`、`specs/symbol-widget.md`、`specs/sequence-diagram.md`。
+
+---
+
+## 0. 摘要
+
+### 0.1 一句话
+
+在连线子系统补齐 **UML / ER 箭头族（+6 种）** 与 **两端多重性标签（`startLabel` / `endLabel`）**
+两个跨图种底座（4.7 BPMN 与 4.5 时序可直接复用）；新增单一分栏控件 **`COMPARTMENT`**
+（`variant: 'class' | 'entity'`）同时承载 UML 类/接口与 ER 实体表，逐栏走既有 `plain`
+编辑内核；包 / 命名空间复用 4.4 `FRAME` 预设；工具坞增单一入口 **「类图 / ER (U)」**
+（`CursorMode: 'uml'`）。全部写入走既有 Yjs 事务，旧文档零迁移，既有流程图/时序图行为零回归。
+
+### 0.2 关键决策（待拍板清单）
+
+| 编号 | 分叉                   | 推荐方案                                                                                                                                                                  | 备选方案（不推荐及理由）                                                                              |
+| ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| D1   | 类框与实体表承载       | 单一新控件 `COMPARTMENT`（`variant: 'class' \| 'entity'`），一套三件套 + 注册表 1 项                                                                                      | 拆 `CLASS` + `ENTITY` 两套控件：布局/分割线/逐栏编辑/撑高/resize 90% 重复                             |
+| D2   | 扩展 SHAPE 还是新控件  | 新控件 `COMPARTMENT`（走铁律 7 三件套 + 注册表）                                                                                                                          | 扩展 `ShapeSchema` 加 `sections`：会污染 20 型普通形状的渲染/文字/撑高分支，且 `shapeVm.ts` 已 356 行 |
+| D3   | ER 字段数据结构与编辑  | 与类框统一用 `sections: string[]`（每行一条纯文本）；`entity` 渲染层解析行首 `PK` / `FK` 徽标与 `字段名 类型` 两列对齐                                                    | 结构化行数组 + 单元格级编辑器：编辑光标/键盘导航/增删行复杂度高 5 倍，且不利于批量粘贴字段            |
+| D4   | 分栏编辑内核           | 复用 `EditingService` 的 `plain` 内核（`PlainTextKernel` textarea），按 `nodeKey: 'header' \| 'section:i'` 定位对应栏，支持多行换行、`Cmd/Ctrl+Enter` 或点外提交          | 走 `html`（TipTap）内核：单栏多实例无富文本需求，还会引入加载窗口复杂度                               |
+| D5   | 箭头族范围             | 在既有 4 态（`none / arrow / solid / diamond`）上新增 6 态：`hollow-triangle`、`hollow-diamond`、`er-one`、`er-zero-one`、`er-many`、`er-zero-many`（共 10 态，首尾独立） | 拆独立字段区分 UML 与 ER 箭头：首尾独立枚举最统一，ActionBar/预设/旧文档零迁移                        |
+| D6   | 空心箭头透底处理       | 渲染路径在空心箭头一端按箭头长度退让（`insetArrowTail`），空心内部真正透明                                                                                                | 用白色填充盖线：暗色主题与彩色 `FRAME` 包内会露白块                                                   |
+| D7   | 两端标签数据与内核     | `LineSchema` 增 optional `startLabel` / `endLabel`（纯文本），走 `plain` 内核，固定端距 + 法向偏移不切线                                                                  | 复用 HTML 富文本 + 镂空切线：短端线段会被镂空切碎，多重性（`1` / `0..*`）无需富文本                   |
+| D8   | 包 / 命名空间          | 复用 4.4 `FRAME` 预设（`FrameService.createPreset`），`COMPARTMENT` 带 `ParentIdField` 自动参与归属                                                                       | 新建 `PACKAGE` 控件：重复实现容器归属/级联/剪贴板重映射                                               |
+| D9   | 工具入口与快捷键       | 工具坞单入口「类图 / ER (U)」，单一 `CursorMode: 'uml'`，三组二级菜单（图元 / UML 关系 / ER 关系）；快捷键 `u`（当前空闲）                                                | 拆「类图」「ER」两个工具坞入口：工具坞已有 12 钮，移动端 390px 菜单压力大                             |
+| D10  | 模板 / 自动布局 / 校验 | 不做；真实样本（3 类类图 + 3 表 ER）进 E2E 夹具与双平台视觉基线                                                                                                           | —                                                                                                     |
+
+### 0.3 不做什么（明确边界）
+
+- 不做 UML 语义校验（循环继承、可见性语法检查、类型引用解析）与代码 / SQL DDL 导入导出。
+- 不做自动布局引擎与插入模板功能。
+- 不做表格单元格级光标编辑（ER 走纯文本行解析约定）。
+- 不做 SVG 导出（仍列 backlog，本阶段只做 PNG 导出）。
+- 不新增 `BoardPublicApi` 成员（`CursorMode` 增 `'uml'` 属类型面 additive，同 4.5 `'sequence'` 先例）。
+- 不改 `dataEngine` / `vmEngine` / `culling` / 空间索引 / 导出 / 项目文件管线。
+
+---
+
+## 1. 现状审计（函数级核对）
+
+### 1.1 能力地图与缺口表
+
+| #   | 能力                 | 现状基线（已核实）                                                                                                                        | 4.6 需要                                                | 缺口         |
+| --- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------ |
+| A   | 分栏类框 / 实体表    | `SHAPE` 单文本框（`text: string`）；`shapeVm.ts` 356 行                                                                                   | 头部（可选构造型）+ 多栏 + 水平分割线 + 逐栏编辑 + 撑高 | G-01         |
+| B   | ER 字段徽标与列对齐  | 无                                                                                                                                        | 行首 `PK` / `FK` 徽标 + 字段名/类型分列渲染             | G-02         |
+| C   | 关系箭头族           | `LineSchema` 仅 `none / arrow / solid / diamond` 四态；绘制逻辑内联在 `lineVm.ts`（396 行，贴近上限）                                     | 增空心三角/空心菱形 + 4 种 ER 鸦爪；空心不穿线          | G-03         |
+| D   | 两端标签 / 多重性    | `LineSchema` 仅中部单标签 `text` + `textRatio` + `textSide`                                                                               | 起点 / 终点独立标签 `startLabel` / `endLabel`，不切线   | G-04         |
+| E   | 包 / 命名空间        | `FRAME` 已落地（标题带 + 边框 + `createPreset` + 自动归属/级联移动删除）                                                                  | 复用 `FRAME` 预设；`COMPARTMENT` 接入 `ParentIdField`   | G-05（极小） |
+| F   | 连线路由与端口       | `ELBOWED` 全局避障、沿边端口 `startPort/endPort`、网格吸附均已落地                                                                        | 直接复用，零新开发                                      | —            |
+| G   | 文本编辑内核         | `EditingService` 支持 `html` 与 `plain`（`PlainTextKernel`）双内核；`PlainTextKernel` 基于 `textarea`，`onPlainKeyDown` 可定制 Enter 行为 | `COMPARTMENT` 逐栏 + 连线两端标签均走 `plain` 内核      | G-06（极小） |
+| H   | 工具坞与快捷键       | 工具坞 12 钮；`shortcuts.ts` 已占 `v/h/r/n/t/l/p/e/s/m/o/c/q/f`，**`u` 空闲**                                                             | 新增单入口 `uml`（快捷键 `u`）+ 三组二级菜单            | G-07         |
+| I   | 图标注册表           | `packages/react/src/components/icons/iconNames.ts` 仅有 4 个箭头图标（`arrow-none / open / solid / diamond`）                             | 补 6 个箭头图标 + 1 个工具坞入口图标                    | G-08         |
+| J   | 持久化 / 只读 / 导出 | Yjs + IndexedDB + `.spinth.zip` + 只读态 + 剪贴板 + 撤销均走通用注册表与 `IBaseModel`                                                     | 新控件接入三件套即可继承，须补全链路单测与 E2E          | —            |
+
+### 1.2 关键代码事实与风险点
+
+1. **`lineVm.ts` 已 396 行**：处于 400 行硬上限边缘。扩展 6 种新箭头绝不能继续往 `lineVm.ts` 塞代码——必须先把箭头几何与绘制抽成独立模块 `widgets/line/route/lineArrowGeom.ts`（预计将 `lineVm.ts` 降至 ~310 行，一并消除 350 行 ESLint 预警）。
+2. **`frameOps.isAutoAdoptableType` 为黑名单制**：排除 `FRAME / PEN / LINE / LIFELINE / ACTIVATION / tree`，因此新增 `COMPARTMENT`（带 `ParentIdField`）自动具备入包资格，无需修改 `frameOps.ts` 判定逻辑（仅需确认文档与单测覆盖）。
+3. **`PlainTextKernel` 行高约定**：`PlainTextKernel` 使用 `IPlainEditorStyle.lineHeightPx`（像素行高，与 Pixi `Text` 逐像素对齐防重影）。多行编辑时须保证 Pixi 渲染与 textarea 使用同一 `fontSize`、`lineHeightPx`、`padding`，且 `onPlainKeyDown` 不吞普通 `Enter`（允许换行），由 `Cmd/Ctrl+Enter` 或 blur 提交、`Esc` 丢弃退出。
+4. **`LineData` 局部校验与旧文档兼容**：新增 `startLabel?` / `endLabel?` 必须为 `.optional()` 且**不设 `.default()`**，确保旧文档零迁移、无幻影字段写入。
+
+---
+
+## 2. 底座设计 A：箭头族扩展（4.6 首发，4.5 / 4.7 复用）
+
+### 2.1 类型契约（`packages/core/src/types/widgets/line.ts`）
+
+```ts
+export const LineArrowSchema = z.enum([
+  'none',
+  'arrow',
+  'solid',
+  'diamond',
+  'hollow-triangle',
+  'hollow-diamond',
+  'er-one',
+  'er-zero-one',
+  'er-many',
+  'er-zero-many',
+]);
+export type LineArrow = z.infer<typeof LineArrowSchema>;
+```
+
+`LineSchema.startArrow` 默认 `'none'`，`endArrow` 默认 `'arrow'`（与现有一致，旧文档零迁移）。
+
+### 2.2 箭头语义矩阵
+
+| 枚举值            | 图形              | UML 语义                   | ER 语义        | 线尾退让距离                         |
+| ----------------- | ----------------- | -------------------------- | -------------- | ------------------------------------ |
+| `none`            | 无                | 无向端                     | —              | 0                                    |
+| `arrow`           | 开箭头 `>`        | 关联（实线）/ 依赖（虚线） | —              | 0                                    |
+| `solid`           | 实心三角          | 同步消息（4.5）/ 导航      | —              | 0                                    |
+| `diamond`         | 实心菱形          | 组合 Composition           | —              | 0                                    |
+| `hollow-triangle` | 空心三角 `▷`      | 继承（实线）/ 实现（虚线） | —              | `ARROW_LEN`（12px）                  |
+| `hollow-diamond`  | 空心菱形 `◇`      | 聚合 Aggregation           | —              | `ARROW_LEN * 1.4`（16.8px）          |
+| `er-one`          | 双竖杠 `\|\|`     | —                          | 唯一（1）      | 0                                    |
+| `er-zero-one`     | 圆圈 + 竖杠 `o\|` | —                          | 零或一（0..1） | 圆心处不穿圆（圆内退让或尾退至圆后） |
+| `er-many`         | 竖杠 + 鸦爪 `\|<` | —                          | 一或多（1..N） | 0                                    |
+| `er-zero-many`    | 圆圈 + 鸦爪 `o<`  | —                          | 零或多（0..N） | 圆内不穿线                           |
+
+### 2.3 渲染与模块拆分
+
+- 新增 `packages/core/src/widgets/line/route/lineArrowGeom.ts`（纯几何 + Pixi 绘制）：
+  - `arrowTailInset(arrow: LineArrow): number`：返回该端渲染线段需额外退让的长度（空心三角/空心菱形退让到尾顶点，ER 带圆符号退让到圆外缘，使空心图形真正透明，不依赖背景色）。
+  - `drawLineArrow(g: Graphics, from: IPt, to: IPt, arrow: LineArrow, strokeWidth: number, color: number): void`：统一绘制全部 9 种非 `none` 箭头，单源可单测（几何顶点纯函数可抽 `computeArrowShapes` 供 vitest 直测）。
+- `lineVm.ts` 在 `insetEnds` 之后、镂空与虚线切分之前，对两端分别应用 `arrowTailInset`（注意：仅作用于**线身渲染路径**，不影响 `points` 数据、命中检测、端点圆柄与箭头 tip 坐标）。
+- `actionBarOptions.ts` 的 `ARROW_BAR_OPTIONS` 同步扩展至 10 项；`@spinth/react` `icons/` 增 6 个语义图标：`arrow-hollow-triangle`、`arrow-hollow-diamond`、`arrow-er-one`、`arrow-er-zero-one`、`arrow-er-many`、`arrow-er-zero-many`。
+
+---
+
+## 3. 底座设计 B：连线两端标签 / 多重性（4.6 首发）
+
+### 3.1 类型契约（`packages/core/src/types/widgets/line.ts`）
+
+```ts
+/** 起点/终点标签（如多重性 1 / 0..* / 角色名，纯文本；optional 无 default，旧文档零迁移） */
+startLabel: z.string().max(64).optional(),
+endLabel: z.string().max(64).optional(),
+```
+
+### 3.2 锚点单源（`packages/core/src/widgets/line/text/lineEndLabel.ts`）
+
+- 纯函数 `endLabelAnchorOf(pts: IPt[], end: 'start' | 'end', boxSize: { width: number; height: number }): IPt`：
+  - 沿有效路径从起点（或终点反向）走 `d = Math.min(24, totalLen * 0.22)` 取参考点与切向 `dir`；
+  - 沿该段左侧法向（屏幕系 y 向下，与 `textAnchorOf` 的 `above` 视觉上方规则一致）偏移 `boxSize.height / 2 + 6`；
+  - **不切线、不镂空**（避免将端点附近短线段切碎）。
+- 渲染：`LineVm` 持两个惰性常驻 Pixi `Text` 节点（`startLabelSprite` / `endLabelSprite`），有值才创建/显示，字号固定比线上正文小一档（`11px`，默认走 `defaultLineTextColor()`，颜色可跟随 `textColor` override）。
+- 命中与编辑：
+  - `lineVmHit` 增 `hitTestEndLabel(p): 'start' | 'end' | null`；
+  - 双击命中端点标签 → 进 `plain` 内核编辑对应端；
+  - 选中连线时，ActionBar 新增「起点标签 / 终点标签」轻量入口（点击直接触发该端 `plain` 编辑会话，方便首次为无标签连线添加多重性；提交空串写 `undefined` 清理字段，不留空字符串）。
+  - `EditingService` `nodeKey` 约定：`'startLabel'` / `'endLabel'`，与中部 HTML 标签互斥。
+
+---
+
+## 4. 控件设计：`COMPARTMENT`（UML 类框 + ER 实体表）
+
+### 4.1 类型契约（`packages/core/src/types/widgets/compartment.ts`）
+
+```ts
+export const CompartmentVariantSchema = z.enum(['class', 'entity']);
+export type CompartmentVariant = z.infer<typeof CompartmentVariantSchema>;
+
+export const CompartmentSchema = z.object({
+  id: z.string(),
+  type: z.literal('COMPARTMENT'),
+  zOrder: z.string(),
+  variant: CompartmentVariantSchema.default('class'),
+  /** 可选构造型（仅 class 常用，如 interface / abstract / enum；渲染为 «...»） */
+  stereotype: z.string().max(64).optional(),
+  /** 标题（类名 / 实体表名） */
+  header: z.string().default('Class'),
+  /** 分栏正文列表（每项为多行纯文本；class 默认 2 栏 [属性, 方法]，entity 默认 1 栏 [字段列表]） */
+  sections: z.array(z.string()).default(['', '']),
+  /** 样式（与 SHAPE 白底黑框风格协调） */
+  color: z.string().default('#ffffff'),
+  headerBg: z.string().optional(),
+  borderColor: z.string().default('#1f2937'),
+  borderWidth: z.number().default(1.5),
+  /** 内容撑高（缺省 true；手动拉伸高度后置 false，同 SHAPE autoHeight 口径） */
+  autoHeight: z.boolean().optional(),
+  ...GroupIdField,
+  ...ParentIdField,
+});
+export type CompartmentData = z.infer<typeof CompartmentSchema>;
+```
+
+能力位（`WIDGET_REGISTRY.COMPARTMENT`）：
+
+- `family: 'widget'`
+- `selectable: true`、`movable: true`、`resizable: true`、`groupable: true`、`referenceable: true`
+- `editable: false`（逐栏编辑走自身 `CompartmentService` → `EditingService` `plain` 内核，同 `FRAME` / `LIFELINE` / `SYMBOL` 先例）
+- `rotatable: false`、`keepRatio: false`、`erasable: false`
+
+### 4.2 几何布局与渲染（`packages/core/src/widgets/compartment/compartmentLayout.ts` + `compartmentVm.ts`）
+
+- 最小尺寸：`MIN_W = 140`、`MIN_H = 72`（类图默认创建 `200 × 132`，ER 实体默认 `220 × 120`）。
+- 纯函数 `layoutCompartment(data, rectWidth, measureLines)` 计算精确的纵向分块矩形（`headerRect` + `sectionRects[]` + `dividerYs[]` + `contentHeight`）：
+  - **头区**：`stereotype` 存在时上方画 `«${stereotype}»`（11px 灰色居中），下方画 `header`（13px 粗体居中）；`entity` 变体默认带浅色表头底（如 `#eef2ff` 浅色 / 暗色主题适配色，或由 `headerBg` 指定）；
+  - **正文分栏**：栏间画 1px 水平分割线；
+    - `variant === 'class'`：左对齐多行等距文本（12px，行高 18px），支持标准 UML 前缀 `+ / - / # / ~`；
+    - `variant === 'entity'`：每行由纯函数 `parseEntityRow(line)` 解析：
+      - 匹配行首 `PK,FK` / `PK` / `FK`（大小写不敏感，后跟空白）→ 左侧画小圆角徽标（`PK` 琥珀色、`FK` 蓝灰色）；
+      - 剩余部分按 `:` 或连续空白拆为「字段名（深色左对齐）」与「类型（浅灰右对齐）」；无类型则单列左对齐；
+      - 文本测量与渲染同源，编辑态切换到 `plain` textarea 即可直接编辑原始文本行。
+- **撑高（`autoHeight`）**：编辑提交或增删分栏时，若 `autoHeight !== false` 且 `contentHeight > rect.height`（或内容变短回缩到 `Math.max(MIN_H, contentHeight)`），同步回写 `rect.height` 并触发锚定线重路由；用户拖拽缩放改高时置 `autoHeight: false`（与 `SHAPE` 一致）。
+- **锚点与避障**：复用 `BaseWidgetVm.getAnchorPoint`（矩形四边 + `startPort/endPort`）与默认避障障碍资格，**零额外代码**。
+
+### 4.3 逐栏编辑（`packages/core/src/widgets/compartment/compartmentEditor.ts`）
+
+- 命中定位：`hitCompartmentPart(localPoint, layout)` 返回 `'header' | { section: number }`。
+- 双击控件某栏 → `EditingService.begin({ kernel: 'plain', widgetId, nodeKey, ... })`：
+  - `header` 栏：单行模式（`Enter` 提交退出、`Esc` 丢弃）；
+  - `section:i` 栏：多行模式（`Enter` 正常换行、`Cmd/Ctrl+Enter` 提交退出、`Esc` 丢弃、点外 blur 提交）；
+  - 编辑期隐藏该栏 Pixi 文本节点（防重影），退出恢复。
+- `PlainTextKernel` 只需检查是否已有单行/多行控制（`onPlainKeyDown` 已存在，直接由 descriptor 裁决 Enter 即可，**无需改动 `PlainTextKernel` 核心逻辑**）。
+
+### 4.4 ActionBar（`packages/core/src/widgets/compartment/compartmentActionBar.ts`）
+
+选中单个 `COMPARTMENT` 时显示：
+
+- 变体切换（`class` 类 / `entity` 实体）
+- 构造型（仅 `class` 显示：无 / `interface` / `abstract` / `enum`）
+- 分栏数操作（`class` 可开关方法栏 / 增删分栏）
+- 背景色 / 边框色（复用 `SHAPE_PALETTE` / `SHAPE_BORDER_PALETTE`）
+
+---
+
+## 5. 工具集成：`UmlService` 与包预设
+
+### 5.1 单一工具模式 `'uml'`
+
+参照 `SequenceService`（4.5 先例）：
+
+- `CursorMode` 新增 `'uml'`；快捷键 `U`（`shortcuts.ts` 新增 `tool.uml`，`keys: 'u'`）。
+- 工具坞新增按钮「类图 / ER (U)」，二级菜单三组（`UML_ELEMENT_OPTIONS` / `UML_RELATION_OPTIONS` / `ER_RELATION_OPTIONS`）：
+  1. **图元**：`class`（类）、`interface`（接口，`stereotype: 'interface'`）、`entity`（ER 实体）、`package`（包 → 转发 `FrameService.createPreset`：`{ title: 'package', fill: 'none', borderColor: '#64748b' }`）
+  2. **UML 关系**（均转发 `LineDrawSession`，默认 `ELBOWED`）：
+     - `inherit`（继承：`dashed: false, endArrow: 'hollow-triangle'`）
+     - `implement`（实现：`dashed: true, endArrow: 'hollow-triangle'`）
+     - `associate`（关联：`dashed: false, endArrow: 'arrow'`）
+     - `aggregate`（聚合：`dashed: false, startArrow: 'hollow-diamond', endArrow: 'none'`）
+     - `compose`（组合：`dashed: false, startArrow: 'diamond', endArrow: 'none'`）
+     - `depend`（依赖：`dashed: true, endArrow: 'arrow'`）
+  3. **ER 关系**（均转发 `LineDrawSession`，默认 `ELBOWED`）：
+     - `er-1-1`（`startArrow: 'er-one', endArrow: 'er-one'`）
+     - `er-1-n`（`startArrow: 'er-one', endArrow: 'er-many'`）
+     - `er-01-n`（`startArrow: 'er-zero-one', endArrow: 'er-zero-many'`）
+     - `er-n-m`（`startArrow: 'er-many', endArrow: 'er-many'`）
+- 离开 `'uml'` 模式时清除 `FrameService.createPreset`（与 4.5 组合片段同款，防污染普通容器工具）。
+
+---
+
+## 6. 公共面、存储、只读与跨系统集成检查
+
+| 子系统                 | 影响与要求                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BoardPublicApi`       | 零新增成员；`CursorMode` 增 `'uml'`（类型面 additive）；工具菜单选项常量由 `@spinth/core` 导出（同 `SEQUENCE_*_OPTIONS`）                        |
+| 只读态（docs/21 §4）   | `uml` 工具在只读下禁用/钳制回 `cursor`；双击分栏或两端标签不进编辑；ActionBar 隐藏                                                               |
+| 剪贴板 & 撤销          | `COMPARTMENT`、`startLabel`/`endLabel`、新箭头枚举全走 `IBaseModel.toJSON()` 序列化与 `engine.transact`，单步撤销/复制粘贴自动闭环               |
+| 项目文件 `.spinth.zip` | 零新资产类型；往返测试须验证 `COMPARTMENT`（含 `sections`/`stereotype`/`variant`）、新箭头枚举、`startLabel`/`endLabel` 与包 `parentId` 逐值保真 |
+| 导出 PNG               | 全量走 Pixi 场景图导出，空心箭头透明底、ER 徽标、两端标签均应正确出图                                                                            |
+| 文件规模               | 新增文件全部 < 350 行；`lineVm.ts` 借批次 1 抽出 `lineArrowGeom.ts` 降到 < 350 行                                                                |
+
+---
+
+## 7. 真实样本与视觉基线
+
+按 `docs/13-roadmap.md` §4.6 完成标志，准备两组真实样本（进 E2E 夹具 + darwin/linux 双平台视觉基线）：
+
+1. **`uml-class-sample`（3 类 + 1 接口 + 1 包）**：
+   - 包 `auth`（`FRAME` 预设）包含 `User`、`AuthService`、`«interface» TokenStore`；包外 `AuditLog`；
+   - 关系覆盖：实现（虚线 + 空心三角）、组合（实心菱形 + `1` / `1..*`）、聚合（空心菱形 + `0..1` / `*`）、依赖（虚线 + 开箭头）。
+2. **`er-sample`（3 实体表 + 1:N / N:M 关系）**：
+   - 实体 `users`（`PK id uuid`、`email varchar`）、`orders`（`PK id uuid`、`FK user_id uuid`、`total decimal`）、`products`（`PK id uuid`、`name varchar`）；
+   - 关系覆盖：`users` → `orders`（1:N：`er-one` → `er-many` + 标签 `places`）、`orders` ↔ `products`（N:M：`er-many` → `er-zero-many` + 两端 `1..*` / `0..*`）。
+
+---
+
+## 8. 分批实施路线
+
+每批独立提交、独立跑 `pnpm verify:log` + 相关 E2E，可单独回退：
+
+| 批次       | 主题                                | 主要交付                                                                                                                                                                         | 验收重点                                                     |
+| ---------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **批次 1** | 箭头族底座 + `lineArrowGeom` 抽出   | `LineArrowSchema`（10 态）、`lineArrowGeom.ts`（含空心尾退让）、`lineVm.ts` 瘦身至 < 350 行、6 个箭头图标、`ARROW_BAR_OPTIONS`                                                   | 箭头几何单测 + 旧文档兼容 + `lineStyle.spec` 扩展            |
+| **批次 2** | 连线两端标签 / 多重性               | `startLabel` / `endLabel` schema、`lineEndLabel.ts` 锚点单源、Pixi 渲染与命中、`plain` 编辑与 ActionBar 入口                                                                     | 锚点单测 + 拖拽/重路由跟随 + 撤销/粘贴/只读 E2E              |
+| **批次 3** | `COMPARTMENT` 分栏控件              | 三件套 + 注册表、`compartmentLayout.ts`、`parseEntityRow`、逐栏 `plain` 编辑、`autoHeight`、ActionBar                                                                            | 布局与解析单测 + 逐栏编辑/撑高/入包/编组/撤销/只读 E2E       |
+| **批次 4** | 工具集成 + 双样本 + 视觉基线 + docs | `UmlService`（`'uml'` 模式 + `U` 快捷键 + 三组菜单 + 包预设）、`umlEr.spec.ts`、项目文件往返 & PNG 导出、`uml-class-sample` / `er-sample` 双平台基线、同步 `docs/04/08/12/13/17` | 全量 `pnpm verify:log` + 全量 E2E + 双平台视觉 `--stability` |
+
+---
+
+## 9. 验收清单
+
+- [ ] **U-1 箭头族全覆盖**：10 种箭头首尾独立切换、空心三角/空心菱形在浅色/暗色/彩色包内均无穿线无白块、ER 4 种鸦爪方向随连线法向正确旋转。
+- [ ] **U-2 两端标签**：添加/编辑/清空 `startLabel` 与 `endLabel`；节点拖动/连线重路由时标签紧跟对应端；短线不重叠；提交空串清理字段。
+- [ ] **U-3 UML 类框**：创建类与接口（含 `«interface»` 构造型），双击标题/属性/方法分别进入对应栏编辑，多行换行与 `autoHeight` 撑高生效，手动拉伸后不再自动回缩。
+- [ ] **U-4 ER 实体表**：输入 `PK id uuid` / `FK user_id uuid` / `email varchar` 正确渲染 PK/FK 徽标与字段/类型两列对齐；再次双击回显原始纯文本。
+- [ ] **U-5 包与归属**：`uml` 工具创建包（`FRAME` 预设），类框拖入自动归属、移动包带类与连线同步走、删除包连子删且一步撤销全恢复。
+- [ ] **U-6 工具坞与快捷键**：`U` 激活 `uml` 模式，三组二级菜单切换图元/UML 关系/ER 关系正常，离开工具自动清理 `FRAME` 预设。
+- [ ] **U-7 平台闭环**：撤销/重做、复制粘贴、只读态禁用、刷新恢复、`.spinth.zip` 项目文件往返逐值保真、PNG 导出。
+- [ ] **U-8 视觉基线**：`uml-class-sample` 与 `er-sample` 双平台基线入库，`--stability` 双跑全等。
+
+---
+
+## 10. 手工验证步骤（不写入 docs）
+
+1. 按 `U` 选「类」在画布点出 2 个类，分别双击标题、属性栏、方法栏输入多行内容，确认撑高与分割线对齐；
+2. 切「接口」点出 1 个接口，确认 `«interface»` 构造型与居中标题；
+3. 依次用继承（实线空心三角）、实现（虚线空心三角）、组合（实心菱形）、聚合（空心菱形）连线，拖拽类框确认端口与箭头方向跟随，切换暗色主题确认空心箭头无白底穿帮；
+4. 为组合连线添加起点 `1` 与终点 `1..*` 多重性标签，拖动节点确认两端标签跟随；
+5. 用「包」框住上述类，拖动包确认整体移动，按 `Cmd/Ctrl+Z` 一步撤销；
+6. 切「实体」创建 2 张表，输入 `PK id uuid`、`FK user_id uuid`、`name varchar`，用 `1:N` 鸦爪连线连接，导出 PNG 核对清晰度，再导出 `.spinth.zip` 并重新导入验证无损。
+
+---
+
+## 11. 实施记录（实施阶段回写）
+
+> 本节在批次 1–4 实施时逐批补充提交哈希、偏差说明与实测门禁结果。
