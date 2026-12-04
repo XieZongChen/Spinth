@@ -18,6 +18,7 @@ import { ShapeService } from './widgets/shape/shapeService';
 import { SymbolService } from './widgets/symbol/symbolService';
 import { FrameService } from './widgets/frame/frameService';
 import { CompartmentService } from './widgets/compartment/compartmentService';
+import { UmlService } from './widgets/uml/umlService';
 import { LifelineService } from './widgets/sequence/lifelineService';
 import { SequenceService } from './widgets/sequence/sequenceService';
 import { TextService } from './widgets/text/textService';
@@ -110,6 +111,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   frame: FrameService | null = null;
   /** 分栏控件服务（specs/uml-er §4）：逐栏编辑 + autoHeight + ActionBar 分流 */
   compartment: CompartmentService | null = null;
+  /** UML / ER 工具（specs/uml-er §5）：'uml' 模式唯一指针注册者 */
+  uml: UmlService | null = null;
   /** 时序图：'sequence' 模式处理器的唯一注册者（specs/sequence-diagram §7.1） */
   sequence: SequenceService | null = null;
   /** 生命线工具（不注册，由 sequence 转发） */

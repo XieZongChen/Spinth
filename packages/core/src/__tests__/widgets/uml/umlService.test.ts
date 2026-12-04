@@ -1,0 +1,147 @@
+// @vitest-environment jsdom
+import { BehaviorSubject, skip } from 'rxjs';
+import { Point } from 'pixi.js';
+import { describe, expect, it, vi } from 'vitest';
+import { UmlService } from '../../../widgets/uml/umlService';
+import { UML_PACKAGE_PRESET } from '../../../widgets/uml/umlOptions';
+import { BoardCommands } from '../../../board/api/boardCommands';
+import type { IBoardCommandHost } from '../../../board/api/boardHost';
+import type { IPointerEventInfo } from '../../../types';
+
+const evt = (x = 10, y = 20): IPointerEventInfo =>
+  ({
+    world: new Point(x, y),
+    screen: new Point(x, y),
+    shiftKey: false,
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    raw: { x, y },
+  }) as never;
+
+function makeHarness() {
+  const frameHandlers = { onPointerDown: vi.fn() };
+  const lineHandlers = { onPointerDown: vi.fn() };
+  const prevProbe = vi.fn(() => ({ style: { lineType: 'STRAIGHT' } }));
+  const line = { drawHandlers: lineHandlers, drawPolicyProbe: prevProbe };
+  const frame: {
+    handlers: { onPointerDown: ReturnType<typeof vi.fn> };
+    createPreset: (() => Record<string, unknown>) | null;
+  } = { handlers: frameHandlers, createPreset: null };
+  const createCompartment = vi.fn(() => 'new-cpt');
+  const compartment = { createCompartment };
+  const viewport = {
+    cursorMode$: new BehaviorSubject('uml'),
+    registerGlobalEventListener: vi.fn(),
+  };
+  const history = { stopCapturing: vi.fn() };
+  const selector = { setSelected: vi.fn() };
+  const svc = new UmlService(
+    viewport as never,
+    {} as never,
+    history as never,
+    selector as never,
+    compartment as never,
+    frame as never,
+    line as never,
+  );
+  return {
+    svc,
+    viewport,
+    frame,
+    line,
+    frameHandlers,
+    lineHandlers,
+    prevProbe,
+    createCompartment,
+    history,
+  };
+}
+
+describe('UmlService（specs/uml-er §5）', () => {
+  it("initialize 只注册 'uml' 一次，注册对象就是 handlers", () => {
+    const h = makeHarness();
+    h.svc.initialize();
+    expect(h.viewport.registerGlobalEventListener).toHaveBeenCalledTimes(1);
+    expect(h.viewport.registerGlobalEventListener).toHaveBeenCalledWith('uml', h.svc.handlers);
+  });
+
+  it('kind 记忆：合法值切换并发射；同值 / 未知值忽略', () => {
+    const h = makeHarness();
+    const emissions: string[] = [];
+    h.svc.kind$.pipe(skip(1)).subscribe((k) => emissions.push(k));
+    expect(h.svc.currentKind).toBe('class');
+    h.svc.setKind('message');
+    h.svc.setKind('class');
+    expect(h.svc.currentKind).toBe('class');
+    h.svc.setKind('inherit');
+    expect(h.svc.currentKind).toBe('inherit');
+    expect(emissions).toEqual(['inherit']);
+  });
+
+  it('package → FRAME handlers + 预设；class/interface/entity → COMPARTMENT 创建', () => {
+    const h = makeHarness();
+    h.svc.setKind('package');
+    h.svc.handlers.onPointerDown?.(evt());
+    expect(h.frameHandlers.onPointerDown).toHaveBeenCalled();
+    expect(h.frame.createPreset).not.toBeNull();
+    expect(h.frame.createPreset?.()).toEqual(UML_PACKAGE_PRESET());
+
+    h.svc.setKind('class');
+    expect(h.frame.createPreset).toBeNull();
+    h.svc.handlers.onPointerDown?.(evt());
+    h.svc.handlers.onPointerUp?.(evt());
+    expect(h.createCompartment).toHaveBeenLastCalledWith(expect.any(Object), {
+      variant: 'class',
+      header: 'Class',
+    });
+
+    h.svc.setKind('interface');
+    h.svc.handlers.onPointerDown?.(evt());
+    h.svc.handlers.onPointerUp?.(evt());
+    expect(h.createCompartment).toHaveBeenLastCalledWith(expect.any(Object), {
+      variant: 'class',
+      header: 'Interface',
+      stereotype: 'interface',
+    });
+
+    h.svc.setKind('entity');
+    h.svc.handlers.onPointerDown?.(evt());
+    h.svc.handlers.onPointerUp?.(evt());
+    expect(h.createCompartment).toHaveBeenLastCalledWith(expect.any(Object), {
+      variant: 'entity',
+      header: 'Entity',
+      sections: [''],
+    });
+  });
+
+  it('关系 → LINE handlers；only uml mode returns presetOnly policy', () => {
+    const h = makeHarness();
+    h.svc.setKind('inherit');
+    h.svc.handlers.onPointerDown?.(evt());
+    expect(h.lineHandlers.onPointerDown).toHaveBeenCalled();
+    expect(h.line.drawPolicyProbe()).toMatchObject({
+      presetOnly: true,
+      style: { endArrow: 'hollow-triangle', dashed: false },
+    });
+    h.viewport.cursorMode$.next('line');
+    expect(h.line.drawPolicyProbe()).toEqual({ style: { lineType: 'STRAIGHT' } });
+  });
+
+  it('命令通道：setDefaultToolOption(uml, kind) → UmlService.setKind', () => {
+    const setKind = vi.fn();
+    const ctx = { uml: { setKind } } as unknown as IBoardCommandHost;
+    new BoardCommands(ctx).setDefaultToolOption('uml', 'kind', 'entity');
+    expect(setKind).toHaveBeenCalledWith('entity');
+  });
+
+  it('离开 uml 清 FRAME 预设；dispose 恢复 prevProbe', () => {
+    const h = makeHarness();
+    h.svc.setKind('package');
+    h.svc.initialize();
+    h.viewport.cursorMode$.next('cursor');
+    expect(h.frame.createPreset).toBeNull();
+    h.svc.dispose();
+    expect(h.line.drawPolicyProbe).toBe(h.prevProbe);
+  });
+});

@@ -67,6 +67,8 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'tool.frame', keys: 'c', description: '容器工具' },
   // 时序图工具（specs/sequence-diagram D11）：Q——空闲字母里唯一能联想到 sequence 的
   { id: 'tool.sequence', keys: 'q', description: '时序图工具' },
+  // 类图 / ER 工具（specs/uml-er §5.1）：U for UML
+  { id: 'tool.uml', keys: 'u', description: '类图 / ER 工具' },
   // 视图
   { id: 'view.zoomIn', keys: 'cmd+=', description: '放大', allowInReadonly: true },
   {

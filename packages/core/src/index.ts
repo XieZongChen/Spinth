@@ -111,6 +111,14 @@ export {
   SEQUENCE_FRAGMENT_OPTIONS,
 } from './widgets/sequence/sequenceOptions';
 export type { SequenceKind } from './widgets/sequence/sequenceOptions';
+// UML / ER 工具种类（specs/uml-er §5.1——工具坞二级菜单单源）
+export {
+  UML_ELEMENT_OPTIONS,
+  UML_RELATION_OPTIONS,
+  ER_RELATION_OPTIONS,
+  UML_KINDS,
+} from './widgets/uml/umlOptions';
+export type { UmlKind } from './widgets/uml/umlOptions';
 // 工具默认参数选项单源（docs/04 §2 工具默认参数节——工具坞二级菜单与 ActionBar 同源）
 export { LINE_TYPE_OPTIONS, LINE_WIDTH_OPTIONS } from './widgets/line/lineService';
 export { PEN_COLOR_OPTIONS, PEN_WIDTH_OPTIONS } from './widgets/pen/penService';

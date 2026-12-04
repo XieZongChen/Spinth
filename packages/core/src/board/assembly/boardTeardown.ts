@@ -55,5 +55,6 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.cullingForgetSub?.unsubscribe();
   host.gridSnapPersistSub?.unsubscribe();
   host.compartment?.dispose(); // 分栏控件（末尾追加，不改既有行序）
+  host.uml?.dispose(); // UML / ER 工具（末尾追加，不改既有行序）
   host.initialized = false;
 }

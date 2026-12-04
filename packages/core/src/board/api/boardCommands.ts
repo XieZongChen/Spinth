@@ -65,6 +65,7 @@ export class BoardCommands {
       this.ctx.shapeService?.setDefaultShapeType(id as ShapeType);
     else if (tool === 'symbol' && key === 'kind') this.ctx.symbolService?.setDefaultSymbol(id);
     else if (tool === 'sequence' && key === 'kind') this.ctx.sequence?.setKind(id);
+    else if (tool === 'uml' && key === 'kind') this.ctx.uml?.setKind(id);
     else if (tool === 'line' && key === 'type')
       this.ctx.lineService?.setDefaultLineType(id as LineType);
     else if (tool === 'line' && key === 'width')

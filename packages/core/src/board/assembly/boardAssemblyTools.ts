@@ -12,6 +12,7 @@ import { ImageService } from '../../widgets/image/imageService';
 import { TreeService } from '../../widgets/tree/service/treeService';
 import { LifelineService } from '../../widgets/sequence/lifelineService';
 import { SequenceService } from '../../widgets/sequence/sequenceService';
+import { UmlService } from '../../widgets/uml/umlService';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 import { countDanglingLines } from '../../widgets/line/linePrune';
 import { ViewportService } from '../../platform/viewport/viewportService';
@@ -200,6 +201,21 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     barsOf: (id) => sdk.sequence?.barsOf(id) ?? [],
   }));
   sdk.sequence.kind$.subscribe((v) => sdk.syncToolOption('sequence', 'kind', v));
+
+  // UML / ER 工具（specs/uml-er §5）：在 sequence 之后构造，包装其 drawPolicyProbe
+  // 以保留时序消息策略；本服务是 'uml' 模式的唯一注册者
+  sdk.uml = new UmlService(
+    sdk.viewport!,
+    sdk.engine!,
+    sdk.history!,
+    sdk.selector!,
+    sdk.compartment!,
+    sdk.frame,
+    sdk.lineService!,
+  );
+  sdk.uml.initialize();
+  sdk.uml.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
+  sdk.uml.kind$.subscribe((v) => sdk.syncToolOption('uml', 'kind', v));
 
   // awareness（docs/10 §3）：仅协同模式（wsProvider 存在）；本地模式零开销
   const wsProvider = sdk.engine!.wsProvider;

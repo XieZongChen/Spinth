@@ -193,7 +193,12 @@ export class LineDrawSession extends Disposable {
     if (this.policy) {
       // 样式预设优先于会话默认（§4.3）；草稿走非跟踪事务——不入撤销栈（§4.4）
       Object.assign(data, this.policy.style);
-      this.engine.transact(() => this.engine.add(data), LINE_DRAFT_ORIGIN);
+      if (this.policy.presetOnly) {
+        // UML 关系：普通件箭头线，建线进跟踪事务（一步撤销）
+        this.engine.add(data);
+      } else {
+        this.engine.transact(() => this.engine.add(data), LINE_DRAFT_ORIGIN);
+      }
       return;
     }
     this.engine.add(data);
@@ -341,7 +346,8 @@ export class LineDrawSession extends Disposable {
       endJoin: join,
     };
     // 草稿的逐帧移动走非跟踪事务（§4.4）；无策略 = 既有直写
-    if (policy) this.engine.transact(() => model.update(patch as never), LINE_DRAFT_ORIGIN);
+    if (policy && !policy.presetOnly)
+      this.engine.transact(() => model.update(patch as never), LINE_DRAFT_ORIGIN);
     else model.update(patch as never);
   }
 
@@ -351,7 +357,7 @@ export class LineDrawSession extends Disposable {
     const model = this.engine.getModelById(id);
     if (model) {
       const data = model.toJSON() as unknown as IMessageDraft;
-      if (this.policy) this.message.settle(this.policy, id, data);
+      if (this.policy && !this.policy.presetOnly) this.message.settle(this.policy, id, data);
       else this.settleDefault(id, data);
     }
     this.startAnchorState = null;

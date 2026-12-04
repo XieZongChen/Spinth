@@ -108,6 +108,7 @@ export type BoardInternalMember =
   | 'symbolService'
   | 'frame'
   | 'compartment'
+  | 'uml'
   | 'sequence'
   | 'lifeline'
   | 'cascade'

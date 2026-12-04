@@ -304,6 +304,7 @@ export class ViewportService extends Disposable implements IViewportService {
     eraser: 'cell',
     frame: 'crosshair',
     sequence: 'crosshair',
+    uml: 'crosshair',
   };
 
   setCursorMode(mode: CursorMode): void {
