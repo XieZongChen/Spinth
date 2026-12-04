@@ -187,7 +187,7 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
 ### 4.2 几何布局与渲染（`packages/core/src/widgets/compartment/compartmentLayout.ts` + `compartmentVm.ts`）
 
 - 最小尺寸：`MIN_W = 140`、`MIN_H = 72`（类图默认创建 `200 × 132`，ER 实体默认 `220 × 120`）。
-- 纯函数 `layoutCompartment(data, rectWidth, measureLines)` 计算精确的纵向分块矩形（`headerRect` + `sectionRects[]` + `dividerYs[]` + `contentHeight`）：
+- 纯函数 `layoutCompartment(data, width, height)` 计算精确的纵向分块矩形（`headerRect` + `headerTextRect` + `stereotypeRect` + `sectionRects[]` + `dividerYs[]` + `contentHeight`；渲染、编辑框、命中同源）：
   - **头区**：`stereotype` 存在时上方画 `«${stereotype}»`（11px 灰色居中），下方画 `header`（13px 粗体居中）；`entity` 变体默认带浅色表头底（如 `#eef2ff` 浅色 / 暗色主题适配色，或由 `headerBg` 指定）；
   - **正文分栏**：栏间画 1px 水平分割线；
     - `variant === 'class'`：左对齐多行等距文本（12px，行高 18px），支持标准 UML 前缀 `+ / - / # / ~`；

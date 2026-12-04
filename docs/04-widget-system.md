@@ -95,6 +95,7 @@ export const WIDGET_REGISTRY = {
   FRAME: { schema: FrameSchema, capabilities: { ... } },
   LIFELINE: { schema: LifelineSchema, capabilities: { ... } },
   ACTIVATION: { schema: ActivationSchema, capabilities: { ... } },
+  COMPARTMENT: { schema: CompartmentSchema, capabilities: { ... } },
 } as const;
 ```
 
@@ -120,20 +121,21 @@ referenceable / erasable`
 `isTreeWidgetType()`）；树种类差异在 `widgets/tree/registry.ts` 的
 `TREE_KINDS`（编译锁：键集 ≡ family 'tree' 类型集）。
 
-| 类型       | 旋转 | 编组 | 缩放 | 可编辑 | 参考线 | 橡皮 |
-| ---------- | ---- | ---- | ---- | ------ | ------ | ---- |
-| SHAPE      | —†   | ✓    | ✓    | ✓      | ✓      | —    |
-| TEXT       | —†   | ✓    | ✓    | ✓      | ✓      | —    |
-| STICKY     | —†   | ✓    | ✓    | ✓      | ✓      | —    |
-| IMAGE      | —†   | ✓    | ✓    | —      | ✓      | —    |
-| SYMBOL     | —    | ✓    | ✓    | ✓      | ✓      | —    |
-| FRAME      | —    | —    | ✓    | —*     | ✓      | —    |
-| LIFELINE   | —    | ✓    | ✓    | —*     | ✓      | —    |
-| ACTIVATION | —    | ✓    | ✓    | —*     | ✓      | —    |
-| LINE       | —    | ✓*   | —    | —      | —      | —    |
-| PEN        | —    | ✓    | ✓    | —      | —      | ✓    |
-| MIND_MAP   | —    | —    | —    | —      | —      | —    |
-| ORG_CHART  | —    | —    | —    | —      | —      | —    |
+| 类型        | 旋转 | 编组 | 缩放 | 可编辑 | 参考线 | 橡皮 |
+| ----------- | ---- | ---- | ---- | ------ | ------ | ---- |
+| SHAPE       | —†   | ✓    | ✓    | ✓      | ✓      | —    |
+| TEXT        | —†   | ✓    | ✓    | ✓      | ✓      | —    |
+| STICKY      | —†   | ✓    | ✓    | ✓      | ✓      | —    |
+| IMAGE       | —†   | ✓    | ✓    | —      | ✓      | —    |
+| SYMBOL      | —    | ✓    | ✓    | ✓      | ✓      | —    |
+| FRAME       | —    | —    | ✓    | —*     | ✓      | —    |
+| LIFELINE    | —    | ✓    | ✓    | —*     | ✓      | —    |
+| ACTIVATION  | —    | ✓    | ✓    | —*     | ✓      | —    |
+| COMPARTMENT | —    | ✓    | ✓    | —*     | ✓      | —    |
+| LINE        | —    | ✓*   | —    | —      | —      | —    |
+| PEN         | —    | ✓    | ✓    | —      | —      | ✓    |
+| MIND_MAP    | —    | —    | —    | —      | —      | —    |
+| ORG_CHART   | —    | —    | —    | —      | —      | —    |
 
 - LINE 类型级可组，锚定态由 `groupOps` 运行时判定。
 - FRAME（specs/container-frame）：不可编组（几何归属与选择聚合两套语义不混用）；
@@ -145,6 +147,9 @@ referenceable / erasable`
 - ACTIVATION（specs/sequence-diagram）：能力位与 LIFELINE 相同；命中 = 条身（外扩
   2 世界 px）；缩放只改高度（`constrainResize` 锁宽 + `resizeAxis` 探针只沿纵轴吸附，
   docs/05 §4.4）；不作连线目标、避障豁免（docs/08 §3）；不带 `parentId`。
+- COMPARTMENT（specs/uml-er §4）：类框 / ER 实体表双变体；逐栏走自有 plain 会话
+  （`editable:false`，FRAME 标题先例）；可缩放（`constrainResize` 下限 140×72）/
+  可编组 / 可参考线；不旋转、不保持比例、不擦除。
 - † `rotatable` 是旋转手柄入口闸门（唯一消费点 rectEditorService）。SHAPE/TEXT/
   STICKY/IMAGE 四类支持 rotation 数据，入口暂时隐藏而置 false；渲染/命中/缩放/
   锚定等数据能力保留，恢复 = 四类改回 true（docs/05 §8）。SYMBOL 无 rotation 字段、
@@ -187,21 +192,22 @@ VmEngine.initialize():
 
 ## 8. 控件清单
 
-| 控件       | 说明                                                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| SHAPE      | 20 型形状（四基础 + 16 扩展），图形内文字，默认 rect                                                                 |
-| STICKY     | 便签，共享文本测量/渲染管线                                                                                          |
-| TEXT       | 富文本，三态模型（docs/07）                                                                                          |
-| LINE       | 直线/正交/曲线，锚定、箭头、线上文字、quick-add（docs/08）                                                           |
-| PEN        | 画笔，60ms 采样，points 增量写                                                                                       |
-| IMAGE      | 图片，本地资产引用 + 失败回退 data URL（docs/19）                                                                    |
-| SYMBOL     | 符号：内置矢量图标 + 外置单行标签（§8.4，specs/symbol-widget）                                                       |
-| FRAME      | 容器：标题带 + 背景 + 边框，子元素 parentId 归属/级联（specs/container-frame）；也是时序图组合片段的预设底座（§8.8） |
-| LIFELINE   | 时序图生命线：参与者头（矩形 / 小人）+ 竖直虚线轴（§8.5，specs/sequence-diagram）                                    |
-| ACTIVATION | 时序图激活条：贴在生命线轴上的恒宽细条，随生命线走（§8.7，specs/sequence-diagram）                                   |
-| MIND_MAP   | 脑图，节点级选中/拖拽重排/快捷键（docs/11）                                                                          |
-| ORG_CHART  | 组织架构图，层级对齐布局/正交总线/折叠（docs/22）                                                                    |
-| ERASER     | 纯工具型，无 Model/Vm；只擦 PEN，分段擦除（§8.1）                                                                    |
+| 控件        | 说明                                                                                                                  |
+| ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| SHAPE       | 20 型形状（四基础 + 16 扩展），图形内文字，默认 rect                                                                  |
+| STICKY      | 便签，共享文本测量/渲染管线                                                                                           |
+| TEXT        | 富文本，三态模型（docs/07）                                                                                           |
+| LINE        | 直线/正交/曲线，锚定、箭头、线上文字、quick-add（docs/08）                                                            |
+| PEN         | 画笔，60ms 采样，points 增量写                                                                                        |
+| IMAGE       | 图片，本地资产引用 + 失败回退 data URL（docs/19）                                                                     |
+| SYMBOL      | 符号：内置矢量图标 + 外置单行标签（§8.4，specs/symbol-widget）                                                        |
+| FRAME       | 容器：标题带 + 背景 + 边框，子元素 parentId 归属/级联（specs/container-frame）；也是时序图组合片段的预设底座（§8.8）  |
+| LIFELINE    | 时序图生命线：参与者头（矩形 / 小人）+ 竖直虚线轴（§8.5，specs/sequence-diagram）                                     |
+| ACTIVATION  | 时序图激活条：贴在生命线轴上的恒宽细条，随生命线走（§8.7，specs/sequence-diagram）                                    |
+| COMPARTMENT | 分栏控件：UML 类框（构造型 + 标题 + 1~3 栏）/ ER 实体表（表头 + PK/FK 字段行），逐栏 plain 编辑（§8.9，specs/uml-er） |
+| MIND_MAP    | 脑图，节点级选中/拖拽重排/快捷键（docs/11）                                                                           |
+| ORG_CHART   | 组织架构图，层级对齐布局/正交总线/折叠（docs/22）                                                                     |
+| ERASER      | 纯工具型，无 Model/Vm；只擦 PEN，分段擦除（§8.1）                                                                     |
 
 ### 8.1 橡皮
 
@@ -401,3 +407,31 @@ UML 时序图的参与者图元（specs/sequence-diagram）。时序图件：生
   `freeEnds`）。空白处按下拖出，忽略控件命中（在轴上 / 形状上按下也落自由点）；
   落定保留草稿首尾两点，不足 4px 取消。草稿不入撤销栈，落定选中、工具保持；
   悬停不出连接点反馈。需要标签时另放一个 TEXT 写「else」。
+
+### 8.9 分栏控件（COMPARTMENT，UML 类框 / ER 实体表）
+
+UML 类框与 ER 实体表的共用底座（specs/uml-er §4）；工具坞入口在批次 4。
+
+- 数据：`variant`（class / entity）、可选 `stereotype`（class 常用，渲染为
+  `«interface»` 等）、`header`、`sections: string[]`（每项多行纯文本；class
+  默认 2 栏 [属性, 方法]，entity 默认 1 栏 [字段列表]）、`color` / `headerBg` /
+  `borderColor` / `borderWidth` / `autoHeight`、`groupId` / `parentId`。
+- 能力位：family widget；可选中/移动/缩放/编组/参考线；`editable: false`（逐栏走
+  自身 `CompartmentEditor` → EditingService plain 内核，同 FRAME / LIFELINE）；
+  不旋转、不保持比例、不擦除。缩放经 `constrainResize` 下限 140×72。
+- 布局单源 `compartmentLayout.ts`：头区（可选构造型两行） + 各栏自然高
+  （显式换行行数 × 18 + 上下 padding）；外框高度大于内容时余量给最后一栏；
+  分栏间 1px 分隔线；`hitCompartmentPart` 按 y 判定标题 / 栏。
+- ER 行解析：行首 PK/FK（大小写不敏感，支持 `PK,FK` / `FK,PK`）→ 左侧琥珀/蓝灰
+  小徽标；剩余文本按第一个冒号或连续空白拆「字段名 / 类型」，类型右对齐，无类型
+  单列左对齐；编辑态仍编辑原始行文本。
+- 编辑：再点一次已选中（双击第二拍）按命中栏进入 plain 会话——header 单行
+  （Enter 提交），section 多行（Enter 换行、Cmd/Ctrl+Enter 提交、Esc 丢弃、点外
+  blur 提交）；空栏保留；提交后 autoHeight 按内容高度重排，手动缩放后
+  `autoHeight:false` 不再回缩。
+- ActionBar：变体（类 / 实体）、class 的构造型与分栏数（1~3）、背景色 / 边框色；
+  变体切换与减栏会把被合并栏的文本用换行并入保留栏，不丢数据。
+- 容器：`isAutoAdoptableType` 黑名单制自动纳入（非 FRAME/树/线/时序件），
+  `parentId` 随容器移动、删除、复制重映射。
+- 本批无工具坞 / 快捷键 / 包预设；`CompartmentService.createCompartment` 供批次 4
+  `UmlService` 与单测调用。
