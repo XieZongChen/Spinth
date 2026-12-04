@@ -410,7 +410,7 @@ UML 时序图的参与者图元（specs/sequence-diagram）。时序图件：生
 
 ### 8.9 分栏控件（COMPARTMENT，UML 类框 / ER 实体表）
 
-UML 类框与 ER 实体表的共用底座（specs/uml-er §4）；工具坞入口在批次 4。
+UML 类框与 ER 实体表的共用底座（specs/uml-er §4）；工具坞入口暂未接入，先提供控件与逐栏编辑。
 
 - 数据：`variant`（class / entity）、可选 `stereotype`（class 常用，渲染为
   `«interface»` 等）、`header`、`sections: string[]`（每项多行纯文本；class
@@ -433,5 +433,5 @@ UML 类框与 ER 实体表的共用底座（specs/uml-er §4）；工具坞入�
   变体切换与减栏会把被合并栏的文本用换行并入保留栏，不丢数据。
 - 容器：`isAutoAdoptableType` 黑名单制自动纳入（非 FRAME/树/线/时序件），
   `parentId` 随容器移动、删除、复制重映射。
-- 本批无工具坞 / 快捷键 / 包预设；`CompartmentService.createCompartment` 供批次 4
+- 本阶段无工具坞 / 快捷键 / 包预设；`CompartmentService.createCompartment` 供后续
   `UmlService` 与单测调用。

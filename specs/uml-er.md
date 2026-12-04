@@ -365,3 +365,32 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
   （460 KiB，实测向上取整到 5 KiB，+5120 B）。
 - 行数：`lineVm.ts` 349、`lineService.ts` 399、`lineEndLabel.ts` 160、
   `lineEndLabelEditor.ts` 145。
+
+### 批次 3 — COMPARTMENT 分栏控件
+
+- 提交：`4dff73c`（docs/04、docs/17、本 spec §4.2 规格）、`c20793f`（类型/
+  注册表/布局/渲染 + 单测）、`224ce54`（逐栏编辑/Service/ActionBar/装配/E2E）。
+- 交付：`CompartmentSchema`（variant/stereotype/header/sections/color/headerBg/
+  borderColor/borderWidth/autoHeight + groupId/parentId）；`compartmentLayout`
+  （头区、栏矩形、ER 行解析、命中、最小缩放）；`compartmentPaint`（深浅底
+  对比度、PK/FK 徽标、class/entity 双渲染）；`CompartmentVm`（无旋转 rect
+  VM，autoHeight 手动缩放解除）；`compartmentEditor`（header/section plain
+  会话）；`compartmentService`（创建/逐栏入口/reflow/变体与分栏分流）；
+  `compartmentActionBar`（变体/构造型/分栏/背景/边框）；board 装配、
+  `BoardSDK.compartment` 内部字段与 dev `compartmentLayout` 探针。
+- 偏差：布局签名落为 `layoutCompartment(data, width, height)`，并额外输出
+  `headerTextRect / stereotypeRect`（渲染、plain 编辑框、E2E 定位同源）；题注
+  用 `variant` 切换时把被合并栏非空文本用换行并入保留栏（class→entity 合为
+  一栏，entity→class 补第二栏），减栏同口径，**不丢文本**；ER 行首
+  `FK,PK` 归一为 `['PK','FK']`。class 默认两栏由 Service/创建预设负责，
+  schema 保持 `['', '']` 以满足旧数据零迁移。
+- 验证：`pnpm verify:log` 全绿（97.47s，pre-push 97.54s）；core 1842 → 1869
+  tests（新增 25：布局 8 + 模型 3 + VM 3 + 编辑 5 + Service 6；boardActionBar/
+  styleCommands 各增 1，共 +27）；react 95 tests 不变；`compartment.spec` 5/5；
+  `container.spec` 18 + `lineStyle.spec` 10 + `lineText.spec` 3 +
+  `visual.spec` 11 = 42/42 零回归。
+- 体积：首屏 gzip 466662 → 470337（+3675 B），预算 471040 B 不变（余量
+  703 B）；未触发功能增量上调，docs/16 数字无需改。
+- 行数：`compartmentLayout` 152、`compartmentPaint` 232、
+  `compartmentVm` 124、`compartmentEditor` 151、`compartmentService` 163、
+  `compartmentActionBar` 70、类型 30；均 < 350。`as unknown as` 85/85 不增。
