@@ -9,7 +9,7 @@ import { SHAPE_BORDER_PALETTE, SHAPE_PALETTE, swatches } from '../../actionBarOp
 const SECTION_COUNT_OPTIONS = [1, 2, 3].map((n) => ({
   id: String(n),
   label: n === 1 ? '一栏' : n === 2 ? '两栏' : '三栏',
-  icon: 'text' as const,
+  text: String(n),
 }));
 
 export function compartmentActionBarItems(data: Record<string, unknown>): IActionBarItem[] {
@@ -37,10 +37,10 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
             label: '构造型',
             value: typeof data.stereotype === 'string' ? data.stereotype : 'none',
             options: [
-              { id: 'none', label: '无', icon: 'text' },
-              { id: 'interface', label: 'interface', icon: 'text' },
-              { id: 'abstract', label: 'abstract', icon: 'text' },
-              { id: 'enum', label: 'enum', icon: 'text' },
+              { id: 'none', label: '无', text: '无' },
+              { id: 'interface', label: 'interface', text: '«I»' },
+              { id: 'abstract', label: 'abstract', text: '«A»' },
+              { id: 'enum', label: 'enum', text: '«E»' },
             ],
           },
           {

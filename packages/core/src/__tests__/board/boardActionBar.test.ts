@@ -295,6 +295,17 @@ describe('buildActionBarSchema 单选分支', () => {
       'abstract',
       'enum',
     ]);
+    expect(cls?.items.find((i) => i.id === 'stereotype')?.options?.map((o) => o.text)).toEqual([
+      '无',
+      '«I»',
+      '«A»',
+      '«E»',
+    ]);
+    expect(cls?.items.find((i) => i.id === 'sectionCount')?.options?.map((o) => o.text)).toEqual([
+      '1',
+      '2',
+      '3',
+    ]);
 
     const entity = buildActionBarSchema(
       makeHost({
