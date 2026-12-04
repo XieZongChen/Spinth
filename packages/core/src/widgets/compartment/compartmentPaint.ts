@@ -14,6 +14,7 @@ import {
   SECTION_PAD_Y,
   STEREOTYPE_TEXT_SIZE,
   parseEntityRow,
+  sectionClipRect,
   type ICompartmentLayout,
 } from './compartmentLayout';
 
@@ -122,8 +123,8 @@ function addText(
   style: Record<string, unknown>,
   anchorX = 0,
   anchorY = 0,
-): void {
-  if (text.length === 0) return;
+): Text | null {
+  if (text.length === 0) return null;
   const node = new Text({
     text,
     style: {
@@ -135,6 +136,7 @@ function addText(
   node.anchor.set(anchorX, anchorY);
   node.position.set(x, y);
   layer.addChild(node);
+  return node;
 }
 
 export function renderCompartmentText(
@@ -178,13 +180,27 @@ export function renderCompartmentText(
   if (data.variant === 'class') {
     layout.sectionRects.forEach((rect, section) => {
       if (editingPart === section) return;
-      addText(layer, data.sections[section] ?? '', COMPARTMENT_PAD_X, rect.y + SECTION_PAD_Y, {
-        fontSize: CLASS_TEXT_SIZE,
-        lineHeight: SECTION_LINE_H,
-        fill: hexToNum(colors.bodyText),
-        wordWrap: true,
-        wordWrapWidth: Math.max(0, width - COMPARTMENT_PAD_X * 2),
-      });
+      const node = addText(
+        layer,
+        data.sections[section] ?? '',
+        COMPARTMENT_PAD_X,
+        rect.y + SECTION_PAD_Y,
+        {
+          fontSize: CLASS_TEXT_SIZE,
+          lineHeight: SECTION_LINE_H,
+          fill: hexToNum(colors.bodyText),
+          wordWrap: true,
+          wordWrapWidth: Math.max(0, width - COMPARTMENT_PAD_X * 2),
+        },
+      );
+      if (!node) return;
+      // 栏底/外框底裁剪：手动拉矮与长行折行都不越过分隔线或外框
+      const clip = sectionClipRect(rect, width, height);
+      if (clip.height <= 0) return;
+      const mask = new Graphics();
+      mask.rect(clip.x, clip.y, clip.width, clip.height).fill({ color: 0xffffff });
+      layer.addChild(mask);
+      node.mask = mask;
     });
     return;
   }

@@ -118,6 +118,12 @@ export function layoutCompartment(
   return { headerRect, headerTextRect, stereotypeRect, sectionRects, dividerYs, contentHeight };
 }
 
+/** 栏内文字可见裁剪矩形：栏底与外框底取小（手动拉矮/长行折行防穿出） */
+export function sectionClipRect(rect: IRect, width: number, outerHeight: number): IRect {
+  const bottom = Math.min(rect.y + rect.height, outerHeight);
+  return { x: rect.x, y: rect.y, width, height: Math.max(0, bottom - rect.y) };
+}
+
 /** 命中：标题或第 n 栏（超出最后一栏但仍在框内 → 最后一栏） */
 export function hitCompartmentPart(
   localPt: { x: number; y: number },

@@ -12,6 +12,7 @@ import {
   hitCompartmentPart,
   layoutCompartment,
   parseEntityRow,
+  sectionClipRect,
 } from '../../../widgets/compartment/compartmentLayout';
 
 const baseData = {
@@ -95,6 +96,24 @@ describe('layoutCompartment（specs/uml-er §4.2）', () => {
     expect(l.sectionRects).toHaveLength(2);
     expect(l.sectionRects[0]!.height).toBe(26);
     expect(l.contentHeight).toBe(84);
+  });
+});
+
+describe('sectionClipRect（class 文字裁剪）', () => {
+  it('正常/外框更矮/栏高于外框', () => {
+    expect(sectionClipRect({ x: 0, y: 32, width: 200, height: 80 }, 200, 200)).toEqual({
+      x: 0,
+      y: 32,
+      width: 200,
+      height: 80,
+    });
+    expect(sectionClipRect({ x: 0, y: 32, width: 200, height: 80 }, 200, 60)).toEqual({
+      x: 0,
+      y: 32,
+      width: 200,
+      height: 28,
+    });
+    expect(sectionClipRect({ x: 0, y: 80, width: 200, height: 80 }, 200, 60).height).toBe(0);
   });
 });
 

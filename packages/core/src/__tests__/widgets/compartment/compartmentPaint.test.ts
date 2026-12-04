@@ -1,5 +1,9 @@
+import { Container, Graphics, Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { drawCompartmentFrame } from '../../../widgets/compartment/compartmentPaint';
+import {
+  drawCompartmentFrame,
+  renderCompartmentText,
+} from '../../../widgets/compartment/compartmentPaint';
 import { layoutCompartment } from '../../../widgets/compartment/compartmentLayout';
 import type { CompartmentData } from '../../../types';
 
@@ -51,6 +55,19 @@ describe('drawCompartmentFrame 绘制顺序（审查修正）', () => {
     expect(calls.indexOf('rect')).toBeLessThan(strokeAt);
     expect(calls.lastIndexOf('rect')).toBeGreaterThan(strokeAt);
     expect(rects).toContainEqual([0, 8, 200, layout.headerRect.height - 8]);
+  });
+
+  it('class 长文本按栏底裁剪：section Text 挂 Graphics mask', () => {
+    const layer = new Container();
+    const long = { ...data, sections: [Array.from({ length: 10 }, () => 'line').join('\n')] };
+    const layout = layoutCompartment(long, 200, 40);
+    renderCompartmentText(layer, long, layout, null, 40);
+    const sectionText = layer.children.find(
+      (c): c is Text => c instanceof Text && c.text.includes('line'),
+    );
+    expect(sectionText).toBeDefined();
+    expect(sectionText!.mask).toBeInstanceOf(Graphics);
+    expect(sectionText!.style.wordWrap).toBe(true);
   });
 
   it('头区与底色相同 → 不画头区填充，描边后仍有分割线', () => {
