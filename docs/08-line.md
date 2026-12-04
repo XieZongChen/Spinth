@@ -11,6 +11,19 @@
 ## 2. 数据结构
 
 ```ts
+const LineArrowSchema = z.enum([
+  'none',
+  'arrow',
+  'solid',
+  'diamond',
+  'hollow-triangle',
+  'hollow-diamond',
+  'er-one',
+  'er-zero-one',
+  'er-many',
+  'er-zero-many',
+]);
+
 const LineSchema = z.object({
   id: z.string(),
   type: z.literal('LINE'),
@@ -30,8 +43,8 @@ const LineSchema = z.object({
   strokeWidth: z.number().default(2),
   lineType: z.enum(['STRAIGHT', 'ELBOWED', 'CURVE']).default('STRAIGHT'),
   pinned: z.boolean().default(false),
-  startArrow: z.enum(['none', 'arrow', 'solid', 'diamond']).default('none'),
-  endArrow: z.enum(['none', 'arrow', 'solid', 'diamond']).default('arrow'),
+  startArrow: LineArrowSchema.default('none'),
+  endArrow: LineArrowSchema.default('arrow'),
   dashed: z.boolean().default(false),
 
   text: z.string().default(''),
@@ -128,12 +141,28 @@ routeElbow(start, startJoin, end, endJoin, startNode?, endNode?, obstacles?):
 
 ## 5. 箭头
 
-- 首尾独立四态：`none` / `arrow`（开放）/ `solid`（实心三角）/ `diamond`（菱形）；
-  默认 start=none、end=arrow。
-- 箭长 `ARROW_LEN=10` 世界像素，开放箭头张开半角 `ARROW_ANGLE=π/7`（≈25.7°）。
-- 首尾段方向确定后且线段长度超过阈值才绘制（首/末段须长于箭头，否则视觉挤压）；
-  被线上文字遮挡时不绘制。
-- 菱形箭头长轴 1.4×箭头长、短轴 0.7×，前顶点贴端点，实心填充与 solid 同色。
+- 首尾独立十态（`LineArrowSchema`）：`none` / `arrow`（开放）/ `solid`
+  （实心三角）/ `diamond`（实心菱形）/ `hollow-triangle`（空心三角）/
+  `hollow-diamond`（空心菱形）/ `er-one`（`||` 唯一）/ `er-zero-one`
+  （`o|` 零或一）/ `er-many`（`|<` 一或多）/ `er-zero-many`（`o<` 零或多）。
+  默认 start=none、end=arrow，旧文档零迁移。
+- 语义：空心三角 = 继承（实线）/ 实现（虚线）；空心菱形 = 聚合；实心菱形 = 组合；
+  开放箭头 = 关联 / 依赖。ER 四态按鸦爪与圆圈/短杠组合表达基数。
+- 历史几何逐值冻结：开/实心箭长 10 世界像素，开放箭头张开半角 `π/7`
+  （≈25.7°）；实心菱形长轴 14（1.4×）、短轴 7（0.7×），前顶点贴端点。
+- 空心族：空心三角长 12、底宽 12；空心菱形长 16.8（`ARROW_LEN * 1.4`）、
+  宽 8.4（`ARROW_LEN * 0.7`）。两者闭合、只 stroke 不 fill，内部真正透明，
+  不依赖背景色（暗色主题与彩色容器内不露白块）。
+- ER：短杠半长 5；`er-one` 双杠距 tip 4 / 10；`er-many` 鸦爪腿长 10、
+  半张 5，鸦爪后短杠距 tip 14；带圆两态为 R4 空心圆、圆心距 tip 16。
+- 线身渲染路径按箭头尾部退让：空心三角 12、空心菱形 16.8、ER 带圆 20，
+  其余 0。退让只作用于 stroke / 镂空切分的输入，`points` 数据、命中检测、
+  端点圆柄、段滑移与箭头 tip 坐标均不变。
+- `insetPathEndsAsym` 边界：单段两端退让和 ≥ 段长时返回空（绝不反转方向）；
+  多段默认每端最多收缩到首/末段长、不越相邻拐点；曲线（flatten 采样）按
+  路径逐段退让（`crossCorners`），避免短采样弦钳制不足。
+- 箭头始终绘制；首/末段过短由端点留隙与上述退让控制视觉挤压。线上文字
+  镂空只切线身，不切箭头。
 
 ## 6. 线上文字
 
@@ -221,6 +250,8 @@ pointerup
 | `lineAxisMessage.ts`  | 轴消息判定（纯派生）与端口平移（纯函数）                 |
 | `lineAxisResize.ts`   | 轴宿主缩放后的端口重写（加长保高度）                     |
 | `lineActionBar.ts`    | 连线操作栏样式项（含「文字位置」选项表）                 |
+| `lineArrowGeom.ts`    | 十态箭头几何/绘制 + 线尾退让（纯几何与 PIXI 绘制）       |
+| `lineStroke.ts`       | 线身描边：直线 / ELBOWED 圆角 / 虚线切分                 |
 
 ## 9. 挂账
 
@@ -239,7 +270,7 @@ pointerup
 ### 10.1 样式
 
 - ActionBar 线型/箭头/颜色切换（popover 多级控件，docs/12 §5）。
-- 菱形箭头、虚线、线宽四档 1/2/4/8。
+- 十态箭头：开/实心/菱形 + 空心三角/空心菱形 + ER 四种鸦爪；虚线、线宽四档 1/2/4/8。
 - 选中态：端点圆点（实心蓝 + 白描边）、段中点蓝条胶囊、hover 放大。
 
 ### 10.2 选中态
@@ -269,4 +300,5 @@ pointerup
 - 段滑移落库 `{points, pinned:true}`；端点重锚定/切回 ELBOWED 时复位 pinned
   （切到直线/曲线不动 points 与 pinned）。
 - 两端视觉留隙：`LINE_END_GAP = 5` 世界像素；stroke/箭头/镂空走收缩后视觉路径，
-  points/命中/段滑移/hover/文字 ratio 语义不动。
+  线身再按箭头尾部退让（空心/ER 带圆不穿线）；points/命中/段滑移/hover/文字
+  ratio 语义不动。
