@@ -142,7 +142,7 @@ export function Toolbar() {
       ref={dockRef}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className="absolute bottom-[calc(1.25rem+var(--spinth-safe-bottom))] left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-visible rounded-full border border-edge bg-surface p-1.5 shadow-dock max-md:bottom-[calc(5rem+var(--spinth-safe-bottom))] max-md:overflow-x-auto md:bottom-[calc(1.25rem+var(--spinth-safe-bottom))] md:max-w-none"
+      className="absolute bottom-[calc(1.25rem+var(--spinth-safe-bottom))] left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-edge bg-surface p-1.5 shadow-dock max-md:bottom-[calc(5rem+var(--spinth-safe-bottom))] md:bottom-[calc(1.25rem+var(--spinth-safe-bottom))]"
     >
       {tools.map((t, i) => {
         const active = cursorMode === t.mode;
