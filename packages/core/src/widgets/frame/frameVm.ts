@@ -14,8 +14,11 @@ import {
   FRAME_TITLE_FONT,
   FRAME_TITLE_MIN_SIZE,
   frameHitTest,
+  frameLaneLayout,
+  frameLanesEqual,
   frameTitleRect,
   truncateTitle,
+  type IFrameLaneLayout,
 } from './frameGeometry';
 import {
   pointInRotatedRect,
@@ -39,9 +42,12 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
   /** 背景/边框/分隔线共用一块 Graphics（全量重绘 = clear + 重画） */
   private readonly g = new Graphics();
   private titleText: Text | null = null;
+  /** 各泳道标题 Text（按 lanes 下标；编辑某道时只清该槽位） */
+  private laneTexts: Array<Text | null> = [];
   /** 编辑态开关（descriptor onEnter/onExit 闭包直调，SYMBOL 同模式）：进编辑
    *  清出画布标题 + 编辑期 render 早退；退出自 refresh 全量恢复 */
   private _titleEditing = false;
+  private _editingLane: number | null = null;
   /** 渲染时主题版本（SYMBOL 同款守卫）：缺省标题色随带底/主题，setTheme 的
    *  refreshAll 走 render(state,state)，无守卫会被快速路径吞掉 */
   private renderedThemeVer = 0;
@@ -76,14 +82,36 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     markRender();
   }
 
+  /** 泳道标题编辑态：只隐藏该道画布文字，池标题与其他泳道照常；退出 refresh 恢复 */
+  setEditingLane(index: number | null): void {
+    if (this._editingLane === index) return;
+    this._editingLane = index;
+    if (index === null) {
+      this.refresh();
+      return;
+    }
+    const lane = this.laneTexts[index];
+    if (lane) {
+      lane.destroy();
+      this.laneTexts[index] = null;
+    }
+    markRender();
+  }
+
   override render(prev: FrameData & IRect, next: FrameData & IRect): void {
     // 编辑期早退：编辑器 DOM 独占标题视觉，落库触发的重绘全免（SYMBOL 同款红线：
     // 短路只能放 render 内，setState/onStateChanged$ 广播链不受影响）
-    if (this._titleEditing) {
+    if (this._titleEditing || this._editingLane !== null) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
       return;
     }
     const hasTitle = (next.title ?? '').length > 0;
+    // 泳道文字节点齐备性：某道编辑中销毁过，退出 refresh 必须走全量重建
+    const laneTextsReady =
+      next.headerSide !== 'left' ||
+      !next.lanes ||
+      next.lanes.length < 2 ||
+      next.lanes.every((t, i) => t.length === 0 || this.laneTexts[i] !== null);
     // 纯平移快速路径：样式键全未变只改 root 变换；有标题时要求 titleText 存在
     // （编辑退出销毁后强制全量重建）
     if (
@@ -95,10 +123,12 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       prev.borderStyle === next.borderStyle &&
       prev.headerSide === next.headerSide &&
       prev.titleColor === next.titleColor &&
+      frameLanesEqual(prev.lanes, next.lanes) &&
       prev.width === next.width &&
       prev.height === next.height &&
       this.renderedThemeVer === textThemeVersion() &&
-      (!hasTitle || this.titleText !== null)
+      (!hasTitle || this.titleText !== null) &&
+      laneTextsReady
     ) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
       return;
@@ -108,6 +138,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     const borderWidth = next.borderWidth ?? 1;
     // 边框色缺省 = 常量 FRAME_DEFAULT_BORDER（§2.1 写死不自适应；坏值兜底防 NaN 色）
     const strokeColor = hexToNum(resolveFrameBorderColor(next));
+    const layout = frameLaneLayout(next.width, next.height, side, next.lanes);
 
     this.g.clear();
     // 底：fill 'none' 不画（无底只有边框的标注框语义）
@@ -123,14 +154,24 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
         this.g.rect(0, 0, next.width, next.height).stroke();
       }
     }
-    // 带沿分隔线（§3.4）：top 带画底边线、left 带画右边线——泳道「行」的视觉
-    // 分隔；恒画（borderStyle none 时仍是结构分隔），色同边框
-    this.drawSeparator(side, next.width, next.height, strokeColor);
+    if (layout) {
+      // 多泳道：池/泳道两列右边线 + 各道间水平线（specs/bpmn.md §3.3）
+      this.drawLaneSeparators(layout, next.width, next.height, strokeColor);
+    } else {
+      // 带沿分隔线（§3.4）：top 带画底边线、left 带画右边线——泳道「行」的视觉
+      // 分隔；恒画（borderStyle none 时仍是结构分隔），色同边框
+      this.drawSeparator(side, next.width, next.height, strokeColor);
+    }
 
     // 标题：单行左对齐、带内垂直居中，超出可用宽截断（退化尺寸不画不抛错）
     this.destroyTitle();
-    if (hasTitle && next.width >= FRAME_TITLE_MIN_SIZE && next.height >= FRAME_TITLE_MIN_SIZE) {
-      const titleRect = frameTitleRect(next.width, next.height, side);
+    this.destroyLaneTexts();
+    const hasLaneTitle = !!layout && layout.laneRects.some((l) => l.title.length > 0);
+    if (
+      (hasTitle || hasLaneTitle) &&
+      next.width >= FRAME_TITLE_MIN_SIZE &&
+      next.height >= FRAME_TITLE_MIN_SIZE
+    ) {
       const color = resolveFrameTitleColor(next);
       const measurer = createCanvasMeasurer();
       const measureStyle = {
@@ -139,17 +180,24 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
         lineHeight: 1,
         color,
       };
-      const visible = truncateTitle(next.title ?? '', titleRect.width, (s) =>
-        measurer.measure(s, measureStyle),
-      );
-      this.titleText = new Text({
-        text: visible,
-        style: { fontFamily: 'sans-serif', fontSize: FRAME_TITLE_FONT, fill: hexToNum(color) },
-      });
-      // anchor (0, 0.5)：垂直中线对 titleRect 中线（左对齐从 PAD 起）
-      this.titleText.anchor.set(0, 0.5);
-      this.titleText.position.set(titleRect.x, titleRect.y + titleRect.height / 2);
-      this.root.addChild(this.titleText);
+      const measure = (s: string): number => measurer.measure(s, measureStyle);
+      if (hasTitle) {
+        const poolRect = layout
+          ? layout.poolTitleRect
+          : frameTitleRect(next.width, next.height, side);
+        this.titleText = this.createTitleNode(next.title ?? '', poolRect, color, measure);
+      }
+      if (layout) {
+        for (const lane of layout.laneRects) {
+          if (!lane.title) continue;
+          this.laneTexts[lane.index] = this.createTitleNode(
+            lane.title,
+            lane.titleRect,
+            color,
+            measure,
+          );
+        }
+      }
     }
 
     this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
@@ -193,9 +241,52 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     }
   }
 
+  /** 多泳道分隔线：池/泳道两列右边线 + 各道间水平线（不出容器边界） */
+  private drawLaneSeparators(layout: IFrameLaneLayout, w: number, h: number, color: number): void {
+    const a = Math.min(layout.laneHeaderX, w);
+    const b = Math.min(layout.laneHeaderX + layout.laneHeaderWidth, w);
+    this.g.setStrokeStyle({ width: 1, color });
+    for (const x of a === b ? [a] : [a, b]) {
+      if (x > 0 && x < w) this.g.moveTo(x, 0).lineTo(x, h).stroke();
+    }
+    if (a >= w) return;
+    for (const y of layout.dividerYs) {
+      if (y <= 0 || y >= h) continue;
+      this.g.moveTo(a, y).lineTo(w, y).stroke();
+    }
+  }
+
+  /** 单行标题节点（池/泳道共用）：左对齐、垂直中线对齐，超出截断 */
+  private createTitleNode(
+    text: string,
+    rect: IRect,
+    color: string,
+    measure: (s: string) => number,
+  ): Text {
+    const visible = truncateTitle(text, rect.width, measure);
+    const node = new Text({
+      text: visible,
+      style: { fontFamily: 'sans-serif', fontSize: FRAME_TITLE_FONT, fill: hexToNum(color) },
+    });
+    node.anchor.set(0, 0.5);
+    node.position.set(rect.x, rect.y + rect.height / 2);
+    this.root.addChild(node);
+    return node;
+  }
+
   private destroyTitle(): void {
     this.titleText?.destroy();
     this.titleText = null;
+  }
+
+  private destroyLaneTexts(): void {
+    for (const t of this.laneTexts) t?.destroy();
+    this.laneTexts = [];
+  }
+
+  override dispose(): void {
+    this.destroyLaneTexts();
+    super.dispose();
   }
 
   // —— 命中/几何：标题带 ∪ 边框环（§3.3；旋转恒 0） ——
@@ -213,7 +304,13 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       Math.max(FRAME_HIT_EDGE / scale, FRAME_HIT_EDGE),
       FRAME_HIT_EDGE_MAX,
     );
-    return frameHitTest({ x: p.x, y: p.y }, rect, this.state.headerSide ?? 'top', edgeWorld);
+    return frameHitTest(
+      { x: p.x, y: p.y },
+      rect,
+      this.state.headerSide ?? 'top',
+      edgeWorld,
+      this.state.lanes,
+    );
   }
 
   override hitTestRect(r: Rectangle): boolean {

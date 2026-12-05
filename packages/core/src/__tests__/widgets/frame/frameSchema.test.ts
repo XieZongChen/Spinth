@@ -26,6 +26,7 @@ describe('FrameSchema', () => {
     expect('borderWidth' in parsed).toBe(false);
     expect('headerSide' in parsed).toBe(false);
     expect('titleColor' in parsed).toBe(false);
+    expect('lanes' in parsed).toBe(false);
   });
 
   it('显式值透传：headerSide left / fill none / 虚线边框', () => {
@@ -52,6 +53,17 @@ describe('FrameSchema', () => {
       headerSide: 'left',
       titleColor: '#ededf2',
     });
+  });
+
+  it('lanes：2..8 条 64 字内字符串；>8 / 单条 >64 拒绝', () => {
+    const base = { id: 'f1', type: 'FRAME' as const, zOrder: 'a0' };
+    const parsed = FrameSchema.parse({ ...base, lanes: ['销售', '财务'] });
+    expect(parsed.lanes).toEqual(['销售', '财务']);
+    expect(FrameSchema.parse({ ...base, lanes: [] }).lanes).toEqual([]);
+    expect(() =>
+      FrameSchema.parse({ ...base, lanes: Array.from({ length: 9 }, () => 'x') }),
+    ).toThrow();
+    expect(() => FrameSchema.parse({ ...base, lanes: ['x'.repeat(65)] })).toThrow();
   });
 
   it('headerSide 只认 top/left；borderStyle 只认三值；type 字面量锁', () => {

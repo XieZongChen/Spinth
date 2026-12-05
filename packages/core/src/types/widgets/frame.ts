@@ -23,5 +23,9 @@ export const FrameSchema = z.object({
    *  白底深字/深底浅字，defaultTextColorForFill 同源——「主题墨色」仅在
    *  无填充对画布时成立） */
   titleColor: z.string().optional(),
+  /** 子泳道标题列表（specs/bpmn.md §3，optional 无 default，旧文档零迁移）：
+   *  仅在 headerSide === 'left' 且长度 ≥ 2 时生效——在左侧池标题带右侧增绘次级
+   *  泳道表头带与等分水平分隔线；容器仍是单层 parentId 归属，不引入嵌套 */
+  lanes: z.array(z.string().max(64)).max(8).optional(),
 });
 export type FrameData = z.infer<typeof FrameSchema>;

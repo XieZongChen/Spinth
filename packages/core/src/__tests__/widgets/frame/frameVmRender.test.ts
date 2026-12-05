@@ -21,6 +21,8 @@ const state = {
 /** titleText 是 root 上唯一非 Graphics 子节点（symbolVmRender.labelOf 同款口径） */
 const titleOf = (vm: FrameVm): Text | undefined =>
   vm.root.children.find((c) => !(c instanceof Graphics)) as Text | undefined;
+const textsOf = (vm: FrameVm): Text[] =>
+  vm.root.children.filter((c): c is Text => c instanceof Text);
 
 describe('标题渲染（§3.2/§3.4）', () => {
   it('有标题：root 上挂 Text；空标题不挂', () => {
@@ -92,6 +94,57 @@ describe('setTitleEditing 编辑期节能早退（§4.10，SYMBOL 同模式）',
     vm.setTitleEditing(false);
     expect(titleOf(vm)).toBeDefined();
     expect(titleOf(vm)!.text).toBe('新标题');
+  });
+});
+
+describe('多泳道渲染（specs/bpmn.md §3.3）', () => {
+  const laneState = { ...state, headerSide: 'left' as const, lanes: ['销售', '财务'] };
+
+  it('两泳道：池标题 + 两道泳道标题共 3 个 Text', () => {
+    const vm = new FrameVm();
+    vm.setState({ ...laneState });
+    vm.flushUpdate();
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售', '财务']);
+  });
+
+  it('setEditingLane：只隐藏目标道，退出 refresh 全量恢复', () => {
+    const vm = new FrameVm();
+    vm.setState({ ...laneState });
+    vm.flushUpdate();
+    vm.setEditingLane(1);
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售']);
+    vm.setEditingLane(null);
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售', '财务']);
+  });
+
+  it('setTitleEditing 只隐藏池标题，泳道标题保留', () => {
+    const vm = new FrameVm();
+    vm.setState({ ...laneState });
+    vm.flushUpdate();
+    vm.setTitleEditing(true);
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['销售', '财务']);
+    vm.setTitleEditing(false);
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售', '财务']);
+  });
+
+  it('lanes 变化走全量重画；同 lanes 纯平移仍快速路径', () => {
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'left' });
+    vm.flushUpdate();
+    vm.root.scale.set(2);
+    vm.setState({ ...state, headerSide: 'left', x: 140 });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(2); // 同 lanes 纯平移
+    vm.setState({ ...state, headerSide: 'left', lanes: ['A', 'B'] });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(1); // lanes 变化全量
+    vm.root.scale.set(2);
+    vm.setState({ ...state, headerSide: 'left', x: 150, lanes: ['A', 'B'] });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(2);
+    vm.setState({ ...state, headerSide: 'left', lanes: ['A', 'B', 'C'] });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(1);
   });
 });
 
