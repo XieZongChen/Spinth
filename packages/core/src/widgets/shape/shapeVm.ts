@@ -1,9 +1,8 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
-import { contrastRatio } from '../../common/contrast';
 import { hexToNum } from '../../common/color';
-import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
+import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import { outlineAnchor } from './shapeOutline';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
@@ -19,9 +18,11 @@ import {
 // 纯几何单源抽离至 shapeGeometry（-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
 import { drawShapeDetails, drawShapePath } from './shapePath';
-import { resolveShapeStyle } from './shapeStyle';
+import { defaultTextColorForFill, resolveShapeStyle } from './shapeStyle';
 import { drawShapeBadge } from './shapeBadge';
 export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
+// 字色解析单源移至 shapeStyle（shapeBadge / 编辑器同源）；re-export 保旧 import 路径
+export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR } from './shapeStyle';
 
 /** 虚线规格：8px 实线 + 8px 间隔（既有设计视觉规格） */
 const DASH = 8;
@@ -29,23 +30,6 @@ const DASH = 8;
 /** 图形内文字（视觉规格：水平+垂直居中、不随形状缩放——resize 只重排换行） */
 export const SHAPE_TEXT_FONT_SIZE = 16;
 export const SHAPE_LINE_HEIGHT = 1.5;
-export const SHAPE_TEXT_COLOR = '#333333';
-/** 深填充上的默认字色（specs/flowchart-closeout §16：#333333 on #000000 仅
- *  1.66:1——默认字色随填充自适应，与 borderColor 派生色同一「缺省派生」风格） */
-export const SHAPE_TEXT_LIGHT_COLOR = '#ffffff';
-
-/** 默认字色自适应（specs/flowchart-closeout §16）：填充实色且深到 #333333
- *  不达 AA（4.5:1）时切浅色；无填充（文字对画布底）走主题默认
- *  defaultTextColor()（light #333333 / dark #ededf2——文字直对画布与 TEXT
- *  同场景，深色下 #333333 on #1b1b22 仅 1.36:1）。per-实例 textColor 恒优先。 */
-export function defaultTextColorForFill(
-  fill: 'solid' | 'none' | undefined,
-  color: string | undefined,
-): string {
-  if (fill === 'none' || !color) return defaultTextColor();
-  return contrastRatio(SHAPE_TEXT_COLOR, color) >= 4.5 ? SHAPE_TEXT_COLOR : SHAPE_TEXT_LIGHT_COLOR;
-}
-
 /** 排版解析（docs/17 §4 per-实例：override → 图形常量默认；实色填充的字色
  *  不主题化——填充色是实例数据，无填充字色随主题（theme.ts 环境通道）；
  *  per-实例 textColor 优先；缺省字色随填充自适应） */
