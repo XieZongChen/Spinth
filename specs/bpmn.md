@@ -214,7 +214,7 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 
 ### 4.2 可选语义校验（`packages/core/src/widgets/bpmn/bpmnValidate.ts`）
 
-纯函数 `validateBpmnDiagram(widgets: readonly IWidgetSnapshot[]): IBpmnValidationIssue[]`（零写操作、零副作用，不阻塞编辑）：
+纯函数 `validateBpmnDiagram(widgets: readonly IBpmnWidgetSnapshot[]): IBpmnValidationIssue[]`（零写操作、零副作用，不阻塞编辑；快照为扁平 `{ id, type, parentId, shapeType, badge, symbol, dashed, startArrow, endArrow, startNodeId, endNodeId }`）：
 
 | 规则 id                    | 触发条件                                                                                                     | 提示信息                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------ |
@@ -224,9 +224,9 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 | `gateway-branch-count`     | `bpmn-gateway-*` 节点的相连入边数 ≤ 1 且出边数 ≤ 1                                                           | 网关应有至少两条分支或汇聚连线 |
 
 - **UI 轻量入口（按 D7 拍板）**：
-  - 在 BPMN 二级菜单底部（或校验按钮）提供一个「校验流程」动作项，调用只读快照跑 `validateBpmnDiagram`：
-    - 0 条告警 → 通过既有 `Announcer` / 轻 toast 提示「BPMN 校验通过（0 条提示）」；
-    - ≥ 1 条告警 → 弹出紧凑可关闭浮层列出告警条目，点击某条自动选中对应 `widgetIds` 定位，Esc 或点关闭即收起。
+  - BPMN 二级菜单第 4 组 `BPMN_VALIDATE_OPTIONS` 的「校验流程」动作项 → `setDefaultToolOption('bpmn', 'action', 'validate')` → `BpmnService.runValidation()`；
+  - `runValidation` 只读快照跑 `validateBpmnDiagram`，把 `{ issues, checkedAt }` JSON 经 `defaultToolOptions['bpmn'].validation` 推送；画布写入或离开 `bpmn` 模式推空串清面板；
+  - `BpmnValidationPanel`（Board 上）0 条显示 role=status 的「BPMN 校验通过（0 条提示）」轻提示条；≥1 条显示紧凑可关闭列表，点击条目经 `focus` 动作选中对应 `widgetIds` 定位，Esc 或关闭按钮清空；面板 `data-spinth-ui` 且 390px 视口内。
   - 若拍板时希望简化为仅 core 纯函数 + 单测（不加 UI 浮层），则只保留 `validateBpmnDiagram` 导出，UI 入口留二期。
 
 ---

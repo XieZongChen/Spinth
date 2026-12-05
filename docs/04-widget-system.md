@@ -63,7 +63,7 @@ class ShapeService extends DragCreateServiceBase {
 
 - 创建型工具（shape/sticky）继承 `DragCreateServiceBase`：down 记起点 → move 过阈值
   建草稿并跟手 → up 收尾；子类只声明 scope / 默认尺寸 / 阈值语义 / createWidget。
-- 多图元工具（sequence / uml）：一个 `CursorMode` 只能注册一组处理器——
+- 多图元工具（sequence / uml / bpmn）：一个 `CursorMode` 只能注册一组处理器——
   `SequenceService` / `UmlService` 是各自模式的唯一注册者，其 `handlers` 逐成员
   转发到当前图元的服务；图元服务照常继承基类但不注册（`LifelineService.initialize()`
   抛错防误调）；消息种类（同步 / 异步 / 返回）转发到 `lineService.drawHandlers` 并
@@ -478,3 +478,21 @@ UML 类框与 ER 实体表的共用底座（specs/uml-er §4/§5）；工具坞�
   `headerSide === 'top'` 不显示该项。
 - 工具/预设：容器工具、UML 包、时序图组合片段等既有 `createPreset` 行为不变；
   `lanes` 随通用 Yjs / .spinth.zip / 导出管线闭环，无新增资产。
+
+### 8.11 BPMN 工具（B）
+
+BPMN 2.0 核心子集的复合工具（specs/bpmn.md §4），不新增顶层控件类型：
+
+- 单一 `CursorMode 'bpmn'` + 快捷键 B；`BpmnService` 是该模式唯一指针注册者，
+  按 15 种 kind 转发：事件/网关 → `SymbolService.createSymbol`（6 个
+  `bpmn-*` 符号与默认色）；任务/子流程 → 白底黑框 `round-rect` SHAPE（可带
+  `badge`，最小 80×48）；池/双泳道池 → `FrameService` + 预设（按函数引用归属
+  清理，不误杀 UML 包/时序片段）；顺序/消息/关联流 → `LineService` 拉线管线，
+  `presetOnly + ELBOWED` 预设。
+- 工具坞第 14 钮「BPMN (B)」四组二级菜单：事件与网关（6）/ 任务与池泳道（6）/
+  流（3）/ 校验流程动作。任务、池与事件图标全部互异。
+- 可选校验：纯函数 `validateBpmnDiagram` 四条规则（跨池顺序流、同池消息流、
+  缺起止事件、网关分支不足）；`BpmnService` 把 `{ issues, checkedAt }` JSON
+  经 `defaultToolOptions['bpmn'].validation` 推给 React，`Board` 上的
+  `BpmnValidationPanel` 展示通过条 / 告警列表，点击告警选中定位，Esc 或关闭
+  收起；画布写入或离开 BPMN 工具自动清空。只读态工具禁用，校验本身零写操作。
