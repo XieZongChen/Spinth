@@ -66,7 +66,13 @@ export class BoardCommands {
     else if (tool === 'symbol' && key === 'kind') this.ctx.symbolService?.setDefaultSymbol(id);
     else if (tool === 'sequence' && key === 'kind') this.ctx.sequence?.setKind(id);
     else if (tool === 'uml' && key === 'kind') this.ctx.uml?.setKind(id);
-    else if (tool === 'line' && key === 'type')
+    else if (tool === 'bpmn' && key === 'kind') this.ctx.bpmn?.setKind(id);
+    else if (tool === 'bpmn' && key === 'action') {
+      if (id === 'validate') this.ctx.bpmn?.runValidation();
+      else if (id === 'clear-validation') this.ctx.bpmn?.clearValidation();
+    } else if (tool === 'bpmn' && key === 'focus') {
+      this.ctx.bpmn?.focusValidationIssue(Number(id));
+    } else if (tool === 'line' && key === 'type')
       this.ctx.lineService?.setDefaultLineType(id as LineType);
     else if (tool === 'line' && key === 'width')
       this.ctx.lineService?.setDefaultStrokeWidth(Number(id));

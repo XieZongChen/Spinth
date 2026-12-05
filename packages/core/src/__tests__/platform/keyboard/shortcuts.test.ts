@@ -62,6 +62,11 @@ describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
       keys: 'u',
       description: '类图 / ER 工具',
     });
+    expect(DEFAULT_SHORTCUTS.find((d) => d.id === 'tool.bpmn')).toEqual({
+      id: 'tool.bpmn',
+      keys: 'b',
+      description: 'BPMN 工具',
+    });
   });
 
   // esc 的只读豁免不在注册表 allowInReadonly 字段——bind 层硬编码第三参

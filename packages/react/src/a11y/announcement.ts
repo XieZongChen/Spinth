@@ -34,6 +34,7 @@ const TOOL_NAMES: Partial<Record<CursorMode, string>> = {
   frame: '容器',
   sequence: '时序图',
   uml: '类图 / ER',
+  bpmn: 'BPMN',
 } satisfies Record<Exclude<CursorMode, 'cursor'>, string>;
 
 export function announcementFor(

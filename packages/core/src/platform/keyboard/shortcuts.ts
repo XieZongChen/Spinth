@@ -69,6 +69,7 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'tool.sequence', keys: 'q', description: '时序图工具' },
   // 类图 / ER 工具（specs/uml-er §5.1）：U for UML
   { id: 'tool.uml', keys: 'u', description: '类图 / ER 工具' },
+  { id: 'tool.bpmn', keys: 'b', description: 'BPMN 工具' },
   // 视图
   { id: 'view.zoomIn', keys: 'cmd+=', description: '放大', allowInReadonly: true },
   {

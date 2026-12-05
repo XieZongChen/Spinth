@@ -23,6 +23,7 @@ import type { SymbolService } from '../../widgets/symbol/symbolService';
 import type { FrameService } from '../../widgets/frame/frameService';
 import type { CompartmentService } from '../../widgets/compartment/compartmentService';
 import type { UmlService } from '../../widgets/uml/umlService';
+import type { BpmnService } from '../../widgets/bpmn/bpmnService';
 import type { LifelineService } from '../../widgets/sequence/lifelineService';
 import type { SequenceService } from '../../widgets/sequence/sequenceService';
 import type { RectEditorService } from '../../platform/rectEditor/rectEditorService';
@@ -73,6 +74,8 @@ export interface IBoardServices {
   compartment: CompartmentService | null;
   /** UML / ER 工具（specs/uml-er §5） */
   uml: UmlService | null;
+  /** BPMN 工具（specs/bpmn.md §4）：'bpmn' 模式唯一指针注册者 + 可选校验 */
+  bpmn: BpmnService | null;
   sequence: SequenceService | null;
   lifeline: LifelineService | null;
   /** 级联复合查找（specs/sequence-diagram §5.3）：容器钩子 ∪ 激活条随行钩子。

@@ -19,6 +19,7 @@ import { SymbolService } from './widgets/symbol/symbolService';
 import { FrameService } from './widgets/frame/frameService';
 import { CompartmentService } from './widgets/compartment/compartmentService';
 import { UmlService } from './widgets/uml/umlService';
+import { BpmnService } from './widgets/bpmn/bpmnService';
 import { LifelineService } from './widgets/sequence/lifelineService';
 import { SequenceService } from './widgets/sequence/sequenceService';
 import { TextService } from './widgets/text/textService';
@@ -113,6 +114,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   compartment: CompartmentService | null = null;
   /** UML / ER 工具（specs/uml-er §5）：'uml' 模式唯一指针注册者 */
   uml: UmlService | null = null;
+  /** BPMN 工具（specs/bpmn.md §4）：'bpmn' 模式唯一指针注册者 + 可选校验 */
+  bpmn: BpmnService | null = null;
   /** 时序图：'sequence' 模式处理器的唯一注册者（specs/sequence-diagram §7.1） */
   sequence: SequenceService | null = null;
   /** 生命线工具（不注册，由 sequence 转发） */

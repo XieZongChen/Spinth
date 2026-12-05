@@ -109,6 +109,7 @@ export type BoardInternalMember =
   | 'frame'
   | 'compartment'
   | 'uml'
+  | 'bpmn'
   | 'sequence'
   | 'lifeline'
   | 'cascade'

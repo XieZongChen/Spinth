@@ -123,6 +123,22 @@ export {
   UML_KINDS,
 } from './widgets/uml/umlOptions';
 export type { UmlKind } from './widgets/uml/umlOptions';
+// BPMN 工具（specs/bpmn.md §4——工具坞二级菜单单源 + 可选校验纯函数）
+export {
+  BPMN_EVENT_GATEWAY_OPTIONS,
+  BPMN_ACTIVITY_POOL_OPTIONS,
+  BPMN_FLOW_OPTIONS,
+  BPMN_VALIDATE_OPTIONS,
+  BPMN_KINDS,
+} from './widgets/bpmn/bpmnOptions';
+export type { BpmnKind } from './widgets/bpmn/bpmnOptions';
+export { validateBpmnDiagram } from './widgets/bpmn/bpmnValidate';
+export type {
+  BpmnRuleId,
+  IBpmnValidationIssue,
+  IBpmnValidationPayload,
+  IBpmnWidgetSnapshot,
+} from './widgets/bpmn/bpmnValidate';
 // 工具默认参数选项单源（docs/04 §2 工具默认参数节——工具坞二级菜单与 ActionBar 同源）
 export { LINE_TYPE_OPTIONS, LINE_WIDTH_OPTIONS } from './widgets/line/lineService';
 export { PEN_COLOR_OPTIONS, PEN_WIDTH_OPTIONS } from './widgets/pen/penService';

@@ -17,7 +17,8 @@ export type CursorMode =
   | 'org'
   | 'frame'
   | 'sequence'
-  | 'uml';
+  | 'uml'
+  | 'bpmn';
 
 /** 全局指针回调：按 cursorMode 注册，viewport 统一捕获分发（docs/03 §7） */
 export interface IPointerHandlers {

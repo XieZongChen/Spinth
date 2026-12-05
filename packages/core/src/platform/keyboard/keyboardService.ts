@@ -155,6 +155,9 @@ export class KeyboardService extends Disposable {
         case 'tool.uml':
           bind(def.keys, () => this.handlers.setCursorMode('uml'));
           break;
+        case 'tool.bpmn':
+          bind(def.keys, () => this.handlers.setCursorMode('bpmn'));
+          break;
         case 'view.zoomIn':
         case 'view.zoomIn2':
           bind(def.keys, () => this.handlers.zoomIn(), def.allowInReadonly);

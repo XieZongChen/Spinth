@@ -13,6 +13,7 @@ import { TreeService } from '../../widgets/tree/service/treeService';
 import { LifelineService } from '../../widgets/sequence/lifelineService';
 import { SequenceService } from '../../widgets/sequence/sequenceService';
 import { UmlService } from '../../widgets/uml/umlService';
+import { BpmnService } from '../../widgets/bpmn/bpmnService';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 import { countDanglingLines } from '../../widgets/line/linePrune';
 import { ViewportService } from '../../platform/viewport/viewportService';
@@ -216,6 +217,24 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.uml.initialize();
   sdk.uml.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
   sdk.uml.kind$.subscribe((v) => sdk.syncToolOption('uml', 'kind', v));
+
+  // BPMN 工具（specs/bpmn.md §4）：在 UML 之后构造，包装其 drawPolicyProbe
+  // 以保留 UML/时序策略；本服务是 'bpmn' 模式的唯一注册者 + 可选校验
+  sdk.bpmn = new BpmnService(
+    sdk.viewport!,
+    sdk.engine!,
+    sdk.vmEngine!,
+    sdk.history!,
+    sdk.selector!,
+    sdk.symbolService!,
+    sdk.frame,
+    sdk.lineService!,
+    sdk.widgetsChanged$,
+  );
+  sdk.bpmn.initialize();
+  sdk.bpmn.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
+  sdk.bpmn.kind$.subscribe((v) => sdk.syncToolOption('bpmn', 'kind', v));
+  sdk.bpmn.validation$.subscribe((v) => sdk.syncToolOption('bpmn', 'validation', v));
 
   // awareness（docs/10 §3）：仅协同模式（wsProvider 存在）；本地模式零开销
   const wsProvider = sdk.engine!.wsProvider;
