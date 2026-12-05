@@ -5,6 +5,8 @@ import {
   ARROW_LEN,
   ER_ZERO_MANY_INSET,
   ER_ZERO_ONE_INSET,
+  HOLLOW_CIRCLE_INSET,
+  HOLLOW_CIRCLE_RADIUS,
   HOLLOW_DIAMOND_LEN,
   arrowTailInset,
   computeLineArrow,
@@ -27,6 +29,7 @@ const NEW_ARROWS: LineArrow[] = [
   'er-zero-one',
   'er-many',
   'er-zero-many',
+  'hollow-circle',
 ];
 
 describe('arrowTailInset（线尾退让）', () => {
@@ -45,6 +48,10 @@ describe('arrowTailInset（线尾退让）', () => {
     expect(arrowTailInset('er-many')).toBe(0);
     expect(arrowTailInset('er-zero-one')).toBe(20);
     expect(arrowTailInset('er-zero-many')).toBe(18);
+    // BPMN 消息流起点：圆心距 4 + R4，线身停在圆后缘
+    expect(HOLLOW_CIRCLE_RADIUS).toBe(4);
+    expect(HOLLOW_CIRCLE_INSET).toBe(8);
+    expect(arrowTailInset('hollow-circle')).toBe(8);
   });
 });
 
@@ -186,6 +193,20 @@ describe('computeLineArrow 空心族与 ER（4.6）', () => {
     expect(back).toBeCloseTo(ER_ZERO_ONE_INSET, 6);
   });
 
+  it('hollow-circle：R4 圆心距 tip 4，前缘贴 tip、后缘距 tip 8，无 fill', () => {
+    const g = computeLineArrow(A, B, 'hollow-circle');
+    expect(g.fill).toEqual([]);
+    expect(g.outline).toEqual([]);
+    expect(g.polylines).toEqual([]);
+    expect(g.circles).toHaveLength(1);
+    const circle = g.circles[0]!;
+    expect(circle.radius).toBe(4);
+    expect(circle.center.x).toBeCloseTo(96, 6);
+    expect(circle.center.y).toBeCloseTo(0, 6);
+    expect(dist(circle.center, tipOf()) - circle.radius).toBeCloseTo(0, 6);
+    expect(dist(circle.center, tipOf()) + circle.radius).toBeCloseTo(HOLLOW_CIRCLE_INSET, 6);
+  });
+
   it('er-many：鸦爪爪尖贴实体端、向后汇聚 + 鸦爪后短杠', () => {
     const g = computeLineArrow(A, B, 'er-many');
     expect(g.fill).toEqual([]);
@@ -234,7 +255,8 @@ describe('computeLineArrow 空心族与 ER（4.6）', () => {
       for (const arrow of NEW_ARROWS) {
         const g = computeLineArrow(from, to, arrow);
         const all = [...g.fill.flat(), ...g.outline.flat(), ...g.polylines.flat()];
-        expect(all.length, arrow).toBeGreaterThan(0);
+        // hollow-circle 只有 circles（无顶点），图元总数按顶点 + 圆计
+        expect(all.length + g.circles.length, arrow).toBeGreaterThan(0);
         for (const p of all) {
           expect(Number.isFinite(p.x), arrow).toBe(true);
           expect(Number.isFinite(p.y), arrow).toBe(true);

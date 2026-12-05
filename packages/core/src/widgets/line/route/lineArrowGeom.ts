@@ -19,6 +19,9 @@ export const HOLLOW_DIAMOND_LEN = ARROW_LEN * 1.4;
 export const ER_ZERO_ONE_INSET = 20;
 /** ER 零或多：R4 圆心距 14 + 半径；鸦爪汇聚点贴圆前缘，线身停在 18 */
 export const ER_ZERO_MANY_INSET = 18;
+/** 空心圆（BPMN 消息流起点）：R4 圆心距 tip 4，前缘贴 tip；线身退让 8 */
+export const HOLLOW_CIRCLE_RADIUS = 4;
+export const HOLLOW_CIRCLE_INSET = HOLLOW_CIRCLE_RADIUS * 2;
 const LEGACY_LEN = 10;
 const OPEN_ANGLE = Math.PI / 7;
 const SOLID_DIAMOND_LEN = LEGACY_LEN * 1.4;
@@ -60,6 +63,7 @@ const TAIL_INSET: Record<LineArrow, number> = {
   'er-zero-one': ER_ZERO_ONE_INSET,
   'er-many': 0,
   'er-zero-many': ER_ZERO_MANY_INSET,
+  'hollow-circle': HOLLOW_CIRCLE_INSET,
 };
 
 export function arrowTailInset(arrow: LineArrow): number {
@@ -137,6 +141,13 @@ export function computeLineArrow(from: IPt, to: IPt, arrow: LineArrow): ILineArr
           p(HOLLOW_DIAMOND_LEN / 2, -HOLLOW_DIA_HALF),
         ],
       ],
+    };
+  }
+  if (arrow === 'hollow-circle') {
+    // 圆心沿箭向退 4（前缘贴 tip）；只 stroke 不 fill，圆内真正透明
+    return {
+      ...empty(),
+      circles: [{ center: p(HOLLOW_CIRCLE_RADIUS), radius: HOLLOW_CIRCLE_RADIUS }],
     };
   }
   const bar = (along: number): IPt[] => [p(along, ER_BAR_HALF), p(along, -ER_BAR_HALF)];

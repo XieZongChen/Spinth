@@ -64,6 +64,7 @@ const ICON_NAMES: readonly IconName[] = [
   'arrow-dashed-hollow-triangle',
   'arrow-dashed-open',
   'arrow-hollow-diamond',
+  'arrow-hollow-circle',
   'arrow-er-one',
   'arrow-er-zero-one',
   'arrow-er-many',
@@ -173,9 +174,9 @@ function renderIcons(names: readonly IconName[]): SVGSVGElement[] {
 }
 
 describe('Icon 注册表 golden', () => {
-  it('语义名清单逐字不变（128 个）', () => {
-    expect(ICON_NAMES).toHaveLength(128);
-    expect(new Set(ICON_NAMES).size).toBe(128); // 无重名
+  it('语义名清单逐字不变（129 个）', () => {
+    expect(ICON_NAMES).toHaveLength(129);
+    expect(new Set(ICON_NAMES).size).toBe(129); // 无重名
   });
 
   it('每个语义名都渲染出带绘制内容的装饰性 svg', () => {

@@ -60,6 +60,7 @@ export const ARROW_BAR_OPTIONS: IActionBarOption[] = [
   { id: 'er-zero-one', label: 'ER 零或一（0..1）', icon: 'arrow-er-zero-one' },
   { id: 'er-many', label: 'ER 一或多（1..N）', icon: 'arrow-er-many' },
   { id: 'er-zero-many', label: 'ER 零或多（0..N）', icon: 'arrow-er-zero-many' },
+  { id: 'hollow-circle', label: '空心圆', icon: 'arrow-hollow-circle' },
 ];
 
 /** 行高档位（lineHeight per-实例批：倍数语义；TEXT/STICKY 专属，LINE 不暴露）。

@@ -206,12 +206,12 @@ test('UML/ER 箭头族：十项面板、模型落库、undo/redo、刷新持久�
   await createLinkedRects(page);
   await clickLineMid(page, (await lineDoc(page)).points);
 
-  // 起点箭头面板 10 项（既有 4 + UML/ER 6）；390px 下由 Popover 的
-  // max-w + flex-wrap 收纳（10×28 + 9×4 + 16 ≈ 332 < 374 可用宽）
+  // 起点箭头面板 11 项（既有 10 + BPMN 空心圆）；390px 下由 Popover 的
+  // max-w + flex-wrap 收纳（11×28 + 10×4 + 16 = 364 < 374 可用宽）
   const bar = page.locator('[data-spinth-action-bar]');
   await bar.locator('button[aria-label="起点箭头"]').click();
   const panel = page.locator('[data-spinth-popover-panel]');
-  await expect(panel.locator('button[role="menuitemradio"]')).toHaveCount(10);
+  await expect(panel.locator('button[role="menuitemradio"]')).toHaveCount(11);
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
 

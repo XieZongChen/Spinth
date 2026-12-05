@@ -11,7 +11,8 @@ const base = {
   ] as Array<[number, number]>,
 };
 
-/** 4.6 箭头族（specs/uml-er.md §2.1）：十态首尾独立，旧文档默认值零迁移 */
+/** 箭头族（specs/uml-er.md §2.1、specs/bpmn.md §2.3）：十一态首尾独立，
+ *  旧文档默认值零迁移 */
 const ALL_ARROWS: LineArrow[] = [
   'none',
   'arrow',
@@ -23,10 +24,11 @@ const ALL_ARROWS: LineArrow[] = [
   'er-zero-one',
   'er-many',
   'er-zero-many',
+  'hollow-circle',
 ];
 
 describe('LineSchema 箭头枚举', () => {
-  it('十态首尾独立放行', () => {
+  it('十一态首尾独立放行', () => {
     for (const arrow of ALL_ARROWS) {
       const d = LineSchema.parse({ ...base, startArrow: arrow, endArrow: arrow });
       expect(d.startArrow, arrow).toBe(arrow);

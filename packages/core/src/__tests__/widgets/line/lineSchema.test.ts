@@ -65,3 +65,29 @@ describe('LineSchema 两端标签（specs/uml-er.md §3.1）', () => {
     expect('endLabel' in line).toBe(false);
   });
 });
+
+describe('LineSchema 空心圆箭头（specs/bpmn.md §2.3）', () => {
+  const base = {
+    id: 'l1',
+    type: 'LINE' as const,
+    zOrder: 'a',
+    points: [
+      [0, 0],
+      [10, 0],
+    ] as Array<[number, number]>,
+  };
+
+  it('hollow-circle 首尾独立放行', () => {
+    const line = LineSchema.parse({
+      ...base,
+      startArrow: 'hollow-circle',
+      endArrow: 'hollow-circle',
+    });
+    expect(line.startArrow).toBe('hollow-circle');
+    expect(line.endArrow).toBe('hollow-circle');
+  });
+
+  it('未知箭头值仍拒', () => {
+    expect(() => LineSchema.parse({ ...base, startArrow: 'circle' })).toThrow();
+  });
+});

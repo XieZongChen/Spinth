@@ -32,7 +32,7 @@ export const svgIcon = (draw: ReactNode): SvgIconCmp =>
     );
   };
 
-/** 自绘图标表（69 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
+/** 自绘图标表（70 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
  *  时序图件 / 符号控件——造型与 core lineMath 绘制语义一致。与 lucide 表合并成
  *  完整注册表的是 Icon.tsx。 */
 export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
@@ -149,6 +149,13 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
     <>
       <line x1="3" y1="12" x2="7.2" y2="12" />
       <path d="M21 12 L14.6 7.8 L7.2 12 L14.6 16.2 Z" />
+    </>,
+  ),
+  // BPMN 消息流起点（specs/bpmn.md §2.3）：左线接到圆前缘，圆内不穿线
+  'arrow-hollow-circle': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="12" y2="12" />
+      <circle cx="16" cy="12" r="4" />
     </>,
   ),
   'arrow-er-one': svgIcon(

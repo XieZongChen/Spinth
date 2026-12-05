@@ -18,6 +18,8 @@ export const LineArrowSchema = z.enum([
   'er-zero-one',
   'er-many',
   'er-zero-many',
+  // BPMN 消息流起点空心圆（specs/bpmn.md §2.3）：R4 圆前缘贴 tip，线身退让 8
+  'hollow-circle',
 ]);
 export type LineArrow = z.infer<typeof LineArrowSchema>;
 

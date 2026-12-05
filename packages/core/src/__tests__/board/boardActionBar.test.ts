@@ -261,7 +261,7 @@ describe('buildActionBarSchema 单选分支', () => {
     ]);
     expect(s?.items[0]?.value).toBe('STRAIGHT');
     expect(s?.items.find((i) => i.id === 'dashed')?.kind).toBe('toggle');
-    // 4.6 箭头族：起/终共用十态选项，顺序固定（specs/uml-er.md §2.1）
+    // 箭头族：起/终共用十一态选项，顺序固定（specs/uml-er.md §2.1、specs/bpmn.md §2.3）
     expect(s?.items.find((i) => i.id === 'startArrow')?.options?.map((o) => o.id)).toEqual([
       'none',
       'arrow',
@@ -273,6 +273,7 @@ describe('buildActionBarSchema 单选分支', () => {
       'er-zero-one',
       'er-many',
       'er-zero-many',
+      'hollow-circle',
     ]);
     // 文字位置 + 两端标签入口（specs/sequence-diagram §4.9 / specs/uml-er.md §3.2）：
     // 缺省 = 线上（选项 id on，经 styleCommands 转写为 textSide: undefined）；当前值
