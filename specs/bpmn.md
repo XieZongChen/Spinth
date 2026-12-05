@@ -354,3 +354,42 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 - 行数 / 棘轮：`frameService` 391、`frameVm` 372、`frameGeometry` 252、
   `frameTitleEditor` 208、`frameActionBar` 86、`styleCommands` 124；均 < 400；
   `as unknown as` 85/85 不增。
+- 行数 / 棘轮：`frameService` 391、`frameVm` 372、`frameGeometry` 252、
+  `frameTitleEditor` 208、`frameActionBar` 86、`styleCommands` 124；均 < 400；
+  `as unknown as` 85/85 不增。
+
+### 批次 3（批次 2 补修 + BPMN 工具与可选校验）
+
+- 提交：`a228dd0`（批次 2 两处编辑态 bug + 规格重复行）、`10aef53`（docs/04/09/12
+  - specs §4.2）、`9090b64`（BPMN 核心模式 + 校验）、`a20386b`（首屏预算
+    476,160 → 481,280）、`45e8c4f`（工具坞 / 图标 / 校验面板）、`9f40e94`
+    （200% 文本缩放工具坞溢出修正）。
+- 项 0：空泳道（`['销售', '']`）编辑退出后画布空白——laneTextsReady 由
+  `!== null` 改 `Boolean(...)`，空槽位 undefined 不再误判就绪；泳道名提交前
+  `clampSingleLineLabel(text, FRAME_LANE_TITLE_MAX_CHARS = 64)` 折单行截断，
+  超长/换行不再触发 ZodError；两处均有单测复现。
+- BPMN 模式：`CursorMode 'bpmn'` + B 快捷键；`BPMN_*_OPTIONS` 15 种 kind
+  （事件/网关 6、任务/池 6、流 3）+ 校验动作；`BpmnService` 唯一注册，符号
+  createSymbol、任务 SHAPE（round-rect + badge + 最小 80×48）、池 FRAME 预设
+  按函数引用归属清理、流 presetOnly/ELBOWED；drawPolicyProbe 链式包装 UML/时序
+  并在 dispose 只摘自身。
+- 校验：纯函数 `validateBpmnDiagram` 四条规则（跨池顺序流 / 同池消息流 /
+  缺起止事件 / 网关分支不足），池只认存活 FRAME；`BpmnService.runValidation`
+  推 `{issues, checkedAt}` JSON 到 `defaultToolOptions['bpmn'].validation`，
+  写入或离开模式清空。`BpmnValidationPanel` 0 条 role=status 通过条，多条可点
+  定位，Esc/关闭清空；文件 105 行。
+- 工具坞：第 14 钮 BPMN (B) 四组菜单；新增 8 个自绘图标（bpmn、bpmn-check、
+  bpmn-task / user-task / service-task / subprocess、bpmn-pool / pool-lanes），
+  icon golden 129 → **137**。200% rem 下 14 钮工具坞改 `overflow-x-auto` +
+  视口 max-w，Z2 不再越界（390px 行为不变）。
+- 验证：`pnpm verify:log` 全绿 **109.92s**；core 1944 → **1973 tests**（+29：
+  bpmnOptions 6 + bpmnValidate 11 + bpmnCreate 4 + bpmnService 6 + 项 0 两例）；
+  react 99 → **104 tests**（+5：校验面板 3 + 工具坞 BPMN 2）；定向 E2E
+  container + toolbarMenu + mobile **38/38**；a11yLayout + umlEr + sequence
+  **24/24**；mobile 复跑 9/9；`BoardPublicApi` 仍 71。
+- 体积：首屏 gzip 474,805 → **477,987**（+3,182 B）；预算按 docs/16 §7 功能增量
+  由 476,160 上调至 **481,280 B（470 KiB）**，最终体积仍在档内。
+- 行数 / 棘轮：`bpmnService` 188、`bpmnOptions` 155、`bpmnValidate` 132、
+  `bpmnCreateService` 94、`BpmnValidationPanel` 105、`toolbarCompositeTools`
+  211、`Toolbar` 238、`boardCommands` 324、`svgIcons` 360、
+  `bpmnIcons` 51；均 < 400；`as unknown as` 85/85 不增。
