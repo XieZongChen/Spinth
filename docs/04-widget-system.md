@@ -193,22 +193,22 @@ VmEngine.initialize():
 
 ## 8. 控件清单
 
-| 控件        | 说明                                                                                                                  |
-| ----------- | --------------------------------------------------------------------------------------------------------------------- |
-| SHAPE       | 20 型形状（四基础 + 16 扩展），图形内文字，默认 rect                                                                  |
-| STICKY      | 便签，共享文本测量/渲染管线                                                                                           |
-| TEXT        | 富文本，三态模型（docs/07）                                                                                           |
-| LINE        | 直线/正交/曲线，锚定、箭头、线上文字、quick-add（docs/08）                                                            |
-| PEN         | 画笔，60ms 采样，points 增量写                                                                                        |
-| IMAGE       | 图片，本地资产引用 + 失败回退 data URL（docs/19）                                                                     |
-| SYMBOL      | 符号：内置矢量图标 + 外置单行标签（§8.4，specs/symbol-widget）                                                        |
-| FRAME       | 容器：标题带 + 背景 + 边框，子元素 parentId 归属/级联（specs/container-frame）；也是时序图组合片段的预设底座（§8.8）  |
-| LIFELINE    | 时序图生命线：参与者头（矩形 / 小人）+ 竖直虚线轴（§8.5，specs/sequence-diagram）                                     |
-| ACTIVATION  | 时序图激活条：贴在生命线轴上的恒宽细条，随生命线走（§8.7，specs/sequence-diagram）                                    |
-| COMPARTMENT | 分栏控件：UML 类框（构造型 + 标题 + 1~3 栏）/ ER 实体表（表头 + PK/FK 字段行），逐栏 plain 编辑（§8.9，specs/uml-er） |
-| MIND_MAP    | 脑图，节点级选中/拖拽重排/快捷键（docs/11）                                                                           |
-| ORG_CHART   | 组织架构图，层级对齐布局/正交总线/折叠（docs/22）                                                                     |
-| ERASER      | 纯工具型，无 Model/Vm；只擦 PEN，分段擦除（§8.1）                                                                     |
+| 控件        | 说明                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SHAPE       | 20 型形状（四基础 + 16 扩展），图形内文字，默认 rect                                                                                                               |
+| STICKY      | 便签，共享文本测量/渲染管线                                                                                                                                        |
+| TEXT        | 富文本，三态模型（docs/07）                                                                                                                                        |
+| LINE        | 直线/正交/曲线，锚定、箭头、线上文字、quick-add（docs/08）                                                                                                         |
+| PEN         | 画笔，60ms 采样，points 增量写                                                                                                                                     |
+| IMAGE       | 图片，本地资产引用 + 失败回退 data URL（docs/19）                                                                                                                  |
+| SYMBOL      | 符号：内置矢量图标 + 外置单行标签（§8.4，specs/symbol-widget）                                                                                                     |
+| FRAME       | 容器：标题带 + 背景 + 边框，子元素 parentId 归属/级联（specs/container-frame）；可选 lanes 多泳道（specs/bpmn.md §3，§8.10）；也是时序图组合片段的预设底座（§8.8） |
+| LIFELINE    | 时序图生命线：参与者头（矩形 / 小人）+ 竖直虚线轴（§8.5，specs/sequence-diagram）                                                                                  |
+| ACTIVATION  | 时序图激活条：贴在生命线轴上的恒宽细条，随生命线走（§8.7，specs/sequence-diagram）                                                                                 |
+| COMPARTMENT | 分栏控件：UML 类框（构造型 + 标题 + 1~3 栏）/ ER 实体表（表头 + PK/FK 字段行），逐栏 plain 编辑（§8.9，specs/uml-er）                                              |
+| MIND_MAP    | 脑图，节点级选中/拖拽重排/快捷键（docs/11）                                                                                                                        |
+| ORG_CHART   | 组织架构图，层级对齐布局/正交总线/折叠（docs/22）                                                                                                                  |
+| ERASER      | 纯工具型，无 Model/Vm；只擦 PEN，分段擦除（§8.1）                                                                                                                  |
 
 ### 8.1 橡皮
 
@@ -454,3 +454,27 @@ UML 类框与 ER 实体表的共用底座（specs/uml-er §4/§5）；工具坞�
   （class/interface/entity）、`FrameService.handlers`（package）或
   `LineService.drawHandlers`（10 种关系）。离开模式或切走 package 清 FRAME 预设；
   关系使用 `presetOnly` 拉线策略，普通件不被消息落定取消。
+
+### 8.10 容器（FRAME）与多泳道
+
+容器图元（specs/container-frame）的 `lanes` 多泳道扩展（specs/bpmn.md §3）：
+
+- 数据：`lanes` optional（`z.array(z.string().max(64)).max(8)`，无 default）——旧
+  文档零迁移；仅 `headerSide === 'left'` 且长度 ≥ 2 时生效，其余情况保持单列
+  112px 左表头，渲染 / 命中 / 池标题编辑 / `container-sample` 逐像素不变。
+- 双列头几何：池表头 `FRAME_POOL_HEADER_WIDTH = 88`、次级泳道表头
+  `FRAME_LANE_HEADER_WIDTH = 88`（两列合计 176px）；泳道按容器高度等分，
+  池/泳道标题均水平左对齐、垂直居中，单行超出按字素截断加省略号；分隔线为
+  池/泳道两列右边线 + 各泳道间水平线（从泳道表头右缘贯通到容器右缘）。
+- 命中：池标题带 ∪ 泳道表头带 ∪ 边框环；泳道内部空白仍不拦截指针（拖入/
+  点选子元素丝滑无阻）。内部只看 `parentId` 归属，泳道只是同一池内的几何
+  分组，不引入嵌套容器。
+- 编辑：池标题与各泳道标题都走 `EditingService` plain 内核（`nodeKey 'title'`
+  / `'lane:i'`；单行、Enter 提交、Esc 丢弃、点外 blur 提交、空名保留）；编辑
+  某道时只隐藏该道的画布文字，其余标题正常；编辑框 `getRect` 取对应标题矩形
+  并加世界坐标 `d.x / d.y`。
+- ActionBar：`headerSide === 'left'` 显示「泳道」popover（1 / 2 / 3 / 4）；
+  1 = 清 `lanes` 回单泳道，2–4 保留已有名称、缺省补 `泳道 N`，单步撤销；
+  `headerSide === 'top'` 不显示该项。
+- 工具/预设：容器工具、UML 包、时序图组合片段等既有 `createPreset` 行为不变；
+  `lanes` 随通用 Yjs / .spinth.zip / 导出管线闭环，无新增资产。

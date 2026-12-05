@@ -152,13 +152,15 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 
 ### 3.2 纯几何与命中（`packages/core/src/widgets/frame/frameGeometry.ts`）
 
-- 常量：`FRAME_LANE_HEADER_WIDTH = 28`（次级泳道表头列宽，与左侧池表头同尺度）。
+- 常量（沿用 `headerSide: 'left'` 既有水平表头风格，不旋转文字，与 `PlainTextKernel` 编辑框逐像素对齐）：
+  - 单泳道（无 `lanes` 或 `lanes.length < 2`）：保持既有 `FRAME_HEADER_LEFT = 112` 不变（旧容器与 `container-sample` 逐像素零变化）；
+  - 多泳道（`headerSide === 'left'` 且 `lanes.length >= 2`）：池表头列宽 `FRAME_POOL_HEADER_WIDTH = 88`，次级泳道表头列宽 `FRAME_LANE_HEADER_WIDTH = 88`（两列合计 176px，每列可完整容纳 4–5 个汉字并支持省略号截断）。
 - 纯函数 `frameLaneLayout(width, height, headerSide, lanes)`:
   - 当 `headerSide !== 'left'` 或 `!lanes || lanes.length < 2` 时返回 `null`（既有单层容器行为 100% 不变）；
   - 否则返回：
-    - `poolHeaderRect`：`{ x: 0, y: 0, width: FRAME_HEADER_LEFT_W, height }`
-    - `laneHeaderX`：`FRAME_HEADER_LEFT_W`，宽 `FRAME_LANE_HEADER_WIDTH`
-    - `laneRects`：按 `lanes.length` 等分 `height`，每条泳道的 `{ index, title, headerRect, bodyRect }`
+    - `poolHeaderRect`：`{ x: 0, y: 0, width: Math.min(FRAME_POOL_HEADER_WIDTH, width), height }`
+    - `laneHeaderX`：`poolHeaderRect.width`，宽 `Math.min(FRAME_LANE_HEADER_WIDTH, Math.max(0, width - laneHeaderX))`
+    - `laneRects`：按 `lanes.length` 等分 `height`，每条泳道的 `{ index, title, headerRect, titleRect, bodyRect }`
     - `dividerYs`：相邻泳道间的 `lanes.length - 1` 条水平分割线 y 坐标（从 `laneHeaderX` 贯通至 `width`）。
 - 命中扩展（`frameHitTest`）：
   - 有多泳道时，命中区 = 池标题带 ∪ **泳道表头带** ∪ 边框环；泳道内部空白仍不拦截指针（拖入/点选子元素丝滑无阻）。
@@ -167,8 +169,8 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 ### 3.3 渲染、编辑与 ActionBar
 
 - **渲染（`FrameVm`）**：
-  - 池标题带右侧画竖直分隔线（`x = laneHeaderX + FRAME_LANE_HEADER_WIDTH`）与 `dividerYs` 水平泳道线（从 `laneHeaderX` 到 `width`）；
-  - 每条泳道在各自 `headerRect` 中心绘制竖排/旋转 `-90°`（或与 `headerSide: 'left'` 既有池标题方向完全一致！）的泳道标题，颜色遵循同一双态对比度护栏；
+  - 池标题带右侧画竖直分隔线（`x = laneHeaderX`）与泳道表头右侧竖直分隔线（`x = laneHeaderX + laneHeaderW`），再画 `dividerYs` 水平泳道线（从 `laneHeaderX` 到 `width`）；
+  - 池标题与各泳道标题均水平左对齐、垂直居中（与 `headerSide: 'left'` 既有方向完全一致），颜色遵循同一双态对比度护栏；
   - 处于泳道标题编辑态时仅隐藏该道画布文字（`setEditingLane(index: number | null)`），不重影。
 - **双击编辑（`FrameTitleEditor` / `FrameService`）**：
   - 双击 `FRAME` 时：先判 `hitFrameLaneHeader(localPt)` → 命中某泳道表头则进 `plain` 编辑该道名称（`nodeKey: 'lane:${i}'`，`Enter` 提交、`Esc` 丢弃、`getRect()` 加世界坐标 `d.x / d.y`）；未命中泳道表头则走既有池标题编辑。
