@@ -432,3 +432,30 @@ export type CompartmentData = z.infer<typeof CompartmentSchema>;
   E2E `textarea.boundingBox()` 落在类框内）、`944bcd5`（createCompartment
   透传 `stereotype`，单测覆盖）、`adb7898`（头区先填底再画圆角 + 底部直角，
   外框 stroke 与分割线最后画；paint 绘制顺序单测）。
+
+### 4.6 终审收尾修正
+
+- 提交：`de3d055`（项 1 整栏裁剪顺序）、`b8e08bc`（项 2 FRAME 预设归属）、
+  `4b9ba99`（项 3 关系图标/ER 文本）、`d666821`（项 5 最小尺寸）、
+  `4bef010`（项 4 竖直标签偏移）、`3c721c8`（双平台视觉基线）。
+- 项 1：class 分支先算 `sectionClipRect` 并 height<=0 早退，再 addText/mask；
+  paint 单测覆盖第 2 栏在外框下方时不进 textLayer，第 1 栏仍有 mask。
+- 项 2：UmlService 只清 `=== UML_PACKAGE_PRESET`；SequenceService 记录
+  `ownedFramePreset` 只清自身片段预设。两侧单测覆盖外部预设不被切种类、
+  离开模式、dispose 误清，UML 与 sequence 互不误杀。
+- 项 3：新增 `arrow-dashed-hollow-triangle` / `arrow-dashed-open`，图标 golden
+  122；implement/depend 换虚线图标，ER 四项改 1:1 / 1:N / 0..1:N（text 0:N）/
+  N:M。UML 关系图标唯一性与 ER text 由 umlOptions 单测锁定。
+- 项 4：`endLabelAnchorOf` 支持 boxWidth，法向 halfSpan 投影 + 6；水平线
+  逐像素不变，竖直线为 width/2 + 6。渲染/命中取 sprite 实测宽、编辑框用
+  `estimateEndLabelWidth` 同源；docs/08 §6.1 已同步。
+- 项 5：createCompartment 落库钳到 140×72；0 尺寸仍取 class 200×132 /
+  entity 220×120。
+- 视觉：darwin 2/2；linux `--update` 首轮 12/13（Vite 首次 optimize 触发整页
+  reload 打断 delay），visual ready 增加一次主动 reload、delay 拖拽增步后，
+  `--stability` 两轮均 **13/13**，15 张 SHA-256 逐字节全等；30 张基线齐全。
+- 验证：`pnpm verify:log` 全绿 **94.73s**；core **1883 → 1890 tests**（+7）；
+  react **99 tests**；定向 E2E 12/12（umlEr + toolbarMenu）与 26/26
+  （compartment + lineEndLabel + mobile + a11yLayout）；本地 visual 13/13。
+- 体积：首屏 gzip 471783 → **472007**（+224 B），预算 476160 B 不变。
+  `as unknown as` 85/85；最大改动文件 `sequenceService` 293 行，均 < 400。
