@@ -180,6 +180,9 @@ export function renderCompartmentText(
   if (data.variant === 'class') {
     layout.sectionRects.forEach((rect, section) => {
       if (editingPart === section) return;
+      // 先判定裁剪：整栏落在外框下方时不挂文字（避免无 mask 的文字画到框外）
+      const clip = sectionClipRect(rect, width, height);
+      if (clip.height <= 0) return;
       const node = addText(
         layer,
         data.sections[section] ?? '',
@@ -194,9 +197,6 @@ export function renderCompartmentText(
         },
       );
       if (!node) return;
-      // 栏底/外框底裁剪：手动拉矮与长行折行都不越过分隔线或外框
-      const clip = sectionClipRect(rect, width, height);
-      if (clip.height <= 0) return;
       const mask = new Graphics();
       mask.rect(clip.x, clip.y, clip.width, clip.height).fill({ color: 0xffffff });
       layer.addChild(mask);

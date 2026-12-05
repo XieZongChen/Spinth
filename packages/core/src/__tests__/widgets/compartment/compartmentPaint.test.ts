@@ -70,6 +70,18 @@ describe('drawCompartmentFrame 绘制顺序（审查修正）', () => {
     expect(sectionText!.style.wordWrap).toBe(true);
   });
 
+  it('整栏落在外框下方：不挂文字、不产生无 mask 的越界节点', () => {
+    const layer = new Container();
+    const data2 = { ...data, sections: ['first', 'second'] };
+    const layout = layoutCompartment(data2, 200, 40);
+    renderCompartmentText(layer, data2, layout, null, 40);
+    const texts = layer.children.filter((c): c is Text => c instanceof Text);
+    expect(texts.some((t) => t.text === 'first')).toBe(true);
+    expect(texts.some((t) => t.text === 'second')).toBe(false);
+    const first = texts.find((t) => t.text === 'first')!;
+    expect(first.mask).toBeInstanceOf(Graphics);
+  });
+
   it('头区与底色相同 → 不画头区填充，描边后仍有分割线', () => {
     const calls: string[] = [];
     const g = {
