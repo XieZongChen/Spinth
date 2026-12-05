@@ -107,6 +107,18 @@ describe('多泳道渲染（specs/bpmn.md §3.3）', () => {
     expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售', '财务']);
   });
 
+  it('空泳道编辑为新名后退出：undefined 槽位不算就绪，必须重建 Text', () => {
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'left', lanes: ['销售', ''] });
+    vm.flushUpdate();
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售']);
+    vm.setEditingLane(1);
+    vm.setState({ ...state, headerSide: 'left', lanes: ['销售', '财务'] });
+    vm.flushUpdate();
+    vm.setEditingLane(null);
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售', '财务']);
+  });
+
   it('setEditingLane：只隐藏目标道，退出 refresh 全量恢复', () => {
     const vm = new FrameVm();
     vm.setState({ ...laneState });

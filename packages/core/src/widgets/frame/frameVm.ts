@@ -111,7 +111,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       next.headerSide !== 'left' ||
       !next.lanes ||
       next.lanes.length < 2 ||
-      next.lanes.every((t, i) => t.length === 0 || this.laneTexts[i] !== null);
+      next.lanes.every((t, i) => t.length === 0 || Boolean(this.laneTexts[i]));
     // 纯平移快速路径：样式键全未变只改 root 变换；有标题时要求 titleText 存在
     // （编辑退出销毁后强制全量重建）
     if (

@@ -329,9 +329,6 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 - 行数 / 棘轮：`shapeVm` **359**（<400 且 <365）、`shapeStyle` 62、
   `shapeBadge` 119（<120）、`symbolService` 118、`boardActionBar` 367、
   `lineArrowGeom` 215；`as unknown as` 85/85 不增。
-- 行数 / 棘轮：`shapeVm` **359**（<400 且 <365）、`shapeStyle` 62、
-  `shapeBadge` 119（<120）、`symbolService` 118、`boardActionBar` 367、
-  `lineArrowGeom` 215；`as unknown as` 85/85 不增。
 
 ### 批次 2（FRAME 多泳道）
 

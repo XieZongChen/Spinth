@@ -15,6 +15,8 @@ export const FRAME_HEADER_LEFT = 112;
 /** 多泳道池表头 / 次级泳道表头列宽（specs/bpmn.md §3.2；两列合计 176px） */
 export const FRAME_POOL_HEADER_WIDTH = 88;
 export const FRAME_LANE_HEADER_WIDTH = 88;
+/** 泳道名单项上限（与 FrameSchema.lanes 的 z.string().max(64) 同源） */
+export const FRAME_LANE_TITLE_MAX_CHARS = 64;
 /** 标题左内边距（渲染与编辑同源） */
 export const FRAME_PAD_X = 10;
 /** 标题字号 */

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FrameTitleEditor } from '../../../widgets/frame/frameTitleEditor';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 import { FRAME_TITLE_LINE_HEIGHT } from '../../../widgets/frame/frameGeometry';
+import { clampSingleLineLabel } from '../../../platform/textEngine/labelText';
 
 /** 容器标题 plain 编辑会话（specs/container-frame §4.10）：descriptor 语义、
  *  同值跳过、空标题 keep、Enter 恒提交、只读早退、写过才切撤销项。
@@ -134,6 +135,20 @@ describe('FrameTitleEditor（§4.10）', () => {
     d.onExit?.(false, { discarded: false });
     expect(h.stopCapturing).toHaveBeenCalledTimes(1);
     expect(h.vmCalls).toEqual(['lane:1', 'lane:exit']);
+  });
+
+  it('泳道标题超长/含换行：clampSingleLineLabel 清洗后落库，不抛 ZodError', () => {
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.lanes = ['销售', '财务'];
+    h.editor.enterTitleEdit('f1', { x: 200, y: 200 });
+    const d = h.getDescriptor()!;
+    const raw = '第一行\n第二行' + 'x'.repeat(80);
+    const clean = clampSingleLineLabel(raw, 64);
+    expect(() => d.onCommit(raw)).not.toThrow();
+    expect(h.updates.at(-1)).toEqual({ lanes: ['销售', clean] });
+    expect(clean).not.toContain('\n');
+    expect(clean).toHaveLength(64);
   });
 
   it('泳道标题 Esc 丢弃：不落库不切撤销窗；world 在 body 仍走池标题', () => {

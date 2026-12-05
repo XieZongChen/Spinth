@@ -12,7 +12,9 @@ import type { FrameData } from '../../types';
 import type { IRect } from '../../common/geometry';
 import type { FrameVm } from './frameVm';
 import { resolveFrameTitleColor } from './frameVm';
+import { clampSingleLineLabel } from '../../platform/textEngine/labelText';
 import {
+  FRAME_LANE_TITLE_MAX_CHARS,
   FRAME_TITLE_FONT,
   FRAME_TITLE_LINE_HEIGHT,
   frameLaneLayout,
@@ -119,9 +121,10 @@ export class FrameTitleEditor extends Disposable {
         const m = this.engine.getModelById(id);
         const cur = this.frameData(id);
         if (!m || !cur) return;
+        const clean = clampSingleLineLabel(text, FRAME_LANE_TITLE_MAX_CHARS);
         const lanes = [...(cur.lanes ?? [])];
-        if (laneIndex >= lanes.length || lanes[laneIndex] === text) return;
-        lanes[laneIndex] = text;
+        if (laneIndex >= lanes.length || lanes[laneIndex] === clean) return;
+        lanes[laneIndex] = clean;
         m.update({ lanes } as never);
         committed = true;
       },
