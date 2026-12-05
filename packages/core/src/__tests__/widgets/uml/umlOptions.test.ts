@@ -31,6 +31,20 @@ describe('UML / ER 选项与关系策略（specs/uml-er §5）', () => {
     expect(UML_KINDS).toHaveLength(14);
   });
 
+  it('UML 关系图标两两互异；ER 关系用纯文本短标识', () => {
+    const icons = UML_RELATION_OPTIONS.map((o) => o.icon);
+    expect(new Set(icons).size).toBe(UML_RELATION_OPTIONS.length);
+    expect(icons).toContain('arrow-dashed-hollow-triangle');
+    expect(icons).toContain('arrow-dashed-open');
+    expect(ER_RELATION_OPTIONS.map((o) => [o.id, o.label, o.text])).toEqual([
+      ['er-1-1', '1:1', '1:1'],
+      ['er-1-n', '1:N', '1:N'],
+      ['er-01-n', '0..1:N', '0:N'],
+      ['er-n-m', 'N:M', 'N:M'],
+    ]);
+    expect(ER_RELATION_OPTIONS.every((o) => o.icon === undefined)).toBe(true);
+  });
+
   it('10 种关系都是 presetOnly ELBOWED 普通折线，箭头映射正确', () => {
     expect(Object.keys(UML_DRAW_POLICIES)).toHaveLength(10);
     for (const policy of Object.values(UML_DRAW_POLICIES)) {

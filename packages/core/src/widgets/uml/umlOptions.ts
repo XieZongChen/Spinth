@@ -37,18 +37,18 @@ export const UML_ELEMENT_OPTIONS: IActionBarOption[] = [
 
 export const UML_RELATION_OPTIONS: IActionBarOption[] = [
   { id: 'inherit', label: '继承', icon: 'arrow-hollow-triangle' },
-  { id: 'implement', label: '实现', icon: 'arrow-hollow-triangle' },
+  { id: 'implement', label: '实现', icon: 'arrow-dashed-hollow-triangle' },
   { id: 'associate', label: '关联', icon: 'arrow-open' },
   { id: 'aggregate', label: '聚合', icon: 'arrow-hollow-diamond' },
   { id: 'compose', label: '组合', icon: 'arrow-diamond' },
-  { id: 'depend', label: '依赖', icon: 'arrow-open' },
+  { id: 'depend', label: '依赖', icon: 'arrow-dashed-open' },
 ];
 
 export const ER_RELATION_OPTIONS: IActionBarOption[] = [
-  { id: 'er-1-1', label: '1:1', icon: 'arrow-er-one' },
-  { id: 'er-1-n', label: '1:N', icon: 'arrow-er-many' },
-  { id: 'er-01-n', label: '0..1:N', icon: 'arrow-er-zero-one' },
-  { id: 'er-n-m', label: 'N:M', icon: 'arrow-er-many' },
+  { id: 'er-1-1', label: '1:1', text: '1:1' },
+  { id: 'er-1-n', label: '1:N', text: '1:N' },
+  { id: 'er-01-n', label: '0..1:N', text: '0:N' },
+  { id: 'er-n-m', label: 'N:M', text: 'N:M' },
 ];
 
 /** 包 = 容器预设（specs/uml-er §5.1）：离开 uml / 切走 package 时必须清空 */

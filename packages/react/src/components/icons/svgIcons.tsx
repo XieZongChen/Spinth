@@ -133,6 +133,18 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <path d="M20 12 L10 6.5 V17.5 Z" />
     </>,
   ),
+  'arrow-dashed-hollow-triangle': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="10" y2="12" strokeDasharray="2.4 2.2" />
+      <path d="M20 12 L10 6.5 V17.5 Z" />
+    </>,
+  ),
+  'arrow-dashed-open': svgIcon(
+    <>
+      <line x1="3" y1="12" x2="14" y2="12" strokeDasharray="2.4 2.2" />
+      <path d="M14 6 L20 12 L14 18" />
+    </>,
+  ),
   'arrow-hollow-diamond': svgIcon(
     <>
       <line x1="3" y1="12" x2="7.2" y2="12" />
