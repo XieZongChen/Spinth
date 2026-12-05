@@ -1,4 +1,8 @@
 import {
+  BPMN_ACTIVITY_POOL_OPTIONS,
+  BPMN_EVENT_GATEWAY_OPTIONS,
+  BPMN_FLOW_OPTIONS,
+  BPMN_VALIDATE_OPTIONS,
   ER_RELATION_OPTIONS,
   SEQUENCE_ELEMENT_OPTIONS,
   SEQUENCE_FRAGMENT_OPTIONS,
@@ -63,6 +67,7 @@ export interface CompositeTools {
   treeDef: ToolDef;
   sequenceDef: ToolDef;
   umlDef: ToolDef;
+  bpmnDef: ToolDef;
 }
 
 /** 符号 / 容器 / 树 / 时序 / UML 五个复合工具定义（Toolbar.tsx 只留槽位与渲染）。 */
@@ -165,5 +170,42 @@ export function buildCompositeTools(input: CompositeToolInput): CompositeTools {
     ],
   };
 
-  return { symbolDef, frameDef, treeDef, sequenceDef, umlDef };
+  const bpmnKind = toolOptions['bpmn']?.kind ?? 'start-event';
+  const pickBpmnKind = (id: string): void => setDefaultToolOption('bpmn', 'kind', id);
+  const bpmnDef: ToolDef = {
+    id: 'bpmn',
+    mode: 'bpmn',
+    icon: 'bpmn',
+    title: 'BPMN (B)',
+    tone: 'shape',
+    buildSubMenuGroups: () => [
+      {
+        options: BPMN_EVENT_GATEWAY_OPTIONS,
+        current: bpmnKind,
+        activeClass: TONE_ACTIVE.shape,
+        onPick: pickBpmnKind,
+      },
+      {
+        options: BPMN_ACTIVITY_POOL_OPTIONS,
+        current: bpmnKind,
+        activeClass: TONE_ACTIVE.shape,
+        onPick: pickBpmnKind,
+      },
+      {
+        options: BPMN_FLOW_OPTIONS,
+        current: bpmnKind,
+        activeClass: TONE_ACTIVE.shape,
+        onPick: pickBpmnKind,
+      },
+      {
+        // 动作组不是单选态：current 固定空，点击只发 action
+        options: BPMN_VALIDATE_OPTIONS,
+        current: '',
+        activeClass: TONE_ACTIVE.shape,
+        onPick: (id) => setDefaultToolOption('bpmn', 'action', id),
+      },
+    ],
+  };
+
+  return { symbolDef, frameDef, treeDef, sequenceDef, umlDef, bpmnDef };
 }

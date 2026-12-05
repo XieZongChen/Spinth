@@ -131,6 +131,7 @@ export function Toolbar() {
     composite.treeDef,
     composite.sequenceDef,
     composite.umlDef,
+    composite.bpmnDef,
   ];
 
   return (

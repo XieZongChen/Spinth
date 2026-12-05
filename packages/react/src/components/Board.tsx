@@ -4,6 +4,7 @@ import { bindBoard, unbindBoard } from '../store/commands';
 import { connectBoard } from '../store/bridge';
 import { useSpinthStore } from '../store/spinthStore';
 import { DotGrid } from './DotGrid';
+import { BpmnValidationPanel } from './BpmnValidationPanel';
 
 /** sr-only 快捷键帮助的 id（stage aria-describedby 指向） */
 const STAGE_HELP_ID = 'spinth-stage-help';
@@ -128,8 +129,9 @@ export function Board({
       className="absolute inset-0 overflow-hidden [&>canvas]:absolute [&>canvas]:top-0 [&>canvas]:left-0 [&>canvas]:z-[1]"
     >
       <DotGrid />
+      <BpmnValidationPanel />
       <p id={STAGE_HELP_ID} className="sr-only">
-        方向键微移选中元素，Shift 加速；V H R N C T L P E S M O Q 切换工具；Cmd 或 Ctrl 加 Z
+        方向键微移选中元素，Shift 加速；V H R N C T L P E S M O Q U B 切换工具；Cmd 或 Ctrl 加 Z
         撤销；Delete 删除选中；Esc 取消；Shift 加 F10 打开右键菜单；按 Tab 离开画布。
       </p>
     </div>

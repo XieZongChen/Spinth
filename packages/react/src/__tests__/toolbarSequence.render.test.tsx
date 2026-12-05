@@ -47,10 +47,10 @@ describe('工具坞「时序图」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('工具坞共 13 个工具钮（时序图后接 UML）：「时序图 (Q)」+ 二级菜单语义', () => {
+  it('工具坞共 14 个工具钮（时序图后接 UML / BPMN）：「时序图 (Q)」+ 二级菜单语义', () => {
     render(<Toolbar />);
     const tools = toolButtons();
-    expect(tools).toHaveLength(13);
+    expect(tools).toHaveLength(14);
     const seq = tools.find((b) => b.title === '时序图 (Q)')!;
     expect(seq.title).toBe('时序图 (Q)');
     expect(seq.getAttribute('aria-label')).toBe('时序图 (Q)');

@@ -1,5 +1,6 @@
 import { LUCIDE_ICONS, type LucideIconCmp } from './icons/lucideIcons';
 import { SVG_ICONS, svgIcon, type SvgIconCmp } from './icons/svgIcons';
+import { BPMN_ICONS } from './icons/bpmnIcons';
 import type { IconName } from './icons/iconNames';
 
 export type { IconName } from './icons/iconNames';
@@ -18,6 +19,7 @@ export type { IconName } from './icons/iconNames';
 const ICONS: Record<IconName, LucideIconCmp | SvgIconCmp> = {
   ...LUCIDE_ICONS,
   ...SVG_ICONS,
+  ...BPMN_ICONS,
 };
 
 export interface IconProps {

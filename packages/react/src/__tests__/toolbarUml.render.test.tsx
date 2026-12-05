@@ -43,7 +43,7 @@ describe('工具坞「类图 / ER」入口', () => {
     render(<Toolbar />);
     const tool = buttons().find((b) => b.title === '类图 / ER (U)')!;
     expect(tool).toBeDefined();
-    expect(buttons()).toHaveLength(13);
+    expect(buttons()).toHaveLength(14);
     click(tool);
     expect(setMode).toHaveBeenCalledWith('uml');
     act(() =>

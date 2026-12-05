@@ -1,6 +1,17 @@
 /** 语义图标名清单（docs/12 §4）——按用途命名、不按 lucide 原名（解耦图标库）。
  *  清单本身是 golden（__tests__/iconRegistry.render.test.tsx 逐字冻结）。 */
 
+/** BPMN 自绘图标（独立文件 bpmnIcons.tsx，避免 svgIcons.tsx 超行数） */
+export type BpmnIconName =
+  | 'bpmn'
+  | 'bpmn-check'
+  | 'bpmn-task'
+  | 'bpmn-user-task'
+  | 'bpmn-service-task'
+  | 'bpmn-subprocess'
+  | 'bpmn-pool'
+  | 'bpmn-pool-lanes';
+
 /** 语义图标名（按用途命名，不按 lucide 原名——解耦图标库） */
 export type IconName =
   | 'select' // 选择工具
@@ -138,7 +149,8 @@ export type IconName =
   | 'download'
   | 'upload'
   | 'more'
-  | 'chevron-down';
+  | 'chevron-down'
+  | BpmnIconName;
 
 /** lucide 直映的名字子集（icons/lucideIcons.tsx 的键集） */
 export type LucideIconName =
@@ -280,12 +292,14 @@ export type SvgIconName =
  *  （必须是值级断言：只声明 Exclude<…> 类型不会报错——非空元组也是合法类型） */
 type _LucideNotInNames = Exclude<LucideIconName, IconName>;
 type _SvgNotInNames = Exclude<SvgIconName, IconName>;
-type _NamesUncovered = Exclude<IconName, LucideIconName | SvgIconName>;
-const _partitionIsExact: [_LucideNotInNames, _SvgNotInNames, _NamesUncovered] extends [
-  never,
-  never,
-  never,
-]
+type _BpmnNotInNames = Exclude<BpmnIconName, IconName>;
+type _NamesUncovered = Exclude<IconName, LucideIconName | SvgIconName | BpmnIconName>;
+const _partitionIsExact: [
+  _LucideNotInNames,
+  _SvgNotInNames,
+  _BpmnNotInNames,
+  _NamesUncovered,
+] extends [never, never, never, never]
   ? true
   : never = true;
 void _partitionIsExact;
