@@ -243,6 +243,15 @@ VmEngine.initialize():
   选择；默认派生边框 = darkenHex(color, 0.25) 不受影响）。
 - 「白底黑框」一次配出：填充 `#ffffff` + 边框 `#000000` + 宽 2（specs/flowchart-closeout
   §4.2；色板含黑白两色与无填充/无边框态）。
+- 任务 / 子流程角标（specs/bpmn.md §2.2）：`badge` optional 三值
+  `bpmn-user / bpmn-service / bpmn-subprocess`，无 default——旧文档零迁移。
+  绘制单源 `shapeBadge.ts`：宽 < 48 或高 < 36 早退；`bpmn-user` / `bpmn-service`
+  在左上 `(8, 8)` 起 14×14 区域画人像 / 齿轮，`bpmn-subprocess` 在底部居中
+  `(width / 2 - 7, height - 18)` 画 14×14 圆角框 + `+`；全部只描边、不依赖背景
+  色。颜色取边框色，无边框时回退 `defaultTextColorForFill`（浅 / 暗主题可读）。
+  ActionBar「任务标记」仅在 `shapeType === 'round-rect'` 且 `badge` 已存在时出现
+  （无 / 人工 / 服务 / 折叠），选「无」由 `styleCommands` 转写 `badge: undefined`；
+  普通流程图矩形不出现该项。
 
 ### 8.4 符号（SYMBOL）
 
@@ -255,10 +264,16 @@ VmEngine.initialize():
 - 两段几何（`symbolGeometry.ts` 单源）：图形区 + 恒 24 标签带（间距 2，
   计入 bbox；命中/框选/对齐/导出按整 bbox）；默认 100×126；图标 contain
   适配不拉伸；锚点只贴图形区四边（`t∈[0,1]`），标签带不参与锚定。
-- 资产：`widgets/symbol/assets/*.svg` 自绘单色线稿（48 viewBox / 2px 描边 /
-  currentColor），`scripts/build-symbol-glyphs.mjs` 构建期内联为
+- 资产：`widgets/symbol/assets/*.svg` 自绘单色线稿（48 viewBox / 2–2.2 描边，
+  结束事件 4.5 / currentColor），`scripts/build-symbol-glyphs.mjs` 构建期内联为
   `symbolGlyphs.generated.ts`（硬校验：元素/属性白名单、禁 polyline/polygon
   （PIXI SVG 解析缺陷）与硬编码色；`pnpm symbols:check` 接 verify）。
+- 分池（specs/bpmn.md §2.1，4.7 批次 1）：`SYMBOL_KINDS` 19 项 = 网络 / 存储 /
+  文档 13（`SYMBOL_OPTIONS`，符号工具坞与普通符号 ActionBar）+ BPMN 6
+  （`BPMN_SYMBOL_OPTIONS`：开始 / 中间 / 结束事件、排他 / 并行 / 包容网关）。
+  `isBpmnSymbolKind` 判定域；ActionBar 选中 BPMN 符号时种类 popover 切 BPMN 池，
+  符号工具坞仍只显示 13 项。`SymbolService.createSymbol(rect, kind, preset?)`
+  供 BPMN 工具（批次 3）复用创建，支持默认 label / color。
 - 渲染：按 kind 共享 `GraphicsContext`（`new GraphicsContext().svg()`），
   颜色走 `tint`（生成期 currentColor 归一为纯白 `#ffffff`——PIXI tint 是
   逐通道乘法，白是唯一能呈现 tint 色的乘法基色）；颜色不进缓存键。

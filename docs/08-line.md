@@ -22,6 +22,7 @@ const LineArrowSchema = z.enum([
   'er-zero-one',
   'er-many',
   'er-zero-many',
+  'hollow-circle',
 ]);
 
 const LineSchema = z.object({
@@ -145,11 +146,11 @@ routeElbow(start, startJoin, end, endJoin, startNode?, endNode?, obstacles?):
 
 ## 5. 箭头
 
-- 首尾独立十态（`LineArrowSchema`）：`none` / `arrow`（开放）/ `solid`
+- 首尾独立十一态（`LineArrowSchema`）：`none` / `arrow`（开放）/ `solid`
   （实心三角）/ `diamond`（实心菱形）/ `hollow-triangle`（空心三角）/
   `hollow-diamond`（空心菱形）/ `er-one`（`||` 唯一）/ `er-zero-one`
-  （`o|` 零或一）/ `er-many`（`|<` 一或多）/ `er-zero-many`（`o<` 零或多）。
-  默认 start=none、end=arrow，旧文档零迁移。
+  （`o|` 零或一）/ `er-many`（`|<` 一或多）/ `er-zero-many`（`o<` 零或多）/
+  `hollow-circle`（空心圆）。默认 start=none、end=arrow，旧文档零迁移。
 - 语义：空心三角 = 继承（实线）/ 实现（虚线）；空心菱形 = 聚合；实心菱形 = 组合；
   开放箭头 = 关联 / 依赖。ER 四态按鸦爪与圆圈/短杠组合表达基数。
 - 历史几何逐值冻结：开/实心箭长 10 世界像素，开放箭头张开半角 `π/7`
@@ -162,8 +163,11 @@ routeElbow(start, startJoin, end, endJoin, startNode?, endNode?, obstacles?):
   `er-zero-one` 为 R4 空心圆（圆心距 tip 16）+ 靠 tip 短杠（距 4）+
   `tip → 圆前缘` 连接轴线；`er-zero-many` 鸦爪汇聚点贴圆前缘，
   R4 空心圆圆心距 tip 14。
-- 线身渲染路径按箭头尾部退让：空心三角 12、空心菱形 16.8、ER 零或一 20、
-  ER 零或多 18，其余 0。退让只作用于 stroke / 镂空切分的输入，`points` 数据、
+- 空心圆（BPMN 消息流起点，specs/bpmn.md §2.3）：R4 空心圆，圆心距 tip 4
+  （前缘贴 tip）、只 stroke 不 fill；线身退让 8（停在圆后缘），圆内不穿线，
+  浅 / 暗 / 彩色容器内均无白块。
+- 线身渲染路径按箭头尾部退让：空心三角 12、空心菱形 16.8、空心圆 8、ER 零或一
+  20、ER 零或多 18，其余 0。退让只作用于 stroke / 镂空切分的输入，`points` 数据、
   命中检测、端点圆柄、段滑移与箭头 tip 坐标均不变。
 - `insetPathEndsAsym` 边界：单段两端退让和 ≥ 段长时返回空（绝不反转方向）；
   多段默认每端最多收缩到首/末段长、不越相邻拐点；曲线（flatten 采样）按
@@ -284,7 +288,7 @@ pointerup
 | `lineActionBar.ts`      | 连线操作栏样式项（含「文字与标签」选项表）               |
 | `lineEndLabel.ts`       | 两端标签锚点/精灵/命中（不切线）                         |
 | `lineEndLabelEditor.ts` | 两端标签 plain 编辑会话（进入/提交/退出/只读守卫）       |
-| `lineArrowGeom.ts`      | 十态箭头几何/绘制 + 线尾退让（纯几何与 PIXI 绘制）       |
+| `lineArrowGeom.ts`      | 十一态箭头几何/绘制 + 线尾退让（纯几何与 PIXI 绘制）     |
 | `lineStroke.ts`         | 线身描边：直线 / ELBOWED 圆角 / 虚线切分                 |
 
 ## 9. 挂账
@@ -304,7 +308,8 @@ pointerup
 ### 10.1 样式
 
 - ActionBar 线型/箭头/颜色切换（popover 多级控件，docs/12 §5）。
-- 十态箭头：开/实心/菱形 + 空心三角/空心菱形 + ER 四种鸦爪；虚线、线宽四档 1/2/4/8。
+- 十一态箭头：开/实心/菱形 + 空心三角/空心菱形/空心圆 + ER 四种鸦爪；虚线、
+  线宽四档 1/2/4/8。
 - 选中态：端点圆点（实心蓝 + 白描边）、段中点蓝条胶囊、hover 放大。
 
 ### 10.2 选中态
