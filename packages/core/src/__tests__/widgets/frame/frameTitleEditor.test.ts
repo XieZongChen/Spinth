@@ -34,6 +34,8 @@ function makeHarness(editable = true) {
     id: 'f1',
     type: 'FRAME',
     setTitleEditing: (on: boolean) => vmCalls.push(on ? 'enter' : 'exit'),
+    setEditingLane: (index: number | null) =>
+      vmCalls.push(index === null ? 'lane:exit' : `lane:${index}`),
   };
   let descriptor: IEditSessionDescriptor | null = null;
   const editing: IEditingService = {
@@ -93,6 +95,76 @@ describe('FrameTitleEditor（§4.10）', () => {
     const d = h.getDescriptor()!;
     // (220-18)/2 = 101 → y = 50+101；x = 100+10；宽 112-20 = 92
     expect(d.getRect()).toEqual({ x: 110, y: 151, width: 92, height: 18 });
+  });
+
+  it('多泳道池标题 getRect：poolTitleRect（88 列宽）+ d.x/d.y', () => {
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.lanes = ['销售', '财务'];
+    expect(h.editor.enterTitleEdit('f1')).toBe(true);
+    const d = h.getDescriptor()!;
+    expect(d.nodeKey).toBe('title');
+    expect(d.getRect()).toEqual({ x: 110, y: 151, width: 68, height: 18 });
+    expect((d.style as { maxWidth: number }).maxWidth).toBe(68);
+  });
+
+  it('泳道标题：world 命中第 2 道 → lane:1，getRect 加非原点 d.x/d.y', () => {
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.lanes = ['销售', '财务'];
+    expect(h.editor.enterTitleEdit('f1', { x: 200, y: 200 })).toBe(true);
+    const d = h.getDescriptor()!;
+    expect(d.nodeKey).toBe('lane:1');
+    expect(d.getContent()).toBe('财务');
+    // 世界：x=100+88+10, y=50+110+(110-18)/2；宽 88-20
+    expect(d.getRect()).toEqual({ x: 198, y: 206, width: 68, height: 18 });
+    expect(h.vmCalls).toEqual(['lane:1']);
+  });
+
+  it('泳道标题提交：只改该道、同值跳过、退出切一次撤销窗', () => {
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.lanes = ['销售', '财务'];
+    h.editor.enterTitleEdit('f1', { x: 200, y: 200 });
+    const d = h.getDescriptor()!;
+    d.onCommit('财务');
+    expect(h.updates).toEqual([]);
+    d.onCommit('财务二');
+    expect(h.updates).toEqual([{ lanes: ['销售', '财务二'] }]);
+    d.onExit?.(false, { discarded: false });
+    expect(h.stopCapturing).toHaveBeenCalledTimes(1);
+    expect(h.vmCalls).toEqual(['lane:1', 'lane:exit']);
+  });
+
+  it('泳道标题 Esc 丢弃：不落库不切撤销窗；world 在 body 仍走池标题', () => {
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.lanes = ['销售', '财务'];
+    h.editor.enterTitleEdit('f1', { x: 200, y: 200 });
+    const d = h.getDescriptor()!;
+    d.onExit?.(true, { discarded: true });
+    expect(h.updates).toEqual([]);
+    expect(h.stopCapturing).not.toHaveBeenCalled();
+    expect(h.vmCalls).toEqual(['lane:1', 'lane:exit']);
+
+    const h2 = makeHarness();
+    h2.data.headerSide = 'left';
+    h2.data.lanes = ['销售', '财务'];
+    expect(h2.editor.enterTitleEdit('f1', { x: 350, y: 200 })).toBe(true);
+    expect(h2.getDescriptor()!.nodeKey).toBe('title');
+  });
+
+  it('泳道编辑只读早退 / 索引越界拒绝', () => {
+    const ro = makeHarness(false);
+    ro.data.headerSide = 'left';
+    ro.data.lanes = ['销售', '财务'];
+    expect(ro.editor.enterTitleEdit('f1', { x: 200, y: 200 })).toBe(false);
+    expect(ro.getDescriptor()).toBeNull();
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.lanes = ['销售', '财务'];
+    expect(h.editor.enterLaneEdit('f1', 5)).toBe(false);
+    expect(h.getDescriptor()).toBeNull();
   });
 
   it('onCommit：同值跳过；真变更 update({title}) 并标记写过（onExit 才切窗）', () => {

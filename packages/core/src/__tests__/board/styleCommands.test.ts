@@ -139,6 +139,33 @@ describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequen
   });
 });
 
+describe('updateSelectedStyle：容器泳道数分流（specs/bpmn.md §3.3）', () => {
+  it('laneCount 走 FrameService，不写通用 model', () => {
+    const setLaneCount = vi.fn();
+    const modelUpdate = vi.fn();
+    const host = {
+      selector: { selected$: { value: ['f1'] } },
+      viewport: { editable$: { value: true } },
+      engine: { getModelById: () => ({ update: modelUpdate, toJSON: () => ({}) }) },
+      frame: { setLaneCount },
+    } as unknown as IBoardCommandHost;
+    updateSelectedStyle(host, { laneCount: '3' });
+    expect(setLaneCount).toHaveBeenCalledWith('f1', 3);
+    expect(modelUpdate).not.toHaveBeenCalled();
+  });
+
+  it('多选不触发（Frame ActionBar 泳道项仅单选）', () => {
+    const setLaneCount = vi.fn();
+    const host = {
+      selector: { selected$: { value: ['f1', 'f2'] } },
+      viewport: { editable$: { value: true } },
+      frame: { setLaneCount },
+    } as unknown as IBoardCommandHost;
+    updateSelectedStyle(host, { laneCount: '2' });
+    expect(setLaneCount).not.toHaveBeenCalled();
+  });
+});
+
 describe('updateSelectedStyle：头部样式切换的事务内重算（specs/sequence-diagram §7.2）', () => {
   /** 两个选中件（按 id 取模型）的最小桩：记录 update 与 onHeadChanged 的事务深度 */
   function makeHeadHost(heads: Record<string, string | undefined>) {

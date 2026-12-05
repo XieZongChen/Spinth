@@ -31,6 +31,15 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     ctx.frame?.detachSelection();
     return;
   }
+  // 容器泳道数（specs/bpmn.md §3.3）：不是 schema 直写字段——经 FrameService
+  // 保留旧泳道名并单事务落库（同 parentId 清父的分流先例）
+  if (patch.laneCount !== undefined) {
+    if (ids.length === 1) {
+      const id = ids[0];
+      if (id) ctx.frame?.setLaneCount(id, Number(patch.laneCount));
+    }
+    return;
+  }
   // 分栏控件：变体 / 构造型 / 分栏数需要默认栏合并与 autoHeight 重排，
   // 先于通用 update 分流；其它样式键（颜色/边框色）继续走通用通道
   if (ids.length === 1 && ctx.compartment?.applyStyle(ids[0]!, patch)) return;

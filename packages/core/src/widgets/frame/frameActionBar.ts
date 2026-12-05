@@ -14,6 +14,26 @@ import {
 import { FRAME_DEFAULT_BORDER } from './frameGeometry';
 
 export function frameActionBarItems(data: Record<string, unknown>): IActionBarItem[] {
+  // 泳道项仅 left：1 = 单泳道池；2..4 = 多泳道（lanes 允许 5..8，UI 只暴露 1..4）
+  const lanes = Array.isArray(data.lanes) ? data.lanes : undefined;
+  const laneCount = lanes && lanes.length >= 2 ? Math.min(4, lanes.length) : 1;
+  const laneItem: IActionBarItem[] =
+    data.headerSide === 'left'
+      ? [
+          {
+            id: 'laneCount',
+            kind: 'popover',
+            label: '泳道',
+            value: String(laneCount),
+            options: [
+              { id: '1', label: '单泳道', text: '1' },
+              { id: '2', label: '双泳道', text: '2' },
+              { id: '3', label: '三泳道', text: '3' },
+              { id: '4', label: '四泳道', text: '4' },
+            ],
+          },
+        ]
+      : [];
   return [
     {
       id: 'color',
@@ -61,5 +81,6 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
         { id: 'left', label: '左侧' },
       ],
     },
+    ...laneItem,
   ];
 }

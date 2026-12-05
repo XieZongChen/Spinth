@@ -458,6 +458,43 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(schema?.items.some((i) => i.id === 'treeCollapsed')).toBe(false);
   });
 
+  it('FRAME：left 追加「泳道」1..4；top 不出现', () => {
+    const left = buildActionBarSchema(
+      makeHost({
+        selected: ['f1'],
+        vm: { id: 'f1', type: 'FRAME' },
+        data: { headerSide: 'left', lanes: ['销售', '财务', '归档'] },
+      }),
+      () => 0,
+    );
+    const lane = left?.items.find((i) => i.id === 'laneCount');
+    expect(lane).toMatchObject({ kind: 'popover', label: '泳道', value: '3' });
+    expect(lane?.options?.map((o) => [o.id, o.label, o.text])).toEqual([
+      ['1', '单泳道', '1'],
+      ['2', '双泳道', '2'],
+      ['3', '三泳道', '3'],
+      ['4', '四泳道', '4'],
+    ]);
+    const noLanes = buildActionBarSchema(
+      makeHost({
+        selected: ['f1'],
+        vm: { id: 'f1', type: 'FRAME' },
+        data: { headerSide: 'left' },
+      }),
+      () => 0,
+    );
+    expect(noLanes?.items.find((i) => i.id === 'laneCount')?.value).toBe('1');
+    const top = buildActionBarSchema(
+      makeHost({
+        selected: ['f1'],
+        vm: { id: 'f1', type: 'FRAME' },
+        data: { headerSide: 'top' },
+      }),
+      () => 0,
+    );
+    expect(top?.items.some((i) => i.id === 'laneCount')).toBe(false);
+  });
+
   it('IMAGE：空 items', () => {
     const s = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'IMAGE' } }),

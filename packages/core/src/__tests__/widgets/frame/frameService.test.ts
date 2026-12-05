@@ -25,6 +25,8 @@ interface StubWidget {
   parentId?: string;
   startNodeId?: string | null;
   endNodeId?: string | null;
+  headerSide?: string;
+  lanes?: string[];
 }
 
 const W = (
@@ -569,5 +571,67 @@ describe('computeLayerClamps / detachSelection（I3/§4.8/§5.3）', () => {
     expect(env.svc.canDetachSelection()).toBe(false); // 惰性数据：不可移出
     env.svc.detachSelection();
     expect(env.updates).toEqual([]); // 零写零事务
+  });
+});
+
+describe('setLaneCount（specs/bpmn.md §3.3）', () => {
+  const makeLaneEnv = (opts: { headerSide?: string; lanes?: string[]; editable?: boolean } = {}) =>
+    makeEnv(
+      [
+        W('f1', 'FRAME', 'a0', [0, 0, 320, 220], {
+          headerSide: opts.headerSide ?? 'left',
+          ...(opts.lanes ? { lanes: opts.lanes } : {}),
+        }),
+      ],
+      { editable: opts.editable },
+    );
+
+  it('2/3 道：保留旧名补「泳道 N」，单事务 + stopCapturing', () => {
+    const env = makeLaneEnv();
+    env.svc.setLaneCount('f1', 2);
+    expect(env.updates).toEqual([{ id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'] } }]);
+    expect(env.transactCount).toBe(1);
+    expect(env.history.stopCapturing).toHaveBeenCalledTimes(1);
+    env.updates.length = 0;
+    env.svc.setLaneCount('f1', 3);
+    expect(env.updates).toEqual([{ id: 'f1', patch: { lanes: ['泳道 1', '泳道 2', '泳道 3'] } }]);
+  });
+
+  it('保留已有名称、缩减截断、1 道清空', () => {
+    const env = makeLaneEnv({ lanes: ['销售', '财务'] });
+    env.svc.setLaneCount('f1', 3);
+    expect(env.updates.at(-1)!.patch).toEqual({ lanes: ['销售', '财务', '泳道 3'] });
+    env.svc.setLaneCount('f1', 2);
+    expect(env.updates.at(-1)!.patch).toEqual({ lanes: ['销售', '财务'] });
+    env.svc.setLaneCount('f1', 1);
+    expect(env.updates.at(-1)!.patch).toEqual({ lanes: undefined });
+  });
+
+  it('同值零写零 stopCapturing', () => {
+    const env = makeLaneEnv({ lanes: ['销售', '财务'] });
+    env.svc.setLaneCount('f1', 2);
+    expect(env.updates).toEqual([]);
+    expect(env.history.stopCapturing).not.toHaveBeenCalled();
+  });
+
+  it('top / 只读 / 非法 count 零写', () => {
+    const top = makeLaneEnv({ headerSide: 'top' });
+    top.svc.setLaneCount('f1', 2);
+    expect(top.updates).toEqual([]);
+    const ro = makeLaneEnv({ editable: false });
+    ro.svc.setLaneCount('f1', 2);
+    expect(ro.updates).toEqual([]);
+    const bad = makeLaneEnv();
+    bad.svc.setLaneCount('f1', Number.NaN);
+    expect(bad.updates).toEqual([]);
+  });
+
+  it('9 道钳到 8；未组装 editing 时 enterTitleEdit 返回 false', () => {
+    const env = makeLaneEnv();
+    env.svc.setLaneCount('f1', 9);
+    const lanes = env.updates.at(-1)!.patch.lanes as string[];
+    expect(lanes).toHaveLength(8);
+    expect(lanes[7]).toBe('泳道 8');
+    expect(env.svc.enterTitleEdit('f1')).toBe(false);
   });
 });

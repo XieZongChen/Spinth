@@ -153,7 +153,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
       sdk.textService?.enterEdit(id);
     // 容器：再点一次已选中（点标题带）→ 进标题 plain 编辑
     //（specs/container-frame §4.10——不走 TYPES_WHERE('editable') 富文本通道）
-    else if (type === 'FRAME') sdk.frame?.enterTitleEdit(id);
+    else if (type === 'FRAME') sdk.frame?.enterTitleEdit(id, world);
     // 分栏：再点一次已选中 → 按点击位置命中的标题/栏进 plain 编辑
     else if (type === 'COMPARTMENT' && world) sdk.compartment?.enterEditAt(id, world);
     // 生命线：再点一次已选中（点头框）→ 进标签 plain 编辑（点轴不算，按 world 判）

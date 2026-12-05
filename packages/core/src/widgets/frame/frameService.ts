@@ -13,7 +13,13 @@ import type {
 } from '../../types';
 import type { IRect } from '../../common/geometry';
 import { computeLayerChanges, type ILayerItem } from '../../platform/layer/layerOps';
-import { FRAME_DEFAULT_COLOR, FRAME_DEFAULT_SIZE, FRAME_MIN_SIZE } from './frameGeometry';
+import {
+  FRAME_DEFAULT_COLOR,
+  FRAME_DEFAULT_SIZE,
+  FRAME_MIN_SIZE,
+  frameLanesEqual,
+  resizeFrameLanes,
+} from './frameGeometry';
 import {
   clampFrameZOrder,
   expandContainers,
@@ -346,9 +352,24 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
   }
 
   /** 标题编辑入口（§4.10：单击已选中容器经 onActivate 分派至此；只读早退在
-   *  协作者内）。editor 未组装（editingService null）时静默 no-op */
-  enterTitleEdit(id: string): boolean {
-    return this.titleEditor?.enterTitleEdit(id) ?? false;
+   *  协作者内）。world 命中泳道表头时进该道编辑。editor 未组装时静默 no-op */
+  enterTitleEdit(id: string, world?: { x: number; y: number }): boolean {
+    return this.titleEditor?.enterTitleEdit(id, world) ?? false;
+  }
+
+  /** 泳道数切换（specs/bpmn.md §3.3）：1 清 lanes 回单泳道，2..8 保留旧名补新名；
+   *  单事务 + stopCapturing = 一步撤销；同值零写。 */
+  setLaneCount(id: string, count: number): void {
+    if (!this.viewport.editable$.value || !Number.isFinite(count)) return;
+    const data = this.widgetData(id);
+    if (!data || data.type !== 'FRAME' || (data.headerSide ?? 'top') !== 'left') return;
+    const lanes = Array.isArray(data.lanes) ? (data.lanes as string[]) : undefined;
+    const next = resizeFrameLanes(lanes, count);
+    if (frameLanesEqual(lanes, next)) return;
+    this.engine.transact(() => {
+      this.engine.getModelById(id)?.update({ lanes: next } as never);
+    });
+    this.historyRef.stopCapturing();
   }
 
   // ---------- 读取工具 ----------
