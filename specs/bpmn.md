@@ -89,14 +89,17 @@
 
 存放在 `packages/core/src/widgets/symbol/assets/`，执行 `pnpm symbols:build` 内联到 `symbolGlyphs.generated.ts`：
 
-| 资产 id                   | 图形设计（`48×48`，底贴 `maxY ≈ 45.5`，中心 `x = 24`）                         | 语义            | 创建建议默认色（`color`） |
-| ------------------------- | ------------------------------------------------------------------------------ | --------------- | ------------------------- |
-| `bpmn-start-event`        | 细单圆环（`cx=24 cy=24 r=20.5 stroke-width=2.2`）                              | 开始事件        | `#16a34a`（绿）           |
-| `bpmn-intermediate-event` | 双同心细圆环（外 `r=20.5`、内 `r=16.5`，`stroke-width=2`）                     | 中间事件        | `#d97706`（琥珀）         |
-| `bpmn-end-event`          | 粗单圆环（`cx=24 cy=24 r=19.5 stroke-width=4.5`）                              | 结束事件        | `#dc2626`（红）           |
-| `bpmn-gateway-exclusive`  | 菱形外框（`path` `M24 3 L45 24 L24 45 L3 24 Z`，`stroke-width=2.2`）+ 居中 `×` | 排他网关（XOR） | `#b45309`（深琥珀）       |
-| `bpmn-gateway-parallel`   | 菱形外框 + 居中 `+`                                                            | 并行网关（AND） | `#b45309`                 |
-| `bpmn-gateway-inclusive`  | 菱形外框 + 居中空心圆（`r=7`）                                                 | 包容网关（OR）  | `#b45309`                 |
+| 资产 id                   | 图形设计（`48×48`，底贴 `maxY ≈ 45.5`，中心 `x = 24`）                                 | 语义            | 创建建议默认色（`color`） |
+| ------------------------- | -------------------------------------------------------------------------------------- | --------------- | ------------------------- |
+| `bpmn-start-event`        | 细单圆环（`cx=24 cy=24 r=20.5 stroke-width=2.2`）                                      | 开始事件        | `#16a34a`（绿）           |
+| `bpmn-intermediate-event` | 双同心细圆环（外 `r=20.5`、内 `r=16.5`，`stroke-width=2`）                             | 中间事件        | `#d97706`（琥珀）         |
+| `bpmn-end-event`          | 粗单圆环（`cx=24 cy=24 r=19.5 stroke-width=4.5`）                                      | 结束事件        | `#dc2626`（红）           |
+| `bpmn-gateway-exclusive`  | 菱形外框（`path` `M24 3.5 L44.5 24 L24 44.5 L3.5 24 Z`，`stroke-width=2.2`）+ 居中 `×` | 排他网关（XOR） | `#b45309`（深琥珀）       |
+| `bpmn-gateway-parallel`   | 菱形外框 + 居中 `+`                                                                    | 并行网关（AND） | `#b45309`                 |
+| `bpmn-gateway-inclusive`  | 菱形外框 + 居中空心圆（`r=7`）                                                         | 包容网关（OR）  | `#b45309`                 |
+
+> 菱形顶点取 3.5 / 44.5：PIXI 描边光学包围盒按 45° 斜接外扩 1.556，3 / 45 会到
+> 46.556 超 `maxY ≤ 46.5`；3.5 / 44.5 实测 1.944…46.056 全过。
 
 - 分池导出（`packages/core/src/widgets/symbol/symbolService.ts`）：
   - 既有 `SYMBOL_OPTIONS`（13 项，网络/存储/文档）保持不变；
@@ -132,7 +135,7 @@
   - `HOLLOW_CIRCLE_RADIUS = 4`，圆心在 `p(HOLLOW_CIRCLE_RADIUS)`（前缘紧贴 `tip`），只 `stroke` 不 `fill`；
   - `arrowTailInset('hollow-circle') = HOLLOW_CIRCLE_RADIUS * 2`（`8px`，线身停在圆后缘，圆内真正透明不穿线）；
 - `actionBarOptions.ts` 的 `ARROW_BAR_OPTIONS` 增第 11 项 `{ id: 'hollow-circle', label: '空心圆', icon: 'arrow-hollow-circle' }`；
-- `packages/react/src/components/icons/` 补 `arrow-hollow-circle` 自绘 SVG 图标并更新 `iconRegistry.render.test.tsx`（122 → 123）。
+- `packages/react/src/components/icons/` 补 `arrow-hollow-circle` 自绘 SVG 图标并更新 `iconRegistry.render.test.tsx`（122 → 129；含 6 个符号图标）。
 
 ---
 
@@ -296,3 +299,31 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 ## 10. 实施记录（实施阶段回写）
 
 > 本节在批次 1–4 实施时逐批补充提交哈希、偏差说明与实测门禁结果。
+
+### 批次 1（BPMN 符号 + 任务角标 + 空心圆箭头）
+
+- 提交：`bc70fa4`（specs/bpmn.md 定稿）、`904fe06`（docs/04、docs/08 规格同步）、
+  `bb47584`（6 个符号 + 分池）、`c87df1f`（任务角标）、`391dc5a`（空心圆箭头）、
+  `385b895`（定向 E2E）。
+- 光学包围盒实测（PIXI `GraphicsContext().svg()` 含描边）：开始 2.40…45.60；
+  中间 2.50…45.50；结束 2.25…45.75；网关（3.5 / 44.5）1.944…46.056。原定
+  3 / 45 会到 46.556 超 `maxY ≤ 46.5`，已按实测定稿并同步 §2.1。
+- 分池：`SYMBOL_OPTIONS` 仍 13 项（符号工具坞不污染）、`BPMN_SYMBOL_OPTIONS`
+  6 项；`createSymbol` 覆盖 preset label / color 与省略 color 不落键；ActionBar
+  按 `isBpmnSymbolKind` 切池（未知 bpmn-* 走 BPMN 池）。
+- 角标：`shapeBadge.ts` 119 行；`shapeVm` 快速路径补 `badge` 键 + 无边框角标
+  主题版本守卫；ActionBar 仅 `round-rect + badge !== undefined` 展示「任务标记」
+  （无 / 人工 / 服务 / 折叠，短文本无重复图标）；`badge:'none'` 转写
+  `badge: undefined`。
+- 空心圆：第 11 态，R4 圆心距 tip 4、尾退让 8；箭头面板 11 项在 390px 下按
+  366px 单行收纳（11×28 + 10×4 + 16 + 2 边框 < 374），E2E 断言面板在视口内且
+  `scrollWidth === clientWidth`。
+- 验证：`pnpm verify:log` 全绿 86.56s；core 1890 → **1913 tests**（+23：
+  符号服务 4 + 角标 12 + 符号覆盖 1 + ActionBar 1 + 线箭头 1 + 线 schema 2 +
+  shapeVm 2）；react 99 tests（icon golden 122 → 129）；定向 E2E
+  `symbol.spec` S-1…S-10 + `lineStyle.spec` 11/11 共 21/21；
+  `visual.spec` 13/13。
+- 体积：首屏 gzip 472,007 → **473,489**（+1,482 B），预算 476,160 B 不变。
+- 行数 / 棘轮：`shapeVm` 375（<400）、`shapeBadge` 119（<120）、
+  `symbolService` 118、`boardActionBar` 367、`lineArrowGeom` 215；
+  `as unknown as` 85/85 不增。
