@@ -30,6 +30,16 @@ async function ready(page: Page): Promise<void> {
     undefined,
     { timeout: 20_000 },
   );
+  // Vite 首次 optimize 依赖会触发整页 reload；先主动 reload，避免它落在用例中途
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(
+    () => {
+      const w = window as unknown as { __spinth?: { docState$: { getValue(): string } } };
+      return !!w.__spinth && w.__spinth.docState$.getValue() === 'synced';
+    },
+    undefined,
+    { timeout: 20_000 },
+  );
   // 环境预检（specs/linux-visual §5.5/§10.1）：只影响失败信息，不改变像素。
   // WebGL 用离屏 canvas 探测环境能力——复用 app 的 canvas 会因上下文类型不同拿到 null。
   const env = await page.evaluate(() => {
@@ -98,8 +108,8 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
   await page.waitForTimeout(150);
   await page.mouse.move(520, 324);
   await page.mouse.down();
-  await page.mouse.move(430, 484, { steps: 6 });
-  await page.waitForTimeout(60);
+  await page.mouse.move(430, 484, { steps: 24 });
+  await page.waitForTimeout(120);
   await page.mouse.up();
   await page.waitForTimeout(200);
 
