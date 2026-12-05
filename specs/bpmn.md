@@ -304,7 +304,7 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 
 - 提交：`bc70fa4`（specs/bpmn.md 定稿）、`904fe06`（docs/04、docs/08 规格同步）、
   `bb47584`（6 个符号 + 分池）、`c87df1f`（任务角标）、`391dc5a`（空心圆箭头）、
-  `385b895`（定向 E2E）。
+  `385b895`（定向 E2E）、`e5d2ea5`（字色解析收口到 shapeStyle，re-export 保旧路径）。
 - 光学包围盒实测（PIXI `GraphicsContext().svg()` 含描边）：开始 2.40…45.60；
   中间 2.50…45.50；结束 2.25…45.75；网关（3.5 / 44.5）1.944…46.056。原定
   3 / 45 会到 46.556 超 `maxY ≤ 46.5`，已按实测定稿并同步 §2.1。
@@ -323,7 +323,7 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
   shapeVm 2）；react 99 tests（icon golden 122 → 129）；定向 E2E
   `symbol.spec` S-1…S-10 + `lineStyle.spec` 11/11 共 21/21；
   `visual.spec` 13/13。
-- 体积：首屏 gzip 472,007 → **473,489**（+1,482 B），预算 476,160 B 不变。
-- 行数 / 棘轮：`shapeVm` 375（<400）、`shapeBadge` 119（<120）、
-  `symbolService` 118、`boardActionBar` 367、`lineArrowGeom` 215；
-  `as unknown as` 85/85 不增。
+- 体积：首屏 gzip 472,007 → **473,484**（+1,477 B），预算 476,160 B 不变。
+- 行数 / 棘轮：`shapeVm` **359**（<400 且 <365）、`shapeStyle` 62、
+  `shapeBadge` 119（<120）、`symbolService` 118、`boardActionBar` 367、
+  `lineArrowGeom` 215；`as unknown as` 85/85 不增。
