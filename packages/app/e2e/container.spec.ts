@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 import { modelCount, ready } from './helpers/projectFileE2e';
 import { waitRole } from './helpers/multiTabE2e';
+import { barPick } from './helpers/widgetProbeE2e';
 
 const TOP_BAR = 44;
 
@@ -15,6 +16,7 @@ interface Snap {
   type: string;
   title?: string;
   headerSide?: string;
+  lanes?: string[];
   parentId?: string;
   startNodeId?: string | null;
   endNodeId?: string | null;
@@ -886,6 +888,8 @@ test('C-15 粘贴保真与落点归属：复制「容器 + 框外子」→ 副�
     },
   ]);
   expect('parentId' in (await shapesOf(page)).find((s) => s.id === topId)!).toBe(false);
+  // 预置建件要出撤销捕获窗：否则随后粘贴会被并入建件项，undo 一次多删
+  await page.waitForTimeout(650);
   await page.mouse.click(1230, 130 + TOP_BAR);
   await expect.poll(() => selectedIds(page)).toEqual([topId]);
   const plain2 = await fireClipboard(page, 'copy');
@@ -1076,4 +1080,150 @@ test('C-18 混选拖拽的归属判定不看连线：形状 + 自由线一起拖
     (lineBefore as { points?: unknown }).points,
   );
   expect(lineAfter.parentId).toBeUndefined();
+});
+
+test('C-19 左侧容器 ActionBar 切换泳道：2/3/单泳道 + 撤销/重做；top 容器无该项', async ({
+  page,
+}) => {
+  const frame = await addFrame(page, 100, 100, 600, 300, { headerSide: 'left', title: '池' });
+  await page.mouse.click(frame.x + 44, frame.y + frame.height / 2 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
+  const bar = page.locator('[data-spinth-action-bar]');
+  await expect(bar).toBeVisible();
+
+  await barPick(page, '泳道', '双泳道');
+  await expect
+    .poll(async () => (await modelOf(page, frame.id))?.lanes)
+    .toEqual(['泳道 1', '泳道 2']);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toBeUndefined();
+  await page.keyboard.press('Meta+Shift+z');
+  await expect
+    .poll(async () => (await modelOf(page, frame.id))?.lanes)
+    .toEqual(['泳道 1', '泳道 2']);
+
+  await barPick(page, '泳道', '三泳道');
+  await expect
+    .poll(async () => (await modelOf(page, frame.id))?.lanes)
+    .toEqual(['泳道 1', '泳道 2', '泳道 3']);
+  await barPick(page, '泳道', '单泳道');
+  await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toBeUndefined();
+
+  // top 容器：标题位置为顶部时 ActionBar 不出「泳道」
+  const top = await addFrame(page, 800, 100, 300, 200, { headerSide: 'top' });
+  await page.mouse.click(top.x + 20, top.y + 12 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([top.id]);
+  await expect(bar.getByRole('button', { name: '泳道' })).toHaveCount(0);
+});
+
+test('C-20 第 2 道泳道名编辑：编辑框在泳道表头内、Enter 落库、刷新持久化', async ({ page }) => {
+  const frame = await addFrame(page, 100, 100, 600, 300, {
+    headerSide: 'left',
+    lanes: ['销售', '财务'],
+  });
+  await page.mouse.click(frame.x + 44, frame.y + frame.height / 2 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
+  // 再点第 2 道表头中心（局部 x=88+44、y=150+75）
+  await page.mouse.click(frame.x + 88 + 44, frame.y + 150 + 75 + TOP_BAR);
+  const ta = page.locator('textarea');
+  await expect(ta).toBeVisible();
+  const box = (await ta.boundingBox())!;
+  // 第 2 道表头世界矩形：x 188..276、y 250..400（+TOP_BAR 转屏幕）
+  expect(box.x).toBeGreaterThanOrEqual(188 - 1);
+  expect(box.x + box.width).toBeLessThanOrEqual(276 + 1);
+  expect(box.y).toBeGreaterThanOrEqual(250 + TOP_BAR - 1);
+  expect(box.y + box.height).toBeLessThanOrEqual(400 + TOP_BAR + 1);
+
+  await ta.fill('财务二');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toEqual(['销售', '财务二']);
+  await page.waitForFunction(
+    () =>
+      (
+        window as unknown as { __spinth: { persistState$: { getValue(): string } } }
+      ).__spinth.persistState$.getValue() === 'saved',
+    undefined,
+    { timeout: 10_000 },
+  );
+  await page.reload();
+  await ready(page);
+  await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toEqual(['销售', '财务二']);
+});
+
+test('C-21 两泳道任务随池移动、连线跟随；删池级联一步 undo 恢复', async ({ page }) => {
+  const frame = await addFrame(page, 100, 100, 600, 300, {
+    headerSide: 'left',
+    lanes: ['上', '下'],
+  });
+  const [t1, t2] = await engineAdd(page, [
+    {
+      type: 'SHAPE',
+      color: '#e8f0fb',
+      shapeType: 'rect',
+      text: '',
+      x: 200,
+      y: 130,
+      width: 120,
+      height: 60,
+    },
+    {
+      type: 'SHAPE',
+      color: '#e8f0fb',
+      shapeType: 'rect',
+      text: '',
+      x: 200,
+      y: 290,
+      width: 120,
+      height: 60,
+    },
+  ]);
+  await expect.poll(async () => (await modelOf(page, t1))?.parentId).toBe(frame.id);
+  await expect.poll(async () => (await modelOf(page, t2))?.parentId).toBe(frame.id);
+
+  // 连线：上道任务中心 → 下道任务中心
+  await page.keyboard.press('l');
+  await page.mouse.move(260, 160 + TOP_BAR);
+  await page.mouse.down();
+  await page.mouse.move(260, 320 + TOP_BAR, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('v');
+  const line = (await vmStates(page)).find((s) => s.type === 'LINE')!;
+  const lineBefore = (await modelOf(page, line.id)) as Snap & { points: Array<[number, number]> };
+
+  // 拖池表头：池 + 两道任务同位移，连线点跟随
+  await dragFrom(page, frame.x + 40, frame.y + 40, 60, 40);
+  const fAfter = (await framesOf(page)).find((s) => s.id === frame.id)!;
+  const dx = fAfter.x - frame.x;
+  const dy = fAfter.y - frame.y;
+  expect(Math.abs(dx)).toBeGreaterThan(5);
+  for (const [id, y0] of [
+    [t1, 130],
+    [t2, 290],
+  ] as const) {
+    const t = (await modelOf(page, id))!;
+    expect(t.x).toBeCloseTo(200 + dx, 5);
+    expect(t.y).toBeCloseTo(y0 + dy, 5);
+    expect(t.parentId).toBe(frame.id);
+  }
+  const lineAfter = (await modelOf(page, line.id)) as Snap & { points: Array<[number, number]> };
+  expect(lineAfter.points).not.toEqual(lineBefore.points);
+
+  // 删池：先 Esc 清选区（池仍选中时再点表头会进标题编辑），再点一次选中
+  await page.keyboard.press('Escape');
+  await page.mouse.click(fAfter.x + 40, fAfter.y + 40 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await shapesOf(page)).length).toBe(0);
+  await page.waitForTimeout(600);
+
+  // 一步 undo：池、两道任务、parentId 与 lanes 全部恢复
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => modelCount(page)).toBe(4);
+  expect((await modelOf(page, frame.id))!.lanes).toEqual(['上', '下']);
+  for (const id of [t1, t2]) {
+    const t = (await modelOf(page, id))!;
+    expect(t.parentId).toBe(frame.id);
+  }
 });
