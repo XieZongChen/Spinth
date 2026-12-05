@@ -209,11 +209,15 @@ routeElbow(start, startJoin, end, endJoin, startNode?, endNode?, obstacles?):
 
 - 数据：`startLabel` / `endLabel` 为 optional 纯文本（≤64，无 default，旧文档零迁移）；
   空串提交写 `undefined` 清理，不留空字符串。
-- 锚点单源 `endLabelAnchorOf(pts, end, boxHeight)`：沿有效路径从起点（或终点反向）
-  走 `d = min(24, totalLen * 0.22)` 取参考点与切向；沿视觉上方左侧法向偏移
-  `boxHeight / 2 + 6px`——屏幕系 y 向下，路径朝左（`dir.x < 0`）时翻转；竖直线段
-  退化为沿线一侧（向下在右、向上在左）。`pts.length < 2` 或零长度时端点 + 默认
-  法向偏移，不产生 NaN。
+- 锚点单源 `endLabelAnchorOf(pts, end, boxHeight, boxWidth)`：沿有效路径从起点
+  （或终点反向）走 `d = min(24, totalLen * 0.22)` 取参考点与切向；沿视觉上方
+  左侧法向偏移 `halfSpan + 6px`，其中
+  `halfSpan = |uy| * boxWidth/2 + |ux| * boxHeight/2`——纯水平线退化为旧口径
+  `boxHeight/2 + 6px`（逐像素不变），纯竖直线为 `boxWidth/2 + 6px`（标签内缘
+  恒距竖线 6px，避开鸦爪/菱形）。屏幕系 y 向下，路径朝左（`dir.x < 0`）时翻转；
+  竖直线段退化为沿线一侧（向下在右、向上在左）。`pts.length < 2` 或零长度时
+  端点 + 默认法向偏移，不产生 NaN。渲染/命中用 sprite 实测宽（无画布时
+  `estimateEndLabelWidth` 兜底），编辑框用 estimate 同源。
 - 不切线、不镂空：标签不参与线身镂空切分，避免把端点附近短线段切碎。
 - 渲染：两个惰性常驻 Pixi `Text`（11px，行高 11px，anchor 0.5）；默认色
   `defaultLineTextColor()`，per-实例 `textColor` 优先；无文字不创建/隐藏；编辑该端

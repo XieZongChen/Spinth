@@ -1,7 +1,12 @@
 import { Container, Point, Text } from 'pixi.js';
 import { effectivePath, polylineHit } from './route/lineMath';
 import { KNOCKOUT_PADDING, lineTextIsOffLine, textAnchorOf } from './text/lineVmText';
-import { LINE_END_LABEL_LINE_HEIGHT, endLabelAnchorOf, type LineEnd } from './text/lineEndLabel';
+import {
+  LINE_END_LABEL_LINE_HEIGHT,
+  endLabelAnchorOf,
+  estimateEndLabelWidth,
+  type LineEnd,
+} from './text/lineEndLabel';
 import type { LineData } from '../../types';
 
 /** 连线命中域：点命中（线身）与线上文字 bbox 命中。接收 root/state/textSprite
@@ -47,8 +52,8 @@ export function hitTestLineEndLabel(
     ['end', endSprite],
   ] as const) {
     if (!sprite || !sprite.visible) continue;
-    const c = endLabelAnchorOf(pts, end, LINE_END_LABEL_LINE_HEIGHT);
-    const w = sprite.width;
+    const w = sprite.width > 0 ? sprite.width : estimateEndLabelWidth(sprite.text);
+    const c = endLabelAnchorOf(pts, end, LINE_END_LABEL_LINE_HEIGHT, w);
     const h = sprite.height;
     if (lx < c.x - w / 2 || lx > c.x + w / 2 || ly < c.y - h / 2 || ly > c.y + h / 2) continue;
     const d2 = (lx - c.x) ** 2 + (ly - c.y) ** 2;

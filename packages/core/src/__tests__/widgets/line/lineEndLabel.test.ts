@@ -8,6 +8,7 @@ import {
   LINE_END_LABEL_LINE_HEIGHT,
   endLabelAnchorOf,
   endLabelEditRect,
+  estimateEndLabelWidth,
 } from '../../../widgets/line/text/lineEndLabel';
 import { hitTestLineEndLabel } from '../../../widgets/line/lineVmHit';
 import { LineSchema } from '../../../types';
@@ -43,6 +44,26 @@ describe('endLabelAnchorOf（docs/08 §6.1）', () => {
     ];
     expect(endLabelAnchorOf(pts, 'start', H)).toEqual({ x: OFF, y: 22 });
     expect(endLabelAnchorOf(pts, 'end', H)).toEqual({ x: -OFF, y: 78 });
+  });
+
+  it('竖直向下 + boxWidth=24：标签内缘恒距线 18px（半宽 12 + 6）', () => {
+    const pts: IPt[] = [
+      { x: 0, y: 0 },
+      { x: 0, y: 100 },
+    ];
+    expect(endLabelAnchorOf(pts, 'start', H, 24)).toEqual({ x: 18, y: 22 });
+    expect(endLabelAnchorOf(pts, 'end', H, 24)).toEqual({ x: -18, y: 78 });
+    // 水平线仍逐像素退化为旧口径
+    const flat: IPt[] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ];
+    expect(endLabelAnchorOf(flat, 'start', H, 24)).toEqual({ x: 22, y: -OFF });
+  });
+
+  it('estimateEndLabelWidth：最短 10，按字符 6.5 估算', () => {
+    expect(estimateEndLabelWidth('')).toBe(10);
+    expect(estimateEndLabelWidth('1..*')).toBe(26);
   });
 
   it('斜线：沿法向偏移 OFF，且与切向垂直', () => {
@@ -112,6 +133,23 @@ describe('endLabelAnchorOf（docs/08 §6.1）', () => {
 });
 
 describe('endLabelEditRect', () => {
+  it('竖直编辑框中心与 estimateEndLabelWidth 锚点同源', () => {
+    const pts: IPt[] = [
+      { x: 0, y: 0 },
+      { x: 0, y: 100 },
+    ];
+    const text = '1..*';
+    const r = endLabelEditRect(pts, 'start', text);
+    const c = endLabelAnchorOf(
+      pts,
+      'start',
+      LINE_END_LABEL_LINE_HEIGHT,
+      estimateEndLabelWidth(text),
+    );
+    expect(r.x + r.width / 2).toBeCloseTo(c.x, 6);
+    expect(r.y + r.height / 2).toBeCloseTo(c.y, 6);
+  });
+
   it('以锚点为中心、行高 11、宽度 56~240 钳制', () => {
     const pts: IPt[] = [
       { x: 0, y: 0 },

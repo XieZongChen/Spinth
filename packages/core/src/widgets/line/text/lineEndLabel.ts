@@ -25,29 +25,48 @@ export type LineEnd = 'start' | 'end';
 
 export type LineEndLabelStyle = Pick<LineData, 'startLabel' | 'endLabel' | 'textColor'>;
 
+/** 无画布实测宽时的同源兜底（jsdom / 编辑框中心对齐）：11px 单行最小显示宽 */
+export function estimateEndLabelWidth(plain: string): number {
+  return Math.max(10, plain.length * 6.5);
+}
+
 const ZERO: IPt = { x: 0, y: 0 };
 
 /**
  * 端点标签锚点（世界坐标，返回精灵中心）：
  * 从起点（end='start'）或终点反向（end='end'）沿有效路径走
- * d = min(24, totalLen * 0.22)，再沿视觉上方左侧法向偏移 boxHeight/2 + 6。
- * 屏幕系 y 向下，路径朝左时翻转——右→左的线标签仍在视觉上方；竖直线段
- * 退化为沿线一侧（与 textAnchorOf 的 above 约定一致）。退化路径端点 + 默认法向。
+ * d = min(24, totalLen * 0.22)，再沿视觉上方左侧法向偏移
+ * halfSpan + 6，其中 halfSpan 为标签盒在法向上的半跨度：
+ * abs(uy) * boxWidth/2 + abs(ux) * boxHeight/2。屏幕系 y 向下，路径朝左时翻转；
+ * 竖直线段退化为沿线一侧，标签内缘恒距线 6px（避鸦爪/菱形）。
+ * boxWidth 缺省 0：水平线退化为旧口径 boxHeight/2 + 6，旧文档逐像素不变。
  */
-export function endLabelAnchorOf(pts: readonly IPt[], end: LineEnd, boxHeight: number): IPt {
+export function endLabelAnchorOf(
+  pts: readonly IPt[],
+  end: LineEnd,
+  boxHeight: number,
+  boxWidth = 0,
+): IPt {
   const endpoint = pts.length === 0 ? ZERO : end === 'start' ? pts[0]! : pts[pts.length - 1]!;
-  const off = Math.max(0, boxHeight) / 2 + END_LABEL_OFFSET;
-  if (pts.length < 2) return { x: endpoint.x, y: endpoint.y - off };
+  const bh = Math.max(0, boxHeight);
+  const bw = Math.max(0, boxWidth);
+  const fallbackOff = bh / 2 + END_LABEL_OFFSET;
+  if (pts.length < 2) return { x: endpoint.x, y: endpoint.y - fallbackOff };
   const path = end === 'start' ? pts : [...pts].reverse();
   const total = pathLength(path as IPt[]);
-  if (total <= 1e-6) return { x: endpoint.x, y: endpoint.y - off };
+  if (total <= 1e-6) return { x: endpoint.x, y: endpoint.y - fallbackOff };
   const along = Math.min(END_LABEL_ALONG, total * END_LABEL_RATIO_CAP);
   const { point, dir } = pointAtRatio(path as IPt[], along / total);
   const len = Math.hypot(dir.x, dir.y) || 1;
+  const ux = dir.x / len;
+  const uy = dir.y / len;
+  // boxWidth 缺省 0 = 无宽度信息的旧调用：保持旧的 boxHeight/2 口径
+  const halfSpan = bw > 0 ? Math.abs(uy) * (bw / 2) + Math.abs(ux) * (bh / 2) : bh / 2;
+  const off = halfSpan + END_LABEL_OFFSET;
   const sign = dir.x < 0 ? -1 : 1;
   return {
-    x: point.x + (dir.y / len) * off * sign,
-    y: point.y - (dir.x / len) * off * sign,
+    x: point.x + uy * off * sign,
+    y: point.y - ux * off * sign,
   };
 }
 
@@ -58,7 +77,7 @@ export function endLabelEditRect(
   text: string,
 ): { x: number; y: number; width: number; height: number } {
   const height = LINE_END_LABEL_LINE_HEIGHT;
-  const center = endLabelAnchorOf(pts, end, height);
+  const center = endLabelAnchorOf(pts, end, height, estimateEndLabelWidth(text));
   const width = Math.min(
     END_LABEL_EDIT_MAX_WIDTH,
     Math.max(END_LABEL_EDIT_MIN_WIDTH, text.length * 8 + 16),
@@ -143,7 +162,8 @@ export class LineEndLabelLayer {
     sprite.visible = this.editing !== end;
     // 锚点用固定像素行高（与编辑器 lineHeightPx 同源）；不读 Text 实测高，
     // 避免 jsdom/canvas 测量差异导致编辑框与画布标签错位
-    const center = endLabelAnchorOf(pts, end, LINE_END_LABEL_LINE_HEIGHT);
+    const boxWidth = sprite.width > 0 ? sprite.width : estimateEndLabelWidth(plain);
+    const center = endLabelAnchorOf(pts, end, LINE_END_LABEL_LINE_HEIGHT, boxWidth);
     sprite.position.set(center.x, center.y);
     this.anchorMap[end] = center;
   }
