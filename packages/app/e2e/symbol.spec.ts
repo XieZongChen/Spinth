@@ -390,3 +390,50 @@ test('S-9 着色：ActionBar 选色落库、撤销回主题色、刷新保真', 
   await waitForSynced(page);
   await expect.poll(async () => (await symbols(page))[0]?.color).toBe('#dc2626');
 });
+
+test('S-10 ActionBar 按域分池：网络符号 13 项 / BPMN 符号 6 项', async ({ page }) => {
+  // 普通网络符号：工具创建 + 选中 → 种类面板 13 项
+  await pickSymbolTool(page);
+  await page.mouse.click(300, 300 + TOP_BAR);
+  await expect.poll(() => modelCount(page)).toBe(1);
+  await page.keyboard.press('v');
+  await page.mouse.click(300, 280 + TOP_BAR);
+  const bar = page.locator('[data-spinth-action-bar]');
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: /符号类型/ }).click();
+  await expect(page.getByRole('menuitemradio')).toHaveCount(13);
+  await page.keyboard.press('Escape');
+
+  // BPMN 符号：debug engine 建件（BPMN 工具入口在后续批次）→ 点选
+  await page.evaluate(() => {
+    const d = (
+      window as unknown as {
+        __spinthDebug: {
+          __debug: { engine: { add(w: unknown): void; genInitialOrder(): string } };
+        };
+      }
+    ).__spinthDebug.__debug;
+    d.engine.add({
+      id: 'bpmn-sym',
+      type: 'SYMBOL',
+      zOrder: d.engine.genInitialOrder(),
+      symbol: 'bpmn-start-event',
+      label: '开始',
+      x: 500,
+      y: 200,
+      width: 100,
+      height: 126,
+    } as never);
+  });
+  await expect.poll(() => modelCount(page)).toBe(2);
+  await page.mouse.click(550, 200 + 63 + TOP_BAR); // 图形区中心
+  await page.waitForTimeout(300);
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: /符号类型/ }).click();
+  await expect(page.getByRole('menuitemradio')).toHaveCount(6);
+  await expect(page.getByRole('menuitemradio', { name: '开始事件' })).toBeVisible();
+  await page.getByRole('menuitemradio', { name: '结束事件' }).click();
+  await expect
+    .poll(async () => (await symbols(page)).find((s) => s.id === 'bpmn-sym')?.symbol)
+    .toBe('bpmn-end-event');
+});
