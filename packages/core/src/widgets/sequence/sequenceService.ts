@@ -6,6 +6,7 @@ import type { LineService } from '../line/lineService';
 import type {
   IActivationLookup,
   IAxisAnchor,
+  FrameData,
   IDataEngineService,
   IHistoryService,
   IPointerEventInfo,
@@ -73,6 +74,8 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
   private readonly engine: IDataEngineService | null = null;
   /** 容器工具（tools 注入时才有）：片段转发它的手势、逐事件刷新它的创建预设 */
   private readonly frame: ISequenceTools['frame'] = null;
+  /** 本服务最后写入 FRAME 的片段预设引用：只清自己写的那一个 */
+  private ownedFramePreset: (() => Partial<FrameData>) | null = null;
 
   constructor(
     private readonly viewport: IViewportService,
@@ -92,6 +95,15 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
     if (this.activation) this.addDisposable(this.activation);
     this.engine = tools?.engine ?? null;
     this.frame = tools?.frame ?? null;
+    this.addDisposable(() => this.clearOwnedFramePreset());
+  }
+
+  /** 只清自身写入的片段预设：UML 的 package 预设不能被时序图误杀 */
+  private clearOwnedFramePreset(): void {
+    if (this.frame && this.ownedFramePreset && this.frame.createPreset === this.ownedFramePreset) {
+      this.frame.createPreset = null;
+    }
+    this.ownedFramePreset = null;
   }
 
   private drawPolicy(): ILineDrawPolicy | undefined {
@@ -107,10 +119,12 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
       // 片段 = 容器工具的手势 + 预设（§6.1）。预设逐事件刷新：frame.handlers 与容器
       // 工具（C）共用同一对象，不清会串到 C 工具上——其余种类在这里清，离开本工具
       // 由 initialize 的模式订阅清
-      if (this.frame) this.frame.createPreset = SEQUENCE_FRAGMENT_PRESETS[kind] ?? null;
+      const preset = SEQUENCE_FRAGMENT_PRESETS[kind] ?? null;
+      if (this.frame) this.frame.createPreset = preset;
+      this.ownedFramePreset = preset;
       return this.frame?.handlers ?? {};
     }
-    if (this.frame) this.frame.createPreset = null;
+    this.clearOwnedFramePreset();
     if (kind === 'lifeline') return this.lifeline.handlers;
     if (kind === 'activation') return this.activation?.handlers ?? {};
     return this.line?.drawHandlers ?? {};
@@ -272,7 +286,7 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
     // 离开时序图工具即清片段预设：切到容器工具（C）后不会再有时序图事件来清，
     // 留着会让 C 工具建出无填充的片段（两者共用同一组 handlers）
     const modeSub = this.viewport.cursorMode$.subscribe((mode) => {
-      if (mode !== 'sequence' && this.frame) this.frame.createPreset = null;
+      if (mode !== 'sequence') this.clearOwnedFramePreset();
     });
     this.addDisposable(() => modeSub.unsubscribe());
   }

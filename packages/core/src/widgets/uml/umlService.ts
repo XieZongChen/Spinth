@@ -66,7 +66,7 @@ export class UmlService extends Disposable {
       if (this.line && this.line.drawPolicyProbe === this.probe) {
         this.line.drawPolicyProbe = this.prevProbe;
       }
-      if (this.frame) this.frame.createPreset = null;
+      this.clearOwnedFramePreset();
     });
   }
 
@@ -85,12 +85,19 @@ export class UmlService extends Disposable {
     this.compartmentTool.bindGridSnap(probe);
   }
 
+  /** 只清自己写入的 package 预设；sequence 片段 / 外部预设不能被误杀 */
+  private clearOwnedFramePreset(): void {
+    if (this.frame?.createPreset === UML_PACKAGE_PRESET) {
+      this.frame.createPreset = null;
+    }
+  }
+
   private targetOf(kind: UmlKind): IPointerHandlers {
     if (kind === 'package') {
       if (this.frame) this.frame.createPreset = UML_PACKAGE_PRESET;
       return this.frame?.handlers ?? {};
     }
-    if (this.frame) this.frame.createPreset = null;
+    this.clearOwnedFramePreset();
     if (isUmlElementKind(kind)) {
       this.compartmentTool.setKind(kind);
       return this.compartmentTool.handlers;
@@ -110,7 +117,7 @@ export class UmlService extends Disposable {
   initialize(): void {
     this.viewport.registerGlobalEventListener('uml', this.handlers);
     const modeSub = this.viewport.cursorMode$.subscribe((mode) => {
-      if (mode !== 'uml' && this.frame) this.frame.createPreset = null;
+      if (mode !== 'uml') this.clearOwnedFramePreset();
     });
     this.addDisposable(() => modeSub.unsubscribe());
   }

@@ -135,7 +135,7 @@ describe('UmlService（specs/uml-er §5）', () => {
     expect(setKind).toHaveBeenCalledWith('entity');
   });
 
-  it('离开 uml 清 FRAME 预设；dispose 恢复 prevProbe', () => {
+  it('离开 uml 只清自己写入的 package 预设', () => {
     const h = makeHarness();
     h.svc.setKind('package');
     h.svc.initialize();
@@ -143,5 +143,18 @@ describe('UmlService（specs/uml-er §5）', () => {
     expect(h.frame.createPreset).toBeNull();
     h.svc.dispose();
     expect(h.line.drawPolicyProbe).toBe(h.prevProbe);
+  });
+
+  it('外部 FRAME 预设不被切种类 / 离开模式 / dispose 误清', () => {
+    const h = makeHarness();
+    const external = (): Record<string, unknown> => ({ title: 'alt', fill: 'none' });
+    h.frame.createPreset = external;
+    h.svc.setKind('class');
+    expect(h.frame.createPreset).toBe(external);
+    h.svc.initialize();
+    h.viewport.cursorMode$.next('sequence');
+    expect(h.frame.createPreset).toBe(external);
+    h.svc.dispose();
+    expect(h.frame.createPreset).toBe(external);
   });
 });

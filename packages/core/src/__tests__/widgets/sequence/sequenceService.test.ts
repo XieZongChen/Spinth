@@ -458,6 +458,27 @@ describe('SequenceService：分隔线与片段的转发（specs/sequence-diagram
     expect(h.frame.createPreset!()).toEqual({ title: 'loop', fill: 'none' });
   });
 
+  it('外部 FRAME 预设不被切种类 / 离开 sequence / dispose 误清；自身片段预设仍清', () => {
+    const h = makeKindHarness();
+    const external = (): Record<string, unknown> => ({ title: 'package', fill: 'none' });
+    h.frame.createPreset = external;
+    h.svc.setKind('lifeline');
+    expect(h.frame.createPreset).toBe(external);
+    h.svc.initialize();
+    h.cursorMode$.next('cursor');
+    expect(h.frame.createPreset).toBe(external);
+    h.svc.dispose();
+    expect(h.frame.createPreset).toBe(external);
+
+    const h2 = makeKindHarness();
+    h2.svc.setKind('fragment-loop');
+    h2.svc.handlers.onPointerDown?.(evt(1));
+    expect(h2.frame.createPreset).not.toBeNull();
+    h2.svc.setKind('lifeline');
+    h2.svc.handlers.onPointerDown?.(evt(2));
+    expect(h2.frame.createPreset).toBeNull();
+  });
+
   it('种类表与三组选项表一一对应：每个种类恰在一组、每个选项都是合法种类', () => {
     const all = [
       ...SEQUENCE_ELEMENT_OPTIONS,
