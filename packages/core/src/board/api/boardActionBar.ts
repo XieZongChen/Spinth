@@ -5,7 +5,7 @@
  */
 import type { IActionBarItem, IActionBarOption, IActionBarSchema } from '../../types';
 import type { IActionBarHost } from './boardHost';
-import { SHAPE_TYPE_OPTIONS } from '../../widgets/shape/shapeService';
+import { SHAPE_BADGE_OPTIONS, SHAPE_TYPE_OPTIONS } from '../../widgets/shape/shapeService';
 import {
   BPMN_SYMBOL_OPTIONS,
   isBpmnSymbolKind,
@@ -133,7 +133,19 @@ export function buildActionBarSchema(
   if (!vm || !model) return null;
   const data = model.toJSON() as unknown as Record<string, unknown>;
   switch (vm.type) {
-    case 'SHAPE':
+    case 'SHAPE': {
+      const badgeItem: IActionBarItem[] =
+        data.shapeType === 'round-rect' && data.badge !== undefined
+          ? [
+              {
+                id: 'badge',
+                kind: 'popover',
+                label: '任务标记',
+                value: String(data.badge),
+                options: SHAPE_BADGE_OPTIONS,
+              },
+            ]
+          : [];
       return {
         type: vm.type,
         items: [
@@ -202,11 +214,15 @@ export function buildActionBarSchema(
             value: String(data.borderWidth ?? 1),
             options: SHAPE_BORDER_WIDTH_OPTIONS,
           },
+          // 任务标记（specs/bpmn.md §2.2）：仅已有 badge 的 round-rect 出现——
+          // 普通流程图矩形零变化；'none' 由 styleCommands 转写 badge: undefined
+          ...badgeItem,
           // 图形内文字排版（docs/17 §6）：def.align 传 center——形状文字默认居中，
           // 触发钮显示正确档位；字号/行高档后 reflowHeight 经 autoHeight 重排
           ...typoItems(data, { fontSize: 16, align: 'center', lineHeight: 1.5 }, true, true),
         ],
       };
+    }
     case 'FRAME':
       // 容器样式五项（specs/container-frame §5.2）——items 拆至
       // widgets/frame/frameActionBar（审查 400 行拆分）

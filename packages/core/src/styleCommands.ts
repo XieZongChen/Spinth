@@ -73,6 +73,9 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   // 值——转写为 textSide: undefined。Yjs 对 undefined 不删键：键以 undefined 值留存，
   // 读回即缺省（groupId / parentId / lifelineId 清除同款）
   if (patch.textSide === 'on') patch2.textSide = undefined;
+  // 任务标记「无」（specs/bpmn.md §2.2）：'none' 不是 ShapeBadge 合法值——
+  // 转写为 badge: undefined（Yjs 键留存 undefined，读回即缺省）
+  if (patch.badge === 'none') patch2.badge = undefined;
   // 切回折线 = 自动路由接管：重路由并入本事务（切型 + 重路由一步撤销）。不交给
   // vm 的 lineType diff——那是微任务相，本事务已关、stopCapturing 已过，写入会
   // 裂成独立撤销项；undo·redo 落回 ELBOWED 同样带 lineType diff，在那里重路由

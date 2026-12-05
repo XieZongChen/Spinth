@@ -24,6 +24,12 @@ export const ShapeTypeSchema = z.enum([
   'off-page',
 ]);
 export type ShapeType = z.infer<typeof ShapeTypeSchema>;
+
+/** 任务 / 子流程角标（specs/bpmn.md §2.2）：人工 / 服务 / 折叠子流程，optional 无
+ *  default——旧文档零迁移，普通形状不写该键 */
+export const ShapeBadgeSchema = z.enum(['bpmn-user', 'bpmn-service', 'bpmn-subprocess']);
+export type ShapeBadge = z.infer<typeof ShapeBadgeSchema>;
+
 export const ShapeSchema = z.object({
   id: z.string(),
   type: z.literal('SHAPE'),
@@ -48,6 +54,9 @@ export const ShapeSchema = z.object({
   borderWidth: z.number().optional(),
   /** 填充态：'solid'（缺省）= 填充 color；'none' = 无填充标注框 */
   fill: z.enum(['solid', 'none']).optional(),
+  /** 任务 / 子流程角标（specs/bpmn.md §2.2）：optional 无 default——旧文档零迁移；
+   *  绘制单源 shapeBadge.ts，ActionBar 仅已有 badge 的 round-rect 显示切换项 */
+  badge: ShapeBadgeSchema.optional(),
   ...TypoFields,
   ...RotationField,
   ...GroupIdField,

@@ -2,6 +2,7 @@ import { Graphics, Point, type Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
 import { contrastRatio } from '../../common/contrast';
+import { hexToNum } from '../../common/color';
 import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import { outlineAnchor } from './shapeOutline';
@@ -19,6 +20,7 @@ import {
 import { insetRectOf } from './shapeGeometry';
 import { drawShapeDetails, drawShapePath } from './shapePath';
 import { resolveShapeStyle } from './shapeStyle';
+import { drawShapeBadge } from './shapeBadge';
 export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
 
 /** 虚线规格：8px 实线 + 8px 间隔（既有设计视觉规格） */
@@ -145,10 +147,18 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       prev.borderColor === next.borderColor &&
       prev.borderWidth === next.borderWidth &&
       prev.fill === next.fill &&
+      // 角标（specs/bpmn.md §2.2）：漏加会让切换人工/服务/子流程走快速路径不重画
+      prev.badge === next.badge &&
       prev.width === next.width &&
       prev.height === next.height;
     const hasText = htmlToPlainText(next.text ?? '').trim().length > 0;
+    // 无边框角标颜色回退主题字色：主题版本变化必须走全量（否则暗色下滞留旧色）
+    const badgeThemeStale =
+      next.badge !== undefined &&
+      next.borderStyle === 'none' &&
+      this.renderedThemeVer !== textThemeVersion();
     if (
+      !badgeThemeStale &&
       sameShapeKeys &&
       (!hasText ||
         (this.docDisplay !== null &&
@@ -201,6 +211,15 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
           style.strokeWidth,
         );
       }
+    }
+
+    // 任务 / 子流程角标（specs/bpmn.md §2.2）：边框色单源；无边框回退自适应字色
+    if (next.badge) {
+      const badgeColor =
+        next.borderStyle !== 'none'
+          ? style.strokeColor
+          : hexToNum(defaultTextColorForFill(next.fill, next.color));
+      drawShapeBadge(g, next.badge, next.width, next.height, badgeColor);
     }
 
     // 图形内文字（docs/17 §6）：内接矩形内换行、水平（段落 align 默认 center）+

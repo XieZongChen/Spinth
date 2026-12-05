@@ -40,6 +40,16 @@ export const SHAPE_TYPE_OPTIONS: IActionBarOption[] = [
   { id: 'off-page', label: '页连接', icon: 'shape-off-page' },
 ];
 
+/** 任务 / 子流程角标选项（specs/bpmn.md §2.2）：仅在已有 badge 的 round-rect
+ *  显示；id 'none' 是 ActionBar 哨兵，styleCommands 转写为 badge: undefined。
+ *  短文本选项（2 字）适配 28px 面板按钮，且天然无重复图标 */
+export const SHAPE_BADGE_OPTIONS: IActionBarOption[] = [
+  { id: 'none', label: '无标记', text: '无' },
+  { id: 'bpmn-user', label: '人工任务', text: '人工' },
+  { id: 'bpmn-service', label: '服务任务', text: '服务' },
+  { id: 'bpmn-subprocess', label: '折叠子流程', text: '折叠' },
+];
+
 export class ShapeService extends DragCreateServiceBase {
   protected readonly scope = 'shape' as const;
   protected readonly defaultSize = { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };

@@ -30,6 +30,7 @@ export {
   ShapeTypeSchema,
   LineTypeSchema,
   LineArrowSchema,
+  ShapeBadgeSchema,
   ShapeSchema,
   TextSchema,
   LineSchema,
@@ -52,6 +53,7 @@ export {
 } from './widget';
 export type {
   ShapeType,
+  ShapeBadge,
   LineType,
   LineArrow,
   ShapeData,

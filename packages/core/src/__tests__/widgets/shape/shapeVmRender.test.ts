@@ -226,3 +226,45 @@ describe('主题版本守卫（specs/flowchart-closeout §16：无填充字色�
     }
   });
 });
+
+describe('任务 / 子流程角标（specs/bpmn.md §2.2）', () => {
+  it('badge 增删改都走全量重画（快速路径守卫）', () => {
+    const vm = new ShapeVm(null);
+    vm.setState({ ...noTextState, shapeType: 'round-rect' });
+    vm.flushUpdate();
+    vm.root.scale.set(2);
+    vm.setState({ badge: 'bpmn-user' });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(1);
+    vm.root.scale.set(2);
+    vm.setState({ badge: 'bpmn-service' });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(1);
+    vm.root.scale.set(2);
+    vm.setState({ badge: undefined });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(1);
+  });
+
+  it('无边框角标在主题切换时走全量（回退字色随主题）', () => {
+    const vm = new ShapeVm(null);
+    vm.setState({
+      ...noTextState,
+      shapeType: 'round-rect',
+      borderStyle: 'none',
+      badge: 'bpmn-user',
+    });
+    vm.flushUpdate();
+    // 同主题 refresh：快速路径，scale 保留
+    vm.root.scale.set(2);
+    vm.refresh();
+    expect(vm.root.scale.x).toBe(2);
+    setTextTheme('dark');
+    try {
+      vm.refresh();
+      expect(vm.root.scale.x).toBe(1); // 全量路径复位 scale
+    } finally {
+      setTextTheme('light');
+    }
+  });
+});
