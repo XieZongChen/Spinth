@@ -329,3 +329,31 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 - 行数 / 棘轮：`shapeVm` **359**（<400 且 <365）、`shapeStyle` 62、
   `shapeBadge` 119（<120）、`symbolService` 118、`boardActionBar` 367、
   `lineArrowGeom` 215；`as unknown as` 85/85 不增。
+- 行数 / 棘轮：`shapeVm` **359**（<400 且 <365）、`shapeStyle` 62、
+  `shapeBadge` 119（<120）、`symbolService` 118、`boardActionBar` 367、
+  `lineArrowGeom` 215；`as unknown as` 85/85 不增。
+
+### 批次 2（FRAME 多泳道）
+
+- 提交：`f612a14`（docs/04 §8.10、docs/12、specs §3.2 双列头）、
+  `81ec8ef`（lanes schema + 纯几何 + FrameVm 渲染）、`fdc60af`（泳道名编辑 +
+  setLaneCount + ActionBar）、`24e1bb9`（container E2E）。
+- 几何实测：单泳道仍 112px；多泳道池 88 + 泳道 88，标题矩形各留 10px 内边距；
+  320×220 两道的 titleRect 为 (10,101,68,18) / (98,46,68,18) / (98,156,68,18)；
+  窄宽 80 时池 80、泳道列宽 0、titleRect/bodyRect 全钳 0，无负尺寸。
+- 编辑：池标题有 lanes 时改用 poolTitleRect；泳道 `nodeKey 'lane:i'`，getRect
+  加 `d.x / d.y`；world 命中判定用 `world - d.x/d.y` 后 `hitFrameLaneHeader`。
+- ActionBar：left（含无 lanes）显示「泳道」1–4，作为 1→2 入口；top 零变化。
+  schema 允许 5–8 道，渲染正常，ActionBar 高位钳到 4。
+- E2E：`container.spec` **21/21**（新增 C-19 切道 + undo/redo、C-20 第 2 道改名
+  - 刷新持久化、C-21 两任务随池移动 + 连线跟随 + 删池一步 undo）；`visual.spec`
+    **13/13**，`container-sample` 零 diff。既有 C-15 在基线 `0bd6987` 同样红：
+    `engineAdd` 预置建件未出 500ms 捕获窗，随后粘贴被并入建件撤销项；补 650ms
+    等待后稳定（测试时序修正，非产品回归）。
+- 验证：`pnpm verify:log` 全绿 **119.04s**；core 1913 → **1944 tests**（+31：
+  frameLanes 13 + frameSchema 1 + frameVm 4 + frameTitleEditor 5 + frameService 5 +
+  ActionBar 1 + styleCommands 2）；react 99 tests 不回归。
+- 体积：首屏 gzip 473,484 → **474,805**（+1,321 B），预算 476,160 B 不变。
+- 行数 / 棘轮：`frameService` 391、`frameVm` 372、`frameGeometry` 252、
+  `frameTitleEditor` 208、`frameActionBar` 86、`styleCommands` 124；均 < 400；
+  `as unknown as` 85/85 不增。
