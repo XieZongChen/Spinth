@@ -32,7 +32,7 @@ export const svgIcon = (draw: ReactNode): SvgIconCmp =>
     );
   };
 
-/** 自绘图标表（60 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
+/** 自绘图标表（69 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
  *  时序图件 / 符号控件——造型与 core lineMath 绘制语义一致。与 lucide 表合并成
  *  完整注册表的是 Icon.tsx。 */
 export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
@@ -292,6 +292,34 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
     </>,
   ),
   'symbol-doc-folder': svgIcon(<path d="M3.5 6.5h6l2 2.5h9v9.5h-17Z" />),
+  // BPMN 事件/网关（specs/bpmn.md §2.1）：与 48 视方资产同语义——事件圆环粗细
+  // 区分起/中/止，网关菱形 + × / + / 空心圆区分排他/并行/包容
+  'symbol-bpmn-start-event': svgIcon(<circle cx="12" cy="12" r="8" />),
+  'symbol-bpmn-intermediate-event': svgIcon(
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="5.6" />
+    </>,
+  ),
+  'symbol-bpmn-end-event': svgIcon(<circle cx="12" cy="12" r="7.5" strokeWidth={3} />),
+  'symbol-bpmn-gateway-exclusive': svgIcon(
+    <>
+      <path d="M12 3 L21 12 L12 21 L3 12 Z" />
+      <path d="M8.5 8.5 L15.5 15.5 M15.5 8.5 L8.5 15.5" />
+    </>,
+  ),
+  'symbol-bpmn-gateway-parallel': svgIcon(
+    <>
+      <path d="M12 3 L21 12 L12 21 L3 12 Z" />
+      <path d="M12 8 V16 M8 12 H16" />
+    </>,
+  ),
+  'symbol-bpmn-gateway-inclusive': svgIcon(
+    <>
+      <path d="M12 3 L21 12 L12 21 L3 12 Z" />
+      <circle cx="12" cy="12" r="3.5" />
+    </>,
+  ),
   'shape-document': svgIcon(<path d="M5 5 H19 V14 Q16.5 17.5 12 16.5 Q7.5 15.5 5 17 Z" />),
   'shape-predefined-process': svgIcon(
     <>

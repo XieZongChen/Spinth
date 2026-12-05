@@ -100,7 +100,11 @@ export { createBrowserLockPort } from './platform/tabSession/browserLockPort';
 export { SHAPE_TYPE_OPTIONS } from './widgets/shape/shapeService';
 // 符号种类（specs/symbol-widget §4.1——工具坞二级菜单与 ActionBar 同源；类型
 // 单源在生成文件，SymbolKind 经 widgets/symbol 路径导出）
-export { SYMBOL_OPTIONS } from './widgets/symbol/symbolService';
+export {
+  SYMBOL_OPTIONS,
+  BPMN_SYMBOL_OPTIONS,
+  isBpmnSymbolKind,
+} from './widgets/symbol/symbolService';
 export type { SymbolKind } from './widgets/symbol/symbolGlyphs.generated';
 // 时序图图元种类（specs/sequence-diagram §7.1——工具坞二级菜单单源；种类记忆经
 // setDefaultToolOption('sequence','kind',id) 通道）

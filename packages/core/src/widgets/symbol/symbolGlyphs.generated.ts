@@ -3,6 +3,12 @@
 // currentColor 已归一为纯白 #ffffff——PIXI tint 是逐通道乘法，白是唯一能
 // 让 tint 呈现目标色的乘法基色（specs/symbol-widget §4.4 及其勘误记录）。
 export const SYMBOL_GLYPHS = {
+  'bpmn-end-event': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19.5" fill="none" stroke="#ffffff" stroke-width="4.5"/></svg>',
+  'bpmn-gateway-exclusive': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 3.5 L44.5 24 L24 44.5 L3.5 24 Z" fill="none" stroke="#ffffff" stroke-width="2.2"/><path d="M17.5 17.5 L30.5 30.5 M30.5 17.5 L17.5 30.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  'bpmn-gateway-inclusive': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 3.5 L44.5 24 L24 44.5 L3.5 24 Z" fill="none" stroke="#ffffff" stroke-width="2.2"/><circle cx="24" cy="24" r="7" fill="none" stroke="#ffffff" stroke-width="2.2"/></svg>',
+  'bpmn-gateway-parallel': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 3.5 L44.5 24 L24 44.5 L3.5 24 Z" fill="none" stroke="#ffffff" stroke-width="2.2"/><path d="M24 16 V32 M16 24 H32" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  'bpmn-intermediate-event': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ffffff" stroke-width="2"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#ffffff" stroke-width="2"/></svg>',
+  'bpmn-start-event': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ffffff" stroke-width="2.2"/></svg>',
   'data-queue': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 30a7 15 0 1 0 14 0a7 15 0 1 0 -14 0"/><line x1="10" y1="15" x2="38" y2="15"/><line x1="10" y1="45" x2="38" y2="45"/><path d="M38 15A7 15 0 0 1 38 45"/></g></svg>',
   'doc-file': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H31L39 11V45H9Z"/><path d="M31 3V11H39"/></g></svg>',
   'doc-folder': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14H17L22 20H44V45H4Z"/></g></svg>',

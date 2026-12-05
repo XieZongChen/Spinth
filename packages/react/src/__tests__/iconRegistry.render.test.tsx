@@ -89,6 +89,12 @@ const ICON_NAMES: readonly IconName[] = [
   'symbol-data-queue',
   'symbol-doc-file',
   'symbol-doc-folder',
+  'symbol-bpmn-start-event',
+  'symbol-bpmn-intermediate-event',
+  'symbol-bpmn-end-event',
+  'symbol-bpmn-gateway-exclusive',
+  'symbol-bpmn-gateway-parallel',
+  'symbol-bpmn-gateway-inclusive',
   'shape-triangle-up',
   'shape-triangle-down',
   'shape-parallelogram-right',
@@ -167,9 +173,9 @@ function renderIcons(names: readonly IconName[]): SVGSVGElement[] {
 }
 
 describe('Icon 注册表 golden', () => {
-  it('语义名清单逐字不变（122 个）', () => {
-    expect(ICON_NAMES).toHaveLength(122);
-    expect(new Set(ICON_NAMES).size).toBe(122); // 无重名
+  it('语义名清单逐字不变（128 个）', () => {
+    expect(ICON_NAMES).toHaveLength(128);
+    expect(new Set(ICON_NAMES).size).toBe(128); // 无重名
   });
 
   it('每个语义名都渲染出带绘制内容的装饰性 svg', () => {

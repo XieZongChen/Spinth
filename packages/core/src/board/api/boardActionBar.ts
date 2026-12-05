@@ -6,7 +6,11 @@
 import type { IActionBarItem, IActionBarOption, IActionBarSchema } from '../../types';
 import type { IActionBarHost } from './boardHost';
 import { SHAPE_TYPE_OPTIONS } from '../../widgets/shape/shapeService';
-import { SYMBOL_OPTIONS } from '../../widgets/symbol/symbolService';
+import {
+  BPMN_SYMBOL_OPTIONS,
+  isBpmnSymbolKind,
+  SYMBOL_OPTIONS,
+} from '../../widgets/symbol/symbolService';
 import { resolveSymbolColor } from '../../widgets/symbol/symbolGeometry';
 import { PEN_WIDTH_OPTIONS } from '../../widgets/pen/penService';
 import { STICKY_COLOR_OPTIONS } from '../../widgets/sticky/stickyVm';
@@ -273,7 +277,11 @@ export function buildActionBarSchema(
             kind: 'popover',
             label: '符号类型',
             value: String(data.symbol ?? 'net-server'),
-            options: SYMBOL_OPTIONS,
+            // 分池（specs/bpmn.md §2.1）：BPMN 事件/网关与网络/存储/文档分开，
+            // 符号工具坞仍只列 SYMBOL_OPTIONS；未知 bpmn-* 也走 BPMN 池
+            options: isBpmnSymbolKind(String(data.symbol ?? ''))
+              ? BPMN_SYMBOL_OPTIONS
+              : SYMBOL_OPTIONS,
           },
           {
             id: 'color',

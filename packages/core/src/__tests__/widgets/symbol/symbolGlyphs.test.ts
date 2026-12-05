@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 // @ts-expect-error -- 仓库根 .mjs 无类型声明（负向夹具只用 ok/svg/error 字段）
 import { validateAsset } from '../../../../../../scripts/build-symbol-glyphs.mjs';
 import { SYMBOL_GLYPHS, SYMBOL_KINDS } from '../../../widgets/symbol/symbolGlyphs.generated';
-import { SYMBOL_OPTIONS } from '../../../widgets/symbol/symbolService';
+import {
+  BPMN_SYMBOL_OPTIONS,
+  isBpmnSymbolKind,
+  SYMBOL_OPTIONS,
+} from '../../../widgets/symbol/symbolService';
 
 /**
  * 符号字形表护栏（specs/symbol-widget §4.1/§4.7）：清单双向覆盖 + 生成期
@@ -17,16 +21,32 @@ describe('SYMBOL_GLYPHS / SYMBOL_KINDS / SYMBOL_OPTIONS', () => {
     expect([...SYMBOL_KINDS]).toEqual(Object.keys(SYMBOL_GLYPHS));
   });
 
-  it('SYMBOL_OPTIONS 与字形表双向覆盖（加 SVG 忘加菜单项即红，反之亦然）', () => {
+  it('两池与字形表双向覆盖（19 = 13 网络/存储/文档 + 6 BPMN）', () => {
+    // 符号工具坞仍只显示网络/存储/文档 13 项（specs/bpmn.md §2.1 分池）
     expect(SYMBOL_OPTIONS).toHaveLength(13);
-    const optionIds = SYMBOL_OPTIONS.map((o) => o.id);
-    expect(new Set(optionIds).size).toBe(13); // 无重复 id
+    expect(BPMN_SYMBOL_OPTIONS).toHaveLength(6);
+    const all = [...SYMBOL_OPTIONS, ...BPMN_SYMBOL_OPTIONS];
+    const optionIds = all.map((o) => o.id);
+    expect(new Set(optionIds).size).toBe(19); // 无重复 id
     const glyphIds = Object.keys(SYMBOL_GLYPHS);
     for (const id of optionIds) expect(glyphIds).toContain(id);
     for (const kind of SYMBOL_KINDS) expect(optionIds).toContain(kind);
-    // §4.1 顺序即分组顺序（网络设备 → 数据存储 → 文档）首尾抽检
+    // 图标两两互异：ActionBar 二级面板靠图标/文字分辨
+    const icons = all.map((o) => o.icon);
+    expect(icons.every((i) => typeof i === 'string' && i.length > 0)).toBe(true);
+    expect(new Set(icons).size).toBe(19);
+    // 顺序抽检：网络池首尾 + BPMN 池首尾
     expect(optionIds[0]).toBe('net-server');
-    expect(optionIds[optionIds.length - 1]).toBe('doc-folder');
+    expect(optionIds[12]).toBe('doc-folder');
+    expect(optionIds[13]).toBe('bpmn-start-event');
+    expect(optionIds[18]).toBe('bpmn-gateway-inclusive');
+  });
+
+  it('isBpmnSymbolKind 按域判定（前缀兜底后续新增 bpmn-* 资产）', () => {
+    for (const o of BPMN_SYMBOL_OPTIONS) expect(isBpmnSymbolKind(String(o.id))).toBe(true);
+    expect(isBpmnSymbolKind('bpmn-boundary-event')).toBe(true);
+    for (const o of SYMBOL_OPTIONS) expect(isBpmnSymbolKind(String(o.id))).toBe(false);
+    expect(isBpmnSymbolKind('unknown')).toBe(false);
   });
 
   it('每个字形是 <svg 且不含禁用 token（生成脚本白名单的运行时复核）', () => {

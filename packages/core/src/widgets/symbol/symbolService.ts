@@ -9,6 +9,7 @@ import type {
   IViewportService,
 } from '../../types';
 import { SYMBOL_KINDS, type SymbolKind } from './symbolGlyphs.generated';
+import type { IRect } from '../../common/geometry';
 import {
   SYMBOL_DEFAULT_HEIGHT,
   SYMBOL_DEFAULT_WIDTH,
@@ -36,6 +37,25 @@ export const SYMBOL_OPTIONS: IActionBarOption[] = [
   { id: 'doc-file', label: '文件', icon: 'symbol-doc-file' },
   { id: 'doc-folder', label: '文件夹', icon: 'symbol-doc-folder' },
 ];
+
+/**
+ * BPMN 事件 / 网关符号（specs/bpmn.md §2.1）：与网络 / 存储 / 文档
+ * 分池——「符号 (N)」工具坞仍只显示 SYMBOL_OPTIONS；SYMBOL 选中 BPMN 种类时
+ * ActionBar 种类 popover 切本表（isBpmnSymbolKind 判定）。
+ */
+export const BPMN_SYMBOL_OPTIONS: IActionBarOption[] = [
+  { id: 'bpmn-start-event', label: '开始事件', icon: 'symbol-bpmn-start-event' },
+  { id: 'bpmn-intermediate-event', label: '中间事件', icon: 'symbol-bpmn-intermediate-event' },
+  { id: 'bpmn-end-event', label: '结束事件', icon: 'symbol-bpmn-end-event' },
+  { id: 'bpmn-gateway-exclusive', label: '排他网关', icon: 'symbol-bpmn-gateway-exclusive' },
+  { id: 'bpmn-gateway-parallel', label: '并行网关', icon: 'symbol-bpmn-gateway-parallel' },
+  { id: 'bpmn-gateway-inclusive', label: '包容网关', icon: 'symbol-bpmn-gateway-inclusive' },
+];
+
+/** 是否 BPMN 符号域（ActionBar 分池判据）：前缀兜底兼容后续新增 bpmn-* 资产 */
+export function isBpmnSymbolKind(id: string): boolean {
+  return id.startsWith('bpmn-') || BPMN_SYMBOL_OPTIONS.some((o) => o.id === id);
+}
 
 /**
  * 符号工具（specs/symbol-widget §6.1）：DragCreateServiceBase 模板——单击
@@ -74,17 +94,24 @@ export class SymbolService extends DragCreateServiceBase {
   }
 
   override createWidget(x: number, y: number, width: number, height: number): string {
+    return this.createSymbol({ x, y, width, height }, this.defaultKind);
+  }
+
+  /** 以显式种类建符号（BPMN 工具复用）：preset 支持默认标签与颜色；
+   *  color 未传不写键（Yjs 里不留 undefined 值） */
+  createSymbol(rect: IRect, kind: SymbolKind, preset?: { label?: string; color?: string }): string {
     const id = genId();
     this.engine.add({
       id,
       type: 'SYMBOL',
       zOrder: this.engine.genInitialOrder(),
-      symbol: this.defaultKind,
-      label: '',
-      x,
-      y,
-      width,
-      height,
+      symbol: kind,
+      label: preset?.label ?? '',
+      ...(preset?.color !== undefined ? { color: preset.color } : {}),
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height,
     } as never);
     return id;
   }

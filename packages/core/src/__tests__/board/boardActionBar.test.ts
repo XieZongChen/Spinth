@@ -212,6 +212,37 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(byId6.textColor?.displaySwatch).toBeUndefined(); // 非 SHAPE 不注入
   });
 
+  it('SYMBOL：按 kind 分池——网络 13 / BPMN 6；未知 bpmn-* 也走 BPMN 池', () => {
+    const make = (symbol: string) =>
+      buildActionBarSchema(
+        makeHost({
+          selected: ['w1'],
+          vm: { id: 'w1', type: 'SYMBOL' },
+          data: { symbol },
+        }),
+        () => 0,
+      )?.items.find((i) => i.id === 'symbol');
+
+    const net = make('net-server');
+    expect(net?.options).toHaveLength(13);
+    expect(net?.value).toBe('net-server');
+
+    const bpmn = make('bpmn-start-event');
+    expect(bpmn?.options?.map((o) => o.id)).toEqual([
+      'bpmn-start-event',
+      'bpmn-intermediate-event',
+      'bpmn-end-event',
+      'bpmn-gateway-exclusive',
+      'bpmn-gateway-parallel',
+      'bpmn-gateway-inclusive',
+    ]);
+    expect(bpmn?.value).toBe('bpmn-start-event');
+
+    const unknown = make('bpmn-boundary-event');
+    expect(unknown?.options).toHaveLength(6);
+    expect(unknown?.value).toBe('bpmn-boundary-event');
+  });
+
   it('LINE：9 项顺序固定（线型/线宽/虚线/双箭头/颜色 + 字号/文字色/文字与标签）', () => {
     const s = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'LINE' }, data: {} }),
