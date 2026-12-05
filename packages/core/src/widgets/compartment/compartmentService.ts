@@ -12,6 +12,7 @@ import type { IRect } from '../../common/geometry';
 import {
   CLASS_DEFAULT_SIZE,
   COMPARTMENT_MIN_H,
+  COMPARTMENT_MIN_W,
   ENTITY_DEFAULT_SIZE,
   autoHeightTarget,
 } from './compartmentLayout';
@@ -44,8 +45,8 @@ export class CompartmentService extends Disposable {
   createCompartment(rect: IRect, preset: Partial<CompartmentData> = {}): string {
     const variant = preset.variant ?? 'class';
     const defaultSize = variant === 'entity' ? ENTITY_DEFAULT_SIZE : CLASS_DEFAULT_SIZE;
-    const width = Math.max(rect.width || defaultSize.width, 1);
-    const height = Math.max(rect.height || defaultSize.height, 1);
+    const width = Math.max(COMPARTMENT_MIN_W, rect.width || defaultSize.width);
+    const height = Math.max(COMPARTMENT_MIN_H, rect.height || defaultSize.height);
     const sections = preset.sections ?? (variant === 'entity' ? [''] : ['', '']);
     const id = genId();
     this.engine.add({

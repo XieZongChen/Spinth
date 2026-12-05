@@ -77,6 +77,8 @@ describe('CompartmentService（specs/uml-er §4.2/§4.4）', () => {
       stereotype: 'interface',
     } as Partial<CompartmentData>);
     expect(h.added[2]).toMatchObject({ variant: 'class', stereotype: 'interface' });
+    h.service.createCompartment({ x: 10, y: 20, width: 50, height: 40 });
+    expect(h.added[3]).toMatchObject({ width: 140, height: 72 });
   });
 
   it('applyStyle 只声明专用键：颜色/边框色返回 false 交还通用通道', () => {
