@@ -114,9 +114,9 @@ P3  TextVm.render 全量重建（平移复用已落地）
 - 启动维护链走 `requestIdleCallback`，超时兜底 3s；GC 单轮软预算 1500ms、
   每篇扫描/每块删除协作让出。
 - 首屏 JS 预算：`dist/index.html` 入口 + modulepreload 的 gzip 和上限
-  476,160 B（465 KiB，`scripts/bundle-budget.json`）；默认只允许人工下调。
-  4.6 类图 / ER 等功能增量可按需人工上调，但只限功能增量（禁止依赖膨胀、
-  重构或纯代码移位）；每次上调须在对应 `specs/` 记录功能项与实测前后值，
+  481,280 B（470 KiB，`scripts/bundle-budget.json`）；默认只允许人工下调。
+  4.6 类图 / ER、4.7 BPMN 等功能增量可按需人工上调，但只限功能增量（禁止依赖
+  膨胀、重构或纯代码移位）；每次上调须在对应 `specs/` 记录功能项与实测前后值，
   并同步本篇数字。超限 `check-bundle-budget` 失败并打印各 chunk 明细。
 
 ## 8. 性能审查机制
