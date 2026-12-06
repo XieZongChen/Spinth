@@ -125,8 +125,8 @@ Node >= 24，pnpm 11.28.5。
 单机基线已完成；当前版本 `1.0.1`（tag `v1.0.1`），线上 `https://xiezongchen.github.io/Spinth/`。
 
 - 画布与渲染：PIXI 无限画布、视口、空间索引、culling、分层、导出（docs/03、docs/16）。
-- 控件族：SHAPE/TEXT/STICKY/LINE/PEN/IMAGE/MIND_MAP/ORG_CHART/SYMBOL/FRAME/LIFELINE/ACTIVATION；多选/编组/对齐/分布/参考线/富文本/排版/橡皮（docs/04–08、18、22；旋转手柄入口暂隐藏，specs/rotate-hide）。
-- 树/容器/流程/网络/时序：树形图族（specs/tree-diagrams）、容器 FRAME（specs/container-frame）、标准流程图（specs/flowchart-closeout）、网络拓扑（specs/network-diagram）、UML 时序（specs/sequence-diagram）。
+- 控件族：SHAPE/TEXT/STICKY/LINE/PEN/IMAGE/MIND_MAP/ORG_CHART/SYMBOL/FRAME/LIFELINE/ACTIVATION/COMPARTMENT；多选/编组/对齐/分布/参考线/富文本/排版/橡皮（docs/04–08、18、22；旋转手柄入口暂隐藏，specs/rotate-hide）。
+- 常见图能力：树形图族（specs/tree-diagrams）、容器 FRAME（specs/container-frame）、标准流程图（specs/flowchart-closeout）、网络拓扑（specs/network-diagram）、UML 时序（specs/sequence-diagram）、UML 类图 / ER（specs/uml-er）、BPMN（specs/bpmn）。
 - 数据与平台：Yjs + IndexedDB、undo/compaction、本地资产（docs/02/19）、项目文件 `.spinth.zip`（docs/20）、多标签单写者/只读跟随（docs/21）、存储状态面板（docs/02 §6.1）、运行时收窄（specs/runtime-narrowing）、公共 API 收口（specs/api-surface）。
 - PWA：manifest/SW、离线、子路径、可控更新（specs/pwa）。
 - 可访问性与移动端：语义色/对比度/键盘协议/390px/rem 字号（specs/a11y-closeout、a11y-mobile、rem-typography）。
@@ -134,4 +134,4 @@ Node >= 24，pnpm 11.28.5。
 - 交互底座：边缘滚屏、框选滚屏、参考线吸附、等间距、单击创建容差（specs/edge-auto-scroll、marquee-auto-scroll、refline-snap-feel、spacing-endchain、click-create-slip）。
 - 性能：首屏预算、TipTap 懒加载、pick 缓存（docs/16、specs/lazy-rich-editor）。
 
-下一步：docs/13 阶段 4.6 UML 类图 / ER；协同按 docs/10 最后实施，不进入默认启动路径。发布与人工验收遗留见 docs/13 §3、specs/a11y-closeout §13.5、specs/pwa §14、specs/oss-release §8.5。
+docs/13 阶段 4 七类常见图已全部完成；协同按 docs/10 后置，不进入默认启动路径。发布与人工验收遗留见 docs/13 §3、specs/a11y-closeout §13.5、specs/pwa §14、specs/oss-release §8.5。
