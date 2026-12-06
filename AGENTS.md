@@ -5,18 +5,19 @@
 
 ## 项目是什么
 
-spinth 是一个**本地优先的白板与思维导图编辑器**。当前阶段只做单机版：文档、
+spinth 是一个**本地优先的白板、思维导图与常见图编辑器**。当前阶段只做单机版：文档、
 撤销历史和图片资产保存在浏览器，不依赖服务端、账号或网络。
 
 核心架构一句话：**所有写操作只写 Yjs；所有渲染只订阅 Yjs。**
 
 ## 仓库结构
 
-```
+```text
 packages/core    @spinth/core    框架无关 SDK（PIXI 8 + Yjs）
 packages/react   @spinth/react   zustand 只读镜像 + DOM UI
 packages/app     @spinth/app     应用壳（Vite + React 19）
-docs/            规格文档（本仓库自己的文档）
+docs/            分域工程设计文档（功能设计 / 交互设计 / 架构设计）
+specs/           仅放进行中的大型需求提案（交付后沉淀入 docs/ 并清理）
 ```
 
 当前没有 `packages/server`。协同是后置能力，不属于本阶段。
@@ -37,19 +38,19 @@ pnpm verify
 pnpm verify:log
 ```
 
-提交前必须全绿：`pnpm verify`（hygiene + lint + prettier + typecheck + `pnpm -r test` + build）。
+代码提交前必须全绿：`pnpm verify`（静态快检 + lint + prettier + typecheck + `pnpm -r test` + build）。
 跑门禁用 `pnpm verify:log`（或 `set -o pipefail`）——裸 `pnpm verify | tail` 会用 tail 的
-退出码掩盖红测试；pre-push 钩子同样会跑一次 `pnpm verify`。
+退出码掩盖红测试；`pre-push` 钩子自动识别纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`，跳过测试与构建），其余改动跑完整 `pnpm verify`。
 Node >= 24，pnpm 11.28.5。
 
 ## 八条铁律
 
-1. **文档即规格**：实现前先读对应 docs；实现与文档不一致时先改文档或说明理由。
+1. **文档即规格**：实现前先读对应 `docs/` 域文档；实现与文档不一致时先改文档或说明理由。
 2. **接口先行**：先在 `packages/core/src/types/` 写 TS interface + zod schema。
 3. **数据流铁律**：禁止绕过 Yjs 直接改 VM/PIXI；拖拽/缩放只允许视觉预览，松手必须经 Model 写回。
 4. **显式依赖**：构造函数注入，通过 ServiceRegistry 获取依赖；禁止装饰器 DI 和全局单例。
 5. **单文件单职责**：非测试代码目标 < 400 行，超过就拆 Service/Vm/工具；测试文件按文件/功能域拆分，不套用 400 行上限。
-6. **测试护栏**：纯逻辑有 vitest；编排有桩测试；整机链路有 Playwright。提交前 `pnpm verify`，改交互补跑 `pnpm test:e2e`。
+6. **测试护栏**：纯逻辑有 vitest；编排有桩测试；整机链路有 Playwright。代码提交前 `pnpm verify`，改交互补跑 `pnpm test:e2e`。
 7. **新增控件 = 三件套**：`xxxModel.ts` + `xxxVm.ts` + `xxxService.ts` + 注册；不改 dataEngine/vmEngine。
 8. **单机优先**：启动主路径不启用服务端、账号或远端同步；协同相关代码不得进入默认启动路径。本地文档必须能离线编辑、刷新恢复。
 
@@ -57,8 +58,8 @@ Node >= 24，pnpm 11.28.5。
 
 拖拽/缩放系列 bug 的六条规则：跟随框绝对定位禁止增量累加 / setState 先渲染后广播 /
 交互数学无隐式跨帧状态（会话状态由 Service 显式传参）/ 几何读取缩放感知 /
-松手落库用最后一帧输出 / 交互几何 per-type 契约。
-回归测试：`__tests__/renderSync.test.ts`、`adsorber.test.ts`、`refLineService.test.ts`。
+松手落库用最后一帧输出 / 交互几何 per-type 契约（详见 [selection-and-transform.md](docs/03-render-and-interaction/selection-and-transform.md)）。
+回归测试：`renderSync.test.ts`、`adsorber.test.ts`、`refLineService.test.ts`。
 违反任何一条 = 重做。
 
 ## 代码风格
@@ -66,72 +67,47 @@ Node >= 24，pnpm 11.28.5。
 - TS strict（含 `noUncheckedIndexedAccess`）。
 - 文件：`xxxService.ts / xxxVm.ts / xxxModel.ts`；接口 `I` 前缀；rx 流 `$` 后缀；常量 UPPER_SNAKE。
 - 注释解释“为什么”（约束、踩坑、算法出处），不复述“是什么”。
-- 提交信息：`feat|fix|docs|refactor|test|chore: 中文描述`。
+- 提交信息：`feat|fix|docs|refactor|test|chore: 中文描述`（带 `-s` DCO 签名）。
 
 ## 文档迭代与仓库卫生
 
-- 文档只写**当前事实**（格式、契约、约束、当前验收状态）；不写日期、提交哈希、PR 编号、验收流水账，也不追加“此前/现在/已修复”叙事。历史由 git 提交信息承载。
+- `docs/` 只写**当前事实**（功能设计、交互设计、架构设计与边界）；不写日期、提交哈希、PR 编号、实施步骤、审查/返工流水账，也不追加“此前/现在/已修复”叙事。历史由 git 提交信息承载。
 - 修改能力时**直接改写对应段落**，不新增变更记录；文档与代码不一致时先改文档。
-- 实现方案与审查记录写入 `specs/<功能名>.md`（按功能命名、无前缀），随代码提交；`specs/` 是过程文档，允许提交哈希与实施过程记录，不受 `docs/` 的“只写当前事实”约束。
-- `specs/` **不豁免隐私与来源要求**：本机路径、用户名、邮箱、密钥由通用规则拦截；其他项目名称等来源信息由本机 `.hygiene.local.json` 的拒绝词拦截（全库 `denyPatterns`，可按路径收窄；名称不入库）。
+- `specs/` 仅存放**进行中**的大型需求提案（`specs/<功能名>.md`）；功能完成后将持久设计沉淀入 `docs/` 并删除该临时提案，不长期留存过程废话。
+- `specs/` **不豁免隐私与来源要求**：本机路径、用户名、邮箱、密钥由通用规则拦截；其他项目名称等来源信息由本机 `.hygiene.local.json` 的拒绝词拦截（名称不入库）。
 - 代理计划、评审草稿与 `HANDOFF*` / `*handoff*` 不入库：只保留在本机，写本机 `.git/info/exclude`，由 `pnpm hygiene` 拦截。
-- 验收清单、手工验证步骤与运行手册不写入 `docs/`；它们属于 `specs/` 下的实现文档。docs 只保留规格、约束、架构与当前边界。
-- 仓库内容不得包含本机绝对路径、用户名、邮箱、其他项目名称或来源痕迹。需要本地拒绝词时写 `.hygiene.local.json`（ignored），不要写进仓库。
-- `pnpm install` 会安装 pre-commit（staged 卫生）与 pre-push（`pnpm verify`）钩子；
-  已有自定义钩子不会被覆盖。绕过钩子（`--no-verify`）等于放弃本地门禁，CI 仍是 backstop。
+- `pnpm install` 会安装 `pre-commit`（staged 卫生）与 `pre-push`（纯文档快检 / 其余全量 `pnpm verify`）钩子；已有自定义钩子不会被覆盖。
 
 ## docs 索引
 
-完整阅读路径与任务路由见 [docs/README.md](docs/README.md)；代码注释中的 `docs/NN §M`
-必须能在对应篇目中找到。
+完整阅读路径与任务导航见 [docs/README.md](docs/README.md)；代码注释引用的 `docs/<domain>/<topic>.md`（及可选 `§M`）必须存在并由 `scripts/check-doc-refs.mjs` 守护。
 
-| 篇目                      | 主题                                                     |
-| ------------------------- | -------------------------------------------------------- |
-| 00-overview               | 产品定位、架构铁律、包边界                               |
-| 01-conventions            | 仓库约定、技术栈、ADR、AI 工作流                         |
-| 02-data-engine            | Yjs 文档、DataProcessor、IndexedDB、undo、replay、持久化 |
-| 03-render-engine          | PIXI、视口、分层、按需渲染、导出                         |
-| 04-widget-system          | Model/Vm/Service、注册表、能力位                         |
-| 05-selection-drag         | 选中、拖拽、缩放、旋转、对齐/分布                        |
-| 06-refline                | 参考线吸附、等间距                                       |
-| 07-text                   | 三态文本、测量引擎、两级渲染                             |
-| 08-line                   | 连线、路由、锚定、线上文字                               |
-| 09-clipboard-shortcuts    | 剪贴板、快捷键、闸门                                     |
-| 10-collaboration          | 未来协同边界（当前不启用）                               |
-| 11-mindmap                | 脑图数据、布局、拖拽、导航                               |
-| 12-ui-layer               | zustand 桥、DOM UI、主题、启动链路                       |
-| 13-roadmap                | 路线图、优先级、决策台账                                 |
-| 14-render-sync-principles | 拖拽/缩放六条同步规则                                    |
-| 15-testing                | 单测/编排/E2E/视觉基线                                   |
-| 16-performance            | 空间索引、culling、性能债                                |
-| 17-editing-service        | 统一编辑会话、双内核、profile                            |
-| 18-group                  | 编组数据模型、命令、选择集成                             |
-| 19-assets                 | 本地资产、GC、失败回退、导出边界                         |
-| 20-project-file           | 项目文件格式、导出/导入                                  |
-| 21-multi-tab              | 多标签单写者、只读跟随、接管                             |
-| 22-tree-diagrams          | 树形图族架构、kind 注册、扩展指南                        |
+| 领域目录                     | 包含文档                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `01-architecture/`           | [overview](docs/01-architecture/overview.md)、[conventions](docs/01-architecture/conventions.md)、[roadmap](docs/01-architecture/roadmap.md)、[collaboration-boundary](docs/01-architecture/collaboration-boundary.md)                                                                                                                                                                                                                                                                                                                                 |
+| `02-data-and-storage/`       | [data-engine](docs/02-data-and-storage/data-engine.md)、[assets](docs/02-data-and-storage/assets.md)、[project-file](docs/02-data-and-storage/project-file.md)、[multi-tab-and-readonly](docs/02-data-and-storage/multi-tab-and-readonly.md)                                                                                                                                                                                                                                                                                                           |
+| `03-render-and-interaction/` | [render-engine](docs/03-render-and-interaction/render-engine.md)、[performance](docs/03-render-and-interaction/performance.md)、[selection-and-transform](docs/03-render-and-interaction/selection-and-transform.md)、[snapping-and-refline](docs/03-render-and-interaction/snapping-and-refline.md)、[text-and-editing](docs/03-render-and-interaction/text-and-editing.md)、[connectors-and-routing](docs/03-render-and-interaction/connectors-and-routing.md)、[clipboard-and-shortcuts](docs/03-render-and-interaction/clipboard-and-shortcuts.md) |
+| `04-widgets-and-diagrams/`   | [widget-system](docs/04-widgets-and-diagrams/widget-system.md)、[tree-diagrams](docs/04-widgets-and-diagrams/tree-diagrams.md)、[containers-and-frames](docs/04-widgets-and-diagrams/containers-and-frames.md)、[symbols-and-network](docs/04-widgets-and-diagrams/symbols-and-network.md)、[flowchart](docs/04-widgets-and-diagrams/flowchart.md)、[sequence-diagram](docs/04-widgets-and-diagrams/sequence-diagram.md)、[uml-class-and-er](docs/04-widgets-and-diagrams/uml-class-and-er.md)、[bpmn](docs/04-widgets-and-diagrams/bpmn.md)           |
+| `05-ui-and-platform/`        | [ui-layer](docs/05-ui-and-platform/ui-layer.md)、[typography-and-a11y](docs/05-ui-and-platform/typography-and-a11y.md)、[pwa-and-offline](docs/05-ui-and-platform/pwa-and-offline.md)                                                                                                                                                                                                                                                                                                                                                                  |
+| `06-engineering/`            | [testing-and-visual](docs/06-engineering/testing-and-visual.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## AI 工作流
 
-1. 读 `docs/13-roadmap.md` 确认当前阶段。
-2. 读相关 docs + `packages/core/src/types/` 现有契约。
+1. 读 [roadmap.md](docs/01-architecture/roadmap.md) 确认当前基线与边界。
+2. 读相关域文档 + `packages/core/src/types/` 现有契约。
 3. 不确定的设计点先提问，不猜。
-4. 顺序：types → 纯逻辑（带单测）→ PIXI 视图 → Service 接线 → 手动验证 → 同步 docs。
+4. 顺序：types → 纯逻辑（带单测）→ PIXI 视图 → Service 接线 → 手动验证 → 同步 `docs/`。
 5. 每完成一个可验证单元就自检 lint/test/typecheck。
 6. 小步提交，每步可回退。
 
 ## 当前状态
 
-单机基线已完成；当前版本 `1.0.1`（tag `v1.0.1`），线上 `https://xiezongchen.github.io/Spinth/`。
+单机基线与七类常见图能力已全部交付完成（版本 `1.0.x`，线上 `https://xiezongchen.github.io/Spinth/`）：
 
-- 画布与渲染：PIXI 无限画布、视口、空间索引、culling、分层、导出（docs/03、docs/16）。
-- 控件族：SHAPE/TEXT/STICKY/LINE/PEN/IMAGE/MIND_MAP/ORG_CHART/SYMBOL/FRAME/LIFELINE/ACTIVATION/COMPARTMENT；多选/编组/对齐/分布/参考线/富文本/排版/橡皮（docs/04–08、18、22；旋转手柄入口暂隐藏，specs/rotate-hide）。
-- 常见图能力：树形图族（specs/tree-diagrams）、容器 FRAME（specs/container-frame）、标准流程图（specs/flowchart-closeout）、网络拓扑（specs/network-diagram）、UML 时序（specs/sequence-diagram）、UML 类图 / ER（specs/uml-er）、BPMN（specs/bpmn）。
-- 数据与平台：Yjs + IndexedDB、undo/compaction、本地资产（docs/02/19）、项目文件 `.spinth.zip`（docs/20）、多标签单写者/只读跟随（docs/21）、存储状态面板（docs/02 §6.1）、运行时收窄（specs/runtime-narrowing）、公共 API 收口（specs/api-surface）。
-- PWA：manifest/SW、离线、子路径、可控更新（specs/pwa）。
-- 可访问性与移动端：语义色/对比度/键盘协议/390px/rem 字号（specs/a11y-closeout、a11y-mobile、rem-typography）。
-- 视觉基线：darwin/linux 双平台（specs/linux-visual）。
-- 交互底座：边缘滚屏、框选滚屏、参考线吸附、等间距、单击创建容差（specs/edge-auto-scroll、marquee-auto-scroll、refline-snap-feel、spacing-endchain、click-create-slip）。
-- 性能：首屏预算、TipTap 懒加载、pick 缓存（docs/16、specs/lazy-rich-editor）。
+- **画布与渲染**：PIXI 8 无限画布、视口、空间索引、culling、分层、按需渲染、PNG 导出（[render-engine.md](docs/03-render-and-interaction/render-engine.md)、[performance.md](docs/03-render-and-interaction/performance.md)）。
+- **基础控件与交互**：`SHAPE / TEXT / STICKY / LINE / PEN / IMAGE / ERASER`；多选、编组、对齐/分布、参考线粘滞与等间距链、边缘/框选自动滚屏、富文本与双内核统一编辑会话；旋转手柄入口当前隐藏、数据能力保留（[selection-and-transform.md](docs/03-render-and-interaction/selection-and-transform.md)、[text-and-editing.md](docs/03-render-and-interaction/text-and-editing.md)）。
+- **七类常见图**：标准流程图、树形图族（`MIND_MAP` / `ORG_CHART`）、网络拓扑（`SYMBOL`）、容器/多泳道（`FRAME`）、UML 时序图（`LIFELINE` / `ACTIVATION`）、UML 类图与 ER 图（`COMPARTMENT`）、BPMN 2.0 核心子集（[widget-system.md](docs/04-widgets-and-diagrams/widget-system.md) 及同目录专篇）。
+- **数据与平台**：Yjs + IndexedDB 持久化 / undo / compaction、内容寻址本地资产与纹理保活、`.spinth.zip` 项目导出/导入、多标签单写者与只读跟随、存储状态面板、运行时公共面冻结投影（`createBoard()`）、可安装 PWA 与离线缓存。
+- **可访问性、性能与质量**：rem 字号护栏、WCAG AA 语义色对比度与 roving 键盘协议、390px 移动端布局、darwin/linux 双平台视觉基线、TipTap 富文本懒加载与首屏 JS 预算。
 
-docs/13 阶段 4 七类常见图已全部完成；协同按 docs/10 后置，不进入默认启动路径。发布与人工验收遗留见 docs/13 §3、specs/a11y-closeout §13.5、specs/pwa §14、specs/oss-release §8.5。
+协同按 [collaboration-boundary.md](docs/01-architecture/collaboration-boundary.md) 后置，不进入默认启动路径；遗留挂账项见 [roadmap.md](docs/01-architecture/roadmap.md) §4 与 [typography-and-a11y.md](docs/05-ui-and-platform/typography-and-a11y.md) §5。

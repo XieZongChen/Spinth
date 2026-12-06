@@ -11,7 +11,7 @@
 ## Checklist
 
 - [ ] Docs under `docs/` updated when behavior or contracts changed
-- [ ] Larger design decisions recorded in `specs/<feature>.md`
+- [ ] Lasting functional / interaction / architecture design folded into `docs/` (and completed `specs/` proposals removed)
 - [ ] Tests added or updated for the new behavior
 - [ ] Commits signed off (`git commit -s`)
 - [ ] No local absolute paths, private notes or handoff files included

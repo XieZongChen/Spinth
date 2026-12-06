@@ -4,4 +4,4 @@
 - `BaseVm`：迷你 React 式渲染管线——`setState()` 合并 batchState → 微任务合批 → `forceUpdate()` 走 `shouldUpdate → beforeUpdate → render(prev, next) → afterUpdate`。
 - `BaseWidgetVm`：持有 `model`，`setModel()` 模板方法（自动回调 `onModelUpdate` 钩子订阅 model 事件流），声明 `abstract hitTest`。
 
-规格详见 docs/04-widget-system.md。
+规格详见 `docs/04-widgets-and-diagrams/widget-system.md`。

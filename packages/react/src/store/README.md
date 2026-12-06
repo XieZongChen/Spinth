@@ -5,4 +5,4 @@
 - `bridge.ts`：流订阅 + 拉取式聚合（ActionBar / MindAddButtons）。
 - `commands.ts`：命令模块（纯转发 `createBoard()` 公共投影方法，不进 store）。
 
-设计决策记录（为什么 zustand 而非 jotai）见 docs/01 §6；UI 数据流见 docs/12 §2。
+设计决策记录（为什么选择 zustand）见 `docs/01-architecture/conventions.md`；UI 数据流见 `docs/05-ui-and-platform/ui-layer.md`。

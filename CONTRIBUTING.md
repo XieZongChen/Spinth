@@ -8,7 +8,8 @@ non-negotiable rules of the repository, and what a good change looks like.
 - Node.js >= 24
 - pnpm 11.28.5 (pinned via `packageManager`)
 - `pnpm install` also installs the git hooks: pre-commit runs the staged-file hygiene
-  check, pre-push runs the full `pnpm verify`. Do not bypass them with `--no-verify`.
+  check, pre-push runs a fast doc gate for Markdown-only pushes and the full `pnpm verify`
+  for code changes. Do not bypass them with `--no-verify`.
 
 ## Workflow
 
@@ -61,9 +62,10 @@ the project's MIT license. No separate CLA is required.
 
 ## Design proposals
 
-Larger changes get a short implementation note in `specs/<feature>.md` (kebab-case, no
-prefix), committed together with the code. `specs/` is a process document: unlike
-`docs/`, it may record decisions, tradeoffs, verification evidence and commit hashes.
+Larger in-progress changes may draft a temporary proposal in `specs/<feature>.md`
+(kebab-case, no prefix). Once the feature ships, fold its lasting functional,
+interaction and architecture design into the matching domain doc under [`docs/`](./docs/README.md)
+and remove the temporary proposal file.
 
 ## Repository hygiene
 

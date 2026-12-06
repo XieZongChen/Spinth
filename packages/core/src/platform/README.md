@@ -19,4 +19,4 @@
 - `awareness/`：未来协同光标（单机不启用）
 - `registry/`：ServiceRegistry（轻量 DI）
 
-规格详见 docs/02、03、05、06、09、10、16、17、19 各篇。
+规格详见仓库根 [`docs/README.md`](../../../../docs/README.md) 各域设计文档。

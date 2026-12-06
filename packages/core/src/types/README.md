@@ -9,4 +9,4 @@
 - `base.ts`：IBaseModel / IBaseWidgetVm / IWidgetCapabilities / IOnStateChangedInfo。
 - `index.ts`：统一导出。
 
-约定：改实现前先改这里的契约；契约变更必须同步 docs 对应篇目（docs/02、docs/04）。
+约定：改实现前先改这里的契约；契约变更必须同步对应域设计文档（`docs/02-data-and-storage/data-engine.md`、`docs/04-widgets-and-diagrams/widget-system.md`）。

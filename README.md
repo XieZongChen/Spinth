@@ -14,15 +14,15 @@ connectors and mind maps. Documents, undo history and image assets live in the b
 
 ## Features
 
-- Infinite canvas with rectangles, text, sticky notes, images, freehand pen and connectors
-- Mind maps with tree layout: drag a node to re-parent, keyboard navigation, inline editing
-- Multi-select, grouping, align / distribute and snapping guides
-- Rich text editing with per-selection typography overrides and inline marks
+- Infinite canvas with 20 shape types, text, sticky notes, images, freehand pen, segmented eraser and smart connectors
+- Seven built-in diagram families: flowcharts, mind maps & org charts (with collapse & tree re-parenting), network topology symbols, containers/swimlanes, UML sequence diagrams, UML class & ER diagrams, and BPMN 2.0 core subset (with optional validation)
+- Multi-select, grouping, align / distribute, grid snapping, magnetic guides & equal-spacing chains
+- Rich text editing with lazy-loaded TipTap kernel, per-selection typography overrides and inline marks
 - Undo / redo backed by a Yjs document plus IndexedDB, surviving page reloads
-- Content-addressed local asset store: images are deduplicated, documents keep short refs
+- Content-addressed local asset store with shared GPU texture keep-alive: images are deduplicated, documents keep short refs
 - Project files: export and import a portable `.spinth.zip`
-- Light and dark themes, 390px mobile layout, installable PWA with offline cache
-- Multi-tab safety: a single writer owns the document, other tabs follow read-only
+- Light and dark themes, WCAG AA contrast & keyboard navigation, 390px mobile layout, installable PWA with offline cache
+- Multi-tab safety: a single writer owns the document, other tabs follow read-only with automatic promotion
 
 ## Quick start
 

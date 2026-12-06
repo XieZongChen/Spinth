@@ -1,4 +1,4 @@
-# storage — 存储状态（docs/02 §6.1）
+# storage — 存储状态（`docs/02-data-and-storage/data-engine.md`）
 
 浏览器持久化授权（`navigator.storage.persisted/persist`）与站点配额估算
 （`estimate`）的可见化。`StorageStatusService` 组合注入端口 `IStorageManager`
