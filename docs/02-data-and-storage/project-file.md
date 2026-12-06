@@ -101,4 +101,4 @@ spinth-<safeDocId>-<YYYYMMDD-HHmmss>.spinth.zip
 - **状态与反馈**：
   - `docState !== 'synced'` 或初始化失败时按钮禁用；执行期间展示忙碌态（`aria-busy="true"`）。
   - 导出无 warning 自动关菜单，有 warning 保持菜单展示提示；导入无 warning 直接导航至 `/?doc=<newDocId>`，有 warning 先展示并由用户确认后跳转；失败在菜单内通过 `role="alert"` 展示错误并允许重试，不使用浏览器原生 `alert/confirm`。
-- **只读与移动端**：多标签只读态下允许导出、禁止导入（见 [multi-tab-and-readonly.md](multi-tab-and-readonly.md)）；390px 窄屏下菜单 fixed 右对齐定位，不挤压顶栏与工具坞；菜单打 `data-spinth-ui-modal` 标记使打开期间静默画布快捷键。
+- **只读与快捷键**：多标签只读态下允许导出、禁止导入（见 [multi-tab-and-readonly.md](multi-tab-and-readonly.md)）；菜单 fixed 右对齐定位并夹取在视口内；菜单打 `data-spinth-ui-modal` 标记使打开期间静默画布快捷键。

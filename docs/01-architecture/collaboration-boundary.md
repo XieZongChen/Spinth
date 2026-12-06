@@ -31,7 +31,7 @@ new WebsocketProvider(wsUrl, 'spinth/<docId>', yDoc);
 
 - `NetworkService` 监听浏览器在线状态；`editBlocked$` 仅表示协同宿主下的物理断网阻断。
 - `blockOnOffline` 由组合根按 `Boolean(config.wsUrl)` 决定，**仅协同宿主开启**；WebSocket 断连仅作提示，不阻断编辑。
-- **单机核心不变量**：未传 `wsUrl` 时 `blockOnOffline === false`、`editBlocked$` 恒为 `false`——断网状态下仍可完整编辑、撤销与本地落盘，离线冷启动由 Service Worker 预缓存保障（见 [pwa-and-offline.md](../05-ui-and-platform/pwa-and-offline.md)）；`OfflineBar` 仅在协同宿主可达，单机永不出现。
+- **单机核心不变量**：未传 `wsUrl` 时 `blockOnOffline === false`、`editBlocked$` 恒为 `false`——断网状态下仍可完整编辑、撤销与本地落盘；`OfflineBar` 仅在协同宿主可达，单机永不出现。
 - 协同模式守卫矩阵（`blockOnOffline === true` 且物理断网）：拦截所有写工具、删除与撤销/重做，保留视图缩放、适应屏幕与 `Esc`。
 
 ## 5. 并发撤销与审计回放保护

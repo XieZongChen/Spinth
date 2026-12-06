@@ -21,7 +21,7 @@ spinth 是一块无限画布：形状、文本、便签、图片、自由画笔�
 - 基于 Yjs 文档 + IndexedDB 的撤销/重做，刷新页面不丢
 - 内容寻址本地资产库与纹理保活：图片自动去重，文档只存短引用
 - 项目文件：导出/导入可携带的 `.spinth.zip`
-- 深色/浅色主题、WCAG AA 对比度与键盘协议、390px 移动端布局、可安装 PWA 与离线缓存
+- 深色/浅色主题、WCAG AA 对比度、键盘协议与桌面 200% 缩放布局
 - 多标签安全：单写者持有文档，其余标签页只读跟随并自动接管
 
 ## 快速开始
@@ -29,7 +29,7 @@ spinth 是一块无限画布：形状、文本、便签、图片、自由画笔�
 ```bash
 pnpm install      # Node >= 24，pnpm 11.28.5
 pnpm dev          # http://localhost:5173
-pnpm build        # 生产构建（含 Service Worker）
+pnpm build        # 生产构建
 pnpm test         # 单元测试
 pnpm test:e2e     # Playwright 端到端
 pnpm verify       # 卫生 + lint + 格式 + 类型 + 许可 + 单测 + 构建
@@ -53,7 +53,7 @@ pnpm verify       # 卫生 + lint + 格式 + 类型 + 许可 + 单测 + 构建
 
 ## 浏览器支持
 
-需要 IndexedDB、WebGL，以及离线缓存所需的 Service Worker。
+需要支持 IndexedDB 与 WebGL 的桌面浏览器。
 Chromium 是自动化基线：全部端到端与视觉测试都在此运行；Firefox 与 Safari 预期可用，
 但尚未纳入 CI。
 

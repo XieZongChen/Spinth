@@ -41,11 +41,11 @@ PIXI 舞台                         diff → render() → markRender()
 
 ## 3. 三层分包与依赖边界
 
-| 包              | 职责                                                           | 禁止依赖（ESLint `no-restricted-imports` 强制）     |
-| --------------- | -------------------------------------------------------------- | --------------------------------------------------- |
-| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务  | `react` / `react-dom` / `zustand` / `@spinth/react` |
-| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）    | `pixi.js` / `yjs` / `y-*`                           |
-| `@spinth/app`   | Vite + React 应用壳（主题令牌、顶栏、项目菜单、存储面板、PWA） | `pixi.js` / `yjs` / `@spinth/core`                  |
+| 包              | 职责                                                          | 禁止依赖（ESLint `no-restricted-imports` 强制）     |
+| --------------- | ------------------------------------------------------------- | --------------------------------------------------- |
+| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务 | `react` / `react-dom` / `zustand` / `@spinth/react` |
+| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）   | `pixi.js` / `yjs` / `y-*`                           |
+| `@spinth/app`   | Vite + React 应用壳（主题令牌、顶栏、项目菜单、存储面板）     | `pixi.js` / `yjs` / `@spinth/core`                  |
 
 依赖方向严格单向：`app → react → core`。
 
@@ -79,13 +79,12 @@ PIXI 舞台                         diff → render() → markRender()
 - 运行时 `projectBoardPublicApi` 使用 `Object.defineProperty` + `Object.freeze` 构造普通对象投影（不使用 `Proxy`）：方法首次读取时 `bind` 并缓存函数身份，流与查询 getter 每次实时委托内部实例。内部服务字段在投影上不可枚举、不可读、不可调用。
 - 内部实例通过 `WeakMap` 注册表（`boardRuntime.ts`）维护，不在投影对象上挂载隐藏属性，实例回收后自动释放。
 
-### 5.2 DEV / 生产 / E2E 调试面隔离
+### 5.2 DEV / 生产调试面隔离
 
-| 构建形态                                   | `window.__spinth`         | `window.__spinthDebug`                                                                                   | 产物约束                                                                    |
-| ------------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 开发环境（`DEV`）                          | `BoardPublicApi` 公开投影 | `__debug` 状态快照 + 四个不可枚举逃生口（`engine` / `viewport` / `assetStore` / `lastAssetMaintenance`） | 通过 `@spinth/core/dev` 动态入口挂载                                        |
-| 生产构建（默认）                           | 不存在                    | 不存在                                                                                                   | 调试入口标记与调试模块字节级零残留（`scripts/check-debug-bundle.mjs` 守卫） |
-| 生产 E2E 构建（`SPINTH_E2E=1` + `?e2e=1`） | 公开只读子集              | 只读字段快照（如 `modelCount` 等）                                                                       | 不携带 `@spinth/core/dev` 入口                                              |
+| 构建形态          | `window.__spinth`         | `window.__spinthDebug`                                                                                   | 产物约束                                                                    |
+| ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 开发环境（`DEV`） | `BoardPublicApi` 公开投影 | `__debug` 状态快照 + 四个不可枚举逃生口（`engine` / `viewport` / `assetStore` / `lastAssetMaintenance`） | 通过 `@spinth/core/dev` 动态入口挂载                                        |
+| 生产构建          | 不存在                    | 不存在                                                                                                   | 调试入口标记与调试模块字节级零残留（`scripts/check-debug-bundle.mjs` 守卫） |
 
 ## 6. 核心概念索引
 

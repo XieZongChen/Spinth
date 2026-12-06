@@ -72,7 +72,7 @@ BPMN 2.0 核心子集覆盖业务流程建模最常用的**事件、网关、任
 交互流程：
 
 - 点击菜单「校验流程」→ `BpmnService.runValidation()` 将 `{ issues, checkedAt }` 经 `defaultToolOptions['bpmn'].validation` 推给 React；
-- `BpmnValidationPanel`（位于 `Board`，带 `data-spinth-ui` 作用域，适配 390px 视口）：
+- `BpmnValidationPanel`（位于 `Board`，带 `data-spinth-ui` 作用域，窄窗由 `max-w` 钳制）：
   - 0 条告警：展示 `role="status"` 轻提示「BPMN 校验通过（0 条提示）」；
   - `>= 1` 条告警：展示紧凑列表，含 `widgetIds` 的条目渲染为可点击按钮（点击即选中对应画布元素定位），全局提示（如缺少起止事件）渲染为静态文本；
 - 按 `Esc`、点击关闭、画布产生任意写入或离开 BPMN 工具时自动清空面板。

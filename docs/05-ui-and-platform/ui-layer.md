@@ -1,4 +1,4 @@
-# UI 层架构、组件体系与移动端适配
+# UI 层架构与组件体系
 
 ## 1. 架构原则：只读镜像 + 命令分离
 
@@ -13,11 +13,11 @@
 不引入 `floating-ui`，全部浮层基于选区屏幕矩形采用纯算术定位 + `useLayoutEffect` 实测微调（渲染期零 DOM 读取）：
 
 - **统一偏移常量**：`TOPBAR_HEIGHT = 44` 定义在 `@spinth/react` 唯一位置；`toScreenPoint` 输出 `<main>` 画布局部坐标，挂在 `<main>` 内的浮层直接使用局部坐标，仅「DOM 页坐标 ↔ 画布局部」互转才增减 44。
-- **`ActionBar` 定位（`actionBarLayout.ts`）**：选区上方居中 + 左右视口/安全区夹取 + 顶部不足时向下翻转（按 `max(实测栏高, 40)` 判定，响应 `resize`/`orientationchange` 重算）。
+- **`ActionBar` 定位（`actionBarLayout.ts`）**：选区上方居中 + 左右视口夹取 + 顶部不足时向下翻转（按 `max(实测栏高, 40)` 判定，响应 `resize` 重算）。
 - **`ContextMenu` 定位（`menuPlacement.ts`）**：首帧按估算尺寸同步定位夹取，挂载后在 `useLayoutEffect` 实测不同才重定位，按打开签名隔离实测缓存。
 - **宿主浮层与铬件快捷键契约**：
   - 模态浮层（项目菜单、存储面板）根节点打 `data-spinth-ui-modal`（`UI_MODAL_ATTR`），由 `isHostUiModalOpen` 注入 core 快捷键闸门，打开期间静默画布快捷键；
-  - 常驻可聚焦铬件（PWA 更新横幅、BPMN 校验面板）打 `data-spinth-ui`（`UI_CHROME_ATTR`），焦点落入其子树时按焦点作用域静默画布快捷键。
+  - 常驻可聚焦铬件（如 BPMN 校验面板）打 `data-spinth-ui`（`UI_CHROME_ATTR`），焦点落入其子树时按焦点作用域静默画布快捷键。
 
 ## 3. 组件体系与交互设计
 
@@ -48,15 +48,10 @@
 
 - **单编辑页路由**：URL 参数 `?doc=<docId>`（缺省生成 8 位随机 id 并稳定于 `sessionStorage`）。
 - **顶栏（44px）**：左侧品牌标 + `spinth` 字标 + `docId` 胶囊；右侧依次为只读徽标、`StorageStatusButton`（点击开受控 `StoragePanel`）、复制链接、新建画布、`ProjectMenu`（导出/导入 `.spinth.zip`）、主题切换。
-- **启动链路**：`index.html` 静态首帧 + 内联防闪烁 `data-theme` 预置 → 生产注册 Service Worker → `TabSessionService` 判定写者角色 → 挂载 `Board` 与加载覆盖层 → `docState === 'synced'` 后展示画布与空画布快捷引导（只读态隐藏），同时 idle 预取富文本内核与（仅可写标签）资产维护链；初始化失败统一落入共享 `ErrorState`。
+- **启动链路**：`index.html` 静态首帧 + 内联防闪烁 `data-theme` 预置 → `TabSessionService` 判定写者角色 → 挂载 `Board` 与加载覆盖层 → `docState === 'synced'` 后展示画布与空画布快捷引导（只读态隐藏），同时 idle 预取富文本内核与（仅可写标签）资产维护链；初始化失败统一落入共享 `ErrorState`。
 
 ## 4. 主题令牌与宿主契约
 
 - **唯一色源**：`packages/app/src/styles/tokens.css` 以 CSS 变量定义 canvas/surface/edge/ink/accent/danger/warning/工具色/阴影，`index.css` 通过 `@theme inline` 映射 Tailwind 类，`data-theme` 切换即整站换肤。
-- **宿主五项契约**：使用 `@spinth/react` 的宿主必须提供语义令牌、工具类映射、动效类、字体（Nunito Variable `@fontsource`，离线可用，CJK 回退系统字）以及 Tailwind `@source '../../react/src'` 源扫描。
-
-## 5. 移动端（390px）与窄视口重排设计
-
-- **390px 布局矩阵**：`docId` 胶囊 `min-w-0 + truncate` 防止顶栏换行横滚；工具坞按钮保持 `40×40`（`w-max + shrink-0`）并在坞内横向滚动（页面级零横滚）；二级菜单、存储面板、项目菜单与右键菜单均采用 `fixed` + 视口/安全区夹取 + 最大高度内部滚动（项目菜单与存储面板先定位后挂载）；所有交互触控目标 `>= 24×24`。
-- **320px 紧凑顶栏（WCAG 1.4.10 Reflow）**：`max-[379px]` 断点下减半顶栏间距、隐藏字标、存储按钮折叠为圆点并补 `title/aria-label`，避开 390px 截断基线，同时保障 320×640 重排与 720×450（200% 缩放代理）页面无二维滚动。
-- **安全区变量**：通过 `--spinth-safe-top/right/bottom/left` 封装 `env(safe-area-inset-*)`，顶栏、工具坞、缩放胶囊、只读提示条、项目/存储面板、右键菜单与 ActionBar 全部计入安全区边距。
+- **宿主五项契约**：使用 `@spinth/react` 的宿主必须提供语义令牌、工具类映射、动效类、字体（Nunito Variable `@fontsource`，本地打包，CJK 回退系统字）以及 Tailwind `@source '../../react/src'` 源扫描。
+- **窄窗口防溢出保护**：顶栏 `docId` 胶囊 `min-w-0 + truncate` 防止撑破顶栏；工具坞在视口较窄时允许内部横向滚动（页面级零横滚）；二级菜单、项目菜单、存储面板、右键菜单与 ActionBar 均带视口边缘夹取与最大高度内部滚动，确保桌面分屏与 200% 浏览器缩放下交互完整。

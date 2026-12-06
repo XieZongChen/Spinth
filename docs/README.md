@@ -11,28 +11,27 @@
 
 ## 2. 按任务快速导航
 
-| 开发/设计任务                                      | 优先阅读                                                                                                                                                                                                                                 |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 数据模型、Yjs 事务、IndexedDB、Undo、存储面板      | [data-engine.md](02-data-and-storage/data-engine.md)、[collaboration-boundary.md](01-architecture/collaboration-boundary.md)                                                                                                             |
-| 图片资产、纹理共享/保活、GC                        | [assets.md](02-data-and-storage/assets.md)                                                                                                                                                                                               |
-| `.spinth.zip` 项目导出与导入                       | [project-file.md](02-data-and-storage/project-file.md)                                                                                                                                                                                   |
-| 多标签单写者、只读门禁与接管                       | [multi-tab-and-readonly.md](02-data-and-storage/multi-tab-and-readonly.md)                                                                                                                                                               |
-| PIXI 渲染、视口、点阵、PNG 导出                    | [render-engine.md](03-render-and-interaction/render-engine.md)                                                                                                                                                                           |
-| 空间索引、Culling、TipTap 懒加载、包体预算         | [performance.md](03-render-and-interaction/performance.md)                                                                                                                                                                               |
-| 选中、拖拽、缩放、编组、自动滚屏、渲染同步六原则   | [selection-and-transform.md](03-render-and-interaction/selection-and-transform.md)                                                                                                                                                       |
-| 参考线粘滞、等间距链、网格吸附                     | [snapping-and-refline.md](03-render-and-interaction/snapping-and-refline.md)                                                                                                                                                             |
-| 富文本渲染、测量引擎、统一编辑会话                 | [text-and-editing.md](03-render-and-interaction/text-and-editing.md)                                                                                                                                                                     |
-| 连线、锚定、正交避障、自环、箭头族、线上/两端标签  | [connectors-and-routing.md](03-render-and-interaction/connectors-and-routing.md)                                                                                                                                                         |
-| 剪贴板与快捷键输入闸门                             | [clipboard-and-shortcuts.md](03-render-and-interaction/clipboard-and-shortcuts.md)                                                                                                                                                       |
-| 新增控件、三件套、能力位、基础图形/橡皮            | [widget-system.md](04-widgets-and-diagrams/widget-system.md)                                                                                                                                                                             |
-| 脑图与组织架构图（树形图族）                       | [tree-diagrams.md](04-widgets-and-diagrams/tree-diagrams.md)                                                                                                                                                                             |
-| 容器（`FRAME`）、子元素归属与多泳道                | [containers-and-frames.md](04-widgets-and-diagrams/containers-and-frames.md)                                                                                                                                                             |
-| 符号控件（`SYMBOL`）与网络拓扑图                   | [symbols-and-network.md](04-widgets-and-diagrams/symbols-and-network.md)                                                                                                                                                                 |
-| 标准流程图 / UML 时序 / UML 类图与 ER / BPMN       | [flowchart.md](04-widgets-and-diagrams/flowchart.md)、[sequence-diagram.md](04-widgets-and-diagrams/sequence-diagram.md)、[uml-class-and-er.md](04-widgets-and-diagrams/uml-class-and-er.md)、[bpmn.md](04-widgets-and-diagrams/bpmn.md) |
-| zustand 桥、DOM 组件、ActionBar、主题与 390px 适配 | [ui-layer.md](05-ui-and-platform/ui-layer.md)                                                                                                                                                                                            |
-| rem 字号体系、对比度与可访问性键盘协议             | [typography-and-a11y.md](05-ui-and-platform/typography-and-a11y.md)                                                                                                                                                                      |
-| PWA、Service Worker 缓存与离线更新                 | [pwa-and-offline.md](05-ui-and-platform/pwa-and-offline.md)                                                                                                                                                                              |
-| 测试分层、CI 门禁与双平台视觉基线                  | [testing-and-visual.md](06-engineering/testing-and-visual.md)                                                                                                                                                                            |
+| 开发/设计任务                                     | 优先阅读                                                                                                                                                                                                                                 |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 数据模型、Yjs 事务、IndexedDB、Undo、存储面板     | [data-engine.md](02-data-and-storage/data-engine.md)、[collaboration-boundary.md](01-architecture/collaboration-boundary.md)                                                                                                             |
+| 图片资产、纹理共享/保活、GC                       | [assets.md](02-data-and-storage/assets.md)                                                                                                                                                                                               |
+| `.spinth.zip` 项目导出与导入                      | [project-file.md](02-data-and-storage/project-file.md)                                                                                                                                                                                   |
+| 多标签单写者、只读门禁与接管                      | [multi-tab-and-readonly.md](02-data-and-storage/multi-tab-and-readonly.md)                                                                                                                                                               |
+| PIXI 渲染、视口、点阵、PNG 导出                   | [render-engine.md](03-render-and-interaction/render-engine.md)                                                                                                                                                                           |
+| 空间索引、Culling、TipTap 懒加载、包体预算        | [performance.md](03-render-and-interaction/performance.md)                                                                                                                                                                               |
+| 选中、拖拽、缩放、编组、自动滚屏、渲染同步六原则  | [selection-and-transform.md](03-render-and-interaction/selection-and-transform.md)                                                                                                                                                       |
+| 参考线粘滞、等间距链、网格吸附                    | [snapping-and-refline.md](03-render-and-interaction/snapping-and-refline.md)                                                                                                                                                             |
+| 富文本渲染、测量引擎、统一编辑会话                | [text-and-editing.md](03-render-and-interaction/text-and-editing.md)                                                                                                                                                                     |
+| 连线、锚定、正交避障、自环、箭头族、线上/两端标签 | [connectors-and-routing.md](03-render-and-interaction/connectors-and-routing.md)                                                                                                                                                         |
+| 剪贴板与快捷键输入闸门                            | [clipboard-and-shortcuts.md](03-render-and-interaction/clipboard-and-shortcuts.md)                                                                                                                                                       |
+| 新增控件、三件套、能力位、基础图形/橡皮           | [widget-system.md](04-widgets-and-diagrams/widget-system.md)                                                                                                                                                                             |
+| 脑图与组织架构图（树形图族）                      | [tree-diagrams.md](04-widgets-and-diagrams/tree-diagrams.md)                                                                                                                                                                             |
+| 容器（`FRAME`）、子元素归属与多泳道               | [containers-and-frames.md](04-widgets-and-diagrams/containers-and-frames.md)                                                                                                                                                             |
+| 符号控件（`SYMBOL`）与网络拓扑图                  | [symbols-and-network.md](04-widgets-and-diagrams/symbols-and-network.md)                                                                                                                                                                 |
+| 标准流程图 / UML 时序 / UML 类图与 ER / BPMN      | [flowchart.md](04-widgets-and-diagrams/flowchart.md)、[sequence-diagram.md](04-widgets-and-diagrams/sequence-diagram.md)、[uml-class-and-er.md](04-widgets-and-diagrams/uml-class-and-er.md)、[bpmn.md](04-widgets-and-diagrams/bpmn.md) |
+| zustand 桥、DOM 组件、ActionBar 与主题令牌        | [ui-layer.md](05-ui-and-platform/ui-layer.md)                                                                                                                                                                                            |
+| rem 字号体系、对比度与可访问性键盘协议            | [typography-and-a11y.md](05-ui-and-platform/typography-and-a11y.md)                                                                                                                                                                      |
+| 测试分层、CI 门禁与双平台视觉基线                 | [testing-and-visual.md](06-engineering/testing-and-visual.md)                                                                                                                                                                            |
 
 ## 3. 完整分域目录
 
@@ -79,13 +78,12 @@
 | [uml-class-and-er.md](04-widgets-and-diagrams/uml-class-and-er.md)           | UML 类图与 ER 图：`COMPARTMENT` 分栏控件、ER 徽标解析、关系箭头与包 |
 | [bpmn.md](04-widgets-and-diagrams/bpmn.md)                                   | BPMN 2.0 核心子集：事件/网关/任务角标/多泳道池/三类流型与可选校验   |
 
-### `05-ui-and-platform/` — UI 层、设计系统与 PWA
+### `05-ui-and-platform/` — UI 层与设计系统
 
-| 文档                                                                | 核心主题                                                                |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [ui-layer.md](05-ui-and-platform/ui-layer.md)                       | zustand 只读桥、DOM 组件体系、ActionBar 互斥定位、宿主令牌与 390px 适配 |
-| [typography-and-a11y.md](05-ui-and-platform/typography-and-a11y.md) | rem 字号体系与护栏、语义色角色拆分、roving 键盘协议与可访问性挂账       |
-| [pwa-and-offline.md](05-ui-and-platform/pwa-and-offline.md)         | Service Worker 缓存策略、离线冷启动、子路径部署与可控更新               |
+| 文档                                                                | 核心主题                                                          |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [ui-layer.md](05-ui-and-platform/ui-layer.md)                       | zustand 只读桥、DOM 组件体系、ActionBar 互斥定位、宿主令牌与契约  |
+| [typography-and-a11y.md](05-ui-and-platform/typography-and-a11y.md) | rem 字号体系与护栏、语义色角色拆分、roving 键盘协议与可访问性挂账 |
 
 ### `06-engineering/` — 测试、CI 与视觉基线
 

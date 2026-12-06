@@ -91,7 +91,7 @@ interface IDataEngineService {
 `StorageStatusService` 通过可注入端口 `IStorageManager` 对接浏览器 `navigator.storage`，输出单一 `storageStatus$` 流（无 `navigator.storage` 时降级为 `unsupported`，不阻塞保存）：
 
 - **持久化授权**：初始化时刷新一次，未持久化时申请一次 `persist()`；`requestPersist()` 单飞执行，将结果（`granted / denied / failed`）透传 UI 供用户按需重试，不后台反复弹窗。
-- **配额压力阈值**：由 `storageMath` 单源计算站点总量压力——`warn >= 80%`、`critical >= 95%`（总量涵盖文档、图片资产与 Service Worker 预缓存；`quota <= 0` 或缺失视为未知）。
+- **配额压力阈值**：由 `storageMath` 单源计算站点总量压力——`warn >= 80%`、`critical >= 95%`（总量涵盖文档与图片资产；`quota <= 0` 或缺失视为未知）。
 - **事件驱动刷新（无轮询）**：仅在启动、面板打开、窗口 focus/重新可见及 `persistState$` 转 `failed` 时刷新，并发请求自动合并。
 - **语义边界**：`persistState$` 表示当前文档落盘状态，`storageStatus$` 表示浏览器持久化授权与站点配额——UI 分行呈现，且明确提示浏览器持久化不能替代 `.spinth.zip` 项目备份。
 

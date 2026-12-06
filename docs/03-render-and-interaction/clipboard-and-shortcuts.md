@@ -70,5 +70,5 @@ interface IShortcutDef {
 1. **编辑态隔离**：焦点在 `contentEditable` / `INPUT` / `TEXTAREA` 内时不触发画布快捷键；TipTap `.ProseMirror` 严格区分编辑态与非编辑态。
 2. **富文本待装载窗口（`richAttachPending`）**：仅放行 `Esc` 退出会话，其余全静默，防止冷加载窗口内误删或切工具。
 3. **模态浮层静默**：右键菜单（core 真源）或任意带 `data-spinth-ui-modal` 标记的宿主浮层（项目菜单、存储面板）打开时全静默，避免撤销/删除使已打开浮层状态失配。
-4. **常驻铬件焦点隔离**：焦点位于带 `data-spinth-ui` 标记的常驻铬件子树（如 PWA 更新横幅、BPMN 校验面板）内时按焦点作用域全静默。
+4. **常驻铬件焦点隔离**：焦点位于带 `data-spinth-ui` 标记的常驻铬件子树（如 BPMN 校验面板）内时按焦点作用域全静默。
 5. **只读与断网闸门**：只读态仅放行带 `allowInReadonly` 标记的视图键、`Esc` 与 `Shift+F10`；协同断网阻断态（`editBlocked`）同样拦截写操作键，保留视图键与 `Esc`。

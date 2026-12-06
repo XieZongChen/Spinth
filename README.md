@@ -21,7 +21,7 @@ connectors and mind maps. Documents, undo history and image assets live in the b
 - Undo / redo backed by a Yjs document plus IndexedDB, surviving page reloads
 - Content-addressed local asset store with shared GPU texture keep-alive: images are deduplicated, documents keep short refs
 - Project files: export and import a portable `.spinth.zip`
-- Light and dark themes, WCAG AA contrast & keyboard navigation, 390px mobile layout, installable PWA with offline cache
+- Light and dark themes, WCAG AA contrast, keyboard navigation & 200% zoom layout
 - Multi-tab safety: a single writer owns the document, other tabs follow read-only with automatic promotion
 
 ## Quick start
@@ -29,7 +29,7 @@ connectors and mind maps. Documents, undo history and image assets live in the b
 ```bash
 pnpm install      # Node >= 24, pnpm 11.28.5
 pnpm dev          # http://localhost:5173
-pnpm build        # production build with service worker
+pnpm build        # production build
 pnpm test         # unit tests
 pnpm test:e2e     # Playwright end-to-end suites
 pnpm verify       # hygiene + lint + format + typecheck + licenses + unit + build
@@ -55,7 +55,7 @@ Implementation notes and specifications live in [`docs/`](./docs/README.md).
 
 ## Browser support
 
-Spinth needs IndexedDB, WebGL and — for the offline cache — Service Worker support.
+Spinth needs IndexedDB and WebGL support on desktop browsers.
 Chromium is the automated baseline: every end-to-end and visual test runs there.
 Firefox and Safari are expected to work but are not covered by CI yet.
 

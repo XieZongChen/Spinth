@@ -26,7 +26,7 @@
 - **独立预取调度**：
   1. 启动完成后通过 `requestIdleCallback`（3s 超时兜底）预取一次（只读标签页不预取；独立于可被关闭的资产维护链）；
   2. 用户首次产生非空选区或切换工具时幂等触发 `prefetch()`（不维护控件类型白名单，已就绪即 O(1) 早退）。
-- **构建产物护栏**：`scripts/check-debug-bundle.mjs` 断言生产构建的 `dist/index.html` `modulepreload` 列表不得包含 `tiptap-*.js`，同时该 chunk 仍存在于 `dist` 并纳入 Service Worker 预缓存以保证离线可用。
+- **构建产物护栏**：`scripts/check-debug-bundle.mjs` 断言生产构建的 `dist/index.html` `modulepreload` 列表不得包含 `tiptap-*.js`，同时该 chunk 仍独立存在于 `dist` 中按需加载。
 
 ### 2.2 同步签名与待装载窗口语义
 

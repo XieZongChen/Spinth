@@ -13,7 +13,6 @@
 补充约束：
 
 - `@spinth/react` 内所有图标统一经 `components/Icon.tsx` 的语义名注册表消费，仅 `icons/lucideIcons.tsx` 豁免直接导入 `lucide-react`。
-- `packages/app/src/pwa/sw/**` 属于独立 Service Worker 全局，禁止导入 `@spinth/*` 与 `react`。
 - 新增依赖前必须明确归属层级；越层导入视为架构错误。
 
 ## 2. 目录结构与文件规模
@@ -33,12 +32,11 @@ packages/core/src/
 
 packages/react/src/
 ├── store/        spinthStore（只读镜像）+ bridge（流订阅）+ commands（命令转发）
-├── a11y/         rovingFocus / announcement / safeArea / uiModal
+├── a11y/         rovingFocus / announcement / uiModal
 └── components/   Board / Toolbar / ToolFlyout / ActionBar / ContextMenu / ...
 
 packages/app/src/
 ├── App.tsx / main.tsx / theme.ts / ProjectMenu.tsx / StoragePanel.tsx / ReadOnlyNotice.tsx
-├── pwa/          Service Worker、缓存策略、预缓存清单与更新横幅
 └── styles/       tokens.css（语义令牌唯一色源）、index.css
 ```
 
@@ -111,7 +109,7 @@ UI 状态本质是 SDK rxjs 流的只读投影，更新入口为命令式 push�
 
 ```bash
 pnpm dev            # 启动开发服务（:5173）
-pnpm test           # core / react / app 单元测试
+pnpm test           # core / react 单元测试
 pnpm test:coverage  # 覆盖率门禁
 pnpm test:e2e       # Playwright 端到端测试
 pnpm hygiene        # 仓库卫生检查（隐私、本地路径、日期痕迹、文档规范）

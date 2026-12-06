@@ -84,7 +84,6 @@
 - **接管延迟（`PROMOTION_DELAY_MS = 300`）**：`follower` 排队拿到写锁后延迟 300ms 执行 `location.reload()`。双作用：① 给正在刷新的原 leader 留出重新排队拿锁的窗口，避免刷新前台页被后台标签抢成只读；② 覆盖原 leader `pagehide` 时的 100ms 写聚合冲刷窗口。
 - **接管兜底自愈**：若 `PROMOTION_FALLBACK_MS = 1000` 后页面仍未卸载（接管回调未触发导航），主动释放锁、回退 `follower` 并在 `30_000ms` 后重排，避免留下陈旧写者。
 - **bfcache 处理**：`pagehide` 主动调用 `release()` 释放锁，防止离开页面进入 bfcache 后永久锁死其他标签；`pageshow(persisted === true)` 判定内存状态过期，直接整页刷新。
-- **与 PWA 更新协作**：Service Worker 更新时仅点击「刷新」横幅的标签 reload，其余标签不自动刷新、不抢锁；刷新后按标准流程重新判定写者角色（见 [pwa-and-offline.md](../05-ui-and-platform/pwa-and-offline.md)）。
 
 ## 5. 已知限制
 
