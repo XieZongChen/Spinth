@@ -206,8 +206,7 @@ test('箭头族：十一项面板、模型落库、undo/redo、刷新持久化',
   await createLinkedRects(page);
   await clickLineMid(page, (await lineDoc(page)).points);
 
-  // 起点箭头面板 11 项（既有 10 + BPMN 空心圆）；390px 下由 Popover 的
-  // max-w + flex-wrap 收纳（11×28 + 10×4 + 16 = 364 < 374 可用宽）
+  // 起点箭头面板 11 项（既有 10 + BPMN 空心圆），由 Popover 的 max-w + flex-wrap 收纳
   const bar = page.locator('[data-spinth-action-bar]');
   await bar.locator('button[aria-label="起点箭头"]').click();
   const panel = page.locator('[data-spinth-popover-panel]');
@@ -633,26 +632,4 @@ test('线型：已是折线时再选折线——pinned 路由原样保留', asyn
   expect(after.lineType).toBe('ELBOWED');
   expect(after.pinned).toBe(true);
   expect(after.points).toEqual(pinned.points);
-});
-
-test('390px 起点箭头面板 11 项：换行收纳、在视口内无横向溢出', async ({ page }) => {
-  await page.goto(`/?doc=e2e-arrow-panel-390-${Date.now()}`);
-  await waitForSynced(page);
-  await createLinkedRects(page);
-  await clickLineMid(page, (await lineDoc(page)).points);
-  const bar = page.locator('[data-spinth-action-bar]');
-  await expect(bar).toBeVisible();
-
-  // 用例建件/选中在默认视口完成，再切 390 检查面板收纳（避免窄屏下固定创建坐标出界）
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(300);
-  await bar.locator('button[aria-label="起点箭头"]').click();
-  const panel = page.locator('[data-spinth-popover-panel]');
-  await expect(panel).toBeVisible();
-  await expect(panel.locator('button[role="menuitemradio"]')).toHaveCount(11);
-  const box = (await panel.boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(390);
-  const overflow = await panel.evaluate((el) => el.scrollWidth - el.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
 });

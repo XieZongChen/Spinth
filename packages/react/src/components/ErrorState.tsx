@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
  * - role="alert" 只在容器设一次（不再加 aria-live，避免双重播报）；
  * - 标题 h1 + tabIndex=-1，挂载后 focus({preventScroll})——读屏先读标题；
  * - 详情是 <p>（错误 message，非堆栈），overflow-wrap:anywhere + 内部滚动，
- *   长串（URL/token）在 390px 不撑破布局；
+ *   长串（URL/token）不撑破布局；
  * - 主按钮是唯一动作，Tab 可达；不做焦点陷阱（终态页，无「返回应用」语义）。
  *
  * 纯展示组件：不读 store、不依赖 Icon、不引路由；父层负责尺寸

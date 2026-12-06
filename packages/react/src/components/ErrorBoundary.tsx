@@ -24,7 +24,6 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, IErrorBoun
 
   override render(): ReactNode {
     if (this.state.error) {
-      // h-dvh：移动端 100vh 会被浏览器栏裁切，dvh 随动态视口收缩
       return (
         <div className="h-dvh w-full bg-canvas">
           <ErrorState
