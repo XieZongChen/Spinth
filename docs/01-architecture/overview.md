@@ -1,0 +1,100 @@
+# 架构总览与公共面边界
+
+## 1. 产品定位与单机边界
+
+spinth 是一个**本地优先的白板、思维导图与常见图编辑器**。当前版本以单机本地体验为产品本体：
+
+- 打开即用，不依赖账号、服务端或网络；
+- 文档、撤销历史与图片资产全部保存在浏览器本地（IndexedDB），支持刷新恢复与离线编辑；
+- 能力覆盖无限画布基础图元（形状、文本、便签、连线、画笔、图片、橡皮）与七类常见图（标准流程图、树形图/组织架构图、网络拓扑图、容器/泳道图、UML 时序图、UML 类图/ER 图、BPMN 2.0 核心子集）。
+
+**明确非目标（当前阶段）**：账号体系、云端同步、多人协同服务端、远端资产端点。协同仅保留 Yjs 文档结构、origin 纪律与可选 provider 扩展位，不进入默认启动路径。
+
+单机运行不变量：
+
+- 默认启动不传 `wsUrl`，不加载 `y-websocket`，不展示远端连接状态；
+- 本地文档是唯一副本，项目级 `.spinth.zip` 导出/导入与多标签单写者保护是核心数据安全能力。
+
+## 2. 核心架构铁律
+
+> **所有写操作只写 Yjs；所有渲染只订阅 Yjs；本地操作与未来协同走同一条数据路径。**
+
+```text
+用户交互 (Service)
+   │  Model / DataProcessor
+   ▼
+Y.Doc ──────────────→ IndexedDB（本地持久化）
+   │ observeDeep / onModelCreated$ / onModelRemoved$
+   ▼
+VmEngine ── ServiceRegistry 工厂 ──→ WidgetVm.setModel()
+   │                                  │ yData.observeDeep → setState
+   ▼                                  ▼
+PIXI 舞台                         diff → render() → markRender()
+```
+
+架构推论：
+
+1. **职责单向**：VM 不写 Yjs；Service 不直接画业务 PIXI 对象（仅可操作交互层视觉代理）。
+2. **数据即实体**：创建控件等价于向 Yjs 写入一条数据；VM 是数据驱动的实时投影。
+3. **交互期零写库**：拖拽与缩放期间只做视觉预览（root 位置/缩放 + 选区框），松手时经 Model 事务写回（见 [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)）。
+4. **Origin 纪律**：非用户写入（恢复、迁移、修复、replay）必须携带非 null origin，不进入本地 undo 栈。
+
+## 3. 三层分包与依赖边界
+
+| 包              | 职责                                                           | 禁止依赖（ESLint `no-restricted-imports` 强制）     |
+| --------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务  | `react` / `react-dom` / `zustand` / `@spinth/react` |
+| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）    | `pixi.js` / `yjs` / `y-*`                           |
+| `@spinth/app`   | Vite + React 应用壳（主题令牌、顶栏、项目菜单、存储面板、PWA） | `pixi.js` / `yjs` / `@spinth/core`                  |
+
+依赖方向严格单向：`app → react → core`。
+
+## 4. 组合根与模块分层（`@spinth/core`）
+
+`BoardSDK` 内部按组合根与职责模块拆分为单职责文件（均位于 `packages/core/src/board/` 及根入口）：
+
+- **宿主窄契约（`boardHost.ts`）**：定义 `IBoardServices` 及按用途 `Pick` 的窄子集（`IBoardCommandHost`、`IBoardStreamHost`、`IBoardQueryHost`、`IActionBarHost`、`IBoardTeardownHost`、`IBoardDebugHost`），消除 `any` 传递并避免循环依赖。
+- **装配与销毁（`boardComposition.ts`、`boardAssembly*.ts`、`boardTeardown.ts`）**：通过 `ServiceRegistry` 显式构造注入，禁止全局单例与装饰器 DI。销毁顺序为语义契约：先退出编辑会话，再注销视图/服务，纹理缓存晚于 `vmEngine`，`assetStore` 最后关闭。
+- **输出流与查询（`boardStreams.ts`、`boardQueries.ts`、`boardActionBar.ts`）**：`BoardOutputs` 统一管理对外 rxjs 输出流及组装前兜底；`buildActionBarSchema` 产出纯数据 schema；查询方法全部纯函数化。
+- **命令拆分（`boardCommands.ts`、`alignCommands.ts`、`exportCommand.ts`、`styleCommands.ts`、`boardProject.ts`）**：几何对齐/微移、PNG 导出、选中样式分发与项目文件门面各自独立。
+- **单源运行时注册表（`widgetRuntime.ts`）**：合并 widget 的 token 与 Model/Vm 工厂，类型层 `types/` 不反向 import `widgets/`。
+
+## 5. 运行时公共面与调试边界
+
+### 5.1 公共面投影（`createBoard`）
+
+```text
+宿主 UI（react bridge / commands / app 壳）
+        │  仅可见 BoardPublicApi
+        ▼
+   createBoard() ── Object.freeze 投影（仅含 BOARD_PUBLIC_MEMBERS）
+        │
+        │  WeakMap<BoardPublicApi, BoardSDK>（仅 core 内部可查）
+        ▼
+   BoardSDK（内部类，不从包入口导出）── 服务字段 / 组合根 / Yjs / PIXI
+```
+
+- `@spinth/core` 包入口只导出 `createBoard(): BoardPublicApi`，不导出内部 `BoardSDK` 类。
+- `BoardPublicApi` 由 `BOARD_PUBLIC_MEMBERS` allowlist 经 `Readonly<Pick<BoardSDK, BoardPublicMember>>` 生成，并带编译期分类锁：在 `BoardSDK` 上新增任意成员但未归类到 public 或 internal 时 `typecheck` 立即报错，防止静默扩大公共面。
+- 运行时 `projectBoardPublicApi` 使用 `Object.defineProperty` + `Object.freeze` 构造普通对象投影（不使用 `Proxy`）：方法首次读取时 `bind` 并缓存函数身份，流与查询 getter 每次实时委托内部实例。内部服务字段在投影上不可枚举、不可读、不可调用。
+- 内部实例通过 `WeakMap` 注册表（`boardRuntime.ts`）维护，不在投影对象上挂载隐藏属性，实例回收后自动释放。
+
+### 5.2 DEV / 生产 / E2E 调试面隔离
+
+| 构建形态                                   | `window.__spinth`         | `window.__spinthDebug`                                                                                   | 产物约束                                                                    |
+| ------------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 开发环境（`DEV`）                          | `BoardPublicApi` 公开投影 | `__debug` 状态快照 + 四个不可枚举逃生口（`engine` / `viewport` / `assetStore` / `lastAssetMaintenance`） | 通过 `@spinth/core/dev` 动态入口挂载                                        |
+| 生产构建（默认）                           | 不存在                    | 不存在                                                                                                   | 调试入口标记与调试模块字节级零残留（`scripts/check-debug-bundle.mjs` 守卫） |
+| 生产 E2E 构建（`SPINTH_E2E=1` + `?e2e=1`） | 公开只读子集              | 只读字段快照（如 `modelCount` 等）                                                                       | 不携带 `@spinth/core/dev` 入口                                              |
+
+## 6. 核心概念索引
+
+| 概念                  | 职责与含义                                                 | 规格文档                                                                              |
+| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Y.Doc / DataProcessor | 单一数据源、统一写入口、事务即撤销单位                     | [data-engine.md](../02-data-and-storage/data-engine.md)                               |
+| 资产引用              | `spinth-asset:<sha256>` 内容寻址存储与纹理保活             | [assets.md](../02-data-and-storage/assets.md)                                         |
+| 多标签与只读          | Web Locks 单写者、只读跟随与呈现/语义双门禁                | [multi-tab-and-readonly.md](../02-data-and-storage/multi-tab-and-readonly.md)         |
+| 按需渲染与视口        | `renderId` 脏计数、PIXI 8 分层、空间索引与 culling         | [render-engine.md](../03-render-and-interaction/render-engine.md)                     |
+| 交互几何与渲染同步    | 拖拽/缩放预览落库 per-type 契约与六条同步原则              | [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md) |
+| 三态文本与编辑会话    | PIXI 纹理 / DOM 双内核（TipTap + plain）与 descriptor 协议 | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)               |
+| 控件三件套与注册表    | Model / Vm / Service、能力位与七类图专题设计               | [widget-system.md](../04-widgets-and-diagrams/widget-system.md)                       |
