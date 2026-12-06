@@ -3,7 +3,7 @@ import { cleanupDoc, dragWidget, modelCount, persisted, ready } from './helpers/
 
 /**
  * 存储状态 E2E（docs/02-data-and-storage/data-engine.md）：addInitScript 桩 navigator.storage，
- * 覆盖持久化授权/申请/配额压力/unsupported/390px/备份入口/保存失败入口。
+ * 覆盖持久化授权/申请/配额压力/unsupported/面板焦点/备份入口/保存失败入口。
  * 真实写路径（persistState 状态机）由 dbProvider 单测覆盖，此处只注入流值。
  */
 
@@ -151,15 +151,11 @@ test('unsupported：面板显示不支持，画布仍能创建控件并保存', 
   await cleanupDoc(page, docId);
 });
 
-test('390px：面板在视口内、顶栏 44px、无横向滚动、Escape 关闭并回焦', async ({ page }) => {
-  const docId = `e2e-st-390-${Date.now()}`;
+test('面板打开在视口内、Escape 关闭并回焦', async ({ page }) => {
+  const docId = `e2e-st-panel-${Date.now()}`;
   await stubStorage(page, { persistedValue: false, usage: 50 * MB, quota: 100 * MB });
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/?doc=${docId}`);
   await ready(page);
-
-  const headerBox = await page.locator('header').boundingBox();
-  expect(headerBox?.height).toBe(44); // 不换行
 
   const button = page.locator('[data-spinth-storage-button]');
   await button.click();
@@ -168,9 +164,8 @@ test('390px：面板在视口内、顶栏 44px、无横向滚动、Escape 关闭
   const box = await panel.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(844); // maxHeight 兜底不越视口
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(1440);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(900);
 
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();

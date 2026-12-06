@@ -3,7 +3,6 @@ import { useState } from 'react';
 /**
  * 只读提示条（docs/02-data-and-storage/multi-tab-and-readonly.md）：仅多标签 follower 角色渲染。说明本页只读与接管
  * 行为；「知道了」仅本次会话关闭（不持久化——接管是自动的，提示无需跨会话）。
- * 390px：顶部居中 + max-w 视口钳制，不与底部工具坞重叠。
  */
 export function ReadOnlyNotice() {
   const [dismissed, setDismissed] = useState(false);
@@ -16,7 +15,7 @@ export function ReadOnlyNotice() {
       role="region"
       aria-label="只读提示"
       data-spinth-readonly-notice=""
-      className="absolute left-1/2 top-[calc(0.75rem+var(--spinth-safe-top))] z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl border border-edge bg-surface px-4 py-2.5 shadow-pop"
+      className="absolute left-1/2 top-3 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl border border-edge bg-surface px-4 py-2.5 shadow-pop"
     >
       <div className="min-w-0">
         <p className="text-md font-semibold text-ink">另一标签正在编辑此画布，本页只读。</p>

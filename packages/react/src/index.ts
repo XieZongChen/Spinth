@@ -31,9 +31,8 @@ export {
   createBrowserLockPort,
   type ITabSessionState,
 } from '@spinth/core';
-// 可访问性公共面（docs/05-ui-and-platform/typography-and-a11y.md）：app 壳面板定位读安全区；
+// 可访问性公共面（docs/05-ui-and-platform/typography-and-a11y.md）：
 // useRovingFocus 供 app 包菜单（ProjectMenu）与仓内五消费者共用（W1）
-export { readSafeInsets, parseInsetPx, type ISafeInsets } from './a11y/safeArea';
 export { useRovingFocus, type IUseRovingFocusOptions } from './a11y/useRovingFocus';
 // 宿主浮层标记（§13.5-1）：App 注入 config.isUiModalOpen，面板根节点打标记
 export { UI_MODAL_ATTR, isHostUiModalOpen } from './a11y/uiModal';

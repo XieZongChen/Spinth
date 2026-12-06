@@ -1,4 +1,4 @@
-/** 工具坞常驻二级菜单 E2E（docs/04-widgets-and-diagrams/widget-system.md）：形状/画笔/便签/文本/橡皮/20 型/390px */
+/** 工具坞常驻二级菜单 E2E（docs/04-widgets-and-diagrams/widget-system.md）：形状/画笔/便签/文本/橡皮/20 型 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { centerOf } from './helpers/toolbarE2e';
@@ -409,83 +409,4 @@ test('形状 20 型：新型切换 + 带字建件内接 + undo（扩展批守卫
   await expect.poll(async () => (await shapeState()).shapeType).toBe('off-page');
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await shapeState()).shapeType).toBe('stadium');
-});
-
-test('390px 移动端：二级菜单 portal/fixed + 视口 clamp——完全可点（修复）', async ({ page }) => {
-  const docId = `e2e-390-${Date.now()}`;
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/?doc=${docId}`);
-  await waitForSynced(page);
-
-  // 激活笔工具（多组面板：颜色+笔宽——此前 absolute 被 overflow-x-auto 裁掉，
-  // 实测 flyout.x=-114 完全出屏不可点）
-  await page.keyboard.press('p');
-  const flyout = page.locator('[data-spinth-tool-flyout]');
-  await expect(flyout).toBeVisible();
-
-  const box = await flyout.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-
-  // 可点性判据（审查同款）：面板中心 elementFromPoint 命中面板自身非画布
-  const hitSelf = await page.evaluate(
-    async ({ cx, cy }) => {
-      const el = document.elementFromPoint(cx, cy);
-      return !!el?.closest('[data-spinth-tool-flyout]');
-    },
-    { cx: box!.x + box!.width / 2, cy: box!.y + box!.height / 2 },
-  );
-  expect(hitSelf).toBe(true);
-
-  // 点选首个选项——面板保持（真交互，非仅可见；纯派生可见性不因点选卸载）
-  await flyout.locator('button[role="menuitemradio"]').first().click();
-  await expect(flyout).toBeVisible();
-  // e2e 卫生：清本例 doc 库
-  await page.evaluate((id) => {
-    void indexedDB.deleteDatabase(`spinth-doc:${id}`);
-  }, docId);
-});
-
-// 390 触摸激活：tap 后**不点画布**面板即出现且可点——锚点闩锁修复的端到端
-// 护栏（dev StrictMode 下亦须成立）。
-// hasTouch 只在本 describe 生效（touchPen.spec 的 test.use 先例）
-test.describe('390px 触摸激活二级菜单', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-
-  test('tap 画笔工具 → 面板立即可见可点（无需先在画布创建内容）', async ({ page }) => {
-    const docId = `e2e-390-tap-${Date.now()}`;
-    await page.goto(`/?doc=${docId}`);
-    await waitForSynced(page);
-
-    // locator.tap 自动滚动入视（390 下工具坞横向滚动）
-    await page
-      .getByRole('toolbar', { name: '画板工具' })
-      .getByRole('button', { name: '画笔 (P)' })
-      .tap();
-    const flyout = page.locator('[data-spinth-tool-flyout]');
-    await expect(flyout).toBeVisible();
-
-    const box = await flyout.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-
-    // 可点性判据（审查同款）：面板中心 elementFromPoint 命中面板自身
-    const hitSelf = await page.evaluate(
-      async ({ cx, cy }) => {
-        const el = document.elementFromPoint(cx, cy);
-        return !!el?.closest('[data-spinth-tool-flyout]');
-      },
-      { cx: box!.x + box!.width / 2, cy: box!.y + box!.height / 2 },
-    );
-    expect(hitSelf).toBe(true);
-
-    // tap 首选项——面板保持（工具仍激活，纯派生可见性）
-    await flyout.locator('button[role="menuitemradio"]').first().tap();
-    await expect(flyout).toBeVisible();
-    await page.evaluate((id) => {
-      void indexedDB.deleteDatabase(`spinth-doc:${id}`);
-    }, docId);
-  });
 });

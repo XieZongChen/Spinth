@@ -142,7 +142,7 @@ export function Toolbar() {
       ref={dockRef}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className="absolute bottom-[calc(1.25rem+var(--spinth-safe-bottom))] left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-edge bg-surface p-1.5 shadow-dock max-md:bottom-[calc(5rem+var(--spinth-safe-bottom))] md:bottom-[calc(1.25rem+var(--spinth-safe-bottom))]"
+      className="absolute bottom-5 left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-edge bg-surface p-1.5 shadow-dock"
     >
       {tools.map((t, i) => {
         const active = cursorMode === t.mode;
@@ -173,7 +173,7 @@ export function Toolbar() {
             </button>
             {/* 常驻二级菜单：激活即显示（纯派生，切走自动卸载）；分组经聚合嵌套表
                 mode→key 查 current，onPick 带 key 分发（线宽笔宽批结构）。
-                anchorRect 传按钮矩形——portal/fixed 定位（第三轮审查 390px 修复） */}
+                anchorRect 传按钮矩形——portal/fixed 定位避免被工具坞横向滚动容器裁剪 */}
             {active && (t.subMenuGroups || t.buildSubMenuGroups) && (
               <ToolFlyout
                 anchorRect={() => anchorEl?.getBoundingClientRect() ?? null}

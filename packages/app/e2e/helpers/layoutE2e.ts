@@ -1,20 +1,15 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * 390px 布局矩阵公共助手（spec §7.2）。
+ * 布局与可访问性 E2E 公共助手。
  * 断言一律用 data-spinth-* 稳定标记定位，不用 Tailwind class 选择器；
  * 坐标从 canvas boundingBox / __spinth 探针推导，不手写视口常量。
  */
 
-export const MOBILE = { width: 390, height: 844 } as const;
-
-/** 320×640：WCAG 1.4.10 Reflow 断言面（docs/05-ui-and-platform/typography-and-a11y.md） */
-export const COMPACT = { width: 320, height: 640 } as const;
-
 /** 720×450：1440×900 页面缩放 200% 的等价视口（WCAG 1.4.4 代理，§3.2） */
 export const ZOOM_200 = { width: 720, height: 450 } as const;
 
-/** 顶栏高度（h-11，M1 会实测断言） */
+/** 顶栏高度（h-11） */
 export const HEADER_H = 44;
 
 /** 两帧 rAF：样式注入 / 视口变化后等布局与绘制收敛 */
@@ -77,74 +72,13 @@ export async function noDocHScroll(page: Page): Promise<void> {
   expect(over.body, `body 横向溢出 ${over.body}px`).toBeLessThanOrEqual(0);
 }
 
-/** 矩形相交判定（工具坞 vs 缩放胶囊防重叠） */
-export function intersects(
-  a: { x: number; y: number; width: number; height: number },
-  b: { x: number; y: number; width: number; height: number },
-): boolean {
-  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-}
-
-/** WCAG 2.2 AA 2.5.8 触控目标下限 24×24（不要求 44——非本批口径） */
+/** WCAG 2.2 AA 2.5.8 触控目标下限 24×24 */
 export async function minTarget(locator: Locator, min = 24): Promise<void> {
   const box = await locator.boundingBox();
   if (!box) throw new Error(`boundingBox 为 null：${locator}`);
   const name = String(locator);
   expect(box.width, `${name} 宽 ${box.width} < ${min}`).toBeGreaterThanOrEqual(min - 0.5);
   expect(box.height, `${name} 高 ${box.height} < ${min}`).toBeGreaterThanOrEqual(min - 0.5);
-}
-
-/**
- * 操作栏内容零溢出（docs/04-widgets-and-diagrams/flowchart.md）：容器只查四边不够
- * ——flex 单行下子项会挤出容器与视口（实测 390 下 scrollWidth 459 > 374，
- * 导出/删除钮整颗在视口外）。断言：scrollWidth ≤ clientWidth + 1（换行收纳
- * 生效、无隐性横滚）且每个直接子元素的右缘/下缘都在容器内。
- */
-export async function barNoOverflow(
-  bar: Locator,
-  viewport: { width: number; height: number },
-): Promise<void> {
-  const m = await bar.evaluate((el: HTMLElement) => ({
-    cw: el.clientWidth,
-    sw: el.scrollWidth,
-    kids: [...el.children].map((k) => {
-      const r = (k as HTMLElement).getBoundingClientRect();
-      return { right: r.right, bottom: r.bottom };
-    }),
-  }));
-  expect(m.sw, `操作栏横向溢出（scrollWidth ${m.sw} > clientWidth ${m.cw}）`).toBeLessThanOrEqual(
-    m.cw + 1,
-  );
-  for (const [i, k] of m.kids.entries()) {
-    expect(
-      k.right,
-      `操作栏第 ${i} 个子元素右缘 ${k.right} 超出视口 ${viewport.width}`,
-    ).toBeLessThanOrEqual(viewport.width + 0.5);
-    expect(
-      k.bottom,
-      `操作栏第 ${i} 个子元素底缘 ${k.bottom} 超出视口 ${viewport.height}`,
-    ).toBeLessThanOrEqual(viewport.height + 0.5);
-  }
-}
-
-/**
- * 注入安全区 inset（docs/05-ui-and-platform/typography-and-a11y.md）：env() 不可伪造，但 app 壳把
- * env 包在 --spinth-safe-* 自定义属性里——覆盖这层变量即可在 CI 断言
- * 安全区行为（S1 用例的注入路径，不是只断言默认 0）。
- */
-export async function applySafeArea(
-  page: Page,
-  inset: Partial<{ top: number; right: number; bottom: number; left: number }>,
-): Promise<void> {
-  const v = { top: 0, right: 0, bottom: 0, left: 0, ...inset };
-  await page.addStyleTag({
-    content: `:root {
-      --spinth-safe-top: ${v.top}px !important;
-      --spinth-safe-right: ${v.right}px !important;
-      --spinth-safe-bottom: ${v.bottom}px !important;
-      --spinth-safe-left: ${v.left}px !important;
-    }`,
-  });
 }
 
 /**

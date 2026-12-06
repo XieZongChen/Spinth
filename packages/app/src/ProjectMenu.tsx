@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Icon, readSafeInsets, UI_MODAL_ATTR, useRovingFocus, useSpinthStore } from '@spinth/react';
+import { Icon, UI_MODAL_ATTR, useRovingFocus, useSpinthStore } from '@spinth/react';
 import { spinthCommands } from '@spinth/react';
 import {
   ProjectFileError,
@@ -114,27 +114,23 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
   const ready = docState === 'synced';
   const disabled = !ready || busy !== null;
 
-  // 面板定位（§9.4）：fixed 右对齐锚点按钮、顶栏下方，钳制在视口内（390px 不溢出）。
-  // maxHeight + overflowY 纵向兜底（同 StorageStatusButton 既有做法）：warning/
-  // 导入确认叠加使内容增长时面板内部滚动，小高度（390×480）不越界
+  // 面板定位（§9.4）：fixed 右对齐锚点按钮、顶栏下方，钳制在视口内；
+  // maxHeight + overflowY 纵向兜底（同 StorageStatusButton）：warning / 导入确认叠加时内部滚动
   useLayoutEffect(() => {
     if (!open) return;
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
     const top = rect.bottom + 6;
-    // 安全区计入 + 左缘钳制：此前只右对齐，320px 视口下 320px
-    // 面板溢出左缘实测 -40px（a11yLayout R1-b 红证据）
-    const inset = readSafeInsets();
     const vw = window.innerWidth;
-    const width = Math.min(320, vw - 16 - inset.left - inset.right);
+    const width = Math.min(320, vw - 16);
     const desiredRight = vw - rect.right;
-    const maxRight = vw - (8 + inset.left) - width; // 左缘最小留白 8px + safe-left
+    const maxRight = vw - 8 - width; // 左缘最小留白 8px
     setPanelStyle({
       position: 'fixed',
       top,
-      right: Math.max(8 + inset.right, Math.min(desiredRight, maxRight)),
+      right: Math.max(8, Math.min(desiredRight, maxRight)),
       width: `${width}px`,
-      maxHeight: `calc(100dvh - ${Math.round(top) + 8 + inset.bottom}px)`,
+      maxHeight: `calc(100dvh - ${Math.round(top) + 8}px)`,
       overflowY: 'auto',
     });
   }, [open]);

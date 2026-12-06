@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { spinthCommands, useSpinthStore } from '../index';
-import { readSafeInsets } from '../a11y/safeArea';
 import { useRovingFocus } from '../a11y/useRovingFocus';
 import { Icon, type IconName } from './Icon';
 import { estimateMenuSize, placeMenu } from './menuPlacement';
@@ -252,7 +251,6 @@ function ContextMenuPanel({
     anchor: { x: options.x, y: options.y },
     size,
     viewport: { width: window.innerWidth, height: window.innerHeight },
-    safe: readSafeInsets(),
   });
 
   const style: React.CSSProperties = {

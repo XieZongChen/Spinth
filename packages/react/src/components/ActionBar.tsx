@@ -1,13 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
-import { readSafeInsets, type ISafeInsets } from '../a11y/safeArea';
-import {
-  BAR_HEIGHT_EST,
-  BAR_WIDTH_FALLBACK,
-  computeBarLayout,
-  ZERO_INSETS,
-} from './actionBarLayout';
+import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
 import { PopoverControl } from './PopoverControl';
@@ -25,8 +19,8 @@ import type { IActionBarSchema } from '@spinth/core';
  * 坐标系（遮挡 bug 修正）：bridge 给的 bounds 是 canvas 局部坐标，
  * 而本组件挂在 <main>（relative，画布区域）内、style.top 参照 main——两者同系，
  * 直接使用即可，禁止再 +TOPBAR_HEIGHT（否则顶栏偏移双计，栏压在图形上）。
- * 定位几何在 actionBarLayout.ts 纯函数；宽度/容器宽/安全区全部在
- * useLayoutEffect 内测量（渲染期零 DOM 读取），resize/orientationchange 失效重算。
+ * 定位几何在 actionBarLayout.ts 纯函数；宽度与容器宽在 useLayoutEffect 内测量
+ * （渲染期零 DOM 读取），resize 失效重算。
  */
 
 function ToggleControl({
@@ -138,25 +132,19 @@ export function ActionBar() {
   // 视觉不居中（反馈）。useLayoutEffect 在绘制前完成校正
   // （同步 setState → 重渲染），用户看不到中间帧。
   // 实测高度参与上下翻转判定（docs/05-ui-and-platform/typography-and-a11y.md）：栏高随根字号的 rem 缩放，
-  // 只用估算高会让放大后的栏压住选区。
-  // 安全区与几何同窗测量（docs/05-ui-and-platform/typography-and-a11y.md）：渲染期读
-  // getComputedStyle 是纯度+性能债，且没有失效路径——真机旋转/软键盘/
-  // 地址栏收缩都会改 inset，靠 resize/orientationchange 失效重算。
+  // 只用估算高会让放大后的栏压住选区；靠 resize 失效重算。
   const barRef = useRef<HTMLDivElement | null>(null);
   const [measured, setMeasured] = useState<{
     barW: number;
     barH: number;
     areaW: number;
-    safe: ISafeInsets;
   } | null>(null);
   const [rev, setRev] = useState(0);
   useEffect(() => {
     const bump = (): void => setRev((v) => v + 1);
     window.addEventListener('resize', bump);
-    window.addEventListener('orientationchange', bump);
     return () => {
       window.removeEventListener('resize', bump);
-      window.removeEventListener('orientationchange', bump);
     };
   }, []);
   useLayoutEffect(() => {
@@ -165,18 +153,13 @@ export function ActionBar() {
     const barW = el.offsetWidth;
     const barH = el.offsetHeight;
     const areaW = el.parentElement?.clientWidth ?? window.innerWidth;
-    const safe = readSafeInsets();
     setMeasured((prev) =>
       prev &&
       Math.abs(prev.barW - barW) < 0.5 &&
       Math.abs(prev.barH - barH) < 0.5 &&
-      prev.areaW === areaW &&
-      prev.safe.top === safe.top &&
-      prev.safe.right === safe.right &&
-      prev.safe.bottom === safe.bottom &&
-      prev.safe.left === safe.left
+      prev.areaW === areaW
         ? prev
-        : { barW, barH, areaW, safe },
+        : { barW, barH, areaW },
     );
     // 依赖 schema/bounds/rev：栏内容/选区几何变化或视口失效时重量
     //（相等短路保证不循环）
@@ -187,14 +170,13 @@ export function ActionBar() {
   if (!editable || !schema || !bounds) return null;
 
   // 渲染期兜底零 DOM 读取：areaW=0 的钳制结果由 computeBarLayout 的
-  // Math.max(..., padL) 兜住；layout effect 在绘制前以真实测量校正
+  // Math.max(..., PAD_BASE) 兜住；layout effect 在绘制前以真实测量校正
   const { left, top } = computeBarLayout({
     bounds,
     barW: measured?.barW ?? BAR_WIDTH_FALLBACK,
     // 取 max：根字号 16px 下实测 38–39 < 40，位置与只用估算时一致；放大后用实测
     barH: Math.max(measured?.barH ?? 0, BAR_HEIGHT_EST),
     areaW: measured?.areaW ?? 0,
-    safe: measured?.safe ?? ZERO_INSETS,
     type: schema.type,
   });
 

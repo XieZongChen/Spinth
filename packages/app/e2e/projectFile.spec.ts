@@ -22,7 +22,7 @@ import {
 /**
  * 项目文件（.spinth.zip）E2E：
  * 导出/导入 round-trip（含图片）、原文档不受影响、失败注入零影响、
- * 导航前落盘、只读态、390px、零外部网络。
+ * 导航前落盘、只读态、菜单焦点、零外部网络。
  * fflate 仅供测试构造/检视包（app devDependency，不进运行时 bundle）。
  */
 
@@ -322,14 +322,10 @@ test('只读态：导出可用；导入创建新画布（D6）', async ({ page }
   await cleanupDoc(page, importedDocId);
 });
 
-test('390px：菜单面板在视口内、顶栏不换行（A9）', async ({ page }) => {
-  const docId = `e2e-pf-390-${Date.now()}`;
-  await page.setViewportSize({ width: 390, height: 844 });
+test('菜单面板在视口内、Escape 关闭并归还焦点（A9）', async ({ page }) => {
+  const docId = `e2e-pf-menu-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);
-
-  const headerBox = await page.locator('header').boundingBox();
-  expect(headerBox?.height).toBe(44); // 不换行
 
   await page.getByRole('button', { name: '项目' }).click();
   const panel = page.locator('[data-spinth-project-menu-panel]');
@@ -337,7 +333,7 @@ test('390px：菜单面板在视口内、顶栏不换行（A9）', async ({ page
   const box = await panel.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(1440);
   await expect(page.getByRole('menuitem', { name: /导出项目/ })).toBeEnabled();
   await expect(page.getByRole('menuitem', { name: /导入项目/ })).toBeEnabled();
   // Escape 关闭并把焦点还给按钮

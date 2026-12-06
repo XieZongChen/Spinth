@@ -272,21 +272,3 @@ test('U-7：ER 双样本字段 + 关系箭头/标签', async ({ page }) => {
   expect((await modelOf(page, ER_SAMPLE_IDS.orders))?.header).toBe('orders');
   await cleanupDoc(page, docId);
 });
-
-test.describe('390px UML 菜单', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-  test('菜单四边在视口且可点选三组选项', async ({ page }) => {
-    await openBoardDoc(page, `e2e-uml-mobile-${Date.now()}`);
-    await page.keyboard.press('u');
-    const flyout = page.locator('[data-spinth-tool-flyout]');
-    await expect(flyout).toBeVisible();
-    const box = await flyout.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-    expect(box!.y).toBeGreaterThanOrEqual(0);
-    await flyout.getByRole('menuitemradio', { name: '接口', exact: true }).click();
-    await flyout.getByRole('menuitemradio', { name: '继承', exact: true }).click();
-    await flyout.getByRole('menuitemradio', { name: '1:N', exact: true }).click();
-  });
-});

@@ -39,7 +39,7 @@ import {
   importViaInput,
   waitForImportedNav,
 } from './helpers/projectFileE2e';
-import { MOBILE, boxWithin, noDocHScroll, openBoard } from './helpers/layoutE2e';
+import { boxWithin, noDocHScroll, openBoard } from './helpers/layoutE2e';
 import { barPick } from './helpers/widgetProbeE2e';
 import { buildSequenceSample, expectSequenceSample } from './helpers/sequenceSampleE2e';
 
@@ -200,23 +200,22 @@ test('Q-16 只读（follower 标签）：按 Q 钳回 cursor、工具钮禁用�
   await cleanupDoc(page, docId);
 });
 
-test.describe('Q-18 390px', () => {
-  test.use({ viewport: MOBILE });
+test.describe('Q-18 时序图工具坞与菜单', () => {
+  const DESKTOP = { width: 1440, height: 900 } as const;
 
-  test('工具坞第 12 钮可达、图元组二级菜单不出视口；快捷键 Q 切工具', async ({ page }) => {
+  test('工具坞第 12 钮可达、三组二级菜单不出视口；快捷键 Q 切工具', async ({ page }) => {
     const docId = docIdOf('q18');
     await openBoard(page, docId);
     const dock = page.locator('[data-spinth-toolbar]');
     const btn = dock.getByRole('button', { name: '时序图 (Q)' });
-    await btn.scrollIntoViewIfNeeded();
     await btn.click();
     await expect.poll(() => cursorModeOf(page)).toBe('sequence');
     await expect(btn).toHaveAttribute('aria-pressed', 'true');
 
     const flyout = page.locator('[data-spinth-tool-flyout]');
     await expect(flyout).toBeVisible();
-    await boxWithin(flyout, MOBILE, 8);
-    await boxWithin(dock, MOBILE, 0);
+    await boxWithin(flyout, DESKTOP, 8);
+    await boxWithin(dock, DESKTOP, 0);
     await noDocHScroll(page);
     // 图元组：首项即当前种类；点选不越界、工具不切走
     const item = flyout.getByRole('menuitemradio', { name: '生命线' });
@@ -248,12 +247,12 @@ test.describe('Q-18 390px', () => {
     await expect(par).toHaveAttribute('aria-checked', 'true');
     await expect(item).toHaveAttribute('aria-checked', 'false');
     expect(await cursorModeOf(page)).toBe('sequence');
-    await boxWithin(flyout, MOBILE, 8);
+    await boxWithin(flyout, DESKTOP, 8);
     await item.click(); // 切回生命线：下面的单击创建仍落生命线
     await expect(item).toHaveAttribute('aria-checked', 'true');
 
-    // 390 视口内单击创建（视口原点经 toScreenPoint 现算，不依赖硬编码偏移）
-    const l = await clickCreateLifeline(page, 195, 300);
+    // 视口内单击创建（视口原点经 toScreenPoint 现算，不依赖硬编码偏移）
+    const l = await clickCreateLifeline(page, 300, 300);
     expect([l.width, l.height]).toEqual([120, 520]);
 
     // 快捷键 Q：切走再切回

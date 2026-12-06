@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { estimateMenuSize, placeMenu } from './menuPlacement';
-import type { ISafeInsets } from '../a11y/safeArea';
 
-/** 右键菜单定位真值表（docs/05-ui-and-platform/typography-and-a11y.md）——从 ContextMenu 渲染期迁出
- *  时的回归锚点：期望值按迁出前的翻转 + 四面夹取公式手算。 */
-const SAFE0: ISafeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+/** 右键菜单定位真值表（docs/05-ui-and-platform/typography-and-a11y.md） */
 const DESKTOP = { width: 1440, height: 900 };
 const STAGE_MENU = { width: 216, height: 159 }; // 画布菜单：4 项 + 1 分隔
 
@@ -15,7 +12,6 @@ describe('placeMenu（右键菜单翻转 + 四面夹取）', () => {
       anchor: { x: 1300, y: 100 },
       size: STAGE_MENU,
       viewport: DESKTOP,
-      safe: SAFE0,
     });
     expect(p).toEqual({ left: 1084, top: 100 });
   });
@@ -26,30 +22,27 @@ describe('placeMenu（右键菜单翻转 + 四面夹取）', () => {
       anchor: { x: 100, y: 850 },
       size: { width: 216, height: 236 },
       viewport: DESKTOP,
-      safe: SAFE0,
     });
     expect(p).toEqual({ left: 100, top: 614 });
   });
 
-  it('左安全区夹取：贴左时 left 钳到 8 + safe.left', () => {
+  it('左边界夹取：贴左时 left 钳到 8', () => {
     const p = placeMenu({
-      anchor: { x: 10, y: 100 },
+      anchor: { x: 2, y: 100 },
       size: STAGE_MENU,
-      viewport: { width: 844, height: 390 },
-      safe: { ...SAFE0, left: 44 },
+      viewport: DESKTOP,
     });
-    expect(p.left, `应为 8+44=52（实际 ${p.left}）`).toBe(52);
+    expect(p.left, `应为 8（实际 ${p.left}）`).toBe(8);
   });
 
-  it('右安全区夹取：不翻转但右缘越过 inset → 钳到 viewport - safe.right - 8 - 宽', () => {
-    // 600 + 216 = 816 ≤ 844 不翻转；右界 844 - 44 - 8 - 216 = 576
+  it('右边界夹取：不翻转但右缘越过留白 → 钳到 viewport - 8 - 宽', () => {
+    // 625 + 216 = 841 ≤ 844 不翻转；右界 844 - 8 - 216 = 620
     const p = placeMenu({
-      anchor: { x: 600, y: 50 },
+      anchor: { x: 625, y: 50 },
       size: STAGE_MENU,
-      viewport: { width: 844, height: 390 },
-      safe: { ...SAFE0, right: 44 },
+      viewport: { width: 844, height: 600 },
     });
-    expect(p.left, `应为 576（实际 ${p.left}）`).toBe(576);
+    expect(p.left, `应为 620（实际 ${p.left}）`).toBe(620);
   });
 
   it('面板宽/高于可视区 → 贴左/上限（不产生负坐标，超出由面板滚动承接）', () => {
@@ -57,7 +50,6 @@ describe('placeMenu（右键菜单翻转 + 四面夹取）', () => {
       anchor: { x: 150, y: 300 },
       size: { width: 216, height: 700 },
       viewport: { width: 200, height: 640 },
-      safe: SAFE0,
     });
     expect(p).toEqual({ left: 8, top: 8 });
   });

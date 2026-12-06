@@ -29,7 +29,7 @@ function parsePayload(raw: string | undefined): IValidationPayload | null {
  * BPMN 可选校验面板（docs/04-widgets-and-diagrams/bpmn.md）：只读 defaultToolOptions 的
  * validation JSON，不新增公共 API。0 条显示通过轻提示条；多条为可点列表，
  * 点击经 focus 动作选中定位；Esc / 关闭清空。data-spinth-ui 让全局快捷键
- * 在面板内静默，390px 由 max-w 钳制。
+ * 在面板内静默，窄窗下由 max-w 钳制。
  */
 export function BpmnValidationPanel() {
   const raw = useSpinthStore((s) => s.defaultToolOptions['bpmn']?.validation);

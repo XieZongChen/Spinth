@@ -282,7 +282,7 @@ test.describe('实际元素对比度（真实 DOM 计算样式）', () => {
 
 test.describe('错误态（IndexedDB 不可用 → ErrorState）', () => {
   for (const theme of ['light', 'dark'] as const) {
-    test(`${theme}：role=alert + 焦点落标题 + 390 无横滚 + 对比度`, async ({ page }) => {
+    test(`${theme}：role=alert + 焦点落标题 + 视口无横滚 + 对比度`, async ({ page }) => {
       // D6：注入生产路径真实失败源——indexedDB getter 抛错 → openDb reject →
       // composeBoard reject → Board catch → initError；不加生产测试钩子
       await page.addInitScript(() => {
@@ -293,7 +293,6 @@ test.describe('错误态（IndexedDB 不可用 → ErrorState）', () => {
           },
         });
       });
-      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/?doc=e2e-a11y-err-${theme}-${Date.now()}`);
       await disableTransitions(page);
 
@@ -305,15 +304,15 @@ test.describe('错误态（IndexedDB 不可用 → ErrorState）', () => {
       await expect(page.locator('[data-spinth-error-detail]')).toContainText('IndexedDB blocked');
       await expect(page.getByText('正在恢复画布…')).toHaveCount(0);
 
-      // 390×844：错误卡四边在视口内 + 文档不横向滚动
+      // 桌面视口：错误卡四边在视口内 + 文档不横向滚动
       const box = await state.boundingBox();
       expect(box, 'error-state boundingBox').not.toBeNull();
       expect(box!.x).toBeGreaterThanOrEqual(-0.5);
       expect(box!.y).toBeGreaterThanOrEqual(-0.5);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(390.5);
-      expect(box!.y + box!.height).toBeLessThanOrEqual(844.5);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(1440.5);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(900.5);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        390,
+        1440,
       );
 
       // 颜色断言（两主题各跑；深色切 data-theme 即时生效，DOM 计算样式）

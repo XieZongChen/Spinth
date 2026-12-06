@@ -1,4 +1,4 @@
-/** 多标签只读面 E2E（docs/02-data-and-storage/multi-tab-and-readonly.md）：视图操作/右键/390/刷新/维护链/missing 图 */
+/** 多标签只读面 E2E（docs/02-data-and-storage/multi-tab-and-readonly.md）：视图操作/右键/提示条/刷新/维护链/missing 图 */
 import { expect, test, type Page } from '@playwright/test';
 import { cleanupDoc, modelCount, persisted, ready } from './helpers/projectFileE2e';
 import { waitRole, createShapeByDrag } from './helpers/multiTabE2e';
@@ -114,17 +114,13 @@ test('follower 右键：不建选区、无操作栏、菜单只读降级（画�
   await cleanupDoc(pageB, docId);
 });
 
-test('390px：提示条在视口内、顶栏 44px、无横向滚动、「知道了」可关闭', async ({
-  page,
-  context,
-}) => {
-  const docId = `e2e-mt-390-${Date.now()}`;
+test('只读提示条：在视口内不遮顶栏、「知道了」可关闭', async ({ page, context }) => {
+  const docId = `e2e-mt-notice-${Date.now()}`;
   await page.goto(`/?doc=${docId}&assetMaint=0`);
   await ready(page);
   await waitRole(page, 'leader');
 
   const pageB = await context.newPage();
-  await pageB.setViewportSize({ width: 390, height: 844 });
   await pageB.goto(`/?doc=${docId}&assetMaint=0`);
   await ready(pageB);
   await waitRole(pageB, 'follower');
@@ -133,14 +129,10 @@ test('390px：提示条在视口内、顶栏 44px、无横向滚动、「知道�
   await expect(notice).toBeVisible();
   const box = (await notice.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.x + box.width).toBeLessThanOrEqual(1440);
   expect(box.y).toBeGreaterThanOrEqual(44); // 不遮顶栏
-  // 顶栏 44px、无横向滚动
   const header = await pageB.locator('header').boundingBox();
   expect(header?.height).toBe(44);
-  await expect
-    .poll(() => pageB.evaluate(() => document.documentElement.scrollWidth))
-    .toBeLessThanOrEqual(390);
 
   // 「知道了」仅会话内关闭
   await notice.getByRole('button', { name: '知道了' }).click();
