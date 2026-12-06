@@ -389,10 +389,6 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
   `bpmnCreateService` 94、`BpmnValidationPanel` 105、`toolbarCompositeTools`
   211、`Toolbar` 238、`boardCommands` 324、`svgIcons` 360、
   `bpmnIcons` 51；均 < 400；`as unknown as` 85/85 不增。
-- 行数 / 棘轮：`bpmnService` 188、`bpmnOptions` 155、`bpmnValidate` 132、
-  `bpmnCreateService` 94、`BpmnValidationPanel` 105、`toolbarCompositeTools`
-  211、`Toolbar` 238、`boardCommands` 324、`svgIcons` 360、
-  `bpmnIcons` 51；均 < 400；`as unknown as` 85/85 不增。
 
 ### 批次 4（订单审批样本 + 双平台视觉基线 + 收官）
 
