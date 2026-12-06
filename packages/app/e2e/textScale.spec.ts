@@ -13,7 +13,6 @@ import {
  * WCAG 1.4.4 纯文本缩放矩阵（docs/05-ui-and-platform/typography-and-a11y.md）：根字号 16 → 32px。
  * 断言纪律：getComputedStyle 读真实字号/行高（不读类名）；几何用 boundingBox；
  * data-spinth-* 标记定位。视觉基线只截画布、证不了铬件——铬件精确性靠本文件。
- * 横幅（更新/离线条）在主配置不可达，其字号断言收口在 pwa.spec P5；
  * 主工具坞按钮用原生 title，悬停提示取二级菜单（flyout）选项的 Tooltip。
  */
 

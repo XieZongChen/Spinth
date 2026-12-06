@@ -63,13 +63,6 @@ function resolveBase(): string {
  */
 export default defineConfig({
   base: resolveBase(),
-  // 构建标记（docs/05-ui-and-platform/pwa-and-offline.md）：E2E 用 SPINTH_BUILD_TAG 证明版本确实更替。
-  // E2E 探针构建期开关（docs/05-ui-and-platform/pwa-and-offline.md P2-4）：仅 SPINTH_E2E=1 的构建携带
-  // 只读探针，Pages 产物零暴露——与「SDK 调试句柄生产剥离」约定同向。
-  define: {
-    __BUILD_TAG__: JSON.stringify(process.env.SPINTH_BUILD_TAG ?? ''),
-    __E2E_PROBE__: JSON.stringify(process.env.SPINTH_E2E === '1'),
-  },
   plugins: [react(), tailwindcss(), cspInject()],
   resolve: {
     // 数组 + regex 精确匹配：`@spinth/core/dev` 必须先于根 alias，否则被

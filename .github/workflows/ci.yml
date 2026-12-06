@@ -108,11 +108,7 @@ jobs:
 
       # fast 层：排除时敏/视觉/性能（nightly 承接，workers=2）
       - name: E2E（fast：--grep-invert "@timing|@bench|@visual"）
-        # 主配置（dev server）+ pwa 专用配置（preview 子路径）双命令
-        # （docs/05-ui-and-platform/pwa-and-offline.md D14/§17.2-8）：nightly 三层只用主配置，不付 preview 构建成本
-        run: |
-          npx playwright test --grep-invert "@timing|@bench|@visual"
-          npx playwright test --config playwright.pwa.config.ts
+        run: npx playwright test --grep-invert "@timing|@bench|@visual"
 
       - name: 上传失败现场
         if: failure()

@@ -1,14 +1,10 @@
 #!/usr/bin/env node
 /* global process, console */
 /**
- * 产物调试面扫描（docs/01-architecture/overview.md / S6 收紧版）：
- * - 普通构建（SPINTH_E2E !== '1'）：`__spinth`（不含 __spinthDebug）、
- *   `__spinthDebug`、`__debug`、core 入口标记 `spinth:core-dev-debug`
- *   全部必须 0 处——DEV 双句柄与调试快照代码经常量折叠 + DCE 剥离，
- *   字节级零残留。
- * - SPINTH_E2E=1 构建：`__spinth`、`__spinthDebug`、`__debug` 必须存在
- *   （e2eProbe 只读探针在位，pwa.spec 的 ready/modelCount 依赖）；
- *   `spinth:core-dev-debug` 仍必须 0（E2E 探针不带 core 入口标记）。
+ * 产物调试面扫描（docs/01-architecture/overview.md）：
+ * - 生产构建：`__spinth`（不含 __spinthDebug）、`__spinthDebug`、`__debug`、
+ *   core 入口标记 `spinth:core-dev-debug` 全部必须 0 处——DEV 双句柄与调试快照
+ *   代码经常量折叠 + DCE 剥离，字节级零残留。
  * - 探针字面量 `lastRouteObstacles`（docs/04-widgets-and-diagrams/flowchart.md）：只允许
  *   存在于 dev 入口（debugSnapshot 快照键，DCE 剥离）——任何构建产物必须 0 处
  *   （生产侧 getter 走中性名 routeObstaclesProbe，字段 recentObstacles）。
@@ -28,7 +24,6 @@ const DEBUG_GLOBAL_RE = /__spinthDebug/g;
 const DEBUG_BAG_RE = /__debug/g;
 /** 避障探针路径名（flowchart-closeout §18.2：lastRouteObstacles 不泄漏） */
 const OBSTACLES_PROBE = 'lastRouteObstacles';
-const IS_E2E = process.env.SPINTH_E2E === '1';
 
 function walkJs(dir, root, out = []) {
   for (const name of readdirSync(dir)) {
@@ -52,7 +47,6 @@ if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
 const files = walkJs(distDir, distDir);
 if (files.length === 0) fail(`dist 内没有任何 .js 产物：${distDir}`);
 
-const totals = { public: 0, debugGlobal: 0, debugBag: 0 };
 for (const rel of files) {
   const text = readFileSync(join(distDir, rel), 'utf8');
   const markerHits = text.split(CORE_ENTRY_MARKER).length - 1;
@@ -66,20 +60,11 @@ for (const rel of files) {
   const pub = (text.match(PUBLIC_RE) ?? []).length;
   const dbgGlobal = (text.match(DEBUG_GLOBAL_RE) ?? []).length;
   const dbgBag = (text.match(DEBUG_BAG_RE) ?? []).length;
-  if (!IS_E2E && (pub > 0 || dbgGlobal > 0 || dbgBag > 0)) {
+  if (pub > 0 || dbgGlobal > 0 || dbgBag > 0) {
     fail(
-      `${rel}: 普通构建残留调试面（__spinth=${pub} __spinthDebug=${dbgGlobal} __debug=${dbgBag}）`,
+      `${rel}: 生产构建残留调试面（__spinth=${pub} __spinthDebug=${dbgGlobal} __debug=${dbgBag}）`,
     );
   }
-  totals.public += pub;
-  totals.debugGlobal += dbgGlobal;
-  totals.debugBag += dbgBag;
-}
-
-if (IS_E2E) {
-  if (totals.public === 0) fail('SPINTH_E2E=1 构建缺少 __spinth 只读探针（e2eProbe 应在位）');
-  if (totals.debugGlobal === 0) fail('SPINTH_E2E=1 构建缺少 __spinthDebug 只读探针');
-  if (totals.debugBag === 0) fail('SPINTH_E2E=1 构建缺少 __debug 只读字段');
 }
 
 // ---- 首屏分包形态（docs/03-render-and-interaction/performance.md）----
@@ -105,6 +90,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`[check-debug-bundle] ${f}`);
   process.exit(1);
 }
-console.log(
-  `[check-debug-bundle] OK：${files.length} 个 JS 产物，${IS_E2E ? 'E2E' : '普通'}构建调试面扫描通过`,
-);
+console.log(`[check-debug-bundle] OK：${files.length} 个 JS 产物，生产构建调试面扫描通过`);
