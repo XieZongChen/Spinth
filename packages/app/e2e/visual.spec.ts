@@ -12,6 +12,7 @@ import {
   buildErSample,
   buildUmlClassSample,
 } from './helpers/umlErE2e';
+import { BPMN_SAMPLE_CLIP, buildBpmnSample } from './helpers/bpmnE2e';
 
 /**
  * 视觉快照回归（docs/15 §4，盘点 P3——此前像素级视觉验证为零）：
@@ -1007,5 +1008,22 @@ test('视觉快照 @visual：ER 实体样本（3 表 + PK/FK + 1:N / N:M 鸦爪 
   await page.waitForTimeout(300);
   await expect(page).toHaveScreenshot('er-sample.png', {
     clip: ER_SAMPLE_CLIP,
+  });
+});
+
+test('视觉快照 @visual：BPMN 订单审批样本（2 池 3 泳道 + 事件/网关/任务/消息流）', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const docId = 'e2e-vis-bpmn-' + Date.now();
+  await page.goto('/?doc=' + docId);
+  await ready(page);
+  await buildBpmnSample(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('bpmn-sample.png', {
+    clip: BPMN_SAMPLE_CLIP,
   });
 });
