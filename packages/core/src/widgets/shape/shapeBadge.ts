@@ -72,14 +72,15 @@ export function shapeBadgeGeometry(
   }
   const cx = box.x + 7;
   const cy = box.y + 7;
+  const hubR = 3.8;
   const teeth = Array.from({ length: SHAPE_BADGE_SERVICE_TEETH }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI * 2) / SHAPE_BADGE_SERVICE_TEETH;
     return {
-      from: { x: cx + Math.cos(a) * 5, y: cy + Math.sin(a) * 5 },
-      to: { x: cx + Math.cos(a) * 7, y: cy + Math.sin(a) * 7 },
+      from: { x: cx + Math.cos(a) * hubR, y: cy + Math.sin(a) * hubR },
+      to: { x: cx + Math.cos(a) * 6.5, y: cy + Math.sin(a) * 6.5 },
     };
   });
-  return { badge, box, hub: { cx, cy, r: 3.2 }, teeth };
+  return { badge, box, hub: { cx, cy, r: hubR }, teeth };
 }
 
 /** 唯一绘制入口：只 stroke，无 fill / 无 clear（不覆盖形状本体） */

@@ -31,12 +31,12 @@ describe('shapeBadgeGeometry：三种角标几何', () => {
     expect(g.box).toEqual({ x: 8, y: 8, width: 14, height: 14 });
     expect(g.hub!.cx).toBeCloseTo(15, 6);
     expect(g.hub!.cy).toBeCloseTo(15, 6);
-    expect(g.hub!.r).toBeCloseTo(3.2, 6);
+    expect(g.hub!.r).toBeCloseTo(3.8, 6);
     expect(g.teeth).toHaveLength(6);
-    // 第一齿朝上：内端 y=10、外端 y=8（14×14 区域内）
+    // 第一齿朝上：内端紧贴圆环 y=11.2、外端 y=8.5（14×14 区域内）
     expect(g.teeth![0]!.from.x).toBeCloseTo(15, 6);
-    expect(g.teeth![0]!.from.y).toBeCloseTo(10, 6);
-    expect(g.teeth![0]!.to.y).toBeCloseTo(8, 6);
+    expect(g.teeth![0]!.from.y).toBeCloseTo(11.2, 6);
+    expect(g.teeth![0]!.to.y).toBeCloseTo(8.5, 6);
     for (const t of g.teeth!) {
       for (const p of [t.from, t.to]) {
         expect(p.x).toBeGreaterThanOrEqual(8 - 1e-9);
