@@ -159,7 +159,7 @@ function main() {
     for (const { file, line, snippet } of traceFindings) {
       console.error(`  - ${file}:${line}: ${snippet}`);
     }
-    console.error('[hygiene] 删除日期；格式样例放 docs/20-project-file.md 或 specs/。');
+    console.error('[hygiene] 删除日期；格式样例放项目文件规格文档或 specs/。');
   }
   if (titleFindings.length > 0) {
     console.error('[hygiene] 测试标题含日期/批次/轮次/审查痕迹：');

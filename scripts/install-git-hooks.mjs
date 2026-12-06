@@ -3,7 +3,7 @@
 /**
  * 安装仓库自带的 git 钩子（package.json prepare）：
  * - pre-commit：staged 卫生检查（毫秒级，防本机文档/隐私文件入库）；
- * - pre-push：pnpm verify 全量门禁（防红提交推到远端）。
+ * - pre-push：纯文档推送走文档快检，其余走 `pnpm verify` 全量门禁。
  * 已有自定义钩子不会被覆盖：只跳过没有本仓库 marker 的那一个。
  */
 import { execFileSync } from 'node:child_process';
@@ -19,7 +19,7 @@ const HOOKS = [
   {
     name: 'pre-push',
     marker: '# spinth-pre-push',
-    body: 'pnpm verify || exit 1',
+    body: 'node scripts/pre-push-gate.mjs || exit 1',
   },
 ];
 

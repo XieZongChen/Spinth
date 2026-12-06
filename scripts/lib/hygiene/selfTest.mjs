@@ -14,6 +14,7 @@ export function runSelfTest() {
     ['.github/workflows/ci.yml', '# 2026-10-17', 1],
     ['docs/13-roadmap.md', '2026-11 决策 B', 1],
     ['docs/20-project-file.md', '2026-10-17', 0],
+    ['docs/02-data-and-storage/project-file.md', '2026-10-17', 0],
     ['specs/x.md', '2026-10-17', 0],
     ['AGENTS.md', '2026-10-17', 1],
     ['docs/13-roadmap.md', '2019-2026 年间', 0],
@@ -75,5 +76,5 @@ export function runSelfTest() {
     console.error('[hygiene] cache self-test 失败');
     process.exit(1);
   }
-  console.log('[hygiene] self-test OK（日期 11 + 标题 9 + 过程 10 + cache 2）');
+  console.log('[hygiene] self-test OK（日期 12 + 标题 9 + 过程 10 + cache 2）');
 }

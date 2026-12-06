@@ -1,9 +1,9 @@
 /** 日期/测试标题规则与扫描范围（hygiene 拆分） */
 export const DATE_RE = /\b20\d{2}-(?:0[1-9]|1[0-2])(?:-[0-3]\d)?\b/g;
-export const TRACE_EXEMPT = new Set(['docs/20-project-file.md']);
+export const TRACE_EXEMPT_RE = /^docs\/(?:20-|02-data-and-storage\/)project-file\.md$/;
 
 export function isTraceScoped(file) {
-  if (file.startsWith('specs/') || TRACE_EXEMPT.has(file)) return false;
+  if (file.startsWith('specs/') || TRACE_EXEMPT_RE.test(file)) return false;
   if (file === 'AGENTS.md' || file.startsWith('docs/')) return true;
   if (file.startsWith('packages/') || file.startsWith('scripts/') || file.startsWith('.github/'))
     return true;
