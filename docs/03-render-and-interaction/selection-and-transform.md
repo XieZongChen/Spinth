@@ -1,0 +1,103 @@
+# 选中、拖拽、缩放、编组与渲染同步
+
+## 1. 渲染同步六原则（核心不变量）
+
+画布上所有视觉对象（控件、选区框、缩放手柄、参考线、锚定连线）都是同一份数据的投影。修改交互与跟随逻辑必须严格遵守以下六条铁律：
+
+1. **视觉代理禁止增量累加，一律绝对定位**：跟随框按 `f(起点状态, 当前全量输入)` 幂等计算（如 `moveTo(initUnion.x + dx, initUnion.y + dy)`），严禁在当前位置上叠加全量 delta。
+2. **先渲染，后广播**：`BaseWidgetVm.setState` 微任务合批后先执行 `render(prev, next)` 更新 root 几何，再在 `afterUpdate` 发出 `onStateChanged$`，确保订阅者读取 `getBounds()` 恒为最新帧。
+3. **交互数学无隐式跨帧状态**：纯函数只从「起点 + 当前输入 + 显式会话状态」推导，幂等无副作用；会话状态（如参考线粘滞线、`lastDx/lastDy`、`lastNext`）由 Service 持有并显式传参；屏幕→世界换算每帧现算，绝不跨帧缓存世界坐标。
+4. **几何读取必须缩放感知**：`getBounds()` 必须把 `root.scale` 计入尺寸，不能只读未缩放的局部包围盒。
+5. **松手落库使用最后一帧数学输出，不从视觉反推**：落库直取会话记录的 `lastDx/lastDy`（已含吸附修正）或 `lastNext`，避免「拖拽对齐、松手跳回」；points 世界坐标型（`LINE` / `PEN`）的 `getBounds()` 必须计入预览期间的 `root.position` 偏移。
+6. **交互几何 per-type 分派**：拖拽与缩放的「视觉预览 + 松手落库」收口在 `IBaseWidgetVm` 四个覆写方法，平台层服务禁止 `switch(type)` 分支。
+
+## 2. 选中体系与四种视觉框
+
+选中状态唯一权威源为 `SelectorService.selected$`（有序 widget id 数组）。同一元素任何时刻仅展示一层选中视觉，主题功能蓝 `#2878ff` 与常量统一来自 `common/selectionStyle.ts`。
+
+| 组件           | 职责                                         | 触发条件                     |
+| -------------- | -------------------------------------------- | ---------------------------- |
+| `SelectorVm`   | 空白处拖出的框选橡皮筋（半透明填充）         | `cursor` 模式空白处按下拖拽  |
+| `SelectionVm`  | 选区外框或自定义轮廓（可拖动）               | 单选或多选（单选连线不画框） |
+| `RectEditorVm` | 单选边框 + 四角缩放手柄 + 四边不可见缩放热区 | 单选可缩放控件               |
+| `RangeVm`      | 协同远端用户选中框（单机不启用）             | 协同 awareness               |
+
+关键命中与轮廓规则：
+
+- **选中轮廓探针（`getSelectionOutline`）**：单选控件实现该探针（如 `LIFELINE` 返回「头区 ∪ 轴带」多边形）时，`SelectionVm.showOutline` 直接绘制探针多边形而非外接矩形，拖拽/缩放跟随按目标矩形现算；平台层按探针分发，不按类型判断。
+- **容器命中与框选**：`FRAME` 仅在「标题带 ∪ 边框环（屏宽 8px 折算世界值上限 32）」命中，内部空白清选区；框选时容器必须**完全包含**才入选，且入选容器的子元素从选区结果剔除。
+- **树形图选中**：`selected$` 仍为树 widget id，节点级选中与框选由 `TreeService` 焦点体系承载。
+- **手柄手势抑制单击编辑**：`RectEditor` 手柄按下时设置单击抑制并执行 `setPointerCapture`，仅匹配手势指针的 `pointerup / pointercancel / lostpointercapture / cancelGesture` 才终止手势并清除抑制，防止缩放松手误触发文本编辑。
+
+## 3. 拖拽、起拖阻尼与单击创建容差
+
+### 3.1 阻尼阈值与坐标零漂移
+
+- **统一阻尼阈值**：`DRAG_TRACTION_SCREEN = 10` 屏幕 px（定义在 `common/interaction.ts`，每帧按缩放换算），由三处共用：
+  1. 选中元素起拖阻尼；
+  2. 框选启动边缘自动滚屏的锁存判据；
+  3. `DragCreateServiceBase` 单击与拖拽画图的分界（低于 10px 视为单击：以**按下点**为中心放置默认尺寸、不选中、工具保持激活可连击；达到阈值转为拖拽画图，松手选中并切回选择工具。便签 `STICKY` 仅分界覆写为两轴各 `>= 24` 屏幕 px）。
+- **Offset 法防漂移**：`dragStart` 记录 `offset = 鼠标世界坐标 − 选区左上角`，每帧 `目标位置 = 当前鼠标世界坐标 − offset`，拖拽期间视口同步平移或缩放也零漂移。
+
+### 3.2 拖拽期零写库与松手事务
+
+- **视觉预览**：每帧对参与 VM 调用 `vm.applyDragPreview(init, dx, dy)`，并对选区框绝对定位 `moveTo(initUnion + delta)`，期间零 Yjs 写入；拖拽开始即通过 `dragMove$` 通知 UI 隐藏 `ActionBar` 与 `TreeAddButtons`。
+- **级联展开（`composeCascadeLookup`）**：容器钩子与激活条随行钩子合成为统一 `IFrameLookup`——拖动容器携带其全部存活子元素，拖动生命线携带其绑定激活条（`selectedIds` 保持展开前集合，归属判定仅作用于用户选中的元素）。
+- **单事务落库**：松手用最后一帧吸附/量化后的 `lastDx/lastDy` 批量调 `vm.commitDrag`，包入单次 `engine.transact`（一步撤销），事务内同步执行容器归属三态判定、激活条绑定重判，并在 `stopCapturing()` 前经 `onDragCommitted`（通过 `anchorFollowHosts()` 探针）急切重路由锚定连线。
+- **纯线选区特例**：普通连线不可整体拖动，纯线选区不建空拖拽会话（避免仅触发隐藏 `ActionBar` 的副作用）；仅当选区含时序图**轴消息**时建立纵向受限会话（`axis: 'v'`，`dx = 0`）。
+
+## 4. 交互几何契约、缩放与比例锁
+
+### 4.1 per-type 交互几何方法
+
+| 方法                              | rect 型（SHAPE/SYMBOL/TEXT/STICKY/IMAGE/FRAME/COMPARTMENT 等） | points 世界坐标型（LINE / PEN）                                |
+| --------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| `applyDragPreview(init, dx, dy)`  | `root.position = init + delta`                                 | `root.position = delta`（`LINE` 常规为 no-op，轴消息仅改 `y`） |
+| `commitDrag(init, dx, dy)`        | `updateRect({ x, y })`                                         | `update({ points: 平移后点集 })`（轴消息写端口 + points）      |
+| `applyResizePreview(start, next)` | `root.position + root.scale`                                   | `mapPointsRect(points, start, next)`（禁止 `root.scale`）      |
+| `commitResize(start, next)`       | `updateRect(next)`                                             | `update({ points: 重映射点集 })`，保持线宽不变                 |
+
+### 4.2 缩放数学、探针与比例锁
+
+单帧缩放矩形由 `resizeMath.planResize(start, dir, world, theta, ratio, snaps)` 统一产出：
+
+- **图片 Shift 比例锁（能力位 `keepRatio`，当前仅 `IMAGE`）**：普通拖拽自由缩放；按住 `Shift` 时按手势起点矩形宽高比（`start.width / start.height`）锁定，手势中途按/松 `Shift` 即时切换（无跨帧状态）。主轴判定：边柄取自身轴，角柄取相对变化量大的一轴；**参考线与网格吸附仅作用于主轴**，另一轴按比例派生，角柄锚定对侧角、边柄锚定对边，任一轴不足最小尺寸时两轴等比放大；旋转态同样生效（不吸附）。
+- **缩放整形探针（`constrainResize(start, next, dir)`）**：在吸附与网格量化之后的末位应用一次，确保预览、编辑框、选区框与落库拿到同一矩形，且保持被拖边位置不漂移（`LIFELINE` 以轴对称定宽，`ACTIVATION` 锁宽 10 仅改高，`COMPARTMENT` 守下限 `140×72`）。
+- **纵轴缩放探针（`resizeAxis()`）**：返回 `'v'` 的控件（`ACTIVATION`）仅对纵向分量吸附且不渲染左右边缩放热区，避免窄条身被边热区覆盖无法拖动。
+- **边热区让出中段（全控件平台规则）**：每条边热区厚度为 `min(10, 屏幕边长 − 8)` 屏幕 px，不足时不画该边热区，确保任意极小/极矮控件选中后中段至少保留 8 屏幕 px 可拖动。
+- **缩放松手重路由**：`commitResize` 后、`stopCapturing()` 前调用 `onResizeCommitted(id, next, start)` 急切重路由锚定连线（轴宿主同步按旧锚点高度重写消息端口，保住消息时间位置）。
+
+### 4.3 网格吸附落库量化
+
+网格吸附（视图偏好 `localStorage`，默认关，`GRID_SPACING = 16` 位于 `common/grid.ts`）仅量化落库坐标，交互期零 Yjs 写不变。覆盖四处入口：拖拽、缩放固定角、拖拽创建起止角、自由线端点。固定优先级：**参考线（含等间距）先、网格后**——命中对齐线或等间距的轴不再网格量化。
+
+## 5. 边缘自动滚屏（元素拖拽 / 树节点拖拽 / 框选）
+
+当拖拽元素、拖拽树节点或框选进入视口边缘热区时，由 `EdgeAutoScrollService`（纯数学在 `edgeScrollMath.ts`）独占 rAF 逐帧平移视口：
+
+- **热区与速度曲线**：四边热区宽 `120` 屏幕 px（缩放无关，两轴独立判定，四角支持斜向）；速度为连续线性斜坡 `v = 1080 × (1 − d / 120)` 屏幕 px/s（外沿 0、边缘上限 1080，越界钳顶），帧步长 `dt` 钳制在 `[0, 50ms]` 防止切后台恢复瞬移。
+- **重放补偿零漂移**：每帧 `panBy` 后以最后一次指针屏幕坐标调用 `viewport.replayLastPointerMove()` 重算世界坐标，元素屏幕位置与框选角天然贴手，不做加法补偿。
+- **启停条件**：仅在越过 10 屏幕 px 阻尼阈值后启用（框选同样锁存 10px 判据仅门控滚屏，不延迟实时框选本身，且选中集按帧去重实现稳态零重复写入）；松手、离热区、离开画布容器、切工具、只读降级、`blur`、`pointercancel` 或进入编辑会话时立即停止。缩放/旋转与创建工具不触发滚屏。
+
+## 6. 对齐、分布与键盘微移
+
+- **键盘微移**：方向键每次 1px、`Shift` 10px，支持八向组合；容器与生命线经级联查找带子/带激活条同事务移动；普通连线忽略微移，轴消息响应 `↑/↓` 沿轴平移。
+- **对齐六向与分布两向**（`alignOps.ts`）：以选中集最小包围盒为基准，单次 `engine.transact` 落库 + 急切重路由 + `stopCapturing()`。
+  - 整组在选区内折叠为单个参与体（delta 同值摊回组内成员）；
+  - 自由线经 points 平移参与，锚定线不参与（随宿主重路由）；
+  - `FRAME` 不作为对齐/分布参与体（容器内子元素照常参与）；生命线参与时绑定激活条同事务随行。
+
+## 7. 编组（Group）
+
+编组是轻量**选择聚合层**（非画布实体），通过在成员挂 optional `groupId` 实现（无容器渲染、无组级变换、无嵌套）：
+
+- **数据与能力位**：`GroupIdField` 混入七类自由控件（`SHAPE` / `SYMBOL` / `TEXT` / `STICKY` / `IMAGE` / `PEN` / 自由 `LINE`）；锚定连线运行时禁止入组（吸附宿主时自动清除 `groupId`）；`FRAME`、树形图、时序图件不可编组或按能力位受控。同组存活成员 `<= 1` 时语义自然消解，但不主动清字段以支持 undo 复活。
+- **建组与解组**：`Mod+G` 建组（要求多选 `>= 2` 且全可组；同事务写入新 `groupId` 并经 `computeGroupZOrderContraction` 将成员 zOrder 归拢到连续区段防夹层）；`Mod+Shift+G` 解组（清除涉及全部组的 `groupId`）。`ActionBar` 多选区单按钮按 `groupService.getGroupActionState()` 在「编组 / 解组 / 禁用」间动态切换。
+- **选择与框选集成**：点击组员自动扩展选中整组存活成员（按 zOrder 序）；`Alt+点击` 跳过扩展直选单体（进入组内缩放或再点编辑）；`Shift+点击` 整组切换；框选遵循**整组全入框才入选**（半含全剔）。
+- **与容器的关系**：容器是几何归属层，编组是选择聚合层；容器内元素可自由编组，框选时若容器子元素包含已选组成员则容器不入选（不拆组），拖动容器按几何归属优先带走容器内成员。
+
+## 8. 旋转能力与入口状态
+
+- **入口当前隐藏**：`WIDGET_REGISTRY` 中 `SHAPE / TEXT / STICKY / IMAGE` 四类的 `rotatable` 能力位当前置 `false`（旋转手柄是唯一用户入口，无其他菜单或快捷键）。
+- **数据链路完整保留**：四类 schema 保留 optional 弧度字段 `rotation`（绕中心顺时针，`root.pivot = (w/2, h/2)`），既有旋转文档与导入项目文件的渲染、逆变换点选/SAT 框选、拖拽、局部系缩放、文字编辑与 θ 感知连线锚定全部正常工作；恢复入口仅需将四类 `rotatable` 改回 `true`。
+- **首版降级约定**：旋转件不参与参考线与等间距吸附，多选框与 ActionBar 定位按世界 AABB 计算。
