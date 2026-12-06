@@ -1,0 +1,74 @@
+# 剪贴板与快捷键体系
+
+## 1. 双格式剪贴板设计
+
+复制/剪切同时写入两种剪贴板载荷，兼顾站内高保真粘贴与跨标签迁移：
+
+| 格式         | 载荷结构                                                         | 作用                                                 |
+| ------------ | ---------------------------------------------------------------- | ---------------------------------------------------- |
+| `text/html`  | `<span data-spinth="base64(JSON.stringify(IWidgetSnapshot[]))">` | 跨标签/跨窗口结构化备份载体                          |
+| `text/plain` | `JSON.stringify(IWidgetSnapshot[])`                              | 站内粘贴第一优先解析源（外部粘贴呈 JSON 属已知取舍） |
+
+### 1.1 粘贴解析优先级与落点规则
+
+```text
+图片文件（png/jpg → ImageService 入资产库）
+  > 同文档内部缓冲 buffer
+  > text/plain 的 spinth JSON 快照
+  > text/html 的 data-spinth 标签
+  > 普通纯文本（经 onPastePlainText 回调新建 TEXT 控件）
+```
+
+- **纯文本粘贴**：转义 `<>&`、换行转 `<br>` 包裹 `<p>`，在视口中心创建宽 240 × `measureDoc` 实测高度的 `TEXT` 控件（单事务并选中）；通过回调解耦，确保 `platform` 不反向依赖 `widgets`。
+- **视口中心落点与找回**：批量粘贴保持相对布局并居中于当前 `vpBounds` 中心，重新生成全部 id，新件 `zOrder` 依次置顶；若落点偏出视口调用 `zoomFromClipboard` 平移找回。
+- **双通道与守卫**：快捷键走原生 `document` `copy/cut/paste` 事件（可读取粘贴文件），右键菜单走 Async Clipboard API（`navigator.clipboard`）；只读、断网阻断、右键菜单打开或富文本待装载窗口（`richAttachPending`）内全部静默拒绝。
+
+### 1.2 引用重映射与级联复制规则
+
+- **连线端点**：`startNodeId / endNodeId` 若目标在同批副本内则映射到新 id，在批外则解绑置 `null`。
+- **编组重映射**：同源 `groupId` 在每次粘贴中映射为同一个**新** `groupId`（一拷贝一组）。
+- **容器带子复制（`parentId`）**：复制/剪切前经级联复合查找自动展开并入全部存活子元素；粘贴按层级顺序**容器先入批**（自然满足容器 `zOrder < 子元素`，无需事后重写）；同批旧父映射到副本容器 id，批外父置空；粘贴批后另起事务（同撤销捕获窗）对无父副本执行落点自动归属（画笔/连线与带父副本除外）。
+- **激活条随生命线复制（`lifelineId`）**：经同一级联复合查找随生命线展开；粘贴入批序为「容器 → 生命线 → 激活条 → 其余」；同批生命线映射到副本，批外删键并按落点重绑（消息不在级联内）。
+- **树节点复制**：树节点按视觉序排序复制，粘贴时作为当前焦点节点的子节点插入。
+
+## 2. 声明式快捷键体系
+
+快捷键以 `DEFAULT_SHORTCUTS`（`platform/keyboard/shortcuts.ts` 单源）声明，由 `KeyboardService.bindAll` 经 `hotkeys-js` 分发至组合根注入的处理器（暂不做用户自定义改键）：
+
+```ts
+interface IShortcutDef {
+  id: string; // 如 'tool.shape' / 'edit.undo'
+  keys: string; // 如 'r' / 'cmd+z' / 'up+right'
+  description: string;
+  allowInReadonly?: boolean; // 仅视图缩放、适应屏幕、Esc 与键盘菜单
+}
+```
+
+### 2.1 全局快捷键清单
+
+| 按键                                    | 功能                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `V` / `H` / 按住 `Space`                | 选择 / 抓手 / 临时抓手                                                                       |
+| `R` / `N` / `T` / `L` / `P` / `E` / `S` | 形状 / 符号 / 文本 / 连线 / 画笔 / 橡皮 / 便签                                               |
+| `M` / `O` / `C` / `Q` / `U` / `B`       | 脑图 / 组织架构 / 容器 / 时序图 / 类图与 ER / BPMN                                           |
+| `]` / `[`                               | 橡皮半径增大 / 减小（步进 4 屏幕 px，范围 4–40，仅橡皮模式）                                 |
+| `Mod+Z` / `Shift+Mod+Z`                 | 撤销 / 重做                                                                                  |
+| `Mod+C` / `Mod+V` / `Mod+X`             | 复制 / 粘贴 / 剪切                                                                           |
+| `Delete` / `Backspace`                  | 删除选中控件（容器连子删、树按焦点删）                                                       |
+| `方向键` / `Shift+方向键`               | 1px / 10px 八向微移（树焦点下转为节点导航）                                                  |
+| `Mod+=` / `Mod+-` / `Mod+0` / `F`       | 放大 / 缩小 / 100% 归位 / 适应屏幕                                                           |
+| `Mod+]` / `Mod+[`（`+Alt`）             | 上移 / 下移一层（置顶 / 置底）                                                               |
+| `Mod+G` / `Shift+Mod+G`                 | 编组 / 解组                                                                                  |
+| `Tab` / `Enter` / `Mod+.`               | 树形图建子节点 / 建同级节点 / 折叠展开子树（无树焦点时不吞原生 `Tab`）                       |
+| `Shift+F10` / `Menu`                    | 键盘打开右键菜单（只读下打开画布菜单）                                                       |
+| `Esc`                                   | 优先级：关菜单 → 退出编辑 → 取消橡皮在途擦除（undo 本手势且不切模式）→ 清选区 / 退回选择工具 |
+
+### 2.2 统一输入闸门（`shortcutGateAllows`）
+
+不依赖 `hotkeys-js` scope，所有按键经纯函数 `shortcutGateAllows` 统一裁决：
+
+1. **编辑态隔离**：焦点在 `contentEditable` / `INPUT` / `TEXTAREA` 内时不触发画布快捷键；TipTap `.ProseMirror` 严格区分编辑态与非编辑态。
+2. **富文本待装载窗口（`richAttachPending`）**：仅放行 `Esc` 退出会话，其余全静默，防止冷加载窗口内误删或切工具。
+3. **模态浮层静默**：右键菜单（core 真源）或任意带 `data-spinth-ui-modal` 标记的宿主浮层（项目菜单、存储面板）打开时全静默，避免撤销/删除使已打开浮层状态失配。
+4. **常驻铬件焦点隔离**：焦点位于带 `data-spinth-ui` 标记的常驻铬件子树（如 PWA 更新横幅、BPMN 校验面板）内时按焦点作用域全静默。
+5. **只读与断网闸门**：只读态仅放行带 `allowInReadonly` 标记的视图键、`Esc` 与 `Shift+F10`；协同断网阻断态（`editBlocked`）同样拦截写操作键，保留视图键与 `Esc`。

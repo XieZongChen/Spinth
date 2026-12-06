@@ -1,0 +1,82 @@
+# 文本渲染、测量引擎与统一编辑会话
+
+## 1. 设计目标与三态文本模型
+
+Canvas 无法原生承载 IME、选区与光标编辑，而 DOM 编辑器无法独立随无限画布平滑渲染。spinth 采用**三态双内核架构**：非编辑态使用 PIXI 两级纹理/文本树渲染，编辑态在统一 DOM 浮层挂载双内核（TipTap 富文本 / 裸 `textarea` 纯文本），两者逐像素对齐。
+
+| 模式      | DOM 编辑器               | PIXI 渲染            | 用途                                          |
+| --------- | ------------------------ | -------------------- | --------------------------------------------- |
+| `preview` | 未挂载                   | 可见（两级渲染）     | 默认浏览与选中态                              |
+| `select`  | 预留态（透明、不接指针） | 可见                 | 规格预留                                      |
+| `edit`    | 可见可编辑               | 隐藏对应文本防止重影 | 激活文字编辑（单击已选中图元或双击连线/分栏） |
+
+## 2. 内容模型、测量引擎与两级渲染
+
+### 2.1 富文本与纯文本模型
+
+- **TipTap HTML 模型**（`TEXT` / `STICKY` / `SHAPE` / `LINE` 中部文字）：`StarterKit(undoRedo: false) + TextStyle + Color`，支持粗体 `<strong>`、斜体 `<em>`、下划线 `<u>` 与行内颜色 `<span style="color:…">`。解析器 `htmlToDoc` 带 LRU(500) 缓存，判空与降级走 `htmlToPlainText`。
+- **单行标签模型**（`SYMBOL` / `FRAME` / `LIFELINE` / `LINE` 两端标签）：纯文本落库，清洗由 `platform/textEngine/labelText` 单源执行（`clampSingleLineLabel`：空白折一 + trim + 按字素截断 ≤64），渲染期按可用宽逐字素截断并补省略号（`truncateLabelToWidth`），数据恒存完整文本。
+
+### 2.2 测量引擎（`measureDoc`）
+
+- 输入 `IDocInput { paragraphs, maxWidth, style }`，输出带精确 span 坐标的视图树 `IDocView（Doc → Paragraph → Line → Span）`。
+- **span 感知断行**：字素流携带 bold/italic 样式宽度参与断行，成行后相邻同样式归并；支持 `break-word`（默认，空白分词整词放置 + 超宽词按字素拆）与 `break-all`（`Intl.Segmenter` 字素迭代）；段落对齐在测量阶段直接烘焙进 `span.rect.x`。
+- **测量缓存**：底层基于 Canvas `measureText` + `LruMeasureCache`（上限 2000，超过 128 字符不缓存；缓存键含 bold/italic/字号/字族，不含 color/underline）。
+
+### 2.3 两级文字渲染与主题化
+
+- **两级 LOD 渲染**：默认渲染低清快照纹理（`resolution = max(1, MIN_TEXT_LINE_HEIGHT / lineHeight) × dpr`）；当控件与视口相交且 `lineHeight × vpScale > 10px` 时自动升级为真实 PIXI 文本树（`buildTextTree`，`resolution = scale × dpr`，下划线手绘 `Graphics` 细线）。屏内缩放分辨率漂移超过 10% 才原地更新，不重建树；切换快照时连同 `textureSource` 一起销毁防 GPU 泄漏。
+- **per-实例排版（`TypoFields`）**：全部 optional 零迁移——`TEXT` / `STICKY` / `SHAPE` 含 `fontSize / textColor / align / lineHeight`（`SHAPE` 默认居中），`LINE` 含 `fontSize / textColor`（恒居中）；解析由 `resolve*TextStyle` / `editStyleOf` 同源合并「实例 override → 控件默认」。
+- **主题默认色**：`TEXT`、`LINE`、无填充 `SHAPE`、`actor` 生命线及未着色 `SYMBOL` 默认文字色随浅/深主题切换（`setTheme → setTextTheme + vmEngine.refreshAll()`）；实色 `STICKY` / `SHAPE` 与显式 `textColor` 优先固定，不随主题反转。
+
+## 3. DOM–画布对齐与统一编辑会话（`EditingService`）
+
+DOM 编辑层挂载在全局唯一 `#spinth-text-layer`（`fixed` 定位，位于画布之上、UI 浮层之下），通过 `viewport.worldToClient(rect)` 定位并以 `transform: scale(vpScale)` 缩放，订阅 `vpScale$ / vpBounds$` 自动重放同步。编辑器内不维护独立 undo 历史，`Cmd/Ctrl+Z` 统一转发至 Yjs UndoManager。
+
+### 3.1 Descriptor 协议与全局互斥
+
+`platform/textEngine/editingService.ts` 是全部文字编辑的唯一会话宿主，新控件只需声明 `IEditSessionDescriptor` 与样式 profile，零改引擎：
+
+```ts
+export interface IEditSessionDescriptor {
+  widgetId: string;
+  kernel: 'html' | 'plain';
+  nodeKey?: string; // 多区域/多节点重入判据（如 mind nodeId、lane:i、header/section:i、startLabel/endLabel）
+  getRect(): { x: number; y: number; width: number; height: number };
+  getContent(): string;
+  style: IEditorAttachStyle | IPlainEditorStyle;
+  onCommit(content: string): void;
+  emptyTextPolicy: 'delete-widget' | 'keep';
+  onEnter?(): void;
+  onExit?(isEmptyText: boolean, meta: { discarded: boolean }): void;
+  onFrameChange?(frame: { width: number; height: number } | null): void;
+  onPlainKeyDown?(e: KeyboardEvent): boolean;
+  plainCursor?: 'end' | 'selectAll' | { replaceWith: string };
+}
+```
+
+- **单会话强互斥**：全局同时至多存在一个编辑会话；新 `begin()` 抢占旧会话或 `exitActive()` 时严格按序执行：`clearTimeout → flush 尾字 → emptyTextPolicy → onExit → 内核 detach`。
+- **节流与即时量框**：内容提交经 `34ms` 节流写 Model；`onFrameChange` 同步上报实时几何框（供 `LINE` 首帧镂空与侧别编辑框二次重取 `getRect` 精确定位）；`TEXT` / `SHAPE` / `COMPARTMENT` 提交后按 `measureDoc` 自动撑高（`autoHeight`，漂移 `> 0.5px` 才写回，手动拉高后关闭）。
+
+### 3.2 双内核与控件覆盖矩阵
+
+| 控件                               | 编排接入点               | 内核                | 键位、空文本与定位特征                                                                                  |
+| ---------------------------------- | ------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `TEXT` / `STICKY`                  | `textService.ts`         | `html`（TipTap）    | `Enter` 换行、`Esc` 退出；`TEXT` 空删控件，`STICKY` 空保留；支持 `autoHeight`                           |
+| `SHAPE`                            | `textService.ts`         | `html`（TipTap）    | 形状内接矩形定位；空保留；默认居中；`autoHeight` 仅撑不缩                                               |
+| `SYMBOL`                           | `textService.ts`         | `html`（TipTap）    | 标签带中心定位；提交时转为单行纯文本 `label`（≤64 字素）；空保留                                        |
+| `LINE` 中部文字                    | `lineTextEditor.ts`      | `html`（TipTap）    | `textRatio` + `textSide` 锚定；`max-content`（60–240）；实时量框驱动镂空；空保留                        |
+| `LINE` 两端标签                    | `lineEndLabelEditor.ts`  | `plain`（textarea） | `nodeKey: 'startLabel' / 'endLabel'`；`Enter` 恒提交；空清字段                                          |
+| 树节点（`MIND_MAP` / `ORG_CHART`） | `treeNodeEditor.ts`      | `plain`（textarea） | `nodeKey = nodeId`；`Enter` 提交、`Shift+Enter` 换行、`Tab` 建子；提交触发树重排                        |
+| `FRAME` / 多泳道标题               | `frameTitleEditor.ts`    | `plain`（textarea） | `nodeKey: 'title' / 'lane:i'`；标题带实时定位；单行 `Enter` 恒提交；空保留                              |
+| `LIFELINE` 标签                    | `lifelineLabelEditor.ts` | `plain`（textarea） | 头框标签带居中定位；单行 `Enter` 恒提交；空保留；actor 透明底                                           |
+| `COMPARTMENT` 逐栏                 | `compartmentEditor.ts`   | `plain`（textarea） | `nodeKey: 'header' / 'section:i'`；header 单行 `Enter` 提交，section 多行 `Cmd/Ctrl+Enter` 提交；空保留 |
+
+### 3.3 `html` 内核懒加载与输入闸门
+
+TipTap 内核通过 `richTextEditorLoader` 动态按需加载，不阻塞首屏；冷路径待装载期间通过 `richAttachPending` 封锁画布快捷键（除 `Esc`）、剪贴板与点外操作（完整机制见 [performance.md](performance.md)）。
+
+## 4. 已知边界
+
+- IME 由浏览器原生 `contenteditable` / `textarea` 承载（同节点重入不重建以保住合成态，`plain` 内核带 `isComposing` 守卫），IME 候选框自定义跟随光标列为挂账；
+- 不支持跨控件同时多光标编辑。
