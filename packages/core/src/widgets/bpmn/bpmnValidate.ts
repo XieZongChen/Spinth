@@ -43,6 +43,8 @@ const MESSAGES: Record<BpmnRuleId, string> = {
 
 const isStartEvent = (w: IBpmnWidgetSnapshot): boolean => w.symbol === 'bpmn-start-event';
 const isEndEvent = (w: IBpmnWidgetSnapshot): boolean => w.symbol === 'bpmn-end-event';
+const isIntermediateEvent = (w: IBpmnWidgetSnapshot): boolean =>
+  w.symbol === 'bpmn-intermediate-event';
 const isGateway = (w: IBpmnWidgetSnapshot): boolean =>
   w.type === 'SYMBOL' && typeof w.symbol === 'string' && w.symbol.startsWith('bpmn-gateway-');
 const isTask = (w: IBpmnWidgetSnapshot): boolean =>
@@ -96,9 +98,14 @@ export function validateBpmnDiagram(
     }
   }
 
-  // 3) 有 BPMN 任务/网关但缺开始或结束事件
-  const hasBpmnActivity = widgets.some(isTask) || widgets.some(isGateway);
-  if (hasBpmnActivity) {
+  // 3) 画布存在任意明确 BPMN 元素但缺开始或结束事件（事件本身也算流程）
+  const hasBpmnElement =
+    widgets.some(isTask) ||
+    widgets.some(isGateway) ||
+    widgets.some(isStartEvent) ||
+    widgets.some(isEndEvent) ||
+    widgets.some(isIntermediateEvent);
+  if (hasBpmnElement) {
     const hasStart = widgets.some(isStartEvent);
     const hasEnd = widgets.some(isEndEvent);
     if (!hasStart || !hasEnd) {

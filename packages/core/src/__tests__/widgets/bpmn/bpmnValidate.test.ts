@@ -144,6 +144,19 @@ describe('missing-start-or-end', () => {
     ).not.toContain('missing-start-or-end');
   });
 
+  it('开始/中间事件 + 普通无 badge 任务但无结束 → 检出', () => {
+    expect(rules([sym('s', 'bpmn-start-event'), { id: 'plain', type: 'SHAPE' }])).toContain(
+      'missing-start-or-end',
+    );
+    expect(
+      rules([
+        sym('s', 'bpmn-start-event'),
+        sym('i', 'bpmn-intermediate-event'),
+        { id: 'plain', type: 'SHAPE' },
+      ]),
+    ).toContain('missing-start-or-end');
+  });
+
   it('仅开始/结束事件（无任务/网关）不报；普通流程图不报', () => {
     expect(rules(startEnd())).not.toContain('missing-start-or-end');
     expect(rules([frame('f1'), { id: 'plain', type: 'SHAPE' }])).not.toContain(

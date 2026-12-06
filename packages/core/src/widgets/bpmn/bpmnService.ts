@@ -156,7 +156,9 @@ export class BpmnService extends Disposable {
   focusValidationIssue(index: number): void {
     const issue = this.lastIssues[index];
     if (!issue || issue.widgetIds.length === 0) return;
-    this.selector.setSelected([...issue.widgetIds]);
+    const alive = issue.widgetIds.filter((id) => this.engine.getModelById(id) != null);
+    if (alive.length === 0) return;
+    this.selector.setSelected(alive);
   }
 
   clearValidation(): void {

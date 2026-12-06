@@ -230,6 +230,26 @@ describe('BpmnService（specs/bpmn.md §4.1）', () => {
     expect(h.svc.validation$.value).toBe('');
   });
 
+  it('focusValidationIssue 过滤已删除 id；全删不选中', () => {
+    const h = makeHarness({
+      p1: { id: 'p1', type: 'FRAME' },
+      p2: { id: 'p2', type: 'FRAME' },
+      a: { id: 'a', type: 'SHAPE', badge: 'bpmn-user', parentId: 'p1' },
+      b: { id: 'b', type: 'SHAPE', badge: 'bpmn-service', parentId: 'p2' },
+      s: { id: 's', type: 'SYMBOL', symbol: 'bpmn-start-event' },
+      e: { id: 'e', type: 'SYMBOL', symbol: 'bpmn-end-event' },
+      l: { id: 'l', type: 'LINE', startNodeId: 'a', endNodeId: 'b', endArrow: 'solid' },
+    });
+    h.svc.initialize();
+    h.svc.runValidation();
+    h.models.delete('l');
+    h.svc.focusValidationIssue(0);
+    expect(h.selector.setSelected).not.toHaveBeenCalled();
+    h.models.set('l', { id: 'l', type: 'LINE' });
+    h.svc.focusValidationIssue(0);
+    expect(h.selector.setSelected).toHaveBeenCalledWith(['l']);
+  });
+
   it('BoardCommands：kind / action / focus 分流到 BpmnService', () => {
     const setKind = vi.fn();
     const runValidation = vi.fn();

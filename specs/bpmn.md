@@ -354,9 +354,6 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 - 行数 / 棘轮：`frameService` 391、`frameVm` 372、`frameGeometry` 252、
   `frameTitleEditor` 208、`frameActionBar` 86、`styleCommands` 124；均 < 400；
   `as unknown as` 85/85 不增。
-- 行数 / 棘轮：`frameService` 391、`frameVm` 372、`frameGeometry` 252、
-  `frameTitleEditor` 208、`frameActionBar` 86、`styleCommands` 124；均 < 400；
-  `as unknown as` 85/85 不增。
 
 ### 批次 3（批次 2 补修 + BPMN 工具与可选校验）
 

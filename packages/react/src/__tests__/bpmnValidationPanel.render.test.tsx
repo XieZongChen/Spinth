@@ -62,14 +62,24 @@ describe('BpmnValidationPanel（specs/bpmn.md §4.2）', () => {
             message: '网关应有至少两条分支或汇聚连线',
             widgetIds: ['g1'],
           },
+          {
+            rule: 'missing-start-or-end',
+            message: '流程缺少开始或结束事件',
+            widgetIds: [],
+          },
         ],
         checkedAt: 1,
       }),
     );
     render();
-    expect(host.querySelector('[role="dialog"]')?.textContent).toContain('BPMN 校验（2 条提示）');
+    expect(host.querySelector('[role="dialog"]')?.textContent).toContain('BPMN 校验（3 条提示）');
     const items = host.querySelectorAll('[data-spinth-bpmn-validation-issue]');
     expect(items).toHaveLength(2);
+    const staticItem = host.querySelector('[data-spinth-bpmn-validation-static]');
+    expect(staticItem?.textContent).toBe('流程缺少开始或结束事件');
+    expect(staticItem?.tagName).toBe('SPAN');
+    act(() => (staticItem as HTMLElement).click());
+    expect(cmd).not.toHaveBeenCalledWith('bpmn', 'focus', '2');
     act(() => (items[0] as HTMLButtonElement).click());
     expect(cmd).toHaveBeenCalledWith('bpmn', 'focus', '0');
     act(() => (items[1] as HTMLButtonElement).click());

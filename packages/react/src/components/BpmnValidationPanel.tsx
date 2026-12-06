@@ -85,16 +85,25 @@ export function BpmnValidationPanel() {
           <ul className="max-h-[50vh] space-y-0.5 overflow-y-auto">
             {issues.map((issue, index) => (
               <li key={`${issue.rule}-${index}`}>
-                <button
-                  type="button"
-                  data-spinth-bpmn-validation-issue=""
-                  className="w-full rounded px-1.5 py-1 text-left break-words text-ink-2 hover:bg-surface-hover hover:text-ink"
-                  onClick={() =>
-                    spinthCommands.setDefaultToolOption('bpmn', 'focus', String(index))
-                  }
-                >
-                  {issue.message}
-                </button>
+                {issue.widgetIds.length > 0 ? (
+                  <button
+                    type="button"
+                    data-spinth-bpmn-validation-issue=""
+                    className="w-full rounded px-1.5 py-1 text-left break-words text-ink-2 hover:bg-surface-hover hover:text-ink"
+                    onClick={() =>
+                      spinthCommands.setDefaultToolOption('bpmn', 'focus', String(index))
+                    }
+                  >
+                    {issue.message}
+                  </button>
+                ) : (
+                  <span
+                    data-spinth-bpmn-validation-static=""
+                    className="block px-1.5 py-1 break-words text-ink-2"
+                  >
+                    {issue.message}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
