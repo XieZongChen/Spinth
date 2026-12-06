@@ -494,5 +494,8 @@ BPMN 2.0 核心子集的复合工具（specs/bpmn.md §4），不新增顶层控
 - 可选校验：纯函数 `validateBpmnDiagram` 四条规则（跨池顺序流、同池消息流、
   缺起止事件、网关分支不足）；`BpmnService` 把 `{ issues, checkedAt }` JSON
   经 `defaultToolOptions['bpmn'].validation` 推给 React，`Board` 上的
-  `BpmnValidationPanel` 展示通过条 / 告警列表，点击告警选中定位，Esc 或关闭
-  收起；画布写入或离开 BPMN 工具自动清空。只读态工具禁用，校验本身零写操作。
+  `BpmnValidationPanel` 展示通过条 / 告警列表；有 widgetIds 的告警可点击选中
+  定位，全局提示（如缺起止事件）为静态文本；Esc 或关闭收起；画布写入或离开
+  BPMN 工具自动清空。只读态工具禁用，校验本身零写操作。
+- 真实样本 `bpmn-sample`（订单审批：2 池 3 泳道、10 节点、8 顺序流、2 消息流）
+  进入 E2E 与 darwin / linux 双平台视觉基线（specs/bpmn.md §6）。

@@ -12,7 +12,7 @@
 | `widgets/tree/edit/treeNodeEditor.ts`      | 树节点           | 裸 textarea（plain） | 树重排落库/Tab 建子/像素级对齐                                                                                          |
 | SHAPE 图形内文字                           | SHAPE            | TipTap（html）       | 内接矩形/autoHeight                                                                                                     |
 | 符号外置标签                               | SYMBOL           | TipTap（html）       | 标签带中心/纯文本落库（specs/symbol-widget §5）                                                                         |
-| `widgets/frame/frameTitleEditor.ts`        | FRAME 标题       | 裸 textarea（plain） | 标题带内定位（实时求值）/Enter 恒提交/空标题保留                                                                        |
+| `widgets/frame/frameTitleEditor.ts`        | FRAME / 泳道标题 | 裸 textarea（plain） | 标题带内定位（实时求值）/Enter 恒提交/空标题保留/泳道名节点 lane:i、单行 ≤64 字素（specs/bpmn.md §3）                   |
 | `widgets/sequence/lifelineLabelEditor.ts`  | LIFELINE 标签    | 裸 textarea（plain） | 头框标签区居中（`textAlign: 'center'`）/Enter 恒提交/空标签保留/落库清洗 ≤64 字素（specs/sequence-diagram §3.7）        |
 | `widgets/compartment/compartmentEditor.ts` | COMPARTMENT 逐栏 | 裸 textarea（plain） | nodeKey `header` / `section:i`；header 单行 Enter 提交；section 多行 Enter 换行、Cmd/Ctrl+Enter 提交；空栏保留/只读早退 |
 

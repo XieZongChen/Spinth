@@ -2,8 +2,7 @@
 
 > 对应 `docs/13-roadmap.md` 阶段 4.7「BPMN」，也是阶段 4「常见图能力」七类图的收官项。
 >
-> 状态：**已拍板（D1–D8 全部按推荐方案定稿），进入批次 1**。按 §7 分四批实施，每批独立提交、
-> 独立验收、可回退；实施偏差与实测记录回写 §10。
+> 状态：**四批全部落地，4.7 收官**。实施偏差与实测记录见 §10；验收清单见 §8。
 >
 > 依据：`docs/04-widget-system.md`、`docs/08-line.md`、`docs/12-ui-layer.md`、
 > `docs/13-roadmap.md`、`docs/17-editing-service.md`；
@@ -79,7 +78,7 @@
 2. **`shapeVm.ts` 行数红线**：当前 356 行，超过 350 预警线。任务角标绘制必须放进独立纯模块 `packages/core/src/widgets/shape/shapeBadge.ts`，`shapeVm.ts` 仅增加极少接线行（严守 < 400 行，最好顺手保持 ≤ 365 行）。
 3. **`FrameService.createPreset` 多服务共存**：4.6 终审已将 `SequenceService` 与 `UmlService` 统一为**按自身预设引用归属清理**。`BpmnService` 必须严格沿用同款归属清理纪律，确保三者切换互不误杀。
 4. **`as unknown as` 棘轮**：当前 `85 / 85`（零余量），4.7 全程不得新增 `as unknown as`。
-5. **首屏包体预算**：当前 472,007 / 476,160 B（余量 4,153 B）；按 `docs/16 §7` 功能增量口径，如合理增量超限则向上取整至 5 KiB 更新并记录。
+5. **首屏包体预算**：当前 478,074 / 481,280 B（余量 3,206 B）；按 `docs/16 §7` 功能增量口径，如合理增量超限则向上取整至 5 KiB 更新并记录。
 
 ---
 
@@ -275,14 +274,14 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
 
 ## 8. 验收清单
 
-- [ ] **B-1 BPMN 符号族**：6 个事件/网关 SVG 通过生成期白名单与光学包围盒护栏；网络符号菜单保持 13 项不被污染；ActionBar 按域切种类。
-- [ ] **B-2 任务与子流程角标**：普通任务、人工任务、服务任务、折叠子流程渲染清晰（浅/暗主题可读），`autoHeight` 与文字居中不撞角标；普通流程图矩形 ActionBar 零变化。
-- [ ] **B-3 空心圆消息流**：`hollow-circle` 起点圆内真正透明不穿线，与 `hollow-triangle` + 虚线组成标准 BPMN 消息流。
-- [ ] **B-4 池与多泳道**：单泳道池与双泳道池双列头对齐；双击泳道表头改名；ActionBar 切换 1–4 泳道可撤销；拖池带动全部泳道内元素；删池连子删且一步撤销恢复；普通 `headerSide: 'top'` 容器零变化。
-- [ ] **B-5 工具坞与预设隔离**：`B` 激活 `'bpmn'`，三组菜单全部图标/文字互异无重复；切换 `bpmn` / `uml` / `sequence` / `frame` 时 `FrameService.createPreset` 互不误杀；390px 移动端横滚正常无溢出。
-- [ ] **B-6 可选校验**：4 条规则正/负用例全过；订单审批样本 0 告警；人为将跨池线改顺序流或删结束事件可检出对应告警。
-- [ ] **B-7 平台闭环**：撤销/重做、复制粘贴、只读禁用、刷新恢复、`.spinth.zip` 项目文件往返逐值保真、PNG 导出。
-- [ ] **B-8 视觉基线**：`bpmn-sample` darwin / linux 双平台基线入库，`--stability` 双跑全等。
+- [x] **B-1 BPMN 符号族**：6 个事件/网关 SVG 通过生成期白名单与光学包围盒护栏；网络符号菜单保持 13 项不被污染；ActionBar 按域切种类。
+- [x] **B-2 任务与子流程角标**：普通任务、人工任务、服务任务、折叠子流程渲染清晰（浅/暗主题可读），`autoHeight` 与文字居中不撞角标；普通流程图矩形 ActionBar 零变化。
+- [x] **B-3 空心圆消息流**：`hollow-circle` 起点圆内真正透明不穿线，与 `hollow-triangle` + 虚线组成标准 BPMN 消息流。
+- [x] **B-4 池与多泳道**：单泳道池与双泳道池双列头对齐；双击泳道表头改名；ActionBar 切换 1–4 泳道可撤销；拖池带动全部泳道内元素；删池连子删且一步撤销恢复；普通 `headerSide: 'top'` 容器零变化。
+- [x] **B-5 工具坞与预设隔离**：`B` 激活 `'bpmn'`，三组菜单全部图标/文字互异无重复；切换 `bpmn` / `uml` / `sequence` / `frame` 时 `FrameService.createPreset` 互不误杀；390px 移动端横滚正常无溢出。
+- [x] **B-6 可选校验**：4 条规则正/负用例全过；订单审批样本 0 告警；人为将跨池线改顺序流或删结束事件可检出对应告警。
+- [x] **B-7 平台闭环**：撤销/重做、复制粘贴、只读禁用、刷新恢复、`.spinth.zip` 项目文件往返逐值保真、PNG 导出。
+- [x] **B-8 视觉基线**：`bpmn-sample` darwin / linux 双平台基线入库，`--stability` 双跑全等。
 
 ---
 
@@ -390,3 +389,34 @@ lanes: z.array(z.string().max(64)).max(8).optional(),
   `bpmnCreateService` 94、`BpmnValidationPanel` 105、`toolbarCompositeTools`
   211、`Toolbar` 238、`boardCommands` 324、`svgIcons` 360、
   `bpmnIcons` 51；均 < 400；`as unknown as` 85/85 不增。
+- 行数 / 棘轮：`bpmnService` 188、`bpmnOptions` 155、`bpmnValidate` 132、
+  `bpmnCreateService` 94、`BpmnValidationPanel` 105、`toolbarCompositeTools`
+  211、`Toolbar` 238、`boardCommands` 324、`svgIcons` 360、
+  `bpmnIcons` 51；均 < 400；`as unknown as` 85/85 不增。
+
+### 批次 4（订单审批样本 + 双平台视觉基线 + 收官）
+
+- 提交：`466a525`（规则 3 / 面板静态项 / focus 存活过滤 + 规格重复行）、
+  `4332bfe`（bpmn-sample 与 B-5/B-6/B-7 E2E）、`4f78019`（bpmn-sample
+  darwin/linux 基线）。
+- 项 0：规则 3 的 hasBpmnElement 扩为 task / gateway / start / end /
+  intermediate 任意明确 BPMN 元素，覆盖「开始事件 + 普通任务缺结束」；
+  `BpmnValidationPanel` 对 widgetIds 空的全局提示渲染静态文本、不进按钮；
+  `focusValidationIssue` 先按 engine.getModelById 过滤存活 id，全删不选中；
+  删 specs 批次 2 重复「行数 / 棘轮」。新增 2 条单测（validate 遗漏 /
+  focus 过滤），面板用例覆盖静态项。
+- 样本：`bpmn-sample` 2 池（客户单泳道 / 订单中心销售+财务双泳道）、
+  10 节点（事件 5 / 网关 1 / 任务 4，含角标）、8 条顺序流、2 条跨池消息流
+  （hollow-circle + hollow-triangle + 虚线）；节点显式 parentId，线 pinned
+  固定折点，validateBpmnDiagram **0 告警**。
+- E2E：`bpmn.spec.ts` B-5（工具创建 / 四工具预设隔离 / 只读）、B-6（通过条 /
+  跨池顺序流告警定位 / 删全部结束事件静态提示）、B-7（拖订单池带子与线跟随 /
+  一步撤销 / 刷新 / .spinth.zip 逐值往返 / PNG）共 4/4；全量 visual 14/14；
+  container + umlEr + sequence + mobile 44/44。
+- 视觉：`bpmn-sample` darwin + linux 双平台入库，stem 15 → **16**、32 张；
+  `pnpm visual:linux --stability` 两轮 **16 张 SHA-256 逐字节全等**（631s）。
+- 验证：`pnpm verify:log` 全绿 **121.66s**；core 1973 → **1975 tests**（+2，
+  react 104 不变）；`BoardPublicApi` 仍 71。
+- 体积：首屏 gzip 477,987 → **478,074**（+87 B），预算 481,280 B 不变。
+- 行数 / 棘轮：`bpmnE2e` 268、`bpmn.spec` 339、`bpmnValidate` 139、
+  `BpmnValidationPanel` 114；均 < 400；`as unknown as` 85/85 不增。

@@ -165,7 +165,8 @@ routeElbow(start, startJoin, end, endJoin, startNode?, endNode?, obstacles?):
   R4 空心圆圆心距 tip 14。
 - 空心圆（BPMN 消息流起点，specs/bpmn.md §2.3）：R4 空心圆，圆心距 tip 4
   （前缘贴 tip）、只 stroke 不 fill；线身退让 8（停在圆后缘），圆内不穿线，
-  浅 / 暗 / 彩色容器内均无白块。
+  浅 / 暗 / 彩色容器内均无白块。bpmn-sample 的两条跨池消息流以
+  `hollow-circle` + `hollow-triangle` + 虚线配套验收。
 - 线身渲染路径按箭头尾部退让：空心三角 12、空心菱形 16.8、空心圆 8、ER 零或一
   20、ER 零或多 18，其余 0。退让只作用于 stroke / 镂空切分的输入，`points` 数据、
   命中检测、端点圆柄、段滑移与箭头 tip 坐标均不变。

@@ -51,7 +51,8 @@
 - 适用：主题双态整帧、marks 粗细/颜色、旋转/形变。
 - 禁用：动画/光标/时间敏感、外部资源依赖、高频 DOM 文本。
 - 基线：`packages/app/e2e/visual.spec.ts-snapshots/`，按平台分文件（`-darwin.png`
-  与 `-linux.png` 两套）。容差 `maxDiffPixelRatio: 0.02`；不得用未跟踪截图
+  与 `-linux.png` 两套；当前 16 个 stem × 2 平台 = 32 张）。容差
+  `maxDiffPixelRatio: 0.02`；不得用未跟踪截图
   代替基线。改渲染后重生成 darwin 基线先删旧 PNG：`--update-snapshots` 在容差内
   不重写既有文件（细小改动不到截图面积 2% 时用例照过、基线不动）。
 - darwin：系统 Chrome（`channel: chrome`）本地直接跑；`@visual` 用例另带 DPR=1 /
