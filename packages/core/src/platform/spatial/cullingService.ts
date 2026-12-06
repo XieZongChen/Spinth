@@ -5,18 +5,18 @@ import type { IViewportService, IVmEngineService } from '../../types';
 import { SpatialIndex } from './spatialIndex';
 
 /**
- * 视口 culling（docs/16 §1，4.8 P0）：vpBounds$ 变化 → 索引查可视格 →
+ * 视口 culling（docs/03-render-and-interaction/performance.md，4.8 P0）：vpBounds$ 变化 → 索引查可视格 →
  * diff 翻转 vm.root.renderable（不动 visible——保留事件语义；renderable=false
  * 跳过渲染提交）。格级 margin 半格防抖（pan 微动不反复翻转边界控件）。
  *
- * 拖拽预览例外（specs/edge-auto-scroll 修订）：预览只改 root、不改数据，
+ * 拖拽预览例外（docs/03-render-and-interaction/selection-and-transform.md 修订）：预览只改 root、不改数据，
  * 拖拽期间索引停在旧几何——边缘滚屏推远视口后会把仍在指针下的被拖元素误剔
  * （松手落库才恢复）。因此对预览中的 id 用实时 getBounds（视觉几何）复核，
  * 索引仍只反映数据几何。
  *
  * 树形图（family 'tree'，现 MIND_MAP）不裁：树内增长不触发 widget 级几何
  * diff（rect 锚定根不动），索引会过期；且整图一个渲染单元没有渐进裁剪语义
- * （决策记录 docs/13）。判定走 isTreeWidgetType——新增树种类自动覆盖。
+ * （决策记录 docs/01-architecture/roadmap.md）。判定走 isTreeWidgetType——新增树种类自动覆盖。
  */
 
 /** 可视区外扩（世界坐标；≥ 半格防 pan 抖动翻转） */

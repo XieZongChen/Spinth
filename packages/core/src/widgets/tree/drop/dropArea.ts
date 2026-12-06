@@ -4,7 +4,7 @@ import type { IDropAreaInput, IDropHit, IDropTarget } from './types';
 export type { IDropAreaInput, IDropHit, IDropTarget };
 
 /**
- * DropArea 三层矩形热区（docs/11 §6，几何与优先级对齐既有设计 dropArea.ts + baseNodeVm.buildDropArea）：
+ * DropArea 三层矩形热区（docs/04-widgets-and-diagrams/tree-diagrams.md，几何与优先级对齐既有设计 dropArea.ts + baseNodeVm.buildDropArea）：
  *
  * ```
  * 父区域全高带（current）：节点所在列、上下各扩 80px → before/after
@@ -21,7 +21,7 @@ export type { IDropAreaInput, IDropHit, IDropTarget };
  * （既有设计 hitTestChildrenDrop 取 distance 最小者）。根节点不参与距离比较。
  *
  * 纯逻辑层：不持 PIXI 对象；rect 为同一坐标系（调用方决定世界/容器局部）。
- * 树形图族（specs/tree-diagrams §8.3）：轴参数化（横/竖）在 落位。
+ * 树形图族（docs/04-widgets-and-diagrams/tree-diagrams.md）：轴参数化（横/竖）在 落位。
  */
 
 /** 拖拽热区的扩展高度（既有设计 DROP_AREA_VERTICAL_PADDING） */

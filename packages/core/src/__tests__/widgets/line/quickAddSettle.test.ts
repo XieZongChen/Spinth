@@ -31,7 +31,7 @@ function shapeVm(id: string, rect: IRect) {
     type: 'SHAPE',
     getBounds: () => ({ ...rect }),
     getHostGeom: () => ({ rect: { ...rect }, rotation: 0 }),
-    // bbox 边插值（与基类默认实现同式——specs/flowchart-closeout §7.1）
+    // bbox 边插值（与基类默认实现同式——docs/04-widgets-and-diagrams/flowchart.md）
     getAnchorPoint: (join: 'top' | 'right' | 'bottom' | 'left', t = 0.5) =>
       join === 'right'
         ? { x: rect.x + rect.width, y: rect.y + t * rect.height }

@@ -1,7 +1,7 @@
 import type { ITabLockHandle, ITabLockPort } from '../../types/tabSession';
 
-/** 浏览器 Web Locks 端口（docs/21 §2）。不可用（老浏览器/受限环境）返回 null，
- *  由调用方降级 solo——与资产 GC 的降级口径一致（docs/19 §5）。
+/** 浏览器 Web Locks 端口（docs/02-data-and-storage/multi-tab-and-readonly.md）。不可用（老浏览器/受限环境）返回 null，
+ *  由调用方降级 solo——与资产 GC 的降级口径一致（docs/02-data-and-storage/assets.md）。
  *  locks 为注入参数：生产走 navigator.locks（不传），单测传内存桩。 */
 
 /** Web Locks 管理器的最小形状（navigator.locks 的窄化） */

@@ -1,7 +1,7 @@
 import type { Graphics } from 'pixi.js';
 import type { ShapeBadge } from '../../types';
 
-/** 任务 / 子流程角标（specs/bpmn.md §2.2）：纯几何 + 唯一 PIXI 绘制入口。
+/** 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：纯几何 + 唯一 PIXI 绘制入口。
  *  独立模块避免 shapeVm 超行数红线；只描边不填充，颜色由调用方单源传入。 */
 
 export const SHAPE_BADGE_BOX = 14;

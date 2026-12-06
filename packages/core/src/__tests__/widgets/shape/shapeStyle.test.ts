@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { darkenHex } from '../../../common/color';
 import { resolveShapeStyle } from '../../../widgets/shape/shapeStyle';
 
-/** 形状样式解析单源（specs/flowchart-closeout §4.2）：缺省 = 旧行为逐字节等价 */
+/** 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：缺省 = 旧行为逐字节等价 */
 
 describe('resolveShapeStyle 缺省（老文档零迁移）', () => {
   it('无新字段：边框色 = darkenHex(color,0.25)、宽 1、恒填充、实线', () => {

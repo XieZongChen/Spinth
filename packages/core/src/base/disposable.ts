@@ -9,7 +9,7 @@ export interface IDisposable {
 
 /**
  * 统一收集 rxjs Subscription / 函数 / Disposable，dispose() 一次释放。
- * 全部 Service 与 Vm 的内存管理基座（规格见 docs/04 §4）。
+ * 全部 Service 与 Vm 的内存管理基座（规格见 docs/04-widgets-and-diagrams/widget-system.md）。
  */
 export class Disposable implements IDisposable {
   protected _disposables: Teardown[] = [];

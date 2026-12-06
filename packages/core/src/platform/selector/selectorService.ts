@@ -30,7 +30,7 @@ import type { RefLineService } from '../refLine/refLineService';
 import type { GroupService } from './groupService';
 
 /**
- * 选中服务（docs/05 §3）：cursor 模式的点选/框选/拖拽。
+ * 选中服务（docs/03-render-and-interaction/selection-and-transform.md）：cursor 模式的点选/框选/拖拽。
  * 拖拽中只做视觉反馈（vm.root.position + 选区框），松手统一 transact 落库——数据流铁律的例外条款。
  */
 export class SelectorService extends Disposable implements ISelectorService {
@@ -40,7 +40,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   /** 脑图节点级拖拽代理（组合根晚绑定，避免 selector↔mind 构造环） */
   treeDragDelegate: ITreeDragDelegate | null = null;
 
-  /** 网格吸附开关探针（specs/flowchart-closeout §9.2；组合根注入 gridSnap
+  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap
    *  服务。缺省关——测试/未组装零行为差） */
   gridSnapOn: () => boolean = () => false;
 
@@ -51,7 +51,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   private marquee: MarqueeSession | null = null;
   /** 框选会话上下文（initialize 后构造） */
   private marqueeCtx!: IMarqueeContext;
-  /** 脑图节点级拖拽进行中（委托 MindService，docs/11 §6） */
+  /** 脑图节点级拖拽进行中（委托 MindService，docs/04-widgets-and-diagrams/tree-diagrams.md） */
   private treeDragging = false;
   /** 按下时该脑图是否已选中（松手未拖动 → 激活编辑的判据，同通用拖拽的 wasSelected） */
   private treeDragWasSelected = false;
@@ -69,10 +69,10 @@ export class SelectorService extends Disposable implements ISelectorService {
     private history: IHistoryService,
     /** 惰性获取参考线服务：与 RefLineService 相互依赖，组合根用 getter 解环 */
     private getRefLine: () => RefLineService,
-    /** 编组服务惰性获取（docs/18 §4）：null = 无组语义（单测桩环境老行为） */
+    /** 编组服务惰性获取（docs/03-render-and-interaction/selection-and-transform.md）：null = 无组语义（单测桩环境老行为） */
     getGroups: () => GroupService | null = () => null,
     private edgeScroll: IEdgeAutoScrollService | null = null,
-    /** 容器归属查询惰性获取（specs/container-frame §6.4，getGroups 同款解环）：
+    /** 容器归属查询惰性获取（docs/04-widgets-and-diagrams/containers-and-frames.md，getGroups 同款解环）：
      *  null = 无容器语义（拖拽/删除不级联、落库不判父——既有单测桩零改动） */
     private getFrames: () => IFrameLookup | null = () => null,
   ) {
@@ -88,7 +88,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.viewport.optionLayer,
       () => this.viewport.vpScale$.value,
     );
-    // 拖拽操作 ctx（specs/split-large-files §4.5）：onDragCommitted 转发可空字段
+    // 拖拽操作 ctx（docs/01-architecture/conventions.md）：onDragCommitted 转发可空字段
     this.dragCtx = {
       viewport: this.viewport,
       vmEngine: this.vmEngine,
@@ -100,7 +100,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       getRefLine: () => this.getRefLine(),
       syncSelectionVm: () => this.syncSelectionVm(),
       onDragCommitted: (ids, dx, dy) => this.onDragCommitted?.(ids, dx, dy),
-      // 容器归属（specs/container-frame §4.4）：commitDrag 事务内回写（I6）
+      // 容器归属（docs/04-widgets-and-diagrams/containers-and-frames.md）：commitDrag 事务内回写（I6）
       reconcileParents: (ids, rectOf) => this.getFrames()?.reconcileParents(ids, rectOf),
     };
     this.marqueeCtx = {
@@ -175,7 +175,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   removeSelected(): void {
     const ids = this.selected$.value;
     if (ids.length === 0) return;
-    // 容器连子删（specs/container-frame §4.6）：单事务一步 undo；被删容器的
+    // 容器连子删（docs/04-widgets-and-diagrams/containers-and-frames.md）：单事务一步 undo；被删容器的
     // 子元素不在选区——expandForCascade 展开后整批 removeByIds
     const frames = this.getFrames();
     const all = frames ? frames.expandForCascade(ids) : ids;
@@ -203,11 +203,11 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
 
   private onPointerDown(e: IPointerEventInfo): void {
-    // 连线手势优先（docs/08 §10）：单选连线的端点手柄抓取
+    // 连线手势优先（docs/03-render-and-interaction/connectors-and-routing.md）：单选连线的端点手柄抓取
     if (this.lineGestureHook?.(e.world)) return;
     const hits = this.vmEngine.getVmByPoint(e.world);
     const top = hits[0];
-    // 脑图节点级拖拽优先于整图拖拽（docs/11 §6）：按下在非根节点 → MindService
+    // 脑图节点级拖拽优先于整图拖拽（docs/04-widgets-and-diagrams/tree-diagrams.md）：按下在非根节点 → MindService
     // 接管本次指针序列；根节点/未命中节点落回下方通用路径（整图拖拽/框选）。
     // 判定体拆至 selectorTreeGate（审查 400 行拆分，逻辑逐字搬移）
     if (top && isTreeWidgetType(top.type) && this.treeDragDelegate) {
@@ -231,7 +231,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       let ids = this.selected$.value;
       const groups = this.getGroups();
       if (e.shiftKey) {
-        // 组原子切换（docs/18 §4.2）：命中组员整组加/移除；无组 = 单 id 切换
+        // 组原子切换（docs/03-render-and-interaction/selection-and-transform.md）：命中组员整组加/移除；无组 = 单 id 切换
         ids = groups
           ? groups.toggleIds(ids, top.id)
           : ids.includes(top.id)
@@ -239,18 +239,18 @@ export class SelectorService extends Disposable implements ISelectorService {
             : [...ids, top.id];
         this.setSelected(ids);
       } else if (e.altKey) {
-        // Alt 直选单体（docs/18 §4.2 进组）：跳过组扩展；已在单选态保持
+        // Alt 直选单体（docs/03-render-and-interaction/selection-and-transform.md 进组）：跳过组扩展；已在单选态保持
         // （再点已选中 → 激活编辑的语义不受影响）
         if (!(ids.length === 1 && ids[0] === top.id)) {
           ids = [top.id];
           this.setSelected(ids);
         }
       } else if (!ids.includes(top.id)) {
-        // 组员 → 整组选中（docs/18 §4.1）；单员组扩展 = 自身，老行为零漂移
+        // 组员 → 整组选中（docs/03-render-and-interaction/selection-and-transform.md）；单员组扩展 = 自身，老行为零漂移
         ids = groups ? groups.expandIds([top.id]) : [top.id];
         this.setSelected(ids);
       }
-      // 容器级联展开（specs/container-frame §4.4）：会话 ids = 展开后全集（预览/
+      // 容器级联展开（docs/04-widgets-and-diagrams/containers-and-frames.md）：会话 ids = 展开后全集（预览/
       //  落库/取消带子），selectedIds 保持展开前（归属判定只对用户选中的件）；
       //  纯线选区 + 容器混拖照常（展开集里有非线件）
       const frames = this.getFrames();
@@ -265,7 +265,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       if (!e.shiftKey && this.selected$.value.length > 0) {
         this.setSelected([]);
       }
-      // 容器归并闭包按手势建一次（specs/container-frame §4.3；构建拆至
+      // 容器归并闭包按手势建一次（docs/04-widgets-and-diagrams/containers-and-frames.md；构建拆至
       // buildFrameMarqueeFilter——平台层不 import widgets/frame）
       const groups = this.getGroups();
       this.marquee = new MarqueeSession(
@@ -281,7 +281,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   private onPointerMove(e: IPointerEventInfo): void {
     if (this.treeDragging && this.treeDragDelegate) {
       this.treeDragDelegate.dragMove(e.world);
-      // 浮层（ActionBar/＋ 按钮）拖拽中隐藏：桥接层订阅 dragMove$（docs/12 §3）。
+      // 浮层（ActionBar/＋ 按钮）拖拽中隐藏：桥接层订阅 dragMove$（docs/05-ui-and-platform/ui-layer.md）。
       // 脑图节点拖拽走独立通道，此前不发此流 → 拖拽中浮动栏压在节点上
       this.dragMove$.next();
       this.edgeScroll?.update(e.screen, this.treeDragDelegate.isDragMoved ?? false);
@@ -345,7 +345,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.dragState = null;
       this.getRefLine().hideMatches();
       this.syncSelectionVm();
-      // 未拖动且按下时就已选中 = 单击已选中元素 → 激活编辑（docs/05 §3；
+      // 未拖动且按下时就已选中 = 单击已选中元素 → 激活编辑（docs/03-render-and-interaction/selection-and-transform.md；
       // 原实现提前 return 导致该路径不可达——线上文字实测，TEXT 编辑同受益）。
       // 单选限定：多选/编组整组态下再点成员
       // 是「确认选区」语义，不应打开该件编辑器（其余成员仍选中态却出了编辑框）。
@@ -375,7 +375,7 @@ export class SelectorService extends Disposable implements ISelectorService {
 
   /** 编辑激活回调（单击已选中元素时触发；BoardSDK 注入 textService/lineService 编辑入口） */
   onActivate: ((id: string, type: string, world?: { x: number; y: number }) => void) | null = null;
-  /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/05 §4.3） */
+  /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/03-render-and-interaction/selection-and-transform.md） */
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
   private singleClickActivate = true;
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CursorMode } from '@spinth/core';
 import { announcementFor, type IAnnouncementSnapshot } from './announcement';
 
-/** 差分矩阵（specs/a11y-closeout §8.3 跃迁表 + 优先级 + 静默面） */
+/** 差分矩阵（docs/05-ui-and-platform/typography-and-a11y.md 跃迁表 + 优先级 + 静默面） */
 const snap = (over: Partial<IAnnouncementSnapshot>): IAnnouncementSnapshot => ({
   docState: 'synced',
   modelCount: 3,

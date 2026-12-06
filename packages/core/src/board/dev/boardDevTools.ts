@@ -4,7 +4,7 @@ import { getBoardRuntime } from '../api/boardRuntime';
 import { buildBoardDebugSnapshot } from './boardDebug';
 
 /**
- * DEV 调试入口（specs/runtime-narrowing §3.5）：挂在 `window.__spinthDebug.__debug`
+ * DEV 调试入口（docs/01-architecture/overview.md）：挂在 `window.__spinthDebug.__debug`
  * 一个对象上——快照字段照旧（boardDebug/debugSnapshot 适配器与聚合不变），额外
  * 四个逃生口（engine/viewport/assetStore/lastAssetMaintenance）以**不可枚举
  * getter** 挂同一对象：E2E 可读，`Object.keys` / `JSON.stringify` 仍只看到

@@ -1,6 +1,6 @@
 /**
- * mind 分支色板（docs/11 §2）：每个一级分支一个颜色，深层继承。
- * 公开导出源（包入口 re-export 冻结，specs/tree-diagrams §11.2）。
+ * mind 分支色板（docs/04-widgets-and-diagrams/tree-diagrams.md）：每个一级分支一个颜色，深层继承。
+ * 公开导出源（包入口 re-export 冻结，docs/04-widgets-and-diagrams/tree-diagrams.md）。
  */
 
 /**

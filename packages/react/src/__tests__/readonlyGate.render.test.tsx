@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 只读呈现门禁（docs/21 §4 只读可交互面矩阵）：core 修语义（选区/工具/手势），
+ * 只读呈现门禁（docs/02-data-and-storage/multi-tab-and-readonly.md 只读可交互面矩阵）：core 修语义（选区/工具/手势），
  * react 修呈现——持久铬件禁用（工具坞三键），浮动件隐藏（ActionBar/
  * TreeAddButtons，附着对象在只读态本就不存在）。手法同 components.render：
  * createRoot + act + store 直写，零新依赖。

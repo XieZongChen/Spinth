@@ -1,5 +1,5 @@
 /**
- * BoardSDK 拉取式查询（specs/api-surface §3.6）——getSelectionBounds /
+ * BoardSDK 拉取式查询（docs/01-architecture/overview.md）——getSelectionBounds /
  * toScreenPoint / getMindAddButtons 自 app.ts 逐字迁入（脑图焦点分支与四个
  * 早退逐字保留）。对 app.ts 只允许 import type；BoardSDK 同名方法一行委托。
  */
@@ -41,7 +41,7 @@ export function toScreenPoint(
 }
 
 /**
- * 脑图焦点节点 +/- 按钮定位源（docs/12 §4）：焦点节点屏幕外接矩形 + 侧向标志。
+ * 脑图焦点节点 +/- 按钮定位源（docs/05-ui-and-platform/ui-layer.md）：焦点节点屏幕外接矩形 + 侧向标志。
  * 拉取式（同 getActionBarSchema 模式）——bridge 在焦点/树/视口变化时重算。
  */
 export function getMindAddButtons(host: IBoardQueryHost): IMindAddButtonsState | null {
@@ -66,7 +66,7 @@ export function getMindAddButtons(host: IBoardQueryHost): IMindAddButtonsState |
   };
 }
 
-/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3）：四个早退
+/** 树形图族 + 按钮槽位（docs/04-widgets-and-diagrams/tree-diagrams.md）：四个早退
  *  与旧查询同源；槽位按 kind/orientation 计算（屏幕坐标、未钳制——react 钳制）。
  *  child 槽带逻辑侧：mind horizontal 左/右；mind vertical 上/下（left=上）；
  *  org恒下。按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */

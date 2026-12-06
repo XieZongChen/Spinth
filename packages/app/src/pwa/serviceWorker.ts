@@ -1,5 +1,5 @@
 /**
- * 页面侧 SW 控制器（specs/pwa.md §6.4/D12）：注册、更新检测、刷新守卫。
+ * 页面侧 SW 控制器（docs/05-ui-and-platform/pwa-and-offline.md/D12）：注册、更新检测、刷新守卫。
  * 全部浏览器能力经端口注入——单测用桩即可覆盖状态机，不依赖真实 SW。
  *
  * 更新语义（D9/D11）：waiting → 横幅 → 用户点击 → SKIP_WAITING →
@@ -234,7 +234,7 @@ export function getPwaController(): ISwController {
   return singleton;
 }
 
-/** app 壳启动注册（main.tsx，仅 PROD——dev 不注册 SW，specs/pwa D2/D6） */
+/** app 壳启动注册（main.tsx，仅 PROD——dev 不注册 SW，docs/05-ui-and-platform/pwa-and-offline.md D2/D6） */
 export function registerAppServiceWorker(): void {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   getPwaController().init();

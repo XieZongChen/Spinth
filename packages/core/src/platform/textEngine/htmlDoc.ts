@@ -1,7 +1,7 @@
 import type { IParagraphInput, ISpanInput } from './measure';
 
 /**
- * TipTap HTML → 段落 span 输入（docs/17 §4 marks 渲染刀 2）：
+ * TipTap HTML → 段落 span 输入（docs/03-render-and-interaction/text-and-editing.md marks 渲染刀 2）：
  * `<p>` 段落 / `<strong>`(含 `<b>`) → bold mark / `<em>`(含 `<i>`) → italic
  * mark / `<u>` → underline mark / `<span style="color:…">` → color mark
  * （嵌套继承叠加）/ `<br>` → 开新段（Shift+Enter 硬换行）。斜体/下划线

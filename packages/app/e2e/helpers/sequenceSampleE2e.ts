@@ -15,7 +15,7 @@ import {
 } from './sequenceE2e';
 
 /**
- * 时序图「登录时序」样本（specs/sequence-diagram §11.3）：视觉基线 sequence-sample 与
+ * 时序图「登录时序」样本（docs/04-widgets-and-diagrams/sequence-diagram.md）：视觉基线 sequence-sample 与
  * Q-17 项目文件往返共用同一搭建。生命线 / 激活条批量建（engine.add，network /
  * container 样本先例）；消息 / 片段 / 分隔线一律经 UI 手势（裸 add 的线不触发
  * reattach）；消息文字 model.update 直写。坐标是世界坐标，整体比 spec 初稿上移 108

@@ -3,7 +3,7 @@ import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * quickAddPlan 决策树桩测试（docs/08 §10 单一决策「预览即结果」）：
+ * quickAddPlan 决策树桩测试（docs/03-render-and-interaction/connectors-and-routing.md 单一决策「预览即结果」）：
  * 空闲正对创建 / 已有出线交替错开 / 落位被孤立元素占只连线 / 落位带线让 1 槽。
  * stub vmEngine 决定「占位检测 / 出线计数」两输入，plan 输出几何即断言对象。
  */
@@ -56,7 +56,7 @@ function makeQuickAdd(
   );
 }
 
-describe('quickAddPlan 决策树（docs/08 §10）', () => {
+describe('quickAddPlan 决策树（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
   it('方向空闲：正对创建（偏移 0），新形状在 GAP 110 外、对边接入', () => {
     const qa = makeQuickAdd([]);
     const plan = qa.plan('src', SB, { x: 220, y: 140 }, 'right', null);

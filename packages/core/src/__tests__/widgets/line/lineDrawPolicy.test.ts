@@ -15,7 +15,7 @@ import type { IRect } from '../../../common/geometry';
 import type { JoinDir } from '../../../widgets/line/route/lineMathTypes';
 
 /**
- * 消息拉线策略（specs/sequence-diagram §4.2–§4.4 / §4.6）：
+ * 消息拉线策略（docs/04-widgets-and-diagrams/sequence-diagram.md–§4.4 / §4.6）：
  * ① 策略缺省 = 原路径，普通件上的创建数据与此前逐字节相等、无 startPort 键；
  * ② 有策略：按下必须落在轴宿主上、草稿走非跟踪 origin 不入撤销栈、落定 = 非跟踪
  *    删草稿 + 跟踪事务建终线、落空取消零痕迹（撤销栈不变、慢拖也不复活草稿）；
@@ -481,7 +481,7 @@ describe('有策略：自消息', () => {
   });
 });
 
-describe('分隔线策略：freeEnds（specs/sequence-diagram §4.3 / §6.2）', () => {
+describe('分隔线策略：freeEnds（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   const finalOf = (h: ReturnType<typeof makeHarness>, call = 1): Record<string, unknown> =>
     h.engine.add.mock.calls[call]![0] as Record<string, unknown>;
 
@@ -579,7 +579,7 @@ describe('分隔线策略：freeEnds（specs/sequence-diagram §4.3 / §6.2）',
   it('消息策略悬停在片段内部空白（只被容差环拾到）：非轴宿主不出连接点反馈；通用连线工具照常', () => {
     // 片段的标题带 ∪ 边框环才是它的命中区，内部空白严格命中不中——但 hitWidget 的容差环
     // 按世界 AABB 算，内部任一点到包围盒的距离都是 0。按下路径本就被「无端口不建线」
-    // 拦下，悬停却出四个连接点（specs/sequence-diagram §19.6）
+    // 拦下，悬停却出四个连接点（docs/04-widgets-and-diagrams/sequence-diagram.md）
     const FRAME: IRect = { x: 100, y: 100, width: 600, height: 400 };
     const frame = () => ({
       id: 'f1',

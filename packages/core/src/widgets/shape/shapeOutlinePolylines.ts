@@ -16,7 +16,7 @@ import {
 import { ELLIPSE_SAMPLES, quadChain, roundedOutline } from './shapeOutlineCurves';
 
 /**
- * 20 型闭合轮廓折线数据表（specs/flowchart-closeout §7.2 / §23 拆分）：
+ * 20 型闭合轮廓折线数据表（docs/04-widgets-and-diagrams/flowchart.md 拆分）：
  * 局部系、与 drawShapePath 同参数单源（shapeMetrics）；曲线型经
  * shapeOutlineCurves 采样折线化；锚点求交在 shapeOutline.ts。
  */

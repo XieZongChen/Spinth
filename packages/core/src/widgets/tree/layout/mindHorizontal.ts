@@ -3,13 +3,13 @@ import type { ILayoutNode, ILayoutResult } from './types';
 export type { ILayoutNode, ILayoutResult };
 
 /**
- * 脑图递归自排版纯函数（docs/11 §4，实施批第一步：数学核心独立可测；
+ * 脑图递归自排版纯函数（docs/04-widgets-and-diagrams/tree-diagrams.md，实施批第一步：数学核心独立可测；
  * Vm 编排层（BaseNodeVm/冒泡合批）随后接入）。
  *
  * 规则：根锚定不动；每侧子树堆叠后整体垂直居中于父中心（子树矮 → 子组对齐父，
  * 子树高 → 父天然居中于子树）；childX 左侧父左偏移、右侧父右偏移。
  *
- * 树形图族抽取（specs/tree-diagrams §5.2）：本文件是 mind 横向**行为冻结**实现，
+ * 树形图族抽取（docs/04-widgets-and-diagrams/tree-diagrams.md）：本文件是 mind 横向**行为冻结**实现，
  * 逐值冻结由 treeLayoutFreeze.test 的 golden 夹具锁死；竖向转置在 mindVertical.ts。
  */
 

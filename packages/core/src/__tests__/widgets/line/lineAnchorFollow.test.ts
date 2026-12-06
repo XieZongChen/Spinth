@@ -15,7 +15,7 @@ import type { JoinDir } from '../../../widgets/line/route/lineMathTypes';
  * - reattach 的 points 内容级同值跳过（samePoints）：几何命令急切 reattach 后
  *   onStateChanged$ 微任务相重入不得写幻影事务（undo 裂项家族的另一半守卫；
  *   急切路径时序由 alignCommand.test 锁定）
- * - previewFollow 手势期零模型写（docs/00 铁律 4）
+ * - previewFollow 手势期零模型写（docs/01-architecture/overview.md 铁律 4）
  * - unbindFrom 删除解绑：只解被删端、points 不动
  * STRAIGHT 线型走「只替换锚定端点」分支，锚点数学 = anchorOf 边中点（可精确断言）。
  */
@@ -115,7 +115,7 @@ describe('LineAnchorFollow.previewFollow 手势期零模型写', () => {
             ? {
                 getBounds: () => ({ x: 0, y: 0, width: 10, height: 10 }),
                 getHostGeom: () => ({ rect: { x: 0, y: 0, width: 10, height: 10 }, rotation: 0 }),
-                // 锚点单源经 vm.getAnchorPoint（specs/flowchart-closeout §7.1）——
+                // 锚点单源经 vm.getAnchorPoint（docs/04-widgets-and-diagrams/flowchart.md）——
                 // 桩与基类默认实现同式（bbox 边插值 + θ）
                 getAnchorPoint: (join: 'top' | 'right' | 'bottom' | 'left', t = 0.5) =>
                   join === 'right'
@@ -293,7 +293,7 @@ describe('LineAnchorFollow 同边多线单点（决策 B；原 §7.3/G-05 自动
     expect(models.get('LB')!.model.update).not.toHaveBeenCalled();
   });
 
-  it('同边自环整条豁免错开（specs/flowchart-closeout §7.5）：两端恒 0.5', () => {
+  it('同边自环整条豁免错开（docs/04-widgets-and-diagrams/flowchart.md）：两端恒 0.5', () => {
     const { follow, models } = makeFollow([
       {
         id: 'LA',
@@ -648,7 +648,7 @@ describe('LineAnchorFollow.rerouteLine 切回 ELBOWED（与锚定跟随同一路
   });
 });
 
-describe('LineAnchorFollow 条边让位（specs/sequence-diagram §3.2 / §4.5）', () => {
+describe('LineAnchorFollow 条边让位（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   /** 轴宿主桩：锚点走连线层的同一纯函数，条半宽按「纵向覆盖该高度的条」取最大 */
   function axisHost(id: string, axis: IAxisAnchor, bars: () => IRect[]) {
     const geom = { rect: { x: axis.x - 60, y: 100, width: 120, height: 600 }, rotation: 0 };

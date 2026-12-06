@@ -20,7 +20,7 @@ export type CursorMode =
   | 'uml'
   | 'bpmn';
 
-/** 全局指针回调：按 cursorMode 注册，viewport 统一捕获分发（docs/03 §7） */
+/** 全局指针回调：按 cursorMode 注册，viewport 统一捕获分发（docs/03-render-and-interaction/render-engine.md） */
 export interface IPointerHandlers {
   onPointerDown?(world: IPointerEventInfo): void;
   onPointerMove?(world: IPointerEventInfo): void;
@@ -42,7 +42,7 @@ export interface IPointerEventInfo {
   shiftKey: boolean;
   metaKey: boolean;
   ctrlKey: boolean;
-  /** Alt+点击 = 编组直选单体（docs/18 §4.2 进组） */
+  /** Alt+点击 = 编组直选单体（docs/03-render-and-interaction/selection-and-transform.md 进组） */
   altKey: boolean;
   /** 原始事件（preventDefault 等） */
   raw: { x: number; y: number };
@@ -90,7 +90,7 @@ export interface IViewportService {
   /** 画布可视区尺寸（CSS 像素；焦点跟随等屏幕空间计算的边界输入） */
   getClientSize(): { width: number; height: number };
   /** 视口平移（屏幕像素，正 = 内容右/下移 = 露出左侧/上方世界——pixi-viewport
-   *  position 直加，注释曾与实现相反，specs/edge-auto-scroll §2.3-① 核实改写） */
+   *  position 直加，注释曾与实现相反，docs/03-render-and-interaction/selection-and-transform.md-① 核实改写） */
   panBy(dx: number, dy: number): void;
   /** @internal 以最后一次已投递 move 的屏幕坐标重放一次 move（边缘自动滚屏
    *  的每帧补偿）：世界坐标按当前视口现算，走完整 dispatch 闸门。
@@ -112,11 +112,11 @@ export interface IVmEngineService {
   readonly onVmCreated$: Subject<IBaseWidgetVm>;
   getVmById(id: string): IBaseWidgetVm | undefined;
   getAllVms(): IBaseWidgetVm[];
-  /** 主题切换等环境级变化的强制重画（docs/17 C2） */
+  /** 主题切换等环境级变化的强制重画（docs/03-render-and-interaction/text-and-editing.md C2） */
   refreshAll(): void;
   /** 按 zOrder 顶层优先排序 */
   getVmByPoint(p: Point): IBaseWidgetVm[];
   getVmByRect(r: Rectangle): IBaseWidgetVm[];
-  /** 矩形内候选（空间索引粗筛 + bounds 相交；吸附参照物收集用，docs/16 §1） */
+  /** 矩形内候选（空间索引粗筛 + bounds 相交；吸附参照物收集用，docs/03-render-and-interaction/performance.md） */
   getVmsInRect(r: IRect): IBaseWidgetVm[];
 }

@@ -14,7 +14,7 @@ import { parsePastePayload, serializeToHtml, type IWidgetSnapshot } from './clip
 import { isEditableTarget } from '../keyboard/shortcuts';
 
 /**
- * 剪贴板服务（docs/09 §1）：document 级 copy/cut/paste 原生事件通道（无需权限）。
+ * 剪贴板服务（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：document 级 copy/cut/paste 原生事件通道（无需权限）。
  * 结构化数据写 text/html 的 data-spinth 标签 + text/plain JSON 兜底；
  * 粘贴落点 = 视口中心（鼠标世界坐标跟踪在 操作栏完善时接入）。
  */
@@ -32,7 +32,7 @@ export class ClipboardService extends Disposable {
     private selector: ISelectorService,
     private viewport: IViewportService,
     private history: IHistoryService,
-    /** 容器归属惰性获取（specs/container-frame §4.7）：null = 无容器语义
+    /** 容器归属惰性获取（docs/04-widgets-and-diagrams/containers-and-frames.md）：null = 无容器语义
      *  （复制不展开、粘贴不重映射——既有单测桩零改动） */
     private getFrames: () => IFrameLookup | null = () => null,
     /** html 会话待 attach（加载窗口）：所有剪贴板入口直接 no-op */
@@ -124,7 +124,7 @@ export class ClipboardService extends Disposable {
       this.pasteSnapshots(snapshots, this.pasteTarget());
       return;
     }
-    // 非 JSON 快照的纯文本 → 建 TEXT（docs/09 §1 留白销账）。
+    // 非 JSON 快照的纯文本 → 建 TEXT（docs/03-render-and-interaction/clipboard-and-shortcuts.md 留白销账）。
     // 逻辑在 textService（TEXT 域知识；platform 层不得反向 import widgets），
     // 经回调注入——onPasteImage 同款先例
     if (plain.trim()) this.onPastePlainText?.(plain);
@@ -160,7 +160,7 @@ export class ClipboardService extends Disposable {
     const dy = target.y - anchor.y;
     // 先为全部快照分配新 id（连线引用需要「同批 old→new」映射才能修正）
     const idMap = new Map<string, string>();
-    // 组重映射（docs/18 §5）：同源组一桶一**新** groupId——一拷贝一组，源组
+    // 组重映射（docs/03-render-and-interaction/selection-and-transform.md）：同源组一桶一**新** groupId——一拷贝一组，源组
     // 与拷贝组互不联动；批外成员带进来的旧 groupId 一并重映射（半组快照也归桶）
     const groupIdMap = new Map<string, string>();
     const prepared = snapshots.map(({ data }) => {
@@ -171,17 +171,17 @@ export class ClipboardService extends Disposable {
       return { data, id };
     });
     const newIds: string[] = [];
-    // 容器先入批（specs/container-frame §4.7/I3）：新件 zOrder 按入批序递增生成，
+    // 容器先入批（docs/04-widgets-and-diagrams/containers-and-frames.md/I3）：新件 zOrder 按入批序递增生成，
     // 容器副本的 key 必然低于批内全部子元素——层级在创建数据里即正确。不能改成
     // 「全部 add 后再 update 钳制」：外层事务内紧随创建的写入对刚挂上的 vm 观察者
     // 不可见（yjs 不为本事务新建的类型登记变更），结果是文档钳了、root.zOrder
     // 没动——白底容器盖住子副本直到刷新（E2E container C-16）。
-    // 生命线同理先于激活条（specs/sequence-diagram §5.4）：选区序可能条在前，
+    // 生命线同理先于激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：选区序可能条在前，
     // 白底条必须压在生命线的虚线轴之上。其余保持快照序（稳定排序）
     const batchRank = (type: string): number =>
       type === 'FRAME' ? 0 : type === 'LIFELINE' ? 1 : 2;
     const ordered = [...prepared].sort((a, b) => batchRank(a.data.type) - batchRank(b.data.type));
-    // 容器归属桶重映射（specs/container-frame §4.7，groupIdMap 同款内联）：
+    // 容器归属桶重映射（docs/04-widgets-and-diagrams/containers-and-frames.md，groupIdMap 同款内联）：
     // 批内父 → 该容器的新 id（一拷贝一容器）；批外父（复制了子没复制容器）
     // → undefined——原归属关系不随副本走，否则粘贴体指向原容器，拖原件会带走
     // 副本；副本是否归属落点处的新容器由收尾的落点判定另算。
@@ -216,7 +216,7 @@ export class ClipboardService extends Disposable {
           line.endNodeId =
             data.endNodeId && idMap.has(data.endNodeId) ? idMap.get(data.endNodeId)! : null;
         }
-        // 激活条绑定修正（specs/sequence-diagram §5.4，LINE 端点同款）：同批生命线 →
+        // 激活条绑定修正（docs/04-widgets-and-diagrams/sequence-diagram.md，LINE 端点同款）：同批生命线 →
         // 指向副本；批外（宿主没一起复制）→ 删键，落点重绑由收尾的 adoptByLanding 判
         if (data.type === 'ACTIVATION') {
           const bar = moved as unknown as { lifelineId?: string };
@@ -224,7 +224,7 @@ export class ClipboardService extends Disposable {
           if (srcHost && idMap.has(srcHost)) bar.lifelineId = idMap.get(srcHost);
           else delete bar.lifelineId;
         }
-        // 组标记重映射（docs/18 §5）：桶内新 groupId；无组快照显式清字段——
+        // 组标记重映射（docs/03-render-and-interaction/selection-and-transform.md）：桶内新 groupId；无组快照显式清字段——
         // 源对象组籍不随复制扩散到无组粘贴件
         const movedRec = moved as unknown as { groupId?: string };
         const srcGroup = (data as { groupId?: string }).groupId;
@@ -240,7 +240,7 @@ export class ClipboardService extends Disposable {
         newIds.push(id);
       }
     });
-    // 粘贴落点归属（specs/container-frame §4.7，人类拍板）：无父副本完全落进存活
+    // 粘贴落点归属（docs/04-widgets-and-diagrams/containers-and-frames.md，人类拍板）：无父副本完全落进存活
     // 容器即归属。必须在粘贴批**之外**另起事务——批内写入对刚建 vm 的观察者不可见
     // （yjs 不为本事务新建的类型登记变更），文档写了归属而 vm.state 没有；放在
     // stopCapturing 之前 = 与粘贴同一捕获窗，一步 undo。参与资格与「已带父不动」

@@ -8,7 +8,7 @@ const pickCache = new WeakMap<AnyZodObject, Map<string, AnyZodObject>>();
 const KEY_SEP = '\u0000';
 
 /**
- * `schema.pick` 缓存（docs/16 §3）：zod 4 的 pick 会克隆 ZodObject，JIT fastpath
+ * `schema.pick` 缓存（docs/03-render-and-interaction/performance.md）：zod 4 的 pick 会克隆 ZodObject，JIT fastpath
  * 按实例惰性编译；热路径每次 update 都新建实例等于每次重新编译。签名取排序后的
  * 键集——命中结果与调用历史无关，同一键集的任意顺序共享同一个实例。
  */

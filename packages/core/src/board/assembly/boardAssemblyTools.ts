@@ -22,7 +22,7 @@ import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../../app';
 
 /**
- * 装配阶段 10：工具与外围服务（specs/split-large-files §4.9 顺序契约步骤 10，
+ * 装配阶段 10：工具与外围服务（docs/01-architecture/conventions.md 顺序契约步骤 10，
  * 原位置 300–440）。contextMenu 先于 keyboard；mind 先于 awareness。
  */
 export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
@@ -37,7 +37,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.eraserService.radiusPx$.subscribe((v) => sdk.syncToolOption('eraser', 'size', String(v)));
   sdk.stickyService = new StickyService(sdk.viewport!, sdk.engine!, sdk.history!, sdk.selector!);
   sdk.stickyService.initialize();
-  // 网格吸附（specs/flowchart-closeout §9.2 拖拽创建）：便签与形状同基类
+  // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md 拖拽创建）：便签与形状同基类
   // DragCreateServiceBase——开关探针同款接线（组装时序：interaction 步骤 9
   // 绑形状，本步骤 10 绑便签）
   sdk.stickyService.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
@@ -61,17 +61,17 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     () => sdk.clipboard !== null && sdk.clipboard.hasBuffer,
     () => sdk.viewport?.cursorMode$.value ?? 'cursor',
     () => sdk.editingService?.exitActive(),
-    // 断头线计数（specs/flowchart-closeout §7.6）：右键菜单「清理悬空连线」禁用态
+    // 断头线计数（docs/04-widgets-and-diagrams/flowchart.md）：右键菜单「清理悬空连线」禁用态
     () =>
       countDanglingLines({
         getAllVms: () => sdk.vmEngine?.getAllVms() ?? [],
         getModelById: (id) => sdk.engine?.getModelById(id),
       }),
-    // 「移出容器」可用判定（specs/container-frame §5.3）
+    // 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）
     () => sdk.frame?.canDetachSelection() ?? false,
   );
   sdk.contextMenu.initialize();
-  // 物理断网守卫（docs/10 §4 两态拆分：editBlocked 与 wsState 无关）。
+  // 物理断网守卫（docs/01-architecture/collaboration-boundary.md 两态拆分：editBlocked 与 wsState 无关）。
   // blockOnOffline 仅协同模式开（审查 4.7 重评拍板：本地模式 IndexedDB
   // 离线可用，navigator.onLine 误判不该误伤单机编辑）
   sdk.network = new NetworkService({ blockOnOffline: !!config.wsUrl });
@@ -131,7 +131,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     () => sdk.editingService?.richAttachPending ?? false,
   );
   sdk.keyboard.isBlocked = () => sdk.network?.editBlocked$.value ?? false;
-  // UI 模态浮层快捷键闸门（specs/a11y-closeout §5.5/§13.5-1）：右键菜单或
+  // UI 模态浮层快捷键闸门（docs/05-ui-and-platform/typography-and-a11y.md-1）：右键菜单或
   // 宿主浮层（项目菜单/存储面板）任一开着，hotkeys 全静默（D3——菜单内容
   // 基于打开瞬间的选中集，撤销/删除会让它指向已失效对象）。宿主谓词经
   // config 注入（@spinth/react 的 data-spinth-ui-modal 标记查询）。
@@ -146,8 +146,8 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.selector!,
     sdk.viewport!,
     sdk.history!,
-    // 容器复制带子 / 粘贴重映射惰性解环（specs/container-frame §4.7）；级联复合查找
-    // （specs/sequence-diagram §5.3）在下方时序图装配段合成，未合成时回落 frame
+    // 容器复制带子 / 粘贴重映射惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md）；级联复合查找
+    // （docs/04-widgets-and-diagrams/sequence-diagram.md）在下方时序图装配段合成，未合成时回落 frame
     () => sdk.cascade ?? sdk.frame,
     () => sdk.editingService?.richAttachPending ?? false,
   );
@@ -163,14 +163,14 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.editingService!,
   );
   sdk.treeService.initialize();
-  // 脑图节点级拖拽接线（docs/11 §6）：cursor 指针序列按下在非根节点上时
+  // 脑图节点级拖拽接线（docs/04-widgets-and-diagrams/tree-diagrams.md）：cursor 指针序列按下在非根节点上时
   // 由 TreeService 接管——4.4 曾是零调用死代码， roadmap 标 ✅ 但用户拖不动
   sdk.selector!.treeDragDelegate = sdk.treeService;
   // 脑图焦点变化（Tab 建子/方向键导航/点击）不改 selected$——选区框
   // 经此驱动重画到焦点节点（单层化后焦点框是节点唯一选中视觉）
   sdk.treeService.focusChanged$.subscribe(() => sdk.selector?.refreshSelectionFrame());
 
-  // 时序图工具（specs/sequence-diagram §7.1）：生命线服务在 editingService 之后构造
+  // 时序图工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：生命线服务在 editingService 之后构造
   // （标签 plain 内核）；'sequence' 模式由 SequenceService 唯一注册并转发，种类
   // 记忆走工具默认参数聚合表（与符号按钮同款）
   sdk.lifeline = new LifelineService(
@@ -191,11 +191,11 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     frame: sdk.frame,
   });
   sdk.sequence.initialize();
-  // 级联复合查找（specs/sequence-diagram §5.3）：容器钩子 ∪ 激活条随行钩子。selector /
+  // 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子。selector /
   // layer（交互装配）/ clipboard（上方）的惰性 getter 与命令宿主的 cascade 都在调用时
   // 才读它——这里合成晚于它们的构造，但早于任何用户操作
   sdk.cascade = sdk.frame ? composeCascadeLookup(sdk.frame, sdk.sequence) : null;
-  // VM 只读查询（specs/sequence-diagram §9.5）：注册晚绑定门面而非服务本体——
+  // VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：注册晚绑定门面而非服务本体——
   // registry 缓存单例并在 dispose 时逐个 dispose，注册本体会让服务被二次 dispose
   sdk.registry.registerSingleton(Tokens.SequenceLookup, () => ({
     axisOf: (id) => sdk.sequence?.axisOf(id) ?? null,
@@ -203,7 +203,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   }));
   sdk.sequence.kind$.subscribe((v) => sdk.syncToolOption('sequence', 'kind', v));
 
-  // UML / ER 工具（specs/uml-er §5）：在 sequence 之后构造，包装其 drawPolicyProbe
+  // UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：在 sequence 之后构造，包装其 drawPolicyProbe
   // 以保留时序消息策略；本服务是 'uml' 模式的唯一注册者
   sdk.uml = new UmlService(
     sdk.viewport!,
@@ -218,7 +218,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.uml.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
   sdk.uml.kind$.subscribe((v) => sdk.syncToolOption('uml', 'kind', v));
 
-  // BPMN 工具（specs/bpmn.md §4）：在 UML 之后构造，包装其 drawPolicyProbe
+  // BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：在 UML 之后构造，包装其 drawPolicyProbe
   // 以保留 UML/时序策略；本服务是 'bpmn' 模式的唯一注册者 + 可选校验
   sdk.bpmn = new BpmnService(
     sdk.viewport!,
@@ -236,7 +236,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.bpmn.kind$.subscribe((v) => sdk.syncToolOption('bpmn', 'kind', v));
   sdk.bpmn.validation$.subscribe((v) => sdk.syncToolOption('bpmn', 'validation', v));
 
-  // awareness（docs/10 §3）：仅协同模式（wsProvider 存在）；本地模式零开销
+  // awareness（docs/01-architecture/collaboration-boundary.md）：仅协同模式（wsProvider 存在）；本地模式零开销
   const wsProvider = sdk.engine!.wsProvider;
   if (wsProvider) {
     sdk.awareness = new AwarenessService(

@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import { TREE_ADD_BTN, clampTreeAddSlots } from '../treeAddLayout';
 
 /**
- * 树形图焦点节点 + 按钮（docs/12 §4 + specs/tree-diagrams §8.5）：
+ * 树形图焦点节点 + 按钮（docs/05-ui-and-platform/ui-layer.md + docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * 槽位由 core getTreeAddButtons 按 kind/orientation 计算（mind 横向左/右+下、
  * 竖向上/下+右；org 下+右），本组件只钳制与渲染。
  * 删除走上方 ActionBar 的删除按钮（与 MindAddButtons 时期同决策）。
@@ -41,7 +41,7 @@ function slotAction(
 
 export function TreeAddButtons() {
   const state = useSpinthStore((s) => s.treeAddButtons);
-  const editable = useSpinthStore((s) => s.editable); // 只读态不渲染（docs/21 §4）
+  const editable = useSpinthStore((s) => s.editable); // 只读态不渲染（docs/02-data-and-storage/multi-tab-and-readonly.md）
   // 钳制区域 = <main> 客户区；useLayoutEffect 同步量取（绘制前），
   // 首帧兜底 window 尺寸（Area 为 0 的极端下纯函数钳到下限 4）
   const [area, setArea] = useState({ width: 0, height: 0 });

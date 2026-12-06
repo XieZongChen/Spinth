@@ -25,7 +25,7 @@ function stub(
 
 const R = (x: number, y: number, w = 10, h = 10) => ({ x, y, width: w, height: h });
 
-describe('expandIdsToGroups（docs/18 §4.1）', () => {
+describe('expandIdsToGroups（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('组员扩展为存活成员全集（membersOf 的 zOrder 序），无组照直', () => {
     const { groupOf, membersOf } = stub({ a: 'G1', b: 'G1' }, { G1: ['b', 'a'] });
     expect(expandIdsToGroups(['a', 'x', 'b'], groupOf, membersOf)).toEqual(['b', 'a', 'x']);
@@ -42,7 +42,7 @@ describe('expandIdsToGroups（docs/18 §4.1）', () => {
   });
 });
 
-describe('toggleIdWithGroups（docs/18 §4.2）', () => {
+describe('toggleIdWithGroups（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   const { groupOf, membersOf } = stub({ a: 'G1', b: 'G1' }, { G1: ['b', 'a'] });
 
   it('全不在选 → 整组加入', () => {
@@ -67,7 +67,7 @@ describe('toggleIdWithGroups（docs/18 §4.2）', () => {
   });
 });
 
-describe('filterMarqueeByGroups（docs/18 §4.3 整组全入框）', () => {
+describe('filterMarqueeByGroups（docs/03-render-and-interaction/selection-and-transform.md 整组全入框）', () => {
   const { groupOf, membersOf } = stub({ a: 'G1', b: 'G1', c: 'G2' }, { G1: ['a', 'b'], G2: ['c'] });
   const boundsOf = (id: string) => ({ a: R(0, 0), b: R(20, 0), c: R(40, 0), x: R(100, 100) })[id]!;
 
@@ -92,7 +92,7 @@ describe('filterMarqueeByGroups（docs/18 §4.3 整组全入框）', () => {
   });
 });
 
-describe('collapseGroupParticipants（docs/18 §5 对齐组参与体）', () => {
+describe('collapseGroupParticipants（docs/03-render-and-interaction/selection-and-transform.md 对齐组参与体）', () => {
   const { groupOf, membersOf } = stub({ a: 'G1', b: 'G1' }, { G1: ['a', 'b'] });
 
   it('整组在集 → 折叠为单参与体（bounds = union，成员保持输入序）', () => {
@@ -119,7 +119,7 @@ describe('collapseGroupParticipants（docs/18 §5 对齐组参与体）', () => 
   });
 });
 
-describe('partitionGroupable / collectInvolvedGroupIds（docs/18 §3）', () => {
+describe('partitionGroupable / collectInvolvedGroupIds（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('全可组才建组：partition 按 reject 整命令拒绝用', () => {
     const out = partitionGroupable(['a', 'b', 'm'], (id) => id !== 'm');
     expect(out.groupable).toEqual(['a', 'b']);
@@ -132,7 +132,7 @@ describe('partitionGroupable / collectInvolvedGroupIds（docs/18 §3）', () => 
   });
 });
 
-describe('computeGroupZOrderContraction（docs/18 §3.3 归拢）', () => {
+describe('computeGroupZOrderContraction（docs/03-render-and-interaction/selection-and-transform.md 归拢）', () => {
   const items = (list: Array<[string, string]>): ILayerItem[] =>
     list.map(([id, zOrder]) => ({ id, zOrder, bounds: R(0, 0) }));
 

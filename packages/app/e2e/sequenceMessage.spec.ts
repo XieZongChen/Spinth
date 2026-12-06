@@ -1,4 +1,4 @@
-/** UML 时序图 E2E——轴锚定 + 消息（specs/sequence-diagram §10 Q-3…Q-9、Q-15、
+/** UML 时序图 E2E——轴锚定 + 消息（docs/04-widgets-and-diagrams/sequence-diagram.md Q-3…Q-9、Q-15、
  *  Q-19 悬停光标部分）。生命线用 engineAdd 搭建；消息一律经 UI 手势画出（时序图工具 →
  *  二级菜单选消息种类 → 轴上按下拖到另一条轴）；落库断言读 model.toJSON() 文档真值。
  *  追加 Q-4 的标签断言（消息标签在线上方）与右→左消息的标签方向。

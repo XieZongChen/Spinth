@@ -7,7 +7,7 @@ import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
 import { CullingService } from '../../../platform/spatial/cullingService';
 import type { IBaseWidgetVm } from '../../../types';
 
-/** 空间索引 + 视口 culling（docs/16 §1，4.8 P0）——纯逻辑测试 */
+/** 空间索引 + 视口 culling（docs/03-render-and-interaction/performance.md，4.8 P0）——纯逻辑测试 */
 describe('SpatialIndex', () => {
   it('跨界 widget 注册到所有覆盖格；查询自然去重', () => {
     const idx = new SpatialIndex(512);
@@ -96,7 +96,7 @@ describe('CullingService', () => {
     expect(outside.root.renderable).toBe(true); // dispose 恢复
   });
 
-  it('suspendForExport：全量置回 + 恢复闭包重跑 apply（导出包夹，docs/03 §8）', () => {
+  it('suspendForExport：全量置回 + 恢复闭包重跑 apply（导出包夹，docs/03-render-and-interaction/render-engine.md）', () => {
     const { viewport, vmEngine, makeVm } = makeCullingDeps();
     const inside = makeVm('in', 'SHAPE', { x: 100, y: 100, width: 50, height: 50 });
     const outside = makeVm('out', 'SHAPE', { x: 5000, y: 5000, width: 50, height: 50 });
@@ -117,7 +117,7 @@ describe('CullingService', () => {
     cull.dispose();
   });
 
-  // ---- 拖拽预览复核（specs/edge-auto-scroll 修订：预览只改 root，索引停在旧几何） ----
+  // ---- 拖拽预览复核（docs/03-render-and-interaction/selection-and-transform.md 修订：预览只改 root，索引停在旧几何） ----
 
   it('预览 id 实时 bounds 在视口内（索引旧位屏外）→ 不剔除', () => {
     const { viewport, vmEngine, makeVm } = makeCullingDeps();

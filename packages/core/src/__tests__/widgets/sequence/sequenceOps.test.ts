@@ -12,7 +12,7 @@ import {
 } from '../../../widgets/sequence/sequenceOps';
 
 /**
- * 激活条几何与绑定判定（specs/sequence-diagram §3.4 / §3.5 / §5.1 / §7.1）：
+ * 激活条几何与绑定判定（docs/04-widgets-and-diagrams/sequence-diagram.md）：
  * 纯函数单源——绑定宿主判定、创建落点（x 归中 / y = 按下高度 / 高度钳制）、
  * 锁宽缩放整形。夹具轴 x = 300、轴段 y 136…656（生命线 y 100 高 600、头框 36）。
  */

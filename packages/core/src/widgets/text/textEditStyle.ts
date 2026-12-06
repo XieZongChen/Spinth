@@ -37,10 +37,10 @@ export interface ITextEditStyle {
   align: 'left' | 'center' | 'right';
 }
 
-/** 编辑样式按控件类型分流 + per-实例排版 override（docs/17 §4 per-实例排版：
+/** 编辑样式按控件类型分流 + per-实例排版 override（docs/03-render-and-interaction/text-and-editing.md per-实例排版：
  *  STICKY 与 TEXT 共用编辑会话，内边距分流量；fontSize/textColor/lineHeight 读
  *  model 可选字段 → 控件常量默认——与渲染 Vm 的 resolveTextStyle 同源语义；
- *  SHAPE 分支（docs/17 §6）：图形常量 + align 默认 center（与渲染对称） */
+ *  SHAPE 分支（docs/03-render-and-interaction/text-and-editing.md）：图形常量 + align 默认 center（与渲染对称） */
 export function editStyleOf(
   type: string,
   data: {
@@ -66,7 +66,7 @@ export function editStyleOf(
     };
   }
   if (type === 'SYMBOL') {
-    // 符号标签（specs/symbol-widget §5）：16/24（=1.5 倍）与画布渲染同源常量；
+    // 符号标签（docs/04-widgets-and-diagrams/symbols-and-network.md）：16/24（=1.5 倍）与画布渲染同源常量；
     // 居中；字色 resolveSymbolColor 单源（缺省随主题、显式色不反转——进入/
     // 退出编辑不跳色）
     return {

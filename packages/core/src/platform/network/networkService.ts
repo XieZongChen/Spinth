@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 
 /**
- * 网络状态服务（docs/10 §4，两态拆分）：
+ * 网络状态服务（docs/01-architecture/collaboration-boundary.md，两态拆分）：
  * - editBlocked$ = 物理断网（navigator.onLine）——**协同模式限定**的编辑阻断
  *   （4.7 重评，用户拍板：本地模式恒放行——IndexedDB
  *   离线可用，「op 无法持久化」前提不成立；navigator.onLine 本身不可靠，

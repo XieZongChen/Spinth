@@ -2,7 +2,7 @@ import { Disposable } from '../../base/disposable';
 import type { IRect } from '../../common/geometry';
 
 /**
- * 世界坐标网格索引（docs/16 §1，4.8 P0）：固定格宽，Map<cellKey, Set<id>>，
+ * 世界坐标网格索引（docs/03-render-and-interaction/performance.md，4.8 P0）：固定格宽，Map<cellKey, Set<id>>，
  * 服务命中/框选/吸附候选与视口 culling——O(全量遍历) → O(涉及格)。
  *
  * 一项可跨多格（跨界 widget 在所有覆盖格注册，查询自然去重）；

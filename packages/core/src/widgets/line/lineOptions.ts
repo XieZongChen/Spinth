@@ -3,7 +3,7 @@ import type { IActionBarOption } from '../../types';
 /** 连线工具选项域：线型/线宽选项表单源（工具坞常驻二级菜单与 ActionBar
  *  popover 共用）；lineService re-export 保持既有消费路径。 */
 
-/** 线型三选项单源（docs/04 §2 工具默认参数节）：工具坞常驻二级菜单与 ActionBar 线型 popover 共用 */
+/** 线型三选项单源（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞常驻二级菜单与 ActionBar 线型 popover 共用 */
 export const LINE_TYPE_OPTIONS: IActionBarOption[] = [
   { id: 'STRAIGHT', label: '直线', icon: 'line-straight' },
   { id: 'ELBOWED', label: '折线', icon: 'line-elbow' },

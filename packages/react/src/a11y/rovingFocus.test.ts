@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { edgeEnabledIndex, nextEnabledIndex, stepForKey } from './rovingFocus';
 
-/** specs/a11y-closeout §5.1 单测矩阵（≥9）：跳禁用/跨分隔（分隔线不是 item，
+/** docs/05-ui-and-platform/typography-and-a11y.md 单测矩阵（≥9）：跳禁用/跨分隔（分隔线不是 item，
  *  由 DOM 选择器天然排除——这里只测禁用跳过）/wrap 真假/全禁用/越界/四向 */
 describe('stepForKey', () => {
   it('both 接受四向；vertical 忽略左右；horizontal 忽略上下；其余键 0', () => {

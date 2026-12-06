@@ -21,7 +21,7 @@ const baseData = {
   sections: ['- id', '+ save()'],
 };
 
-describe('parseEntityRow（specs/uml-er §4.2）', () => {
+describe('parseEntityRow（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('PK / FK / PK,FK / FK,PK 大小写不敏感，后接空白', () => {
     expect(parseEntityRow('PK id uuid')).toEqual({ badges: ['PK'], name: 'id', typeText: 'uuid' });
     expect(parseEntityRow('fk user_id uuid')).toEqual({
@@ -62,7 +62,7 @@ describe('parseEntityRow（specs/uml-er §4.2）', () => {
   });
 });
 
-describe('layoutCompartment（specs/uml-er §4.2）', () => {
+describe('layoutCompartment（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('无构造型：头 32、两栏自然 26、余量给最后一栏、contentHeight 84', () => {
     const l = layoutCompartment(baseData, 200, 132);
     expect(l.headerRect).toEqual({ x: 0, y: 0, width: 200, height: 32 });

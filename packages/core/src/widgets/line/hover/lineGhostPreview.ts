@@ -4,7 +4,7 @@ import type { IRect } from '../../../common/geometry';
 import type { IPt } from '../route/lineMath';
 
 /**
- * quick-add 影子预览（docs/08 §10，参考同款）：hover 快捷按钮时
+ * quick-add 影子预览（docs/03-render-and-interaction/connectors-and-routing.md，参考同款）：hover 快捷按钮时
  * 显示「点击后会发生什么」——灰色连线 + 幽灵形状轮廓（落位与路由均由
  * quickAddPlan 算好传入，预览与实际创建一致）。eventMode none。
  */

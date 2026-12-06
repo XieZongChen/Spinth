@@ -1,4 +1,4 @@
-/** UML / ER 工具与双样本 E2E（specs/uml-er §5/§7/§9）。 */
+/** UML / ER 工具与双样本 E2E（docs/04-widgets-and-diagrams/uml-class-and-er.md）。 */
 import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 import {

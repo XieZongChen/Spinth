@@ -1,5 +1,5 @@
 /**
- * WCAG 对比度纯函数（specs/flowchart-closeout §16 护栏）：黑填充等深色底上的
+ * WCAG 对比度纯函数（docs/04-widgets-and-diagrams/flowchart.md 护栏）：黑填充等深色底上的
  * 默认文字对比度保障、色板可达性测试共用。只收 hex 字符串（core 数据面无
  * rgb() 形态；E2E 侧 a11yE2e.ts 另有 DOM 色值解析版，两处口径同为 WCAG sRGB）。
  */

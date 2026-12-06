@@ -1,4 +1,4 @@
-/** 图片生命周期 E2E（docs/19 §3-§4）：纹理共享/保活窗口/undo 复用/计数配平/自动手动重试 */
+/** 图片生命周期 E2E（docs/02-data-and-storage/assets.md-§4）：纹理共享/保活窗口/undo 复用/计数配平/自动手动重试 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {

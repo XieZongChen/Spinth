@@ -11,7 +11,7 @@ import {
 } from '../../../types/widget';
 
 /**
- * 容器 schema 单测（specs/container-frame §2.1/§2.2）：FRAME 缺省与 optional
+ * 容器 schema 单测（docs/04-widgets-and-diagrams/containers-and-frames.md）：FRAME 缺省与 optional
  * 语义（旧文档零迁移）、parentId 字段在自由七类的存在性（不存在 ≠ undefined 值键）。
  */
 
@@ -90,7 +90,7 @@ describe('FrameSchema', () => {
   });
 });
 
-describe('ParentIdField（specs/container-frame §2.2 七类 spread）', () => {
+describe('ParentIdField（docs/04-widgets-and-diagrams/containers-and-frames.md 七类 spread）', () => {
   const FREE_SEVEN = [
     ['SHAPE', ShapeSchema],
     ['TEXT', TextSchema],

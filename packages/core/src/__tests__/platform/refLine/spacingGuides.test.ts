@@ -5,7 +5,7 @@ import { snapEqualSpacing } from '../../../platform/refLine/spacingGuides';
 const L = { x: 0, y: 0, width: 100, height: 100 };
 const R = { x: 400, y: 0, width: 100, height: 100 };
 
-describe('snapEqualSpacing 边间隙等距（docs/06 §7）', () => {
+describe('snapEqualSpacing 边间隙等距（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   it('偏差阈值内吸附到精确等距：A(203) → 200，两段 gap 各 100', () => {
     // gapL = 203-100 = 103，gapR = 400-303 = 97；等距解 x=200（各 100），偏差 3 < 6
     const r = snapEqualSpacing({ x: 203, y: 0, width: 100, height: 100 }, 0, 0, [L, R], 6);
@@ -92,7 +92,7 @@ describe('snapEqualSpacing y 轴对称', () => {
   });
 });
 
-/** 端部链式（docs/06 §7）：被拖件单侧有邻居时，与最近邻的间隙吸附为
+/** 端部链式（docs/03-render-and-interaction/snapping-and-refline.md）：被拖件单侧有邻居时，与最近邻的间隙吸附为
  *  「最近邻与其外侧连续次邻的间隙」——拖一排端部也能调出等距徽标 */
 describe('snapEqualSpacing 端部链式（单侧邻居）', () => {
   // 同排：A(被拖) B(300) C(500)，g(B,C) = 100

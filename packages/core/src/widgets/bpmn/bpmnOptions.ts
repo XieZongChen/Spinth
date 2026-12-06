@@ -2,7 +2,7 @@ import type { FrameData, IActionBarOption, ShapeBadge } from '../../types';
 import type { SymbolKind } from '../symbol/symbolGlyphs.generated';
 import type { ILineDrawPolicy } from '../line/anchor/lineAxisAnchor';
 
-/** BPMN 2.0 核心子集（specs/bpmn.md §4.1）：工具坞菜单、创建预设、拉线策略单源。
+/** BPMN 2.0 核心子集（docs/04-widgets-and-diagrams/bpmn.md）：工具坞菜单、创建预设、拉线策略单源。
  *  BpmnService 只按本表转发，不硬编码具体图形。 */
 
 export const BPMN_EVENT_GATEWAY_KINDS = [

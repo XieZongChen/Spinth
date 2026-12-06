@@ -2,16 +2,16 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /**
- * 性能基准（docs/16 §6，验收）：1000 控件（shape/text/pen 混合）
+ * 性能基准（docs/03-render-and-interaction/performance.md，验收）：1000 控件（shape/text/pen 混合）
  * + 拖拽期间 rAF 帧间隔 P95 < 20ms + 3 屏外滚动 culling 翻转。
- * 探针全部走 `window.__spinthDebug.__debug`（数据探针优先，docs/14 方法论）。
+ * 探针全部走 `window.__spinthDebug.__debug`（数据探针优先，docs/03-render-and-interaction/selection-and-transform.md 方法论）。
  * 批量创建走 dev 注入实例的 engine（UI 路径建 1000 个不可行）。
  *
  * 采样窗自适应：帧数由 runner 吞吐决定，与产品性能无关——共享 runner 上
  * 固定 2s 窗口可能只采到几十帧，等于让无关环境变量决定红绿。窗口按
  * 「时长 + 最少帧数」双条件收窗（帧数不足时拉长至 maxMs 硬顶）。
  *
- * 预算分层（docs/16 §7）：CI 只守工作量门禁与 250ms 灾难线；Δp95 只注记，
+ * 预算分层（docs/03-render-and-interaction/performance.md）：CI 只守工作量门禁与 250ms 灾难线；Δp95 只注记，
  * 性能预算（<8ms）由本地/手动基准守——共享 runner 的帧成本随邻居负载浮动。
  */
 
@@ -117,7 +117,7 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
   expect(culledAtStart).toBeGreaterThan(500);
 
   // 3) 帧率采样：先测空转基线（headless 软渲染基线 p95 ≈ 18ms，属环境噪声），
-  //    再测拖拽期间——docs/16 §6 的 20ms 绝对阈值按桌面硬件解渲染定，
+  //    再测拖拽期间——docs/03-render-and-interaction/performance.md 的 20ms 绝对阈值按桌面硬件解渲染定，
   //    headless 下用「绝对上限 + 相对增量」双指标守住同一意图。
   const sample = async (opts: {
     durationMs: number;
@@ -161,12 +161,12 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
 
   // 拖真件（拖拽起点必须命中控件——此前 (300,300) 空白区，
   // rAF 照跑但无每帧重绘，帧率绿≠画面动）：探针取视口内 shape 换算屏幕中心。
-  // 选靶必须避开 120px 边缘热区（specs/edge-auto-scroll §14：起点在热区内会
+  // 选靶必须避开 120px 边缘热区（docs/03-render-and-interaction/selection-and-transform.md：起点在热区内会
   // 触发拖拽自动滚屏，平移视口 → 污染 culling 前后对比与帧率采样），取网格中部
   //（列 5 行 3：屏幕 ≈(690,360)，全程拖拽路径最远点 x≈1300 距右缘 140px）；
   // 工作量三断言（renderCount 增量/位置落库/culling）是门禁，绝对 p95 只注记
   const target = await page.evaluate(() => {
-    // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
+    // 公开面（toScreenPoint）与调试面拆两个断言（docs/01-architecture/overview.md）
     const pub = (
       window as unknown as {
         __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
@@ -252,7 +252,7 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
   // 不是产品回归。因此 CI 只守两条：
   //   ① 灾难线：p95 超过 250ms（≈4fps）说明画面已冻结；
   //   ② 工作量门禁（上面的 renderCount / movedX / 后面的 culling）。
-  // 性能预算（Δp95 < 8ms）由本地与手动基准守，见 docs/16 §7。
+  // 性能预算（Δp95 < 8ms）由本地与手动基准守，见 docs/03-render-and-interaction/performance.md。
   expect(p95).toBeLessThan(250);
   test.info().annotations.push({
     type: 'bench-budget',

@@ -18,7 +18,7 @@ import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
 import { hitWidget } from './route/lineHitTest';
 
 /**
- * 连线服务协作者工厂（specs/sequence-diagram §7.1 前置重构，给 LineService 腾
+ * 连线服务协作者工厂（docs/04-widgets-and-diagrams/sequence-diagram.md 前置重构，给 LineService 腾
  * 行数）：悬停浮层、拉线状态机与四个手势/路由协作者的构造，一处装配。
  *
  * **只构造、不登记**。释放顺序 = 登记序（`Disposable.dispose` 正向遍历），由
@@ -48,9 +48,9 @@ export function createLineCollaborators(deps: {
   getDefaultLineType(): LineType;
   getDefaultStrokeWidth(): number;
   getDefaultShapeType(): ShapeType;
-  /** 网格吸附开关探针（specs/flowchart-closeout §9.2 自由线端点；缺省关） */
+  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md 自由线端点；缺省关） */
   gridSnapOn(): boolean;
-  /** 拉线策略探针（specs/sequence-diagram §4.3；缺省 / undefined = 既有连线路径） */
+  /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；缺省 / undefined = 既有连线路径） */
   getDrawPolicy?(): ILineDrawPolicy | undefined;
   /** 落定重排（拉线 / quick-add / 端点重锚定同源）：settle 事务内调用 = 一步撤销 */
   onSettled(): void;
@@ -61,10 +61,10 @@ export function createLineCollaborators(deps: {
     overlay,
     getDefaultLineType: () => deps.getDefaultLineType(),
     getDefaultStrokeWidth: () => deps.getDefaultStrokeWidth(),
-    // 网格吸附开关探针（specs/flowchart-closeout §9.2 自由线端点；缺省关）
+    // 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md 自由线端点；缺省关）
     gridSnapOn: () => deps.gridSnapOn(),
     getDrawPolicy: () => deps.getDrawPolicy?.(),
-    // 落定重排（specs/flowchart-closeout §7.3）：同边余线让位 + 本线终路由
+    // 落定重排（docs/04-widgets-and-diagrams/flowchart.md）：同边余线让位 + 本线终路由
     // 单源（避障/spread/探针）；settle 事务内调用 = 一步撤销
     onSettled: () => deps.onSettled(),
   });
@@ -73,7 +73,7 @@ export function createLineCollaborators(deps: {
     overlay,
     drawSession,
     // host 组装走 lineQuickAdd 侧工厂（400 行铁律）；会话
-    // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/08 §5）显式注入
+    // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/03-render-and-interaction/connectors-and-routing.md）显式注入
     quickAdd: new LineQuickAdd(
       viewport,
       engine,
@@ -92,7 +92,7 @@ export function createLineCollaborators(deps: {
     anchorFollow,
     endpointDragCtl: new LineEndpointDrag(viewport, engine, vmEngine, history, overlay, {
       hitTest: (world) => hitWidget(vmEngine, viewport, world),
-      // 网格吸附开关探针（specs/flowchart-closeout §9.2；组合根注入，缺省关）
+      // 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入，缺省关）
       gridSnapOn: () => deps.gridSnapOn(),
       // 端点重锚定落定重排（§7.3/§7.5同边自环嵌套档全量重算）
       onSettled: () => deps.onSettled(),

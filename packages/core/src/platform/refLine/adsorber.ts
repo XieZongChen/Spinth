@@ -1,7 +1,7 @@
 import type { IRect } from '../../common/geometry';
 
 /**
- * 参考线吸附纯逻辑（docs/06）。
+ * 参考线吸附纯逻辑（docs/03-render-and-interaction/snapping-and-refline.md）。
  *
  * - 参照线：每矩形 6 条（左/中/右、上/中/下）；边线与中心线可互相对齐
  *   （边↔边、边↔中心、中心↔中心，阈值内最近者胜），kind 保留作粘滞身份。
@@ -23,8 +23,8 @@ export interface IRefLineSet {
   h: IRefLineDef[];
 }
 
-/** 粘滞输入（docs/06 §3）：上一帧命中线。由调用方（Service）持有拖拽会话状态、
- *  显式传参进来——纯函数本身无状态、幂等（docs/14 规则 3，与规则 5 的
+/** 粘滞输入（docs/03-render-and-interaction/snapping-and-refline.md）：上一帧命中线。由调用方（Service）持有拖拽会话状态、
+ *  显式传参进来——纯函数本身无状态、幂等（docs/03-render-and-interaction/selection-and-transform.md 规则 3，与规则 5 的
  *  lastDx/lastNext 记录最后一帧输出同类） */
 export interface IStickyRefLines {
   v: IRefLineDef[];
@@ -37,7 +37,7 @@ function refLineKey(ref: IRefLineDef): string {
 }
 
 /** 方向死区：|净位移| < threshold × 该比例（阈值 6 屏幕 px → ≈2 屏幕 px）时不过滤
- *  方向——拖拽初段/纯垂直拖的水平抖动不因符号翻转丢候选（docs/06 §3） */
+ *  方向——拖拽初段/纯垂直拖的水平抖动不因符号翻转丢候选（docs/03-render-and-interaction/snapping-and-refline.md） */
 const DIRECTION_DEAD_ZONE_RATIO = 1 / 3;
 
 export function buildRefLines(rects: IRect[]): IRefLineSet {
@@ -67,7 +67,7 @@ export interface ISnapResult {
   matchedVDefs?: IRefLineDef[];
   matchedHDefs?: IRefLineDef[];
   /** 该轴由等间距吸附定值（无对齐命中但有等距解）——网格量化须让位
-   *  （specs/flowchart-closeout §9.2「参考线先、网格后」含等间距） */
+   *  （docs/04-widgets-and-diagrams/flowchart.md「参考线先、网格后」含等间距） */
   spacingV?: boolean;
   spacingH?: boolean;
 }
@@ -93,7 +93,7 @@ const H_EDGES: IEdgeDef[] = [
  * 方向感知（A3，误差修复批）：移动轴只取**前方**参照线（修正方向与拖拽总位移
  * 同向）——向右拖不被身后阈值内的线往回拽；|baseDelta| 低于死区（拖拽初段/
  * 纯垂直拖的水平抖动）时两侧等价不过滤。
- * 粘滞（docs/06 §3）：上一帧命中线（stickyKeys）绕过方向过滤——拖过线 1~阈值 px
+ * 粘滞（docs/03-render-and-interaction/snapping-and-refline.md）：上一帧命中线（stickyKeys）绕过方向过滤——拖过线 1~阈值 px
  * 被拉回，退过阈值即释放（跟手、无回弹）；方向过滤只作用于未吸过的线，
  * 更近的新线照常最近者胜。
  */
@@ -110,10 +110,10 @@ function snapAxis(
   for (const edge of edges) {
     const target = edge.offset(rect) + baseDelta;
     for (const ref of refs) {
-      // 边↔中心互吸（docs/06 §3）：被拖的每条线与每条参照线配对，阈值内最近者胜
+      // 边↔中心互吸（docs/03-render-and-interaction/snapping-and-refline.md）：被拖的每条线与每条参照线配对，阈值内最近者胜
       const dist = ref.pos - target;
       if (Math.abs(dist) > threshold) continue; // 廉价阈值筛先行（热路径：密集画布）
-      // 方向过滤带死区：净位移过小（初段/手抖）不过滤；粘滞线绕过过滤（docs/06
+      // 方向过滤带死区：净位移过小（初段/手抖）不过滤；粘滞线绕过过滤（docs/03-render-and-interaction/snapping-and-refline.md
       // §3）。只对「阈值内且身后」的候选查粘滞 key（含 toFixed，比比较贵）
       const behind = baseDelta > 0 ? dist < 0 : baseDelta < 0 ? dist > 0 : false;
       if (directional && behind && !stickyKeys?.has(refLineKey(ref))) continue;
@@ -151,7 +151,7 @@ export function snapRect(
 }
 
 /**
- * 缩放吸附：只有被拖动的边参与（docs/06 §3）。
+ * 缩放吸附：只有被拖动的边参与（docs/03-render-and-interaction/snapping-and-refline.md）。
  * dir 为手柄方向（如 'nw'/'e'）；返回调整后的矩形与命中线。
  * 取阈值内最近的**有效**线（吸附后尺寸 ≥ minSize）：中心线参与后，最近线可能
  * 近到把尺寸压过 minSize——跳过它回退到次近有效线，而不是整轴放弃吸附。

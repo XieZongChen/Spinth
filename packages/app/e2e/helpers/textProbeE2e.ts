@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-/** 文本编辑 E2E 公共探针 helper（specs/split-large-files §5.3）：
+/** 文本编辑 E2E 公共探针 helper（docs/01-architecture/conventions.md）：
  *  直返数据（evaluate 结果结构化克隆——函数/闭包传不出来，同「丢 getter」铁律族）。 */
 
 export async function textOf(page: Page, type: string): Promise<string | undefined> {
@@ -17,7 +17,7 @@ export async function textOf(page: Page, type: string): Promise<string | undefin
 
 export async function centerOf(page: Page, type: string): Promise<{ x: number; y: number }> {
   return page.evaluate((t) => {
-    // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
+    // 公开面（toScreenPoint）与调试面拆两个断言（docs/01-architecture/overview.md）
     const pub = (
       window as unknown as {
         __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };

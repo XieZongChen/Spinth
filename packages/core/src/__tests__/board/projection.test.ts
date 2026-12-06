@@ -10,10 +10,10 @@ import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import { projectIncremental } from '../../base/projection';
 
 /**
- * observe→toJSON 增量投影（docs/16 §4，4.8 P2）：
+ * observe→toJSON 增量投影（docs/03-render-and-interaction/performance.md，4.8 P2）：
  * 单字段变更 partial 只含该字段；rect 展开四键；mind root 丢弃；pen points 转 plain array。
  */
-describe('projectIncremental（docs/16 §4）', () => {
+describe('projectIncremental（docs/03-render-and-interaction/performance.md）', () => {
   function makeShape() {
     const doc = new Y.Doc();
     const processor = new DataProcessor(doc);

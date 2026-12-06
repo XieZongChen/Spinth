@@ -24,7 +24,7 @@ import {
 const ZERO_RECT: IRect = { x: 0, y: 0, width: 0, height: 0 };
 
 /**
- * 生命线标签编辑协作者（specs/sequence-diagram §3.7，FRAME 标题编辑器同款）：
+ * 生命线标签编辑协作者（docs/04-widgets-and-diagrams/sequence-diagram.md，FRAME 标题编辑器同款）：
  * plain 内核（textarea）生命周期在 PlainTextKernel，本类只声明标签的编辑事实——
  * 标签文字区几何（世界坐标实时求值）、居中单行、Enter 恒提交、空标签 keep
  * （头框不随文字删除）、落库清洗（连续空白折一 + trim + 截 64 字素，SYMBOL 口径）。

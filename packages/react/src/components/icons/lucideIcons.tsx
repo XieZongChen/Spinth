@@ -76,7 +76,7 @@ export const LUCIDE_ICONS: Record<LucideIconName, LucideIcon> = {
   expand: ChevronsUpDown,
   tree: ListTree,
   frame: Frame,
-  // 时序图 actor 头（specs/sequence-diagram §8.2「头部样式」的小人选项）
+  // 时序图 actor 头（docs/04-widgets-and-diagrams/sequence-diagram.md「头部样式」的小人选项）
   'sequence-actor': PersonStanding,
   orgchart: Network,
   undo: Undo2,

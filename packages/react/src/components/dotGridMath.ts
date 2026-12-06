@@ -1,5 +1,5 @@
 /**
- * 点阵背景的网格数学（docs/03 §6）——纯函数抽离以便单测（质量护栏补强）。
+ * 点阵背景的网格数学（docs/03-render-and-interaction/render-engine.md）——纯函数抽离以便单测（质量护栏补强）。
  * 模型与语义见 DotGrid 组件头注；本模块只做「缩放 + 可视世界矩形 → 平铺参数」推导。
  */
 
@@ -22,7 +22,7 @@ export interface IGridTransform {
 
 import { GRID_SPACING } from '@spinth/core';
 
-/** 网格步长单源在 @spinth/core（specs/flowchart-closeout §9.2：与网格吸附量化
+/** 网格步长单源在 @spinth/core（docs/04-widgets-and-diagrams/flowchart.md：与网格吸附量化
  *  同相位——点中心 ≡ 0 (mod 16)，量化落点压在点上） */
 export const BASE_WORLD_SPACING = GRID_SPACING;
 export const MIN_SCREEN_SPACING = 12;

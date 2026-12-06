@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ViewportZoom } from '../../../platform/viewport/viewportZoom';
 
 /**
- * 缩放收尾语义（docs/16 §7、CI 实测）：
+ * 缩放收尾语义（docs/03-render-and-interaction/performance.md、CI 实测）：
  * pixi-viewport 的 Animate 是收敛式插值，慢环境下停在离目标 1.6%~3% 的残差
  * （CI 实测 1.3934 vs 1.44）。缩放次数、HUD 与 LOD 都按精确倍数解读，
  * 因此动画收尾必须把 scale 对齐到目标值；immediate 路径本就精确。

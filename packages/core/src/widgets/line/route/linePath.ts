@@ -2,7 +2,7 @@ import type { IRect } from '../../../common/geometry';
 import type { IPt } from './lineMathTypes';
 import { clipSegmentToRect, pathLength, segmentDirection } from './lineGeometry';
 
-/** 连线路径域（docs/08 §4/§6）：视图语义路径（effectivePath）/ 视觉端点收缩 /
+/** 连线路径域（docs/03-render-and-interaction/connectors-and-routing.md）：视图语义路径（effectivePath）/ 视觉端点收缩 /
  *  曲线线型 / ratio 定位与反算 / 镂空与虚线切分。依赖 lineGeometry 的裁剪、
  *  长度度量与段方向。 */
 
@@ -51,7 +51,7 @@ export function insetEnds(pts: readonly IPt[], gap: number): IPt[] {
   return out;
 }
 
-/** 非对称端点收缩（箭头尾退让，specs/uml-er.md §2.3）：只用于线身渲染路径。
+/** 非对称端点收缩（箭头尾退让，docs/04-widgets-and-diagrams/uml-class-and-er.md）：只用于线身渲染路径。
  *  默认每端最多收到首/末段长、不越相邻拐点；`crossCorners` 供曲线 flatten
  *  采样路径沿折线逐段退让（采样弦短，按首段钳制会退让不足、空心箭头穿线）。 */
 const INSET_EPS = 1e-6;
@@ -159,7 +159,7 @@ export function insetPathEndsAsym(
 }
 
 // ---------------------------------------------------------------------------
-// 曲线线型（docs/08 §4，参考图三 S 形）：三次贝塞尔
+// 曲线线型（docs/03-render-and-interaction/connectors-and-routing.md，参考图三 S 形）：三次贝塞尔
 // ---------------------------------------------------------------------------
 
 /** 控制臂长系数：控制点距端点的距离 = 两端距 × 0.4（视觉拍板：S 弯平滑不过垂） */
@@ -206,7 +206,7 @@ export function flattenCurve(ctrl: readonly [IPt, IPt, IPt, IPt], samples = 24):
 }
 
 // ---------------------------------------------------------------------------
-// 路径度量：ratio 定位 / 反算（线上文字，docs/08 §6）
+// 路径度量：ratio 定位 / 反算（线上文字，docs/03-render-and-interaction/connectors-and-routing.md）
 // ---------------------------------------------------------------------------
 
 /** ratio（0~1）→ 路径上点及其行进方向（文字锚定用） */
@@ -232,7 +232,7 @@ export function pointAtRatio(pts: IPt[], ratio: number): { point: IPt; dir: IPt 
   return { point: { ...pts[pts.length - 1]! }, dir: { x: 1, y: 0 } };
 }
 
-/** 路径上离 p 最近点 → ratio（双击位置反算，docs/08 §6） */
+/** 路径上离 p 最近点 → ratio（双击位置反算，docs/03-render-and-interaction/connectors-and-routing.md） */
 export function ratioAtPoint(pts: IPt[], p: IPt): number {
   const total = pathLength(pts);
   if (total === 0) return 0.5;
@@ -260,7 +260,7 @@ export function ratioAtPoint(pts: IPt[], p: IPt): number {
 // ---------------------------------------------------------------------------
 
 /**
- * 挖空切分：路径中与矩形相交的部分剔除（线上文字镂空，docs/08 §6）。
+ * 挖空切分：路径中与矩形相交的部分剔除（线上文字镂空，docs/03-render-and-interaction/connectors-and-routing.md）。
  * 返回若干条连续可见折线（顺序保持；段全在矩形内时整段剔除）。
  */
 export function slicePathExcludingRect(pts: IPt[], rect: IRect): IPt[][] {

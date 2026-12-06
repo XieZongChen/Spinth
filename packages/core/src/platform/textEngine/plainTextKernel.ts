@@ -2,15 +2,15 @@ import { Disposable } from '../../base/disposable';
 import type { IEditSessionDescriptor, IPlainEditorStyle, IViewportService } from '../../types';
 
 /**
- * plain 编辑内核（docs/17 §3）：裸 textarea 的生命周期泛化——自
+ * plain 编辑内核（docs/03-render-and-interaction/text-and-editing.md）：裸 textarea 的生命周期泛化——自
  * MindNodeEditor 上收（创建/定位缩放/34ms 节流/flush/销毁/blur 落库）。
  * 键位先经 descriptor.onPlainKeyDown 裁决（mind 的 Tab 建子/Enter 提交/Cmd±），
  * 未消费的 Esc 由内核默认 discard 退出。与 pixi Text 逐像素对齐：
  * lineHeight 用像素值（IPlainEditorStyle.lineHeightPx——pixi Text 未设
- * lineHeight 时按 fontSize 度量，倍数行高会在编辑瞬间重影，docs/11 §8）。
+ * lineHeight 时按 fontSize 度量，倍数行高会在编辑瞬间重影，docs/04-widgets-and-diagrams/tree-diagrams.md）。
  */
 
-/** 输入即落库节流（docs/07 §7：34ms——与 html 内核同款，EditingService 单源） */
+/** 输入即落库节流（docs/03-render-and-interaction/text-and-editing.md：34ms——与 html 内核同款，EditingService 单源） */
 const PLAIN_WRITE_THROTTLE_MS = 34;
 
 export class PlainTextKernel extends Disposable {
@@ -163,7 +163,7 @@ export class PlainTextKernel extends Disposable {
   }
 
   /** 输入即落库（节流 34ms）。落库后重新同步编辑器位置：文本变长会改变节点
-   *  尺寸（树自动重排），编辑器要跟着走——getRect 可重复求值（docs/17 §2） */
+   *  尺寸（树自动重排），编辑器要跟着走——getRect 可重复求值（docs/03-render-and-interaction/text-and-editing.md） */
   private flushWrite(): void {
     const session = this.session;
     if (!session || !this.dirty) return;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Graphics } from 'pixi.js';
 import { StickyVm } from '../../../widgets/sticky/stickyVm';
 
-/** 便签编辑期节能早退（docs/17——编辑器 DOM 独占视觉，与 SHAPE 同模式） */
+/** 便签编辑期节能早退（docs/03-render-and-interaction/text-and-editing.md——编辑器 DOM 独占视觉，与 SHAPE 同模式） */
 
 const state = {
   id: 'k1',
@@ -49,7 +49,7 @@ describe('stickyVm setTextEditing 编辑期节能早退', () => {
   });
 });
 
-describe('stickyVm 纯平移快速路径（docs/16——此前便签连拖动都全量重画）', () => {
+describe('stickyVm 纯平移快速路径（docs/03-render-and-interaction/performance.md——此前便签连拖动都全量重画）', () => {
   it('纯平移：docDisplay 引用不变（复用不重建）+ 位置更新', () => {
     const vm = new StickyVm(null);
     vm.setState({ ...state });

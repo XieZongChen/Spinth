@@ -1,5 +1,5 @@
 /**
- * 组织架构正交总线连线（specs/tree-diagrams §6.4）：
+ * 组织架构正交总线连线（docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * 父底中心 → 竖线到 midY → 水平母线到子 x → 竖线到子顶中心。
  * 同 x（单子/居中）时共线退化 = 一条竖线（orthogonalPath 自动处理）。
  * 线色统一 ORG_LINE（对比度护栏见 orgStyleContrast.test）。

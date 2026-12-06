@@ -16,7 +16,7 @@ import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * LifelineVm 渲染 / 命中 / 探针（specs/sequence-diagram §3.3 / §3.5 / §3.6，
+ * LifelineVm 渲染 / 命中 / 探针（docs/04-widgets-and-diagrams/sequence-diagram.md，
  * 轴锚点 §3.2 / §4.1）。
  * 世界矩形 (200,100,120,520)：头框 y 100…136，轴 x = 260、y 136…620。
  */

@@ -9,7 +9,7 @@ import {
   STORAGE_WARN_RATIO,
 } from '../../../platform/storage/storageMath';
 
-describe('存储配额纯函数（docs/02 §6.1）', () => {
+describe('存储配额纯函数（docs/02-data-and-storage/data-engine.md）', () => {
   it('normalizeBytes：非数/NaN/负数 → null，合法值原样返回', () => {
     expect(normalizeBytes(undefined)).toBeNull();
     expect(normalizeBytes(null)).toBeNull();

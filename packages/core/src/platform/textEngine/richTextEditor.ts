@@ -7,11 +7,11 @@ import type { IViewportService } from '../../types';
 import { defaultTextColor } from './theme';
 
 /**
- * 三态文本编辑器（docs/07 §2/§3）：preview / select / edit。
+ * 三态文本编辑器（docs/03-render-and-interaction/text-and-editing.md）：preview / select / edit。
  *
  * preview：销毁 DOM，纯 PIXI（DocDisplay）渲染——本类不参与，由 TextVm 编排。
  * select/edit：全局唯一 DOM 容器承载 TipTap，CSS transform 复刻视口矩阵与
- * 控件位置对齐（docs/07 §3 坐标同步公式）；select 态 DOM 透明只承接键盘。
+ * 控件位置对齐（docs/03-render-and-interaction/text-and-editing.md 坐标同步公式）；select 态 DOM 透明只承接键盘。
  *
  * 撤销统一走 Yjs：编辑器内 Cmd+Z 交由外部 history（onKeyDown 转发）。
  */
@@ -45,7 +45,7 @@ export interface IEditorAttachStyle {
    *  跳过、focus() 会恢复旧选区（LINE 二次编辑「蓝色选区块残留」根因） */
   cursor?: 'keep' | 'end';
   frame?: IEditorFrameStyle;
-  /** 控件旋转角（弧度，docs/05 §8）：编辑框随旋转——定位点转世界、transform
+  /** 控件旋转角（弧度，docs/03-render-and-interaction/selection-and-transform.md）：编辑框随旋转——定位点转世界、transform
    *  加 rotate；缺省 0（未旋转零变化） */
   rotation?: number;
   /** 高度：content（默认）= 内容撑起；fixed = worldRect.height×scale 显式
@@ -74,7 +74,7 @@ export class RichTextEditor extends Disposable {
     private callbacks: IRichTextEditorCallbacks,
   ) {
     super();
-    // 全局唯一容器（docs/07 §3）
+    // 全局唯一容器（docs/03-render-and-interaction/text-and-editing.md）
     let container = document.getElementById(CONTAINER_ID);
     if (!container) {
       container = document.createElement('div');
@@ -94,7 +94,7 @@ export class RichTextEditor extends Disposable {
     this.editor = new Editor({
       element: this.dom,
       // TipTap v3：history 独立为 @tiptap/extension-history；此处不装 =
-      // 撤销走外部 Yjs UndoManager（docs/07 §3 契约）
+      // 撤销走外部 Yjs UndoManager（docs/03-render-and-interaction/text-and-editing.md 契约）
       extensions: [StarterKit.configure({ undoRedo: false }), TextStyle, Color],
       content: '',
       editable: false,
@@ -109,7 +109,7 @@ export class RichTextEditor extends Disposable {
       this.viewport.vpBounds$.subscribe(() => this.syncTransform()),
     );
 
-    // 点击编辑器外部 = 退出编辑（docs/07 §2 三态契约；捕获阶段先于画布交互）
+    // 点击编辑器外部 = 退出编辑（docs/03-render-and-interaction/text-and-editing.md 三态契约；捕获阶段先于画布交互）
     const onDocPointerDown = (e: PointerEvent): void => {
       if (this.lastMode !== 'edit') return;
       if (e.target instanceof Node && this.dom.contains(e.target)) return;
@@ -147,7 +147,7 @@ export class RichTextEditor extends Disposable {
   ): void {
     const scale = this.viewport.vpScale$.value;
     // fixed 容器挂在 body 上 → 必须换算到页面坐标（toScreen 是画布局部坐标）。
-    // 旋转件（docs/05 §8）：topleft 定位点 = 局部左上绕中心旋转 θ 的世界位
+    // 旋转件（docs/03-render-and-interaction/selection-and-transform.md）：topleft 定位点 = 局部左上绕中心旋转 θ 的世界位
     // （transform origin 0 0，元素绕该点随转）；center 锚定中心即旋转中心不动
     const theta = style.rotation ?? 0;
     let anchorWorld = { x: worldRect.x, y: worldRect.y };

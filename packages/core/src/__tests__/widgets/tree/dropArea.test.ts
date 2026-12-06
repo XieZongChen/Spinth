@@ -31,7 +31,7 @@ function make(
   });
 }
 
-describe('DropArea 三层热区（docs/11 §6，几何对齐既有设计 dropArea.ts）', () => {
+describe('DropArea 三层热区（docs/04-widgets-and-diagrams/tree-diagrams.md，几何对齐既有设计 dropArea.ts）', () => {
   it('current 带（节点本体内）→ 兄弟位 before/after（按 current 中线）', () => {
     const area = make();
     expect(area.hitTest({ x: 140, y: 105 })?.target).toEqual({

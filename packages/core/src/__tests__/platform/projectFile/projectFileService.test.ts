@@ -8,7 +8,7 @@ import { ProjectFileService } from '../../../platform/projectFile/projectFileSer
 import { ProjectFileError } from '../../../platform/projectFile/projectFileError';
 import { buildProject, widgetMap } from '../../helpers/projectFileFixtures';
 
-/** ProjectFileService（docs/20 §5.2）：ready/dispose 门卫、依赖注入、flush warning */
+/** ProjectFileService（docs/02-data-and-storage/project-file.md）：ready/dispose 门卫、依赖注入、flush warning */
 
 let seq = 0;
 const nextDocId = (): string => `svc${(seq++).toString(36)}`;

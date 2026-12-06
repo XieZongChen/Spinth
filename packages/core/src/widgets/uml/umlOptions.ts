@@ -1,7 +1,7 @@
 import type { IActionBarOption, FrameData } from '../../types';
 import type { ILineDrawPolicy } from '../line/anchor/lineAxisAnchor';
 
-/** UML / ER 工具的种类与选项（specs/uml-er §5）：工具坞三组菜单、kind 记忆与
+/** UML / ER 工具的种类与选项（docs/04-widgets-and-diagrams/uml-class-and-er.md）：工具坞三组菜单、kind 记忆与
  *  拉线策略单源。UmlService 只按本表转发，不硬编码关系样式。 */
 
 export const UML_ELEMENT_KINDS = ['class', 'interface', 'entity', 'package'] as const;
@@ -51,7 +51,7 @@ export const ER_RELATION_OPTIONS: IActionBarOption[] = [
   { id: 'er-n-m', label: 'N:M', text: 'N:M' },
 ];
 
-/** 包 = 容器预设（specs/uml-er §5.1）：离开 uml / 切走 package 时必须清空 */
+/** 包 = 容器预设（docs/04-widgets-and-diagrams/uml-class-and-er.md）：离开 uml / 切走 package 时必须清空 */
 export const UML_PACKAGE_PRESET = (): Partial<FrameData> => ({
   title: 'package',
   fill: 'none',

@@ -21,7 +21,7 @@ import { danglingLineIds } from '../../widgets/line/linePrune';
  * ctx 是宿主 BoardSDK 的窄引用（服务字段直读——组装完成即非空，访问式与原
  * 门面 optional chaining 等价）。
  * 对齐/分布/微移族在 alignCommands.ts、PNG 导出在 exportCommand.ts
- * （specs/api-surface Step 4）——本类只留委托与剩余命令；实现导入带 Impl
+ * （docs/01-architecture/overview.md Step 4）——本类只留委托与剩余命令；实现导入带 Impl
  * 后缀，避免与同名委托方法混淆（防未来重构误递归）。
  */
 export class BoardCommands {
@@ -30,14 +30,14 @@ export class BoardCommands {
   constructor(private ctx: IBoardCommandHost) {}
 
   /** 主题切换（app 壳 theme.ts 的 applyTheme 时机调用——core 默认文字色随之；
-   *  refreshAll 强制重画，textVm 以主题版本守卫判定全量重建，docs/17 C2） */
+   *  refreshAll 强制重画，textVm 以主题版本守卫判定全量重建，docs/03-render-and-interaction/text-and-editing.md C2） */
   setTheme(theme: 'light' | 'dark'): void {
     setTextTheme(theme);
     this.ctx.vmEngine?.refreshAll();
   }
 
   setCursorMode(mode: CursorMode): void {
-    // 只读钳制（docs/21 §4）：宿主可编程调写工具时落为 cursor，视图工具
+    // 只读钳制（docs/02-data-and-storage/multi-tab-and-readonly.md）：宿主可编程调写工具时落为 cursor，视图工具
     // （cursor/hand）放行——否则 UI 宣称"可以画"（ToolGhost/二级菜单）而
     // viewport 已丢弃全部指针。无 viewport（未组装/桩）不钳制；空格临时抓手
     // 走 ViewportService 内部直调，不经此闸门
@@ -58,7 +58,7 @@ export class BoardCommands {
     this.ctx.shapeService?.setDefaultShapeType(t);
   }
 
-  /** 工具坞二级菜单聚合写通道（按工具+参数分发到各 service setter，docs/04 §2；
+  /** 工具坞二级菜单聚合写通道（按工具+参数分发到各 service setter，docs/04-widgets-and-diagrams/widget-system.md；
    *  线宽笔宽批起一工具多参数——嵌套键分发） */
   setDefaultToolOption(tool: CursorMode, key: string, id: string): void {
     if (tool === 'shape' && key === 'type')
@@ -86,14 +86,14 @@ export class BoardCommands {
     else if (tool === 'eraser' && key === 'size') this.ctx.eraserService?.setRadius(Number(id));
   }
 
-  /** 网格吸附开关（specs/flowchart-closeout §9.2）：视图偏好——不写文档、
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好——不写文档、
    *  不受只读态限制（只读可开关）；持久化由组装层订阅写 localStorage */
   setGridSnap(on: boolean): void {
     this.ctx.gridSnap?.setEnabled(on);
   }
 
   /**
-   * 清理悬空连线（specs/flowchart-closeout §7.6，G-09）：删「恰好一端
+   * 清理悬空连线（docs/04-widgets-and-diagrams/flowchart.md，G-09）：删「恰好一端
    *  nodeId === null」的线（删锚定节点遗留的断头线）；纯自由线（两端均
    *  null）是合法图元不清。单事务批量删除 = 一步撤销；返回删除条数。
    */
@@ -119,7 +119,7 @@ export class BoardCommands {
       this.ctx.engine?.setWriteEnabled(true);
       return;
     }
-    // 只读降级序列（docs/21 §4）——顺序本身是语义：
+    // 只读降级序列（docs/02-data-and-storage/multi-tab-and-readonly.md）——顺序本身是语义：
     // ① 退编辑会话：开着编辑器转只读会留下可输入的 DOM 而命令层已全禁，
     //    先 flush 收口（可能刚产生一次文本提交，必须先于⑤的拒写）
     this.ctx.editingService?.exitActive();
@@ -144,7 +144,7 @@ export class BoardCommands {
     //    （元素菜单的写项在只读下全 no-op，开着只剩死按钮）
     this.ctx.selector?.setSelected([]);
     this.ctx.contextMenu?.close();
-    // ⑤ 磁盘兜底最后联动（docs/21 §4）：UI 闸门 + writeEnabled 拒写同时生效
+    // ⑤ 磁盘兜底最后联动（docs/02-data-and-storage/multi-tab-and-readonly.md）：UI 闸门 + writeEnabled 拒写同时生效
     this.ctx.engine?.setWriteEnabled(false);
   }
 
@@ -190,7 +190,7 @@ export class BoardCommands {
     this.ctx.selector?.removeSelected();
   }
 
-  // ---- 脑图节点（MindAddButtons / 快捷键共用入口，docs/11 §8） ----
+  // ---- 脑图节点（MindAddButtons / 快捷键共用入口，docs/04-widgets-and-diagrams/tree-diagrams.md） ----
 
   /** 建子节点并聚焦；根下 direction 决定侧向（Tab 不传 = 默认右侧） */
   mindAddChild(direction?: 'left' | 'right'): void {
@@ -246,17 +246,17 @@ export class BoardCommands {
     this.ctx.layer?.apply('backward');
   }
 
-  /** 键盘微移（docs/09 §2）——实现在 alignCommands.ts（specs/api-surface Step 4） */
+  /** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）——实现在 alignCommands.ts（docs/01-architecture/overview.md Step 4） */
   nudgeSelected(dx: number, dy: number, _shift: boolean): void {
     nudgeSelectedImpl(this.ctx, dx, dy, _shift);
   }
 
-  /** 多选几何命令：对齐六向（docs/05 §7）——实现在 alignCommands.ts */
+  /** 多选几何命令：对齐六向（docs/03-render-and-interaction/selection-and-transform.md）——实现在 alignCommands.ts */
   alignSelection(mode: AlignMode): void {
     alignSelectionImpl(this.ctx, mode);
   }
 
-  /** 导出 PNG（docs/03 §8）——实现在 exportCommand.ts */
+  /** 导出 PNG（docs/03-render-and-interaction/render-engine.md）——实现在 exportCommand.ts */
   exportPNG(mode: 'selection' | 'canvas'): void {
     exportPNGImpl(this.ctx, mode);
   }
@@ -266,7 +266,7 @@ export class BoardCommands {
     distributeSelectionImpl(this.ctx, axis);
   }
 
-  /** 编组（docs/18 §3.1）：Mod+G / ActionBar「编组」入口；≥2 全可组才建 */
+  /** 编组（docs/03-render-and-interaction/selection-and-transform.md）：Mod+G / ActionBar「编组」入口；≥2 全可组才建 */
   canGroupSelection(): boolean {
     return this.ctx.group?.canGroupSelection() ?? false;
   }
@@ -276,7 +276,7 @@ export class BoardCommands {
     this.ctx.group?.groupSelection();
   }
 
-  /** 解组（docs/18 §3.2）：Mod+Shift+G；选中集涉及任一组即整组解 */
+  /** 解组（docs/03-render-and-interaction/selection-and-transform.md）：Mod+Shift+G；选中集涉及任一组即整组解 */
   canUngroupSelection(): boolean {
     return this.ctx.group?.canUngroupSelection() ?? false;
   }
@@ -286,8 +286,8 @@ export class BoardCommands {
     this.ctx.group?.ungroupSelection();
   }
 
-  /** 参与集 + 组折叠（docs/18 §5，ActionBar 多选禁用态消费）——实现在
-   *  alignCommands.ts（specs/api-surface Step 4 后仍是本类公开方法） */
+  /** 参与集 + 组折叠（docs/03-render-and-interaction/selection-and-transform.md，ActionBar 多选禁用态消费）——实现在
+   *  alignCommands.ts（docs/01-architecture/overview.md Step 4 后仍是本类公开方法） */
   collectCollapsedParticipants(): ICollapsedPart<IAlignParticipant>[] {
     return collectCollapsedParticipantsImpl(this.ctx);
   }
@@ -317,7 +317,7 @@ export class BoardCommands {
     this.ctx.contextMenu?.close();
   }
 
-  /** 键盘打开右键菜单（specs/a11y-closeout §5.6——Shift+F10/Menu 的命令面） */
+  /** 键盘打开右键菜单（docs/05-ui-and-platform/typography-and-a11y.md——Shift+F10/Menu 的命令面） */
   openContextMenuFromKeyboard(): void {
     this.ctx.contextMenu?.openFromKeyboard();
   }

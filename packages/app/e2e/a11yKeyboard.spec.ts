@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { probe } from './helpers/widgetProbeE2e';
 
 /**
- * 键盘协议 E2E（specs/a11y-closeout §5.8）：菜单遍历/触发、
+ * 键盘协议 E2E（docs/05-ui-and-platform/typography-and-a11y.md）：菜单遍历/触发、
  * Esc 不触发全局清选区、Shift+F10 键盘打开、菜单期快捷键闸门、Tab 序
  * （工具坞单停靠）。定位只用 data-spinth-* / role。
  */
@@ -99,7 +99,7 @@ test('菜单期快捷键闸门：菜单开着按 Delete 不删选中（D3）', a
   await expect(menu).toBeVisible();
 });
 
-// 宿主浮层闸门（specs/a11y-closeout §13.5-1）：与右键菜单同源并入 filter，
+// 宿主浮层闸门（docs/05-ui-and-platform/typography-and-a11y.md）：与右键菜单同源并入 filter，
 // 面板根节点 data-spinth-ui-modal 标记 ⟺ 打开。点顶栏按钮本身会让建件残留的
 // 内联编辑器失焦落库——之后 Delete 静默的唯一来源就是浮层闸门（防假绿）。
 test('宿主浮层闸门：项目菜单开着 Delete/方向键全静默（§13.5-1）', async ({ page }) => {
@@ -210,7 +210,7 @@ test('Tab 序：8 次内达 stage；工具坞单停靠；ProjectMenu 方向键�
   await expect(pm).toBeHidden();
 });
 
-test.describe('W4 屏读语义（specs/a11y-closeout §8）', () => {
+test.describe('W4 屏读语义（docs/05-ui-and-platform/typography-and-a11y.md）', () => {
   test('画布宿主语义：application + 白板描述 + 帮助文本；canvas 隐藏；菜单关后无残留 menuitem', async ({
     page,
   }) => {
@@ -293,7 +293,7 @@ test.describe('W4 屏读语义（specs/a11y-closeout §8）', () => {
     await expect(announcer).toHaveText('当前工具：容器');
     await page.keyboard.press('o');
     await expect(announcer).toHaveText('当前工具：组织架构');
-    // 时序图（specs/sequence-diagram）：快捷键 Q 同样走播报
+    // 时序图（docs/04-widgets-and-diagrams/sequence-diagram.md）：快捷键 Q 同样走播报
     await page.keyboard.press('q');
     await expect(announcer).toHaveText('当前工具：时序图');
   });

@@ -1,4 +1,4 @@
-/** UML 时序图 E2E——组合片段（FRAME 预设）与分隔线（specs/sequence-diagram §11.2
+/** UML 时序图 E2E——组合片段（FRAME 预设）与分隔线（docs/04-widgets-and-diagrams/sequence-diagram.md
  *  Q-12 及分隔线用例）；追加 Q-13 的片段内建原场景。片段 / 分隔线一律经 UI 手势创建
  *  （时序图工具 → 二级菜单选种类）；落库断言读 model.toJSON() 文档真值。 */
 import { expect, test, type Page } from '@playwright/test';

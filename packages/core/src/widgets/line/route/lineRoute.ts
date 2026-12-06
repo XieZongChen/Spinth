@@ -3,7 +3,7 @@ import type { IRect } from '../../../common/geometry';
 import type { IPt, JoinDir } from './lineMathTypes';
 import { JOIN_DIRS, pathLength, segmentIntersectsRect } from './lineGeometry';
 
-/** ELBOWED 正交路由（docs/08 §4 候选走廊法）：走廊生成 / 候选过滤 / 择优 /
+/** ELBOWED 正交路由（docs/03-render-and-interaction/connectors-and-routing.md 候选走廊法）：走廊生成 / 候选过滤 / 择优 /
  *  绕行兜底 / 拐点整理 / pinned 保形。依赖 lineGeometry 的法向表与长度度量。 */
 
 // 走廊/圆角常量单源在 lineGeometry（route 与 selfLoop 共用且 lineRouteSelfLoop
@@ -43,7 +43,7 @@ function pathClear(
 }
 
 /**
- * 锚定端最短进入段（docs/08 §4）：锚定端的进入段（首段/末段）此前按
+ * 锚定端最短进入段（docs/03-render-and-interaction/connectors-and-routing.md）：锚定端的进入段（首段/末段）此前按
  * 2× 开箭头长（ARROW_LEN=10）定 20——短于此箭头比线段还长、视觉挤压。
  * 4.6 空心/ER 箭头尾退最长 20；路由下限保持 20 不改（短进入段由渲染侧
  * insetPathEndsAsym 钳制），避免改变既有路由结果。
@@ -65,7 +65,7 @@ function approachOk(path: IPt[], startJoin: JoinDir | null, endJoin: JoinDir | n
 }
 
 /**
- * 贴边检测（docs/08 §4）：水平段与障碍顶/底边**重合**、
+ * 贴边检测（docs/03-render-and-interaction/connectors-and-routing.md）：水平段与障碍顶/底边**重合**、
  * 或垂直段与左/右边重合（±eps 且区间重叠）→ 连线压着形状边框走，视觉上
  * 与边框融合。发生在「A 的出线走廊高度恰好等于另一形状的边线高度」时——
  * 穿模检查放行（只贴边不进入），故与 pathClear 同级降权。
@@ -127,7 +127,7 @@ export function mergeCollinear(pts: IPt[]): IPt[] {
 }
 
 /**
- * 拐点吸附（docs/08 §4）：小于 min 的「抖动拐」对齐到较长段后拉直。
+ * 拐点吸附（docs/03-render-and-interaction/connectors-and-routing.md）：小于 min 的「抖动拐」对齐到较长段后拉直。
  * 仅处理全内部的四点组（p0/p3 改的是各自纵向段的走线，锚点首尾不动）：
  * H-(tiny V)-H → 四点对齐到较长 H 段的 y；V-(tiny H)-V → 对齐较长 V 段的 x。
  * 正交性保持：被改的外侧点所在段与被改轴平行（沿自身方向滑动）。
@@ -171,13 +171,13 @@ export interface IRouteElbowOptions {
   /** 锚定节点包围盒（避让；自由端为 null） */
   startNode?: IRect | null;
   endNode?: IRect | null;
-  /** 第三方障碍（specs/flowchart-closeout §8.2，G-06）：只参与穿模过滤、不参与
+  /** 第三方障碍（docs/04-widgets-and-diagrams/flowchart.md，G-06）：只参与穿模过滤、不参与
    *  走廊/绕行候选生成；首末段豁免仍只对 startNode/endNode 生效 */
   obstacles?: IRect[];
 }
 
 /**
- * ELBOWED 正交路由（docs/08 §4 候选走廊法）：
+ * ELBOWED 正交路由（docs/03-render-and-interaction/connectors-and-routing.md 候选走廊法）：
  * 1. 两端沿 join 方向外扩 margin 生成走廊点 s1/e1（自由端取朝向对方的主轴方向）；
  * 2. 候选中转 = 两轴交点（2 种）+ 同侧对开时的中线走廊；
  * 3. 过滤：任一段不穿过两端节点（内缩语义，锚点边界接触放行）；
@@ -287,7 +287,7 @@ export function routeElbow(opts: IRouteElbowOptions): IPt[] {
 }
 
 // ---------------------------------------------------------------------------
-// 第三方避障收集（specs/flowchart-closeout §8.2，G-06）
+// 第三方避障收集（docs/04-widgets-and-diagrams/flowchart.md，G-06）
 // ---------------------------------------------------------------------------
 
 /** 避障包围盒外扩（两端点外扩 120 世界 px） */
@@ -301,7 +301,7 @@ interface IObstacleVmSource {
     id: string;
     type: string;
     getHostGeom(): { rect: IRect; rotation: number };
-    /** 避障豁免探针（specs/network-diagram §5.2）：false = 不入障碍集合
+    /** 避障豁免探针（docs/04-widgets-and-diagrams/symbols-and-network.md）：false = 不入障碍集合
      *  （无填充标注/区域框）；缺省 = 视为障碍。读 vm state，不碰 model
      *  投影——本函数在拖拽/重排热路径按线×候选逐帧调用 */
     isRouteObstacle?(): boolean;
@@ -309,7 +309,7 @@ interface IObstacleVmSource {
 }
 
 /**
- * 第三方避障收集（单源，specs/flowchart-closeout §11.2）：两端点外扩
+ * 第三方避障收集（单源，docs/04-widgets-and-diagrams/flowchart.md）：两端点外扩
  * OBSTACLE_PAD 的包围盒 → 空间索引取候选 → 排除 LINE/PEN 与两端节点 →
  * 旋转件保守外接（rotatedRectBounds）→ 按中心到两端中点距离升序取前
  * MAX_OBSTACLES。消费方：LineAnchorFollow（reattach/previewFollow/reroute）、
@@ -335,7 +335,7 @@ export function collectRouteObstacles(
   for (const vm of vmEngine.getVmsInRect(box)) {
     if (vm.type === 'LINE' || vm.type === 'PEN') continue;
     if (vm.id === startId || vm.id === endId) continue;
-    // 无填充 SHAPE 豁免（specs/network-diagram §5.2）：只描边无遮挡实体，
+    // 无填充 SHAPE 豁免（docs/04-widgets-and-diagrams/symbols-and-network.md）：只描边无遮挡实体，
     // 线从标注/区域框上穿过比绕行更符合直觉；缺省（无该探针）视为障碍
     if (vm.isRouteObstacle?.() === false) continue;
     const g = vm.getHostGeom();
@@ -349,13 +349,13 @@ export function collectRouteObstacles(
   return cands.slice(0, MAX_OBSTACLES).map((c) => c.rect);
 }
 
-// 自环路由已拆至 lineRouteSelfLoop（specs/flowchart-closeout §23：<400 行铁律；
+// 自环路由已拆至 lineRouteSelfLoop（docs/04-widgets-and-diagrams/flowchart.md：<400 行铁律；
 // re-export 保旧 import 路径）
 export { routeSelfLoop } from './lineRouteSelfLoop';
 export type { IRouteSelfLoopOptions } from './lineRouteSelfLoop';
 
 /**
- * pinned 路由（docs/08 §10）：用户手滑段后拐点优先——两端锚点重贴
+ * pinned 路由（docs/03-render-and-interaction/connectors-and-routing.md）：用户手滑段后拐点优先——两端锚点重贴
  * （锚定跟随保持连通），中间拐点原样保留（锚定节点移动 U 形不丢）。
  */
 export function pinKeepMiddle(

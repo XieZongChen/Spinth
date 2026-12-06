@@ -5,7 +5,7 @@ import { TEXT_COLOR_PALETTE } from '../../../actionBarOptions';
 import { contrastRatio } from '../../../common/contrast';
 
 /**
- * 符号着色单源测试（specs/symbol-widget §4.4/§9.1）：缺省随主题墨色、显式
+ * 符号着色单源测试（docs/04-widgets-and-diagrams/symbols-and-network.md）：缺省随主题墨色、显式
  * color 优先且不随主题反转（实例数据语义）；色板可达性护栏。
  */
 

@@ -8,7 +8,7 @@ import { LineEndpointDrag } from '../../../widgets/line/handles/lineEndpointDrag
 import { LineSegTextSlide } from '../../../widgets/line/text/lineSegTextSlide';
 
 /**
- * LineService 的装配护栏（specs/sequence-diagram §7.1 前置重构）：
+ * LineService 的装配护栏（docs/04-widgets-and-diagrams/sequence-diagram.md 前置重构）：
  * ① `'line'` 模式注册的处理器就是只读属性 `drawHandlers`——多图元工具的转发者
  *    要拿到同一个对象按当前图元种类分发（一个 CursorMode 只能注册一组处理器）；
  * ② 协作者的释放顺序——`Disposable.dispose` 按登记序正向遍历，协作者构造迁工厂

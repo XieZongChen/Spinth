@@ -5,7 +5,7 @@ import { ViewportPointerInput } from '../../../platform/viewport/viewportPointer
 import type { CursorMode, IPointerEventInfo } from '../../../types';
 
 /**
- * 输入层重放（specs/edge-auto-scroll §7.3 T21-T26）：dispatch 闸门语义与
+ * 输入层重放（docs/03-render-and-interaction/selection-and-transform.md T21-T26）：dispatch 闸门语义与
  * lastMove 快照。node 环境无 window/rAF——stage/canvas/window 全部桩化，
  * move 事件经 bind() 注册到 stage 的 pointermove handler 注入（与生产同路径）。
  */
@@ -70,7 +70,7 @@ function createHarness(): Harness {
   };
 }
 
-describe('viewportPointerInput 重放（specs/edge-auto-scroll T21-T26）', () => {
+describe('viewportPointerInput 重放（docs/03-render-and-interaction/selection-and-transform.md T21-T26）', () => {
   let h: Harness;
   beforeEach(() => {
     h = createHarness();

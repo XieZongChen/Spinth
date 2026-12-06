@@ -1,7 +1,7 @@
 import { useSpinthStore } from '@spinth/react';
 
 /**
- * E2E 只读探针（specs/pwa §11.2、runtime-narrowing §3.7）：`?e2e=1` 时把
+ * E2E 只读探针（docs/05-ui-and-platform/pwa-and-offline.md、runtime-narrowing §3.7）：`?e2e=1` 时把
  * zustand 镜像桥成测试 helper 读取的 window 形状——`__spinth` 只镜像公开面
  * 字段（docState$/persistState$/modelCount），`__spinthDebug.__debug` 只有
  * modelCount；不暴露 engine/viewport/assetStore 等内部面（与 DEV 双句柄形状

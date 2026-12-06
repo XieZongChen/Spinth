@@ -1,4 +1,4 @@
-/** 连线端点 E2E（docs/08 §10）：端点拖拽重锚定/解绑保持原位 */
+/** 连线端点 E2E（docs/03-render-and-interaction/connectors-and-routing.md）：端点拖拽重锚定/解绑保持原位 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createRect } from './helpers/widgetProbeE2e';

@@ -1,4 +1,4 @@
-/** 网络拓扑 E2E（specs/network-diagram §12.1 N-1..N-11）：创建/命名/锚定/
+/** 网络拓扑 E2E（docs/04-widgets-and-diagrams/symbols-and-network.md N-1..N-11）：创建/命名/锚定/
  *  区域编组/避障/无填充豁免/同边多线/撤销/持久化/项目文件往返+PNG/只读。
  *  坐标纪律：断言走 __spinthDebug.__debug 探针
  *  （世界坐标），指针坐标 = 世界 + 顶栏 44。设备批量搭建走 dev 注入 engine
@@ -216,7 +216,7 @@ test('N-2 命名：回车/Esc 均落库（flush 语义）、清空合法；缩�
   ]);
   await page.keyboard.press('v');
 
-  // Esc = 保存退出（flush 尾字后关闭，docs/17 定稿——spec「Esc 不落库」按
+  // Esc = 保存退出（flush 尾字后关闭，docs/03-render-and-interaction/text-and-editing.md 定稿——spec「Esc 不落库」按
   // 实现语义勘误，拍板）：输入后 Esc 落库
   await page.mouse.dblclick(248, 220 + TOP_BAR);
   await page.locator('#spinth-text-layer [contenteditable="true"]').click();
@@ -243,7 +243,7 @@ test('N-2 命名：回车/Esc 均落库（flush 语义）、清空合法；缩�
     .poll(async () => (await symbolsOf(page)).find((s) => s.id === 'n2a')!.label)
     .toBe('核心交换机');
 
-  // 缩窄到 60：渲染单行截断，数据恒存完整文本（specs/symbol-widget §5.4）
+  // 缩窄到 60：渲染单行截断，数据恒存完整文本（docs/04-widgets-and-diagrams/symbols-and-network.md）
   await page.evaluate(() => {
     const d = (
       window as unknown as {
@@ -321,7 +321,7 @@ test('N-4 区域：无填充虚线框 + TEXT 标题 + 设备编组——整体�
   page,
 }) => {
   await engineAdd(page, [
-    // 区域矩形（specs/network-diagram §5.1：fill none + dashed + 宽 1）
+    // 区域矩形（docs/04-widgets-and-diagrams/symbols-and-network.md：fill none + dashed + 宽 1）
     {
       id: 'zone',
       type: 'SHAPE',
@@ -380,7 +380,7 @@ test('N-4 区域：无填充虚线框 + TEXT 标题 + 设备编组——整体�
   );
   expect(new Set(selected)).toEqual(new Set(['zone', 'zone-title', 'n4a', 'n4b']));
 
-  // 建组（docs/18）：四件同 groupId
+  // 建组（docs/03-render-and-interaction/selection-and-transform.md）：四件同 groupId
   await page.keyboard.press('ControlOrMeta+g');
   await page.waitForTimeout(300);
   const states = await vmStates(page);
@@ -405,7 +405,7 @@ test('N-4 区域：无填充虚线框 + TEXT 标题 + 设备编组——整体�
     expect(Math.abs(a.y - b.y - 100)).toBeLessThan(2, `${ids[i]} 位移`);
   }
 
-  // Alt 直选设备（进组，docs/18 §4.2）
+  // Alt 直选设备（进组，docs/03-render-and-interaction/selection-and-transform.md）
   await page.keyboard.down('Alt');
   await page.mouse.click(468, 348 + TOP_BAR); // 移动后 B 图形区中心（避开叠放边界的标签带）
   await page.keyboard.up('Alt');
@@ -575,7 +575,7 @@ test('N-7 同边多线：两条线默认重叠，拖端点分开后各自落库'
         endPort?: number | null;
       }>
     ).sort((a, b) => a.points[0]![0] - b.points[0]![0]);
-  // 默认重叠：同边 0.5 单点——两线起点相同（docs/08 §3）
+  // 默认重叠：同边 0.5 单点——两线起点相同（docs/03-render-and-interaction/connectors-and-routing.md）
   let ls = await lines();
   expect(ls).toHaveLength(2);
   expect(Math.abs(ls[0]!.points[0]![0] - ls[1]!.points[0]![0])).toBeLessThan(1.5);

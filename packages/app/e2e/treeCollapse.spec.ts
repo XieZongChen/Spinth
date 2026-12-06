@@ -1,4 +1,4 @@
-/** 树折叠 E2E（specs/tree-diagrams §8.4/§13）：ActionBar/快捷键/徽标/撤销/重载/自动展开 */
+/** 树折叠 E2E（docs/04-widgets-and-diagrams/tree-diagrams.md）：ActionBar/快捷键/徽标/撤销/重载/自动展开 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe, type Probe } from './helpers/mindProbeE2e';

@@ -1,5 +1,5 @@
 /**
- * 产品身份常量单一源（docs/20 §5.3）：项目文件层（generator 字段）等 core
+ * 产品身份常量单一源（docs/02-data-and-storage/project-file.md）：项目文件层（generator 字段）等 core
  * 内部模块需要版本号——若从 index.ts import 会形成模块环，故独立成文件，
  * index.ts 只 re-export，公共面不变。
  */

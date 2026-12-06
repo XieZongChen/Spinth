@@ -1,4 +1,4 @@
-/** 线上文字 E2E（docs/08 §6）：滑移/二次编辑/有字双胶囊 */
+/** 线上文字 E2E（docs/03-render-and-interaction/connectors-and-routing.md）：滑移/二次编辑/有字双胶囊 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createTwoRects, lineSelectionState } from './helpers/widgetProbeE2e';
@@ -172,7 +172,7 @@ test('线上文字沿路径滑移——拖动改 textRatio 落库、undo 回退�
   const textX = textPt.x + c.left;
   const textY = textPt.y + c.top;
 
-  // 按住文字沿路径拖（分步等待防输入饱和，docs/15）→ textRatio 视觉跟随、松手落库
+  // 按住文字沿路径拖（分步等待防输入饱和，docs/06-engineering/testing-and-visual.md）→ textRatio 视觉跟随、松手落库
   await page.mouse.move(textX, textY);
   await page.mouse.down();
   await page.mouse.move(textX + 24, textY + 12);

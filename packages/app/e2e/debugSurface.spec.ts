@@ -3,7 +3,7 @@ import { openBoardDoc } from './helpers/boardE2e';
 import { debugOf } from './helpers/debugE2e';
 
 /**
- * 运行时公共面 / 调试面 E2E（specs/runtime-narrowing §6.2）：
+ * 运行时公共面 / 调试面 E2E（docs/01-architecture/overview.md）：
  * `window.__spinth` 是 createBoard() 的冻结投影（71 成员 allowlist），
  * `window.__spinthDebug.__debug` 是 DEV 调试入口；内部字段在公开面
  * 不可枚举、不可读，写入抛 TypeError。
@@ -35,7 +35,7 @@ test('公共面：71 成员、冻结、内部字段不可见不可写', async ({
     };
   });
   expect(pub).not.toBeNull();
-  expect(pub!.keyCount).toBe(71); // 树形图族 +3（getTreeAddButtons/toggleTreeCollapse/setTreeOrientation）后 71（specs/tree-diagrams）
+  expect(pub!.keyCount).toBe(71); // 树形图族 +3（getTreeAddButtons/toggleTreeCollapse/setTreeOrientation）后 71（docs/04-widgets-and-diagrams/tree-diagrams.md）
   expect(pub!.frozen).toBe(true);
   expect(pub!.viewport).toBeUndefined();
   expect(pub!.viewportIn).toBe(false);
@@ -76,7 +76,7 @@ test('公共面：方法绑定与身份稳定，命令生效', async ({ page }) 
 
 test('调试面：__spinthDebug.__debug 快照与逃生口在位', async ({ page }) => {
   await openBoardDoc(page, `e2e-debug-surface-dbg-${Date.now()}`);
-  // 快照字段走统一 helper（specs/runtime-narrowing §3.8-4 新用例优先用）
+  // 快照字段走统一 helper（docs/01-architecture/overview.md 新用例优先用）
   const snapshot = await debugOf<{ modelCount: number }>(page);
   expect(snapshot).not.toBeNull();
   expect(typeof snapshot!.modelCount).toBe('number');

@@ -5,11 +5,11 @@ import { DbProvider } from '../../../platform/dataEngine/dbProvider';
 import { writeWidget, flush } from '../../helpers/dbProviderFixture';
 
 /**
- * 双 store 持久化（docs/10 §7）：恢复/写入守卫/compaction/审计日志/迁移。
+ * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志/迁移。
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
-describe('写入守卫 ignoreOrigin（docs/10 §2 纪律：replay 不回写）', () => {
+describe('写入守卫 ignoreOrigin（docs/01-architecture/collaboration-boundary.md 纪律：replay 不回写）', () => {
   it('登记的 origin apply 不落盘（审计/增量均不增长）', async () => {
     const docId = `t-ignore-${Date.now()}`;
     const doc = new Y.Doc();
@@ -35,7 +35,7 @@ describe('写入守卫 ignoreOrigin（docs/10 §2 纪律：replay 不回写）',
   });
 });
 
-describe('写聚合（docs/02 §6）', () => {
+describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
   it('窗口内多次写缓冲合并：flush 前不落盘，冲刷后顺序保持', async () => {
     const docId = `t-batch-${Date.now()}`;
     const doc = new Y.Doc();

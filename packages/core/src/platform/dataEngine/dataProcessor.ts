@@ -3,7 +3,7 @@ import { RECT_KEYS, createYRect, yRectSet, type IYRectEntry } from './yRect';
 import type { IRect } from '../../common/geometry';
 
 /**
- * 唯一写入口（docs/02 §4）：所有方法包 Y.transact（事务 = 撤销粒度），
+ * 唯一写入口（docs/02-data-and-storage/data-engine.md）：所有方法包 Y.transact（事务 = 撤销粒度），
  * 写前 diff 同值跳过。业务代码不允许绕过本类直接操作 Yjs。
  */
 /** 修补/迁移写 origin：内部维护性写入（补 rect/points 迁移等）

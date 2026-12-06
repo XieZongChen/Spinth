@@ -1,5 +1,5 @@
-/** 旋转 E2E（docs/05 §8）：入口隐藏锁 / 旋转态命中 / 旋转态 resize；
- *  手柄手势用例（拖柄落库、Shift 步进）在入口隐藏期间跳过（specs/rotate-hide §5） */
+/** 旋转 E2E（docs/03-render-and-interaction/selection-and-transform.md）：入口隐藏锁 / 旋转态命中 / 旋转态 resize；
+ *  手柄手势用例（拖柄落库、Shift 步进）在入口隐藏期间跳过（docs/03-render-and-interaction/selection-and-transform.md） */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {
@@ -11,8 +11,9 @@ import {
   dragCreateRect,
 } from './helpers/rotateE2e';
 
-/** 入口隐藏期间跳过的手柄手势用例——恢复入口时删除此 skip（specs/rotate-hide §5） */
-const ROTATE_ENTRY_HIDDEN = '旋转手柄入口暂时隐藏（specs/rotate-hide）';
+/** 入口隐藏期间跳过的手柄手势用例——恢复入口时删除此 skip（docs/03-render-and-interaction/selection-and-transform.md） */
+const ROTATE_ENTRY_HIDDEN =
+  '旋转手柄入口暂时隐藏（docs/03-render-and-interaction/selection-and-transform.md）';
 
 test('入口隐藏锁：选中矩形不出旋转柄，在柄位拖拽不产生旋转', async ({ page }) => {
   await page.goto(`/?doc=e2e-rotate-hidden-${Date.now()}`);

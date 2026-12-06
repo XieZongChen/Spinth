@@ -1,5 +1,5 @@
 /**
- * 操作栏定位几何（specs/a11y-closeout §7.4）——纯函数：从 ActionBar 渲染期
+ * 操作栏定位几何（docs/05-ui-and-platform/typography-and-a11y.md）——纯函数：从 ActionBar 渲染期
  * 逐字迁出（渲染期读 getComputedStyle/window.innerWidth 是纯度+性能债，
  * 且安全区变化没有失效路径）。常量随数学同源，ActionBar 只引用不复制。
  */
@@ -26,7 +26,7 @@ const MIN_ABOVE = 4;
 export interface IBarLayoutInput {
   bounds: { x: number; y: number; width: number; height: number };
   barW: number;
-  /** 翻转判定用的栏高（specs/rem-typography §4.6）；缺省 BAR_HEIGHT_EST——
+  /** 翻转判定用的栏高（docs/05-ui-and-platform/typography-and-a11y.md）；缺省 BAR_HEIGHT_EST——
    *  根字号放大时栏随 rem 变高，调用方传实测值才不会压住选区 */
   barH?: number;
   areaW: number;

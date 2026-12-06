@@ -22,7 +22,7 @@ function input(over: Partial<IClassifyInput> = {}): IClassifyInput {
   };
 }
 
-describe('classifyRequest 判定顺序（specs/pwa §6.2）', () => {
+describe('classifyRequest 判定顺序（docs/05-ui-and-platform/pwa-and-offline.md）', () => {
   it('清单内静态资源 → precached（cache-first）', () => {
     expect(classifyRequest(input())).toBe('precached');
   });
@@ -36,7 +36,7 @@ describe('classifyRequest 判定顺序（specs/pwa §6.2）', () => {
     expect(classifyRequest(input({ hasRange: true }))).toBe('passthrough');
   });
 
-  it('跨源直通——外链图片保持既有占位/重试语义（docs/19 §4）', () => {
+  it('跨源直通——外链图片保持既有占位/重试语义（docs/02-data-and-storage/assets.md）', () => {
     expect(classifyRequest(input({ url: 'https://cdn.example.com/assets/index-abc.js' }))).toBe(
       'passthrough',
     );

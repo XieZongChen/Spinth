@@ -3,7 +3,7 @@ import type { TreeNodeModel } from '../model/treeNodeModel';
 import type { TreeNodeVm } from './treeNodeVm';
 
 /**
- * 树 Vm 的布局输入与徽标同步（自 treeMapVm 拆出，specs/tree-diagrams §12.3）：
+ * 树 Vm 的布局输入与徽标同步（自 treeMapVm 拆出，docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * - 布局 spec 是纯数据（测量尺寸 + 折叠可见性 + 自身折叠隐藏数）；
  * - 徽标同步是一次 DFS：只有折叠节点（hiddenCount>0）出 +N，根折叠锚右下角；
  * - 两者都不依赖 Vm 的 render 状态，独立可测，Vm 只负责调用与绘制。

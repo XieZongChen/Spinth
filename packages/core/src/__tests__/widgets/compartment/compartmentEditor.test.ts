@@ -62,7 +62,7 @@ function makeHarness(editable = true) {
   return { editor, data, updates, rects, descriptors, editing, parts, reflow, stopCapturing };
 }
 
-describe('CompartmentEditor（specs/uml-er §4.3）', () => {
+describe('CompartmentEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('header：nodeKey / getRect / getContent / Enter 单行提交', () => {
     const h = makeHarness();
     expect(h.editor.enterPartEdit('c1', 'header')).toBe(true);

@@ -5,7 +5,7 @@ import { htmlToPlainText } from '../../text/textVm';
 import { defaultLineTextColor } from '../../../platform/textEngine/theme';
 import type { LineData } from '../../../types';
 
-/** 线上文字渲染域（docs/07 §2 LINE 落地）：文字常量、常驻 Text 节点工厂、
+/** 线上文字渲染域（docs/03-render-and-interaction/text-and-editing.md LINE 落地）：文字常量、常驻 Text 节点工厂、
  *  per-实例排版应用与镂空矩形计算。纯函数 + 工厂，不持有渲染副作用——
  *  addChild/position 等节点编排归 LineVm。 */
 
@@ -36,7 +36,7 @@ export function createLineTextNode(): Text {
   return node;
 }
 
-/** per-实例排版 override（docs/17 §4）：style 可变——赋值触发重栅格化，
+/** per-实例排版 override（docs/03-render-and-interaction/text-and-editing.md）：style 可变——赋值触发重栅格化，
  *  Text 实测宽高变化后镂空/滑移命中自动跟随。行高同源（批 lineHeight 顺修）：
  *  pixi lineHeight 是像素单位 = fs × 1.4，与编辑 DOM 的 1.4 倍逐像素一致——
  *  消除编辑/退出两态高度跳变 */
@@ -95,7 +95,7 @@ function selfLoopSegments(pts: IPt[]): { top: [IPt, IPt]; bottom: [IPt, IPt] } |
 }
 
 /**
- * 线上文字锚点单源（specs/sequence-diagram §4.9）——渲染、编辑框（lineTextEditor
+ * 线上文字锚点单源（docs/04-widgets-and-diagrams/sequence-diagram.md）——渲染、编辑框（lineTextEditor
  * 的 getRect）、文字命中（lineVmHit）三处共用：
  * - 缺省 = 路径点（文字骑线镂空，旧文档逐值不变）；
  * - above / below = 路径点沿法向偏移「盒高 / 2 + KNOCKOUT_PADDING」——留隙落在字形

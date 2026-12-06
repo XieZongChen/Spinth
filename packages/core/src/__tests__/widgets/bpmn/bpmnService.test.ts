@@ -98,7 +98,7 @@ function makeHarness(seed: Record<string, Record<string, unknown>> = {}) {
   };
 }
 
-describe('BpmnService（specs/bpmn.md §4.1）', () => {
+describe('BpmnService（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   it("initialize 只注册 'bpmn' 一次；kind 记忆与同值忽略", () => {
     const h = makeHarness();
     h.svc.initialize();

@@ -1,5 +1,5 @@
 /**
- * fflate 封装（docs/20 §5.2/S1/D1）：打包/解包/条目校验。
+ * fflate 封装（docs/02-data-and-storage/project-file.md/S1/D1）：打包/解包/条目校验。
  * 模块内必须 `await import('fflate')`——禁止顶层静态 import，确保 ZIP 库
  * 拆成按需异步 chunk、不进首屏（验收 A13）。
  *

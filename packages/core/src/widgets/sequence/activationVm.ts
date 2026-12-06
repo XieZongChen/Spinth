@@ -11,7 +11,7 @@ import {
 } from './sequenceOps';
 
 /**
- * 激活条视图层（specs/sequence-diagram §3.5 / §3.6 / §4.1）：贴在生命线轴上的细条，
+ * 激活条视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：贴在生命线轴上的细条，
  * 白底 + 1px 深描边，绑定与否外观相同。
  *
  * - 不作连线目标、豁免避障：消息只认轴，拉线拾取穿过条取到下层生命线。

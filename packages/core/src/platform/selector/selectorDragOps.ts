@@ -17,26 +17,26 @@ export interface DragState {
   startWorld: Point;
   /** 拖拽会话的全量 id（容器级联展开后——预览/落库/取消都作用于它） */
   ids: string[];
-  /** **展开前**选区（specs/container-frame §4.4：落库归属判定只对用户选中的
+  /** **展开前**选区（docs/04-widgets-and-diagrams/containers-and-frames.md：落库归属判定只对用户选中的
    *  件判父；被携带的子元素不参与改判，避免拖容器时子元素被重新归属） */
   selectedIds: string[];
-  /** 按下时元素是否已在选区（未拖动松手 = 单击已选中 → 激活编辑，docs/05 §3） */
+  /** 按下时元素是否已在选区（未拖动松手 = 单击已选中 → 激活编辑，docs/03-render-and-interaction/selection-and-transform.md） */
   wasSelected: boolean;
   initial: Map<string, IRect>;
   /** 拖拽起点的选区外接矩形（选区框绝对定位基准） */
   initialUnion: IRect;
   moved: boolean;
   /** 最后一帧吸附修正后的位移：松手落库用它，禁止从指针原始差值重算
-   *  （否则吸附只作用于视觉、松手跳回未对齐位置——docs/06 §5 视觉=数据 / docs/14 规则 5） */
+   *  （否则吸附只作用于视觉、松手跳回未对齐位置——docs/03-render-and-interaction/snapping-and-refline.md 视觉=数据 / docs/03-render-and-interaction/selection-and-transform.md 规则 5） */
   lastDx: number;
   lastDy: number;
-  /** 纵向会话（specs/sequence-diagram §4.5；线选区恒置 'v'）：dx 恒 0、只做纵向
+  /** 纵向会话（docs/04-widgets-and-diagrams/sequence-diagram.md；线选区恒置 'v'）：dx 恒 0、只做纵向
    *  吸附与网格量化、选区框只动 y——线选区里只有轴消息会动，它们只动纵向 */
   axis?: 'v';
 }
 
 /** 拖拽操作上下文：状态仍归 SelectorService（dragState 创建/清空/isDragging），
- *  ops 只经显式 ctx 读写服务依赖——无状态操作函数（specs/split-large-files §4.5） */
+ *  ops 只经显式 ctx 读写服务依赖——无状态操作函数（docs/01-architecture/conventions.md） */
 export interface ISelectorDragContext {
   readonly viewport: IViewportService;
   readonly vmEngine: IVmEngineService;
@@ -47,9 +47,9 @@ export interface ISelectorDragContext {
   getRefLine(): RefLineService;
   onDragCommitted(ids: string[], dx: number, dy: number): void;
   syncSelectionVm(): void;
-  /** 网格吸附开关读取（specs/flowchart-closeout §9.2；组合根注入 gridSnap 服务） */
+  /** 网格吸附开关读取（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap 服务） */
   gridSnapOn(): boolean;
-  /** 容器归属钩子（specs/container-frame §4.4/I6）：**在 commitDrag 的 transact
+  /** 容器归属钩子（docs/04-widgets-and-diagrams/containers-and-frames.md/I6）：**在 commitDrag 的 transact
    *  内**调用（与移动同一事务，一次 undo 回退到底）；ids = 展开前选区。
    *  缺省 = 无容器语义（老桩零改动） */
   reconcileParents?: (ids: string[], rectOf: (id: string) => IRect) => void;
@@ -59,18 +59,18 @@ export interface ISelectorDragContext {
  *  initial（per-id）= getLocalRect（commitDrag/预览的输入语义——数据矩形）；
  *  initialUnion = 世界 AABB union（选区框视觉，θ≠0 外接矩形大于数据矩形）。
  *  无有效选中（union 为空）返回 null（主类不建 dragState）。
- *  线选区里没有任何可平移件才返回 null（普通线四覆写空操作，docs/08 §3「线不可
- *  整体拖动」）：空会话仍发 dragMove$ 触发「拖拽中隐藏 ActionBar」（docs/12 §3），
+ *  线选区里没有任何可平移件才返回 null（普通线四覆写空操作，docs/03-render-and-interaction/connectors-and-routing.md「线不可
+ *  整体拖动」）：空会话仍发 dragMove$ 触发「拖拽中隐藏 ActionBar」（docs/05-ui-and-platform/ui-layer.md），
  *  而松手零写入 → widgetsChanged$ 恢复链不触发——浮动栏停隐直到选区重建
  *  （近形禁拖后线身抓取被拒落回此处，用户实测「拖完线身操作栏
  *  消失且点线无反应」）。线选区里只要有轴消息就建会话（恒纵向，DragState.axis；
- *  specs/sequence-diagram §4.5）。含形状的混合选区照常（形状移动带动线跟随）。 */
+ *  docs/04-widgets-and-diagrams/sequence-diagram.md）。含形状的混合选区照常（形状移动带动线跟随）。 */
 export function createDragState(
   ctx: ISelectorDragContext,
   ids: string[],
   e: IPointerEventInfo,
   wasSelected: boolean,
-  /** 展开前选区（specs/container-frame §4.4；缺省 = ids，老调用零改动） */
+  /** 展开前选区（docs/04-widgets-and-diagrams/containers-and-frames.md；缺省 = ids，老调用零改动） */
   selectedIds?: string[],
 ): DragState | null {
   const lineOnly = ids.every((id) => ctx.vmEngine.getVmById(id)?.type === 'LINE');
@@ -103,7 +103,7 @@ export function createDragState(
 }
 
 /** 拖拽预览帧（selector.onPointerMove 的 dragState 分支）：阻尼判定 → 参考线
- *  吸附 → per-type 平移预览 + 选区框绝对定位（零 Yjs 写，docs/00 铁律 4）。
+ *  吸附 → per-type 平移预览 + 选区框绝对定位（零 Yjs 写，docs/01-architecture/overview.md 铁律 4）。
  *  最后一帧吸附修正写入 state.lastDx/lastDy（松手落库用）。 */
 export function applyDragMove(
   ctx: ISelectorDragContext,
@@ -118,12 +118,12 @@ export function applyDragMove(
     if (Math.hypot(dx, dy) < DRAG_TRACTION_SCREEN / (ctx.viewport.vpScale$.value || 1)) return;
     d.moved = true;
   }
-  // 参考线吸附（docs/06 §5）：作用于选区外接矩形的期望位移；纵向会话只做纵向
+  // 参考线吸附（docs/03-render-and-interaction/snapping-and-refline.md）：作用于选区外接矩形的期望位移；纵向会话只做纵向
   // （轴向实参——消息端点本就对齐生命线中心线，横向不限制每帧都画竖参考线）
   const snapped = ctx.getRefLine().snapForDrag(d.initialUnion, dx, dy, d.axis);
   dx = snapped.dx;
   dy = snapped.dy;
-  // 网格吸附（specs/flowchart-closeout §9.2）：优先级「参考线先、网格后」——
+  // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md）：优先级「参考线先、网格后」——
   // 命中轴（对齐线或等间距）不量化（可见反馈优先）；量化基准 = 选区外接矩形
   // 左上角（多元素对齐才整齐），修正量写回 lastDx/lastDy（松手落库同源，不会
   // 「松手跳一格」）。等间距命中时 matchedV/H 为空，凭 spacingV/H 让位网格
@@ -158,7 +158,7 @@ export function applyDragMove(
 }
 
 /** 拖拽落库（selector.onPointerUp 的 moved 分支）：松手统一落库——一个事务 =
- *  一次撤销（docs/05 §4.3）；per-type 语义（rect 型写 x/y，points 型平移
+ *  一次撤销（docs/03-render-and-interaction/selection-and-transform.md）；per-type 语义（rect 型写 x/y，points 型平移
  *  points）封装在 vm.commitDrag。落库用最后一帧吸附修正后的位移（lastDx/lastDy），
  *  不从指针重算——重算会丢弃吸附，出现「拖拽中对齐、松手跳偏」。
  *  锚定线急切重路由钩子夹在 transact 之后与 stopCapturing 之前（并入同一撤销项）。 */
@@ -175,7 +175,7 @@ export function commitDrag(ctx: ISelectorDragContext, state: DragState): void {
         vm.commitDrag(init, dx, dy);
       }
     }
-    // 容器归属回写（specs/container-frame §4.2/I6）：与移动同一事务——归属写
+    // 容器归属回写（docs/04-widgets-and-diagrams/containers-and-frames.md/I6）：与移动同一事务——归属写
     // 在事务外会裂成第二个 undo 项。rectOf 全算术/model 读（§6.6-1 事务内
     // vm state 是微任务合批旧值）：本次拖动的件 = 初值 + 末帧位移；未动的
     // 件（含父容器恰在选区时已被 initial 覆盖）同理兜到 model 权威值
@@ -195,7 +195,7 @@ export function commitDrag(ctx: ISelectorDragContext, state: DragState): void {
       ctx.reconcileParents(d.selectedIds, rectOf);
     }
   });
-  // 锚定线急切重路由钩子（组合根注入，docs/05 §4.3/§7）：必须夹在 transact
+  // 锚定线急切重路由钩子（组合根注入，docs/03-render-and-interaction/selection-and-transform.md）：必须夹在 transact
   // 之后（Yjs 观察者相 state 已同步刷新；root 仍携带末帧预览位移 = 提交后
   // 位置，getBounds 直接可用）与 stopCapturing 之前（并入同一撤销项）——
   // 若留给 onStateChanged$ 微任务相（渲染后才广播）会裂成第二个 undo 项

@@ -6,7 +6,7 @@ import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 import { FRAME_TITLE_LINE_HEIGHT } from '../../../widgets/frame/frameGeometry';
 import { clampSingleLineLabel } from '../../../platform/textEngine/labelText';
 
-/** 容器标题 plain 编辑会话（specs/container-frame §4.10）：descriptor 语义、
+/** 容器标题 plain 编辑会话（docs/04-widgets-and-diagrams/containers-and-frames.md）：descriptor 语义、
  *  同值跳过、空标题 keep、Enter 恒提交、只读早退、写过才切撤销项。
  *  symbolEdit.test 同款桩法：editing 桩捕获 descriptor 直驱回调。 */
 

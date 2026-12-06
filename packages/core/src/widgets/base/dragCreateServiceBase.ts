@@ -14,13 +14,13 @@ import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import { quantizeGrid } from '../../common/grid';
 
 /**
- * 「框型控件」创建工具的模板基类（docs/04 §2，对标既有设计 ShareShapeService）：
+ * 「框型控件」创建工具的模板基类（docs/04-widgets-and-diagrams/widget-system.md，对标既有设计 ShareShapeService）：
  * 指针三段流在基类焊死——down 记起点 → move 过阈值建草稿并跟手 → up 收尾。
  * 松手收尾：单击（未建草稿）按默认尺寸落件、仅划撤销边界，工具保持（可连击
  * 放置）；拖拽画图 stopCapturing + 选中新控件 + 回选择工具。
  * 子类只声明 scope / 默认尺寸 / 阈值与下限，并实现 createWidget 落库。
  *
- * 基类不认识的语义留成 protected 钩子，缺省实现 = 既有行为（specs/sequence-diagram
+ * 基类不认识的语义留成 protected 钩子，缺省实现 = 既有行为（docs/04-widgets-and-diagrams/sequence-diagram.md
  * §7.1，前置重构）：按下门禁（onPointerDown）、单击矩形（clickRect）、
  * 草稿矩形（draftRect）、落库后收尾（afterCreate）。
  */
@@ -47,7 +47,7 @@ export abstract class DragCreateServiceBase extends Disposable {
   /** 拖拽草稿的最小尺寸下限（跟手期间钳制） */
   protected readonly minDraftSize = { width: 1, height: 1 };
 
-  /** 网格吸附开关探针（specs/flowchart-closeout §9.2；组合根注入。缺省关） */
+  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
   protected gridSnapOn: () => boolean = () => false;
 
   /** 绑定网格开关探针（组合根调用；protected 字段的受控写入口） */
@@ -56,7 +56,7 @@ export abstract class DragCreateServiceBase extends Disposable {
   }
 
   /** 拖拽创建触发判定（默认：位移达到单击/拖拽分界）。分界复用选中拖拽的起拖
-   *  阻尼（10 屏幕 px，docs/05 §4.1）：单击时手抖滑出几 px 不该画出小图形——
+   *  阻尼（10 屏幕 px，docs/03-render-and-interaction/selection-and-transform.md）：单击时手抖滑出几 px 不该画出小图形——
    *  屏幕口径每帧现读缩放（世界口径 4x 下要拖 40 屏幕 px、0.05x 下 1px 即触发） */
   protected meetsDragThreshold(dx: number, dy: number): boolean {
     return Math.hypot(dx, dy) >= DRAG_TRACTION_SCREEN / (this.viewport.vpScale$.value || 1);
@@ -71,7 +71,7 @@ export abstract class DragCreateServiceBase extends Disposable {
   protected abstract createWidget(x: number, y: number, width: number, height: number): string;
 
   /** 指针处理器（只读属性而非 initialize() 内联字面量）：多图元工具的转发者要拿到
-   *  **同一个对象**按当前图元种类分发（specs/sequence-diagram §7.1——一个 CursorMode
+   *  **同一个对象**按当前图元种类分发（docs/04-widgets-and-diagrams/sequence-diagram.md——一个 CursorMode
    *  只能注册一组处理器，LIFELINE 这类自己不注册、由 SequenceService 转发到它）。
    *  成员是箭头函数，只在事件到达时读 this 的会话状态，字段初始化序不敏感 */
   readonly handlers: IPointerHandlers = {
@@ -148,7 +148,7 @@ export abstract class DragCreateServiceBase extends Disposable {
 
   /** 单击落件矩形：默认尺寸，以按下点为中心——按下点是用户瞄准处；单击容许
    *  分界内的滑移，松手点可能偏出近 10 屏幕 px。网格开时量化左上角（先按中心算
-   *  矩形再取整，最多偏 8px，specs/flowchart-closeout §4.3）。
+   *  矩形再取整，最多偏 8px，docs/04-widgets-and-diagrams/flowchart.md）。
    *  返回 null = 本次单击不落件（也不切撤销边界） */
   protected clickRect(): IRect | null {
     const d = this.defaultSize;
@@ -166,7 +166,7 @@ export abstract class DragCreateServiceBase extends Disposable {
   }
 
   /** 草稿矩形：起点锚定 + 当前为对角 + 下限钳制。网格开时起止两角量化到
-   *  格点（specs/flowchart-closeout §9.2 拖拽创建行——预览即量化后几何，
+   *  格点（docs/04-widgets-and-diagrams/flowchart.md 拖拽创建行——预览即量化后几何，
    *  最后一帧输出落库，不出现「松手跳一格」）。返回 null = 本帧不建 / 不更新 */
   protected draftRect(dx: number, dy: number): IRect | null {
     const s = this.start!;

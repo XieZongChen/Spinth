@@ -7,7 +7,7 @@ import {
 } from '../../../platform/textEngine/richTextEditorLoader';
 
 /**
- * 富文本内核加载器（docs/17 §3.1）：单例 Promise / 失败可重试 / 预取吞错 /
+ * 富文本内核加载器（docs/03-render-and-interaction/text-and-editing.md）：单例 Promise / 失败可重试 / 预取吞错 /
  * idle 调度。加载器只搬运类引用，用空类替身即可，不需要 TipTap 与 DOM。
  */
 

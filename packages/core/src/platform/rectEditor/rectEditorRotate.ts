@@ -48,7 +48,7 @@ export interface IRectEditorRotateHost {
 }
 
 /**
- * 旋转手势（docs/05 §8）：preview 直写 root.rotation（零落库），锚定线经
+ * 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：preview 直写 root.rotation（零落库），锚定线经
  * onRotatePreview 实时跟随；松手 commitRotate 单事务 = 一步 undo。
  * 从 RectEditorService 拆出：手势状态机自成一体，服务只剩入口转发与取消收口。
  */
@@ -95,7 +95,7 @@ export class RectEditorRotate {
     if (!vm) return;
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     let theta = st.startTheta + (pointerAngle(st.center, world) - st.startPointerAngle);
-    if (e.shiftKey) theta = snapAngle(theta); // Shift 15° 步进（docs/05 §8）
+    if (e.shiftKey) theta = snapAngle(theta); // Shift 15° 步进（docs/03-render-and-interaction/selection-and-transform.md）
     st.lastTheta = theta;
     vm.applyRotatePreview(theta);
     // 编辑框/选区框跟随（旋转框）+ 锚定线实时跟随

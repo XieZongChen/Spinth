@@ -27,7 +27,7 @@ import {
 type BpmnCreateKind = BpmnEventGatewayKind | BpmnTaskKind;
 
 /**
- * BPMN 事件/网关与任务的手势创建（specs/bpmn.md §4.1）：复用 DragCreateServiceBase
+ * BPMN 事件/网关与任务的手势创建（docs/04-widgets-and-diagrams/bpmn.md）：复用 DragCreateServiceBase
  * 的单击容差 / 拖拽跟手 / 网格吸附；不注册事件，由 BpmnService 唯一注册后转发。
  * 事件/网关走 SymbolService.createSymbol；任务/子流程直接落 SHAPE（round-rect +
  * 可选 badge，最小 80×48 防角标被压没）。

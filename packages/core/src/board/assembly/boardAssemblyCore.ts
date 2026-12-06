@@ -14,11 +14,11 @@ import { AssetStore, assetIdOf, isAssetSrc } from '../../platform/dataEngine/ass
 import type { BoardSDK } from '../../app';
 
 /**
- * 装配阶段 1：同步构造（specs/split-large-files §4.9 顺序契约步骤 1）。
+ * 装配阶段 1：同步构造（docs/01-architecture/conventions.md 顺序契约步骤 1）。
  * vmEngine 必须先于 engine.initialize 订阅，否则 IndexedDB/ws 恢复的数据事件
  * 在订阅前发出会被普通 Subject 丢失——刷新恢复失效。
  * 控件 Model/Vm 装配走注册表单循环：加新类型只需 WIDGET_REGISTRY（schema 域）
- * + widgetRuntime.ts 各加一项，此处零改动（specs/api-surface Step 7 三表合一，
+ * + widgetRuntime.ts 各加一项，此处零改动（docs/01-architecture/overview.md Step 7 三表合一，
  * 此前 token 表/工厂表/手工 register 链多点位重复登记）。
  */
 export function assembleCore(sdk: BoardSDK): void {
@@ -56,7 +56,7 @@ export function assembleCore(sdk: BoardSDK): void {
   sdk.registry
     .registerSingleton(Tokens.DataProcessor, () => sdk.engine!.processor)
     .registerSingleton(Tokens.TextRender, () => sdk.textRender!)
-    // FrameVm 命中环宽折算用（specs/container-frame §3.3）：vpScale 惰性解析
+    // FrameVm 命中环宽折算用（docs/04-widgets-and-diagrams/containers-and-frames.md）：vpScale 惰性解析
     .registerSingleton(Tokens.ViewportService, () => sdk.viewport!);
   for (const entry of Object.values(WIDGET_RUNTIME)) {
     sdk.registry
@@ -92,7 +92,7 @@ export function assembleCore(sdk: BoardSDK): void {
       if (vm.type === 'LINE') return;
       const geomChanged = ['x', 'y', 'width', 'height', 'rotation'].some((k) => k in diff);
       if (geomChanged) {
-        // 本件几何变化后要重路由的锚定宿主（specs/sequence-diagram §4.1 探针，缺省 =
+        // 本件几何变化后要重路由的锚定宿主（docs/04-widgets-and-diagrams/sequence-diagram.md 探针，缺省 =
         // 自身）。激活条（含 undo/redo 恢复出来的）→ 绑定的生命线：此时急切路径已把
         // 同一口径的 points 写进同一撤销项，这里恒同值零写——只兜「条先于宿主恢复」
         // 之外的批量路径（粘贴收尾事务里已重路由，同样零写）

@@ -1,5 +1,5 @@
 /**
- * spinth 语义设计令牌（换肤架构的唯一色源，docs/12 §5）。
+ * spinth 语义设计令牌（换肤架构的唯一色源，docs/05-ui-and-platform/ui-layer.md）。
  *
  * 规则：
  * - 组件只允许消费语义令牌（经 index.css 的 @theme inline 映射为 Tailwind 工具类），

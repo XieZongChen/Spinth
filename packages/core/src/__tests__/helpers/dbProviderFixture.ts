@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 
-/** dbProvider 系单测共享 fixture（specs/split-large-files §5.3） */
+/** dbProvider 系单测共享 fixture（docs/01-architecture/conventions.md） */
 
 export function writeWidget(doc: Y.Doc, id: string, val: string): void {
   doc.transact(() => {

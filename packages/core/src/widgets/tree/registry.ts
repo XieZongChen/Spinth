@@ -1,5 +1,5 @@
 /**
- * 树形图族种类注册表（specs/tree-diagrams D1/D3）：type → kind 配置单源。
+ * 树形图族种类注册表（docs/04-widgets-and-diagrams/tree-diagrams.md D1/D3）：type → kind 配置单源。
  * 骨架（TreeMapModel/TreeMapVm/TreeService/TreeOps）只经 ITreeKind 消费差异，
  * 不出现 `if type/kind === ...` 分支；新增种类 = 加 kind 配置 + 注册 + 工厂，
  * 骨架与引擎零改动（specs §3.7 扩展指南）。

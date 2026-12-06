@@ -1,4 +1,4 @@
-/** 比例锁缩放数学（图片手柄缩放按住 Shift，docs/05 §4.4）：lockAspectRect 与
+/** 比例锁缩放数学（图片手柄缩放按住 Shift，docs/03-render-and-interaction/selection-and-transform.md）：lockAspectRect 与
  *  resizeRotatedRect 的 ratio 尾参。纯函数，无宿主 */
 import { describe, expect, it } from 'vitest';
 import type { IRect } from '../../../common/geometry';

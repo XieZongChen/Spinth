@@ -10,8 +10,8 @@ import type {
 } from '../../../types';
 
 /**
- * FrameService 归属/级联/移出（specs/container-frame §4.1/§4.2/§4.5/§5.3）——
- * 编排桩（docs/15 三层）：引擎/选区/历史全桩，只验 FrameService 的编排语义。
+ * FrameService 归属/级联/移出（docs/04-widgets-and-diagrams/containers-and-frames.md）——
+ * 编排桩（docs/06-engineering/testing-and-visual.md 三层）：引擎/选区/历史全桩，只验 FrameService 的编排语义。
  */
 
 interface StubWidget {
@@ -133,7 +133,7 @@ describe('FrameService 创建工具（§4.1）', () => {
   });
 
   it('createPreset：有预设时合并进创建数据（键覆盖缺省）；置回 null 后缺省不变', () => {
-    // 组合片段 = FRAME 预设（specs/sequence-diagram §6.1）：{ title: 关键字, fill: 'none' }
+    // 组合片段 = FRAME 预设（docs/04-widgets-and-diagrams/sequence-diagram.md）：{ title: 关键字, fill: 'none' }
     const added: Array<Record<string, unknown>> = [];
     const engine = {
       add: (w: Record<string, unknown>) => {
@@ -178,7 +178,7 @@ describe('FrameService 创建工具（§4.1）', () => {
     expect('fill' in added[2]!).toBe(false);
   });
 
-  it('预设置底（specs/sequence-diagram §19.6）：有预设的 FRAME 创建即取「置底」键——在最底层；无预设的容器仍取 genInitialOrder', () => {
+  it('预设置底（docs/04-widgets-and-diagrams/sequence-diagram.md）：有预设的 FRAME 创建即取「置底」键——在最底层；无预设的容器仍取 genInitialOrder', () => {
     // 片段的标题带与边框环是它的命中区：在最上层会截走下层消息 / 轴上的点击。
     // 键 = layerOps「置底」纯函数对新件的结果（generateKeyBetween(null, 最小键)）
     const added: Array<Record<string, unknown>> = [];
@@ -297,7 +297,7 @@ describe('reconcileParents 归属判定与写入（§2.4/§4.2）', () => {
     expect(env.updates).toEqual([]);
   });
 
-  it('LIFELINE 不归属：完全落进容器也零写（schema 无 parentId，specs/sequence-diagram S5）', () => {
+  it('LIFELINE 不归属：完全落进容器也零写（schema 无 parentId，docs/04-widgets-and-diagrams/sequence-diagram.md S5）', () => {
     const env = makeEnv([
       W('f1', 'FRAME', 'a0', [0, 0, 300, 300]),
       W('lf', 'LIFELINE', 'a1', [500, 500, 120, 520]),
@@ -574,7 +574,7 @@ describe('computeLayerClamps / detachSelection（I3/§4.8/§5.3）', () => {
   });
 });
 
-describe('setLaneCount（specs/bpmn.md §3.3）', () => {
+describe('setLaneCount（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   const makeLaneEnv = (opts: { headerSide?: string; lanes?: string[]; editable?: boolean } = {}) =>
     makeEnv(
       [

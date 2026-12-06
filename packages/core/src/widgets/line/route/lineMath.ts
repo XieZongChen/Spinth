@@ -1,8 +1,8 @@
 /**
- * 连线路由纯逻辑（docs/08）：锚点计算 + 直线路径 + ELBOWED 正交路由（候选走廊法）
+ * 连线路由纯逻辑（docs/03-render-and-interaction/connectors-and-routing.md）：锚点计算 + 直线路径 + ELBOWED 正交路由（候选走廊法）
  * + 线上文字定位/镂空切分 + 虚线切分 + 命中检测。全部无状态纯函数。
  *
- * 实现按域拆分（specs/split-large-files §4.1）：本文件是显式 barrel，只
+ * 实现按域拆分（docs/01-architecture/conventions.md）：本文件是显式 barrel，只
  * re-export 原公开名，包外消费者的 import 路径不变；子模块互相 import 具体
  * 文件、不得 import 本 barrel：
  * - lineMathTypes：IPt / JoinDir
@@ -14,7 +14,7 @@
 
 export type { IPt, JoinDir } from './lineMathTypes';
 
-// 旋转数学单源在 rectEditor/rotateMath（docs/05 §8）；此处 re-export 供锚定链消费
+// 旋转数学单源在 rectEditor/rotateMath（docs/03-render-and-interaction/selection-and-transform.md）；此处 re-export 供锚定链消费
 export { rotatePointAround, inverseRotatePoint } from '../../../platform/rectEditor/rotateMath';
 
 export {

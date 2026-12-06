@@ -6,7 +6,7 @@ import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import type { GroupService } from './groupService';
 
 /**
- * 容器归并闭包构建（specs/container-frame §4.3，自 selectorService 拆出）：
+ * 容器归并闭包构建（docs/04-widgets-and-diagrams/containers-and-frames.md，自 selectorService 拆出）：
  * groups 投影供不拆组判定；经 IFrameLookup 构建（平台层不 import widgets/
  * frame）。无容器服务返回 null（零容器语义零开销）
  */
@@ -24,7 +24,7 @@ export function buildFrameMarqueeFilter(
 }
 
 /**
- * 框选会话（specs/marquee-auto-scroll §5）：down 建 / move 逐帧 / up·cancel 收。
+ * 框选会话（docs/03-render-and-interaction/selection-and-transform.md）：down 建 / move 逐帧 / up·cancel 收。
  * 状态封装在本类，SelectorService 只持可空引用（isDragging 判定）。
  * 起拖判据（屏幕 px 锁存）只门控滚屏——矩形与选中从 pointerdown 起「过程即
  * 结果」，不受阈值影响；选中集按帧去重，滚屏稳态零 setSelected。
@@ -48,7 +48,7 @@ export interface IMarqueeContext {
 export class MarqueeSession {
   private readonly state: MarqueeState;
   private readonly groupFilter: ((hitIds: string[], rect: IRect) => string[]) | null;
-  /** 容器归并闭包（specs/container-frame §4.3，groupFilter 同款手势级快照；
+  /** 容器归并闭包（docs/04-widgets-and-diagrams/containers-and-frames.md，groupFilter 同款手势级快照；
    *  由 SelectorService 经 IFrameLookup.createMarqueeFrameFilter 构建——平台层
    *  不 import widgets/frame） */
   private readonly frameFilter: ((hitIds: string[], rect: IRect) => string[]) | null;
@@ -68,7 +68,7 @@ export class MarqueeSession {
   ) {
     this.state = { start: start.clone(), cur: start.clone() };
     this.startScreen = { x: startScreen.x, y: startScreen.y };
-    // 组索引快照按手势建一次（docs/18 §4.3：拖框期间组籍/成员不变）
+    // 组索引快照按手势建一次（docs/03-render-and-interaction/selection-and-transform.md：拖框期间组籍/成员不变）
     this.groupFilter = groups?.createMarqueeFilter() ?? null;
     this.frameFilter = frameFilter;
     ctx.selectorVm.show(marqueeRectOf(this.state));
@@ -96,11 +96,11 @@ export class MarqueeSession {
     );
     let hitIds = hits.map((vm) => vm.id);
     if (this.groupFilter) {
-      // 整组全入框口径（docs/18 §4.3）：过程即最终结果，不闪变
+      // 整组全入框口径（docs/03-render-and-interaction/selection-and-transform.md）：过程即最终结果，不闪变
       hitIds = this.groupFilter(hitIds, rect);
     }
     if (this.frameFilter) {
-      // 容器归并（specs/container-frame §4.3）：与组过滤并列，顺序固定——
+      // 容器归并（docs/04-widgets-and-diagrams/containers-and-frames.md）：与组过滤并列，顺序固定——
       // 组先（整组全入）、容器后（全含才入选 + 子剔除 + 不拆组）
       hitIds = this.frameFilter(hitIds, rect);
     }
@@ -113,7 +113,7 @@ export class MarqueeSession {
   }
 
   /** 松手收尾：隐藏蓝框 + 脑图节点级命中委托（框中根本体 = 整图焦点回根、
-   *  框中子节点 bbox = 节点级选中，docs/11 §0 修订——选中集仍归 selector） */
+   *  框中子节点 bbox = 节点级选中，docs/04-widgets-and-diagrams/tree-diagrams.md 修订——选中集仍归 selector） */
   finish(selectedIds: string[]): void {
     const rect = marqueeRectOf(this.state);
     this.ctx.selectorVm.hide();

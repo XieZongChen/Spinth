@@ -12,7 +12,7 @@ import {
 import type { ILayoutNode } from '../../../widgets/tree/layout/types';
 import type { INavNode } from '../../../widgets/tree/nav/types';
 
-/** 组织架构纯逻辑单测（specs/tree-diagrams §5.4/§6.4/§8.1/§7.4）。 */
+/** 组织架构纯逻辑单测（docs/04-widgets-and-diagrams/tree-diagrams.md）。 */
 
 function n(id: string, width: number, height: number, children: ILayoutNode[] = []): ILayoutNode {
   return { id, width, height, children };

@@ -8,7 +8,7 @@ import { MindMapModel } from '../../../widgets/tree/model/treeMapModel';
 import { makeTreeService } from '../../helpers/mindServiceFixture';
 import type { ITreeNodeSpec } from '../../../types/tree';
 
-/** 折叠数据域单测（specs/tree-diagrams §4.5/§8.4/）：
+/** 折叠数据域单测（docs/04-widgets-and-diagrams/tree-diagrams.md/）：
  *  字段透传、no-op 边界、导航树剪枝、自动展开、焦点自愈。 */
 
 const TREE: ITreeNodeSpec = {

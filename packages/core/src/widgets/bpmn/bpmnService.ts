@@ -34,7 +34,7 @@ type BpmnFrame = Pick<FrameService, 'handlers' | 'createPreset'>;
 type BpmnLine = Pick<LineService, 'drawHandlers' | 'drawPolicyProbe'>;
 
 /**
- * BPMN 工具（specs/bpmn.md §4.1）：一个 CursorMode（'bpmn'）对应 15 种图元。
+ * BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：一个 CursorMode（'bpmn'）对应 15 种图元。
  * 本服务是 'bpmn' 模式的唯一指针注册者，事件到达时按 kind 转发：事件/网关与
  * 任务 → 自有创建手势；池/双泳道池 → 容器手势 + 预设（按函数引用归属清理）；
  * 三种流 → 连线拉线管线 + presetOnly 策略。校验结果经 validation$ 交给装配层

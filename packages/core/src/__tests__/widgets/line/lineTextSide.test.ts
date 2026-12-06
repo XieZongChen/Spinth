@@ -10,7 +10,7 @@ import { LineTextEditor, type ILineEditorHost } from '../../../widgets/line/text
 import type { IEditSessionDescriptor, IEditingService, LineData } from '../../../types';
 
 /**
- * 线上文字侧别（specs/sequence-diagram §4.9）：锚点单源 textAnchorOf（缺省 = 路径点；
+ * 线上文字侧别（docs/04-widgets-and-diagrams/sequence-diagram.md）：锚点单源 textAnchorOf（缺省 = 路径点；
  * above / below 沿法向偏移「盒高 / 2 + KNOCKOUT_PADDING」，近水平线段恒为视觉上方——
  * 路径朝左时翻转）、侧别文字不切线但文字盒仍在（手柄 / 探针参照）、命中与编辑框跟随。
  */

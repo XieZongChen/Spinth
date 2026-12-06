@@ -2,7 +2,7 @@ import type { IAxisAnchor } from '../../../types';
 import { axisAnchorPoint, axisPortFor } from './lineAxisAnchor';
 
 /**
- * 轴消息判定与端口平移（specs/sequence-diagram §2.5 S2 / §4.5）：纯函数。LineVm 在
+ * 轴消息判定与端口平移（docs/04-widgets-and-diagrams/sequence-diagram.md S2 / §4.5）：纯函数。LineVm 在
  * 连线层，不能反向依赖 sequence——「是不是消息」只看锚定字段 + 经注入查询到的轴。
  */
 

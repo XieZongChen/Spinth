@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { countDanglingLines, danglingLineIds } from '../../../widgets/line/linePrune';
 
 /**
- * 悬空连线扫描（specs/flowchart-closeout §7.6，G-09）：
+ * 悬空连线扫描（docs/04-widgets-and-diagrams/flowchart.md，G-09）：
  * 「恰好一端 nodeId === null」= 断头线；纯自由线（两端均 null）与双端锚定
  * 线均不清。扫描口径与 unbindFrom 同源（vm 枚举 + toJSON 投影）。
  */

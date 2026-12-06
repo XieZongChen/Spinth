@@ -5,7 +5,7 @@ import { outlinePolyline } from './shapeOutlinePolylines';
 export { outlinePolyline } from './shapeOutlinePolylines';
 
 /**
- * 形状轮廓锚点（specs/flowchart-closeout §7.廓交点，G-04）：
+ * 形状轮廓锚点（docs/04-widgets-and-diagrams/flowchart.md.廓交点，G-04）：
  * bbox 边点 P 沿「P → 形心」方向与轮廓折线求最近交点——对 20 型统一成立、
  * 无需逐型解析；t=0.5 时凸形状结果与旧 bbox 边中点重合（保持既有锚点观感），
  * 只有会浮空的形状（triangle/parallelogram/trapezoid/eng 族/document/

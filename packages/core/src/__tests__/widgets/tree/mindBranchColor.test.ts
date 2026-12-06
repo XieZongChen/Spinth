@@ -18,7 +18,7 @@ import {
 import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
 
 /**
- * 拖拽搬移颜色规则回归（docs/11 §6：「移入根节点分配色、跨脑图强制重分配、
+ * 拖拽搬移颜色规则回归（docs/04-widgets-and-diagrams/tree-diagrams.md：「移入根节点分配色、跨脑图强制重分配、
  * 移入普通节点清空继承新父」）。
  */
 
@@ -114,7 +114,7 @@ function setRects(
   rects.set(c1Id, { x: 400, y: 100, width: 60, height: 24 });
 }
 
-describe('move 颜色规则（docs/11 §6）', () => {
+describe('move 颜色规则（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('移入普通节点：lineColor 清空（继承新父分支色）——曾透传保留旧色', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A'), spec('C', [spec('C1')])]));
     const a = model.root.children[0]!;

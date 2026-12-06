@@ -35,9 +35,9 @@ const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
 export interface ILineEndpointDragHost {
   /** 画布命中（宿主 hitWidget：严格命中 + 边缘容差回退，①绘制管线共用） */
   hitTest(world: { x: number; y: number }): { id: string; geom: IHostGeom } | null;
-  /** 网格吸附开关（specs/flowchart-closeout §9.2：自由端点量化；组合根注入） */
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md：自由端点量化；组合根注入） */
   gridSnapOn(): boolean;
-  /** 落定重排回调（specs/flowchart-closeout §7.3/§7.5端点重锚定改变
+  /** 落定重排回调（docs/04-widgets-and-diagrams/flowchart.md端点重锚定改变
    *  同边自环拓扑——其他自环的嵌套档/车道须全量重排；与 LineDrawSession.settle
    *  同款，stopCapturing 前调用 = 并入本次拖拽一步撤销） */
   onSettled?(): void;
@@ -90,12 +90,12 @@ export class LineEndpointDrag extends Disposable {
     if (!model) return;
     const data = model.toJSON() as unknown as ILineAnchorData;
     const hit = this.host.hitTest(world);
-    // 落点单源（specs/sequence-diagram §4.2）：轴宿主按指针所在侧选边、端口 = 轴上
+    // 落点单源（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主按指针所在侧选边、端口 = 轴上
     // 比例（4 位小数）；普通件 = nearestJoin + 下面那段指针在最近边上的投影（不变）
     const pick = hit ? resolveAnchorPick(this.vmEngine.getVmById(hit.id), hit.geom, world) : null;
     const join = pick?.join ?? null;
     let port: number | null = pick?.port ?? null;
-    // 沿边参数（specs/flowchart-closeout §7.4）：指针在命中边上的投影 t ∈ [0,1]
+    // 沿边参数（docs/04-widgets-and-diagrams/flowchart.md）：指针在命中边上的投影 t ∈ [0,1]
     // （局部系，θ 感知——旋转宿主先逆变换再投影）；命中边 + port 一起落库固定该端
     if (hit && join && port === null) {
       const r = hit.geom.rect;
@@ -121,7 +121,7 @@ export class LineEndpointDrag extends Disposable {
     if (hit) this.overlay.showDrawFeedback(hit.id, hit.geom, JOINS.indexOf(join!));
     else this.overlay.hideDrawFeedback();
     const pts = data.points.map((p) => ({ x: p[0], y: p[1] }));
-    // 避让节点用世界 AABB（旋转宿主保守外接，docs/05 §8）
+    // 避让节点用世界 AABB（旋转宿主保守外接，docs/03-render-and-interaction/selection-and-transform.md）
     const hostAabb = (g: { geom: IHostGeom } | null): IRect | null =>
       g ? rotatedRectBounds(g.geom.rect, g.geom.rotation) : null;
     const nodeAabb = (id: string | null): IRect | null => {
@@ -226,7 +226,7 @@ export class LineEndpointDrag extends Disposable {
     if (!model) return;
     if (d.pending) {
       // 单事务落库（一次撤销）；拖离 = nodeId/join 置空（自由端）。
-      // 端点重锚定 = 回自动路由（pinned 复位，docs/08 §10）
+      // 端点重锚定 = 回自动路由（pinned 复位，docs/03-render-and-interaction/connectors-and-routing.md）
       const patch: Record<string, unknown> =
         d.which === 'end'
           ? {
@@ -247,7 +247,7 @@ export class LineEndpointDrag extends Disposable {
               startPort: d.pending.nodeId ? d.pending.port : undefined,
               pinned: false,
             };
-      // 锚定不变式（docs/18 §2）：转锚定即脱组——锚定线位置由锚定系统拥有，
+      // 锚定不变式（docs/03-render-and-interaction/selection-and-transform.md）：转锚定即脱组——锚定线位置由锚定系统拥有，
       // 编组语义无意义；同事务清除，一步 undo
       if (d.pending.nodeId) patch.groupId = undefined;
       model.update(patch as never);

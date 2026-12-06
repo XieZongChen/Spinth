@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { GroupIdField } from './common';
 
-/** 生命线（specs/sequence-diagram §2.1）：UML 时序图的参与者——头框（居中单行
+/** 生命线（docs/04-widgets-and-diagrams/sequence-diagram.md）：UML 时序图的参与者——头框（居中单行
  *  标签）+ 竖直虚线轴。几何 x/y/width/height 是整条（头 + 轴）的 bbox，轴在水平
  *  中心。带 groupId（可编组对齐）；**不带 parentId**：生命线不进容器（§2.5 S5，
  *  frameOps / frameService 双重拒绝）。optional 无 default 的字段缺省由消费侧
@@ -19,7 +19,7 @@ export const LifelineSchema = z.object({
 });
 export type LifelineData = z.infer<typeof LifelineSchema>;
 
-/** 激活条（specs/sequence-diagram §2.2）：贴在生命线轴上的细条，宽度恒定（§3.4）。
+/** 激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：贴在生命线轴上的细条，宽度恒定（§3.4）。
  *  外观固定（§3.6）不设颜色字段。带 groupId（可编组）；**不带 parentId**：激活条
  *  不进容器（§2.5 S5，frameOps / frameService 双重拒绝）——它随绑定的生命线走 */
 export const ActivationSchema = z.object({

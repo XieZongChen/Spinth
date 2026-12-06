@@ -2,7 +2,7 @@
 /* global process, console */
 
 /**
- * 视觉基线齐全护栏（specs/linux-visual §6.2）。
+ * 视觉基线齐全护栏（docs/06-engineering/testing-and-visual.md）。
  *
  * 从 visual.spec.ts 提取 toHaveScreenshot('...') 字面量得到期望 stem 清单（单一
  * 来源，避免双维护），断言每个 stem 的 -darwin.png 与 -linux.png 都存在、非空、

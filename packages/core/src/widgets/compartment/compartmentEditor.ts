@@ -15,7 +15,7 @@ import type { CompartmentVm } from './compartmentVm';
 export type CompartmentEditingPart = 'header' | number;
 
 /**
- * COMPARTMENT 逐栏编辑（specs/uml-er §4.3）：plain descriptor 工厂。
+ * COMPARTMENT 逐栏编辑（docs/04-widgets-and-diagrams/uml-class-and-er.md）：plain descriptor 工厂。
  * header 单行（Enter 提交）；section 多行（Enter 换行、Cmd/Ctrl+Enter 提交）；
  * 空栏 keep；提交后由 Service reflowHeight 按 autoHeight 重排。
  */

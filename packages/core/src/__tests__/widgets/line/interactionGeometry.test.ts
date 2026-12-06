@@ -6,7 +6,7 @@ import { LineVm } from '../../../widgets/line/lineVm';
 import type { IBaseModel, IWidgetData, LineData, PenData } from '../../../types';
 
 /**
- * 交互几何回归（docs/05 §4 / docs/14）：points 世界坐标型控件（LINE/PEN）
+ * 交互几何回归（docs/03-render-and-interaction/selection-and-transform.md / docs/03-render-and-interaction/selection-and-transform.md）：points 世界坐标型控件（LINE/PEN）
  * 的拖拽/缩放语义。守卫 bug：拖拽瞬移 bbox 原点、松手弹回（updateRect 对
  * points 型无效）、缩放拉伸线宽（root.scale 拉伸 stroke）。
  */
@@ -158,7 +158,7 @@ describe('translatePoints / mapPointsRect（points 平移与重映射）', () =>
 
 // ---------- Vm 覆写行为 ----------
 
-describe('PEN/LINE 交互几何（points 世界坐标型，docs/05 §4）', () => {
+describe('PEN/LINE 交互几何（points 世界坐标型，docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('applyDragPreview：root 偏移 = delta 本身（不是 init + delta）', async () => {
     const { vm } = penWithPoints([
       [400, 320],
@@ -185,7 +185,7 @@ describe('PEN/LINE 交互几何（points 世界坐标型，docs/05 §4）', () =
     expect(during.y).toBe(before.y + 20);
     expect(during.width).toBe(before.width);
 
-    // LINE：整体拖动为空操作（对齐既有设计，docs/08 §3）——预览不动
+    // LINE：整体拖动为空操作（对齐既有设计，docs/03-render-and-interaction/connectors-and-routing.md）——预览不动
     const lv = lineWithPoints([
       [100, 100],
       [300, 200],

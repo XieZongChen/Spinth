@@ -12,7 +12,7 @@ import {
 } from '../serviceWorker';
 
 /**
- * SW 控制器桩测（specs/pwa §11.1）：端口注入零浏览器依赖，
+ * SW 控制器桩测（docs/05-ui-and-platform/pwa-and-offline.md）：端口注入零浏览器依赖，
  * 覆盖 waiting 首帧 / updatefound / 首装不提示 / 单次守卫 / 3s 兜底 / 吞错。
  */
 

@@ -8,8 +8,8 @@ import { ShapeService } from '../../../widgets/shape/shapeService';
 import { StickyService } from '../../../widgets/sticky/stickyService';
 
 /**
- * DragCreateServiceBase 指针状态机（docs/04 §2）——经 ShapeService / StickyService
- * 驱动：shape 单击与拖拽画图的分界 = 10 屏幕 px（与 docs/05 §4.1 起拖阻尼同值）；
+ * DragCreateServiceBase 指针状态机（docs/04-widgets-and-diagrams/widget-system.md）——经 ShapeService / StickyService
+ * 驱动：shape 单击与拖拽画图的分界 = 10 屏幕 px（与 docs/03-render-and-interaction/selection-and-transform.md 起拖阻尼同值）；
  * sticky 覆写为两轴各 ≥ 24 屏幕 px。低于分界一律按单击（默认尺寸、以按下点为
  * 中心、工具保持、不选中——shape/sticky 一致）。
  * 捕获 handlers 的桩写法照 penService.test 先例。
@@ -18,7 +18,7 @@ import { StickyService } from '../../../widgets/sticky/stickyService';
 type Handler = (e: { world: Point }) => void;
 
 /**
- * 钩子最小子类（specs/sequence-diagram §7.1，前置重构）：基类把「按下门禁 /
+ * 钩子最小子类（docs/04-widgets-and-diagrams/sequence-diagram.md，前置重构）：基类把「按下门禁 /
  * 单击矩形 / 草稿矩形 / 落库后收尾」留成 protected 方法，缺省实现 = 既有行为。
  * 这里全部覆写并把调用序记进 calls，与 history.stopCapturing 的相对顺序可断言。
  */

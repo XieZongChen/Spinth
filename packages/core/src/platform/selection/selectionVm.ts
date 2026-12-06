@@ -12,9 +12,9 @@ import {
  *  返回 null = 该矩形下没有轮廓，SelectionVm 回落 bbox 圆角框 */
 export type SelectionOutlineProject = (rect: IRect) => IPoint[] | null;
 
-/** 多选/混合选区外框（docs/05 §2）：可随拖拽平移（纯视觉）。
+/** 多选/混合选区外框（docs/03-render-and-interaction/selection-and-transform.md）：可随拖拽平移（纯视觉）。
  *  视觉语言见 selectionStyle.ts（全元素统一：恒定线宽 + 圆角 + 微填充）。
- *  单选件给出轮廓时（specs/sequence-diagram §3.3）蒙层画该多边形而不是 bbox 圆角框——
+ *  单选件给出轮廓时（docs/04-widgets-and-diagrams/sequence-diagram.md）蒙层画该多边形而不是 bbox 圆角框——
  *  蒙层 = 命中区域；bounds 仍是点列并集，选区框探针与 ActionBar 定位口径不变。 */
 export class SelectionVm {
   readonly graphics = new Graphics();
@@ -67,7 +67,7 @@ export class SelectionVm {
     this.drawOutline(points);
   }
 
-  /** 拖拽跟随：绝对定位（幂等）。docs/14 规则 1——禁止增量累加式更新
+  /** 拖拽跟随：绝对定位（幂等）。docs/03-render-and-interaction/selection-and-transform.md 规则 1——禁止增量累加式更新
    *  （累加在多次 pointermove 下复合漂移，框以倍速飞离形状）。
    *  隐藏态跳过（拖线身时 selector 拖拽跟随会把单选
    *  LINE 已隐藏的选区框拽出来现身——框跟手动 =「线看似可拖」，松手空操作

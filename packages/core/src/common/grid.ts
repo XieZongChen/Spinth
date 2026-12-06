@@ -1,9 +1,9 @@
 /**
- * 网格量化（specs/flowchart-closeout §9.2，G-08）：与点阵背景同相位——
+ * 网格量化（docs/04-widgets-and-diagrams/flowchart.md，G-08）：与点阵背景同相位——
  * `GRID_SPACING = 16` 与 dotGridMath.BASE_WORLD_SPACING 同值（react 侧
  * re-export 本常量消双源），点中心恒在 `x ≡ 0 (mod 16)`，量化落点压在点上。
  * 只作用于「松手落库/同源预览」两处（渲染同步铁律 5），手势期零 Yjs 写；
- * 与参考线的优先级固定为「参考线先、网格后」（docs/05 §4.4）。
+ * 与参考线的优先级固定为「参考线先、网格后」（docs/03-render-and-interaction/selection-and-transform.md）。
  */
 
 export const GRID_SPACING = 16;
@@ -30,7 +30,7 @@ type ResizeHandleDir = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 /**
  * 缩放量化：按被抓手柄的**对侧固定角**对齐——start 为手势起点矩形（固定角
  * 来源），next 为当前目标矩形；quantX/quantY = 该轴是否量化（参考线命中的
- * 轴不量化，specs/flowchart-closeout §9.2）。移动边量化到格点后反推宽高
+ * 轴不量化，docs/04-widgets-and-diagrams/flowchart.md）。移动边量化到格点后反推宽高
  * （下限 1，防倒退成负尺寸）。
  */
 export function quantizeResizeRect(

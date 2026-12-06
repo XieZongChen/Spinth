@@ -1,10 +1,10 @@
 import { unionRects, type IRect } from '../../common/geometry';
 
 /**
- * 多选几何命令纯逻辑（docs/05 §7，参考口径用户拍板）。
+ * 多选几何命令纯逻辑（docs/03-render-and-interaction/selection-and-transform.md，参考口径用户拍板）。
  * 输入是「参与集」各元素的世界包围盒（锚定线已在上游剔除），
  * 输出逐元素位移量——落库由命令层完成（vm.commitDrag / 自由线 points 平移）。
- * 无状态纯函数：同一输入永远同一输出（docs/14 规则 3）。
+ * 无状态纯函数：同一输入永远同一输出（docs/03-render-and-interaction/selection-and-transform.md 规则 3）。
  */
 
 export type AlignMode = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';

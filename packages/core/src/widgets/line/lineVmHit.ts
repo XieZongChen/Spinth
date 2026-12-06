@@ -62,7 +62,7 @@ export function hitTestLineEndLabel(
   return best?.end ?? null;
 }
 
-/** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6）。
+/** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/03-render-and-interaction/connectors-and-routing.md）。
  *  bbox 与渲染文字盒同源（computeLineTextKnockout）：锚点走 textAnchorOf（侧别随
  *  偏移）；骑线 = Text 实测 + KNOCKOUT_PADDING 外扩，侧别 = 字形盒不外扩 */
 export function hitTestLineText(

@@ -11,7 +11,7 @@ import {
   type IPt,
 } from '../../../widgets/line/route/lineMath';
 
-describe('线上文字定位（docs/08 §6）', () => {
+describe('线上文字定位（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
   const L_SHAPE: IPt[] = [
     { x: 0, y: 0 },
     { x: 100, y: 0 },
@@ -175,7 +175,7 @@ describe('insetEnds 视觉端点收缩（用户留隙——只动渲染层）', 
   });
 });
 
-describe('曲线线型（docs/08 §4，参考图三 S 形）', () => {
+describe('曲线线型（docs/03-render-and-interaction/connectors-and-routing.md，参考图三 S 形）', () => {
   it('curveControlPoints：锚定走廊点定切向——S 形四控制点', () => {
     // 起点 (0,300) 走廊向上，终点 (600,0) 走廊向下（两端反向 → S 弯）
     const pts = [

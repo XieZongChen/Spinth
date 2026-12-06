@@ -6,7 +6,7 @@ import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
 
-/** 符号控件数据层（specs/symbol-widget §2）：schema 与校验同源，几何走 yRect */
+/** 符号控件数据层（docs/04-widgets-and-diagrams/symbols-and-network.md）：schema 与校验同源，几何走 yRect */
 export class SymbolModel extends BaseModel<SymbolData & IRect> {
   readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.SYMBOL.capabilities; // 注册表单源
 

@@ -72,7 +72,7 @@ export class ImageService extends Disposable {
       () => el.removeEventListener('drop', onDrop),
     );
     if (typeof window !== 'undefined') {
-      // 双击失败/缺失图手动重试（docs/19 §4）：模式与 lineService.onLineDblClick
+      // 双击失败/缺失图手动重试（docs/02-data-and-storage/assets.md）：模式与 lineService.onLineDblClick
       // 对齐——capture 相 window 监听，只认画布 target，工具期不接管
       window.addEventListener('dblclick', this.onDblClick, true);
       this.addDisposable(() => window.removeEventListener('dblclick', this.onDblClick, true));

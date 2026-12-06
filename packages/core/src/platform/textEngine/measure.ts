@@ -1,8 +1,8 @@
 /**
- * 文本测量引擎（docs/07 §5）——纯逻辑、可单测。
+ * 文本测量引擎（docs/03-render-and-interaction/text-and-editing.md）——纯逻辑、可单测。
  *
  * 输入：段落 span 结构（TipTap HTML 经 htmlToDoc 解析——span 带 bold/italic/
- * underline/color marks，docs/17 §4 刀 1/2）；断行按字素流 span 感知（粗体与
+ * underline/color marks，docs/03-render-and-interaction/text-and-editing.md 刀 1/2）；断行按字素流 span 感知（粗体与
  * 斜体宽度参与判定——italic 字形宽度 ≠ normal）。
  * 输出：视图模型树（Doc → Paragraph → Line → Span，带 rect 坐标），
  * 由 DocDisplay（docDisplay.ts）消费产出 PIXI 显示树——本模块不产 DisplayObject。
@@ -21,7 +21,7 @@ export interface ISpanInput {
   text: string;
   /** 行内字重覆盖（marks：粗体段加宽度量） */
   bold?: boolean;
-  /** 行内斜体覆盖（marks：italic 字形宽度 ≠ normal——参与宽度量，docs/07 §5） */
+  /** 行内斜体覆盖（marks：italic 字形宽度 ≠ normal——参与宽度量，docs/03-render-and-interaction/text-and-editing.md） */
   italic?: boolean;
   /** 行内下划线覆盖（marks：不影响度量，仅渲染手绘消费） */
   underline?: boolean;
@@ -40,8 +40,8 @@ export interface IDocInput {
   /**：死参数收敛——measureDoc 从不读此字段（垂直裁剪由渲染层
    *  mask/height 控制，shapeVm 的注释也自认「autoHeight 首版不做」）。保留
    *  字段但标注 Pending：调用方（shapeVm/stickyVm）传值无害；真做溢出省略号
-   *  时实现它（docs/07 §5 挂账），避免现在删字段破坏 3 处调用点 */
-  overflow?: 'visible' | 'hidden'; // Pending：未实现（见 docs/07 §5）
+   *  时实现它（docs/03-render-and-interaction/text-and-editing.md 挂账），避免现在删字段破坏 3 处调用点 */
+  overflow?: 'visible' | 'hidden'; // Pending：未实现（见 docs/03-render-and-interaction/text-and-editing.md）
   style: ITextStyleProps;
 }
 
@@ -86,10 +86,10 @@ let sharedMeasurer: IMeasurer | null = null;
 
 /** 缓存键文本上限：超长文本（整段正文）重复率低、键内存高，不缓存 */
 const MEASURE_CACHE_TEXT_MAX = 128;
-/** 条目上限 2000（docs/16 4.8⑦ 定案容量：断行前缀试探的工作集规模 + 内存可控） */
+/** 条目上限 2000（docs/03-render-and-interaction/performance.md 4.8⑦ 定案容量：断行前缀试探的工作集规模 + 内存可控） */
 const MEASURE_CACHE_MAX = 2000;
 
-/** 测量缓存池（docs/16 §5）：Map 插入序 LRU——断行前缀试探同子串重复率高 */
+/** 测量缓存池（docs/03-render-and-interaction/performance.md）：Map 插入序 LRU——断行前缀试探同子串重复率高 */
 export class LruMeasureCache {
   private readonly map = new Map<string, number>();
 
@@ -146,7 +146,7 @@ export function createCanvasMeasurer(): IMeasurer {
 }
 
 /**
- * 断行策略（docs/07 §5）：
+ * 断行策略（docs/03-render-and-interaction/text-and-editing.md）：
  * - breakAll：逐字素断行（中文/URL/长串场景，grapheme 级）
  * - breakWord：空格分词 + 词内超宽时按字素拆（英文自然断行）
  * 既有设计用 grapheme-splitter + linebreak 库；spinth 以 Intl.Segmenter（字素）
@@ -167,7 +167,7 @@ export function* graphemes(text: string): Generator<string> {
 }
 
 /**
- * 样式化字素（marks 断行单元，docs/17 §4 marks 渲染刀 1）：span 输入展平为
+ * 样式化字素（marks 断行单元，docs/03-render-and-interaction/text-and-editing.md marks 渲染刀 1）：span 输入展平为
  * 带样式归属的字素流——粗体/斜体宽度不同会改变断行位置（旧版整行统一主样式
  * 度量，粗体行溢出 maxWidth 数像素），断行必须 span 感知。underline 不影响
  * 宽度但随字素流透传（归并判等含它，否则被并入相邻 span 丢失）。

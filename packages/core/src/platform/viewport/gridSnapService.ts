@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 
 /**
- * 网格吸附开关（specs/flowchart-closeout §9.2，G-08）：**视图偏好**——会话态 +
+ * 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md，G-08）：**视图偏好**——会话态 +
  * localStorage 持久化，不进 Yjs、不进项目文件、不受只读态限制（只读可开关，
  * 不改文档）。默认关（关闭时全部量化路径零行为变化）。storage 访问注入
  * （测试桩/SSR 注入内存实现）。

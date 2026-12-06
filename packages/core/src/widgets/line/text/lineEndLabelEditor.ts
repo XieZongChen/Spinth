@@ -24,7 +24,7 @@ import type { ILineEditorHost } from './lineTextEditor';
 export type { LineEnd };
 
 /**
- * 连线两端标签编辑（docs/17 §0 / specs/uml-er.md §3.2）：plain 内核 descriptor
+ * 连线两端标签编辑（docs/03-render-and-interaction/text-and-editing.md / docs/04-widgets-and-diagrams/uml-class-and-er.md）：plain 内核 descriptor
  * 工厂——固定端距法向锚点、单行、Enter 恒提交、空串写 undefined、只读早退。
  * 与中部线上文字（html 内核）共用 EditingService 全局单会话，nodeKey 区分两端。
  */

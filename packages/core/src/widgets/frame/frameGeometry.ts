@@ -1,5 +1,5 @@
 /**
- * 容器控件几何单源（specs/container-frame §3）：标题带几何、标题可用宽、
+ * 容器控件几何单源（docs/04-widgets-and-diagrams/containers-and-frames.md）：标题带几何、标题可用宽、
  * 单行截断（入口名 truncateTitle，实现在 platform/textEngine/labelText）、命中区域
  * （标题带 ∪ 边框环）——全部纯函数，单测直测。
  * 纯模块（无 PIXI）：渲染 Vm / 标题编辑链 / 命中测试共用，不依赖 Vm 层。
@@ -12,7 +12,7 @@ import type { IPoint, IRect } from '../../common/geometry';
 export const FRAME_HEADER_TOP = 28;
 /** 左侧表头列宽（世界 px，headerSide 'left' 行泳道） */
 export const FRAME_HEADER_LEFT = 112;
-/** 多泳道池表头 / 次级泳道表头列宽（specs/bpmn.md §3.2；两列合计 176px） */
+/** 多泳道池表头 / 次级泳道表头列宽（docs/04-widgets-and-diagrams/bpmn.md；两列合计 176px） */
 export const FRAME_POOL_HEADER_WIDTH = 88;
 export const FRAME_LANE_HEADER_WIDTH = 88;
 /** 泳道名单项上限（与 FrameSchema.lanes 的 z.string().max(64) 同源） */
@@ -66,7 +66,7 @@ export function frameTitleRect(w: number, h: number, side: 'top' | 'left'): IRec
   };
 }
 
-// —— 多泳道布局（specs/bpmn.md §3.2）：池表头 + 次级泳道表头双列 ——
+// —— 多泳道布局（docs/04-widgets-and-diagrams/bpmn.md）：池表头 + 次级泳道表头双列 ——
 
 export interface IFrameLaneRect {
   index: number;

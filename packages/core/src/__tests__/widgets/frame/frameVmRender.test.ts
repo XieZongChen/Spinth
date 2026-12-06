@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Graphics, Text } from 'pixi.js';
 import { FrameVm, resolveFrameTitleColor } from '../../../widgets/frame/frameVm';
 
-/** FrameVm 渲染行为（specs/container-frame §3.2/§3.4/§4.10 编辑早退） */
+/** FrameVm 渲染行为（docs/04-widgets-and-diagrams/containers-and-frames.md 编辑早退） */
 
 const state = {
   id: 'f1',
@@ -97,7 +97,7 @@ describe('setTitleEditing 编辑期节能早退（§4.10，SYMBOL 同模式）',
   });
 });
 
-describe('多泳道渲染（specs/bpmn.md §3.3）', () => {
+describe('多泳道渲染（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   const laneState = { ...state, headerSide: 'left' as const, lanes: ['销售', '财务'] };
 
   it('两泳道：池标题 + 两道泳道标题共 3 个 Text', () => {

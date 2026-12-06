@@ -1,5 +1,5 @@
 /**
- * 预缓存清单生成（specs/pwa.md D4/§6.1，纯函数——vite.sw.config 与单测共用）。
+ * 预缓存清单生成（docs/05-ui-and-platform/pwa-and-offline.md D4/§6.1，纯函数——vite.sw.config 与单测共用）。
  *
  * - `revision` = 文件内容 sha256 前 8 位；`version` = 各 `url@revision`
  *   排序拼接后的 sha256 前 12 位——无变更重建不产生新版本、不弹更新提示。

@@ -138,7 +138,7 @@ export class TreeOps extends Disposable {
     this.history.stopCapturing();
   }
 
-  /** 序列化→删除→反序列化插入（协同安全，docs/11 §6）。
+  /** 序列化→删除→反序列化插入（协同安全，docs/04-widgets-and-diagrams/tree-diagrams.md）。
    *  颜色规则：移入根节点分配未占用色、移入普通节点清空继承新父
    *  返回重建后的新节点 id（松手重选用——move 走序列化重建，id 全新生成） */
   move(d: ITreeMoveSource, target: IDropTarget): string | null {
@@ -214,7 +214,7 @@ export class TreeOps extends Disposable {
     this.history.stopCapturing();
   }
 
-  /** 折叠/展开（specs/tree-diagrams §4.5，D5 入文档）：一次切换一步撤销。
+  /** 折叠/展开（docs/04-widgets-and-diagrams/tree-diagrams.md，D5 入文档）：一次切换一步撤销。
    *  no-op：节点不存在 / 无子节点（不写 collapsed:true，避免空徽标）/ 同值。
    *  折叠时焦点在隐藏后代 → 焦点移到被折叠节点（显式，不等 getFocused 自愈）。 */
   setCollapsed(mapId: string, nodeId: string, next: boolean): void {

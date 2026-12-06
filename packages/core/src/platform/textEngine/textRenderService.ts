@@ -6,7 +6,7 @@ import { buildTextTree, type DocDisplay, type ITextRenderService } from './docDi
 import type { IDocView, ITextStyleProps } from './measure';
 
 /**
- * 文本渲染纹理服务（docs/07 §6）：快照纹理生成（renderer.generateTexture）+
+ * 文本渲染纹理服务（docs/03-render-and-interaction/text-and-editing.md）：快照纹理生成（renderer.generateTexture）+
  * 视口变化 → rAF 批量通知所有 DocDisplay 升级/降级（精确到 per-display 可视性）。
  *
  * renderer 在 viewport.initialize 之后才存在（BoardSDK 装配顺序），此前
@@ -25,7 +25,7 @@ const scheduleFrame: (cb: () => void) => void =
       };
 
 /**
- * 超大文本二分切块（docs/07 §6）：chunk 任一边长 > maxSize 则等分两块递归
+ * 超大文本二分切块（docs/03-render-and-interaction/text-and-editing.md）：chunk 任一边长 > maxSize 则等分两块递归
  * （恰等于上限不再切，避免过度切分）。纯函数，独立单测（textRenderService.test.ts）。
  */
 export function splitChunk(chunk: Rectangle, maxSize: number): Rectangle[] {

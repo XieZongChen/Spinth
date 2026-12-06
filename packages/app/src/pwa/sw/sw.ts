@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * spinth Service Worker 入口（specs/pwa.md §6.3）——只做装配；
+ * spinth Service Worker 入口（docs/05-ui-and-platform/pwa-and-offline.md）——只做装配；
  * 路由分类在 cachePolicy（纯函数，单测覆盖），清单由构建期实算注入。
  *
  * base 从自身脚本位置推导（§6.1）：注入的 base 与部署实际不一致时会静默

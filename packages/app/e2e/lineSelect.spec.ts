@@ -1,4 +1,4 @@
-/** 连线选中态 E2E（docs/08 §10 /3.7）：线身拖动禁用/段条/段滑移/首末段 */
+/** 连线选中态 E2E（docs/03-render-and-interaction/connectors-and-routing.md）：线身拖动禁用/段条/段滑移/首末段 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe, createTwoRects, lineSelectionState } from './helpers/widgetProbeE2e';

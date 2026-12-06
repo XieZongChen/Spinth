@@ -14,7 +14,7 @@ import {
 import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
 
 /**
- * 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2）：连线层的纯函数，
+ * 轴上几何与落点（docs/04-widgets-and-diagrams/sequence-diagram.md）：连线层的纯函数，
  * 生命线与消息共用——连线层不能反向依赖 sequence，所以轴上几何不放 lifelineGeometry。
  * 夹具：生命线 (200,100,120,520) 的轴 x = 260、轴段 y 136…620（长 484）。
  */

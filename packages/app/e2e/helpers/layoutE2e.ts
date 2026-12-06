@@ -8,7 +8,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 export const MOBILE = { width: 390, height: 844 } as const;
 
-/** 320×640：WCAG 1.4.10 Reflow 断言面（specs/a11y-closeout §7.2） */
+/** 320×640：WCAG 1.4.10 Reflow 断言面（docs/05-ui-and-platform/typography-and-a11y.md） */
 export const COMPACT = { width: 320, height: 640 } as const;
 
 /** 720×450：1440×900 页面缩放 200% 的等价视口（WCAG 1.4.4 代理，§3.2） */
@@ -95,7 +95,7 @@ export async function minTarget(locator: Locator, min = 24): Promise<void> {
 }
 
 /**
- * 操作栏内容零溢出（specs/flowchart-closeout §12.4）：容器只查四边不够
+ * 操作栏内容零溢出（docs/04-widgets-and-diagrams/flowchart.md）：容器只查四边不够
  * ——flex 单行下子项会挤出容器与视口（实测 390 下 scrollWidth 459 > 374，
  * 导出/删除钮整颗在视口外）。断言：scrollWidth ≤ clientWidth + 1（换行收纳
  * 生效、无隐性横滚）且每个直接子元素的右缘/下缘都在容器内。
@@ -128,7 +128,7 @@ export async function barNoOverflow(
 }
 
 /**
- * 注入安全区 inset（specs/a11y-closeout §7.4）：env() 不可伪造，但 app 壳把
+ * 注入安全区 inset（docs/05-ui-and-platform/typography-and-a11y.md）：env() 不可伪造，但 app 壳把
  * env 包在 --spinth-safe-* 自定义属性里——覆盖这层变量即可在 CI 断言
  * 安全区行为（S1 用例的注入路径，不是只断言默认 0）。
  */
@@ -170,7 +170,7 @@ export async function assertNoTextClip(locator: Locator): Promise<void> {
 }
 
 /**
- * 注入根字号（WCAG 1.4.4 纯文本缩放代理，specs/rem-typography §6.2）：覆盖 html
+ * 注入根字号（WCAG 1.4.4 纯文本缩放代理，docs/05-ui-and-platform/typography-and-a11y.md）：覆盖 html
  * font-size 后等两帧布局稳定。返回撤销函数——同一用例内恢复原根字号继续断言。
  * 注入只证明 rem 链路生效；浏览器「默认字号」设置路径另走人工验收（规格 §6.4）。
  */

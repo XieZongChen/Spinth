@@ -7,7 +7,7 @@ import type { IBaseModel, IBaseWidgetVm } from '../../../types';
 /**
  * 参照物类型矩阵回归：
  * 拖拽元素不限类型，但候选参照物曾只放行 SHAPE——便签吸得到形状、形状吸不到便签。
- * 规格（docs/06 §2）：SHAPE/STICKY/TEXT/IMAGE 参与，LINE/PEN 不参与（斜线 bbox 幻影边）。
+ * 规格（docs/03-render-and-interaction/snapping-and-refline.md）：SHAPE/STICKY/TEXT/IMAGE 参与，LINE/PEN 不参与（斜线 bbox 幻影边）。
  */
 
 interface StubVm {
@@ -32,7 +32,7 @@ function createService(stubVms: StubVm[], selected: string[] = []) {
   };
   const selector = {
     selected$: new BehaviorSubject<string[]>(selected),
-    /** 拖拽预览集（specs/container-frame §4.4 排除面；测试可改写） */
+    /** 拖拽预览集（docs/04-widgets-and-diagrams/containers-and-frames.md 排除面；测试可改写） */
     previewIds: [] as readonly string[],
   };
   const engine = {
@@ -74,7 +74,7 @@ function snappedDxFor(type: string): number | null {
   return r.matchedV.length > 0 ? r.dx : null;
 }
 
-describe('refLineService 深缩放保护（A2，docs/06 §3）', () => {
+describe('refLineService 深缩放保护（A2，docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   it('zoom 8x（阈值 0.75 < 1 世界单位）跳过吸附', () => {
     const { svc } = createService([
       { id: 'ref', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },
@@ -90,7 +90,7 @@ describe('refLineService 深缩放保护（A2，docs/06 §3）', () => {
   });
 });
 
-describe('refLineService 粘滞生命周期（docs/06 §3）', () => {
+describe('refLineService 粘滞生命周期（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   it('engage → 过线拉回 → 越阈释放；hideMatches 后新拖拽不回吸（A3 保持）', () => {
     const { svc } = createService([
       { id: 'ref', type: 'SHAPE', rect: { x: 300, y: 300, width: 100, height: 50 } },
@@ -126,7 +126,7 @@ describe('refLineService 粘滞生命周期（docs/06 §3）', () => {
   });
 });
 
-describe('refLineService 对齐/等距同轴竞争（docs/06 §7 偏差最小者胜）', () => {
+describe('refLineService 对齐/等距同轴竞争（docs/03-render-and-interaction/snapping-and-refline.md 偏差最小者胜）', () => {
   // 等距命中会画徽标（PIXI Text 测量依赖 DOM canvas）——node 环境先桩掉
   beforeAll(stubPixiCanvasDocument);
 
@@ -161,7 +161,7 @@ describe('refLineService 对齐/等距同轴竞争（docs/06 §7 偏差最小者
   });
 });
 
-describe('refLineService 端部链式等距（docs/06 §7）', () => {
+describe('refLineService 端部链式等距（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   beforeAll(stubPixiCanvasDocument); // 链式命中画徽标（PIXI Text 测量）
 
   it('拖一排左端件：与最近邻间隙吸附到「最近邻与次邻间隙」，探针两段等值', () => {
@@ -210,7 +210,7 @@ describe('refLineService 参照物类型矩阵', () => {
   });
 });
 
-describe('refLineService 等间距让位标记（specs/flowchart-closeout §9.2「参考线先、网格后」含等间距）', () => {
+describe('refLineService 等间距让位标记（docs/04-widgets-and-diagrams/flowchart.md「参考线先、网格后」含等间距）', () => {
   beforeAll(stubPixiCanvasDocument); // 等距命中画徽标（PIXI Text 测量）
 
   it('等间距命中轴：matchedV 空但 spacingV=true——网格量化凭此让位', () => {
@@ -239,7 +239,7 @@ describe('refLineService 等间距让位标记（specs/flowchart-closeout §9.2�
   });
 });
 
-describe('参照物排除面 = selected$ ∪ previewIds（specs/container-frame §4.4）', () => {
+describe('参照物排除面 = selected$ ∪ previewIds（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
   it('拖容器时子元素不在选区却在预览集——不进参照物（容器不吸自己的子元素）', () => {
     const { svc, selector } = createService([
       { id: 'c1', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },
@@ -265,7 +265,7 @@ describe('参照物排除面 = selected$ ∪ previewIds（specs/container-frame 
   });
 });
 
-describe('纵向会话（轴消息平移，specs/sequence-diagram §4.5）', () => {
+describe('纵向会话（轴消息平移，docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   it("axis = 'v'：横向不匹配（dx 原样返回、不出竖线），纵向照常吸附；不带轴向照旧", () => {
     const { svc } = createService([
       { id: 'ref', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },

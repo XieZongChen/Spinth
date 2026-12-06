@@ -16,7 +16,7 @@ import { ACTIVATION_BORDER, ACTIVATION_FILL } from '../../../widgets/sequence/se
 import { defaultTextColor } from '../../../platform/textEngine/theme';
 
 /**
- * 对比度护栏（specs/flowchart-closeout §16）：黑填充（#000000）配默认深字
+ * 对比度护栏（docs/04-widgets-and-diagrams/flowchart.md）：黑填充（#000000）配默认深字
  * #333333 仅 1.66:1 的锁——默认字色随填充自适应（shapeVm 单源）、
  * 文字色板补浅色兜底、白边框定位为深底选项（不逐色硬锁边框 vs 画布）。
  */
@@ -85,7 +85,7 @@ describe('文字色板可达性（TEXT_COLOR_PALETTE）', () => {
   });
 });
 
-describe('容器标题缺省色 vs 带底色（specs/container-frame §5.4 双态护栏）', () => {
+describe('容器标题缺省色 vs 带底色（docs/04-widgets-and-diagrams/containers-and-frames.md 双态护栏）', () => {
   it('填充色板每色：标题缺省色对比度 ≥ 4.5:1（白底深字/深底浅字自适应）', async () => {
     const { resolveFrameTitleColor } = await import('../../../widgets/frame/frameVm');
     for (const fill of SHAPE_PALETTE) {
@@ -111,7 +111,7 @@ describe('容器标题缺省色 vs 带底色（specs/container-frame §5.4 双�
   });
 });
 
-describe('生命线配色（specs/sequence-diagram §3.6）', () => {
+describe('生命线配色（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   it('标签 / 描边色对白头框底 ≥ 4.5:1（写死配色，不随主题）', () => {
     expect(contrastRatio(LIFELINE_HEAD_BORDER, LIFELINE_HEAD_COLOR)).toBeGreaterThanOrEqual(4.5);
   });
@@ -141,7 +141,7 @@ describe('生命线配色（specs/sequence-diagram §3.6）', () => {
   });
 });
 
-describe('激活条配色（specs/sequence-diagram §3.6）', () => {
+describe('激活条配色（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   it('描边色对白填充 ≥ 4.5:1（写死配色，绑定与否、明暗主题都相同）', () => {
     expect(contrastRatio(ACTIVATION_BORDER, ACTIVATION_FILL)).toBeGreaterThanOrEqual(4.5);
   });

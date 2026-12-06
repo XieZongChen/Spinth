@@ -5,7 +5,7 @@ import { sqDistToSegment } from '../../../common/geometry';
 import { bboxEdgePoint, outlineAnchor, outlinePolyline } from '../../../widgets/shape/shapeOutline';
 
 /**
- * 轮廓交点锚点（specs/flowchart-closeout §7.2，G-04）：
+ * 轮廓交点锚点（docs/04-widgets-and-diagrams/flowchart.md，G-04）：
  * - 20 型 × 4 join × t ∈ {0.25, 0.5, 0.75} 的锚点落在轮廓折线 0.5px 容差内
  *   （防「路径与锚点漂移」——折线参数与 drawShapePath 共用 shapeMetrics 单源）；
  * - t=0.5 时凸形状（rect 族 + ellipse/diamond/hexagon/stadium）与 bbox 边中点
@@ -32,7 +32,7 @@ function distToPolyline(
   return Math.sqrt(best);
 }
 
-describe('outlineAnchor 全型守卫（specs/flowchart-closeout §7.2）', () => {
+describe('outlineAnchor 全型守卫（docs/04-widgets-and-diagrams/flowchart.md）', () => {
   it.each(ALL_TYPES)('%s：4 join × t∈{0.25,0.5,0.75} 锚点落折线 0.5px 容差内', (type) => {
     const poly = outlinePolyline(type, W, H);
     expect(poly.length).toBeGreaterThanOrEqual(3);
@@ -81,7 +81,7 @@ describe('outlineAnchor 全型守卫（specs/flowchart-closeout §7.2）', () =>
   });
 });
 
-describe('锚点 vs 真实曲线（drawShapePath 同参数高密度收敛，specs/flowchart-closeout）', () => {
+describe('锚点 vs 真实曲线（drawShapePath 同参数高密度收敛，docs/04-widgets-and-diagrams/flowchart.md）', () => {
   /** 二次贝塞尔高密度采样（真曲线基准——drawShapePath 的 quadraticCurveTo 同控制点） */
   const quadPts = (
     p0: { x: number; y: number },

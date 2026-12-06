@@ -2,7 +2,7 @@ import type { CSSProperties, Ref } from 'react';
 import { formatBytes, formatPercent, UI_MODAL_ATTR, type IStorageStatus } from '@spinth/react';
 
 /**
- * 本地存储面板（docs/02 §6.1 / docs/12 顶栏）：纯展示组件——状态来自
+ * 本地存储面板（docs/02-data-and-storage/data-engine.md / docs/05-ui-and-platform/ui-layer.md 顶栏）：纯展示组件——状态来自
  * zustand 镜像，命令经回调上抛（StorageStatusButton 持有定位/关闭/刷新）。
  * 两种状态严格分行（D2）：文档保存（persistState）≠ 浏览器持久化（IStorageStatus）。
  */

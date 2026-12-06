@@ -2,7 +2,7 @@ import * as Y from 'yjs';
 import type { IRect } from '../../common/geometry';
 
 /**
- * rect 的 YArray-KV 结构（docs/02 §2）：
+ * rect 的 YArray-KV 结构（docs/02-data-and-storage/data-engine.md）：
  * 几何字段 x/y/width/height 以 {key, val} 条目存于 Y.Array，
  * 与低频属性分离事务，精确控制撤销粒度（YKeyValue 语义的手写最小实现）。
  */
@@ -32,8 +32,8 @@ export function yRectToRect(yRect: Y.Array<IYRectEntry> | undefined): IRect | nu
   return rect as IRect;
 }
 
-/** 按 key 更新；同值跳过（写前 diff，避免产生无意义 op——docs/02 §4 纪律 1） */
-/** 按 key 更新；同值跳过（写前 diff，避免产生无意义 op——docs/02 §4 纪律 1）。
+/** 按 key 更新；同值跳过（写前 diff，避免产生无意义 op——docs/02-data-and-storage/data-engine.md 纪律 1） */
+/** 按 key 更新；同值跳过（写前 diff，避免产生无意义 op——docs/02-data-and-storage/data-engine.md 纪律 1）。
  *  同 key **全部**条目清理后写一条：并发写
  *  同一 key 时双方 index 操作各自成立、两个 insert 都存活 → 条目重复累积
  *  （读侧 last-wins 掩盖、同值 diff 失真）。全量重建式（≤4 条）免索引位移，

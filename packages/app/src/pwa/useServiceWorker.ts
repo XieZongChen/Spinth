@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { getPwaController, type ISwController, type ISwState } from './serviceWorker';
 
 /**
- * SW 更新状态钩子（specs/pwa §10）：订阅控制器状态镜像 +
+ * SW 更新状态钩子（docs/05-ui-and-platform/pwa-and-offline.md）：订阅控制器状态镜像 +
  * visibilitychange（转可见）节流 update。controller 可注入供渲染测试。
  */
 export function usePwaUpdate(controller: ISwController = getPwaController()): {

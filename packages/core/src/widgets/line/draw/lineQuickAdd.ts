@@ -31,7 +31,7 @@ import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
  * quick-add 协作者（自 lineService 拆出， A1 整理3）：
  * 连接点按下建线跟随 + 点击 quick-add（quickAddPlan 单一决策：方向空闲
  * 正对 / 落位被无连线孤立元素占只连线 / 方向已有带连线元素一上一下交替
- * 错开——参考 视频三段合并，docs/08 §10）。
+ * 错开——参考 视频三段合并，docs/03-render-and-interaction/connectors-and-routing.md）。
  * 拉线会话状态（drawingId/startAnchor/节流通道）归属宿主——经
  * ILineQuickAddHost 窄面交互（MindNodeEditor 模式）。
  */
@@ -60,7 +60,7 @@ export interface ILineAnchorData {
   points: Array<[number, number]>;
   lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE';
   pinned: boolean;
-  /** 沿边参数（docs/08 §3）：缺失 = 中点（同边线共享，允许重叠；显式 port 分开） */
+  /** 沿边参数（docs/03-render-and-interaction/connectors-and-routing.md）：缺失 = 中点（同边线共享，允许重叠；显式 port 分开） */
   startPort?: number;
   endPort?: number;
 }
@@ -83,8 +83,8 @@ export class LineQuickAdd extends Disposable {
   }
 
   /**
-   * 选中形状的连接点抓取（自 lineService 迁入，specs/flowchart-closeout
-   * §23 拆分——docs/08 §7.5 协作者表：连接点手势归本协作者）：点击/拖拽
+   * 选中形状的连接点抓取（自 lineService 迁入，docs/04-widgets-and-diagrams/flowchart.md
+   * §23 拆分——docs/03-render-and-interaction/connectors-and-routing.md 协作者表：连接点手势归本协作者）：点击/拖拽
    * 四向连接点 = 从该侧建线（点击 = quick-add、拖拽 = 拉线，同一管线分流）。
    * 抓取判定按**外移点**（轮廓锚点外 24px；θ=0——旋转件已禁）；anchors =
    * 绘制/快照/抓取/落线起点同一集合（§7.1 第 3 层反馈层统一）。
@@ -93,8 +93,8 @@ export class LineQuickAdd extends Disposable {
     const sel = this.selector.selected$.value;
     if (sel.length !== 1) return false;
     const vm = this.vmEngine.getVmById(sel[0]!);
-    // 资格单源（轴宿主 / 不可作目标的件不出四点，specs/sequence-diagram §4.8）；
-    // 旋转件不出四点（docs/05 §8）
+    // 资格单源（轴宿主 / 不可作目标的件不出四点，docs/04-widgets-and-diagrams/sequence-diagram.md）；
+    // 旋转件不出四点（docs/03-render-and-interaction/selection-and-transform.md）
     if (!vm || !canQuickAdd(vm) || vm.getRotation() !== 0) return false;
     const geom = vm.getHostGeom();
     const anchors = outlineAnchorsOf(vm, geom);
@@ -208,7 +208,7 @@ export class LineQuickAdd extends Disposable {
       } as never);
       this.host.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
       // stopCapturing 延后一拍（微任务相）：新建/新锚形状的首帧几何广播会触发
-      // 挂线 reattach 的滞后写（vm root 未应用新帧——docs/02 幻影撤销项家族），
+      // 挂线 reattach 的滞后写（vm root 未应用新帧——docs/02-data-and-storage/data-engine.md 幻影撤销项家族），
       // 并入同一捕获窗 → quick-add 一次操作恒一步 undo、不暴露草稿中间态
       queueMicrotask(() => this.history.stopCapturing());
       this.selector.setSelected([lineId]); // 参考同款：选中连线（非目标形状）
@@ -253,7 +253,7 @@ export class LineQuickAdd extends Disposable {
     const branches = this.countEdgeLines(srcId, join, excludeLineId);
     if (hit && branches === 0 && !this.hasAnyLine(hit.id)) {
       // 落位被无连线孤立元素占 → 只建连线锚定它（对边参照与拖线吸附同口径；
-      // 目标可能旋转——锚点/最近边 θ 感知，避让用世界 AABB，docs/05 §8）
+      // 目标可能旋转——锚点/最近边 θ 感知，避让用世界 AABB，docs/03-render-and-interaction/selection-and-transform.md）
       const endJoin = nearestJoin(hit.geom.rect, anchor, hit.geom.rotation);
       const endAabb = rotatedRectBounds(hit.geom.rect, hit.geom.rotation);
       return {

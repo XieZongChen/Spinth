@@ -66,7 +66,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     expect(TYPES_WHERE('erasable')).toEqual(['PEN']);
   });
 
-  it('family 字段单源（specs/tree-diagrams D1）：仅树类型（MIND_MAP/ORG_CHART）属 tree', () => {
+  it('family 字段单源（docs/04-widgets-and-diagrams/tree-diagrams.md D1）：仅树类型（MIND_MAP/ORG_CHART）属 tree', () => {
     for (const [type, entry] of Object.entries(WIDGET_REGISTRY)) {
       expect(['widget', 'tree']).toContain(entry.family);
       expect(entry.family).toBe(['MIND_MAP', 'ORG_CHART'].includes(type) ? 'tree' : 'widget');
@@ -85,7 +85,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     expect(WIDGET_REGISTRY.MIND_MAP.capabilities.groupable).toBe(false);
     expect(WIDGET_REGISTRY.LINE.capabilities.resizable).toBe(false);
     expect(WIDGET_REGISTRY.PEN.capabilities.resizable).toBe(true);
-    // FRAME（specs/container-frame §2.6）：不旋转、不编组、标题不走富文本通道、
+    // FRAME（docs/04-widgets-and-diagrams/containers-and-frames.md）：不旋转、不编组、标题不走富文本通道、
     // 参考线可吸附（泳道对齐刚需）
     expect(WIDGET_REGISTRY.FRAME.capabilities).toMatchObject({
       rotatable: false,
@@ -95,7 +95,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
       referenceable: true,
       erasable: false,
     });
-    // LIFELINE（specs/sequence-diagram §2.4）：不旋转（轴恒竖直）、可编组、可缩放
+    // LIFELINE（docs/04-widgets-and-diagrams/sequence-diagram.md）：不旋转（轴恒竖直）、可编组、可缩放
     // （宽度以轴对称经 constrainResize 整形）、标签走自有 plain 会话、参考线可吸附
     expect(WIDGET_REGISTRY.LIFELINE.capabilities).toMatchObject({
       rotatable: false,
@@ -108,10 +108,10 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
       referenceable: true,
       erasable: false,
     });
-    // ACTIVATION（specs/sequence-diagram §2.4）：能力位与生命线一致——可缩放
+    // ACTIVATION（docs/04-widgets-and-diagrams/sequence-diagram.md）：能力位与生命线一致——可缩放
     // （只改高度，经 constrainResize 锁宽）、中心线吸生命线中心参考线
     expect(WIDGET_REGISTRY.ACTIVATION.capabilities).toEqual(WIDGET_REGISTRY.LIFELINE.capabilities);
-    // COMPARTMENT（specs/uml-er §4.1）：逐栏 plain 会话（editable:false）、
+    // COMPARTMENT（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏 plain 会话（editable:false）、
     // 可缩放/编组/参考线，不旋转/不保持比例/不擦除
     expect(WIDGET_REGISTRY.COMPARTMENT.capabilities).toMatchObject({
       rotatable: false,
@@ -205,7 +205,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
   });
 });
 
-describe('WIDGET_RUNTIME 单源（三表合一护栏，specs/api-surface Step 7）', () => {
+describe('WIDGET_RUNTIME 单源（三表合一护栏，docs/01-architecture/overview.md Step 7）', () => {
   // 静态 import（P0 修复：测试体内动态 import 在并发/coverage 下拉全 widget/
   // PIXI 链路曾超默认 5s 超时——单测门禁可复现红）
   it('运行时表键集 ≡ 注册表；token 唯一；工厂可调用', () => {

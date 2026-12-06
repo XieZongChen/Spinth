@@ -72,7 +72,7 @@ const BASE_TOOLS: ToolDef[] = [
 const SHAPE_SLOT = 2;
 
 /**
- * 底部中央工具坞（docs/12 §4）：画布是主角，铬件悬浮且安静——
+ * 底部中央工具坞（docs/05-ui-and-platform/ui-layer.md）：画布是主角，铬件悬浮且安静——
  * 白色胶囊 + 细边 + 停靠投影；选中哪个工具就点亮哪种颜色（选中即点亮，工具坞的活力来源）。
  * 常驻二级菜单：带 subMenuGroups 的工具激活时按钮正上方显示变体面板（ToolFlyout）。
  */
@@ -94,7 +94,7 @@ export function Toolbar() {
     setAnchorEl(activeBtnRef.current);
   }, [cursorMode]);
   const dockRef = useRef<HTMLDivElement>(null);
-  // roving（specs/a11y-closeout §5.7，W1/2.4.3）：工具坞单 Tab 停靠，
+  // roving（docs/05-ui-and-platform/typography-and-a11y.md，W1/2.4.3）：工具坞单 Tab 停靠，
   // 方向键在按钮间移动；wrap=false——工具序两端即语义尽头。ToolFlyout 是
   // portal 到 body 的，不在本容器内，不被选择器命中
   const { onKeyDown, onFocus } = useRovingFocus({
@@ -146,7 +146,7 @@ export function Toolbar() {
     >
       {tools.map((t, i) => {
         const active = cursorMode === t.mode;
-        // aria-label 逐字保留 title（specs/a11y-closeout §8.4——可访问名不依赖
+        // aria-label 逐字保留 title（docs/05-ui-and-platform/typography-and-a11y.md——可访问名不依赖
         // title 回退，toolbar.spec 的名称断言不变）；带二级菜单的工具声明
         // haspopup/expanded/controls（flyout 容器固定 id，同一时刻仅一工具激活）
         const hasFlyout = !!(t.subMenuGroups || t.buildSubMenuGroups);
@@ -199,7 +199,7 @@ export function Toolbar() {
           {
             icon: 'undo' as IconName,
             title: '撤销 (Cmd+Z)',
-            // 只读态三键禁用（docs/21 §4 矩阵）：命令层已有守卫，这里是呈现
+            // 只读态三键禁用（docs/02-data-and-storage/multi-tab-and-readonly.md 矩阵）：命令层已有守卫，这里是呈现
             // 层门禁——不留"可点但静默 no-op"的假激活
             disabled: !editable || !canUndo,
             onClick: () => spinthCommands.undo(),

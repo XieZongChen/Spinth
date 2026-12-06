@@ -20,7 +20,7 @@ const outlineVm = (shapeType: string, w: number, h: number) => ({
 
 const GEOM = { rect: { x: 0, y: 0, width: 120, height: 80 }, rotation: 0 };
 
-describe('outlineAnchorsOf 反馈层锚点单源（specs/flowchart-closeout §7.1 第 3 层）', () => {
+describe('outlineAnchorsOf 反馈层锚点单源（docs/04-widgets-and-diagrams/flowchart.md 第 3 层）', () => {
   it('vm 缺失回退 bbox 边中点（兼容桩/极端时序）', () => {
     const anchors = outlineAnchorsOf(null, GEOM);
     expect(anchors).toEqual([

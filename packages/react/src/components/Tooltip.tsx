@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 /**
- * 通用悬停提示（docs/12 §5，参考视频规格）：深底白字圆角气泡，
+ * 通用悬停提示（docs/05-ui-and-platform/ui-layer.md，参考视频规格）：深底白字圆角气泡，
  * 悬停目标**正上方**居中、带下指小箭头、纯文字（spinth 文案中文）。
  * - hover ~400ms 延迟出现（扫过不闪）、移开/失焦立即消失；
  * - 键盘可达（focus 同样触发）；
  * - `disabled` 抑制（如 popover 展开时的触发钮不出 tooltip）；
- * - 超宽折行（specs/rem-typography §4.5）：w-max 保持单行同宽，max-w 封顶到视口——
+ * - 超宽折行（docs/05-ui-and-platform/typography-and-a11y.md）：w-max 保持单行同宽，max-w 封顶到视口——
  *   根字号放大时长标签折行，而不是把页面撑出横向滚动；
  * - 定位纯算术（CSS absolute + bottom-full），与 ActionBar 决策一致不引 floating-ui。
  */

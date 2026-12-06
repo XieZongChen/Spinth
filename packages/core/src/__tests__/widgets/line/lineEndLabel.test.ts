@@ -18,7 +18,7 @@ const near = (a: number, b: number): void => expect(a).toBeCloseTo(b, 6);
 const H = 13; // 视觉盒高：off = 13/2 + 6 = 12.5
 const OFF = H / 2 + END_LABEL_OFFSET;
 
-describe('endLabelAnchorOf（docs/08 §6.1）', () => {
+describe('endLabelAnchorOf（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
   it('水平左→右：起点 22/终点 78，两端都在视觉上方', () => {
     const pts: IPt[] = [
       { x: 0, y: 0 },

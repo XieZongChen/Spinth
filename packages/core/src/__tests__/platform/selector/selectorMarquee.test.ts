@@ -9,7 +9,7 @@ import { DRAG_TRACTION_SCREEN } from '../../../common/interaction';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * 框选会话单测（specs/marquee-auto-scroll §8.1 T1-T8）：阈值屏幕口径 / 锁存 /
+ * 框选会话单测（docs/03-render-and-interaction/selection-and-transform.md T1-T8）：阈值屏幕口径 / 锁存 /
  * 去重 / 幂等 / 矩形绝对导出 / finish / cancel / 组过滤。直接构造会话 +
  * vi.fn 桩 ctx——编排上报语义另见 selectorEdgeScroll.test.ts（P1-P4）。
  */
@@ -46,7 +46,7 @@ function createHarness(opts: { types?: Record<string, string>; groups?: unknown 
 
 const screen = (x: number, y: number) => ({ x, y });
 
-describe('MarqueeSession（specs/marquee-auto-scroll T1-T8）', () => {
+describe('MarqueeSession（docs/03-render-and-interaction/selection-and-transform.md T1-T8）', () => {
   it('T1 起拖判据是屏幕口径：world 远/screen 近不触发，且判据只门控滚屏不门控选中', () => {
     expect(MARQUEE_TRACTION_SCREEN).toBe(DRAG_TRACTION_SCREEN); // 单一来源（D2）
     const h = createHarness();
@@ -148,7 +148,7 @@ describe('MarqueeSession（specs/marquee-auto-scroll T1-T8）', () => {
     expect(g.setSelected).toHaveBeenCalledWith(['g1']);
   });
 
-  it('T9 容器归并闭包：groupFilter 之后并列调用（specs/container-frame §4.3）', () => {
+  it('T9 容器归并闭包：groupFilter 之后并列调用（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
     const order: string[] = [];
     const groupFilter = vi.fn((hitIds: string[]) => {
       order.push('group');

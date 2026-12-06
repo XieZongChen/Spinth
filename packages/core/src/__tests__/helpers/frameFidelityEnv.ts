@@ -21,7 +21,7 @@ export type FrameEnvRow = {
 } & Record<string, unknown>;
 
 /**
- * 容器归属的真引擎环境（docs/15 编排层）：真 Y.Doc + 真 DataEngineService（生产
+ * 容器归属的真引擎环境（docs/06-engineering/testing-and-visual.md 编排层）：真 Y.Doc + 真 DataEngineService（生产
  * 同款 WIDGET_RUNTIME 工厂表）+ 真 HistoryService + 真 FrameService。归属作用域与
  * 撤销粒度依赖 Yjs 事务生命周期时序，桩测不出，必须在这层锁。
  * vm 侧只提供 id/type 清单与「模型矩形即包围盒」的 getBounds——FrameService 的

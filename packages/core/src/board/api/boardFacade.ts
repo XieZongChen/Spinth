@@ -1,5 +1,5 @@
 /**
- * BoardSDK 门面基类（specs/api-surface Step 5 行数兜底 rung 2）：17 条输出流
+ * BoardSDK 门面基类（docs/01-architecture/overview.md Step 5 行数兜底 rung 2）：17 条输出流
  * getter 与 31 条命令委托上移至此——全部是纯委托（只经 commands / outputs
  * 两个注入点），零自持状态。BoardSDK extends 本类并注入两个字段；运行时
  * 形状不变（继承成员仍在实例原型链上，`in sdk` 与 Pick<BoardSDK, K> 不受
@@ -29,7 +29,7 @@ export abstract class BoardFacade {
     return this.outputs.cursorMode$;
   }
 
-  /** 形状工具默认创建型（会话级，docs/04 §2 形状默认型小节；工具坞二级菜单消费） */
+  /** 形状工具默认创建型（会话级，docs/04-widgets-and-diagrams/widget-system.md 形状默认型小节；工具坞二级菜单消费） */
   get defaultShapeType$(): BehaviorSubject<ShapeType> {
     return this.outputs.defaultShapeType$;
   }
@@ -50,12 +50,12 @@ export abstract class BoardFacade {
     return this.outputs.docState$;
   }
 
-  /** ws 连接态（docs/10 §2；本地模式恒 'off'） */
+  /** ws 连接态（docs/01-architecture/collaboration-boundary.md；本地模式恒 'off'） */
   get wsState$() {
     return this.outputs.wsState$;
   }
 
-  /** 物理断网（阻断编辑；ws 断连仅提示不阻断——docs/10 §4）。组装前兜底 false */
+  /** 物理断网（阻断编辑；ws 断连仅提示不阻断——docs/01-architecture/collaboration-boundary.md）。组装前兜底 false */
   get editBlocked$() {
     return this.outputs.editBlocked$;
   }
@@ -66,7 +66,7 @@ export abstract class BoardFacade {
     return this.outputs.persistState$;
   }
 
-  /** 浏览器持久化授权 + 站点配额（docs/02 §6.1——与 persistState$ 不混同） */
+  /** 浏览器持久化授权 + 站点配额（docs/02-data-and-storage/data-engine.md——与 persistState$ 不混同） */
   get storageStatus$() {
     return this.outputs.storageStatus$;
   }
@@ -102,7 +102,7 @@ export abstract class BoardFacade {
     return this.outputs.mindFocusChanged$;
   }
 
-  /** 网格吸附开关（specs/flowchart-closeout §9.2）：视图偏好流（不写文档） */
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好流（不写文档） */
   get gridSnap$(): BehaviorSubject<boolean> {
     return this.outputs.gridSnap$;
   }
@@ -113,7 +113,7 @@ export abstract class BoardFacade {
     return this.commands.setGridSnap(on);
   }
 
-  /** 清理悬空连线（specs/flowchart-closeout §7.6）：返回删除条数，单事务可撤销 */
+  /** 清理悬空连线（docs/04-widgets-and-diagrams/flowchart.md）：返回删除条数，单事务可撤销 */
   pruneDanglingLines(): number {
     return this.commands.pruneDanglingLines();
   }
@@ -249,7 +249,7 @@ export abstract class BoardFacade {
     return this.commands.closeContextMenu();
   }
 
-  /** 键盘打开右键菜单（Shift+F10/Menu 键路径，specs/a11y-closeout §5.6） */
+  /** 键盘打开右键菜单（Shift+F10/Menu 键路径，docs/05-ui-and-platform/typography-and-a11y.md） */
   openContextMenuFromKeyboard(): void {
     return this.commands.openContextMenuFromKeyboard();
   }

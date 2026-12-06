@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { estimateMenuSize, placeMenu } from './menuPlacement';
 import type { ISafeInsets } from '../a11y/safeArea';
 
-/** 右键菜单定位真值表（specs/rem-typography §4.6/§6.1）——从 ContextMenu 渲染期迁出
+/** 右键菜单定位真值表（docs/05-ui-and-platform/typography-and-a11y.md）——从 ContextMenu 渲染期迁出
  *  时的回归锚点：期望值按迁出前的翻转 + 四面夹取公式手算。 */
 const SAFE0: ISafeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DESKTOP = { width: 1440, height: 900 };

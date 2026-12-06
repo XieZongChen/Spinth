@@ -10,9 +10,9 @@ import type {
 } from '@spinth/core';
 
 /**
- * 命令模块（docs/12 §2）：纯转发 `createBoard()` 公共投影的命令方法，不产生
+ * 命令模块（docs/05-ui-and-platform/ui-layer.md）：纯转发 `createBoard()` 公共投影的命令方法，不产生
  * 本地状态、不进 store。Board 组件挂载时 bindBoard，卸载时置空。经
- * `BoardPublicApi` 收窄依赖（specs/api-surface Step 6）——allowlist 漏成员
+ * `BoardPublicApi` 收窄依赖（docs/01-architecture/overview.md Step 6）——allowlist 漏成员
  * 会在此先编译红。
  */
 let board: BoardPublicApi | null = null;
@@ -29,7 +29,7 @@ export const spinthCommands = {
   setCursorMode(mode: CursorMode): void {
     board?.setCursorMode(mode);
   },
-  /** 工具坞常驻二级菜单聚合写通道（按工具分发到各 service setter，docs/04 §2——会话级不持久化） */
+  /** 工具坞常驻二级菜单聚合写通道（按工具分发到各 service setter，docs/04-widgets-and-diagrams/widget-system.md——会话级不持久化） */
   setDefaultToolOption(tool: CursorMode, key: string, id: string): void {
     board?.setDefaultToolOption(tool, key, id);
   },
@@ -52,11 +52,11 @@ export const spinthCommands = {
   retryPersist(): void {
     board?.retryPersist();
   },
-  /** 刷新存储状态（docs/02 §6.1——面板打开/窗口可见/写失败时调用） */
+  /** 刷新存储状态（docs/02-data-and-storage/data-engine.md——面板打开/窗口可见/写失败时调用） */
   refreshStorageStatus(): void {
     board?.refreshStorageStatus();
   },
-  /** 用户手势申请浏览器持久化（docs/02 §6.1——结果经 storageStatus$ 到达） */
+  /** 用户手势申请浏览器持久化（docs/02-data-and-storage/data-engine.md——结果经 storageStatus$ 到达） */
   requestStoragePersist(): void {
     board?.requestStoragePersist();
   },
@@ -77,12 +77,12 @@ export const spinthCommands = {
     board?.pasteAtScreenCenter();
   },
 
-  /** 网格吸附开关（specs/flowchart-closeout §9.2 视图偏好——右键菜单勾选项） */
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md 视图偏好——右键菜单勾选项） */
   setGridSnap(on: boolean): void {
     board?.setGridSnap(on);
   },
 
-  /** 清理悬空连线（specs/flowchart-closeout §7.6）：返回删除条数（右键菜单） */
+  /** 清理悬空连线（docs/04-widgets-and-diagrams/flowchart.md）：返回删除条数（右键菜单） */
   pruneDanglingLines(): number {
     return board?.pruneDanglingLines() ?? 0;
   },
@@ -95,7 +95,7 @@ export const spinthCommands = {
   closeContextMenu(): void {
     board?.closeContextMenu();
   },
-  /** 键盘打开右键菜单（Shift+F10/Menu，specs/a11y-closeout §5.6） */
+  /** 键盘打开右键菜单（Shift+F10/Menu，docs/05-ui-and-platform/typography-and-a11y.md） */
   openContextMenuFromKeyboard(): void {
     board?.openContextMenuFromKeyboard();
   },
@@ -103,16 +103,16 @@ export const spinthCommands = {
   updateSelectedStyle(patch: Record<string, unknown>): void {
     board?.updateSelectedStyle(patch);
   },
-  // ---- 多选几何命令（ActionBar 多选八键，docs/05 §7） ----
+  // ---- 多选几何命令（ActionBar 多选八键，docs/03-render-and-interaction/selection-and-transform.md） ----
   /** 对齐六向（以参与集最小包围盒为基准；锚定线不参与） */
   alignSelection(mode: AlignMode): void {
     board?.alignSelection(mode);
   },
-  /** 导出 PNG（docs/03 §8）：selection = 选中集，canvas = 整画布 */
+  /** 导出 PNG（docs/03-render-and-interaction/render-engine.md）：selection = 选中集，canvas = 整画布 */
   exportPNG(mode: 'selection' | 'canvas'): void {
     board?.exportPNG(mode);
   },
-  // ---- 项目文件（docs/20 §5.3——薄转发；board 未绑定返回 null 沿用空操作语义） ----
+  // ---- 项目文件（docs/02-data-and-storage/project-file.md——薄转发；board 未绑定返回 null 沿用空操作语义） ----
   /** 导出当前画布为 .spinth.zip（纯读） */
   async exportProject(opts?: IProjectExportOptions): Promise<IProjectExportResult | null> {
     return (await board?.exportProject(opts)) ?? null;
@@ -128,7 +128,7 @@ export const spinthCommands = {
   distributeSelection(axis: DistributeAxis): void {
     board?.distributeSelection(axis);
   },
-  // ---- 编组（docs/18 §3；快捷键在 core keyboard 层，此处为 ActionBar 入口） ----
+  // ---- 编组（docs/03-render-and-interaction/selection-and-transform.md；快捷键在 core keyboard 层，此处为 ActionBar 入口） ----
   /** 编组：选中 ≥2 且全可组（自由元素） */
   groupSelection(): void {
     board?.groupSelection();
@@ -137,7 +137,7 @@ export const spinthCommands = {
   ungroupSelection(): void {
     board?.ungroupSelection();
   },
-  // ---- 脑图节点（MindAddButtons 入口，docs/11 §8） ----
+  // ---- 脑图节点（MindAddButtons 入口，docs/04-widgets-and-diagrams/tree-diagrams.md） ----
   /** 建子节点并聚焦；根下 direction 决定侧向 */
   mindAddChild(direction?: 'left' | 'right'): void {
     board?.mindAddChild(direction);

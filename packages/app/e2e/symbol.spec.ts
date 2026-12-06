@@ -1,5 +1,5 @@
-/** 符号控件 E2E（specs/symbol-widget §9.2 S-1..S-9）：创建/连击/编辑/标签几何/
- *  图形区锚定/种类切换/撤销持久化/只读/着色。断言走数据探针（docs/15 §3）。 */
+/** 符号控件 E2E（docs/04-widgets-and-diagrams/symbols-and-network.md S-1..S-9）：创建/连击/编辑/标签几何/
+ *  图形区锚定/种类切换/撤销持久化/只读/着色。断言走数据探针（docs/06-engineering/testing-and-visual.md）。 */
 import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc, waitForSynced } from './helpers/boardE2e';
 import { probe } from './helpers/widgetProbeE2e';
@@ -119,7 +119,7 @@ test('S-3 双击进编辑：未输入 Esc 保持空标签，回车落库出现�
   await expect.poll(() => modelCount(page)).toBe(1);
   await page.keyboard.press('v');
 
-  // 双击进编辑 → 未输入 Esc（Esc = 保存退出的 flush 语义下空入空出，docs/17）
+  // 双击进编辑 → 未输入 Esc（Esc = 保存退出的 flush 语义下空入空出，docs/03-render-and-interaction/text-and-editing.md）
   await page.mouse.dblclick(300, 280 + TOP_BAR);
   await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toBeVisible();
   await page.keyboard.press('Escape');

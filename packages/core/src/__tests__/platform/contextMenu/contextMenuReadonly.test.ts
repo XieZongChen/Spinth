@@ -4,7 +4,7 @@ import { ContextMenuService } from '../../../platform/contextMenu/contextMenuSer
 import type { ISelectorService, IViewportService, IVmEngineService } from '../../../types';
 
 /**
- * 右键只读降级（docs/21 §4 只读可交互面矩阵）：右键是 DOM 事件，不经
+ * 右键只读降级（docs/02-data-and-storage/multi-tab-and-readonly.md 只读可交互面矩阵）：右键是 DOM 事件，不经
  * viewport 指针闸门——服务层必须自守：只读不建选区（选区会把 ActionBar
  * 整条带进只读画布）、不出元素菜单、canPaste 恒 false。
  */

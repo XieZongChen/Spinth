@@ -35,7 +35,7 @@ function makeModel(): CompartmentModel {
   return model;
 }
 
-describe('CompartmentModel（specs/uml-er §4.1）', () => {
+describe('CompartmentModel（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('schema 默认值与能力位；旧数据缺字段走默认', () => {
     expect(WIDGET_REGISTRY.COMPARTMENT.capabilities.editable).toBe(false);
     const model = makeModel();

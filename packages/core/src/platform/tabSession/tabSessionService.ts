@@ -7,9 +7,9 @@ import {
   type ITabSessionState,
 } from '../../types/tabSession';
 
-/** 写者锁名前缀（docs/21 §2）：按 docId 排他——不同文档的两个标签都可写 */
+/** 写者锁名前缀（docs/02-data-and-storage/multi-tab-and-readonly.md）：按 docId 排他——不同文档的两个标签都可写 */
 export const TAB_LOCK_PREFIX = 'spinth-doc-write:';
-/** 接管延迟（docs/21 §5）：① 刷新/跳转的 leader 新页面在此窗口排进锁队列，
+/** 接管延迟（docs/02-data-and-storage/multi-tab-and-readonly.md）：① 刷新/跳转的 leader 新页面在此窗口排进锁队列，
  *  刷新完成后优先拿回锁；② 覆盖 pagehide 时 100ms 写聚合窗口的 flush */
 export const PROMOTION_DELAY_MS = 300;
 /** 接管回调未导航（页面仍存活）的兜底窗口：释放锁、回 follower，防陈旧写者 */
@@ -27,7 +27,7 @@ export interface ITabSessionOptions {
 }
 
 /**
- * 标签角色会话（docs/21 §2/§5）：Web Locks 排他锁是写者唯一事实来源。
+ * 标签角色会话（docs/02-data-and-storage/multi-tab-and-readonly.md）：Web Locks 排他锁是写者唯一事实来源。
  * 实例由调用方持有（app 壳页面级单例）；本类无模块级可变状态。
  */
 export class TabSessionService extends Disposable {

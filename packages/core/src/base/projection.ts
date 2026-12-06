@@ -4,7 +4,7 @@ import { yRectToRect, type IYRectEntry } from '../platform/dataEngine/yRect';
 import type { IBaseModel, IWidgetData } from '../types';
 
 /**
- * observe→toJSON 增量投影（docs/16 §4，4.8 P2）：
+ * observe→toJSON 增量投影（docs/03-render-and-interaction/performance.md，4.8 P2）：
  * BaseWidgetVm.onModelUpdate 消费 YEvent path/keys——顶层键直接 yData.get
  * 读值构造 partial，绕过全量 toJSON + 全字段 deepDiff。
  *
@@ -12,7 +12,7 @@ import type { IBaseModel, IWidgetData } from '../types';
  * - points（pen Y.Array）→ toArray()（消费方是普通数组语义）
  * - MIND_MAP root（树子树）→ **丢弃**：Vm 不读 state.root，树渲染走
  *   MindNodeModel.childrenChange$/observeSelf——投影 partial 为空 =
- *   该次变化不触发整图重渲染（docs/11 §0 硬规定的投影层配套）
+ *   该次变化不触发整图重渲染（docs/04-widgets-and-diagrams/tree-diagrams.md 硬规定的投影层配套）
  * - null = 无法增量（路径非字符串等异常形态），调用方兜底全量 toJSON
  */
 export function projectIncremental<D extends IWidgetData = IWidgetData>(

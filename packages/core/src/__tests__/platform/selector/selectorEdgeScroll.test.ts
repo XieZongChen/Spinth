@@ -5,7 +5,7 @@ import type { RefLineService } from '../../../platform/refLine/refLineService';
 import type { IEdgeAutoScrollService } from '../../../types';
 
 /**
- * selector ↔ 边缘自动滚屏集成（specs/edge-auto-scroll §7.4 T27-T31）：编排层
+ * selector ↔ 边缘自动滚屏集成（docs/03-render-and-interaction/selection-and-transform.md T27-T31）：编排层
  * 桩测试——沿用 selectorDrag.test.ts 的指针流桩，验证 5 行集成的上报语义
  * （update 收到正确的 dragging、up/cancel 停止、重放幂等）。
  */
@@ -108,7 +108,7 @@ function createHarness(opts: { mind?: boolean; marquee?: boolean } = {}) {
   return { vm, selector, delegate, update, stop, handlers, evt };
 }
 
-describe('selector 边缘滚屏集成（specs/edge-auto-scroll T27-T31）', () => {
+describe('selector 边缘滚屏集成（docs/03-render-and-interaction/selection-and-transform.md T27-T31）', () => {
   it('T27 down → move 过阻尼 → update 收到 dragging=true 与指针 screen', () => {
     const h = createHarness();
     h.handlers.onPointerDown?.(h.evt(125, 125));
@@ -171,7 +171,7 @@ describe('selector 边缘滚屏集成（specs/edge-auto-scroll T27-T31）', () =
   });
 });
 
-describe('selector 边缘滚屏集成·框选分支（specs/marquee-auto-scroll P1-P4）', () => {
+describe('selector 边缘滚屏集成·框选分支（docs/03-render-and-interaction/selection-and-transform.md P1-P4）', () => {
   it('P1 亚阈值框选 move → update 收到 dragging=false（判据只门控滚屏）', () => {
     const h = createHarness({ marquee: true });
     h.handlers.onPointerDown?.(h.evt(125, 125)); // 空白按下 → marquee 会话

@@ -1,5 +1,5 @@
 /**
- * 项目文件门面（specs/api-surface §3.6）——exportProject / importProject 与
+ * 项目文件门面（docs/01-architecture/overview.md）——exportProject / importProject 与
  * NOT_READY 守卫自 app.ts 迁出。判定与错误类型不变
  * （ProjectFileError('PROJECT_NOT_READY', '画布未初始化或已释放')）。
  */
@@ -21,7 +21,7 @@ function expectProjectFile(host: IBoardProjectHost): ProjectFileService {
   return host.projectFile;
 }
 
-/** 导出当前画布为 .spinth.zip（docs/20 §5.3：门面仅委托） */
+/** 导出当前画布为 .spinth.zip（docs/02-data-and-storage/project-file.md：门面仅委托） */
 export async function exportProject(
   host: IBoardProjectHost,
   opts?: IProjectExportOptions,
@@ -29,7 +29,7 @@ export async function exportProject(
   return expectProjectFile(host).exportProject(opts);
 }
 
-/** 导入项目文件为新的本地画布（docs/20 §7：校验全通过才写库，不触碰当前画布） */
+/** 导入项目文件为新的本地画布（docs/02-data-and-storage/project-file.md：校验全通过才写库，不触碰当前画布） */
 export async function importProject(
   host: IBoardProjectHost,
   file: Blob,

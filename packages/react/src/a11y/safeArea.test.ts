@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseInsetPx, readSafeInsets } from './safeArea';
 
-/** 解析与兜底（specs/a11y-closeout §7.4）：非 px/空/垃圾值一律 0，
+/** 解析与兜底（docs/05-ui-and-platform/typography-and-a11y.md）：非 px/空/垃圾值一律 0，
  *  无 DOM 环境全 0——「默认桌面 0 时布局不变」是 M1 的硬约束 */
 describe('parseInsetPx', () => {
   it('px 数值正常解析（含小数与负值）', () => {

@@ -19,7 +19,7 @@ import { HORIZONTAL_OFFSET_NODE, HORIZONTAL_OFFSET_ROOT } from './../layout/mind
 import type { TreeOps } from './../ops/treeOps';
 
 /**
- * 脑图拖拽重排协作者（自 treeService 拆出， 2）：docs/11 §6——
+ * 脑图拖拽重排协作者（自 treeService 拆出， 2）：docs/04-widgets-and-diagrams/tree-diagrams.md——
  * 节点拖起判定（单轴阈值）+ 拖影快照跟随（generateTexture）+ 全脑图 DropArea
  * 命中（会话级缓存）+ 落点预置块预览 + 松手三分支（moved/new-map/click）。
  * 拖拽会话状态（drag/dropAreaCache/dropPreview）归属本类；树写落库经兄弟直引
@@ -55,12 +55,12 @@ interface ITreeDragState {
   spec: IMindNodeSpec;
   /** 拖起时指针（世界坐标） */
   startWorld: { x: number; y: number };
-  /** 最后命中 drop 目标（松手落库用——docs/14 规则 4） */
+  /** 最后命中 drop 目标（松手落库用——docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   lastTarget: IDropTarget | null;
   /** 命中目标所属脑图（跨图拖拽用；null = 未命中/与源图相同） */
   lastTargetMapId: string | null;
   moved: boolean;
-  /** 拖影快照（docs/11 §6：本体半透明留原地 + 快照跟随光标） */
+  /** 拖影快照（docs/04-widgets-and-diagrams/tree-diagrams.md：本体半透明留原地 + 快照跟随光标） */
   ghost: Sprite | null;
   /** 光标相对节点左上角的抓取偏移（快照绝对定位用） */
   grabOffset: { x: number; y: number };
@@ -73,7 +73,7 @@ export class TreeDragController extends Disposable {
   /** 拖拽会话级 DropArea 缓存：dragMove 每 move 重建曾是最热路径（全树 walk ×2 +
    *  O(n) DropArea 分配）。拖拽期间树结构/节点 rect 静态（模型零写入、预览纯视觉），
    *  建一次整会话复用，dragEnd 释放；远端并发改树的边界由 move 落库侧的 insertAt
-   *  越界钳制兜底（docs/11 §6） */
+   *  越界钳制兜底（docs/04-widgets-and-diagrams/tree-diagrams.md） */
   private dropAreaCache: Array<{
     mapId: string;
     model: TreeMapModel;
@@ -81,7 +81,7 @@ export class TreeDragController extends Disposable {
     areas: unknown;
     drop: ITreeDrop;
   }> | null = null;
-  /** 拖拽落点预览（docs/11 §6 蓝色落点矩形 + 预连线；惰性创建随 dispose 销毁） */
+  /** 拖拽落点预览（docs/04-widgets-and-diagrams/tree-diagrams.md 蓝色落点矩形 + 预连线；惰性创建随 dispose 销毁） */
   private dropPreview: TreeDropPreview | null = null;
 
   constructor(
@@ -106,7 +106,7 @@ export class TreeDragController extends Disposable {
   }
 
   /** 拖拽已越过判拖阈值（宿主 isDragMoved 契约——边缘自动滚屏的启用条件，
-   *  specs/edge-auto-scroll §5.2：按下即滚屏会把世界坐标推过阈值） */
+   *  docs/03-render-and-interaction/selection-and-transform.md：按下即滚屏会把世界坐标推过阈值） */
   get moved(): boolean {
     return this.drag?.moved ?? false;
   }
@@ -116,7 +116,7 @@ export class TreeDragController extends Disposable {
     return this.dropPreview?.lastBlock ?? null;
   }
 
-  /** cursor 模式按下在脑图节点上（非根）：启动拖拽（含拖影，docs/11 §6：
+  /** cursor 模式按下在脑图节点上（非根）：启动拖拽（含拖影，docs/04-widgets-and-diagrams/tree-diagrams.md：
    *  本体半透明留原地 + generateTexture 快照跟随光标——无 renderer 时降级无拖影） */
   startDrag(mapId: string, nodeId: string, world: { x: number; y: number }): boolean {
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
@@ -181,7 +181,7 @@ export class TreeDragController extends Disposable {
   }
 
   /**
-   * 落点预览（docs/11 §6）：把落点换算成「父节点 + 插入下标」，再按既有设计
+   * 落点预览（docs/04-widgets-and-diagrams/tree-diagrams.md）：把落点换算成「父节点 + 插入下标」，再按既有设计
    * calculateFakeBounds 的规则摆 40×16 蓝色预置块 + 预连线。
    * asChild 与 asSibling 在这里统一成同一件事——预置块都挂在某个父节点的子位。
    */
@@ -298,7 +298,7 @@ export class TreeDragController extends Disposable {
     const hit = d.lastTarget;
     if (hit) {
       const newId = this.treeOps.move(d, hit);
-      // 松手重选被拖节点（docs/11 §6 原文「move → 重选中」；move 序列化重建
+      // 松手重选被拖节点（docs/04-widgets-and-diagrams/tree-diagrams.md 原文「move → 重选中」；move 序列化重建
       // id 全新生成——曾把焦点清空，getFocused 对 null 惰性回退根 →
       // 拖拽后选中态闪到根节点，用户实测）
       const destMapId = d.lastTargetMapId ?? d.mapId;
@@ -311,7 +311,7 @@ export class TreeDragController extends Disposable {
     }
     // 空白 → 成新图（world 位置；createTreeMap 内部设新图根焦点）。
     // 新图取**源 kind**（specs §8.3）；剥拖起节点的分支色（跨脑图强制重分配，
-    // docs/11 §6）：原节点成为新图根（根不落色），其后代升为一级分支由
+    // docs/04-widgets-and-diagrams/tree-diagrams.md）：原节点成为新图根（根不落色），其后代升为一级分支由
     // buildYTree 按位重新分配
     this.engine.transact(() => {
       this.treeOps.removeNode(d.mapId, d.nodeId);

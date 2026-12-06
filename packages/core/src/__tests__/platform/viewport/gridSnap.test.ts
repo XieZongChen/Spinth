@@ -8,7 +8,7 @@ import {
 import { GridSnapService } from '../../../platform/viewport/gridSnapService';
 
 /**
- * 网格吸附量化与开关（specs/flowchart-closeout §9.2，G-08）：
+ * 网格吸附量化与开关（docs/04-widgets-and-diagrams/flowchart.md，G-08）：
  * - 步长 16 与点阵背景同相位（点中心 ≡ 0 mod 16，量化落点压在点上）；
  * - 关闭时全部量化路径零行为变化（服务缺省关 + 各消费点 early return）。
  */

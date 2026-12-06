@@ -1,5 +1,5 @@
 /**
- * 主题管理（docs/12 §5）：data-theme 属性切换:root 语义令牌实现整站换肤。
+ * 主题管理（docs/05-ui-and-platform/ui-layer.md）：data-theme 属性切换:root 语义令牌实现整站换肤。
  *
  * 首绘由 index.html 的内联脚本预置 data-theme（防暗色用户白屏闪烁），
  * 本模块只在 React 侧对齐状态；持久化仅发生在用户显式切换时（initTheme 不回写）。

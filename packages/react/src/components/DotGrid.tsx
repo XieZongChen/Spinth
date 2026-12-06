@@ -3,7 +3,7 @@ import { useSpinthStore } from '../store/spinthStore';
 import { computeGridTransform } from './dotGridMath';
 
 /**
- * 点阵背景（docs/03 §6）——DOM/CSS 合成层实现，钉板点阵语义。
+ * 点阵背景（docs/03-render-and-interaction/render-engine.md）——DOM/CSS 合成层实现，钉板点阵语义。
  *
  * 性能模型（按 code review 迭代）：
  * - pan（最持续的手势）：只写 transform: translate3d（合成器操作，零 repaint，

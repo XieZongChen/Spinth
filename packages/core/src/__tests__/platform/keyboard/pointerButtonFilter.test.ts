@@ -5,7 +5,7 @@ import { ViewportPointerInput } from '../../../platform/viewport/viewportPointer
 import type { CursorMode } from '../../../types';
 
 /**
- * 指针主键过滤真值表（specs/a11y-closeout §13.5-7）：down/up/upoutside 上
+ * 指针主键过滤真值表（docs/05-ui-and-platform/typography-and-a11y.md）：down/up/upoutside 上
  * `button != null && button !== 0` 拦截、touch/pen 缺省 button（pixi 归一路径）
  * 放行、rightdown 独立通道不受过滤影响。node 环境 stage/canvas/window 全桩化
  * （同 pointerReplay.test.ts），事件经 bind() 注册的 handler 注入（生产同路径）。
@@ -88,7 +88,7 @@ function createHandlers(): Handlers {
   } satisfies Handlers;
 }
 
-describe('指针主键过滤（specs/a11y-closeout §13.5-7 真值表）', () => {
+describe('指针主键过滤（docs/05-ui-and-platform/typography-and-a11y.md 真值表）', () => {
   let h: Handlers & { dispose: () => void };
   beforeEach(() => {
     h = createHandlers();

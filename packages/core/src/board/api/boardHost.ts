@@ -1,5 +1,5 @@
 /**
- * BoardSDK 宿主窄契约（specs/api-surface §3.3）：门面各协作模块（命令/流/
+ * BoardSDK 宿主窄契约（docs/01-architecture/overview.md）：门面各协作模块（命令/流/
  * 查询/销毁/调试/项目门面）对宿主的依赖面——字段名即契约，组装前为 null、
  * 键始终存在。**本文件只允许 import type**：不得 import app.ts /
  * boardCommands.ts 的值，否则 app ↔ 模块出现值环（rollup 与单测共同兜底）。
@@ -57,9 +57,9 @@ import type { GridSnapService } from '../../platform/viewport/gridSnapService';
 /** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */
 export interface IBoardServices {
   viewport: IViewportService | null;
-  /** 边缘自动滚屏（specs/edge-auto-scroll）：交互装配阶段构造，selector 上报驱动 */
+  /** 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：交互装配阶段构造，selector 上报驱动 */
   edgeScroll: EdgeAutoScrollService | null;
-  /** 网格吸附开关（specs/flowchart-closeout §9.2）：视图偏好，不写文档 */
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好，不写文档 */
   gridSnap: GridSnapService | null;
   engine: DataEngineService | null;
   vmEngine: IVmEngineService | null;
@@ -68,17 +68,17 @@ export interface IBoardServices {
   selector: ISelectorService | null;
   shapeService: ShapeService | null;
   symbolService: SymbolService | null;
-  /** 容器工具与归属服务（specs/container-frame）：几何归属层，组是选择层 */
+  /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：几何归属层，组是选择层 */
   frame: FrameService | null;
-  /** 分栏控件服务（specs/uml-er §4） */
+  /** 分栏控件服务（docs/04-widgets-and-diagrams/uml-class-and-er.md） */
   compartment: CompartmentService | null;
-  /** UML / ER 工具（specs/uml-er §5） */
+  /** UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md） */
   uml: UmlService | null;
-  /** BPMN 工具（specs/bpmn.md §4）：'bpmn' 模式唯一指针注册者 + 可选校验 */
+  /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者 + 可选校验 */
   bpmn: BpmnService | null;
   sequence: SequenceService | null;
   lifeline: LifelineService | null;
-  /** 级联复合查找（specs/sequence-diagram §5.3）：容器钩子 ∪ 激活条随行钩子。
+  /** 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子。
    *  selector / clipboard / layer 的注入点与 alignCommands 都指向它；未组装
    *  （无时序图的组合）为 null，调用方回落到 frame */
   cascade: IFrameLookup | null;

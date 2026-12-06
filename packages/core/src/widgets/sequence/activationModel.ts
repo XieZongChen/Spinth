@@ -5,7 +5,7 @@ import type { IRect } from '../../common/geometry';
 import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import type { IWidgetCapabilities } from '../../types';
 
-/** 激活条数据层（specs/sequence-diagram §2.2）：schema 与校验同源，几何走 yRect */
+/** 激活条数据层（docs/04-widgets-and-diagrams/sequence-diagram.md）：schema 与校验同源，几何走 yRect */
 export class ActivationModel extends BaseModel<ActivationData & IRect> {
   readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.ACTIVATION.capabilities; // 注册表单源
 

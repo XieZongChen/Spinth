@@ -23,7 +23,7 @@ import {
 } from './focusGeometry';
 
 /**
- * 脑图焦点域协作者（自 treeService 拆出， 3）：docs/11 §7——
+ * 脑图焦点域协作者（自 treeService 拆出， 3）：docs/04-widgets-and-diagrams/tree-diagrams.md——
  * 焦点状态机（focusedNodeId 瞬态不存 Yjs）+ 焦点广播（focusChanged$）+ 视窗安全区
  * 跟随 + 方向键导航编排 + selector 委托的节点级选中（focusNode/focusRoot/
  * focusFromMarquee/getFocusFrame）+ 焦点节点查询面（AddButtons/ActionBar 消费）。
@@ -32,7 +32,7 @@ import {
  */
 
 /**
- * 焦点跟随的安全区（屏幕像素，docs/11 §7）：左右上取既有设计 WINDOW_FOCUS_PADDING=10；
+ * 焦点跟随的安全区（屏幕像素，docs/04-widgets-and-diagrams/tree-diagrams.md）：左右上取既有设计 WINDOW_FOCUS_PADDING=10；
  * 下边加大到 96 让开底部工具坞与右下缩放胶囊（既有设计是左侧工具栏 76，spinth 的 UI
  * 重设计把工具栏移到画布底部悬浮，让位方向随之改）。
  */
@@ -98,7 +98,7 @@ export class TreeFocusController extends Disposable {
   }
 
   /** 设置焦点节点分支色（ActionBar 写入；自身落盘——「分支主题设一次色整棵子树
-   * 继承」，docs/11 §2；空 hex 忽略） */
+   * 继承」，docs/04-widgets-and-diagrams/tree-diagrams.md；空 hex 忽略） */
   setFocusedNodeColor(hex: string): void {
     const f = this.getFocused();
     if (!f || !hex.startsWith('#')) return;
@@ -121,7 +121,7 @@ export class TreeFocusController extends Disposable {
   }
 
   /**
-   * 方向键导航（策略经 kind 分派，specs/tree-diagrams §8.1）：横向语义见
+   * 方向键导航（策略经 kind 分派，docs/04-widgets-and-diagrams/tree-diagrams.md）：横向语义见
    * nav/mind.ts mindNavigate；返回 true = 本次按键已由树消费（键盘层据此跳过
    * 1px 微移——既有设计方向键在树选中态下同样不会平移整图）。
    */
@@ -182,7 +182,7 @@ export class TreeFocusController extends Disposable {
     this.emitFocus();
   }
 
-  /** 框选节点级命中（4.9，docs/11 §0 修订）：根优先，其次首个相交子节点；
+  /** 框选节点级命中（4.9，docs/04-widgets-and-diagrams/tree-diagrams.md 修订）：根优先，其次首个相交子节点；
    *  命中落点由 focusGeometry.marqueeFocusTarget 单源计算 */
   focusFromMarquee(rect: IRect, mapId: string): void {
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;

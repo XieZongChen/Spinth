@@ -16,10 +16,10 @@ import {
 } from './shapeMetrics';
 
 /**
- * 形状路径绘制（docs/04 §8.2）——从 shapeVm 抽离的纯路径生成（-2
+ * 形状路径绘制（docs/04-widgets-and-diagrams/widget-system.md）——从 shapeVm 抽离的纯路径生成（-2
  * 处置：437 行再砍一刀清零 <400 铁律；输入 Graphics + 型 + 宽高，无 VM/状态依赖）。
  * 描边/填充由调用方（shapeVm render）统一施加；细节线（内弧/双竖线）单独出口。
- * 几何常量单源在 shapeMetrics（specs/flowchart-closeout §7.2——与锚点轮廓同参，
+ * 几何常量单源在 shapeMetrics（docs/04-widgets-and-diagrams/flowchart.md——与锚点轮廓同参，
  * 防路径与锚点漂移）；描边宽缺省单源在 shapeStyle。
  */
 

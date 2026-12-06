@@ -1,7 +1,7 @@
 /**
  * 从 visual.spec.ts 提取 toHaveScreenshot('...') 字面量 stem 清单。
  *
- * 基线清单的单一来源（specs/linux-visual §6.2 / D11）：基线齐全护栏与容器
+ * 基线清单的单一来源（docs/06-engineering/testing-and-visual.md / D11）：基线齐全护栏与容器
  * 执行器的产物计数断言共用本模块，避免两处正则各自漂移。
  *
  * 返回 { stems, error }：stems 去重且去掉 .png 后缀；error 非 null 表示
@@ -20,7 +20,7 @@ export function extractVisualStems(specPath) {
       stems,
       error:
         `visual.spec.ts 存在 ${callCount - literalMatches.length} 处非字面量（动态）快照名称——` +
-        '无法推导基线清单，请改为字面量或更新提取逻辑（specs/linux-visual §6.2）',
+        '无法推导基线清单，请改为字面量或更新提取逻辑（docs/06-engineering/testing-and-visual.md）',
     };
   }
   return { stems, error: null };

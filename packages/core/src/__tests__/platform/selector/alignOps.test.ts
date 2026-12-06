@@ -14,7 +14,7 @@ const THREE: IRect[] = [
   { x: 260, y: 90, width: 60, height: 40 },
 ];
 
-describe('computeAlignDeltas（docs/05 §7）', () => {
+describe('computeAlignDeltas（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('左对齐：全部 x 收敛到包围盒左缘（= 最小 x）', () => {
     const d = computeAlignDeltas(THREE, 'left');
     const next = apply(THREE, d);
@@ -68,7 +68,7 @@ describe('computeAlignDeltas（docs/05 §7）', () => {
   });
 });
 
-describe('computeDistributeDeltas（docs/05 §7）', () => {
+describe('computeDistributeDeltas（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('横向分布：相邻间隙相等、两端不动、顺序稳定', () => {
     const d = computeDistributeDeltas(THREE, 'h');
     const next = apply(THREE, d);

@@ -2,7 +2,7 @@
 /* global process, console */
 
 /**
- * Linux 视觉基线执行器入口（specs/linux-visual §7）。
+ * Linux 视觉基线执行器入口（docs/06-engineering/testing-and-visual.md）。
  *
  * 在固定容器环境（docker/visual.Dockerfile，官方 Playwright 镜像 + Noto Sans CJK SC）
  * 里安装、预检并运行 @visual 用例，校验/生成全部 -linux.png 基线（数量由

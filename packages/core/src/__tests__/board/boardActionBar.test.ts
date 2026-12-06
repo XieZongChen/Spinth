@@ -4,7 +4,7 @@ import type { IActionBarHost } from '../../board/api/boardHost';
 import { buildActionBarSchema } from '../../board/api/boardActionBar';
 
 /**
- * ActionBar schema 分支锁（specs/api-surface §6.1）：迁移到 boardActionBar.ts
+ * ActionBar schema 分支锁（docs/01-architecture/overview.md）：迁移到 boardActionBar.ts
  * 后的逐分支快照——slot 顺序/禁用规则/默认值回退都是 E2E toolbar 之外的
  * 单测护栏。桩只覆盖用到的字段（显式 cast 声明不完整性）。
  */
@@ -15,7 +15,7 @@ function makeHost(opts: {
   groupState?: { id: 'group' | 'ungroup'; disabled: boolean };
   mindNodeFocused?: boolean;
   focusedLineColor?: string;
-  /** 折叠 toggle 消费面（specs/tree-diagrams §8.4） */
+  /** 折叠 toggle 消费面（docs/04-widgets-and-diagrams/tree-diagrams.md） */
   focusedState?: { hasChildren: boolean; collapsed: boolean };
   focusedOrientation?: 'horizontal' | 'vertical';
 }) {
@@ -31,7 +31,7 @@ function makeHost(opts: {
     treeService: {
       isNodeFocused: () => opts.mindNodeFocused ?? false,
       getFocusedLineColor: () => opts.focusedLineColor ?? null,
-      // 折叠 toggle 消费面（specs/tree-diagrams §8.4）：hasChildren 缺省 false = 不出项
+      // 折叠 toggle 消费面（docs/04-widgets-and-diagrams/tree-diagrams.md）：hasChildren 缺省 false = 不出项
       getFocusedState: () => opts.focusedState ?? { hasChildren: false, collapsed: false },
       getFocusedOrientation: () => opts.focusedOrientation ?? 'horizontal',
     },
@@ -125,7 +125,7 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(byId.align?.value).toBe('center');
   });
 
-  it('SHAPE：流程图样式批三项（specs/flowchart-closeout §4.2）——无填充选项/边框色板/宽度档位/缺省值', () => {
+  it('SHAPE：流程图样式批三项（docs/04-widgets-and-diagrams/flowchart.md）——无填充选项/边框色板/宽度档位/缺省值', () => {
     const s = buildActionBarSchema(
       makeHost({
         selected: ['w1'],
@@ -261,7 +261,7 @@ describe('buildActionBarSchema 单选分支', () => {
     ]);
     expect(s?.items[0]?.value).toBe('STRAIGHT');
     expect(s?.items.find((i) => i.id === 'dashed')?.kind).toBe('toggle');
-    // 箭头族：起/终共用十一态选项，顺序固定（specs/uml-er.md §2.1、specs/bpmn.md §2.3）
+    // 箭头族：起/终共用十一态选项，顺序固定（docs/04-widgets-and-diagrams/uml-class-and-er.md、docs/04-widgets-and-diagrams/bpmn.md）
     expect(s?.items.find((i) => i.id === 'startArrow')?.options?.map((o) => o.id)).toEqual([
       'none',
       'arrow',
@@ -275,7 +275,7 @@ describe('buildActionBarSchema 单选分支', () => {
       'er-zero-many',
       'hollow-circle',
     ]);
-    // 文字位置 + 两端标签入口（specs/sequence-diagram §4.9 / specs/uml-er.md §3.2）：
+    // 文字位置 + 两端标签入口（docs/04-widgets-and-diagrams/sequence-diagram.md / docs/04-widgets-and-diagrams/uml-class-and-er.md）：
     // 缺省 = 线上（选项 id on，经 styleCommands 转写为 textSide: undefined）；当前值
     // 如实反映文档；位置三项 + 标签两项顺序固定
     const side = s?.items.find((i) => i.id === 'textSide');

@@ -1,5 +1,5 @@
 /**
- * ActionBar 样式写入命令（specs/api-surface §3.1 Step 4）——updateSelectedStyle
+ * ActionBar 样式写入命令（docs/01-architecture/overview.md Step 4）——updateSelectedStyle
  * 自 app.ts 756-796 行逐字迁入。不走 BoardCommands（避免给命令类加一个只有
  * 门面在用的方法）；BoardSDK.updateSelectedStyle 一行委托至此，公开签名不变。
  * 自带 editable 判断（与命令层 assertEditable 语义同源，独立守卫）。
@@ -11,7 +11,7 @@ import type { LifelineData } from './types';
 export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string, unknown>): void {
   const ids = ctx.selector?.selected$.value ?? [];
   if (ids.length === 0 || !ctx.viewport?.editable$.value) return;
-  // 折叠 toggle（specs/tree-diagrams §8.4）：文档写走 TreeService，不进通用
+  // 折叠 toggle（docs/04-widgets-and-diagrams/tree-diagrams.md）：文档写走 TreeService，不进通用
   // widget update（collapsed 是树内字段非 schema 字段；只读闸门沿用上方 editable）
   if (typeof patch.treeCollapsed === 'boolean') {
     ctx.treeService?.setCollapsedFocused(patch.treeCollapsed);
@@ -25,13 +25,13 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     ctx.treeService?.setOrientation(ids[0]!, patch.treeOrientation);
     return;
   }
-  // 容器归属清父（specs/container-frame §5.3）：右键「移出容器」经通用样式
+  // 容器归属清父（docs/04-widgets-and-diagrams/containers-and-frames.md）：右键「移出容器」经通用样式
   // 通道分流到 FrameService——I5 归属写唯一入口（同 treeCollapsed 分流先例）
   if ('parentId' in patch && patch.parentId === undefined) {
     ctx.frame?.detachSelection();
     return;
   }
-  // 容器泳道数（specs/bpmn.md §3.3）：不是 schema 直写字段——经 FrameService
+  // 容器泳道数（docs/04-widgets-and-diagrams/bpmn.md）：不是 schema 直写字段——经 FrameService
   // 保留旧泳道名并单事务落库（同 parentId 清父的分流先例）
   if (patch.laneCount !== undefined) {
     if (ids.length === 1) {
@@ -68,7 +68,7 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   if (patch.strokeWidth !== undefined) patch2.strokeWidth = Number(patch.strokeWidth);
   if (patch.lineHeight !== undefined) patch2.lineHeight = Number(patch.lineHeight);
   if (patch.borderWidth !== undefined) patch2.borderWidth = Number(patch.borderWidth);
-  // SHAPE 填充 popover 分流（specs/flowchart-closeout §4.2）：「无填充」选项 id
+  // SHAPE 填充 popover 分流（docs/04-widgets-and-diagrams/flowchart.md）：「无填充」选项 id
   // 复用 color 字段传 'none'——core 侧转写 fill:'none'（不落非法 color）；
   // 显式选色板色 = 要填充，fill 复位 'solid'。LINE/PEN/STICKY 的 color 是
   // 纯 hex 色板（无 none 项），fill 键经各自 schema strip，不受影响
@@ -78,11 +78,11 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   } else if (typeof patch.color === 'string' && patch.color.startsWith('#')) {
     patch2.fill = 'solid';
   }
-  // 线上文字位置（specs/sequence-diagram §4.9）：「线上」的选项 id `on` 不是合法枚举
+  // 线上文字位置（docs/04-widgets-and-diagrams/sequence-diagram.md）：「线上」的选项 id `on` 不是合法枚举
   // 值——转写为 textSide: undefined。Yjs 对 undefined 不删键：键以 undefined 值留存，
   // 读回即缺省（groupId / parentId / lifelineId 清除同款）
   if (patch.textSide === 'on') patch2.textSide = undefined;
-  // 任务标记「无」（specs/bpmn.md §2.2）：'none' 不是 ShapeBadge 合法值——
+  // 任务标记「无」（docs/04-widgets-and-diagrams/bpmn.md）：'none' 不是 ShapeBadge 合法值——
   // 转写为 badge: undefined（Yjs 键留存 undefined，读回即缺省）
   if (patch.badge === 'none') patch2.badge = undefined;
   // 切回折线 = 自动路由接管：重路由并入本事务（切型 + 重路由一步撤销）。不交给
@@ -91,7 +91,7 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   // 会覆盖恢复出来的历史路由（含 pinned）并清空重做栈。线型实际有变才触发
   // （重复点选当前项幂等）；rerouteLine 自带非线/自由线早退
   const toElbowed = patch2.lineType === 'ELBOWED';
-  // 头部样式切换（specs/sequence-diagram §7.2）：轴顶随头区高移动，锚定消息要在同一
+  // 头部样式切换（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴顶随头区高移动，锚定消息要在同一
   // 事务内按新轴重算——同切回折线：不交给 vm diff（微任务相晚于本事务的
   // stopCapturing，写入会裂成独立撤销项）。头部样式实际有变才触发
   const headTo = patch2.head === 'box' || patch2.head === 'actor' ? patch2.head : undefined;
@@ -114,7 +114,7 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     patch2.shapeType !== undefined
   ) {
     // 高度重排：autoHeight 只在编辑提交路径触发，外部改字号/行高/切图形类型
-    // （内接几何变化，docs/17 §6 autoHeight）需显式重测——在主事务后、
+    // （内接几何变化，docs/03-render-and-interaction/text-and-editing.md autoHeight）需显式重测——在主事务后、
     // stopCapturing 前，reflowHeight 的事务并入同一撤销项
     for (const id of ids) {
       ctx.textService?.reflowHeight(id);

@@ -1,5 +1,5 @@
 /**
- * ProjectFileService（docs/20 §5.2）：依赖注入的导出/导入门面。
+ * ProjectFileService（docs/02-data-and-storage/project-file.md）：依赖注入的导出/导入门面。
  * 不注册 ServiceRegistry 单例；由 boardComposition 构造并赋 sdk.projectFile
  * （@internal）。dispose 后一切调用返回 PROJECT_NOT_READY。
  */

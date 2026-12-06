@@ -4,7 +4,7 @@ import type { IEdgeAutoScrollService, IViewportService } from '../../types';
 import { clampFrameDt, resolveEdgeScroll, type IEdgeScrollVelocity } from './edgeScrollMath';
 
 /**
- * 边缘自动滚屏服务（specs/edge-auto-scroll §5，docs/05 §4.5）：拖拽进入视口
+ * 边缘自动滚屏服务（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：拖拽进入视口
  * 边缘热区时按帧 panBy + 重放最后一次 move。滚屏只动视口，元素位置每帧由
  * 「当前指针屏幕坐标 → 世界坐标」经重放重算，补偿天然成立（§3.6）——不做
  * 任何位置加法补偿。独占 rAF 与热区数学；SelectorService 只上报指针与起停。

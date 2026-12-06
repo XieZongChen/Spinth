@@ -10,7 +10,7 @@ import {
 
 const RECT = { x: 100, y: 100, width: 200, height: 100 };
 
-describe('lineMath（docs/08 §3）', () => {
+describe('lineMath（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
   it('anchorOf：四边中点', () => {
     expect(anchorOf(RECT, 'top')).toEqual({ x: 200, y: 100 });
     expect(anchorOf(RECT, 'bottom')).toEqual({ x: 200, y: 200 });
@@ -18,7 +18,7 @@ describe('lineMath（docs/08 §3）', () => {
     expect(anchorOf(RECT, 'right')).toEqual({ x: 300, y: 150 });
   });
 
-  it('anchorOf 沿边参数 t（specs/flowchart-closeout §7.1）：t=0.5 逐字节等价 + 四边插值 + θ 感知', () => {
+  it('anchorOf 沿边参数 t（docs/04-widgets-and-diagrams/flowchart.md）：t=0.5 逐字节等价 + 四边插值 + θ 感知', () => {
     // t 缺省（0.5）与旧「边中点」逐字节等价——含 θ（绕心旋转同式）
     for (const j of ['top', 'bottom', 'left', 'right'] as const) {
       expect(anchorOf(RECT, j)).toEqual(anchorOf(RECT, j, 0, 0.5));
@@ -61,7 +61,7 @@ describe('lineMath（docs/08 §3）', () => {
   });
 });
 
-describe('segmentGeoms 段几何（docs/08 §10，段中点手柄/滑移共用）', () => {
+describe('segmentGeoms 段几何（docs/03-render-and-interaction/connectors-and-routing.md，段中点手柄/滑移共用）', () => {
   it('直线 2 点 → 1 段：中点/水平角/段长', () => {
     const segs = segmentGeoms([
       { x: 100, y: 200 },

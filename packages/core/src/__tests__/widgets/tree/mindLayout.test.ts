@@ -13,7 +13,7 @@ const n = (
   direction?: 'left' | 'right',
 ): ILayoutNode => ({ id, width, height, children, direction });
 
-describe('脑图自排版（docs/11 §4）', () => {
+describe('脑图自排版（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('单根：位置 (0,0)，bbox 即根尺寸', () => {
     const r = layoutMindTree(n('root', 100, 40));
     expect(r.positions.get('root')).toEqual({ x: 0, y: 0 });

@@ -1,4 +1,4 @@
-/** COMPARTMENT E2E（specs/uml-er §4）：无工具坞入口，经 dev engine.add 造件；
+/** COMPARTMENT E2E（docs/04-widgets-and-diagrams/uml-class-and-er.md）：无工具坞入口，经 dev engine.add 造件；
  *  逐栏 plain 编辑 / autoHeight / ActionBar / 容器归属 / 编组 / 复制 / 只读 /
  *  连线锚定 / 项目文件往返。 */
 import { expect, test, type Page } from '@playwright/test';

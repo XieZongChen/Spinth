@@ -4,7 +4,7 @@ import type { IRect } from '../../../common/geometry';
 
 /**
  * 树节点 dev 探针（自 treeService 拆出，保 400 行铁律；
- * specs/tree-diagrams §14.2）：焦点图全节点世界 rect + 文案 + 折叠/可见态
+ * docs/04-widgets-and-diagrams/tree-diagrams.md）：焦点图全节点世界 rect + 文案 + 折叠/可见态
  * ——E2E 断言节点/浮层相对位置与折叠可见性用。
  */
 

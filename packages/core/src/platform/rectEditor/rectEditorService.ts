@@ -21,11 +21,11 @@ interface ResizeState {
   start: IRect;
   /** 最近一帧的目标矩形（缩放数学的输出）：松手落库用它，禁止从视觉反推 */
   lastNext: IRect;
-  /** 手势起点的宿主旋转（docs/05 §8）：≠0 时指针逆旋转进局部做缩放数学、
+  /** 手势起点的宿主旋转（docs/03-render-and-interaction/selection-and-transform.md）：≠0 时指针逆旋转进局部做缩放数学、
    *  吸附禁用（边开口轴对齐语义失真） */
   startRotation: number;
   /** 比例锁的起点宽高比（能力位 keepRatio 的控件才有，按住 Shift 时生效，
-   *  docs/05 §4.4）——按当前比例锁，不纠正已拉歪的图 */
+   *  docs/03-render-and-interaction/selection-and-transform.md）——按当前比例锁，不纠正已拉歪的图 */
   ratio?: number;
   /** 手势指针（审查 P2）：window 级 move/up/cancel 只认它；undefined = 桩
    *  环境直调 down 无 id，不过滤（viewportPointerInput 同款约定） */
@@ -33,20 +33,20 @@ interface ResizeState {
 }
 
 /**
- * 单选缩放编辑（docs/05 §2/§4）：拖手柄视觉缩放（root.scale），
+ * 单选缩放编辑（docs/03-render-and-interaction/selection-and-transform.md）：拖手柄视觉缩放（root.scale），
  * 松手 updateRect 落库。window 级监听保证拖出画布仍跟随。
  */
 export class RectEditorService extends Disposable {
   private vm!: RectEditorVm;
   private targetId: string | null = null;
   private resize: ResizeState | null = null;
-  /** 旋转手势状态机（docs/05 §8；rectEditorRotate）——服务只留入口转发与取消收口 */
+  /** 旋转手势状态机（docs/03-render-and-interaction/selection-and-transform.md；rectEditorRotate）——服务只留入口转发与取消收口 */
   private readonly rotate: RectEditorRotate;
 
   /** 缩放手势逐帧通知（视觉预览已就位后发射）：连接点等覆盖层跟随用，
    *  与 selector.dragMove$ 同模式——缩放期 onStateChanged$ 不发射 */
   readonly resizeMove$ = new Subject<void>();
-  /** 网格吸附开关探针（specs/flowchart-closeout §9.2；组合根注入。缺省关） */
+  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
   gridSnapOn: () => boolean = () => false;
 
   /** θ=0 缩放的吸附/量化（数学层经它回调；组装在 resizeMath，依赖延迟取） */
@@ -56,9 +56,9 @@ export class RectEditorService extends Disposable {
   );
 
   /** 缩放松手落库后、stopCapturing 前的钩子（组合根接锚定线急刻重路由——并入
-   *  同一撤销项，docs/05 §4.4；next = commitResize 落库的目标矩形，正是微任务相
+   *  同一撤销项，docs/03-render-and-interaction/selection-and-transform.md；next = commitResize 落库的目标矩形，正是微任务相
    *  reattach 将算出的 bounds——同源无换算；start = commitResize 收到的起点矩形，
-   *  specs/sequence-diagram §4.7 加长保高度按前后几何重算端口）。与
+   *  docs/04-widgets-and-diagrams/sequence-diagram.md 加长保高度按前后几何重算端口）。与
    *  selector.onDragCommitted 同模式 */
   onResizeCommitted: ((vmId: string, next: IRect, start: IRect) => void) | null = null;
 
@@ -67,7 +67,7 @@ export class RectEditorService extends Disposable {
   onRotatePreview: (() => void) | null = null;
 
   /** 旋转松手落库后、stopCapturing 前的钩子（组合根接锚定线急切重路由——
-   *  并入同一撤销项，onResizeCommitted 同模式；docs/05 §8 第四条通道） */
+   *  并入同一撤销项，onResizeCommitted 同模式；docs/03-render-and-interaction/selection-and-transform.md 第四条通道） */
   onRotateCommitted: ((vmId: string, theta: number) => void) | null = null;
 
   constructor(
@@ -130,7 +130,7 @@ export class RectEditorService extends Disposable {
     return this.vm.debugRect;
   }
 
-  /** dev 调试：旋转柄世界坐标 + 可见性（E2E 定位与入口隐藏锁用，docs/05 §8） */
+  /** dev 调试：旋转柄世界坐标 + 可见性（E2E 定位与入口隐藏锁用，docs/03-render-and-interaction/selection-and-transform.md） */
   get __rotateHandle(): { x: number; y: number; visible: boolean } | null {
     return this.vm.debugRotateHandle;
   }
@@ -140,18 +140,18 @@ export class RectEditorService extends Disposable {
     return this.vm.debugEdgeDirs;
   }
 
-  /** dev 调试：各边热区厚度（世界 px）——短件让位的读数（specs/sequence-diagram §19.6） */
+  /** dev 调试：各边热区厚度（世界 px）——短件让位的读数（docs/04-widgets-and-diagrams/sequence-diagram.md） */
   get __edgeZones(): Array<{ dir: HandleDir; thickness: number }> {
     return this.vm.debugEdgeZones;
   }
 
-  /** 只沿纵轴缩放的件（resizeAxis 探针，specs/sequence-diagram §3.5）：吸附只取纵向
+  /** 只沿纵轴缩放的件（resizeAxis 探针，docs/04-widgets-and-diagrams/sequence-diagram.md）：吸附只取纵向
    *  分量、不出左右边热区。能力位式读法，无类型分支 */
   private verticalOnlyOf(id: string): boolean {
     return this.vmEngine.getVmById(id)?.resizeAxis?.() === 'v';
   }
 
-  /** 缩放手势进行中（悬停指示器抑制用——docs/08 §10） */
+  /** 缩放手势进行中（悬停指示器抑制用——docs/03-render-and-interaction/connectors-and-routing.md） */
   get isResizing(): boolean {
     return this.resize !== null;
   }
@@ -160,8 +160,8 @@ export class RectEditorService extends Disposable {
     this.targetSub?.unsubscribe();
     this.targetSub = null;
     if (ids.length === 1) {
-      // 能力位闸门（docs/02 §5）：不可缩放的类型不出手柄。LINE/PEN 的交互几何
-      // 方法是空操作（docs/08 §3）、MIND_MAP 的 w/h 是布局派生占位——出了手柄
+      // 能力位闸门（docs/02-data-and-storage/data-engine.md）：不可缩放的类型不出手柄。LINE/PEN 的交互几何
+      // 方法是空操作（docs/03-render-and-interaction/connectors-and-routing.md）、MIND_MAP 的 w/h 是布局派生占位——出了手柄
       // 就是「看得到、拖不动」的假手柄（既有设计对线/脑图同样隐藏选框）
       if (this.engine.getModelById(ids[0]!)?.capabilities.resizable === false) {
         this.targetId = null;
@@ -193,7 +193,7 @@ export class RectEditorService extends Disposable {
       this.vm.hide();
       return;
     }
-    // 旋转框（docs/05 §8）：视觉局部矩形 + θ——getHostGeom 预览感知（拖拽中跟随）；
+    // 旋转框（docs/03-render-and-interaction/selection-and-transform.md）：视觉局部矩形 + θ——getHostGeom 预览感知（拖拽中跟随）；
     // 旋转柄走能力位闸门
     const g = vm.getHostGeom();
     const canRotate = this.engine.getModelById(this.targetId)?.capabilities.rotatable !== false;
@@ -279,7 +279,7 @@ export class RectEditorService extends Disposable {
     const vm = this.vmEngine.getVmById(this.resize.vmId);
     if (!vm) return;
     const worldRaw = this.viewport.clientToWorld(e.clientX, e.clientY);
-    // 旋转态（docs/05 §8）：指针逆旋转到控件局部系再做缩放数学——输出局部
+    // 旋转态（docs/03-render-and-interaction/selection-and-transform.md）：指针逆旋转到控件局部系再做缩放数学——输出局部
     // rect，渲染自动呈现「沿控件自身轴缩放」；吸附禁用（边开口语义失真）
     const th = this.resize.startRotation;
     const center = {
@@ -291,7 +291,7 @@ export class RectEditorService extends Disposable {
     // （视觉状态每帧被本函数改写，作为基准会产生复合漂移）。数学在 resizeMath
     // （旋转态对侧锚定 / 吸附 / 比例锁 / 控件自述的整形），这里只接线；lastNext 即
     // 落库值（预览与落库同源）
-    // 比例锁每帧只看当前 Shift（docs/05 §4.4）：手势中途按下 / 松开即时切换。
+    // 比例锁每帧只看当前 Shift（docs/03-render-and-interaction/selection-and-transform.md）：手势中途按下 / 松开即时切换。
     // 只沿纵轴缩放的件（resizeAxis 探针）吸附只取手柄方向的纵向分量
     const axis = vm.resizeAxis?.();
     const next = planResize(
@@ -334,7 +334,7 @@ export class RectEditorService extends Disposable {
       // 直接落库「最近一帧的目标矩形」对应的真实数据——它是缩放数学的唯一输出，
       // 禁止从视觉（root/localBounds/scale）反推（getLocalBounds 在缩放中语义不可靠）
       vm.commitResize(start, lastNext);
-      // 锚定线急切重路由（docs/05 §4.4）：必须夹在 commitResize（事务已闭、
+      // 锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）：必须夹在 commitResize（事务已闭、
       // 观察者相 state 已刷新）与 stopCapturing（并入同一撤销项）之间——留给
       // onStateChanged$ 微任务相会裂成第二个 undo 项（拖拽同款）
       this.onResizeCommitted?.(vmId, lastNext, start);
@@ -344,7 +344,7 @@ export class RectEditorService extends Disposable {
     this.reposition();
   };
 
-  /** 只读降级手势收口（docs/21 §4）：缩放/旋转是 window 级监听（拖出画布仍
+  /** 只读降级手势收口（docs/02-data-and-storage/multi-tab-and-readonly.md）：缩放/旋转是 window 级监听（拖出画布仍
    *  跟随），不经 viewport 路由——editable 闸门与 dispatchGestureCancel 都打不
    *  到这里，降级时必须显式取消：撤监听、视觉预览按手势起点回落（预览通道
    *  零落库），不 commit、不 stopCapturing（取消路径无落库，无历史项可结）。

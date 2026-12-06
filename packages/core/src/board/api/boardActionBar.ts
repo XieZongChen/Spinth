@@ -1,5 +1,5 @@
 /**
- * ActionBar schema v2 构建器（specs/api-surface §3.5）——自 app.ts 510-753 行
+ * ActionBar schema v2 构建器（docs/01-architecture/overview.md）——自 app.ts 510-753 行
  * 逐字迁入（仅多选参与数改为回调注入）。不 import app.ts / boardCommands.ts：
  * 多选参与数 `() => number` 回调传入，避免为一行计数引入值环。
  */
@@ -32,7 +32,7 @@ import { compartmentActionBarItems } from '../../widgets/compartment/compartment
 import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
 
 /**
- * ActionBar schema v2（docs/12 §4/§5，参考视频对齐）：单选按
+ * ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md，参考视频对齐）：单选按
  * 控件类型出样式项，多选仅通用动作。schema 是纯数据（字段名 + 中文文案 +
  * 选项图标/色块 + 当前值），@spinth/react 按 kind 渲染——多级形态：popover
  * 字段一级只占「当前值图标 + ▾」一个按钮位，选项收进二级面板；文字说明
@@ -47,15 +47,15 @@ export function buildActionBarSchema(
   const ids = host.selector?.selected$.value ?? [];
   if (ids.length === 0) return null;
   if (ids.length > 1) {
-    // 多选：几何命令八键（docs/05 §7）+ react 侧通用删除。禁用态按**可移动
+    // 多选：几何命令八键（docs/03-render-and-interaction/selection-and-transform.md）+ react 侧通用删除。禁用态按**可移动
     // 参与数**（与命令参与集同源 resolver——锚定线不计，处置：
     // 按选中数会让「形状+锚定线」2 选时对齐键可点但 no-op 死点击）；分布键
-    // <3 参与者显示但禁用（参考同款）。参与数按组折叠后计（docs/18 §5）：
+    // <3 参与者显示但禁用（参考同款）。参与数按组折叠后计（docs/03-render-and-interaction/selection-and-transform.md）：
     // 整组 = 1 个参与体
     const participants = collapsedParticipantCount();
     const alignDisabled = participants < 2;
     const distDisabled = participants < 3;
-    // 组切换单钮（docs/18 §3.4）：恰一整组/兜底态显示「解组」，其余「编组」
+    // 组切换单钮（docs/03-render-and-interaction/selection-and-transform.md）：恰一整组/兜底态显示「解组」，其余「编组」
     // （合并/收编/改籍）；schema 随 widgetsChanged$ 重算——编组落库后选区
     // 不变，按钮自动翻转
     const g = host.group?.getGroupActionState() ?? { id: 'group' as const, disabled: true };
@@ -168,7 +168,7 @@ export function buildActionBarSchema(
             value: data.fill === 'none' ? 'none' : String(data.color ?? ''),
             options: [
               ...swatches(SHAPE_PALETTE),
-              // 无填充（specs/flowchart-closeout §4.2）：只描边不填充的注释框。
+              // 无填充（docs/04-widgets-and-diagrams/flowchart.md）：只描边不填充的注释框。
               // 选项 id 'none' 与 fill 两态复用——写入分流在 styleCommands 前置
               // （color popover 的 none 写 fill:'none'，色板项写 color 并复位 fill）
               { id: 'none', label: '无填充', icon: 'border-none' },
@@ -214,21 +214,21 @@ export function buildActionBarSchema(
             value: String(data.borderWidth ?? 1),
             options: SHAPE_BORDER_WIDTH_OPTIONS,
           },
-          // 任务标记（specs/bpmn.md §2.2）：仅已有 badge 的 round-rect 出现——
+          // 任务标记（docs/04-widgets-and-diagrams/bpmn.md）：仅已有 badge 的 round-rect 出现——
           // 普通流程图矩形零变化；'none' 由 styleCommands 转写 badge: undefined
           ...badgeItem,
-          // 图形内文字排版（docs/17 §6）：def.align 传 center——形状文字默认居中，
+          // 图形内文字排版（docs/03-render-and-interaction/text-and-editing.md）：def.align 传 center——形状文字默认居中，
           // 触发钮显示正确档位；字号/行高档后 reflowHeight 经 autoHeight 重排
           ...typoItems(data, { fontSize: 16, align: 'center', lineHeight: 1.5 }, true, true),
         ],
       };
     }
     case 'FRAME':
-      // 容器样式五项（specs/container-frame §5.2）——items 拆至
+      // 容器样式五项（docs/04-widgets-and-diagrams/containers-and-frames.md）——items 拆至
       // widgets/frame/frameActionBar（审查 400 行拆分）
       return { type: vm.type, items: frameActionBarItems(data) };
     case 'LIFELINE':
-      // 生命线：头部样式一项（specs/sequence-diagram §8.2）——items 在
+      // 生命线：头部样式一项（docs/04-widgets-and-diagrams/sequence-diagram.md）——items 在
       // widgets/sequence/lifelineActionBar
       return { type: vm.type, items: lifelineActionBarItems(data) };
     case 'LINE':
@@ -272,7 +272,7 @@ export function buildActionBarSchema(
         ],
       };
     case 'TEXT':
-      // 排版项（docs/17 §4：value 带控件常量默认——触发钮显示当前档位/态）
+      // 排版项（docs/03-render-and-interaction/text-and-editing.md：value 带控件常量默认——触发钮显示当前档位/态）
       return {
         type: vm.type,
         items: typoItems(data, { fontSize: 16, align: 'left', lineHeight: 1.5 }, true, true),
@@ -280,10 +280,10 @@ export function buildActionBarSchema(
     case 'IMAGE':
       return { type: vm.type, items: [] };
     case 'SYMBOL':
-      // 符号两件（specs/symbol-widget §6.6）：类型 popover 写 { symbol }、
+      // 符号两件（docs/04-widgets-and-diagrams/symbols-and-network.md）：类型 popover 写 { symbol }、
       // 颜色 popover 写 { color }（经 updateSelectedStyle 的 color→fill:'solid'
       // 特判补写的 fill 键被 SymbolSchema strip，无害）；无「跟随主题」还原项
-      // ——写入即固定（与 textColor/borderColor 同口径，docs/04 §8.3 先例）；
+      // ——写入即固定（与 textColor/borderColor 同口径，docs/04-widgets-and-diagrams/widget-system.md 先例）；
       // 缺省触发钮如实显示主题墨色点（resolveSymbolColor 单源）
       return {
         type: vm.type,
@@ -293,7 +293,7 @@ export function buildActionBarSchema(
             kind: 'popover',
             label: '符号类型',
             value: String(data.symbol ?? 'net-server'),
-            // 分池（specs/bpmn.md §2.1）：BPMN 事件/网关与网络/存储/文档分开，
+            // 分池（docs/04-widgets-and-diagrams/bpmn.md）：BPMN 事件/网关与网络/存储/文档分开，
             // 符号工具坞仍只列 SYMBOL_OPTIONS；未知 bpmn-* 也走 BPMN 池
             options: isBpmnSymbolKind(String(data.symbol ?? ''))
               ? BPMN_SYMBOL_OPTIONS
@@ -313,7 +313,7 @@ export function buildActionBarSchema(
     case 'ORG_CHART': {
       // 4.9 节点级选中：焦点为子节点时按节点出操作集（分支色仅 mind——自身
       // 落盘整棵子树继承）；根/无焦点走通用（删除 = 删整图）。
-      // 折叠 toggle（specs/tree-diagrams §8.4）：根/节点焦点统一，有子才出现
+      // 折叠 toggle（docs/04-widgets-and-diagrams/tree-diagrams.md）：根/节点焦点统一，有子才出现
       const f = host.treeService?.getFocusedState();
       // 排列方向（specs §10.2）：图属性、根/节点焦点统一出现——仅 mind 多档
       // （org MVP 单档 top-down 不出，扩宽后自动出现）

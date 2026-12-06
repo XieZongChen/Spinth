@@ -17,7 +17,7 @@ import { EraserCursor } from './eraserCursor';
 export const ERASER_RADIUS_DEFAULT_PX = 10;
 export const ERASER_RADIUS_MIN_PX = 4;
 export const ERASER_RADIUS_MAX_PX = 40;
-/** 大小五档（docs/04 §2 工具默认参数节）：工具坞二级菜单（圆点梯度图标，图标名
+/** 大小五档（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单（圆点梯度图标，图标名
  *  eraser-size-<px>——Icon.tsx 同步注册）；id = 像素数字串（探针/命令通道同口径） */
 export const ERASER_SIZE_STEPS = [4, 8, 16, 24, 40] as const;
 export const ERASER_SIZE_OPTIONS = ERASER_SIZE_STEPS.map((px) => ({
@@ -38,7 +38,7 @@ export class EraserService extends Disposable {
   private erasing = false;
   private prev: { x: number; y: number } | null = null;
   private radiusPx = ERASER_RADIUS_DEFAULT_PX;
-  /** 工具参数输出流（docs/04 §2 工具默认参数节——唯一「调参即刻生效」项：
+  /** 工具参数输出流（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节——唯一「调参即刻生效」项：
    *  面板点选/方括号步进同源走 applyRadius，EraserCursor 视觉即刻跟随） */
   readonly radiusPx$ = new BehaviorSubject<number>(this.radiusPx);
   private cursor: EraserCursor | null = null;
@@ -193,7 +193,7 @@ export class EraserService extends Disposable {
       if (runs.length === 0) removeIds.push(vm.id);
       else if (runs.length === 1) single.push({ id: vm.id, points: runs[0]! });
       // groupId 同源带出（Batch 1 · 1.11③）：编组笔被擦断不脱组；
-      // parentId 同理（specs/container-frame）——新段在事务内创建，不走
+      // parentId 同理（docs/04-widgets-and-diagrams/containers-and-frames.md）——新段在事务内创建，不走
       // 「创建即归属」（批量上下文不重判），漏带即脱容器
       else
         multi.push({
@@ -210,7 +210,7 @@ export class EraserService extends Disposable {
     this.engine.transact(() => {
       if (removeIds.length > 0) this.engine.removeByIds(removeIds);
       for (const s of single) {
-        // points 键被 PenModel.update 改道 setPoints（全量替换，docs/16 §2）
+        // points 键被 PenModel.update 改道 setPoints（全量替换，docs/03-render-and-interaction/performance.md）
         this.engine.getModelById(s.id)?.update({ points: s.points } as never);
       }
       for (const m of multi) {

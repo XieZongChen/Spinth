@@ -53,7 +53,7 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
     expect(calls).toEqual(['update']);
   });
 
-  it('自消息（落定即 ELBOWED、两端同轴）：点选折线不触发 rerouteLine——重路由只挂在「切回折线」上（specs/sequence-diagram §11.1）', () => {
+  it('自消息（落定即 ELBOWED、两端同轴）：点选折线不触发 rerouteLine——重路由只挂在「切回折线」上（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
     const { host, calls } = makeHost('ELBOWED', {
       startNodeId: 'l1',
       endNodeId: 'l1',
@@ -74,7 +74,7 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
   });
 });
 
-describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequence-diagram §4.9）', () => {
+describe('updateSelectedStyle：文字位置的「线上」转写（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   function makePatchHost(selected: string[] = ['L1'], compartmentHandled = false) {
     const model = { toJSON: () => ({}), update: vi.fn() };
     const enterEndLabelEdit = vi.fn();
@@ -139,7 +139,7 @@ describe('updateSelectedStyle：文字位置的「线上」转写（specs/sequen
   });
 });
 
-describe('updateSelectedStyle：容器泳道数分流（specs/bpmn.md §3.3）', () => {
+describe('updateSelectedStyle：容器泳道数分流（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   it('laneCount 走 FrameService，不写通用 model', () => {
     const setLaneCount = vi.fn();
     const modelUpdate = vi.fn();
@@ -166,7 +166,7 @@ describe('updateSelectedStyle：容器泳道数分流（specs/bpmn.md §3.3）',
   });
 });
 
-describe('updateSelectedStyle：头部样式切换的事务内重算（specs/sequence-diagram §7.2）', () => {
+describe('updateSelectedStyle：头部样式切换的事务内重算（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   /** 两个选中件（按 id 取模型）的最小桩：记录 update 与 onHeadChanged 的事务深度 */
   function makeHeadHost(heads: Record<string, string | undefined>) {
     const calls: string[] = [];

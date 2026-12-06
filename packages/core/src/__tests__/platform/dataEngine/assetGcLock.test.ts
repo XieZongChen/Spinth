@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { withAssetGcLock } from '../../../platform/dataEngine/assetGc';
 
 /**
- * 资产 GC 单写者锁（docs/19 §5）：Web Locks 的 ifAvailable 在锁被占用时仍会
+ * 资产 GC 单写者锁（docs/02-data-and-storage/assets.md）：Web Locks 的 ifAvailable 在锁被占用时仍会
  * 调用 callback，但传入 null。此前的实现忽略 lock 参数，导致第二个标签也执行
  * GC——这组测试锁死「null = 跳过」的行为。
  */

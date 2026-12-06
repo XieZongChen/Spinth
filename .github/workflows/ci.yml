@@ -1,9 +1,9 @@
 name: ci
 
-# 质量门禁三层（docs/15 同步）：
+# 质量门禁三层（docs/06-engineering/testing-and-visual.md 同步）：
 # - gate：push/PR 跑 static+unit+build+fast E2E（--grep-invert 排 @timing/@bench/@visual）
 # - timing：nightly/手动，--workers=1 跑 @timing/@bench（flake 记录，连续绿后可升 gate）
-# - visual：nightly/手动，容器化固定环境（specs/linux-visual）校验 @visual 的
+# - visual：nightly/手动，容器化固定环境（docs/06-engineering/testing-and-visual.md）校验 @visual 的
 #   linux 基线——浏览器/字体/Node 全在 docker/visual.Dockerfile 派生镜像内，
 #   宿主不装依赖；手动 dispatch 可选 visual_update：跳过校验直接生成基线
 #   artifact（基线过期/缺失时的重新生成入口）。
@@ -51,14 +51,14 @@ jobs:
       - name: 版本日志
         run: node --version && pnpm --version
 
-      # 视觉基线齐全护栏（specs/linux-visual §6.2）：纯 node stdlib 脚本，
+      # 视觉基线齐全护栏（docs/06-engineering/testing-and-visual.md）：纯 node stdlib 脚本，
       # 先于 install 快速失败——push/PR 提交即拦截缺基线/残留 -actual 文件。
       # update dispatch 跳过：其目的正是基线缺失/过期时重新生成，此时该检查必然红
       - name: 视觉基线齐全检查
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.visual_update) }}
         run: node scripts/check-visual-baselines.mjs
 
-      # 字号单位护栏（specs/rem-typography §4.8）：同为纯 node stdlib，先于 install
+      # 字号单位护栏（docs/05-ui-and-platform/typography-and-a11y.md）：同为纯 node stdlib，先于 install
       # 快速失败——铬件字号只允许 rem，px 字号（Tailwind 任意值 / CSS / JS 赋值）
       # 在 push/PR 即拦截；脚本每次运行先跑内置夹具自检。不受 visual_update 影响
       - name: 字号单位检查
@@ -109,7 +109,7 @@ jobs:
       # fast 层：排除时敏/视觉/性能（nightly 承接，workers=2）
       - name: E2E（fast：--grep-invert "@timing|@bench|@visual"）
         # 主配置（dev server）+ pwa 专用配置（preview 子路径）双命令
-        # （specs/pwa D14/§17.2-8）：nightly 三层只用主配置，不付 preview 构建成本
+        # （docs/05-ui-and-platform/pwa-and-offline.md D14/§17.2-8）：nightly 三层只用主配置，不付 preview 构建成本
         run: |
           npx playwright test --grep-invert "@timing|@bench|@visual"
           npx playwright test --config playwright.pwa.config.ts
@@ -194,7 +194,7 @@ jobs:
         with:
           node-version: 24
       # 校验模式：update dispatch 时跳过——基线过期/缺失时校验必然红，
-      # 而 update dispatch 的目的正是重新生成（specs/linux-visual §8）
+      # 而 update dispatch 的目的正是重新生成（docs/06-engineering/testing-and-visual.md）
       - name: 构建镜像并校验 Linux 基线
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.visual_update) }}
         run: node scripts/visual-linux.mjs

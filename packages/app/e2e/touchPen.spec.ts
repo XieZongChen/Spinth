@@ -3,7 +3,7 @@ import { openBoard } from './helpers/layoutE2e';
 import { probe, worldToScreen } from './helpers/coverageE2e';
 
 /**
- * 触摸/笔指针通道 E2E（specs/a11y-closeout §13.5-7）：真实浏览器 CDP 注入
+ * 触摸/笔指针通道 E2E（docs/05-ui-and-platform/typography-and-a11y.md）：真实浏览器 CDP 注入
  * touchStart/Move/End 与 pointerType=pen 鼠标事件——证明 pixi 归一后缺省
  * button 的指针不会被主键过滤误挡（单测真值表锁语义，本层锁真浏览器行为）。
  * 与 pen.spec.ts（画笔工具的鼠标路径）无关，勿混淆。

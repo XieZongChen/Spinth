@@ -12,15 +12,15 @@ interface IMenuPanelOptions {
   y: number;
   onWidget: boolean;
   canPaste: boolean;
-  /** 「清理悬空连线」可用（specs/flowchart-closeout §7.6） */
+  /** 「清理悬空连线」可用（docs/04-widgets-and-diagrams/flowchart.md） */
   canPrune: boolean;
-  /** 「移出容器」可用（specs/container-frame §5.3）：选中集存在 parentId；
+  /** 「移出容器」可用（docs/04-widgets-and-diagrams/containers-and-frames.md）：选中集存在 parentId；
    *  只读态恒 false（detachSelection 命令层另有 editable$ 守卫） */
   canDetach: boolean;
 }
 
-/** 右键菜单（docs/12 §4）：contextMenuOptions$ 驱动，翻转 + 四面夹取防溢出。
- *  定位跟随实测尺寸（specs/rem-typography §4.6）：面板宽与行高是 rem，随根字号
+/** 右键菜单（docs/05-ui-and-platform/ui-layer.md）：contextMenuOptions$ 驱动，翻转 + 四面夹取防溢出。
+ *  定位跟随实测尺寸（docs/05-ui-and-platform/typography-and-a11y.md）：面板宽与行高是 rem，随根字号
  *  缩放、文本还可能折行，常量只做首帧估算——首帧按估算同步定位（夹取保证落在
  *  视口内，键盘打开聚焦首项不会触发滚屏），useLayoutEffect 实测与估算不同才
  *  setState，React 在绘制前同步重渲染，用户看不到中间帧。
@@ -28,7 +28,7 @@ interface IMenuPanelOptions {
  *  菜单后到中央再开，先按左侧渲染再闪回右侧，实测）、修正晚一帧造成闪烁。
  *  现方案用 layout effect 消除晚一帧，用打开签名（x/y/onWidget）隔离实测值消除
  *  残留——菜单开着时再按 Shift+F10 不会重挂载面板，签名变了即回落估算。
- *  键盘协议（specs/a11y-closeout §5.3）：外层只判空（hooks 顺序
+ *  键盘协议（docs/05-ui-and-platform/typography-and-a11y.md）：外层只判空（hooks 顺序
  *  稳定），Panel 承担 role=menu/roving/焦点记录与归还——四条关闭路径统一走
  *  closeAndRestore()，不在各路径散写归还逻辑。 */
 export function ContextMenu() {
@@ -155,7 +155,7 @@ function ContextMenuPanel({
       },
     },
     {
-      // 移出容器（specs/container-frame §5.3）：清选中集 parentId（经通用样式
+      // 移出容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：清选中集 parentId（经通用样式
       // 通道分流 FrameService.detachSelection——I5 唯一写入口）；无归属禁用
       label: '移出容器',
       icon: 'frame',
@@ -199,7 +199,7 @@ function ContextMenuPanel({
     },
     'divider',
     {
-      // 网格吸附（specs/flowchart-closeout §9.2）：勾选态经 label 表达（MenuItem
+      // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md）：勾选态经 label 表达（MenuItem
       // 无 toggle 语义，值在菜单打开时定格）；视图偏好——只读态可用
       label: gridSnap ? '网格吸附 ✓' : '网格吸附',
       icon: 'select-all',
@@ -209,7 +209,7 @@ function ContextMenuPanel({
       },
     },
     {
-      // 清理悬空连线（specs/flowchart-closeout §7.6）：删锚定节点遗留的断头线；
+      // 清理悬空连线（docs/04-widgets-and-diagrams/flowchart.md）：删锚定节点遗留的断头线；
       // 无匹配禁用；只读态禁用（canPrune 恒 false，命令层另有一层守卫）
       label: '清理悬空连线',
       icon: 'link',
@@ -231,7 +231,7 @@ function ContextMenuPanel({
   ];
   const items = options.onWidget ? widgetItems : stageItems;
 
-  // 定位（specs/rem-typography §4.6）：实测优先、估算兜底；翻转 + 四面夹取在
+  // 定位（docs/05-ui-and-platform/typography-and-a11y.md）：实测优先、估算兜底；翻转 + 四面夹取在
   // menuPlacement 纯函数（§7.5 的 Z1 高 / R1 宽两类越界收口）
   const sig = `${options.x},${options.y},${options.onWidget}`;
   const dividerCount = items.filter((i) => i === 'divider').length;

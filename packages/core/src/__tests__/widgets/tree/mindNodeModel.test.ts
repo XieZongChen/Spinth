@@ -26,7 +26,7 @@ function makeYTree(doc: Y.Doc, spec: ITreeSpec, isRoot = true): Y.Map<unknown> {
   return m;
 }
 
-describe('TreeNodeModel 增量树同步（docs/11 §3）', () => {
+describe('TreeNodeModel 增量树同步（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('初始化递归建子 Model（双向引用）', () => {
     const doc = new Y.Doc();
     const rootY = makeYTree(doc, { id: 'root', kids: [{ id: 'a' }, { id: 'b' }] });

@@ -5,7 +5,7 @@ import type { ILineAnchorData } from '../draw/lineQuickAdd';
 import { collectLineDatas } from '../route/lineSelfLoopSpan';
 
 /**
- * 加长保高度（specs/sequence-diagram §4.7，G-06）：轴宿主缩放后，对其上每个锚定端
+ * 加长保高度（docs/04-widgets-and-diagrams/sequence-diagram.md，G-06）：轴宿主缩放后，对其上每个锚定端
  * 重写端口。纯函数域 + 接线函数；由组合根在 onResizeCommitted 里、既有急刻重路由
  * 之前调用——调用位置在 commitResize 之后、stopCapturing 之前 = 与缩放同一撤销项。
  * 纯平移（拖拽、微移、对齐、分布）不改 t，不经过这里。

@@ -1,6 +1,6 @@
 import type { IPoint, IRect } from '../../common/geometry';
 
-/** 树节点级拖拽代理（docs/11 §6，specs/tree-diagrams）：cursor 指针序列按下在
+/** 树节点级拖拽代理（docs/04-widgets-and-diagrams/tree-diagrams.md，docs/04-widgets-and-diagrams/tree-diagrams.md）：cursor 指针序列按下在
  *  非根节点上时由 TreeService 接管——selector 经 family 'tree' 判定后委托 */
 export interface ITreeDragDelegate {
   startDrag(mapId: string, nodeId: string, world: IPoint): boolean;
@@ -27,12 +27,12 @@ export interface ITreeDragDelegate {
    *  按下即滚屏会把世界坐标推过阈值造成「没动鼠标却开始拖拽」） */
   readonly isDragMoved?: boolean;
   readonly isDragging: boolean;
-  /** 折叠徽标命中（specs/tree-diagrams §8.4）：selector 按下树节点、启动拖拽
+  /** 折叠徽标命中（docs/04-widgets-and-diagrams/tree-diagrams.md）：selector 按下树节点、启动拖拽
    *  会话**之前**先问——命中返回徽标节点 id，selector 走展开分支不建拖拽会话 */
   hitToggle?(mapId: string, world: IPoint): string | null;
   /** 点击徽标 = 展开该节点（selector 展开分支调用；先退出编辑会话再写） */
   toggleCollapseAt?(mapId: string, nodeId: string): void;
 }
 
-/** 1.0 公开导出别名（specs/tree-diagrams §11.2：重命名留别名到主版本） */
+/** 1.0 公开导出别名（docs/04-widgets-and-diagrams/tree-diagrams.md：重命名留别名到主版本） */
 export type IMindDragDelegate = ITreeDragDelegate;

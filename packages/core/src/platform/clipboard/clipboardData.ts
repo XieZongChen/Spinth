@@ -2,7 +2,7 @@ import type { IWidgetData } from '../../types';
 import type { IRect } from '../../common/geometry';
 
 /**
- * 剪贴板序列化纯逻辑（docs/09 §1）：
+ * 剪贴板序列化纯逻辑（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
  * 写入双格式（text/plain JSON 快照 + text/html 的 data-spinth 标签，同源数据），
  * 粘贴解析 plain JSON 优先、html 标签兜底。私有 MIME 浏览器 write() 不支持。
  */
@@ -53,7 +53,7 @@ export function validateSnapshots(value: unknown): IWidgetSnapshot[] | null {
   return out.length > 0 ? out : null;
 }
 
-/** 粘贴优先级解析（docs/09 §1）：私有 JSON > HTML 标签 */
+/** 粘贴优先级解析（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：私有 JSON > HTML 标签 */
 export function parsePastePayload(
   plain: string | undefined,
   html: string | undefined,

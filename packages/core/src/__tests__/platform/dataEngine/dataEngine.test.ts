@@ -14,7 +14,7 @@ import {
  * 真实链路中 Model.initialize 的 prelim Y.Map 经 yWidgets.push 集成后内容保留（已实验验证）。
  */
 
-describe('DataProcessor 写纪律（docs/02 §4）', () => {
+describe('DataProcessor 写纪律（docs/02-data-and-storage/data-engine.md）', () => {
   it('create：扁平字段进 yData，rect 进独立 Y.Array', () => {
     const doc = new Y.Doc();
     const yData = doc.getMap('t1');

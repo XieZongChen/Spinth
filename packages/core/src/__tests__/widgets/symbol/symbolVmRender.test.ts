@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Graphics } from 'pixi.js';
 import { SymbolVm } from '../../../widgets/symbol/symbolVm';
 
-/** SymbolVm 渲染行为（specs/symbol-widget §4.7 占位 / §5.4 空标签 / §7.1 编辑早退） */
+/** SymbolVm 渲染行为（docs/04-widgets-and-diagrams/symbols-and-network.md 占位 / §5.4 空标签 / §7.1 编辑早退） */
 
 const state = {
   id: 'y1',

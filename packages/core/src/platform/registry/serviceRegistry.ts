@@ -1,5 +1,5 @@
 /**
- * 轻量类型安全 DI（ADR-3，规格见 docs/04 §3）。
+ * 轻量类型安全 DI（ADR-3，规格见 docs/04-widgets-and-diagrams/widget-system.md）。
  * 不用 inversify：显式构造注入、无装饰器反射魔法，依赖关系在组合根一眼可读。
  */
 

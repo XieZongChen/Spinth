@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SymbolService } from '../../../widgets/symbol/symbolService';
 
-/** 符号创建服务（specs/bpmn.md §2.1）：createSymbol 供 BPMN 工具复用 */
+/** 符号创建服务（docs/04-widgets-and-diagrams/bpmn.md）：createSymbol 供 BPMN 工具复用 */
 
 function makeService() {
   const add = vi.fn();

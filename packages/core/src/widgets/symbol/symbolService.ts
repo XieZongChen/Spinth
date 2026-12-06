@@ -18,7 +18,7 @@ import {
 } from './symbolGeometry';
 
 /**
- * 符号种类选项（specs/symbol-widget §4.1 清单，顺序即分组顺序：
+ * 符号种类选项（docs/04-widgets-and-diagrams/symbols-and-network.md 清单，顺序即分组顺序：
  * 网络设备 → 数据存储 → 文档；icon = @spinth/react Icon 语义名）。
  * 与 SYMBOL_KINDS 的双向覆盖由 symbolGlyphs.test 锁死（加 SVG 忘加选项即红）。
  */
@@ -39,7 +39,7 @@ export const SYMBOL_OPTIONS: IActionBarOption[] = [
 ];
 
 /**
- * BPMN 事件 / 网关符号（specs/bpmn.md §2.1）：与网络 / 存储 / 文档
+ * BPMN 事件 / 网关符号（docs/04-widgets-and-diagrams/bpmn.md）：与网络 / 存储 / 文档
  * 分池——「符号 (N)」工具坞仍只显示 SYMBOL_OPTIONS；SYMBOL 选中 BPMN 种类时
  * ActionBar 种类 popover 切本表（isBpmnSymbolKind 判定）。
  */
@@ -58,7 +58,7 @@ export function isBpmnSymbolKind(id: string): boolean {
 }
 
 /**
- * 符号工具（specs/symbol-widget §6.1）：DragCreateServiceBase 模板——单击
+ * 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：DragCreateServiceBase 模板——单击
  * 默认尺寸按下点居中、工具保持可连击；拖拽跟手草稿、松手选中回选择工具；
  * 网格吸附经 bindGridSnap 接线（起止角量化）。创建一次事务写
  * { type:'SYMBOL', symbol: 当前种类, label:'', ...rect }。

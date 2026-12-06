@@ -7,7 +7,7 @@ import { getRenderId } from '../../../common/render';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * RectEditor 缩放编排桩测试（docs/15 §3 挂账收口：lastNext 落库——
+ * RectEditor 缩放编排桩测试（docs/06-engineering/testing-and-visual.md 挂账收口：lastNext 落库——
  * 松手 commitResize 收「起点 + 最近一帧目标」，不从视觉反推）。
  * 手柄入口经 RectEditorVm.onHandleDown 回调直驱（绕过 PIXI 命中），
  * window pointermove/up 用真实 DOM 事件（jsdom）。
@@ -98,7 +98,7 @@ function makeHarness(
   };
 }
 
-describe('RectEditor 缩放编排（docs/15 §3 挂账）', () => {
+describe('RectEditor 缩放编排（docs/06-engineering/testing-and-visual.md 挂账）', () => {
   it('单选 → 出手柄；拖右下角（se）→ commitResize 收起点+末帧目标（lastNext 语义）', () => {
     const h = makeHarness();
     h.selected$.next(['w1']);
@@ -154,7 +154,7 @@ describe('RectEditor 缩放编排（docs/15 §3 挂账）', () => {
   });
 
   it('整形探针：目标带 constrainResize 时，预览 / 编辑框 / 选区框 / 落库拿到同一个整形后矩形', () => {
-    // 宽度以起点轴对称（生命线口径，specs/sequence-diagram §3.5）：轴 x = 125，
+    // 宽度以起点轴对称（生命线口径，docs/04-widgets-and-diagrams/sequence-diagram.md）：轴 x = 125，
     // 宽度 = 2 × 被拖边到轴的距离；整形函数按手柄方向读被拖边
     const constrain = vi.fn((start: IRect, next: IRect, dir: string): IRect => {
       const axisX = start.x + start.width / 2;
@@ -203,7 +203,7 @@ describe('RectEditor 缩放编排（docs/15 §3 挂账）', () => {
     expect(next).toEqual({ x: 100, y: 100, width: 80, height: 70 });
   });
 
-  it('undo 裂项守卫：onResizeCommitted 夹在 commitResize 与 stopCapturing 之间（docs/05 §4.4）', () => {
+  it('undo 裂项守卫：onResizeCommitted 夹在 commitResize 与 stopCapturing 之间（docs/03-render-and-interaction/selection-and-transform.md）', () => {
     const h = makeHarness();
     const order: string[] = [];
     let hookNext: unknown = undefined;
@@ -229,7 +229,7 @@ describe('RectEditor 缩放编排（docs/15 §3 挂账）', () => {
     // next = lastNext（commitResize 落库值同源——微任务相 reattach 将算出的同一 bounds）
     expect(hookNext).toEqual({ x: 100, y: 100, width: 80, height: 70 });
     // start = commitResize 收到的起点矩形（加长保高度按前后几何重算端口，
-    // specs/sequence-diagram §4.7）——与落库同源，不从视觉反推
+    // docs/04-widgets-and-diagrams/sequence-diagram.md）——与落库同源，不从视觉反推
     expect(hookStart).toEqual({ x: 100, y: 100, width: 50, height: 50 });
   });
 
@@ -247,7 +247,7 @@ describe('RectEditor 缩放编排（docs/15 §3 挂账）', () => {
   });
 });
 
-describe('RectEditor 旋转手势（docs/05 §8）', () => {
+describe('RectEditor 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   const h = () => makeHarness();
   const startRotateAt = (
     svc: ReturnType<typeof makeHarness>['svc'],
@@ -321,7 +321,7 @@ describe('RectEditor 旋转手势（docs/05 §8）', () => {
   });
 });
 
-describe('RectEditor.cancelGesture 只读降级收口（docs/21 §4）', () => {
+describe('RectEditor.cancelGesture 只读降级收口（docs/02-data-and-storage/multi-tab-and-readonly.md）', () => {
   const startResize = (svc: RectEditorService): void => {
     (
       svc as unknown as { vm: { onHandleDown: (d: string, x: number, y: number) => void } }

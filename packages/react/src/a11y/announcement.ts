@@ -1,5 +1,5 @@
 /**
- * 状态播报差分纯函数（specs/a11y-closeout §8.3）：store 六字段快照 prev→next，
+ * 状态播报差分纯函数（docs/05-ui-and-platform/typography-and-a11y.md）：store 六字段快照 prev→next，
  * 只对「有意义的跃迁」出一条文案；返回 null = 不播报。跃迁表与优先级（一次
  * 快照多项同变时只播最高优先级一条，防过噪）：加载 > 只读切换 > 保存失败/
  * 恢复 > 工具切换 > 选中变化。文案是组件 Announcer 的唯一数据源（可单测）。
@@ -15,7 +15,7 @@ export interface IAnnouncementSnapshot {
   editable: boolean;
 }
 
-/** 工具名（播报用中文，docs/09 §2 同名口径；cursor 不在播报里出现——切换到
+/** 工具名（播报用中文，docs/03-render-and-interaction/clipboard-and-shortcuts.md 同名口径；cursor 不在播报里出现——切换到
  *  cursor 常是建件后的自动回归，播报会是噪音）。
  *  声明类型保留 Partial（下方用含 cursor 的联合索引）；satisfies 把「除 cursor 外
  *  每个工具模式都有名字」做成编译锁——新增 CursorMode 而漏写名字即编译红

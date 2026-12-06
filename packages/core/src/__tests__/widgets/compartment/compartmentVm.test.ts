@@ -17,7 +17,7 @@ const state = {
   height: 132,
 };
 
-describe('CompartmentVm（specs/uml-er §4.2）', () => {
+describe('CompartmentVm（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('几何/命中/布局探针与缩放整形', () => {
     const vm = new CompartmentVm();
     vm.setState({ ...state });

@@ -55,7 +55,7 @@ function displayOn(svc: TextRenderService): DocDisplay {
   );
 }
 
-describe('splitChunk 超大文本二分切块（docs/07 §6）', () => {
+describe('splitChunk 超大文本二分切块（docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('未超限：原样返回单块', () => {
     const chunk = new Rectangle(0, 0, 100, 100);
     expect(splitChunk(chunk, 8192)).toEqual([chunk]);
@@ -94,7 +94,7 @@ describe('splitChunk 超大文本二分切块（docs/07 §6）', () => {
   });
 });
 
-describe('TextRenderService 视口联动编排（docs/07 §6）', () => {
+describe('TextRenderService 视口联动编排（docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('renderer 未 attach：register 安全降级（text 模式），不炸', () => {
     const svc = new TextRenderService(fakeViewport());
     svc.initialize();

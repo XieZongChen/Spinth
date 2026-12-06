@@ -8,7 +8,7 @@ import type {
   IVmEngineService,
 } from '../../../types';
 
-/** 编排桩（docs/15 三层）：引擎/选区/历史全桩，只验 GroupService 的编排语义 */
+/** 编排桩（docs/06-engineering/testing-and-visual.md 三层）：引擎/选区/历史全桩，只验 GroupService 的编排语义 */
 interface StubWidget {
   id: string;
   type: string;
@@ -80,7 +80,7 @@ function makeEnv(widgets: StubWidget[]) {
   };
 }
 
-describe('GroupService 建组（docs/18 §3.1）', () => {
+describe('GroupService 建组（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('两自由元素：同 groupId 覆写 + zOrder 归拢 + 单事务一步 undo + 选区不变', () => {
     const env = makeEnv([
       { id: 'a', type: 'SHAPE', zOrder: 'a0', bounds: R(0, 0) },
@@ -134,7 +134,7 @@ describe('GroupService 建组（docs/18 §3.1）', () => {
   });
 });
 
-describe('GroupService 解组（docs/18 §3.2）', () => {
+describe('GroupService 解组（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   function grouped() {
     return makeEnv([
       { id: 'a', type: 'SHAPE', zOrder: 'a0', groupId: 'G1', bounds: R(0, 0) },
@@ -173,7 +173,7 @@ describe('GroupService 解组（docs/18 §3.2）', () => {
   });
 });
 
-describe('GroupService 选择接线（docs/18 §4）', () => {
+describe('GroupService 选择接线（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   function env() {
     return makeEnv([
       { id: 'b', type: 'SHAPE', zOrder: 'a0', groupId: 'G1', bounds: R(20, 0) },
@@ -201,7 +201,7 @@ describe('GroupService 选择接线（docs/18 §4）', () => {
   });
 });
 
-describe('GroupService 组切换单钮 getGroupActionState（docs/18 §3.4 七态矩阵）', () => {
+describe('GroupService 组切换单钮 getGroupActionState（docs/03-render-and-interaction/selection-and-transform.md 七态矩阵）', () => {
   it('散件（无组）→ 编组可用（建组）', () => {
     const env = makeEnv([
       { id: 'a', type: 'SHAPE', zOrder: 'a0' },

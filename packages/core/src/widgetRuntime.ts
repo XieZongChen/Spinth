@@ -1,5 +1,5 @@
 /**
- * 控件三件套运行时注册表（specs/api-surface §3.8 b）——控件 token 表与
+ * 控件三件套运行时注册表（docs/01-architecture/overview.md b）——控件 token 表与
  * 工厂表合一单源：type → { modelToken, vmToken, createModel, createVm }。
  * token 现场生成（Symbol(desc) 仅调试可读）：具名 token 常量只被装配点引用，
  * 无保留价值。加控件 = WIDGET_REGISTRY（schema 域）+ 本表各加一项，引擎与
@@ -10,7 +10,7 @@
  * （铁律 4）：工厂体内 r.resolve 即原手工装配的同款依赖表达。
  * **Service 不在此注册**：七个 Service 构造签名异构、初始化时序敏感
  * （selector 先于 refLine、editingService 先于 textService 等）——手工装配
- * 的显式时序是语义，强行注册化是伪收益（docs/04 §3）。
+ * 的显式时序是语义，强行注册化是伪收益（docs/04-widgets-and-diagrams/widget-system.md）。
  */
 import { token, type ServiceRegistry, type Token } from './platform/registry/serviceRegistry';
 import type { IBaseModel, IBaseWidgetVm, ISequenceLookup } from './types';
@@ -58,7 +58,7 @@ export const WIDGET_RUNTIME = {
     modelToken: token<IBaseModel>('LineModel'),
     vmToken: token<IBaseWidgetVm>('LineVm'),
     createModel: (r: ServiceRegistry) => new LineModel(r.resolve(Tokens.DataProcessor)),
-    // 轴消息判定要查轴（specs/sequence-diagram §4.5）：查询晚绑定（同生命线工厂）
+    // 轴消息判定要查轴（docs/04-widgets-and-diagrams/sequence-diagram.md）：查询晚绑定（同生命线工厂）
     createVm: (r: ServiceRegistry) =>
       new LineVm({ axisOf: (id) => sequenceLookup(r)?.axisOf(id) ?? null }),
   },
@@ -90,7 +90,7 @@ export const WIDGET_RUNTIME = {
     modelToken: token<IBaseModel>('FrameModel'),
     vmToken: token<IBaseWidgetVm>('FrameVm'),
     createModel: (r: ServiceRegistry) => new FrameModel(r.resolve(Tokens.DataProcessor)),
-    // 命中环宽按屏幕 px 折算需要 vpScale（specs/container-frame §3.3）——
+    // 命中环宽按屏幕 px 折算需要 vpScale（docs/04-widgets-and-diagrams/containers-and-frames.md）——
     // Tokens.ViewportService 在 boardAssemblyCore 注册 singleton
     createVm: (r: ServiceRegistry) =>
       new FrameVm(() => r.resolve(Tokens.ViewportService).vpScale$.value),
@@ -100,7 +100,7 @@ export const WIDGET_RUNTIME = {
     vmToken: token<IBaseWidgetVm>('LifelineVm'),
     createModel: (r: ServiceRegistry) => new LifelineModel(r.resolve(Tokens.DataProcessor)),
     // 轴带命中半宽按屏幕 px 折算需要 vpScale（FRAME 命中环同款）
-    // 轴锚点让位要查绑定激活条（specs/sequence-diagram §3.2）：查询晚绑定——
+    // 轴锚点让位要查绑定激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：查询晚绑定——
     //  Tokens.SequenceLookup 在 SequenceService 构造后才注册，求值时才 resolve
     createVm: (r: ServiceRegistry) =>
       new LifelineVm(() => r.resolve(Tokens.ViewportService).vpScale$.value, {
@@ -142,7 +142,7 @@ export const WIDGET_RUNTIME = {
   }
 >;
 
-/** 时序图查询的晚绑定解析（specs/sequence-diagram §9.5）：Tokens.SequenceLookup
+/** 时序图查询的晚绑定解析（docs/04-widgets-and-diagrams/sequence-diagram.md）：Tokens.SequenceLookup
  *  在 SequenceService 构造后才注册，工厂只在求值时 resolve；token 未注册（无时序图
  *  装配的组合 / 桩环境）按无轴处理，锚点求值不抛错 */
 function sequenceLookup(r: ServiceRegistry): ISequenceLookup | null {

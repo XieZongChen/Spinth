@@ -19,28 +19,28 @@ import { htmlToPlainText } from './plainText';
 import { isEditableTarget, isHostChromeTarget } from '../keyboard/shortcuts';
 
 /**
- * 统一编辑会话服务（docs/17）：跨控件编辑互斥 + 会话生命周期/节流单源。
+ * 统一编辑会话服务（docs/03-render-and-interaction/text-and-editing.md）：跨控件编辑互斥 + 会话生命周期/节流单源。
  *
  * 会话状态机：全局单活动会话（descriptor 声明几何/内容/样式/行为）；
  * begin 抢占旧会话时走完整退出序列，零残留。退出序列时序敏感（桩测试锁定）：
  * clearTimeout → flush（尾字）→ 空文本策略 → onExit 钩子 → 内核 detach。
  *
- * 双内核（docs/17 §3）：html = RichTextEditor/TipTap（TEXT/STICKY/LINE）；
+ * 双内核（docs/03-render-and-interaction/text-and-editing.md）：html = RichTextEditor/TipTap（TEXT/STICKY/LINE）；
  * plain = PlainTextKernel/textarea（mind 节点）——34ms 节流在各自内核
  * 内单源（html 走本类 timer，plain 走 kernel timer），退出统一经 exitActive。
  *
- * html 内核模块按需加载（docs/17 §3.1）：类引用只有类型（不进启动图），经
+ * html 内核模块按需加载（docs/03-render-and-interaction/text-and-editing.md）：类引用只有类型（不进启动图），经
  * loader 动态 import。`begin` 签名保持同步——已就绪同步 attach；未就绪先登记
  * 会话，attach 延后并按会话代次校验。
  */
 
-/** 编辑内容节流（docs/07 §7：34ms throttle——原三处消费方逐字重复，收单源） */
+/** 编辑内容节流（docs/03-render-and-interaction/text-and-editing.md：34ms throttle——原三处消费方逐字重复，收单源） */
 const COMMIT_THROTTLE_MS = 34;
 
 export class EditingService extends Disposable implements IEditingService {
   /** 编辑器实例首会话按需创建：不触碰另一内核的 DOM 前置——node/垫片环境的纯
    *  文本测试不实例化 TipTap，单机纯画布文档零富文本初始化。待装载会话期间为
-   *  null（docs/17 §3.1），html 分支不得对它做非空断言 */
+   *  null（docs/03-render-and-interaction/text-and-editing.md），html 分支不得对它做非空断言 */
   private richEditor: RichTextEditor | null = null;
   private plainKernel: PlainTextKernel | null = null;
   private session: IEditSessionDescriptor | null = null;
@@ -65,7 +65,7 @@ export class EditingService extends Disposable implements IEditingService {
   }
 
   /**
-   * 选区 / 工具变化的幂等预取（docs/17 §3.1）。不按控件类型判定：注册表没有
+   * 选区 / 工具变化的幂等预取（docs/03-render-and-interaction/text-and-editing.md）。不按控件类型判定：注册表没有
    * 「编辑内核」声明，内核写死在各 descriptor 工厂里，服务内再维护一份类型清单
    * 只会成为第二事实源；触发本身在内核就绪后是 O(1) 早退。两个流都是
    * BehaviorSubject——订阅即推当前值，初始的空选区 / 初始工具不触发预取（前者
@@ -155,7 +155,7 @@ export class EditingService extends Disposable implements IEditingService {
   }
 
   /**
-   * 待装载（docs/17 §3.1）：会话已登记，内核加载完成后仍是当前会话才 attach——
+   * 待装载（docs/03-render-and-interaction/text-and-editing.md）：会话已登记，内核加载完成后仍是当前会话才 attach——
    * 期间退出 / 抢占 / dispose 使代次失效即放弃；加载失败记错并退出会话，不留
    * 「有会话无编辑器」的僵尸态。
    */
@@ -236,7 +236,7 @@ export class EditingService extends Disposable implements IEditingService {
     // 编辑提交的锚定线重路由是**微任务相**写入（渲染后广播才 reattach），靠
     // captureTimeout 开窗并入同一撤销项——exit 时关窗会把它裂成第二个 undo
     // 项（autoHeight E2E：undo 一步高度不回）。「尾字与下一操作并项」的
-    // 体验小账让位于 undo 裂项家族守卫（docs/05 §7 急切重路由同款不变量）
+    // 体验小账让位于 undo 裂项家族守卫（docs/03-render-and-interaction/selection-and-transform.md 急切重路由同款不变量）
     this.session$.next();
   }
 

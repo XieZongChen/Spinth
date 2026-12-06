@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { cleanupDoc, dragWidget, modelCount, persisted, ready } from './helpers/projectFileE2e';
 
 /**
- * 存储状态 E2E（docs/02 §6.1）：addInitScript 桩 navigator.storage，
+ * 存储状态 E2E（docs/02-data-and-storage/data-engine.md）：addInitScript 桩 navigator.storage，
  * 覆盖持久化授权/申请/配额压力/unsupported/390px/备份入口/保存失败入口。
  * 真实写路径（persistState 状态机）由 dbProvider 单测覆盖，此处只注入流值。
  */

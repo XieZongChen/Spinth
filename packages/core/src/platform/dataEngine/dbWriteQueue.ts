@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { type IAuditEntry, STORE_ALL, STORE_UPDATES } from './dbSchema';
 
 /**
- * 写聚合队列（docs/02 §6）：曾每个 Yjs 事务立即开 IDB 写事务
+ * 写聚合队列（docs/02-data-and-storage/data-engine.md）：曾每个 Yjs 事务立即开 IDB 写事务
  * （笔画采样 60ms/次 ≈ 16-25 写/秒、文本节流 34ms/次），低端磁盘上有 jank 风险。
  * 小窗聚合：窗口内的 update 收集进缓冲，单事务批量落盘（顺序保持）。
  * 状态（缓冲/timer/退避）归本队列；落盘成功经 host.onFlushed 回调宿主
@@ -11,7 +11,7 @@ import { type IAuditEntry, STORE_ALL, STORE_UPDATES } from './dbSchema';
 
 /** 写聚合窗口：窗口内的 update 收集进缓冲，单事务批量落盘 */
 export const WRITE_FLUSH_MS = 100;
-/** 写失败重试退避上限（docs/16，收口）：失败后延迟从
+/** 写失败重试退避上限（docs/03-render-and-interaction/performance.md，收口）：失败后延迟从
  *  WRITE_FLUSH_MS 起指数翻倍至此封顶，成功复位——持续失败（如配额满）不再
  *  100ms 热循环刷 console.error */
 export const WRITE_RETRY_MAX_MS = 5000;

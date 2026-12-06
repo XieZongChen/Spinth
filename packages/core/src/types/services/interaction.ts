@@ -2,13 +2,13 @@ import type { BehaviorSubject, Subject } from 'rxjs';
 import type { IPoint, IRect } from '../../common/geometry';
 import type { ITreeDragDelegate } from './tree';
 
-/** @internal 边缘自动滚屏（specs/edge-auto-scroll，docs/05 §4.5）：拖拽进入
+/** @internal 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：拖拽进入
  *  视口边缘热区时按帧平移视口并重放最后一次 move 补偿。仅组合根装配，
  *  selector 在拖拽 move/up/cancel 处上报，不进公开 API */
 export interface IEdgeAutoScrollService {
   /** 拖拽中指针 move 上报。dragging=false（未过阻尼/非拖拽）→ 立即停止。
    *  幂等：同一 (screen, dragging) 重复调用不改变行为（重放路径会重复调用）。
-   *  框选口径（specs/marquee-auto-scroll D2）：dragging = MarqueeSession.moved
+   *  框选口径（docs/03-render-and-interaction/selection-and-transform.md D2）：dragging = MarqueeSession.moved
    *  （屏幕位移 ≥ MARQUEE_TRACTION_SCREEN 锁存），矩形/选中不受该判据门控 */
   update(screen: IPoint, dragging: boolean): void;
   /** 停 rAF、清速度、摘 pointerleave 监听。可重复调用 */
@@ -26,7 +26,7 @@ export interface ISelectorService {
   readonly dragMove$: Subject<void>;
   /** 脑图节点级拖拽代理（组合根晚绑定 MindService——避免 selector↔mind 构造环） */
   treeDragDelegate: ITreeDragDelegate | null;
-  /** 网格吸附开关读取（specs/flowchart-closeout §9.2；组合根注入 gridSnap 服务，
+  /** 网格吸附开关读取（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap 服务，
    *  缺省关——拖拽量化路径的 ISelectorDragContext.gridSnapOn 数据源） */
   gridSnapOn: () => boolean;
   setSelected(ids: string[], options?: { silent?: boolean }): void;
@@ -38,10 +38,10 @@ export interface ISelectorService {
   /** 单击「已选中」元素的激活回调（编辑入口；由组合根注入；world = 点击世界坐标） */
   onActivate: ((id: string, type: string, world?: IPoint) => void) | null;
   /** 拖拽松手落库后、stopCapturing **前**的钩子（组合根接锚定线急切重路由——
-   *  并入同一撤销项，docs/05 §4.3/§7；ids = 本次拖拽选中集，dx/dy = 末帧吸附
+   *  并入同一撤销项，docs/03-render-and-interaction/selection-and-transform.md；ids = 本次拖拽选中集，dx/dy = 末帧吸附
    *  修正位移。此时 root 仍携带末帧预览位移 = 提交后位置，getBounds 直接可用） */
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
-  /** 连线手势下探（docs/08 §10，组合根注入 LineService）：单选连线的
+  /** 连线手势下探（docs/03-render-and-interaction/connectors-and-routing.md，组合根注入 LineService）：单选连线的
    *  端点手柄抓取——消费返回 true 则 selector 跳过本次手势 */
   lineGestureHook: ((world: IPoint) => boolean) | null;
   /** 手势忙态（拖拽/框选/脑图拖拽中——悬停指示器抑制用） */

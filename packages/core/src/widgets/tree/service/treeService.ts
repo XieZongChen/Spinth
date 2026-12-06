@@ -23,7 +23,7 @@ import type { IRect } from '../../../common/geometry';
 import type { TreeOrientation } from '../../../types/tree';
 
 /**
- * 脑图交互层（docs/11 §7-8）：mind 工具建图 + Tab/Enter/Delete 节点操作 +
+ * 脑图交互层（docs/04-widgets-and-diagrams/tree-diagrams.md）：mind 工具建图 + Tab/Enter/Delete 节点操作 +
  * 方向键焦点导航 + 节点拖拽重排 + 双击节点文本编辑。
  * TreeFocusController 焦点 ID 不存 Yjs（瞬态本地状态）。
  */
@@ -46,7 +46,7 @@ export class TreeService extends Disposable {
     return this.toolCtl.ghostSuppressed$;
   }
   /** dev 调试探针：焦点树的节点几何（实现拆至 debug/treeNodesDebug.ts，
-   *   保 400 行；specs/tree-diagrams §14.2） */
+   *   保 400 行；docs/04-widgets-and-diagrams/tree-diagrams.md） */
   get nodesDebug(): ITreeNodesDebugRow[] {
     const f = this.getFocused();
     return f ? collectTreeNodesDebug(f.vm, f.mapModel.root) : [];
@@ -59,7 +59,7 @@ export class TreeService extends Disposable {
 
   /** 节点文本编辑 descriptor 工厂（自本服务拆出、收编
    *  统一会话——深度样式/树落库/键位/焦点回调在此声明，textarea 生命周期在
-   *  PlainTextKernel，docs/17 §3） */
+   *  PlainTextKernel，docs/03-render-and-interaction/text-and-editing.md） */
   private readonly editor: TreeNodeEditor;
   /** 树写 + 节点操作协作者（自本服务拆出） */
   private readonly treeOps: TreeOps;
@@ -90,7 +90,7 @@ export class TreeService extends Disposable {
           this.addChild();
           return this.focusedNodeId;
         },
-        // 关闭编辑器后的条件化焦点恢复（交互流已接管则不覆写，docs/11 §9 末条）
+        // 关闭编辑器后的条件化焦点恢复（交互流已接管则不覆写，docs/04-widgets-and-diagrams/tree-diagrams.md 末条）
         restoreFocusAfterEdit: (nodeId) => {
           if (this.focusedNodeId === nodeId || this.focusedNodeId === null) {
             this.focusedNodeId = nodeId;
@@ -166,7 +166,7 @@ export class TreeService extends Disposable {
     );
   }
 
-  // ---- mind 工具：建图与幽灵抑制（docs/11 §8；工具域在 TreeToolController，拆出） ----
+  // ---- mind 工具：建图与幽灵抑制（docs/04-widgets-and-diagrams/tree-diagrams.md；工具域在 TreeToolController，拆出） ----
 
   /** 建图入口（dragCtl 拖出成图 host 回调 & E2E 用；聚焦新图根在协作者内） */
   createMindMap(x: number, y: number, rootSpec?: IMindNodeSpec): string {
@@ -212,7 +212,7 @@ export class TreeService extends Disposable {
 
   /** Tab / AddButtons：建子节点并聚焦（树写域在 TreeOps，拆出）。
    *  返回 false = 无脑图可建（键盘层不吞 Tab——原生焦点序列放行，
-   *  specs/a11y-closeout §5.9 键盘陷阱修复）。谓词与 treeOps 同源
+   *  docs/05-ui-and-platform/typography-and-a11y.md 键盘陷阱修复）。谓词与 treeOps 同源
    *  getFocused()（focusedNodeId 空时回退根——有图即建根子），不用
    *  getFocusedState()（其快照依赖几何，桩环境恒 null） */
   addChild(direction?: 'left' | 'right'): boolean {
@@ -233,7 +233,7 @@ export class TreeService extends Disposable {
     this.treeOps.deleteFocused();
   }
 
-  // ---- 折叠（specs/tree-diagrams §4.5/§8.4；数据写在 TreeOps，一次切换一步撤销） ----
+  // ---- 折叠（docs/04-widgets-and-diagrams/tree-diagrams.md；数据写在 TreeOps，一次切换一步撤销） ----
 
   /** 焦点节点设折叠态（ActionBar treeCollapsed 写入口）。编辑态先退出会话
    *  （commit 落库已输入文本）再写。返回 false = 无焦点/不可折叠（无子） */
@@ -284,7 +284,7 @@ export class TreeService extends Disposable {
     this.treeOps.setCollapsed(mapId, nodeId, false);
   }
 
-  // ---- 方向键导航（docs/11 §7，规则来自 mindNav 纯函数） ----
+  // ---- 方向键导航（docs/04-widgets-and-diagrams/tree-diagrams.md，规则来自 mindNav 纯函数） ----
 
   /**
    * 智能方向导航（规则在 mindNav 纯函数 + TreeFocusController，拆出）：
@@ -294,7 +294,7 @@ export class TreeService extends Disposable {
     return this.focusCtl.navigate(key);
   }
 
-  // ---- 拖拽重排（docs/11 §6；会话状态与落库在 TreeDragController，拆出） ----
+  // ---- 拖拽重排（docs/04-widgets-and-diagrams/tree-diagrams.md；会话状态与落库在 TreeDragController，拆出） ----
 
   /** cursor 模式按下在脑图节点上（非根）：启动拖拽 */
   startDrag(mapId: string, nodeId: string, world: { x: number; y: number }): boolean {
@@ -315,7 +315,7 @@ export class TreeService extends Disposable {
     return this.dragCtl.active;
   }
 
-  /** ITreeDragDelegate.isDragMoved（specs/edge-auto-scroll §5.2）：节点拖拽已过
+  /** ITreeDragDelegate.isDragMoved（docs/03-render-and-interaction/selection-and-transform.md）：节点拖拽已过
    *  判拖阈值——边缘自动滚屏的启用条件（缺省视为未拖起） */
   get isDragMoved(): boolean {
     return this.dragCtl.moved;
@@ -341,16 +341,16 @@ export class TreeService extends Disposable {
     this.focusCtl.focusRoot(mapId);
   }
 
-  /** 框选节点级命中（4.9，docs/11 §0 修订；selector 委托） */
+  /** 框选节点级命中（4.9，docs/04-widgets-and-diagrams/tree-diagrams.md 修订；selector 委托） */
   focusFromMarquee(rect: IRect, mapId: string): void {
     this.focusCtl.focusFromMarquee(rect, mapId);
   }
 
-  // ---- 节点文本编辑（docs/11 §0）——textarea 生命周期在 mindNodeEditor.ts，
+  // ---- 节点文本编辑（docs/04-widgets-and-diagrams/tree-diagrams.md）——textarea 生命周期在 mindNodeEditor.ts，
   //      本服务只保留激活入口与焦点归属（host 回调见构造器） ----
 
   /**
-   * 单击已选中脑图（通用激活通道入口，docs/11 §0）：命中哪个节点就编辑哪个；
+   * 单击已选中脑图（通用激活通道入口，docs/04-widgets-and-diagrams/tree-diagrams.md）：命中哪个节点就编辑哪个；
    * 未命中节点（点在树空白处）不动。既有设计「选中态元素上再点一次左键 → 编辑态」
    * 对脑图节点同样生效（mindSelector 订阅 singleEdited$）。
    */

@@ -23,21 +23,21 @@ export {
 } from './dbMaintenance';
 
 /**
- * IndexedDB 持久化（docs/10 §7，双 store 版，自研替换 y-indexeddb）：
+ * IndexedDB 持久化（docs/01-architecture/collaboration-boundary.md，双 store 版，自研替换 y-indexeddb）：
  *
  * 每 doc 一个库（spinth-doc:<docId>），两个 store：
  * - updates：增量日志；≥ COMPACT_THRESHOLD 条时 debounce 1s compaction
  *   （单事务内 clear + 写全量快照，恢复路径读到的永远是「快照或增量序列」）。
  * - allupdates：{ u, t } 审计日志，compaction 时以快照为锚点窗口重写——
- *   replay 的数据源（docs/10 §6；可回放深度 = 最近一次 compaction 之后，
- *   docs/16 §6 定案）。
+ *   replay 的数据源（docs/01-architecture/collaboration-boundary.md；可回放深度 = 最近一次 compaction 之后，
+ *   docs/03-render-and-interaction/performance.md 定案）。
  *
- * 写入守卫（origin 纪律，docs/10 §2）：doc.on('update', u, origin) 中
+ * 写入守卫（origin 纪律，docs/01-architecture/collaboration-boundary.md）：doc.on('update', u, origin) 中
  * origin !== 本实例才落盘——db 恢复/replay 回流的 update 不重复写。
  * compaction 的 encodeStateAsUpdate 是读操作，不触发 update 事件。
  *
  * 迁移：检测旧版 y-indexeddb 库（库名 = docId，store 'updates'）→ 导入后删旧库。
- * 不做 doc 级 LRU 整库删（docs/02 §6 / docs/16 §6 定案）：单机版本地即唯一副本。
+ * 不做 doc 级 LRU 整库删（docs/02-data-and-storage/data-engine.md / docs/03-render-and-interaction/performance.md 定案）：单机版本地即唯一副本。
  */
 
 /** 增量日志 compaction 阈值（视觉规格：500 条 op 后快照收敛） */
@@ -59,7 +59,7 @@ export class DbProvider extends Disposable {
   private snapshotCompute:
     ((updates: Array<Uint8Array | ArrayBuffer>) => Promise<Uint8Array>) | null = null;
   private compactWorkerUsed = false;
-  /** 只读标签（docs/21 §4）：拒绝一切文档写入——update 丢弃、flush/compaction/
+  /** 只读标签（docs/02-data-and-storage/multi-tab-and-readonly.md）：拒绝一切文档写入——update 丢弃、flush/compaction/
    *  legacy 迁移写跳过；persistState$ 保持 saved（没有真实未落盘发生） */
   private readOnly = false;
   private readOnlyWarned = false;
@@ -69,7 +69,7 @@ export class DbProvider extends Disposable {
    *  未落盘 op；failed=写失败退避重试中（配额满/私密模式——此前静默，用户以为
    *  已保存刷新即丢）。仅写事务 oncomplete 后回 saved */
   readonly persistState$ = new BehaviorSubject<'saved' | 'saving' | 'failed'>('saved');
-  /** 写入守卫跳过集（除 self 外可登记 replay 等非用户 origin——docs/10 §2 纪律表） */
+  /** 写入守卫跳过集（除 self 外可登记 replay 等非用户 origin——docs/01-architecture/collaboration-boundary.md 纪律表） */
   private readonly skipOrigins = new Set<unknown>();
 
   constructor() {
@@ -95,7 +95,7 @@ export class DbProvider extends Disposable {
 
   /**
    * 恢复 + 挂监听。完成后 yDoc 已含全部本地数据。
-   * replay 模式（docs/10 §6）：跳过普通恢复（updates store 不 apply），
+   * replay 模式（docs/01-architecture/collaboration-boundary.md）：跳过普通恢复（updates store 不 apply），
    * 供 ReplayProvider 从 allupdates 审计日志逐条回放。
    */
   async attach(
@@ -112,7 +112,7 @@ export class DbProvider extends Disposable {
     this.db = await openDb(DOC_DB_PREFIX + docId, [STORE_UPDATES, STORE_ALL]);
     this.doc = yDoc;
 
-    // 恢复：逐条 apply（origin=self：写入守卫防回流；非 null origin 不进 undo 栈——docs/10 §2）
+    // 恢复：逐条 apply（origin=self：写入守卫防回流；非 null origin 不进 undo 栈——docs/01-architecture/collaboration-boundary.md）
     const tx = this.db.transaction(STORE_UPDATES, 'readonly');
     const updates = (await reqToPromise(tx.objectStore(STORE_UPDATES).getAll())) as Array<
       Uint8Array | ArrayBuffer
@@ -128,7 +128,7 @@ export class DbProvider extends Disposable {
       // 合并态（legacy + 既有 updates）快照落新库：clear+add 幂等（迁移中途
       // 崩溃旧库仍在，重迁无害——allupdates 可能多一行快照，replay 幂等）。
       // 只读标签跳过写与删旧库：旧库 update 已在 readLegacyUpdates 应用到内存，
-      // 主写者标签会完成迁移（docs/21 §4）
+      // 主写者标签会完成迁移（docs/02-data-and-storage/multi-tab-and-readonly.md）
       const snapshot = Y.encodeStateAsUpdate(yDoc);
       const wtx = this.db.transaction([STORE_UPDATES, STORE_ALL], 'readwrite');
       wtx.objectStore(STORE_UPDATES).clear();
@@ -170,7 +170,7 @@ export class DbProvider extends Disposable {
     }
   }
 
-  /** 运行时切换只读（updateEditable → engine.setWriteEnabled 联动，docs/21 §4）：
+  /** 运行时切换只读（updateEditable → engine.setWriteEnabled 联动，docs/02-data-and-storage/multi-tab-and-readonly.md）：
    *  只读只拒绝**新** update——切换前已进写缓冲的增量必须立即冲落盘
    *  （updateEditable(false) 先 exitActive，可能刚产生一次文本提交），否则
    *  persistState 滞留 saving 且 dispose 也冲不掉；切回可写恢复写入路径 */
@@ -229,14 +229,14 @@ export class DbProvider extends Disposable {
    * 写事务内先 getAll 重读**：applyUpdate 幂等（已知增量 no-op、未知增量并入
    * 内存），且同 store 事务串行化——重读到的必是此刻已提交全集，clear 前
    * 其他标签无法插写（读后写在同一事务回调链内发起，活性无争议）。
-   * 审计日志治理（docs/16 P2#2；docs/13:206 既有挂账收口）：compaction 时以
+   * 审计日志治理（docs/03-render-and-interaction/performance.md P2#2；docs/01-architecture/roadmap.md:206 既有挂账收口）：compaction 时以
    * 全量快照（含合并态）为锚点重写 allupdates——审计体积从「全历史无界」
    * 变为「上次 compaction 以来的窗口」（≤ 阈值条 + 1 快照行）。快照行本身是
    * 合法 update，replay 顺序 apply 幂等、逻辑不变；**语义取舍：可回放深度 =
-   * 最近一次 compaction 之后**（冲突复现场景都在近期窗口，docs/10 §6）。
+   * 最近一次 compaction 之后**（冲突复现场景都在近期窗口，docs/01-architecture/collaboration-boundary.md）。
    */
   private compact(): Promise<void> {
-    if (this.readOnly) return Promise.resolve(); // 只读不塌缩磁盘（docs/21 §4）
+    if (this.readOnly) return Promise.resolve(); // 只读不塌缩磁盘（docs/02-data-and-storage/multi-tab-and-readonly.md）
     if (!this.db || !this.doc) return Promise.resolve();
     if (this.compacting) return Promise.resolve(); // 在途：丢弃本次（debounce 会再来）
     this.compacting = true;

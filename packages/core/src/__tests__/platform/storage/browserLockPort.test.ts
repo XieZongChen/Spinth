@@ -5,7 +5,7 @@ import {
 } from '../../../platform/tabSession/browserLockPort';
 
 /**
- * Web Locks 端口单测（docs/21 §7）：locks 为注入参数（生产 = navigator.locks，
+ * Web Locks 端口单测（docs/02-data-and-storage/multi-tab-and-readonly.md）：locks 为注入参数（生产 = navigator.locks，
  * 此处 = 内存桩；注意 node 24 自带全局 navigator.locks，故 undefined 走默认
  * 参数的分支行为依赖宿主，不在单测断言）。核心语义：ifAvailable 被占时
  * callback 收 null 必须显式判空、锁占住到 release、release 幂等、request

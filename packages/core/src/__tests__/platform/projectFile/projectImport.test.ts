@@ -15,7 +15,7 @@ import {
   widgetMap,
 } from '../../helpers/projectFileFixtures';
 
-/** 导入编排（docs/20 §7）：校验全部通过前零写入；失败不触碰当前状态 */
+/** 导入编排（docs/02-data-and-storage/project-file.md）：校验全部通过前零写入；失败不触碰当前状态 */
 
 let seq = 0;
 const nextDocId = (): string =>

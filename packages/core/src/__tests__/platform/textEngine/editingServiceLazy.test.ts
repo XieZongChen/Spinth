@@ -7,7 +7,7 @@ import type { RichTextEditorCtor } from '../../../platform/textEngine/richTextEd
 import type { IEditSessionDescriptor } from '../../../types';
 
 /**
- * html 内核待装载路径（docs/17 §3.1）：注入可控加载器 + 记录式编辑器替身，
+ * html 内核待装载路径（docs/03-render-and-interaction/text-and-editing.md）：注入可控加载器 + 记录式编辑器替身，
  * 驱动「begin 时内核未就绪」的窗口——会话立即可见、attach 延后且按会话代次
  * 校验、期间退出 / 抢占 / dispose 安全、加载失败退出会话。替身不碰 DOM；用 jsdom
  * 只为 htmlToPlainText 的 DOMParser（node 环境它原样返回 HTML，判不出空文本）。
@@ -105,7 +105,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('EditingService html 内核待装载（docs/17 §3.1）', () => {
+describe('EditingService html 内核待装载（docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('未加载：begin 立即登记会话（身份 / onEnter / session$），加载完成后才 attach', async () => {
     const h = makeHarness();
     const events: string[] = [];

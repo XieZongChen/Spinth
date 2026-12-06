@@ -1,5 +1,5 @@
 /**
- * 脑图连线数学纯函数（docs/11 §5，从原仓库 helpers.ts/DRAWER.md 忠实移植具名化）。
+ * 脑图连线数学纯函数（docs/04-widgets-and-diagrams/tree-diagrams.md，从原仓库 helpers.ts/DRAWER.md 忠实移植具名化）。
  *
  * f(x) 三段：
  * 1. x ≤ H(1500)：先经贝塞尔缓动（控制点 [0.17,0.32]/[0.83,0.56]）得 by，
@@ -165,7 +165,7 @@ export function nodeConnectorPath(
   ];
 }
 
-// —— 竖向镜像（specs/tree-diagrams §6.3）：横向命令经 (x,y) 互换
+// —— 竖向镜像（docs/04-widgets-and-diagrams/tree-diagrams.md）：横向命令经 (x,y) 互换
 //    （关于 y=x 镜像）得到竖向——根起点上/下边、t 按水平距、垂直出→水平干→
 //    R8 圆弧；单子同轴直线（delta 判据自动转置）。arc 角度 θ ↦ π/2−θ、
 //    方向翻转（镜像变换保几何）。 ——

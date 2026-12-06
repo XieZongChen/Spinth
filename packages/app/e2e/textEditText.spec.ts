@@ -1,4 +1,4 @@
-/** TEXT/STICKY 编辑会话 E2E（docs/07 §2/§7）：创建即编辑/空删/全盖/缩放不回退 */
+/** TEXT/STICKY 编辑会话 E2E（docs/03-render-and-interaction/text-and-editing.md）：创建即编辑/空删/全盖/缩放不回退 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { textOf, centerOf } from './helpers/textProbeE2e';
@@ -29,7 +29,9 @@ test('TEXT：工具创建即进编辑 → 输入 Esc 退出落库 → 重进编�
   await expect(editor).toContainText('spinth 文字');
 });
 
-test('TEXT：空文本点外退出 = 删除控件（docs/07 §7 空删语义）', async ({ page }) => {
+test('TEXT：空文本点外退出 = 删除控件（docs/03-render-and-interaction/text-and-editing.md 空删语义）', async ({
+  page,
+}) => {
   const docId = `e2e-text-empty-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

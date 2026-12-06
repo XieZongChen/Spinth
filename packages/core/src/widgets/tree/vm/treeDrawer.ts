@@ -1,5 +1,5 @@
 /**
- * 树连线绘制（自 TreeMapVm 拆出，specs/tree-diagrams §12.2）：策略命令 →
+ * 树连线绘制（自 TreeMapVm 拆出，docs/04-widgets-and-diagrams/tree-diagrams.md）：策略命令 →
  * Graphics 执行。Vm 只喂「模型树 + 布局位置 + kind」，不写算法。
  */
 import { Graphics } from 'pixi.js';
@@ -25,7 +25,7 @@ export function executeConnectorCmds(g: Graphics, cmds: IConnectorCmd[]): void {
 }
 
 /**
- * 整树连线（docs/11 §5，行为冻结）：DFS 每条父子边经 kind.connector(orientation)
+ * 整树连线（docs/04-widgets-and-diagrams/tree-diagrams.md，行为冻结）：DFS 每条父子边经 kind.connector(orientation)
  * 取命令。边色 = 子节点沿父链继承的分支色（kind 只给兜底；org 忽略、用统一色）。
  */
 export function drawTreeConnectors(

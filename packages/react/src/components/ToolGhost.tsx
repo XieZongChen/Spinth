@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon';
 import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
 
 /**
- * 工具幽灵（docs/12 §4）：可创建元素的工具激活后，指针旁跟随一个缩小的
+ * 工具幽灵（docs/05-ui-and-platform/ui-layer.md）：可创建元素的工具激活后，指针旁跟随一个缩小的
  * 半透明 DOM 示意（cursor/hand 无）。六工具统一 = 该工具的工具坞图标 +
  * 工具色（Icon 注册表同源——坞里什么图标，幽灵就是什么），32px / 60% 透明。
  *
@@ -14,7 +14,7 @@ import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
  * - **语义归 core**：mind 模式「悬停已有脑图」的抑制判定由 MindService
  *   发布（mindGhostSuppressed$），本组件只消费；
  * - **高频坐标不穿层**：位置由本组件自监听 window pointermove 并 ref 直写
- *   transform（docs/12 §5 高频流纪律：不进 React 渲染、只写合成器属性，
+ *   transform（docs/05-ui-and-platform/ui-layer.md 高频流纪律：不进 React 渲染、只写合成器属性，
  *   curPos$ 80ms 节流流不跟手）；
  * - 可见性 = 工具激活 && 指针在画布 rect 内 &&（mind 时未被抑制）。
  */
@@ -33,11 +33,11 @@ interface GhostToolDef {
  *  shape 图标随默认型动态（SHAPE_TYPE_OPTIONS 单源）——坞里什么图标，幽灵就是什么 */
 const GHOST_TOOLS: Partial<Record<string, GhostToolDef>> = {
   shape: { icon: 'shape', tone: 'text-tool-shape' }, // icon 被动态覆盖（见 def 计算）
-  // 符号（specs/symbol-widget §6.5）：静态「符号」图标（DOM 侧不渲染具体 SVG）
+  // 符号（docs/04-widgets-and-diagrams/symbols-and-network.md）：静态「符号」图标（DOM 侧不渲染具体 SVG）
   symbol: { icon: 'symbol', tone: 'text-tool-shape' },
-  // 容器（specs/container-frame §4.12）：shape 主题色槽位（Toolbar 同源）
+  // 容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：shape 主题色槽位（Toolbar 同源）
   frame: { icon: 'frame', tone: 'text-tool-shape' },
-  // 时序图（specs/sequence-diagram §8.1）：静态图标；主题色 shape 槽位（D11）
+  // 时序图（docs/04-widgets-and-diagrams/sequence-diagram.md）：静态图标；主题色 shape 槽位（D11）
   sequence: { icon: 'sequence', tone: 'text-tool-shape' },
   text: { icon: 'text', tone: 'text-tool-text' },
   line: { icon: 'connector', tone: 'text-tool-line' },

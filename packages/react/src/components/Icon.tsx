@@ -6,7 +6,7 @@ import type { IconName } from './icons/iconNames';
 export type { IconName } from './icons/iconNames';
 
 /**
- * 图标统一封装（docs/12 §4）：项目内不允许直接 import lucide-react 组件——
+ * 图标统一封装（docs/05-ui-and-platform/ui-layer.md）：项目内不允许直接 import lucide-react 组件——
  * - 语义名注册表收敛图标选型（换图标集只改 icons/ 下的两张表）
  * - 尺寸/线宽/无障碍语义一处约定（工具图标一律装饰性，aria-hidden）
  * - lucide 无贴切对应的（线型/箭头/边框类）用内联 SVG 自绘（icons/svgIcons.tsx），

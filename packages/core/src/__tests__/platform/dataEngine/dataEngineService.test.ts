@@ -14,7 +14,7 @@ import type {
   ISyncProviderFactory,
 } from '../../../platform/dataEngine/syncProvider';
 
-/** 数据引擎集成测试：真实 Model 工厂 + undo/redo 删除传导（docs/02 §3） */
+/** 数据引擎集成测试：真实 Model 工厂 + undo/redo 删除传导（docs/02-data-and-storage/data-engine.md） */
 describe('DataEngineService', () => {
   function makeEngineWithDoc() {
     // DataEngineService.initialize 是异步的（IndexedDB）；这里手动装配等价状态
@@ -245,7 +245,7 @@ describe('1.4 yRectSet 同 key 并发残渣自愈', () => {
   });
 });
 
-it('writeEnabled 透传：initialize 与 setWriteEnabled 联动 db 只读（docs/21 §4）', async () => {
+it('writeEnabled 透传：initialize 与 setWriteEnabled 联动 db 只读（docs/02-data-and-storage/multi-tab-and-readonly.md）', async () => {
   // 桩掉 DbProvider（不开真实 IndexedDB），只验证透传契约
   const attachSpy = vi.spyOn(DbProvider.prototype, 'attach').mockResolvedValue(undefined);
   const roSpy = vi.spyOn(DbProvider.prototype, 'setReadOnly').mockImplementation(() => {});

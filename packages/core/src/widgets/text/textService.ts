@@ -27,14 +27,14 @@ import { editStyleOf } from './textEditStyle';
 import { commitTextEdit } from './textCommit';
 
 /**
- * 文本控件交互层（docs/07 §2 + docs/17）：text 工具落点创建 + 编辑会话 descriptor
+ * 文本控件交互层（docs/03-render-and-interaction/text-and-editing.md + docs/03-render-and-interaction/text-and-editing.md）：text 工具落点创建 + 编辑会话 descriptor
  * 工厂——四类可编辑控件（TEXT/STICKY/SHAPE/SYMBOL，EDITABLE_TYPES）：三态编排/34ms 节流/
  * flush/空文本策略已上收 EditingService，本服务只声明各类型的编辑事实
- * （几何/内容/样式/落库尾巴）；SHAPE 的差异见 docs/17 §6（keep 空文本/内接矩形/
+ * （几何/内容/样式/落库尾巴）；SHAPE 的差异见 docs/03-render-and-interaction/text-and-editing.md（keep 空文本/内接矩形/
  * 不 autoHeight）。
  */
 export class TextService extends Disposable {
-  /** 工具默认字号（会话级，docs/04 §2——创建时显式落 fontSize（TypoFields per-实例
+  /** 工具默认字号（会话级，docs/04-widgets-and-diagrams/widget-system.md——创建时显式落 fontSize（TypoFields per-实例
    *  字段现成），编辑会话 editStyleOf 读 data.fontSize ?? 常量默认自动跟随） */
   private defaultFontSize = TEXT_FONT_SIZE;
   readonly defaultFontSize$ = new BehaviorSubject<number>(TEXT_FONT_SIZE);
@@ -53,7 +53,7 @@ export class TextService extends Disposable {
   /** 本服务发起的会话 id（begin 后赋值——抢占旧会话的 onExit 不误清新值；
    *  语义 = 本服务管理的三类可编辑控件在编辑，与全局会话 id 区分） */
   private myEditingId: string | null = null;
-  /** 会话期排版订阅退订器（编辑中远端/程序化改排版 → 编辑器实时跟随，docs/17 C3） */
+  /** 会话期排版订阅退订器（编辑中远端/程序化改排版 → 编辑器实时跟随，docs/03-render-and-interaction/text-and-editing.md C3） */
   private styleWatch: (() => void) | null = null;
   /** 当前会话已生效的排版（防回环：onCommit 的 model.update 也触发 observeDeep） */
   private lastSessionStyle: { fontSize: number; lineHeight: number; color: string } | null = null;
@@ -108,7 +108,7 @@ export class TextService extends Disposable {
 
   /** 外部触发进入编辑（双击/单击已选中，由 selector 或 UI 调用；
    *  STICKY/SHAPE 共用本编辑会话——组合根 onActivate 漏接 STICKY 分支曾致
-   *  便签双击无反应，补；SHAPE 接入  docs/17 §6） */
+   *  便签双击无反应，补；SHAPE 接入  docs/03-render-and-interaction/text-and-editing.md） */
   enterEdit(id: string): void {
     const vm = this.vmEngine.getVmById(id);
     const model = this.engine.getModelById(id);
@@ -120,7 +120,7 @@ export class TextService extends Disposable {
   private static readonly EDITABLE_TYPES = new Set(TYPES_WHERE('editable'));
 
   /** 会话启动/样式跟随重入（同 target 的 begin 走 EditingService 的
-   *  sameTarget 短路——不重建编辑器，attach 以新 style 重放，docs/17 C3） */
+   *  sameTarget 短路——不重建编辑器，attach 以新 style 重放，docs/03-render-and-interaction/text-and-editing.md C3） */
   private beginSession(id: string): void {
     const vm = this.vmEngine.getVmById(id);
     const model = this.engine.getModelById(id);
@@ -137,7 +137,7 @@ export class TextService extends Disposable {
     const st = editStyleOf(vm.type, data);
     const shapeType = data.shapeType ?? 'rect';
     const isShape = vm.type === 'SHAPE';
-    // SYMBOL 标签带中心锚定（specs/symbol-widget §5.2）：与 SHAPE 同款 anchor
+    // SYMBOL 标签带中心锚定（docs/04-widgets-and-diagrams/symbols-and-network.md）：与 SHAPE 同款 anchor
     // center（打字时上下对称生长），宽 = 标签可用宽（与画布截断同源）
     this.lastSessionStyle = { fontSize: st.fontSize, lineHeight: st.lineHeight, color: st.color };
     this.editing.begin({
@@ -145,7 +145,7 @@ export class TextService extends Disposable {
       kernel: 'html',
       getRect: () => {
         vm.flushUpdate(); // 同步读几何前先应用合批（创建后立即进入编辑的场景）
-        // 局部矩形（docs/05 §8：getBounds 已改世界 AABB——编辑框/inset 是
+        // 局部矩形（docs/03-render-and-interaction/selection-and-transform.md：getBounds 已改世界 AABB——编辑框/inset 是
         // 局部系语义；旋转经 style.rotation 由编辑器 transform 承载）
         const b = vm.getHostGeom().rect;
         const theta = vm.getRotation();
@@ -186,7 +186,7 @@ export class TextService extends Disposable {
         };
       },
       getContent: () => {
-        // SYMBOL 的数据是纯文本 label（specs/symbol-widget §5.1）：转义包 <p>
+        // SYMBOL 的数据是纯文本 label（docs/04-widgets-and-diagrams/symbols-and-network.md）：转义包 <p>
         // 进 html 内核，提交端再回到纯文本
         if (vm.type === 'SYMBOL') {
           const label = String((model.toJSON() as unknown as { label?: string }).label ?? '');
@@ -202,7 +202,7 @@ export class TextService extends Disposable {
         textAlign: st.align,
         // SHAPE 编辑框中心锚定（LINE 同款 anchor 选项）
         anchor: isShape || vm.type === 'SYMBOL' ? 'center' : undefined,
-        // 旋转跟随（docs/05 §8）：编辑框随控件 θ（SHAPE center 锚定下中心即
+        // 旋转跟随（docs/03-render-and-interaction/selection-and-transform.md）：编辑框随控件 θ（SHAPE center 锚定下中心即
         // 旋转中心，rotate 由 transform 承载）
         rotation: vm.getRotation() || undefined,
         // STICKY 全盖编辑框：定高 + 蓝描边（选中语言同源）+ 独立 padding（文字
@@ -216,7 +216,7 @@ export class TextService extends Disposable {
       },
       onCommit: (html) =>
         commitTextEdit({ engine: this.engine, vmEngine: this.vmEngine }, id, html, st),
-      // 空文本策略分流：TEXT 删除控件（docs/07 §7 空删语义）；SHAPE/STICKY
+      // 空文本策略分流：TEXT 删除控件（docs/03-render-and-interaction/text-and-editing.md 空删语义）；SHAPE/STICKY
       // keep——形状与便签是色块图形类不随文字删除（STICKY  用户
       // 拍板改 keep——「进编辑不输入退出即蒸发」违背便签直觉；LINE 同语义）
       emptyTextPolicy:
@@ -236,7 +236,7 @@ export class TextService extends Disposable {
   }
 
   /**
-   * 编辑会话期的排版跟随（docs/17 C3）：真实场景是协同远端/程序化改排版
+   * 编辑会话期的排版跟随（docs/03-render-and-interaction/text-and-editing.md C3）：真实场景是协同远端/程序化改排版
    * （ActionBar 点击本身会触发编辑器「点外退出」——不适用本路径）。排版字段
    * 变化 → 重算 style → 同 target 重 begin（编辑器不重建、新 style 重放）。
    * 防回环：onCommit 落库的 text 变更也触发 observeDeep——排版未变零操作。
@@ -282,7 +282,7 @@ export class TextService extends Disposable {
     this.styleWatch = null;
   }
 
-  /** 外部改排版后的高度重排（docs/17 §4 per-实例排版：ActionBar 改字号/切图形类型时
+  /** 外部改排版后的高度重排（docs/03-render-and-interaction/text-and-editing.md per-实例排版：ActionBar 改字号/切图形类型时
    *  调用——autoHeight 只在编辑提交路径触发，外部改排版需显式重测。SHAPE 闸门
    *  读模型事实：autoHeight 开（默认）才重排，关着的形状高度恒用户控制） */
   reflowHeight(id: string): void {
@@ -308,7 +308,7 @@ export class TextService extends Disposable {
     );
   }
 
-  /** 纯文本粘贴建 TEXT（clipboardService.onPastePlainText 回调，docs/09 留白
+  /** 纯文本粘贴建 TEXT（clipboardService.onPastePlainText 回调，docs/03-render-and-interaction/clipboard-and-shortcuts.md 留白
    *  销账）：转义 + \n→<br> 包 <p>（htmlToDoc 解析链现成）；落点视口中心；
    *  高度 measureDoc 实测（行数估高漏折行——首行超宽折两行时溢出选中框，
    *  十九轮图形化实机发现 P3，修） */

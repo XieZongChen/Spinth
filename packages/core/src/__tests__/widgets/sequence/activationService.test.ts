@@ -5,7 +5,7 @@ import { Point } from 'pixi.js';
 import { ActivationService } from '../../../widgets/sequence/activationService';
 
 /**
- * 激活条创建手势（specs/sequence-diagram §7.1）：轴上按下、纵向拖。
+ * 激活条创建手势（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴上按下、纵向拖。
  * 夹具生命线 l1：头框 y 100…136、轴 x = 300、轴段 y 136…656。命中桩只在轴带内
  * 返回件——头框与轴旁空白都不命中（生产由 LifelineVm.hitTestPoint 同口径给出）。
  */

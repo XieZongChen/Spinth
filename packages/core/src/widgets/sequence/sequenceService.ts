@@ -48,7 +48,7 @@ export interface ISequenceTools {
 }
 
 /**
- * 时序图工具（specs/sequence-diagram §7.1）：一个 CursorMode（'sequence'）对应
+ * 时序图工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：一个 CursorMode（'sequence'）对应
  * 多种图元。一个模式只能注册一组处理器——本服务是 'sequence' 的**唯一注册者**，
  * 事件到达时才解析当前图元种类并转发到该图元自己的服务（它们不注册；
  * LifelineService / ActivationService 的 initialize 抛错防误调）：生命线 → 生命线
@@ -57,9 +57,9 @@ export interface ISequenceTools {
  * 手势（frameService.handlers）+ 创建预设。
  *
  * 种类记忆是会话级（不落库不持久化），经 kind$ 汇入工具默认参数表——工具坞
- * 二级菜单读写同一个值（docs/04 §2 工具默认参数节）。
+ * 二级菜单读写同一个值（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）。
  *
- * 兼任 ISequenceLookup（specs/sequence-diagram §9.4）：VM（生命线锚点让位、轴消息
+ * 兼任 ISequenceLookup（docs/04-widgets-and-diagrams/sequence-diagram.md）：VM（生命线锚点让位、轴消息
  * 平移）经构造注入的只读查询——组合根注册的是晚绑定门面（Tokens.SequenceLookup），
  * VM 不持服务引用。
  */
@@ -146,7 +146,7 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
     return out;
   }
 
-  // ---- IActivationLookup（specs/sequence-diagram §5.3）：激活条随生命线的级联钩子 ----
+  // ---- IActivationLookup（docs/04-widgets-and-diagrams/sequence-diagram.md）：激活条随生命线的级联钩子 ----
 
   /** 生命线 → 并入其绑定的激活条（zOrder 升序）。非激活条的入参由合成方原样保留 */
   expandActivations(ids: string[]): string[] {
@@ -210,7 +210,7 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
     }
   }
 
-  /** 头部样式切换后的锚定消息重算（specs/sequence-diagram §7.2）——只在
+  /** 头部样式切换后的锚定消息重算（docs/04-widgets-and-diagrams/sequence-diagram.md）——只在
    *  updateSelectedStyle 的事务内、写入 head 之后调用：头区高变了轴顶就移（36 ↔ 72），
    *  先按「旧轴上同高度」重写锚定在这条生命线上的端口（加长保高度同款，§4.7），再
    *  急刻重路由。不交给几何观察者：它的 diff 键不含 head，等它来算消息会停在旧位置。
@@ -236,7 +236,7 @@ export class SequenceService extends Disposable implements IActivationLookup, IS
     this.line?.reattach(id, { rect, rotation: 0 });
     // 激活条随新轴重判绑定（同事务、模型几何——陷阱 13）：整条落在旧轴顶下方那条带里
     // 的条与新轴段不再重叠，等下一次 reconcile 才解绑会让绑定与 head 分属两步撤销
-    // （specs/sequence-diagram §19.6）
+    // （docs/04-widgets-and-diagrams/sequence-diagram.md）
     this.reconcileActivations(this.expandActivations([id]), this.modelRectOf);
   }
 

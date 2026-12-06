@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PenService } from '../../../widgets/pen/penService';
 
-/** 画笔默认色（docs/04 §2 工具默认参数节，二级菜单扩展） */
+/** 画笔默认色（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节，二级菜单扩展） */
 
 describe('PenService 默认色（会话级工具参数）', () => {
   it('默认 #1f2937（原创建硬编码值不变——默认像素零变化）；选项六色与色板同源', () => {

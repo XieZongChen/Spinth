@@ -1,5 +1,5 @@
 /**
- * 容器 ActionBar schema 项（specs/container-frame §5.2，自 boardActionBar 拆出
+ * 容器 ActionBar schema 项（docs/04-widgets-and-diagrams/containers-and-frames.md，自 boardActionBar 拆出
  * ——审查 400 行拆分）：背景/边框色/线型/宽/标题位置五项。id 全部与 schema
  * 字段同名——走 updateSelectedStyle 通用通道（color 'none' → fill:'none'
  * 分流在 styleCommands 前置，SHAPE 同款自动继承）。

@@ -1,4 +1,4 @@
-/** 对齐/分布 E2E（docs/05 §7）：六键收敛/分布/可用性/自由线参与 */
+/** 对齐/分布 E2E（docs/03-render-and-interaction/selection-and-transform.md）：六键收敛/分布/可用性/自由线参与 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {
@@ -120,7 +120,7 @@ test('可用性：2 选时分布两键禁用、对齐六键可用；单选无对
     '导出 PNG',
     '删除',
   ]);
-  // 组切换单钮（docs/18 §3.4）：两散件态显示「编组」且可用
+  // 组切换单钮（docs/03-render-and-interaction/selection-and-transform.md）：两散件态显示「编组」且可用
   await expect(bar.locator('button[aria-label="编组"]')).toBeEnabled();
   await expect(bar.locator('button[aria-label="横向分布"]')).toBeDisabled();
   await expect(bar.locator('button[aria-label="纵向分布"]')).toBeDisabled();

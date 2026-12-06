@@ -5,7 +5,7 @@ import type { TreeMapModel } from '../model/treeMapModel';
 import { nodeDirection } from '../model/treeMapModel';
 
 /**
- * 树焦点几何纯函数（自 treeFocusController 拆出，specs/tree-diagrams §12.3）：
+ * 树焦点几何纯函数（自 treeFocusController 拆出，docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * - 焦点节点快照（AddButtons/ActionBar 定位）；
  * - 焦点选区框；
  * - 框选命中目标（根优先，其次首个相交子节点，折叠子树剪枝）。

@@ -5,7 +5,7 @@ import type { IBoardCommandHost } from '../../board/api/boardHost';
 import { BoardCommands } from '../../board/api/boardCommands';
 
 /**
- * 运行时只读降级序列（docs/21 §4）：exitActive → 手势收口（恰好一次）→
+ * 运行时只读降级序列（docs/02-data-and-storage/multi-tab-and-readonly.md）：exitActive → 手势收口（恰好一次）→
  * 翻闸门 → 清选区 → 拒写（最后——步骤①可能刚产生一次文本提交，必须先落）。
  * 切回可写只翻闸门 + 恢复写，不恢复工具/选区（无记忆）。
  */

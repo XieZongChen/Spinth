@@ -4,7 +4,7 @@ import { createYWebsocketProvider } from './syncProvider';
 import { generateKeyBetween } from 'fractional-indexing';
 import { BehaviorSubject, Subject } from 'rxjs';
 
-/** replay 回放的 origin 标记（不进 undo 栈、不回写 db——docs/10 §2 纪律表） */
+/** replay 回放的 origin 标记（不进 undo 栈、不回写 db——docs/01-architecture/collaboration-boundary.md 纪律表） */
 const REPLAY_ORIGIN = Symbol('spinth-replay');
 import { Disposable } from '../../base/disposable';
 import type { ServiceRegistry, Token } from '../registry/serviceRegistry';
@@ -13,7 +13,7 @@ import { DataProcessor } from './dataProcessor';
 import { DbProvider } from './dbProvider';
 
 /**
- * 数据引擎（docs/02 §3）：Y.Doc 单一数据源；Model/VM 的创建销毁统一走
+ * 数据引擎（docs/02-data-and-storage/data-engine.md）：Y.Doc 单一数据源；Model/VM 的创建销毁统一走
  * onModelCreated$/onModelRemoved$；本地 add 与远端同步同一条渲染路径。
  */
 export class DataEngineService extends Disposable implements IDataEngineService {
@@ -39,10 +39,10 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   readonly onModelCreated$ = new Subject<IBaseModel<IWidgetData>>();
   readonly onModelRemoved$ = new Subject<string[]>();
   /** 文档任意 update（本地写/undo/redo/远端/replay）——几何变化通知面
-   *  （docs/06 §3 参考线置脏）。比事件语义更粗，消费方只做 markDirty 类轻响应 */
+   *  （docs/03-render-and-interaction/snapping-and-refline.md 参考线置脏）。比事件语义更粗，消费方只做 markDirty 类轻响应 */
   readonly onModelUpdated$ = new Subject<void>();
   readonly docState$ = new BehaviorSubject<DocState>('idle');
-  /** ws 连接态（docs/10 §2）：off = 本地模式；docState$ 保持「可渲染」语义不变 */
+  /** ws 连接态（docs/01-architecture/collaboration-boundary.md）：off = 本地模式；docState$ 保持「可渲染」语义不变 */
   readonly wsState$ = new BehaviorSubject<WsState>('off');
   /** 本地落盘态：failed 时 UI 须提示「保存失败」——wsState 只反映
    *  协同链路，与 IndexedDB 落盘无关（此前顶栏「已同步」两义混同） */
@@ -53,13 +53,13 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     void this.db.flushPendingWrites();
   }
 
-  /** 导航前收口（docs/20 §5.5）：显式等待当前文档写缓冲落盘。项目导入在
+  /** 导航前收口（docs/02-data-and-storage/project-file.md）：显式等待当前文档写缓冲落盘。项目导入在
    *  创建新文档成功后调用——把当前画布的未落盘窗口压到最小（best-effort）。 */
   flushLocalWrites(): Promise<void> {
     return this.db.flushPendingWrites();
   }
 
-  /** 运行时切换写授权（updateEditable 联动，docs/21 §4）：只读宿主不落盘，
+  /** 运行时切换写授权（updateEditable 联动，docs/02-data-and-storage/multi-tab-and-readonly.md）：只读宿主不落盘，
    *  切回可写恢复写入路径 */
   setWriteEnabled(v: boolean): void {
     this.db.setReadOnly(!v);
@@ -84,17 +84,17 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     this._yWidgets.observe(this.handleWidgetsChange);
     this.addDisposable(() => this._yWidgets.unobserve(this.handleWidgetsChange));
 
-    // 文档级 update 旁路（docs/06 §3）：拖拽/缩放进行中的远端移动等不换
+    // 文档级 update 旁路（docs/03-render-and-interaction/snapping-and-refline.md）：拖拽/缩放进行中的远端移动等不换
     // 选中集/视窗/增删的几何变化——依赖「当前几何」的消费方经此置脏
     this._yDoc.on('update', this.handleDocUpdate);
     this.addDisposable(() => this._yDoc.off('update', this.handleDocUpdate));
 
-    // replay 时间机器（docs/10 §6）：localStorage 开关，从审计日志逐条回放，
+    // replay 时间机器（docs/01-architecture/collaboration-boundary.md）：localStorage 开关，从审计日志逐条回放，
     // 不连 ws；origin = replayOrigin（不进 undo 栈、不回写 db——origin 纪律）
     const replayOn =
       typeof localStorage !== 'undefined' && localStorage.getItem('spinth.replay') === '1';
     this.db.ignoreOrigin(REPLAY_ORIGIN); // 回放不回写 db（曾致审计日志重复叠加）
-    // 只读标签（docs/21 §4）：writeEnabled === false → db 拒绝一切文档写入
+    // 只读标签（docs/02-data-and-storage/multi-tab-and-readonly.md）：writeEnabled === false → db 拒绝一切文档写入
     await this.db.attach(config.docId, this._yDoc, {
       replay: replayOn,
       readOnly: config.writeEnabled === false,
@@ -108,7 +108,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     // 本地持久化（db 同步完成即视为数据就绪——秒开，不等待 ws）
     this.docState$.next('synced');
 
-    // 协同连接（docs/10 §2）：断线重连用 y-websocket 内建 + 指数退避；
+    // 协同连接（docs/01-architecture/collaboration-boundary.md）：断线重连用 y-websocket 内建 + 指数退避；
     // 远端 update 的 origin = provider 实例（不进 undo 栈、db 照常落盘——origin 纪律表）
     // **动态 import**：协同传输是可选能力——单机版（无 wsUrl）产物
     // 不打包 y-websocket 栈，协作模式按需加载
@@ -218,14 +218,14 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     } finally {
       this.adding = false;
     }
-    // 本地新增也必须走 onModelCreated$ —— 本地与远端同一条渲染路径（docs/02 §3 铁律）。
+    // 本地新增也必须走 onModelCreated$ —— 本地与远端同一条渲染路径（docs/02-data-and-storage/data-engine.md 铁律）。
     // 曾经缺失此发射：单实例下本地创建不渲染（验收被双实例 bug 掩盖）。
     this.onModelCreated$.next(model);
     return model;
   }
 
   removeByIds(ids: string[]): void {
-    // 批量删除一个事务 = 一次撤销（docs/02 §3）
+    // 批量删除一个事务 = 一次撤销（docs/02-data-and-storage/data-engine.md）
     this.yDoc.transact(() => {
       for (const id of ids) {
         const i = this._yWidgets.toArray().findIndex((m) => (m as Y.Map<unknown>).get('id') === id);

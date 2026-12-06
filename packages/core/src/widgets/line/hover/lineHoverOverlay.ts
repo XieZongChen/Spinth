@@ -160,14 +160,14 @@ export class LineHoverOverlay extends Disposable {
       return;
     }
     // 不出四向连接点（只留选中框）：无 quick-add 资格——画笔（用户
-    // 拍板）、轴宿主、不可作连线目标的件（specs/sequence-diagram §4.8）；或旋转件
-    // （docs/05 §8 降级项：quick-add/连接点系对旋转件整体禁用；既有锚定线跟随
+    // 拍板）、轴宿主、不可作连线目标的件（docs/04-widgets-and-diagrams/sequence-diagram.md）；或旋转件
+    // （docs/03-render-and-interaction/selection-and-transform.md 降级项：quick-add/连接点系对旋转件整体禁用；既有锚定线跟随
     // 不受影响——锚定链 θ 感知）
     if (!canQuickAdd(first) || first.getRotation() !== 0) {
       this.hideAll();
       return;
     }
-    // 非 LINE 形状（docs/08 §10，参考同款）：四向连接点**常显**——
+    // 非 LINE 形状（docs/03-render-and-interaction/connectors-and-routing.md，参考同款）：四向连接点**常显**——
     // 选中态视觉的一部分（非悬停提示）；快照 = 轮廓锚点外移点（与抓取判定同坐标）
     const geom = first.getHostGeom();
     const anchors = outlineAnchorsOf(first, geom);
@@ -224,7 +224,7 @@ export class LineHoverOverlay extends Disposable {
   };
 
   /**
-   * cursor 模式指针移动（docs/08 §10，参考同款状态机）：
+   * cursor 模式指针移动（docs/03-render-and-interaction/connectors-and-routing.md，参考同款状态机）：
    * - 四向连接点由选中态常显（refreshHandles），这里只管「高亮 + 影子」；
    * - 指针靠近某外移点（≤12px）→ 该侧点放大（activeIndex）+ 影子预览
    *   （quick-add 的连线+幽灵形状，源尺寸）；
@@ -256,7 +256,7 @@ export class LineHoverOverlay extends Disposable {
             scale,
             // 近形禁拖：锚定端相邻段不高亮不出光标（与抓取同源）
             lineAnchorFlags(line.state),
-            line.isAxisMessage(), // 轴消息线身 ns-resize（specs/sequence-diagram §4.5）
+            line.isAxisMessage(), // 轴消息线身 ns-resize（docs/04-widgets-and-diagrams/sequence-diagram.md）
           );
           // 悬停重画沿用既有口径：不画拐点方块
           this.lineHandles.show(line, scale, hit, false);
@@ -363,7 +363,7 @@ export class LineHoverOverlay extends Disposable {
 
   /** 绘制/端点拖拽的吸附反馈：指示器紧贴轮廓锚点（outside:false）+ 锚点快照。
    *  vmId 缺失（极端时序）回退 bbox 锚点——快照语义不变（E2E 探针消费）。
-   *  world = 指针位置：轴宿主改出轴上指针高度的单点（specs/sequence-diagram §4.8） */
+   *  world = 指针位置：轴宿主改出轴上指针高度的单点（docs/04-widgets-and-diagrams/sequence-diagram.md） */
   showDrawFeedback(vmId: string | null, geom: IHostGeom, active: number | null, world?: IPt): void {
     const vm = vmId ? this.vmEngine.getVmById(vmId) : null;
     const axisPoint = axisHoverPoint(vm, geom, world);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * 导出 PNG E2E（docs/03 §8，导出批）。
+ * 导出 PNG E2E（docs/03-render-and-interaction/render-engine.md，导出批）。
  *
  * 双入口：右键画布菜单「导出画布 PNG」（整画布）+ ActionBar 公共尾部
  * 「导出 PNG」（选中集）。断言走 Playwright download 事件（extract.download

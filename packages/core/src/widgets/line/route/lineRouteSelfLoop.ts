@@ -2,7 +2,7 @@ import type { IRect } from '../../../common/geometry';
 import type { IPt, JoinDir } from './lineMathTypes';
 import { JOIN_DIRS, NODE_MARGIN } from './lineGeometry';
 
-/** 自环路由（specs/flowchart-closeout §7.5，§23 拆分自 lineRoute）：
+/** 自环路由（docs/04-widgets-and-diagrams/flowchart.md，§23 拆分自 lineRoute）：
  *  仅 routeSelfLoop 一个纯函数——同 join U 形 / 异 join 矩形环与外角点，
  *  与常规走廊法（routeElbow）无共享中间态，独立成模块。 */
 
@@ -13,13 +13,13 @@ export interface IRouteSelfLoopOptions {
   endJoin: JoinDir;
   /** 宿主节点包围盒（车道/跨度参照；θ≠0 用世界 AABB 近似） */
   node: IRect;
-  /** 同边多自环嵌套倍率（specs/flowchart-closeout §7.5：第 n 条自环跨度与
+  /** 同边多自环嵌套倍率（docs/04-widgets-and-diagrams/flowchart.md：第 n 条自环跨度与
    *  车道深度 ×n——两条同边自环完全重叠的缺陷修复；缺省 1） */
   spanScale?: number;
 }
 
 /**
- * 紧凑自环路由（specs/flowchart-closeout §7.5，G-07/M-02）：startNodeId ===
+ * 紧凑自环路由（docs/04-widgets-and-diagrams/flowchart.md，G-07/M-02）：startNodeId ===
  * endNodeId 的显式环路——同 join 出 U 形（锚点重合时按跨度 max(80, 边长×0.5)
  * 展开到边两端内）；异 join 出矩形环（对边绕近侧车道、邻边走外角点）。全部
  * 线段轴对齐、不自交；优先级 pinned > 自环 > 常规 routeElbow（调用方排序）。

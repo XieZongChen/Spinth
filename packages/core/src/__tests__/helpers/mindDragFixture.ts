@@ -11,7 +11,7 @@ import {
 import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import { mindViewportStub } from './mindViewportStub';
 
-/** mindDrag 系单测共享 fixture（specs/split-large-files §5.3）：
+/** mindDrag 系单测共享 fixture（docs/01-architecture/conventions.md）：
  *  固定 rect VM 桩 + 真树服务。桩顺序与原 mindDragDescendant.test.ts 逐字一致；
  *  不得在 module 顶层执行 Pixi 构造（Texture 于 makeService 函数体内创建）。
  */

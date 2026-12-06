@@ -1,5 +1,5 @@
 /**
- * PNG 导出命令（specs/api-surface §3.1 Step 4）——exportPNG 自 boardCommands.ts
+ * PNG 导出命令（docs/01-architecture/overview.md Step 4）——exportPNG 自 boardCommands.ts
  * 逐字迁入（纹理上限钳制/culling 挂起/finally 恢复顺序全部保留）。
  * canvasTokenColor 随迁收口为单源（此前 app.ts 侧副本已随迁消失）。
  */
@@ -7,7 +7,7 @@ import { Rectangle } from 'pixi.js';
 import type { IBoardCommandHost } from './board/api/boardHost';
 import type { IRect } from './common/geometry';
 
-/** 画布底色 token（导出底色，docs/03 §8）——core 内单源 */
+/** 画布底色 token（导出底色，docs/03-render-and-interaction/render-engine.md）——core 内单源 */
 function canvasTokenColor(): string {
   try {
     const v =
@@ -20,7 +20,7 @@ function canvasTokenColor(): string {
   }
 }
 
-/** 导出 PNG（docs/03 §8）：selection = 选中集包围盒，canvas = 全画布。
+/** 导出 PNG（docs/03-render-and-interaction/render-engine.md）：selection = 选中集包围盒，canvas = 全画布。
  *  纯读零 Yjs 写入；extract.download 内置浏览器下载（恒 PNG）。 */
 export function exportPNG(ctx: IBoardCommandHost, mode: 'selection' | 'canvas'): void {
   const renderer = ctx.viewport?.renderer;

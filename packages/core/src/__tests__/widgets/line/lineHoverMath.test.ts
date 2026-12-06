@@ -96,7 +96,7 @@ describe('resolveLineHover 端点/段身判定', () => {
   });
 });
 
-describe('resolveLineHover 轴消息线身（specs/sequence-diagram §4.5）', () => {
+describe('resolveLineHover 轴消息线身（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   const MSG = [
     { x: 255, y: 378 },
     { x: 645, y: 378 },

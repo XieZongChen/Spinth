@@ -23,7 +23,7 @@ const snapshot: IWidgetSnapshot = {
   bounds: { x: 10, y: 20, width: 100, height: 50 },
 };
 
-describe('clipboardData（docs/09 §1）', () => {
+describe('clipboardData（docs/03-render-and-interaction/clipboard-and-shortcuts.md）', () => {
   it('HTML 序列化→解析往返一致（含中文/Unicode）', () => {
     const snap: IWidgetSnapshot = {
       ...snapshot,

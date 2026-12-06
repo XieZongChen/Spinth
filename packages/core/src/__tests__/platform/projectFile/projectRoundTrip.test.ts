@@ -52,7 +52,7 @@ describe('project round-trip', () => {
         widgetMap('MIND_MAP', { label: '根节点' }),
         widgetMap('IMAGE', { src: imgA.src }),
         widgetMap('IMAGE', { src: imgB.src }),
-        // 符号（specs/symbol-widget §2.5）：纯数据零资产条目
+        // 符号（docs/04-widgets-and-diagrams/symbols-and-network.md）：纯数据零资产条目
         widgetMap('SYMBOL', { symbol: 'net-router', label: '核心路由', color: '#dc2626' }),
       ]);
     });

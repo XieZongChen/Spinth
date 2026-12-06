@@ -1,5 +1,5 @@
 /**
- * 激活条几何与绑定判定（specs/sequence-diagram §3.4 / §3.5 / §5.1 / §7.1）：常量、
+ * 激活条几何与绑定判定（docs/04-widgets-and-diagrams/sequence-diagram.md）：常量、
  * 落点绑定判定、创建落点、锁宽缩放整形——全部纯函数，单测直测。纯模块（无 PIXI）：
  * 创建手势 / VM / SequenceService 的绑定写入共用。
  */

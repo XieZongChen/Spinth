@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
-/** 脑图 E2E 公共探针 helper（specs/split-large-files §5.3）：
- *  断言用 `__spinthDebug.__debug` 数据探针（docs/14：截图会撒谎，探针优先）。 */
+/** 脑图 E2E 公共探针 helper（docs/01-architecture/conventions.md）：
+ *  断言用 `__spinthDebug.__debug` 数据探针（docs/03-render-and-interaction/selection-and-transform.md：截图会撒谎，探针优先）。 */
 
 export interface Probe {
   modelCount: number;
@@ -11,7 +11,7 @@ export interface Probe {
     nodeId: string;
     isRoot: boolean;
     worldRect: { x: number; y: number; width: number; height: number };
-    /** 焦点图 kind/排列（specs/tree-diagrams §14.2；字段只增不改） */
+    /** 焦点图 kind/排列（docs/04-widgets-and-diagrams/tree-diagrams.md；字段只增不改） */
     kind: 'MIND_MAP' | 'ORG_CHART';
     orientation: string;
   } | null;
@@ -19,7 +19,7 @@ export interface Probe {
     id: string;
     text: string;
     worldRect: { x: number; y: number; width: number; height: number };
-    /** 折叠/可见态（specs/tree-diagrams §14.2；探针字段名保留只加字段） */
+    /** 折叠/可见态（docs/04-widgets-and-diagrams/tree-diagrams.md；探针字段名保留只加字段） */
     collapsed: boolean;
     visible: boolean;
     hiddenCount: number;

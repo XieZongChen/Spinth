@@ -4,7 +4,7 @@ import { ClipboardService } from '../../../platform/clipboard/clipboardService';
 import type { IFrameLookup } from '../../../types';
 
 /**
- * 容器 + 子元素复制粘贴（specs/container-frame §4.7）：快照展开带子、
+ * 容器 + 子元素复制粘贴（docs/04-widgets-and-diagrams/containers-and-frames.md）：快照展开带子、
  * parentId 桶映射（批内父 → 新容器 id / 批外父置空）、容器先入批（I3 层级在
  * 创建数据里即正确）、无父副本的落点归属（粘贴批之后另起事务调
  * adoptByLanding，同一捕获窗）。ClipboardService 级桩测（clipboardSymbol
@@ -100,7 +100,7 @@ const FIXTURE = (): Widget[] => [
   { id: 'c2', type: 'SHAPE', parentId: 'f1', x: 220, y: 150, width: 50, height: 50 },
 ];
 
-describe('容器复制粘贴（specs/container-frame §4.7）', () => {
+describe('容器复制粘贴（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
   it('单选容器复制：快照带子（展开）；粘贴出 新容器+新子 且 parentId 指向新容器', async () => {
     const h = makeHarness(FIXTURE(), { selected: ['f1'] });
     await h.svc.copySelected();

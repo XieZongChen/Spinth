@@ -1,11 +1,11 @@
-/** SHAPE 图形内文字 E2E（docs/17 §6）：两击编辑/类型切换/autoHeight/旋转测高 */
+/** SHAPE 图形内文字 E2E（docs/03-render-and-interaction/text-and-editing.md）：两击编辑/类型切换/autoHeight/旋转测高 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { textOf, centerOf } from './helpers/textProbeE2e';
 import { barPick } from './helpers/widgetProbeE2e';
 import { probe, setShapeRotation } from './helpers/rotateE2e';
 
-test('SHAPE 图形内文字（docs/17 §6）：两击进编辑 → 落库 → 字号档 → 空文本形状保留', async ({
+test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：两击进编辑 → 落库 → 字号档 → 空文本形状保留', async ({
   page,
 }) => {
   const docId = `e2e-shape-text-${Date.now()}`;
@@ -47,7 +47,7 @@ test('SHAPE 图形内文字（docs/17 §6）：两击进编辑 → 落库 → �
   // anchor center 对齐断言（实测①的自动化验收）：编辑器框中心 ≈ 图形真中心
   //（±4px 容差；centerOf 的 +20 是点击近似，这里用 state 几何精确换算）
   const shapeCenter = await page.evaluate(() => {
-    // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
+    // 公开面（toScreenPoint）与调试面拆两个断言（docs/01-architecture/overview.md）
     const pub = (
       window as unknown as {
         __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
@@ -141,7 +141,7 @@ test('SHAPE 图形内文字（docs/17 §6）：两击进编辑 → 落库 → �
   expect(await mc()).toBe(1);
 });
 
-test('SHAPE 图形类型四态补全（docs/04 §8）：菱形/圆角矩形切换落库 + 带字内接不丢 + undo 逐态回退', async ({
+test('SHAPE 图形类型四态补全（docs/04-widgets-and-diagrams/widget-system.md）：菱形/圆角矩形切换落库 + 带字内接不丢 + undo 逐态回退', async ({
   page,
 }) => {
   const docId = `e2e-shape-type-${Date.now()}`;
@@ -216,7 +216,7 @@ test('SHAPE 图形类型四态补全（docs/04 §8）：菱形/圆角矩形切�
   await expect.poll(async () => (await stateOf()).shapeType, { timeout: 5_000 }).toBe('rect');
 });
 
-test('SHAPE autoHeight（docs/17 §6）：长文撑高 + 锚定线跟随 + undo 一步 + 手动拖高解除', async ({
+test('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）：长文撑高 + 锚定线跟随 + undo 一步 + 手动拖高解除', async ({
   page,
 }) => {
   const docId = `e2e-shape-autoh-${Date.now()}`;
@@ -386,7 +386,7 @@ test('1.7 旋转件测高同源：45° SHAPE 两次编辑提交高度稳定（�
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
   // 建 160×160 矩形 → 数据注入旋转 45°（旋转手柄入口暂隐藏，注入等价已旋转的
-  // 旧文档，specs/rotate-hide）
+  // 旧文档，docs/03-render-and-interaction/selection-and-transform.md）
   await page.keyboard.press('r');
   await page.mouse.move(500, 300);
   await page.mouse.down();
@@ -430,7 +430,7 @@ test('1.7 旋转件测高同源：45° SHAPE 两次编辑提交高度稳定（�
   expect((await shapeState()).height).toBeCloseTo(h1, 0); // 同文重复提交不二次撑高
 });
 
-test('SHAPE 编辑器字色随填充自适应（specs/flowchart-closeout §16）：黑填充 → 编辑器白字', async ({
+test('SHAPE 编辑器字色随填充自适应（docs/04-widgets-and-diagrams/flowchart.md）：黑填充 → 编辑器白字', async ({
   page,
 }) => {
   const docId = `e2e-shape-darkfill-${Date.now()}`;
@@ -479,7 +479,7 @@ test('SHAPE 编辑器字色随填充自适应（specs/flowchart-closeout §16）
   expect(s.textColor).toBeUndefined();
 });
 
-test('SHAPE 无填充编辑器字色随主题（dark → #ededf2，specs/flowchart-closeout §16）', async ({
+test('SHAPE 无填充编辑器字色随主题（dark → #ededf2，docs/04-widgets-and-diagrams/flowchart.md）', async ({
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem('spinth.theme', 'dark'));

@@ -1,4 +1,4 @@
-/** 语义图标名清单（docs/12 §4）——按用途命名、不按 lucide 原名（解耦图标库）。
+/** 语义图标名清单（docs/05-ui-and-platform/ui-layer.md）——按用途命名、不按 lucide 原名（解耦图标库）。
  *  清单本身是 golden（__tests__/iconRegistry.render.test.tsx 逐字冻结）。 */
 
 /** BPMN 自绘图标（独立文件 bpmnIcons.tsx，避免 svgIcons.tsx 超行数） */
@@ -91,14 +91,14 @@ export type IconName =
   | 'symbol-data-queue'
   | 'symbol-doc-file'
   | 'symbol-doc-folder'
-  // BPMN 事件/网关（specs/bpmn.md §2.1，4.7 批次 1）——与网络符号分池
+  // BPMN 事件/网关（docs/04-widgets-and-diagrams/bpmn.md，4.7 批次 1）——与网络符号分池
   | 'symbol-bpmn-start-event'
   | 'symbol-bpmn-intermediate-event'
   | 'symbol-bpmn-end-event'
   | 'symbol-bpmn-gateway-exclusive'
   | 'symbol-bpmn-gateway-parallel'
   | 'symbol-bpmn-gateway-inclusive'
-  | 'shape-triangle-up' // 12 型扩展（docs/04 §8.2）
+  | 'shape-triangle-up' // 12 型扩展（docs/04-widgets-and-diagrams/widget-system.md）
   | 'shape-triangle-down'
   | 'shape-parallelogram-right'
   | 'shape-parallelogram-left'
@@ -126,13 +126,13 @@ export type IconName =
   | 'align-left'
   | 'align-center'
   | 'align-right'
-  // 橡皮大小五档（docs/04 §2 工具默认参数节，——lucide 无档位序列，自绘圆点梯度）
+  // 橡皮大小五档（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节，——lucide 无档位序列，自绘圆点梯度）
   | 'eraser-size-4'
   | 'eraser-size-8'
   | 'eraser-size-16'
   | 'eraser-size-24'
   | 'eraser-size-40'
-  // 多选几何命令八键（docs/05 §7）——obj- 前缀区别于文字对齐三态
+  // 多选几何命令八键（docs/03-render-and-interaction/selection-and-transform.md）——obj- 前缀区别于文字对齐三态
   | 'obj-align-left'
   | 'obj-align-hcenter'
   | 'obj-align-right'
@@ -141,11 +141,11 @@ export type IconName =
   | 'obj-align-bottom'
   | 'obj-dist-h'
   | 'obj-dist-v'
-  // 编组/解组（docs/18，——lucide Group/Ungroup）
+  // 编组/解组（docs/03-render-and-interaction/selection-and-transform.md，——lucide Group/Ungroup）
   | 'group'
   | 'ungroup'
   | 'link'
-  // 项目菜单（docs/20 §9.1——lucide Download/Upload/MoreHorizontal）
+  // 项目菜单（docs/02-data-and-storage/project-file.md——lucide Download/Upload/MoreHorizontal）
   | 'download'
   | 'upload'
   | 'more'

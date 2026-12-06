@@ -1,5 +1,5 @@
 /**
- * manifest.json 构建/序列化/解析（docs/20 §4.2）。
+ * manifest.json 构建/序列化/解析（docs/02-data-and-storage/project-file.md）。
  * 解析路径 = 版本预判（裸读 format/version，避免把「版本过新」误报成普通损坏）
  * → zod schema → 交叉校验（path/mime/createdAt/去重/条目上限）。
  */

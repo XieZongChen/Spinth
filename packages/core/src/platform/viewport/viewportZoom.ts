@@ -14,7 +14,7 @@ export interface IViewportZoomHost {
   onMoved(): void;
 }
 
-/** 视口相机缩放（docs/03 §5）：setPageScale 两条路径（animate / immediate 精确
+/** 视口相机缩放（docs/03-render-and-interaction/render-engine.md）：setPageScale 两条路径（animate / immediate 精确
  *  归位）、zoomIn/Out、zoomToFit。无自有监听——副作用经 viewport 本体。 */
 export class ViewportZoom {
   constructor(private readonly host: IViewportZoomHost) {}

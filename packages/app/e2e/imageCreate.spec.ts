@@ -1,4 +1,4 @@
-/** IMAGE 创建 E2E：拖放/粘贴两条入口（合成事件直驱，docs/19） */
+/** IMAGE 创建 E2E：拖放/粘贴两条入口（合成事件直驱，docs/02-data-and-storage/assets.md） */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { imageState, PNG_B64 } from './helpers/imageProbeE2e';

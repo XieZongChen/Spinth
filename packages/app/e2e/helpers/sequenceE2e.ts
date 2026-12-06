@@ -11,7 +11,7 @@ import {
   TOP_BAR,
 } from './sequenceGestureE2e';
 
-/** 时序图 E2E 公共 helper（specs/sequence-diagram §10）：断言走 __spinthDebug.__debug
+/** 时序图 E2E 公共 helper（docs/04-widgets-and-diagrams/sequence-diagram.md）：断言走 __spinthDebug.__debug
  *  探针（世界坐标）；指针手势与坐标换算在 sequenceGestureE2e（这里 re-export，
  *  调用方 import 路径不变）。批量路径后的断言读 model.toJSON() 文档真值。 */
 
@@ -312,7 +312,7 @@ export async function pressSequenceKind(page: Page, label: string): Promise<void
   await setSequenceKind(page, label);
 }
 
-/** 容器快照（组合片段 = FRAME 预设，specs/sequence-diagram §6.1）：fill / title 可选 */
+/** 容器快照（组合片段 = FRAME 预设，docs/04-widgets-and-diagrams/sequence-diagram.md）：fill / title 可选 */
 export interface FrameSnap {
   id: string;
   type: string;

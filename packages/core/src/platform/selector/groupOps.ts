@@ -3,12 +3,12 @@ import { unionRects, type IRect } from '../../common/geometry';
 import { type ILayerChange, type ILayerItem } from '../layer/layerOps';
 
 /**
- * 编组纯逻辑（docs/18，拍板：成员挂 groupId 无容器元素、
+ * 编组纯逻辑（docs/03-render-and-interaction/selection-and-transform.md，拍板：成员挂 groupId 无容器元素、
  * 参考框选口径整组全入框、Alt+点击进组、仅自由元素）。
- * 与 alignOps/layerOps 同款纪律：无状态纯函数，同输入同输出（docs/14 规则 3）。
+ * 与 alignOps/layerOps 同款纪律：无状态纯函数，同输入同输出（docs/03-render-and-interaction/selection-and-transform.md 规则 3）。
  * 组籍与成员查找由调用方注入（groupService 从 engine 现算，命令频率 O(n)
- * 可接受；marquee 按手势建一次索引，docs/18 §4.3）。
- * 组消解规则（docs/18 §2）：存活成员 ≤1 的组语义自然失效——membersOf 只返回
+ * 可接受；marquee 按手势建一次索引，docs/03-render-and-interaction/selection-and-transform.md）。
+ * 组消解规则（docs/03-render-and-interaction/selection-and-transform.md）：存活成员 ≤1 的组语义自然失效——membersOf 只返回
  * 存活成员；对单员组，扩展=自身、切换=单 id，各函数不特判即天然正确
  * （filterMarqueeByGroups 例外——框选「全含」比「相交」严，单员组若走组
  * 口径会从「相交即选」变严为「全含才选」，故显式按无组处理）。
@@ -30,7 +30,7 @@ function marqueeContains(outer: IRect, inner: IRect): boolean {
   );
 }
 
-/** 点击扩展（docs/18 §4.1）：输入逐 id，组员替换为组存活成员全集（membersOf
+/** 点击扩展（docs/03-render-and-interaction/selection-and-transform.md）：输入逐 id，组员替换为组存活成员全集（membersOf
  *  的 zOrder 序），同组重复输入只展开一次；输出去重保序 */
 export function expandIdsToGroups(ids: string[], groupOf: GroupOf, membersOf: MembersOf): string[] {
   const out: string[] = [];
@@ -54,7 +54,7 @@ export function expandIdsToGroups(ids: string[], groupOf: GroupOf, membersOf: Me
   return out;
 }
 
-/** shift 加/减选的组原子切换（docs/18 §4.2）：命中组员时，该组任一成员在选
+/** shift 加/减选的组原子切换（docs/03-render-and-interaction/selection-and-transform.md）：命中组员时，该组任一成员在选
  *  → 整组移除（含 Alt 单选在选的残留成员——不留给选区半组中间态）；全不在
  *  选 → 整组加入（**只扩展命中组**，不重扩选区里 Alt 单选的其他组成员——
  *  进入组状态是用户显式意图，无关切换不得抹掉）。无组命中 = 普通单 id 切换 */
@@ -75,7 +75,7 @@ export function toggleIdWithGroups(
   return [...ids, ...members];
 }
 
-/** 框选口径（docs/18 §4.3，参考）：组全部存活成员 bounds 落入框内才整组
+/** 框选口径（docs/03-render-and-interaction/selection-and-transform.md，参考）：组全部存活成员 bounds 落入框内才整组
  *  保留，否则该组整体剔除（半组命中不算）；无组与单员组照旧相交即选。
  *  全含 ⇒ 相交：保留时直接用成员全集（即便个别成员未进 hitIds，防上游
  *  命中口径与本过滤漂移出半组） */
@@ -107,7 +107,7 @@ export function filterMarqueeByGroups(
   return out;
 }
 
-/** 对齐/分布参与体的组折叠（docs/18 §5）：**整组在集**才折叠为单参与体
+/** 对齐/分布参与体的组折叠（docs/03-render-and-interaction/selection-and-transform.md）：**整组在集**才折叠为单参与体
  *  （bounds = 成员 union，命令层把 delta 同值摊回每成员——相对位置不变）；
  *  部分在集（Alt 进组）的成员按单体参与——参考语义：组内选择 = 个体 */
 export interface ICollapsedPart<P> {
@@ -148,7 +148,7 @@ export function collapseGroupParticipants<P extends { id: string; bounds: IRect 
   return out;
 }
 
-/** 建组校验（docs/18 §3.1）：可组性谓词由调用方注入（类型能力位 groupable +
+/** 建组校验（docs/03-render-and-interaction/selection-and-transform.md）：可组性谓词由调用方注入（类型能力位 groupable +
  *  LINE 锚定态运行时判定，groupService 单源）；选中集须**全部**可组才建组，
  *  混入不可组元素整命令拒绝——不部分建组 */
 export function partitionGroupable(
@@ -161,7 +161,7 @@ export function partitionGroupable(
   return { groupable, rejected };
 }
 
-/** 解组涉及组（docs/18 §3.2）：选中集出现的去重 groupId（首次出现序）。
+/** 解组涉及组（docs/03-render-and-interaction/selection-and-transform.md）：选中集出现的去重 groupId（首次出现序）。
  *  口径：任一成员在选即整组解（参考——Alt 单选一名成员也算涉及） */
 export function collectInvolvedGroupIds(ids: string[], groupOf: GroupOf): string[] {
   const out: string[] = [];
@@ -176,7 +176,7 @@ export function collectInvolvedGroupIds(ids: string[], groupOf: GroupOf): string
   return out;
 }
 
-/** 建组 zOrder 归拢（docs/18 §3.3）：成员移到**连续区段**（保持相对序），
+/** 建组 zOrder 归拢（docs/03-render-and-interaction/selection-and-transform.md）：成员移到**连续区段**（保持相对序），
  *  置于原成员最高 zOrder 处——不归拢则「组移到顶层」后成员仍与其他元素
  *  夹层（成员 z 1、3 夹外元素 2）。夹在成员间的非成员被压到块下方（参考
  *  编组同款：组占据最高成员的层位）。数学与 layerOps 置顶同源

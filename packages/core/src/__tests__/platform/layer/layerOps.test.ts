@@ -12,7 +12,7 @@ function items(
   }));
 }
 
-describe('computeLayerChanges（docs/04 §5）', () => {
+describe('computeLayerChanges（docs/04-widgets-and-diagrams/widget-system.md）', () => {
   it('置顶：保持组内相对顺序', () => {
     const src = items([
       ['a', 'a0'],

@@ -84,7 +84,7 @@ function makeHarness(editable = true) {
   };
 }
 
-describe('LineEndLabelEditor（specs/uml-er.md §3.2 / docs/17）', () => {
+describe('LineEndLabelEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md / docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('开 plain 会话：nodeKey、居中 getRect、11/11 样式、keep、隐藏 sprite', () => {
     const h = makeHarness();
     expect(h.editor.enterEndLabelEdit('l1', 'start')).toBe(true);

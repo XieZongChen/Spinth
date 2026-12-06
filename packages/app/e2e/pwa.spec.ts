@@ -5,7 +5,7 @@ import { minTarget, boxWithin, setRootFontSize } from './helpers/layoutE2e';
 import { modelCount, placeText, ready } from './helpers/projectFileE2e';
 
 /**
- * PWA 专项（specs/pwa §11.2，project=pwa）：子路径生产构建 + vite preview 的
+ * PWA 专项（docs/05-ui-and-platform/pwa-and-offline.md，project=pwa）：子路径生产构建 + vite preview 的
  * 真实 Pages 形态。P5/P6 用 execSync 真重建（SPINTH_BUILD_TAG 变更产物），
  * 不 mock SW——mock 只能证明 mock 自洽（D15）。
  * 本文件测试串行同 worker（默认文件内顺序执行）：两次重建不可并发。
@@ -24,7 +24,7 @@ async function openPreview(page: Page, docId: string): Promise<void> {
 }
 
 /** 矩形落件（'r' + 单击）：一个撤销单元——文字建件+输入是两个单元，
- * 撤销断言用矩形流（specs/pwa P2）。 */
+ * 撤销断言用矩形流（docs/05-ui-and-platform/pwa-and-offline.md P2）。 */
 async function placeRect(page: Page): Promise<void> {
   await page.keyboard.press('r');
   await page
@@ -170,11 +170,11 @@ test('P5 更新流程：真重建 → 横幅 → 点击恰好刷新一次（含�
   await expect(banner).toHaveAttribute('role', 'status');
   await expect(banner).toContainText('新版本可用');
 
-  // 横幅 a11y（specs/pwa §10；banner 只在本环境出现，断言收口在此）
+  // 横幅 a11y（docs/05-ui-and-platform/pwa-and-offline.md；banner 只在本环境出现，断言收口在此）
   const refresh = banner.getByRole('button', { name: '刷新' });
   const later = banner.getByRole('button', { name: '稍后' });
 
-  // 铬件闸门（specs/a11y-closeout §13.5-10，生产 preview 无调试探针 → DOM 信号）：
+  // 铬件闸门（docs/05-ui-and-platform/typography-and-a11y.md，生产 preview 无调试探针 → DOM 信号）：
   // 焦点在横幅按钮上时 Delete 是铬件内按键，不得落到画布删选中（空画布提示
   // = modelCount 0 的可见信号）；焦点回 stage 后恢复正常删除（不过度拦截）。
   // 建件用拖拽（同 a11yKeyboard.drawShape）——单击落件不产生选中，Delete 对
@@ -220,7 +220,7 @@ test('P5 更新流程：真重建 → 横幅 → 点击恰好刷新一次（含�
   expect(contrastRatio(colors.textFg, colors.textBg)).toBeGreaterThanOrEqual(4.5);
   expect(contrastRatio(colors.btnFg, colors.btnBg)).toBeGreaterThanOrEqual(4.5);
 
-  // 字号单位（specs/rem-typography §6.2；横幅主配置不可达，断言同样收口在此）：
+  // 字号单位（docs/05-ui-and-platform/typography-and-a11y.md；横幅主配置不可达，断言同样收口在此）：
   // 1x 与迁移前逐像素一致（12px、继承行高 1.5），根字号 32px 时同步 ×2 且仍在视口
   const bannerTypo = (): Promise<{ fontSize: string; lineHeight: string }> =>
     banner.evaluate((el) => {
@@ -330,7 +330,7 @@ test('P7 正常流量零探针：无 ?e2e=1 时两个全局均不挂载且画布
   const docId = docIdOf('p7');
   // 不带 &e2e=1：生产只读探针按 URL 精确挂载（§17.4 P2-4），正常流量零暴露。
   // 就绪信号只能用 UI——此时 window.__spinth 本就不存在，不能拿探针当等待条件
-  // （specs/runtime-narrowing §3.7 形状）。空态提示出现 = !loading && editable
+  // （docs/01-architecture/overview.md 形状）。空态提示出现 = !loading && editable
   // && modelCount===0 三合一（角色已定 + docState synced + 画布可交互），先等它
   // 再按键/点击，防慢 CI 下输入被加载遮罩吞掉
   await page.goto(`${BASE}?doc=${docId}`);

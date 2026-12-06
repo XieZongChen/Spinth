@@ -10,7 +10,7 @@ import { anchorOf } from '../../../widgets/line/route/lineGeometry';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 
 /**
- * 轴宿主的连线拾取与悬停反馈（specs/sequence-diagram §4.8）：
+ * 轴宿主的连线拾取与悬停反馈（docs/04-widgets-and-diagrams/sequence-diagram.md）：
  * hitWidget 容差环按到轴段的距离、isConnectionTarget 跳过、quick-add 资格单源、
  * 拉线悬停轴上出单点。
  * 夹具：生命线 (200,100,120,520)——轴 x = 260、轴段 y 136…620；普通形状

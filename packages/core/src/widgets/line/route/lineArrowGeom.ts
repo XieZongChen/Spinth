@@ -4,14 +4,14 @@ import type { IPt } from './lineMathTypes';
 import { segmentDirection } from './lineGeometry';
 
 /**
- * 连线箭头几何与绘制（specs/uml-er.md §2.3）：纯几何 `computeLineArrow` 供
+ * 连线箭头几何与绘制（docs/04-widgets-and-diagrams/uml-class-and-er.md）：纯几何 `computeLineArrow` 供
  * vitest 直测顶点/圆心/线段；`drawLineArrow` 是唯一 PIXI 绘制入口。
  * 旧开/实心/菱形箭头的顶点公式逐字沿用 lineVm 内联实现——像素几何逐值冻结；
  * 空心族只 stroke 不 fill，由 lineVm 的 `arrowTailInset` 让线身退到图形尾部；
  * ER 鸦爪爪尖贴实体端张开、向后汇聚到轴线一点，带圆两态由连接轴线补齐。
  */
 
-/** 空心族箭长（世界像素）；历史开/实心箭头仍为 10（specs/uml-er.md §2.2） */
+/** 空心族箭长（世界像素）；历史开/实心箭头仍为 10（docs/04-widgets-and-diagrams/uml-class-and-er.md） */
 export const ARROW_LEN = 12;
 /** 空心菱形长轴（1.4× 空心族箭长） */
 export const HOLLOW_DIAMOND_LEN = ARROW_LEN * 1.4;

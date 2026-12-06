@@ -25,7 +25,7 @@ import {
 export type IActivationReroute = Pick<LineService, 'reattach'>;
 
 /**
- * 激活条创建手势（specs/sequence-diagram §7.1）：`DragCreateServiceBase`
+ * 激活条创建手势（docs/04-widgets-and-diagrams/sequence-diagram.md）：`DragCreateServiceBase`
  * 模板 + 四个钩子——
  * - 按下门禁：必须命中轴宿主且按下高度在轴段内（点头框 / 轴旁空白 / 压在轴上的
  *   普通件都不建）；不调 super，本次手势的 move / up 全部空转。
@@ -62,7 +62,7 @@ export class ActivationService extends DragCreateServiceBase {
   /** 同 LifelineService：误调会覆盖 SequenceService 的注册（§9.6 陷阱 6） */
   override initialize(): void {
     throw new Error(
-      '[ActivationService] 不注册指针处理器：由 SequenceService 转发（specs/sequence-diagram §7.1）',
+      '[ActivationService] 不注册指针处理器：由 SequenceService 转发（docs/04-widgets-and-diagrams/sequence-diagram.md）',
     );
   }
 

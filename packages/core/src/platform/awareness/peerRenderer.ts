@@ -4,12 +4,12 @@ import { hexToNum } from '../../common/color';
 import type { IAwarenessState } from './awarenessService';
 
 /**
- * 单个远端 peer 的渲染器（docs/10 §3 渲染层决策）：
+ * 单个远端 peer 的渲染器（docs/01-architecture/collaboration-boundary.md 渲染层决策）：
  * 光标 + 名牌 + 选区互见，画在 optionLayer（世界坐标锚定，随视口变换零成本跟随）。
  * 同构实例族（组合式，ADR-8 第一岔路）；逐字段比对只重绘变化。
  *
  * 光标纹理按 userColor 缓存复用（每色一张），peer 首现时创建——
- * 规避首帧前纹理状态不上屏的坑（docs/03 §6 教训适用于创建时机）。
+ * 规避首帧前纹理状态不上屏的坑（docs/03-render-and-interaction/render-engine.md 教训适用于创建时机）。
  */
 
 /**
@@ -48,7 +48,7 @@ function cursorTexture(color: string, renderer: { generateTexture(o: unknown): T
 }
 
 const NAME_TAG_FONT_SIZE = 11;
-/** peer 停止更新后隐藏（docs/10 §3：60s 活跃检测） */
+/** peer 停止更新后隐藏（docs/01-architecture/collaboration-boundary.md：60s 活跃检测） */
 const IDLE_HIDE_MS = 60_000;
 
 export class PeerRenderer extends Container {
@@ -101,7 +101,7 @@ export class PeerRenderer extends Container {
       this.cursorSprite.texture = cursorTexture(next.userColor, this.renderer);
       this.positionCursor(next.cursorPos, pageScale);
       this.cursorSprite.visible = true;
-      // 名牌：圆角底板 + 超长截断（docs/10 §3 规格；此前裸 Text 偏差）
+      // 名牌：圆角底板 + 超长截断（docs/01-architecture/collaboration-boundary.md 规格；此前裸 Text 偏差）
       if (!prev || prev.userName !== next.userName)
         this.redrawNameTag(next.userName, next.userColor);
       this.nameTag.position.set(

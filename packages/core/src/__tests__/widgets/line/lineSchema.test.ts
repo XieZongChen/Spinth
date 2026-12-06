@@ -32,7 +32,7 @@ describe('LineSchema 箭头默认值（旧文档零迁移）', () => {
   });
 });
 
-describe('LineSchema 两端标签（specs/uml-er.md §3.1）', () => {
+describe('LineSchema 两端标签（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   const base = {
     id: 'l1',
     type: 'LINE' as const,
@@ -66,7 +66,7 @@ describe('LineSchema 两端标签（specs/uml-er.md §3.1）', () => {
   });
 });
 
-describe('LineSchema 空心圆箭头（specs/bpmn.md §2.3）', () => {
+describe('LineSchema 空心圆箭头（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   const base = {
     id: 'l1',
     type: 'LINE' as const,

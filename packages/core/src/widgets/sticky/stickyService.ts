@@ -19,7 +19,7 @@ export class StickyService extends DragCreateServiceBase {
   protected readonly scope = 'sticky' as const;
   protected readonly defaultSize = { width: DEFAULT_SIZE, height: DEFAULT_SIZE };
 
-  /** 工具默认底色（会话级，docs/04 §2——初始 = STICKY_DEFAULT_COLOR #fff3b0） */
+  /** 工具默认底色（会话级，docs/04-widgets-and-diagrams/widget-system.md——初始 = STICKY_DEFAULT_COLOR #fff3b0） */
   private defaultColor = STICKY_DEFAULT_COLOR;
   readonly defaultColor$ = new BehaviorSubject<string>(this.defaultColor);
 

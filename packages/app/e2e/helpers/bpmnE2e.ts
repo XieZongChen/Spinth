@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 
 /**
- * BPMN 订单审批样本（specs/bpmn.md §6）：engine.add 直建，坐标为世界坐标；
+ * BPMN 订单审批样本（docs/04-widgets-and-diagrams/bpmn.md）：engine.add 直建，坐标为世界坐标；
  * 视觉基线与 E2E 的平台闭环 / 校验用例共用。节点全部显式 parentId，流全部
  * pinned 固定折点——拖动池时由 lineAnchorFollow 跟随，不依赖路由重算。
  */

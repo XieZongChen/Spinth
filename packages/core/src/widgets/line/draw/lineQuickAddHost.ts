@@ -24,12 +24,12 @@ export interface ILineQuickAddHost {
   hideOverlays(): void;
   /** 读起点锚（quickAddConnectedShape 用） */
   getStartAnchor(): { nodeId: string; join: JoinDir; point: IPt } | null;
-  /** 会话默认线型/线宽（与 line 工具拉线同源——双创建链统一，docs/04 §2） */
+  /** 会话默认线型/线宽（与 line 工具拉线同源——双创建链统一，docs/04-widgets-and-diagrams/widget-system.md） */
   getDefaultLineType(): LineType;
   getDefaultStrokeWidth(): number;
   /** quick-add 落新形状的默认型（组合根注入 ShapeService 会话态） */
   getDefaultShapeType(): ShapeType;
-  /** 点击落定重排（与拉线 settle 同源，docs/08 §5 重排触发清单）：建线/连线
+  /** 点击落定重排（与拉线 settle 同源，docs/03-render-and-interaction/connectors-and-routing.md 重排触发清单）：建线/连线
    *  落定后全量重排（避障/自环）；同边多线已按  B 默认 0.5 单点，
    *  不再有 0.4/0.6 槽位，samePoints 守卫保证无位移线零写 */
   onSettled(): void;

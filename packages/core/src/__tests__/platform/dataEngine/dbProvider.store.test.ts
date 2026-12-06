@@ -5,11 +5,11 @@ import { DbProvider } from '../../../platform/dataEngine/dbProvider';
 import { writeWidget, flush } from '../../helpers/dbProviderFixture';
 
 /**
- * 双 store 持久化（docs/10 §7）：恢复/写入守卫/compaction/审计日志/迁移。
+ * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志/迁移。
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
-describe('DbProvider 双 store（docs/10 §7）', () => {
+describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md）', () => {
   it('attach → 写入 → 重新 attach 数据完整恢复', async () => {
     const docId = `t-restore-${Date.now()}`;
     {
@@ -98,7 +98,7 @@ describe('DbProvider 双 store（docs/10 §7）', () => {
     const items = doc2.getArray('widgets').toArray() as Y.Map<unknown>[];
     expect(items.length).toBe(501);
     // updates store 应只剩 1 条快照（经恢复读到的 update 数验证）
-    // 审计治理（docs/16 P2#2）：compaction 后 allupdates 收敛为 [快照锚点行]
+    // 审计治理（docs/03-render-and-interaction/performance.md P2#2）：compaction 后 allupdates 收敛为 [快照锚点行]
     const audit = await db2.readAuditLog();
     expect(audit.length).toBe(1);
     db2.dispose();
@@ -227,7 +227,7 @@ describe('DbProvider 双 store（docs/10 §7）', () => {
   }, 15000);
 });
 
-describe('replay 模式（docs/10 §6）', () => {
+describe('replay 模式（docs/01-architecture/collaboration-boundary.md）', () => {
   it('replay=true 跳过普通恢复；审计日志 apply 恢复同等数据', async () => {
     const docId = `t-replay-${Date.now()}`;
     // 先正常写入两条 update

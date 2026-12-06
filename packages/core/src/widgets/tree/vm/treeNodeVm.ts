@@ -6,11 +6,11 @@ import type { ITreeStyle } from '../registry';
 import { MIND_COLORS } from '../kinds/mind/style';
 
 /**
- * 树节点轻量视图（docs/11 §2，形态决策：**不继承 BaseWidgetVm**——
+ * 树节点轻量视图（docs/04-widgets-and-diagrams/tree-diagrams.md，形态决策：**不继承 BaseWidgetVm**——
  * 树节点不是 widget 类型，Registry/zOrder/model 注入对树内节点是死重；
  * 树内生命周期由 TreeMapVm 统一编排）。样式经 kind.style（测量与渲染同源），
  * mind 字号按层级：根 28 / 一级 18 / 其余 14。
- * 折叠徽标（specs/tree-diagrams §8.4）：仅折叠节点显示 +N；点击展开由
+ * 折叠徽标（docs/04-widgets-and-diagrams/tree-diagrams.md）：仅折叠节点显示 +N；点击展开由
  * service 层 hitToggle 消费（本类只渲染不持事件）。
  */
 

@@ -8,7 +8,7 @@ import type { IBaseModel, IOnStateChangedInfo } from '../../types';
 import type { IWidgetData } from '../../types';
 
 /**
- * 渲染同步回归测试（docs/14 五规则）。
+ * 渲染同步回归测试（docs/03-render-and-interaction/selection-and-transform.md 五规则）。
  * 守卫拖拽/缩放系列线上 bug：倍速漂移、框滞后、缩放平移、松手回弹。
  */
 
@@ -66,7 +66,7 @@ const flushMicrotask = () => new Promise<void>((r) => setTimeout(r, 0));
 
 // ---------- 规则 2：先渲染后广播 ----------
 
-describe('规则 2：setState 广播发生在渲染之后（docs/14）', () => {
+describe('规则 2：setState 广播发生在渲染之后（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('onStateChanged$ 回调执行时 render 已完成且 getBounds 为新几何', async () => {
     const vm = new TestWidgetVm();
     const seen: Array<{ renderCallsAtEmit: number; boundsW: number }> = [];
@@ -140,7 +140,7 @@ describe('规则 2：setState 广播发生在渲染之后（docs/14）', () => {
 
 // ---------- 规则 4：几何读取缩放感知 ----------
 
-describe('规则 4：getBounds 缩放感知（docs/14）', () => {
+describe('规则 4：getBounds 缩放感知（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('scale ≠ 1 时返回乘以 scale 的真实视觉尺寸', () => {
     const vm = new TestWidgetVm();
     vm.root.scale.set(2, 1.5);
@@ -159,7 +159,7 @@ describe('规则 4：getBounds 缩放感知（docs/14）', () => {
 
 // ---------- 规则 1：跟随框绝对定位 ----------
 
-describe('规则 1：SelectionVm.moveTo 绝对定位（docs/14）', () => {
+describe('规则 1：SelectionVm.moveTo 绝对定位（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('重复 moveTo 为幂等设置，无累加（倍速漂移回归守卫）', () => {
     const parent = new Container();
     const vm = new SelectionVm(parent);
@@ -190,7 +190,7 @@ describe('规则 1：SelectionVm.moveTo 绝对定位（docs/14）', () => {
 
 const START = { x: 100, y: 100, width: 200, height: 100 };
 
-describe('规则 3：resizeRect 无状态缩放数学（docs/14）', () => {
+describe('规则 3：resizeRect 无状态缩放数学（docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('东手柄 +40：宽度 +40，位置不动（缩放平移回归守卫）', () => {
     const r = resizeRect(START, 'e', { x: 340, y: 150 });
     expect(r).toEqual({ x: 100, y: 100, width: 240, height: 100 });

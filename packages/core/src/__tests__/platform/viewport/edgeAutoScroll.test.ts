@@ -7,7 +7,7 @@ import { edgeScrollAxisVelocity } from '../../../platform/viewport/edgeScrollMat
 import type { IViewportService } from '../../../types';
 
 /**
- * 帧循环/状态机/回滚（specs/edge-auto-scroll §7.2 T11-T20）：注入假时钟
+ * 帧循环/状态机/回滚（docs/03-render-and-interaction/selection-and-transform.md T11-T20）：注入假时钟
  * 确定性驱动，不依赖全局 fake timers。视口 1000×800；右热区 x=995 距右缘
  * 5px → 线性斜坡速度 v = edgeScrollAxisVelocity(995, 1000) = −1035 px/s
  * （符号：露出右侧世界 = panBy 负值；期望值一律从公式读，不硬编码）。
@@ -84,7 +84,7 @@ function createViewportStub(replayResult = true): ViewportStub {
 const HOT_RIGHT = { x: 995, y: 400 };
 const CENTER = { x: 500, y: 400 };
 
-describe('EdgeAutoScrollService 帧循环（specs/edge-auto-scroll T11-T20）', () => {
+describe('EdgeAutoScrollService 帧循环（docs/03-render-and-interaction/selection-and-transform.md T11-T20）', () => {
   it('T11 中心区域 + dragging=true → 不起帧、不 panBy', () => {
     const s = createViewportStub();
     const clock = new FakeClock();

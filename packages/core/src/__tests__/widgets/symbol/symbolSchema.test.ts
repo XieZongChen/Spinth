@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SymbolSchema, WidgetDataUnion } from '../../../types/widget';
 
 /**
- * 符号控件 schema 单测（specs/symbol-widget §2）：缺省值、optional 语义、
+ * 符号控件 schema 单测（docs/04-widgets-and-diagrams/symbols-and-network.md）：缺省值、optional 语义、
  * 未知 symbol id 保留（D7 不用 enum——旧客户端导入新文件降级不崩）。
  */
 

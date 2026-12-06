@@ -9,7 +9,7 @@ import {
 } from '../../widgets/tree/model/treeMapModel';
 import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 
-/** mindService 系单测共享 fixture（specs/split-large-files §5.3）：
+/** mindService 系单测共享 fixture（docs/01-architecture/conventions.md）：
  *  桩顺序与原 mindService.test.ts 逐字一致——不得在 module 顶层执行 Pixi 构造 */
 
 /** 纯逻辑测试：方向键导航表（不依赖 BoardSDK/engine 组装） */

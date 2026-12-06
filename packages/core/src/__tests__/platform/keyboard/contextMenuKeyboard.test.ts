@@ -5,7 +5,7 @@ import { ContextMenuService } from '../../../platform/contextMenu/contextMenuSer
 import type { IViewportService, ISelectorService, IVmEngineService } from '../../../types';
 
 /**
- * 键盘打开路径（specs/a11y-closeout §5.6/§5.8）：openFromKeyboard 三分支
+ * 键盘打开路径（docs/05-ui-and-platform/typography-and-a11y.md）：openFromKeyboard 三分支
  * 锚点推导 + Shift+F10/Menu 原生监听 + 输入态豁免。桩模式沿用
  * contextMenuReadonly.test（viewport/selector/vmEngine 窄桩）。
  */
@@ -46,8 +46,8 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('ContextMenuService.openFromKeyboard（specs/a11y-closeout §5.6）', () => {
-  it('只读 → 画布菜单：页面包络中心锚点、onWidget=false、canPaste 恒 false（docs/21 §4 同语义）', () => {
+describe('ContextMenuService.openFromKeyboard（docs/05-ui-and-platform/typography-and-a11y.md）', () => {
+  it('只读 → 画布菜单：页面包络中心锚点、onWidget=false、canPaste 恒 false（docs/02-data-and-storage/multi-tab-and-readonly.md 同语义）', () => {
     const { svc } = makeSvc({ editable: false });
     svc.openFromKeyboard();
     // 页面中心 {400,300} → worldToClient 桩 {+400,+300}
@@ -88,7 +88,7 @@ describe('ContextMenuService.openFromKeyboard（specs/a11y-closeout §5.6）', (
   });
 });
 
-describe('Shift+F10 / Menu 键原生监听（specs/a11y-closeout §5.6）', () => {
+describe('Shift+F10 / Menu 键原生监听（docs/05-ui-and-platform/typography-and-a11y.md）', () => {
   it('Shift+F10：命中开菜单且 preventDefault', () => {
     const { svc } = makeSvc({ editable: true });
     svc.initialize();

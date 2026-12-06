@@ -20,7 +20,7 @@ function collect(svc: StorageStatusService): IStorageStatus[] {
   return out;
 }
 
-describe('StorageStatusService（docs/02 §6.1）', () => {
+describe('StorageStatusService（docs/02-data-and-storage/data-engine.md）', () => {
   it('unsupported：manager=null → supported=false、persistence=unsupported，refresh 无副作用', async () => {
     const svc = new StorageStatusService(null);
     expect(svc.status$.value).toMatchObject({

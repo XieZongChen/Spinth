@@ -1,5 +1,5 @@
 /**
- * org 卡片呈现策略（specs/tree-diagrams §7.3）：白卡描边、标题
+ * org 卡片呈现策略（docs/04-widgets-and-diagrams/tree-diagrams.md）：白卡描边、标题
  * 14/600、副标题 12/400（渲染）、clamp(120,260) 宽——不做「同层等宽」
  * （名字长短差异大时等宽留白/截断；clamp + 父居中保持秩序）。深浅主题都用
  * 白卡（与 mind 固定色板一致；主题化改此单源）。

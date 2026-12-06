@@ -12,14 +12,14 @@ export interface IPoint {
   y: number;
 }
 
-/** 宿主几何（锚定链视角，docs/05 §8）：rect = 视觉局部矩形（未旋转系，
+/** 宿主几何（锚定链视角，docs/03-render-and-interaction/selection-and-transform.md）：rect = 视觉局部矩形（未旋转系，
  *  预览感知），rotation = 弧度（绕中心顺时针） */
 export interface IHostGeom {
   rect: IRect;
   rotation: number;
 }
 
-// ---------- 锚点沿边几何（specs/flowchart-closeout §7.1） ----------
+// ---------- 锚点沿边几何（docs/04-widgets-and-diagrams/flowchart.md） ----------
 
 /** bbox 四边方向（与 line 域 JoinDir 同一联合；lineMathTypes re-export 单源） */
 export type JoinDir = 'top' | 'right' | 'bottom' | 'left';
@@ -115,7 +115,7 @@ export function translatePoints<T extends [number, number] | number[]>(
 
 /**
  * 点集从 startRect 线性重映射到 nextRect（LINE/PEN 缩放落库/预览用）。
- * 无状态纯函数：同一输入永远同一输出（docs/14 规则 3）。
+ * 无状态纯函数：同一输入永远同一输出（docs/03-render-and-interaction/selection-and-transform.md 规则 3）。
  * 零宽/零高轴不缩放（避免除零放大成 NaN/Infinity）。
  */
 export function mapPointsRect<T extends [number, number] | number[]>(

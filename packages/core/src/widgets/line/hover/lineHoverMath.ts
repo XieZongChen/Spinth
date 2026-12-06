@@ -9,12 +9,12 @@ import {
   type JoinDir,
 } from '../route/lineMath';
 
-/** 连线悬停几何域（docs/08 §10 /3）：外移点坐标/快照、最近外移点、
+/** 连线悬停几何域（docs/03-render-and-interaction/connectors-and-routing.md）：外移点坐标/快照、最近外移点、
  *  连线端点/段身 hover 判定与光标方向。纯函数，只依赖锚点集合/points/
  *  lineType/knockout/world/scale——副作用（手柄显隐、setHoverCursor）归
  *  LineHoverOverlay。
  *  外移点族（dotCenter/dotSnapshots/nearestDot）收轮廓锚点数组（=
- *  lineGeometry.outlineAnchorsOf 单源，specs/flowchart-closeout §7.1
+ *  lineGeometry.outlineAnchorsOf 单源，docs/04-widgets-and-diagrams/flowchart.md
  *  第 3 层）：非矩形形状快照/命中贴轮廓，与指示器绘制、抓取判定同源。 */
 
 export const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
@@ -100,7 +100,7 @@ export interface ILineHoverHit {
  * - 光标 = 段身拖动方向（法向）的双向箭头——水平段上下拖 ↕ ns-resize /
  *   垂直段左右拖 ↔ ew-resize（与矩形缩放手柄同惯例：光标指拖向，
  *   定向）；端点 = grab；
- * - axisMessage（轴消息，specs/sequence-diagram §4.5）：STRAIGHT 线身可上下平移——
+ * - axisMessage（轴消息，docs/04-widgets-and-diagrams/sequence-diagram.md）：STRAIGHT 线身可上下平移——
  *   距两端 >12/scale 且距线身 ≤8/scale 出 ns-resize，不出胶囊（无段语义）；
  *   其余 STRAIGHT 线维持无光标。缺省 false = 现状。
  */

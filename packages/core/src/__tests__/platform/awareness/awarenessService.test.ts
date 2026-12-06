@@ -10,7 +10,7 @@ import {
 import type { CursorMode } from '../../../types';
 
 /**
- * AwarenessService（docs/10 §3）：本地聚合 / 选色 / peers diff / 离线即焚。
+ * AwarenessService（docs/01-architecture/collaboration-boundary.md）：本地聚合 / 选色 / peers diff / 离线即焚。
  * 用裸 Awareness 实例（协议层语义由 server/集成测试覆盖）。
  */
 
@@ -33,7 +33,7 @@ function makeService(opts?: { states?: Map<number, unknown>; userName?: string }
   return { awareness, curPos$, cursorMode$, selected$, service, doc };
 }
 
-describe('AwarenessService（docs/10 §3）', () => {
+describe('AwarenessService（docs/01-architecture/collaboration-boundary.md）', () => {
   it('本地聚合：curPos/cursorMode/selected 变化合并写 setLocalState', () => {
     const { awareness, curPos$, cursorMode$, selected$ } = makeService();
     curPos$.next({ x: 100, y: 200 });

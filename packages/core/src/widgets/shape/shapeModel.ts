@@ -6,7 +6,7 @@ import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
 
-/** 矩形控件数据层（docs/04 §2）：schema 与校验同源，几何走 yRect */
+/** 矩形控件数据层（docs/04-widgets-and-diagrams/widget-system.md）：schema 与校验同源，几何走 yRect */
 export class ShapeModel extends BaseModel<ShapeData & IRect> {
   readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.SHAPE.capabilities; // 注册表单源
 

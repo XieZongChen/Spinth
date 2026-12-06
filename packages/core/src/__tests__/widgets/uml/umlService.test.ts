@@ -58,7 +58,7 @@ function makeHarness() {
   };
 }
 
-describe('UmlService（specs/uml-er §5）', () => {
+describe('UmlService（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it("initialize 只注册 'uml' 一次，注册对象就是 handlers", () => {
     const h = makeHarness();
     h.svc.initialize();

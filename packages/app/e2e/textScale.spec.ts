@@ -10,7 +10,7 @@ import {
 } from './helpers/layoutE2e';
 
 /**
- * WCAG 1.4.4 纯文本缩放矩阵（specs/rem-typography §6.2）：根字号 16 → 32px。
+ * WCAG 1.4.4 纯文本缩放矩阵（docs/05-ui-and-platform/typography-and-a11y.md）：根字号 16 → 32px。
  * 断言纪律：getComputedStyle 读真实字号/行高（不读类名）；几何用 boundingBox；
  * data-spinth-* 标记定位。视觉基线只截画布、证不了铬件——铬件精确性靠本文件。
  * 横幅（更新/离线条）在主配置不可达，其字号断言收口在 pwa.spec P5；
@@ -209,7 +209,7 @@ test('T6 200% 元素菜单：7 项菜单 432×536、行不重叠、在视口内'
   await openBoard(page, `e2e-ts6-${Date.now()}`);
   await setRootFontSize(page, 32);
   // 选中态 → Shift+F10 开元素菜单（最长菜单：7 项 + 2 分隔——容器批加「移出容器」，
-  // specs/container-frame §5.3；实测尺寸 236→468→536 修正最大）
+  // docs/04-widgets-and-diagrams/containers-and-frames.md；实测尺寸 236→468→536 修正最大）
   await drawShape(page);
   await page.locator('#stage-container').focus();
   await page.keyboard.press('Shift+F10');

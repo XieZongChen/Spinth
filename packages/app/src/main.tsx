@@ -14,5 +14,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// SW 注册仅生产（specs/pwa D2/D6）：dev 不注册，HMR / React refresh 不受影响
+// SW 注册仅生产（docs/05-ui-and-platform/pwa-and-offline.md D2/D6）：dev 不注册，HMR / React refresh 不受影响
 if (import.meta.env.PROD) registerAppServiceWorker();

@@ -1,5 +1,5 @@
 /**
- * SW 请求路由分类与键归一化（specs/pwa.md §6.2，纯函数——SW 与单测共用）。
+ * SW 请求路由分类与键归一化（docs/05-ui-and-platform/pwa-and-offline.md，纯函数——SW 与单测共用）。
  *
  * 判定顺序不可交换：先短路（非 GET / Range / 跨源 / scope 外），后分类
  * （导航 → 预缓存 → 字体 SWR → 直通）。latin 字体在清单内会先命中

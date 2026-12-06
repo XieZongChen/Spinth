@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 
 /**
- * 边缘自动滚屏 E2E（specs/edge-auto-scroll §7.5 E-1..E-7）。
+ * 边缘自动滚屏 E2E（docs/03-render-and-interaction/selection-and-transform.md E-1..E-7）。
  *
  * 坐标纪律：页面坐标一律 canvas boundingBox 盒相对（顶栏高度会变，禁止裸写
  * 页面绝对坐标/硬编码 44px 偏移）；世界 ↔ 屏幕断言走公开 `toScreenPoint`，
@@ -48,7 +48,7 @@ async function toScreen(
  *  分两次 evaluate 会跨帧撕裂——同帧配对才有「跟手」断言意义） */
 async function selectionFrameScreen(page: Page): Promise<{ x: number; y: number } | null> {
   return page.evaluate(() => {
-    // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
+    // 公开面（toScreenPoint）与调试面拆两个断言（docs/01-architecture/overview.md）
     const pub = (
       window as unknown as {
         __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
@@ -312,7 +312,7 @@ test('E-5 脑图节点拖到边缘：视口滚动中松手成新图，落点贴�
   // px 量级）仍足够。nodesDebug 只遍历焦点图（松手后 = 新图，单节点 = 被拖
   // 子节点）
   const landedScreen = await page.evaluate(() => {
-    // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
+    // 公开面（toScreenPoint）与调试面拆两个断言（docs/01-architecture/overview.md）
     const pub = (
       window as unknown as {
         __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
@@ -383,7 +383,7 @@ test('E-7 120px 热区外沿慢速滚屏（旧 56px 热区不会触发）', asyn
   expect(id).toBeTruthy();
 });
 
-// ---------- 框选边缘滚屏（specs/marquee-auto-scroll §8.3 M-1..M-4） ----------
+// ---------- 框选边缘滚屏（docs/03-render-and-interaction/selection-and-transform.md M-1..M-4） ----------
 // 断言纪律同文件头：无蓝框探针（D8），用「选中集含屏外元素」作为矩形确实
 // 长过去的语义证据；屏外 fixture 走 dev `__debug.engine`（bench 先例）。
 

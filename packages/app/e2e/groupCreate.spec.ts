@@ -1,4 +1,4 @@
-/** 编组建组 E2E（docs/18 §2-§3）：建组/快捷键/单钮切换 */
+/** 编组建组 E2E（docs/03-render-and-interaction/selection-and-transform.md-§3）：建组/快捷键/单钮切换 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {
@@ -70,7 +70,7 @@ test('快捷键双入口：ControlOrMeta+G 建组 / +Shift+G 解组；解组保�
   expect(ungrouped.selectedIds).toHaveLength(2); // 选区保持原成员集
 });
 
-test('单钮切换（docs/18 §3.4）：建组后按钮翻「解组」，点击即解组、再翻回「编组」', async ({
+test('单钮切换（docs/03-render-and-interaction/selection-and-transform.md）：建组后按钮翻「解组」，点击即解组、再翻回「编组」', async ({
   page,
 }) => {
   const docId = `e2e-group-toggle-${Date.now()}`;

@@ -1,9 +1,11 @@
-/** 脑图布局 E2E（docs/11 §9）：Tab 深层收敛/长文本换行/拖出成图 */
+/** 脑图布局 E2E（docs/04-widgets-and-diagrams/tree-diagrams.md）：Tab 深层收敛/长文本换行/拖出成图 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe } from './helpers/mindProbeE2e';
 
-test('docs/11 §9：Tab 连建 10 层布局收敛稳定；undo 10 次逐步回退', async ({ page }) => {
+test('docs/04-widgets-and-diagrams/tree-diagrams.md：Tab 连建 10 层布局收敛稳定；undo 10 次逐步回退', async ({
+  page,
+}) => {
   const docId = `e2e-mind-chain-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -54,7 +56,9 @@ test('docs/11 §9：Tab 连建 10 层布局收敛稳定；undo 10 次逐步回�
   }
 });
 
-test('docs/11 §9：长文本 360px 上限自动换行；根增高子树联动重排', async ({ page }) => {
+test('docs/04-widgets-and-diagrams/tree-diagrams.md：长文本 360px 上限自动换行；根增高子树联动重排', async ({
+  page,
+}) => {
   const docId = `e2e-mind-wrap-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -109,7 +113,9 @@ test('docs/11 §9：长文本 360px 上限自动换行；根增高子树联动�
   expect(after.child.x).toBeGreaterThanOrEqual(after.root.x + after.root.width - 2);
 });
 
-test('docs/11 §9：拖节点到空白处成新图——原树正确移除、新图落在松手点', async ({ page }) => {
+test('docs/04-widgets-and-diagrams/tree-diagrams.md：拖节点到空白处成新图——原树正确移除、新图落在松手点', async ({
+  page,
+}) => {
   const docId = `e2e-mind-dragout-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

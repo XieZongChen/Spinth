@@ -7,7 +7,7 @@ import { LineEndpointDrag } from '../../../widgets/line/handles/lineEndpointDrag
 import type { LineVm } from '../../../widgets/line/lineVm';
 
 /**
- * 端点重锚定落定重排（specs/flowchart-closeout §7.3/§7.5）：把普通线
+ * 端点重锚定落定重排（docs/04-widgets-and-diagrams/flowchart.md）：把普通线
  * 拖成同边自环会改变既有自环的嵌套档——onUp 必须经 host.onSettled 触发
  * reattachAll（与拉线 settle 同款），否则其他自环停在旧几何与被拖线重叠。
  * 这里直接验证 LineEndpointDrag 的 onUp 调用 host.onSettled + 写库顺序。

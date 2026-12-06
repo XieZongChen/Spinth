@@ -4,7 +4,7 @@ import { editStyleOf } from '../../../widgets/text/textEditStyle';
 import { STICKY_TEXT_COLOR } from '../../../widgets/sticky/stickyVm';
 
 /**
- * 编辑样式字色单源（specs/flowchart-closeout §16）：SHAPE 编辑器
+ * 编辑样式字色单源（docs/04-widgets-and-diagrams/flowchart.md）：SHAPE 编辑器
  * 字色与渲染 resolveShapeTextStyle 同走 defaultTextColorForFill——黑填充
  * 自适应白字（否则进编辑文字直接消失）、无填充随主题；TEXT/STICKY 分支
  * 不回归（TEXT 已随主题、STICKY 恒浅黄底深字）。

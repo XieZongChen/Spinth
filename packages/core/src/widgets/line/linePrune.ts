@@ -1,7 +1,7 @@
 import type { ILineAnchorData } from './draw/lineQuickAdd';
 
 /**
- * 悬空连线扫描与清理（specs/flowchart-closeout §7.6，G-09）：
+ * 悬空连线扫描与清理（docs/04-widgets-and-diagrams/flowchart.md，G-09）：
  * 「恰好一端 nodeId === null」= 断头线（删锚定节点遗留）——可一键清理；
  * 纯自由线（两端均 null）是合法图元不清除。纯函数——命令封装与菜单计数
  * 各自注入枚举源（vmEngine.getAllVms + engine.getModelById 的最小面）。

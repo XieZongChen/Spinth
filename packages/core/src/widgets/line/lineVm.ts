@@ -31,14 +31,14 @@ export { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT } from './text/lineVmText';
 
 /**
  * 连接线视图层：STRAIGHT/ELBOWED 双线型渲染 + 圆角拐点 + 逐段箭头 + 线上文字镂空
- * + 虚线 + 锚定端点重算；锚定跟随由 LineService 订阅编排（docs/08 §3）。
+ * + 虚线 + 锚定端点重算；锚定跟随由 LineService 订阅编排（docs/03-render-and-interaction/connectors-and-routing.md）。
  */
 export class LineVm extends BaseWidgetVm<LineData & IRect> {
   private readonly g = new Graphics();
   private readonly endLabels: LineEndLabelLayer;
   private textSprite: Text | null = null;
   /**
-   * 线上文字编辑态（docs/07 §2「edit 态纹理隐藏」在 LINE 的落地）：文字由
+   * 线上文字编辑态（docs/03-render-and-interaction/text-and-editing.md「edit 态纹理隐藏」在 LINE 的落地）：文字由
    * 编辑器 DOM 承载，pixi 侧隐藏防双显——镂空矩形仍切分（见 _editorFrame），
    * 线在标签处保持断开（透明底露画布，参考同款）。
    */
@@ -51,7 +51,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   private _editorFrame: { width: number; height: number } | null = null;
   /** 最近一次镂空矩形（世界坐标，E2E 探针 lineKnockout 用） */
   private _lastKnockout: { x: number; y: number; width: number; height: number } | null = null;
-  /** 轴消息判定缓存（specs/sequence-diagram §4.5）：render 时按锚定字段重算——
+  /** 轴消息判定缓存（docs/04-widgets-and-diagrams/sequence-diagram.md）：render 时按锚定字段重算——
    *  探针在 hover / 拖拽会话建立时被频繁调用，不每次扫查询 */
   private axisKind: AxisMessageKind = null;
 
@@ -73,7 +73,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       strokeWidth: 2,
       startArrow: 'none',
       endArrow: 'arrow',
-      // 默认对齐「新线一律 ELBOWED」（docs/08 §4）：与创建链实读的会话默认一致，
+      // 默认对齐「新线一律 ELBOWED」（docs/03-render-and-interaction/connectors-and-routing.md）：与创建链实读的会话默认一致，
       // 新线首帧不产生 lineType diff
       lineType: 'ELBOWED',
       dashed: false,
@@ -102,8 +102,8 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   }
 
   /**
-   * 拖拽预览期的视觉重路由（docs/08 §3 实时跟随）：图形按给定折线重绘、
-   * **不写模型**——手势期零 Yjs 写（docs/00 铁律 4），松手落库后既有
+   * 拖拽预览期的视觉重路由（docs/03-render-and-interaction/connectors-and-routing.md 实时跟随）：图形按给定折线重绘、
+   * **不写模型**——手势期零 Yjs 写（docs/01-architecture/overview.md 铁律 4），松手落库后既有
    * onStateChanged$ → reattach 写真值并覆盖本预览。
    */
   previewRoute(pts: Array<{ x: number; y: number }>): void {
@@ -198,7 +198,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       strokeLinePath(this.g, piece, style);
     }
 
-    // 箭头方向取首/尾段（ELBOWED 折线箭头沿最后一段方向，docs/08 §5）——
+    // 箭头方向取首/尾段（ELBOWED 折线箭头沿最后一段方向，docs/03-render-and-interaction/connectors-and-routing.md）——
     // 画在收缩后端点（悬空贴元素，参考同款）；线身退让不影响 tip 坐标
     const arrowColor = hexToNum(style.color);
     if (style.endArrow !== 'none') {
@@ -247,13 +247,13 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     );
   }
 
-  /** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/08 §6）。
+  /** 线上文字 bbox 命中（世界坐标；文字滑移手势抓取判定，docs/03-render-and-interaction/connectors-and-routing.md）。
    *  bbox 与渲染镂空同源：Text 实测尺寸 + KNOCKOUT_PADDING 外扩 */
   hitTestText(p: Point): boolean {
     return hitTestLineText(p, this.root, this.state, this.textSprite, this.axisKind === 'self');
   }
 
-  /** 文字滑移视觉预览（零模型写——手势期铁律 docs/00 ④；松手落库 textRatio）。
+  /** 文字滑移视觉预览（零模型写——手势期铁律 docs/01-architecture/overview.md ④；松手落库 textRatio）。
    *  复用 drawLine 全管线（镂空切分/虚线/箭头随 ratio 重算）。
    *  直绘场景图故尾部自求渲染 tick——此前依赖手势链路顺带 markRender 的
    *  隐式链，删任何一处上游 show 即真冻结（A2） */
@@ -265,7 +265,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     markRender();
   }
 
-  /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/14 规则 4） */
+  /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   override getBounds(): IRect {
     const pts = effectivePath(
       this.state.points.map((q) => ({ x: q[0], y: q[1] })),
@@ -287,21 +287,21 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     };
   }
 
-  /** 轴消息探针（specs/sequence-diagram §4.1）：两端都锚在生命线轴上、可沿轴平移
+  /** 轴消息探针（docs/04-widgets-and-diagrams/sequence-diagram.md）：两端都锚在生命线轴上、可沿轴平移
    *  的线（水平消息与自消息）；判定见 lineAxisMessage.axisMessageKind */
   isAxisMessage(): boolean {
     return this.axisKind !== null;
   }
 
-  /** 线不可整体拖动/缩放（用户拍板对齐既有设计，docs/08 §3 修订）：
+  /** 线不可整体拖动/缩放（用户拍板对齐既有设计，docs/03-render-and-interaction/connectors-and-routing.md 修订）：
    *  既有设计 LineModel.updateTransform 为空操作（「取消操作」实证）——四覆写
    *  即空操作语义：拖线身/键盘微移/整体缩放均无视觉反馈与落库；线的移动
    *  只能拖端点重锚定或随锚定节点移动。注意是覆写为空而非删覆写——删了
    *  会回归 rect 型基类默认（updateRect 平移，松手弹回的旧 bug 形态）。
-   *  例外：轴消息可沿轴平移（specs/sequence-diagram §4.5）——拖线身 / 上下微移
+   *  例外：轴消息可沿轴平移（docs/04-widgets-and-diagrams/sequence-diagram.md）——拖线身 / 上下微移
    *  改时间位置；横向位移对它无意义（dx 忽略）。 */
   override applyDragPreview(_initBounds: IRect, _dx: number, dy: number): void {
-    // 轴消息：root 纵向绝对定位（几何在 points 上，docs/14 规则 1）；其余线空操作
+    // 轴消息：root 纵向绝对定位（几何在 points 上，docs/03-render-and-interaction/selection-and-transform.md 规则 1）；其余线空操作
     if (this.axisKind) this.root.position.set(0, dy);
   }
 

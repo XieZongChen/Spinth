@@ -15,11 +15,11 @@ import {
 import { BPMN_SAMPLE_CLIP, buildBpmnSample } from './helpers/bpmnE2e';
 
 /**
- * 视觉快照回归（docs/15 §4，盘点 P3——此前像素级视觉验证为零）：
+ * 视觉快照回归（docs/06-engineering/testing-and-visual.md，盘点 P3——此前像素级视觉验证为零）：
  * 只收「稳定可重现」场景——主题双态整帧、marks 富文本渲染、连线镂空。
- * 数据探针优先的纪律不变（docs/15 §3），本篇是补充层：颜色/粗细/镂空等
+ * 数据探针优先的纪律不变（docs/06-engineering/testing-and-visual.md），本篇是补充层：颜色/粗细/镂空等
  * 纯视觉行为数据探针天然测不到。gate fast 层 grep-invert 跳过；视觉由
- * nightly/手动 visual job 容器校验（specs/linux-visual），darwin 本地直接跑。
+ * nightly/手动 visual job 容器校验（docs/06-engineering/testing-and-visual.md），darwin 本地直接跑。
  */
 
 async function ready(page: Page): Promise<void> {
@@ -41,7 +41,7 @@ async function ready(page: Page): Promise<void> {
     undefined,
     { timeout: 20_000 },
   );
-  // 环境预检（specs/linux-visual §5.5/§10.1）：只影响失败信息，不改变像素。
+  // 环境预检（docs/06-engineering/testing-and-visual.md）：只影响失败信息，不改变像素。
   // WebGL 用离屏 canvas 探测环境能力——复用 app 的 canvas 会因上下文类型不同拿到 null。
   const env = await page.evaluate(() => {
     const probe = document.createElement('canvas');
@@ -50,12 +50,12 @@ async function ready(page: Page): Promise<void> {
   });
   if (env.dpr !== 1) {
     throw new Error(
-      `视觉环境断言失败：devicePixelRatio 应为 1，实际 ${env.dpr}（specs/linux-visual §10.1）`,
+      `视觉环境断言失败：devicePixelRatio 应为 1，实际 ${env.dpr}（docs/06-engineering/testing-and-visual.md）`,
     );
   }
   if (!env.webgl) {
     throw new Error(
-      '视觉环境断言失败：WebGL 不可用——容器内检查 E2E_VISUAL_CHANNEL=bundled 的 SwiftShader flags（specs/linux-visual §5.5）',
+      '视觉环境断言失败：WebGL 不可用——容器内检查 E2E_VISUAL_CHANNEL=bundled 的 SwiftShader flags（docs/06-engineering/testing-and-visual.md）',
     );
   }
   // __spinthDebug 由 Board.tsx 的 DEV 动态 import 晚于 synced 挂载；视觉层
@@ -129,7 +129,7 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
 
   // 4. Escape 清选中（选中把手凸出 bbox 左缘会假阳性——坑①）后截图。
   //    page 级 clip（locator 级 toHaveScreenshot 忽略 clip，旧基线实为整画布
-  //    含工具坞 DOM——UI 改动会误伤本用例，specs/flowchart-closeout）
+  //    含工具坞 DOM——UI 改动会误伤本用例，docs/04-widgets-and-diagrams/flowchart.md）
   await page.keyboard.press('Escape');
   await page.waitForTimeout(120);
   await expect(page).toHaveScreenshot('delay-tall.png', {
@@ -183,7 +183,7 @@ test('视觉快照 @visual：主题双态整帧（同文档 light/dark）', asyn
 
   // 整帧是设计意图（底色/点阵/默认文字色全在画布上），但**清选区后再截**——
   // 退出编辑仍单选会带 ActionBar/手柄入镜，ActionBar 改动会误伤主题基线
-  // （theme-light 变/dark 不变的根因，specs/linux-visual §14.10）
+  // （theme-light 变/dark 不变的根因，docs/06-engineering/testing-and-visual.md）
   await page.keyboard.press('Escape'); // 再一次 Esc：清选区（退出编辑的 Esc 已按过）
   await page.waitForTimeout(200);
   await expect(page.locator('canvas').first()).toHaveScreenshot('theme-light.png', {
@@ -256,7 +256,7 @@ test('视觉快照 @visual：marks 渲染（粗体/斜体/下划线/彩色落画
   // 文字控件区域截图（粗细/斜体/下划线是纯视觉行为——textSpans 探针只证数据在；
   // 下划线为 pixi 无原生能力的手绘 Graphics，位置/线宽以此快照为视觉定稿依据）。
   // page 级 clip（locator 级忽略 clip——旧基线实为整画布含工具坞 DOM，
-  // specs/flowchart-closeout）
+  // docs/04-widgets-and-diagrams/flowchart.md）
   const b = await page.evaluate(() => {
     const s = (
       window as unknown as {
@@ -295,7 +295,7 @@ test('视觉快照 @visual：矩形旋转 45°（pivot 渲染——已旋转旧�
   await page.keyboard.press('Escape');
   await page.waitForTimeout(80);
 
-  // 2. 数据注入精确 45°（旋转手柄入口暂隐藏，specs/rotate-hide；注入等价已旋转
+  // 2. 数据注入精确 45°（旋转手柄入口暂隐藏，docs/03-render-and-interaction/selection-and-transform.md；注入等价已旋转
   //    的旧文档，真实 update 管线）
   const probe = await page.evaluate(() => {
     const d = (
@@ -349,7 +349,7 @@ test('视觉快照 @visual：矩形旋转 45°（pivot 渲染——已旋转旧�
   });
 });
 
-test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上标签，specs/flowchart-closeout §18.2）', async ({
+test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上标签，docs/04-widgets-and-diagrams/flowchart.md）', async ({
   page,
 }) => {
   // 容器慢机实测 25s+（darwin 24.6s 贴线）——30s 全局超时在 linux 容器两连
@@ -490,13 +490,13 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
   await page.waitForTimeout(200);
 
   // page 级 clip（locator 级 toHaveScreenshot 的 clip 选项被忽略——基线曾是
-  // 整画布 1440×856，specs/flowchart-closeout；rotate 用例同款 page 级写法）
+  // 整画布 1440×856，docs/04-widgets-and-diagrams/flowchart.md；rotate 用例同款 page 级写法）
   await expect(page).toHaveScreenshot('flowchart-sample.png', {
     clip: { x: 380, y: 224, width: 700, height: 380 }, // 世界 380..1080 / 180..560
   });
 });
 
-/** 脑图基线样本（specs/tree-diagrams §14.3）：根 + 右 2 层 + 左 1 层。
+/** 脑图基线样本（docs/04-widgets-and-diagrams/tree-diagrams.md）：根 + 右 2 层 + 左 1 层。
  *  建图锚点 (500,300)；清选区后截画布区（DOM chrome 不入镜）。 */
 async function buildMindSample(page: Page, vertical: boolean): Promise<void> {
   await page.getByRole('button', { name: /脑图/ }).click();
@@ -529,7 +529,7 @@ async function buildMindSample(page: Page, vertical: boolean): Promise<void> {
   await page.waitForTimeout(200);
 }
 
-test('视觉快照 @visual：脑图横向样本（根 + 右链 3 层 + 左分支，specs/tree-diagrams §14.3）', async ({
+test('视觉快照 @visual：脑图横向样本（根 + 右链 3 层 + 左分支，docs/04-widgets-and-diagrams/tree-diagrams.md）', async ({
   page,
 }) => {
   const docId = `e2e-vis-mind-h-${Date.now()}`;
@@ -541,7 +541,7 @@ test('视觉快照 @visual：脑图横向样本（根 + 右链 3 层 + 左分支
   });
 });
 
-test('视觉快照 @visual：脑图竖向样本（同树切上下——转置镜像，specs/tree-diagrams §14.3）', async ({
+test('视觉快照 @visual：脑图竖向样本（同树切上下——转置镜像，docs/04-widgets-and-diagrams/tree-diagrams.md）', async ({
   page,
 }) => {
   const docId = `e2e-vis-mind-v-${Date.now()}`;
@@ -553,12 +553,12 @@ test('视觉快照 @visual：脑图竖向样本（同树切上下——转置镜
   });
 });
 
-/** 网络拓扑基线样本（specs/network-diagram §12.2，4.3）：
+/** 网络拓扑基线样本（docs/04-widgets-and-diagrams/symbols-and-network.md，4.3）：
  *  云区域（无填充虚线框 + 标题）+ 10 设备（含防火墙着色）+ 正交避障链路 +
  *  线上标签。设备/区域批量走 dev engine（bench 先例）；线一律 UI 拉线
  *  （锚定/避障语义必须走真实手势，裸 add 不触发 reattach——network.spec
  *  前置实证）；标签经 model.update 直写 text。清选区后 clip 到内容截图。 */
-test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交链路 + 线上标签，specs/network-diagram §12.2）', async ({
+test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交链路 + 线上标签，docs/04-widgets-and-diagrams/symbols-and-network.md）', async ({
   page,
 }) => {
   const docId = `e2e-vis-net-${Date.now()}`;
@@ -568,7 +568,7 @@ test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交
   // （flowchart-sample 同款处置）；场景搭建批量化降时后回落
   test.setTimeout(60_000);
 
-  // 10 设备 + 区域（无填充虚线）+ 标题（specs/network-diagram §4/§5.1）
+  // 10 设备 + 区域（无填充虚线）+ 标题（docs/04-widgets-and-diagrams/symbols-and-network.md）
   const sym = (
     id: string,
     symbol: string,
@@ -756,9 +756,9 @@ test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交
   });
 });
 
-/** 组织架构基线样本（specs/tree-diagrams §14.3）：
+/** 组织架构基线样本（docs/04-widgets-and-diagrams/tree-diagrams.md）：
  *  CEO → 3 部门 → 2 组（一分支折叠）。建图 (500,300)；清选区截画布区。 */
-test('视觉快照 @visual：组织架构样本（层级对齐 + 正交总线 + 折叠徽标，specs/tree-diagrams §14.3）', async ({
+test('视觉快照 @visual：组织架构样本（层级对齐 + 正交总线 + 折叠徽标，docs/04-widgets-and-diagrams/tree-diagrams.md）', async ({
   page,
 }) => {
   const docId = `e2e-vis-org-${Date.now()}`;
@@ -837,9 +837,9 @@ test('视觉快照 @visual：组织架构样本（层级对齐 + 正交总线 + 
   });
 });
 
-/** 容器三泳道基线样本（specs/container-frame §8.3，4.4 交付）：
+/** 容器三泳道基线样本（docs/04-widgets-and-diagrams/containers-and-frames.md，4.4 交付）：
  *  3 个 headerSide:'left' 容器（左表头列）× 每行 2 任务 + 跨行正交连线。 */
-test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行连线，specs/container-frame §8.3）', async ({
+test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行连线，docs/04-widgets-and-diagrams/containers-and-frames.md）', async ({
   page,
 }) => {
   const docId = `e2e-vis-frame-${Date.now()}`;
@@ -934,7 +934,7 @@ test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行
   });
 });
 
-test('视觉快照 @visual：时序图样本（登录时序：3 生命线 + actor 头 + 6 消息 + 自消息 + 激活条 + alt 片段 + 分隔线，specs/sequence-diagram §11.3）', async ({
+test('视觉快照 @visual：时序图样本（登录时序：3 生命线 + actor 头 + 6 消息 + 自消息 + 激活条 + alt 片段 + 分隔线，docs/04-widgets-and-diagrams/sequence-diagram.md）', async ({
   page,
 }) => {
   test.setTimeout(60_000);

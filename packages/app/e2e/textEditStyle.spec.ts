@@ -1,10 +1,12 @@
-/** 排版与样式 E2E（docs/17 §4/C2/C3）：主题色/档位/字号色板/实时跟随/marks */
+/** 排版与样式 E2E（docs/03-render-and-interaction/text-and-editing.md/C2/C3）：主题色/档位/字号色板/实时跟随/marks */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { textOf } from './helpers/textProbeE2e';
 import { barPick } from './helpers/widgetProbeE2e';
 
-test('主题化默认文字色（docs/17 C2）：深色主题下编辑器默认色为浅色', async ({ page }) => {
+test('主题化默认文字色（docs/03-render-and-interaction/text-and-editing.md C2）：深色主题下编辑器默认色为浅色', async ({
+  page,
+}) => {
   await page.addInitScript(() => localStorage.setItem('spinth.theme', 'dark'));
   const docId = `e2e-theme-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
@@ -64,7 +66,7 @@ test('默认档入表：字号/行高触发钮显示各类型默认值而非占�
   await expect(bar2.locator('button[aria-label="行高"]')).toContainText('1.45');
 });
 
-test('排版打磨（docs/17 §4）：ActionBar 改字号落库 + TEXT 高度重排 + 对齐落库', async ({
+test('排版打磨（docs/03-render-and-interaction/text-and-editing.md）：ActionBar 改字号落库 + TEXT 高度重排 + 对齐落库', async ({
   page,
 }) => {
   const docId = `e2e-typo-${Date.now()}`;
@@ -121,7 +123,9 @@ test('排版打磨（docs/17 §4）：ActionBar 改字号落库 + TEXT 高度重
   await expect.poll(async () => (await stateOf()).lineHeight, { timeout: 5_000 }).toBeUndefined();
 });
 
-test('排版打磨（docs/17 §4）：文字颜色选色落库 + undo 回退（排版四键补全）', async ({ page }) => {
+test('排版打磨（docs/03-render-and-interaction/text-and-editing.md）：文字颜色选色落库 + undo 回退（排版四键补全）', async ({
+  page,
+}) => {
   const docId = `e2e-typo-color-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -154,7 +158,7 @@ test('排版打磨（docs/17 §4）：文字颜色选色落库 + undo 回退（�
   await expect.poll(colorOf, { timeout: 5_000 }).toBeUndefined();
 });
 
-test('编辑中排版实时跟随（docs/17 C3）：远端/程序化改字号，编辑器不重建换装新字号', async ({
+test('编辑中排版实时跟随（docs/03-render-and-interaction/text-and-editing.md C3）：远端/程序化改字号，编辑器不重建换装新字号', async ({
   page,
 }) => {
   const docId = `e2e-follow-${Date.now()}`;
@@ -183,7 +187,7 @@ test('编辑中排版实时跟随（docs/17 C3）：远端/程序化改字号，
   await expect(editor).toContainText('跟随');
 });
 
-test('marks 渲染（docs/17 §4）：富文本粘贴 → 退出后渲染层含 bold/italic/underline/color span', async ({
+test('marks 渲染（docs/03-render-and-interaction/text-and-editing.md）：富文本粘贴 → 退出后渲染层含 bold/italic/underline/color span', async ({
   page,
 }) => {
   const docId = `e2e-marks-${Date.now()}`;
@@ -197,7 +201,7 @@ test('marks 渲染（docs/17 §4）：富文本粘贴 → 退出后渲染层含 
   await expect(editor).toHaveCSS('opacity', '1');
 
   // 富文本粘贴（TipTap 粘贴管线产 marks；合成 Cmd+B 对 ProseMirror keymap
-  // 不生效——合成键盘事件兼容问题，真实硬件键盘不受影响，挂账 docs/17 §4）
+  // 不生效——合成键盘事件兼容问题，真实硬件键盘不受影响，挂账 docs/03-render-and-interaction/text-and-editing.md）
   await editor.evaluate((el) => {
     const dt = new DataTransfer();
     dt.setData(

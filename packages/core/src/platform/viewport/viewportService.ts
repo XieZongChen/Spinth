@@ -18,7 +18,7 @@ declare module 'pixi.js' {
 }
 
 /**
- * 视口服务（docs/03 §4-§7）：pixi-viewport 封装、分层、zOrder 物理排序、
+ * 视口服务（docs/03-render-and-interaction/render-engine.md-§7）：pixi-viewport 封装、分层、zOrder 物理排序、
  * 全局指针分发（工具状态机）、视口状态流。
  */
 export class ViewportService extends Disposable implements IViewportService {
@@ -45,7 +45,7 @@ export class ViewportService extends Disposable implements IViewportService {
   readonly vpScale$ = new BehaviorSubject(1);
   readonly vpBounds$ = new BehaviorSubject<IRect>({ x: 0, y: 0, width: 0, height: 0 });
   readonly editable$ = new BehaviorSubject(true);
-  /** 指针世界坐标流（awareness 光标采集源，docs/10 §3；80ms 节流） */
+  /** 指针世界坐标流（awareness 光标采集源，docs/01-architecture/collaboration-boundary.md；80ms 节流） */
   readonly curPos$ = new BehaviorSubject<IPoint | null>(null);
 
   /** moved 高频合并：微任务内只派发一次 */
@@ -85,13 +85,13 @@ export class ViewportService extends Disposable implements IViewportService {
     // cursor 模式下按住拖动 = 框选/移动元素，不启用视口拖拽；hand/space 模式才启用
     this.viewport.plugins.pause('drag');
 
-    // 点阵背景已迁移至 DOM/CSS 层（@spinth/react DotGrid，docs/03 §6）——
+    // 点阵背景已迁移至 DOM/CSS 层（@spinth/react DotGrid，docs/03-render-and-interaction/render-engine.md）——
     // 曾用 PIXI TilingSprite 实现，受 8.20 批渲染首帧不上屏问题困扰，且网格
     // 本就不是画布内容（不参与 zOrder/导出），DOM 合成层零 WebGL 成本且天然换肤
     app.stage.addChild(this.viewport);
     this.viewport.addChild(this.widgetLayer, this.optionLayer);
 
-    // 指针输入/相机缩放协作者（specs/split-large-files §4.4）：host 经对象
+    // 指针输入/相机缩放协作者（docs/01-architecture/conventions.md）：host 经对象
     // 字面量接线——isEditBlocked 闭包读实例字段（组合根覆写仍生效）
     this.pointerInput = new ViewportPointerInput({
       stage: app.stage,
@@ -149,7 +149,7 @@ export class ViewportService extends Disposable implements IViewportService {
     markRender();
   }
 
-  /** 物理排序 children：字典序即层级序（替代既有设计 @pixi/layers 的方案，docs/03 §2） */
+  /** 物理排序 children：字典序即层级序（替代既有设计 @pixi/layers 的方案，docs/03-render-and-interaction/render-engine.md） */
   private sortWidgetLayer(): void {
     this._widgetLayer.children.sort((a, b) => ((a.zOrder ?? '') < (b.zOrder ?? '') ? -1 : 1));
   }
@@ -200,8 +200,8 @@ export class ViewportService extends Disposable implements IViewportService {
   }
 
   /** 程序化平移（屏幕像素）：正 dx/dy = 内容视觉右/下移 = 露出左侧/上方世界
-   *  （pixi-viewport position 直加；注释曾与实现相反，specs/edge-auto-scroll
-   *  §2.3-① 核实改写——docs/11 §7 焦点跟随对右/下越界传负值正是此方向） */
+   *  （pixi-viewport position 直加；注释曾与实现相反，docs/03-render-and-interaction/selection-and-transform.md
+   *  §2.3-① 核实改写——docs/04-widgets-and-diagrams/tree-diagrams.md 焦点跟随对右/下越界传负值正是此方向） */
   panBy(dx: number, dy: number): void {
     if (!dx && !dy) return;
     this.viewport.x += dx;
@@ -210,7 +210,7 @@ export class ViewportService extends Disposable implements IViewportService {
     this.syncViewportState();
   }
 
-  /** @internal 以最后一次已投递 move 的屏幕坐标重放（specs/edge-auto-scroll
+  /** @internal 以最后一次已投递 move 的屏幕坐标重放（docs/03-render-and-interaction/selection-and-transform.md
    *  D3）：世界坐标按当前视口现算，走完整 dispatch 闸门；false = 管线拒发 */
   replayLastPointerMove(): boolean {
     return this.pointerInput?.replayLastMove() ?? false;

@@ -2,7 +2,7 @@
 /* global process, console */
 
 /**
- * 字号单位护栏（specs/rem-typography §4.8；策略见 docs/12 §5「字号单位策略」）。
+ * 字号单位护栏（docs/05-ui-and-platform/typography-and-a11y.md；策略见 docs/05-ui-and-platform/ui-layer.md「字号单位策略」）。
  *
  * 铬件字号只允许 rem：px 字号不跟随浏览器「默认字号」偏好（WCAG 1.4.4），且与
  * 已是 rem 的文本混排时放大会层级反转。扫描 packages/{core,react,app}/src 下的
@@ -206,7 +206,7 @@ if (selfFailures.length > 0) {
   const hits = files.flatMap((rel) => scanText(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8')));
   if (hits.length > 0) {
     console.error(
-      `[font-units] 发现 ${hits.length} 处 px 字号（铬件字号只允许 rem，docs/12 §5）：`,
+      `[font-units] 发现 ${hits.length} 处 px 字号（铬件字号只允许 rem，docs/05-ui-and-platform/ui-layer.md）：`,
     );
     for (const h of hits) console.error(`  - ${h.rel}:${h.line}: ${h.snippet}  [${h.rule}]`);
     for (const rule of RULES.filter((r) => hits.some((h) => h.rule === r.id))) {

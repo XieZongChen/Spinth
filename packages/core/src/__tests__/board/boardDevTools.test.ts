@@ -6,7 +6,7 @@ import type { BoardPublicApi } from '../../board/api/boardPublicApi';
 import { attachBoardDebug, BOARD_DEBUG_ENTRY, createBoardDebugApi } from '../../dev';
 
 /**
- * DEV 调试入口护栏（specs/runtime-narrowing §6.1）：零值快照、四个不可枚举
+ * DEV 调试入口护栏（docs/01-architecture/overview.md）：零值快照、四个不可枚举
  * 逃生口读内部实例、单一入口形状、挂载/卸载按对象身份、未注册抛错、入口标记。
  */
 describe('boardDevTools DEV 调试入口', () => {

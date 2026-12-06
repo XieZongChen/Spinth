@@ -5,7 +5,7 @@ import { getBoardRuntime } from '../../board/api/boardRuntime';
 import type { BoardPublicApi } from '../../board/api/boardPublicApi';
 
 /**
- * 内部实例注册表护栏（specs/runtime-narrowing §6.1）：createBoard 注册后可查回
+ * 内部实例注册表护栏（docs/01-architecture/overview.md）：createBoard 注册后可查回
  * 内部 BoardSDK；未注册对象 undefined；多实例互不串（WeakMap 按投影键隔离）。
  */
 describe('boardRuntime 内部注册表', () => {

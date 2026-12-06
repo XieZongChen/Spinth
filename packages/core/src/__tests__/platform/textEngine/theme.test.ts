@@ -6,9 +6,9 @@ import {
   textThemeVersion,
 } from '../../../platform/textEngine/theme';
 
-/** 主题模块纯逻辑（docs/17 C2）：版本递增守卫 + 双态取色 */
+/** 主题模块纯逻辑（docs/03-render-and-interaction/text-and-editing.md C2）：版本递增守卫 + 双态取色 */
 
-describe('textEngine/theme（docs/17 C2）', () => {
+describe('textEngine/theme（docs/03-render-and-interaction/text-and-editing.md C2）', () => {
   it('版本递增：切换主题 +1、同值切换不增（快速路径守卫的防抖语义）', () => {
     const v0 = textThemeVersion();
     setTextTheme('dark');

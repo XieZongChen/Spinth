@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
-/** 控件/连线 E2E 公共探针 helper（specs/split-large-files §5.3）：
- *  从原 widgets.spec.ts 抽取（语义逐字一致）；断言数据探针优先于截图（docs/15 §3）。 */
+/** 控件/连线 E2E 公共探针 helper（docs/01-architecture/conventions.md）：
+ *  从原 widgets.spec.ts 抽取（语义逐字一致）；断言数据探针优先于截图（docs/06-engineering/testing-and-visual.md）。 */
 
 export interface WProbe {
   modelCount: number;

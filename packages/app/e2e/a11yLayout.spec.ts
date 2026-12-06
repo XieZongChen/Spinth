@@ -14,7 +14,7 @@ import {
 } from './helpers/layoutE2e';
 
 /**
- * WCAG 1.4.4 / 1.4.10 / 安全区布局矩阵（specs/a11y-closeout §7）。
+ * WCAG 1.4.4 / 1.4.10 / 安全区布局矩阵（docs/05-ui-and-platform/typography-and-a11y.md）。
  * 断言纪律：data-spinth-* 定位、boundingBox 实测、独立 test.use 视口
  * （不污染 mobile.spec 的 390 基线）。工具坞内部横向滚动属于工具栏自身的
  * 可滚动区域——页面级仍断言无二维滚动（§3.3 豁免边界）。
@@ -165,7 +165,7 @@ test.describe('R1 320×640（WCAG 1.4.10 Reflow）', () => {
     await boxWithin(page.locator('[data-spinth-context-menu]'), COMPACT, 8);
     await page.keyboard.press('Escape');
     // 操作栏：小画布上画形状后不越界；内容零溢出（320 下换行收纳，
-    // specs/flowchart-closeout §12.4）+ popover 选项 ≥24px 触摸目标
+    // docs/04-widgets-and-diagrams/flowchart.md）+ popover 选项 ≥24px 触摸目标
     // （WCAG 2.5.8 下限——44px 实测面板过大，用户拍板回落 28px）
     await drawShape(page, { x: 60, y: 120 }, { x: 180, y: 220 });
     const bar = page.locator('[data-spinth-action-bar]');

@@ -7,14 +7,14 @@ import { rotatePointAround } from './rotateMath';
  *  （`IBaseWidgetVm.constrainResize`）在那里声明，数学层与服务沿用同一别名 */
 export type HandleDir = ResizeDir;
 
-/** 单轴手柄方向（比例锁时只让主轴参与吸附，docs/05 §4.4） */
+/** 单轴手柄方向（比例锁时只让主轴参与吸附，docs/03-render-and-interaction/selection-and-transform.md） */
 export type AxisDir = 'n' | 'e' | 's' | 'w';
 
 /** 最小尺寸钳制（世界单位） */
 export const RESIZE_MIN_SIZE = 8;
 
 /**
- * 缩放数学（docs/14 规则 3）：无状态纯函数——一切从「起点矩形 + 当前光标」推导。
+ * 缩放数学（docs/03-render-and-interaction/selection-and-transform.md 规则 3）：无状态纯函数——一切从「起点矩形 + 当前光标」推导。
  * 禁止读取每帧被自身改写的实时视觉状态（复合漂移的根因）。
  * 幂等：同一输入永远得到同一输出。
  */
@@ -52,7 +52,7 @@ const OPPOSITE: Record<HandleDir, HandleDir> = {
   w: 'e',
 };
 
-/** 比例锁的主轴（docs/05 §4.4）：边柄 = 自身所在轴；角柄 = 自由缩放输出里
+/** 比例锁的主轴（docs/03-render-and-interaction/selection-and-transform.md）：边柄 = 自身所在轴；角柄 = 自由缩放输出里
  *  相对变化量大的一轴（各轴位移除以起点尺寸，大矩形上的小抖动不压过小轴的
  *  真实拉伸；相等取宽）。返回该轴上被拖的方向 */
 export function lockMainDir(
@@ -69,7 +69,7 @@ export function lockMainDir(
 }
 
 /**
- * 比例锁（图片手柄缩放按住 Shift，docs/05 §4.4）：把缩放输出收敛到起点宽高比
+ * 比例锁（图片手柄缩放按住 Shift，docs/03-render-and-interaction/selection-and-transform.md）：把缩放输出收敛到起点宽高比
  * `ratio`（= start.width / start.height——按当前比例锁，不纠正已拉歪的图）。
  * - 主轴（lockMainDir）保留输出尺寸，另一轴按 ratio 派生
  * - 角柄：对侧角锚定不动；边柄：对边不动，另一轴保持起点边（上/左）
@@ -171,7 +171,7 @@ export interface IResizeSnapSource {
 }
 
 /** 组装吸附/量化钩子：参考线先、网格后——参考线命中的轴不量化
- *  （specs/flowchart-closeout §9.2）。依赖经 thunk 取，类字段初始化序不敏感 */
+ *  （docs/04-widgets-and-diagrams/flowchart.md）。依赖经 thunk 取，类字段初始化序不敏感 */
 export function createResizeSnaps(
   refLine: () => IResizeSnapSource,
   gridSnapOn: () => boolean,
@@ -191,7 +191,7 @@ export function createResizeSnaps(
   };
 }
 
-/** 只沿纵轴缩放的件（`IBaseWidgetVm.resizeAxis` 探针，specs/sequence-diagram
+/** 只沿纵轴缩放的件（`IBaseWidgetVm.resizeAxis` 探针，docs/04-widgets-and-diagrams/sequence-diagram.md
  *  §3.5）：吸附 / 量化只取手柄方向的纵向分量——se → s、e → 空。恒定的那一轴不
  *  参与：激活条的东西沿距生命线中心参考线恰一个线端留隙，横向参与吸附会常亮一条
  *  吸不上的参考线（整形探针随后会把宽度拉回） */
@@ -208,7 +208,7 @@ export type IResizeConstrain = (start: IRect, next: IRect, dir: HandleDir) => IR
 
 /**
  * 单帧缩放目标矩形（缩放数学的唯一出口，服务只接线）：一切从「起点矩形 +
- * 当前指针」推导，无跨帧状态（docs/14 规则 3）。
+ * 当前指针」推导，无跨帧状态（docs/03-render-and-interaction/selection-and-transform.md 规则 3）。
  * - 旋转态：对侧锚定反解，不吸附、不整形（需要整形的控件都不可旋转）；比例锁在
  *   局部系内完成
  * - θ=0：自由缩放后吸附/量化。锁比例时只有主轴参与吸附——另一轴由比例派生，

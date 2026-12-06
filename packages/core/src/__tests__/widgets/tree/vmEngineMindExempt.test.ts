@@ -76,7 +76,7 @@ function makeModel(id: string, type: string): IBaseModel<IWidgetData> {
   } as unknown as IBaseModel<IWidgetData>;
 }
 
-describe('VmEngine：MIND_MAP 查询豁免空间索引（docs/16 §1 决策）', () => {
+describe('VmEngine：MIND_MAP 查询豁免空间索引（docs/03-render-and-interaction/performance.md 决策）', () => {
   it('索引无候选时 MIND_MAP 仍参与命中——点击画布上可见子节点不再被判空白', () => {
     // 脑图 hit 热区在 (700,450)；索引从未登记该区域（落盘 rect 是零面积锚点）
     const mindVm = makeVm({

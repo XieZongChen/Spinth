@@ -15,7 +15,7 @@ import { scheduleRichEditorPrefetchFor } from '../../platform/textEngine/richTex
  * sdk 即宿主门面（组装即字段赋值过程——组装体以 friend 函数形式访问 private
  * 字段；非公开 API，BoardSDK.initialize 是唯一调用方）。
  *
- * 装配阶段拆分（specs/split-large-files §4.9）：各阶段本体在 boardAssembly*
+ * 装配阶段拆分（docs/01-architecture/conventions.md）：各阶段本体在 boardAssembly*
  * 协作者文件，本函数只按**顺序契约**编排——步骤编号对应契约表，不可重排；
  * throwIfAborted 只在固定位置调用（步骤 2/4/7），helper 内不检查。
  */
@@ -51,7 +51,7 @@ export async function composeBoard(
   // 11. initialized = true；所有服务已就位
   sdk.initialized = true;
 
-  // 存储持久化申请（docs/02 §6.1）：浏览器在存储压力下可驱逐 IndexedDB
+  // 存储持久化申请（docs/02-data-and-storage/data-engine.md）：浏览器在存储压力下可驱逐 IndexedDB
   // （Safari 尤甚）——启动 refresh 一次，未持久化才申请一次 persist；
   // 失败不抛、不阻塞初始化（此前是 fire-and-forget 丢弃返回值）
   void sdk.storageStatus!.initialize().catch(() => {});
@@ -59,7 +59,7 @@ export async function composeBoard(
   // 12. 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 boardMaintenanceSchedule）
   scheduleMaintenance(sdk, config);
 
-  // 13. 富文本内核 idle 预取（docs/17 §3.1）：与维护链分开调度——维护链可被
+  // 13. 富文本内核 idle 预取（docs/03-render-and-interaction/text-and-editing.md）：与维护链分开调度——维护链可被
   //     assetMaintenance 关掉，预取只看 editable（只读标签不进编辑，不预取）
   sdk.cancelRichEditorPrefetch = scheduleRichEditorPrefetchFor(config);
 }

@@ -11,7 +11,7 @@ import {
 import { docUrl } from './siteBase';
 
 /**
- * 项目菜单（docs/20 §9）：顶栏「导出项目 / 导入项目」入口。
+ * 项目菜单（docs/02-data-and-storage/project-file.md）：顶栏「导出项目 / 导入项目」入口。
  * busy/error 是组件本地状态（§5.3：不新增 zustand 状态）；core 错误只消费
  * code 映射中文提示，不解析 message；详情 console.error 记录。
  * warning 消费：导出/导入结果的 warning 必须到达用户——导出有
@@ -86,7 +86,7 @@ function downloadBlob(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000); // 等下载真正启动后回收
 }
 
-/** 受控开合（docs/02 §6.1 D7）：open 由 App 持有——存储面板「打开项目菜单」共用同一开合源 */
+/** 受控开合（docs/02-data-and-storage/data-engine.md D7）：open 由 App 持有——存储面板「打开项目菜单」共用同一开合源 */
 export interface ProjectMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -149,7 +149,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
   }, [open]);
 
   // 打开后焦点移入首个可用菜单项：由 useRovingFocus 的 autoFocus='first' 承担
-  // （specs/a11y-closeout §5.7——本地聚焦 effect 删除，协议与 ContextMenu 同源；
+  // （docs/05-ui-and-platform/typography-and-a11y.md——本地聚焦 effect 删除，协议与 ContextMenu 同源；
   //  hook 的逐渲染 effect 在面板「先定位后挂载」后必然跑到）
   const { onKeyDown, onFocus } = useRovingFocus({
     containerRef: panelRef,
@@ -295,7 +295,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
               <Icon name="download" size={16} strokeWidth={2} />
               {busy === 'export' ? '正在导出…' : '导出项目（.spinth.zip）'}
             </button>
-            {/* 只读（多标签 follower 或宿主只读）禁用导入（docs/21 §4）：导入 =
+            {/* 只读（多标签 follower 或宿主只读）禁用导入（docs/02-data-and-storage/multi-tab-and-readonly.md）：导入 =
                 写新文档 + 导航；导出纯读不受影响 */}
             <button
               type="button"

@@ -5,7 +5,7 @@
  * Vite 会重写 index.html 的 assets/favicon/worker 引用，但不会重写 JS 字符串
  * ——运行时路径已收口到 packages/app/src/siteBase.ts，本脚本守住两类回归：
  * index.html 前缀丢失（base 未生效）、JS 重新出现写死根路径。
- * PWA 断言（specs/pwa.md §7.2）：sw.js 产物、manifest link、SW 注册路径、
+ * PWA 断言（docs/05-ui-and-platform/pwa-and-offline.md）：sw.js 产物、manifest link、SW 注册路径、
  * 侧车清单与 dist 双向一致、版本内嵌、预缓存预算。
  * 用法：node scripts/check-pages-build.mjs [distDir] <base>
  *   distDir 默认 packages/app/dist；base 必填且不为 '/'（根路径无需校验），
@@ -82,7 +82,7 @@ function main(distDir, rawBase) {
   const rootAssetLiteral = /["'`]\/spinth-mark\.png/;
   const rootDocLiteral = /["'`]\/\?doc=/;
   const rootWorkerLiteral = /new Worker\(new URL\(["']\/assets\/compactWorker-/;
-  // PWA：SW 注册 URL 不得写死根路径（必须经 publicAsset() 拼 base，specs/pwa D3）
+  // PWA：SW 注册 URL 不得写死根路径（必须经 publicAsset() 拼 base，docs/05-ui-and-platform/pwa-and-offline.md D3）
   const rootSwLiteral = /["'`]\/sw\.js/;
   for (const f of jsFiles) {
     const code = readFileSync(join(assetsDir, f), 'utf8');
@@ -92,7 +92,7 @@ function main(distDir, rawBase) {
     if (rootSwLiteral.test(code)) fail(`assets/${f}: SW 注册 URL 写死根路径 /sw.js`);
   }
 
-  // ---- PWA 产物与侧车（specs/pwa.md §7.2 断言 1/3/4/5/6）----
+  // ---- PWA 产物与侧车（docs/05-ui-and-platform/pwa-and-offline.md 断言 1/3/4/5/6）----
   const swPath = join(distDir, 'sw.js');
   const manifestPath = join(distDir, 'manifest.webmanifest');
   const sidecarPath = join(dirname(distDir), '.sw-manifest.json');
@@ -125,7 +125,7 @@ function main(distDir, rawBase) {
     const extra = sidecarUrls.filter((u) => !distFiles.includes(u));
     for (const m of missing) fail(`侧车清单漏掉 dist 文件 ${m}（离线会缺该资源）`);
     for (const e of extra) fail(`侧车清单多出 dist 不存在的条目 ${e}`);
-    // 预算：> 3MB 直接失败（防误把字体全集/大图塞进清单，specs/pwa §8）
+    // 预算：> 3MB 直接失败（防误把字体全集/大图塞进清单，docs/05-ui-and-platform/pwa-and-offline.md）
     const totalBytes = sidecar.entries.reduce((sum, e) => sum + (e.size ?? 0), 0);
     if (totalBytes > PRECACHE_BUDGET_BYTES)
       fail(`预缓存总量 ${(totalBytes / 1048576).toFixed(2)} MB 超过 3 MB 预算`);

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LineService } from '../../../widgets/line/lineService';
 
-/** 连线工具默认线型/线宽（docs/04 §2 工具默认参数节， / 线宽笔宽批） */
+/** 连线工具默认线型/线宽（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节， / 线宽笔宽批） */
 
 function makeService(): LineService {
   // 构造期未触依赖（initialize 才接线）；四件套字段/流不依赖注入件

@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { PenService } from '../../../widgets/pen/penService';
 
 /**
- * penService 桩测试（docs/15 §5 覆盖率候选——覆盖率 3%）：绘制管线编排——
+ * penService 桩测试（docs/06-engineering/testing-and-visual.md 覆盖率候选——覆盖率 3%）：绘制管线编排——
  * 起笔建模型 / 60ms 采样节流 / 收笔边界（单点删 vs 成笔 stopCapturing）/
  * drawingId 生命周期。stub 模式照 plainTextKernel 先例（捕获 handlers +
  * engine/history stub + fake timers 驱动节流窗口）。

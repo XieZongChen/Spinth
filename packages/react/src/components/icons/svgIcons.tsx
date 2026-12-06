@@ -36,7 +36,7 @@ export const svgIcon = (draw: ReactNode): SvgIconCmp =>
  *  时序图件 / 符号控件——造型与 core lineMath 绘制语义一致。与 lucide 表合并成
  *  完整注册表的是 Icon.tsx。 */
 export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
-  // 时序图（specs/sequence-diagram §8.1）：两个参与者头框 + 竖直虚线轴 + 一条
+  // 时序图（docs/04-widgets-and-diagrams/sequence-diagram.md）：两个参与者头框 + 竖直虚线轴 + 一条
   // 消息箭头——静态示意，与画布生命线（头框 + 虚线轴）同语义
   sequence: svgIcon(
     <>
@@ -48,7 +48,7 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <path d="M13 10.8 L15.8 13 L13 15.2" />
     </>,
   ),
-  // 类图 / ER（specs/uml-er §5.1）：三栏类框——与 COMPARTMENT 的标题/属性/方法
+  // 类图 / ER（docs/04-widgets-and-diagrams/uml-class-and-er.md）：三栏类框——与 COMPARTMENT 的标题/属性/方法
   // 分区同语义
   uml: svgIcon(
     <>
@@ -58,7 +58,7 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <line x1="9" y1="9" x2="9" y2="15" />
     </>,
   ),
-  // 时序图消息三类（specs/sequence-diagram §4.3）：两条虚线轴 + 一条消息，图标区分
+  // 时序图消息三类（docs/04-widgets-and-diagrams/sequence-diagram.md）：两条虚线轴 + 一条消息，图标区分
   // 箭头形态——实心 / 开放 / 虚线（与落库的 endArrow / dashed 预设同语义）
   'sequence-message-sync': svgIcon(
     <>
@@ -84,14 +84,14 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <path d="M15.8 8.8 L19.2 12 L15.8 15.2" />
     </>,
   ),
-  // 激活条（specs/sequence-diagram §3.6）：虚线轴 + 贴轴的窄条——与画布上的条同语义
+  // 激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：虚线轴 + 贴轴的窄条——与画布上的条同语义
   'sequence-activation': svgIcon(
     <>
       <line x1="12" y1="2.5" x2="12" y2="21.5" strokeDasharray="2.5 2.5" />
       <rect x="9.5" y1="7.5" width="5" height="9" fill="currentColor" />
     </>,
   ),
-  // 分隔线（specs/sequence-diagram §6.2）：一条两端自由的横向虚线（else 分隔）
+  // 分隔线（docs/04-widgets-and-diagrams/sequence-diagram.md）：一条两端自由的横向虚线（else 分隔）
   'sequence-divider': svgIcon(
     <>
       <line x1="2.5" y1="12" x2="21.5" y2="12" strokeDasharray="3 2.4" />
@@ -125,7 +125,7 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <path d="M17 8 L21.5 12 L17 16 L12.5 12 Z" fill="currentColor" stroke="none" />
     </>,
   ),
-  // 4.6 UML/ER 箭头族（specs/uml-er.md §2.2）：空心三角/菱形只描边，ER 短杠/
+  // 4.6 UML/ER 箭头族（docs/04-widgets-and-diagrams/uml-class-and-er.md）：空心三角/菱形只描边，ER 短杠/
   // 鸦爪/圆圈与画布几何同语义；线条量级与既有 4 个箭头图标一致
   'arrow-hollow-triangle': svgIcon(
     <>
@@ -151,7 +151,7 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
       <path d="M21 12 L14.6 7.8 L7.2 12 L14.6 16.2 Z" />
     </>,
   ),
-  // BPMN 消息流起点（specs/bpmn.md §2.3）：左线接到圆前缘，圆内不穿线
+  // BPMN 消息流起点（docs/04-widgets-and-diagrams/bpmn.md）：左线接到圆前缘，圆内不穿线
   'arrow-hollow-circle': svgIcon(
     <>
       <line x1="3" y1="12" x2="12" y2="12" />
@@ -202,7 +202,7 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
     </>,
   ),
   'shape-stadium': svgIcon(<rect x="3" y="7" width="18" height="10" rx="5" />),
-  // 符号（specs/symbol-widget §6.4/§6.5）：工具入口「图标 + 标签线」示意；
+  // 符号（docs/04-widgets-and-diagrams/symbols-and-network.md）：工具入口「图标 + 标签线」示意；
   // 13 个种类简笔与画布 48 视方资产同语义（DOM 侧不引 glyph SVG 字符串）
   symbol: svgIcon(
     <>
@@ -299,7 +299,7 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
     </>,
   ),
   'symbol-doc-folder': svgIcon(<path d="M3.5 6.5h6l2 2.5h9v9.5h-17Z" />),
-  // BPMN 事件/网关（specs/bpmn.md §2.1）：与 48 视方资产同语义——事件圆环粗细
+  // BPMN 事件/网关（docs/04-widgets-and-diagrams/bpmn.md）：与 48 视方资产同语义——事件圆环粗细
   // 区分起/中/止，网关菱形 + × / + / 空心圆区分排他/并行/包容
   'symbol-bpmn-start-event': svgIcon(<circle cx="12" cy="12" r="8" />),
   'symbol-bpmn-intermediate-event': svgIcon(

@@ -8,7 +8,7 @@ import {
 } from '../../../platform/dataEngine/dbProvider';
 import { listDocDbs } from '../../helpers/projectFileFixtures';
 
-/** createDocFromSnapshot（docs/20 §5.4）：一次性创建新文档库的最小写入面 */
+/** createDocFromSnapshot（docs/02-data-and-storage/project-file.md）：一次性创建新文档库的最小写入面 */
 
 describe('createDocFromSnapshot', () => {
   it('新库写入一条全量 update + 一条审计；DbProvider.attach 能恢复', async () => {

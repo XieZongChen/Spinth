@@ -1,5 +1,5 @@
 /**
- * 安全区 inset 读取（specs/a11y-closeout §7.4）：经 index.css 的
+ * 安全区 inset 读取（docs/05-ui-and-platform/typography-and-a11y.md）：经 index.css 的
  * --spinth-safe-* 自定义属性包一层 env()——E2E 无法伪造 env()，但可以
  * page.addStyleTag 覆盖这层变量，从而在 CI 里真实断言安全区行为。
  * 任何解析失败一律 0：默认桌面 0 时布局与无安全区完全一致（M1 护栏），

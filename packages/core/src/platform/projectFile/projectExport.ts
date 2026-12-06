@@ -1,5 +1,5 @@
 /**
- * 项目导出编排（docs/20 §6，纯读）：只读 Y.Doc 与 AssetStore，不写 Yjs、
+ * 项目导出编排（docs/02-data-and-storage/project-file.md，纯读）：只读 Y.Doc 与 AssetStore，不写 Yjs、
  * 不产生 undo。快照后用户继续编辑不影响本次导出——内容寻址资产不可变，
  * Yjs 状态快照取自单一时点。
  */

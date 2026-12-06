@@ -4,14 +4,14 @@ import { Disposable } from '../../base/disposable';
 import type { CursorMode, ISelectorService, IViewportService } from '../../types';
 
 /**
- * 协同在线状态（docs/10 §3）：
+ * 协同在线状态（docs/01-architecture/collaboration-boundary.md）：
  * - 本地：curPos$/cursorMode$/selected$ 聚合 → awareness.setLocalState 合并写
  *   （光标位置 80ms 节流——viewport curPos$ 已节流，这里直接透传）。
  * - 远端：awareness 'change' 事件 → peers$（Map<clientId, state>，整体替换引用）。
  * - 瞬态通道铁律：不落盘、不进 undo、断线即焚；禁止传业务数据。
  */
 
-/** peer 色板（docs/10 §3，脱敏替代） */
+/** peer 色板（docs/01-architecture/collaboration-boundary.md，脱敏替代） */
 export const PEER_COLORS = [
   '#f5484d',
   '#f2a93b',
@@ -32,7 +32,7 @@ export interface IAwarenessState {
   cursorMode: CursorMode;
   cursorPos: { x: number; y: number } | null;
   selectedWidgetIds: string[];
-  /** 脑图节点级选中（4.9，docs/11 §0 修订）：所属图 id 由 selectedWidgetIds
+  /** 脑图节点级选中（4.9，docs/04-widgets-and-diagrams/tree-diagrams.md 修订）：所属图 id 由 selectedWidgetIds
    *  承载，此字段为选中节点 id（null = 整图选中/无节点选中） */
   mindNodeId: string | null;
 }
@@ -54,7 +54,7 @@ export class AwarenessService extends Disposable {
   ) {
     super();
     this.awareness = awareness;
-    // 选色：随机起点取「未被占用」的第一个（规避多端同时上线竞态，docs/10 §3）
+    // 选色：随机起点取「未被占用」的第一个（规避多端同时上线竞态，docs/01-architecture/collaboration-boundary.md）
     const occupied = new Set(
       [...awareness.getStates().values()].map((s) => (s as { userColor?: string }).userColor),
     );
@@ -82,7 +82,7 @@ export class AwarenessService extends Disposable {
 
     // 种子快照：构造可能晚于连接建立（BoardSDK 初始化的 PIXI await 期间，
     // 本地 server 的 awareness 快照已到达并触发过 'change'）——只等事件会
-    // 漏掉全部已在线 peer，「后加入端初始 peers 为空」（docs/10 §8 已知遗留，
+    // 漏掉全部已在线 peer，「后加入端初始 peers 为空」（docs/01-architecture/collaboration-boundary.md 已知遗留，
     //  定位：根因在客户端订阅时序而非 server 下发）。过滤自身与
     // 无 userId 的状态（与服务端快照过滤同口径）
     const seeded = new Map<number, IAwarenessState>();

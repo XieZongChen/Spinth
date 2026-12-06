@@ -4,7 +4,7 @@ import type { RichTextEditor } from './richTextEditor';
 export type RichTextEditorCtor = typeof RichTextEditor;
 
 /**
- * 富文本内核加载器（docs/17 §3.1）：`richTextEditor` 模块不在启动图里，运行时
+ * 富文本内核加载器（docs/03-render-and-interaction/text-and-editing.md）：`richTextEditor` 模块不在启动图里，运行时
  * 按需加载。TipTap 及其依赖因此拆成独立 chunk，`index.html` 不预加载它。
  */
 export interface IRichTextEditorLoader {

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 /**
- * DEV 调试入口统一读取器（specs/runtime-narrowing §3.8）：
+ * DEV 调试入口统一读取器（docs/01-architecture/overview.md）：
  * 只回快照字段（可结构化克隆的部分）；四个逃生口（engine / viewport /
  * assetStore / lastAssetMaintenance）是不可枚举 getter，序列化不保证带上——
  * 须在各自 evaluate 内直读 `__spinthDebug.__debug.<name>` 并只返回标量，

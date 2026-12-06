@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as spinth from '../../index';
 
 /**
- * 包入口公开导出冻结（specs/tree-diagrams §11.2 /）：1.0 是公开 API
+ * 包入口公开导出冻结（docs/04-widgets-and-diagrams/tree-diagrams.md /）：1.0 是公开 API
  * 基线，重构（目录迁移/改名）不得删改旧符号的可用性与形状——误删即此处红，
  * 防止「编译期没引用方、运行时宿主还在用」的静默破坏。
  */

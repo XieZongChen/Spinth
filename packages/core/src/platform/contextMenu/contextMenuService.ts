@@ -4,7 +4,7 @@ import type { ISelectorService, IViewportService, IVmEngineService, CursorMode }
 import type { IRect } from '../../common/geometry';
 import { unionRects } from '../../common/geometry';
 import { isEditableTarget } from '../keyboard/shortcuts';
-/** 右键菜单状态（docs/09 §2 由 contextMenu 服务驱动 UI） */
+/** 右键菜单状态（docs/03-render-and-interaction/clipboard-and-shortcuts.md 由 contextMenu 服务驱动 UI） */
 export interface IContextMenuState {
   show: boolean;
   /** 屏幕坐标 */
@@ -13,10 +13,10 @@ export interface IContextMenuState {
   /** 有选中 = 元素菜单；无 = 画布菜单 */
   onWidget: boolean;
   canPaste: boolean;
-  /** 「清理悬空连线」可用（specs/flowchart-closeout §7.6）：有断头线才亮；
+  /** 「清理悬空连线」可用（docs/04-widgets-and-diagrams/flowchart.md）：有断头线才亮；
    *  只读分支恒 false（写命令菜单项禁用，命令层另有一层守卫） */
   canPrune: boolean;
-  /** 「移出容器」可用（specs/container-frame §5.3）：选中集存在 parentId；
+  /** 「移出容器」可用（docs/04-widgets-and-diagrams/containers-and-frames.md）：选中集存在 parentId；
    *  只读分支恒 false（detachSelection 命令层另有 editable$ 守卫） */
   canDetach: boolean;
 }
@@ -42,14 +42,14 @@ export class ContextMenuService extends Disposable {
     private vmEngine: IVmEngineService,
     private hasClipboard: () => boolean,
     private modeGuard: () => CursorMode,
-    /** 收口内联编辑会话（组合根注入 editingService.exitActive；specs/a11y-closeout
+    /** 收口内联编辑会话（组合根注入 editingService.exitActive；docs/05-ui-and-platform/typography-and-a11y.md
      *  §5.3——画布右键会命中「点已选中件进编辑」路径异步开出编辑器，其挂载
      *  焦点会抢走菜单首项聚焦；开菜单 = 语境切换，先 flush 尾字收口） */
     private exitEdit: () => void = () => {},
-    /** 断头线计数（specs/flowchart-closeout §7.6）：菜单项禁用态判定——
+    /** 断头线计数（docs/04-widgets-and-diagrams/flowchart.md）：菜单项禁用态判定——
      *  组合根注入 countDanglingLines(vm+engine 扫描)；缺省 0 = 恒禁用 */
     private countDangling: () => number = () => 0,
-    /** 「移出容器」可用判定（specs/container-frame §5.3）：组合根注入
+    /** 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）：组合根注入
      *  frame.canDetachSelection；缺省 false = 恒禁用（桩环境零行为差） */
     private canDetachSelection: () => boolean = () => false,
   ) {
@@ -67,7 +67,7 @@ export class ContextMenuService extends Disposable {
       if (this.modeGuard() !== 'cursor') return;
       // 画布右键 = 语境切换：先收口可能因命中已选中件而开启的内联编辑（§5.3）
       this.exitEdit();
-      // 只读降级（docs/21 §4）：右键是 DOM 事件，不经 viewport 指针闸门——
+      // 只读降级（docs/02-data-and-storage/multi-tab-and-readonly.md）：右键是 DOM 事件，不经 viewport 指针闸门——
       // 此处必须自守：不建选区（选区会把 ActionBar 整条带进只读画布）、
       // 不出元素菜单、粘贴恒不可用；菜单仍打开，只留读操作（导出/适应屏幕）
       if (!this.viewport.editable$.value) {
@@ -121,7 +121,7 @@ export class ContextMenuService extends Disposable {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') this.close();
     };
-    // 键盘打开（specs/a11y-closeout §5.6）：Shift+F10 / Menu 键走原生 capture
+    // 键盘打开（docs/05-ui-and-platform/typography-and-a11y.md）：Shift+F10 / Menu 键走原生 capture
     // 监听，不塞进 hotkeys——ContextMenu 键名在 hotkeys-js 的映射不可靠，且
     // capture 相先于菜单自身的 keydown（菜单打开后的方向键不经过这里）
     const onKeyOpen = (e: KeyboardEvent): void => {
@@ -146,9 +146,9 @@ export class ContextMenuService extends Disposable {
   }
 
   /**
-   * 键盘打开（specs/a11y-closeout §5.6）：锚点推导而非指针位置——
+   * 键盘打开（docs/05-ui-and-platform/typography-and-a11y.md）：锚点推导而非指针位置——
    * 1. 只读 → 页面包络中心的屏幕坐标，画布菜单（onWidget=false、canPaste 恒
-   *    false，与右键只读分支同语义 docs/21 §4）；
+   *    false，与右键只读分支同语义 docs/02-data-and-storage/multi-tab-and-readonly.md）；
    * 2. 可写有选中 → 选中外接矩形中心（worldToClient——DOM 浮层坐标语义），
    *    元素菜单、canPaste 同源 hasClipboard；
    * 3. 可写无选中 → 页面包络中心，画布菜单。

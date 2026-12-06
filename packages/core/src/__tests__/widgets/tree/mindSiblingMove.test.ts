@@ -25,7 +25,7 @@ function harness() {
     }
     root.set('children', kids);
   });
-  // TreeMapModel 的 yData 是 widget 级 Y.Map（root 是其字段——docs/11 §2）；
+  // TreeMapModel 的 yData 是 widget 级 Y.Map（root 是其字段——docs/04-widgets-and-diagrams/tree-diagrams.md）；
   // 脱离文档的 Y.Map 读取无效——经 doc 集成 map
   const yData = yDoc.getMap('w');
   yData.set('root', root);

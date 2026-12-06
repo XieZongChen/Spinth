@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * roving autoFocus 定点单测（specs/a11y-closeout §13.5-9）：一次性标记 +
+ * roving autoFocus 定点单测（docs/05-ui-and-platform/typography-and-a11y.md）：一次性标记 +
  * 容器清空重置的「重渲染不抢焦点」行为——E2E 只覆盖「重开聚焦首项」，
  * ProjectMenu busy/warning 重渲染路径无人守。harness 与断言风格照
  * contextMenuProtocol.render.test.tsx（createRoot + act，零新依赖）。

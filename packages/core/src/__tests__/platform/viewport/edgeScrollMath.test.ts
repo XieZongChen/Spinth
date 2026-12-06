@@ -8,10 +8,10 @@ import {
   resolveEdgeScroll,
 } from '../../../platform/viewport/edgeScrollMath';
 
-/** 视口 1000×800 的基准尺寸（specs/edge-auto-scroll §7.1 用例共享） */
+/** 视口 1000×800 的基准尺寸（docs/03-render-and-interaction/selection-and-transform.md 用例共享） */
 const SIZE = { width: 1000, height: 800 };
 
-describe('edgeScrollMath 纯数学（specs/edge-auto-scroll T1-T10）', () => {
+describe('edgeScrollMath 纯数学（docs/03-render-and-interaction/selection-and-transform.md T1-T10）', () => {
   it('T1 中心区域 → 两轴速度为 0', () => {
     expect(resolveEdgeScroll({ x: 500, y: 400 }, SIZE)).toEqual({ x: 0, y: 0 });
     // 热区外沿恰好在边界上（d = ZONE）不算进热区

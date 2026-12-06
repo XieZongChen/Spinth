@@ -13,7 +13,7 @@ import {
   ROTATE_STEP,
 } from '../../../platform/rectEditor/rotateMath';
 
-/** 旋转数学（docs/05 §8；resizeMath/alignOps 同款不变量 + 幂等纪律） */
+/** 旋转数学（docs/03-render-and-interaction/selection-and-transform.md；resizeMath/alignOps 同款不变量 + 幂等纪律） */
 const PI = Math.PI;
 const closeTo = (a: number, b: number, eps = 1e-9): boolean => Math.abs(a - b) < eps;
 

@@ -25,7 +25,7 @@ import {
   isBpmnTaskKind,
 } from '../../../widgets/bpmn/bpmnOptions';
 
-/** BPMN 工具菜单/预设单源（specs/bpmn.md §4.1） */
+/** BPMN 工具菜单/预设单源（docs/04-widgets-and-diagrams/bpmn.md） */
 
 describe('BPMN 选项三组与视觉标识', () => {
   it('15 种 kind：事件/网关 6 + 任务/池 6 + 流 3', () => {

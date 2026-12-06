@@ -13,9 +13,9 @@ export interface ITextCommitDeps {
   readonly vmEngine: IVmEngineService;
 }
 
-/** 编辑落库 + 高度自适应（docs/07 §7 autoHeight——自原 flushWrite 迁入，
+/** 编辑落库 + 高度自适应（docs/03-render-and-interaction/text-and-editing.md autoHeight——自原 flushWrite 迁入，
  *  34ms 节流已归 EditingService；测高随 per-实例字号与 marks 宽度）。
- *  SHAPE 走 autoHeight 分流（docs/17 §6 四点拍板） */
+ *  SHAPE 走 autoHeight 分流（docs/03-render-and-interaction/text-and-editing.md 四点拍板） */
 export function commitTextEdit(
   deps: ITextCommitDeps,
   id: string,
@@ -25,7 +25,7 @@ export function commitTextEdit(
   const model = deps.engine.getModelById(id);
   const vm = deps.vmEngine.getVmById(id);
   if (!model || !vm) return;
-  // SYMBOL（specs/symbol-widget §5.3）：落库是纯文本——HTML→纯文本→连续空白
+  // SYMBOL（docs/04-widgets-and-diagrams/symbols-and-network.md）：落库是纯文本——HTML→纯文本→连续空白
   // 折一空格→trim→截 64 字素；只写 label 不改几何（无 autoHeight），空串合法
   if (vm.type === 'SYMBOL') {
     // 段落感知降级：htmlToPlainText 的 textContent 段间无分隔（多段粘贴粘连），
@@ -39,7 +39,7 @@ export function commitTextEdit(
   if (vm.type !== 'SHAPE') {
     const m = measureDoc(
       {
-        // marks 渲染（docs/17 §4 刀 3）：测高与渲染同源输入（bold 参与宽度）
+        // marks 渲染（docs/03-render-and-interaction/text-and-editing.md 刀 3）：测高与渲染同源输入（bold 参与宽度）
         paragraphs: htmlToDoc(html),
         // 数据矩形：测高输入与渲染折行输入（next.width）同源——
         // getBounds 是旋转世界 AABB，θ≠0 时宽高失真且 SHAPE「只撑不缩」地板
@@ -62,7 +62,7 @@ export function commitTextEdit(
     }
     return;
   }
-  // SHAPE（docs/17 §6 autoHeight）：空文本归一空串（与 LINE 同语义）；关着的
+  // SHAPE（docs/03-render-and-interaction/text-and-editing.md autoHeight）：空文本归一空串（与 LINE 同语义）；关着的
   // （autoHeight === false，手动缩放解除）或**空文本**只落 text——空段一行
   // 的公式下限（rect 54）会把矮形状无文字也撑高（实测：36 高短形在「单击
   // 已选中进编辑 → 拖角 blur flush」路径被撑到 54 且覆盖 resize 结果）。

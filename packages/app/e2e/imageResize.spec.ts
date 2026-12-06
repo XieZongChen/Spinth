@@ -1,4 +1,4 @@
-/** IMAGE 手柄缩放 E2E：按住 Shift 锁定宽高比（能力位 keepRatio，docs/05 §4.4）。
+/** IMAGE 手柄缩放 E2E：按住 Shift 锁定宽高比（能力位 keepRatio，docs/03-render-and-interaction/selection-and-transform.md）。
  *  普通拖拽自由缩放（现状不变） */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';

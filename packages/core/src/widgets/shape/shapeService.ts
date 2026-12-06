@@ -9,13 +9,13 @@ import type {
   IViewportService,
 } from '../../types';
 
-/** 单击创建默认尺寸 / 拖拽创建（docs/04 §2 Service 交互层）；三段流在基类 */
+/** 单击创建默认尺寸 / 拖拽创建（docs/04-widgets-and-diagrams/widget-system.md Service 交互层）；三段流在基类 */
 const DEFAULT_WIDTH = 120;
 const DEFAULT_HEIGHT = 80;
 /** 拖拽草稿的最小边（视觉规格） */
 const MIN_SIZE = 8;
 
-/** 四型选项单源（docs/04 §2 形状默认型小节）：工具坞常驻二级菜单与 ActionBar
+/** 四型选项单源（docs/04-widgets-and-diagrams/widget-system.md 形状默认型小节）：工具坞常驻二级菜单与 ActionBar
  *  shapeType 切换 popover 共用——icon = @spinth/react Icon 语义名 */
 export const SHAPE_TYPE_OPTIONS: IActionBarOption[] = [
   { id: 'rect', label: '矩形', icon: 'shape-rect' },
@@ -40,7 +40,7 @@ export const SHAPE_TYPE_OPTIONS: IActionBarOption[] = [
   { id: 'off-page', label: '页连接', icon: 'shape-off-page' },
 ];
 
-/** 任务 / 子流程角标选项（specs/bpmn.md §2.2）：仅在已有 badge 的 round-rect
+/** 任务 / 子流程角标选项（docs/04-widgets-and-diagrams/bpmn.md）：仅在已有 badge 的 round-rect
  *  显示；id 'none' 是 ActionBar 哨兵，styleCommands 转写为 badge: undefined。
  *  短文本选项（2 字）适配 28px 面板按钮，且天然无重复图标 */
 export const SHAPE_BADGE_OPTIONS: IActionBarOption[] = [
@@ -89,7 +89,7 @@ export class ShapeService extends DragCreateServiceBase {
       shapeType: this.defaultType,
       color: '#e8f0fb',
       borderStyle: 'solid',
-      // 文字撑高形状（docs/17 §6 autoHeight 隐式默认开；engine.add 不跑 zod
+      // 文字撑高形状（docs/03-render-and-interaction/text-and-editing.md autoHeight 隐式默认开；engine.add 不跑 zod
       // parse，须显式传——老文档 undefined 消费侧 ?? true 同语义）
       autoHeight: true,
       // 几何（DataProcessor 拆到 yRect）

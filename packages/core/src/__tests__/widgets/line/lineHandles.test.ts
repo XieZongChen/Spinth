@@ -9,7 +9,7 @@ import {
   type IPt,
 } from '../../../widgets/line/route/lineMath';
 
-describe('slideSegment 段滑移（docs/08 §10 waypoint）', () => {
+describe('slideSegment 段滑移（docs/03-render-and-interaction/connectors-and-routing.md waypoint）', () => {
   it('水平中段沿法向平移：拐点更新、其余点不动', () => {
     const pts = [
       { x: 0, y: 100 },
@@ -53,7 +53,7 @@ describe('slideSegment 段滑移（docs/08 §10 waypoint）', () => {
   });
 });
 
-describe('majorSegments 主段过滤（docs/08 §10——短段胶囊贴端点手柄）', () => {
+describe('majorSegments 主段过滤（docs/03-render-and-interaction/connectors-and-routing.md——短段胶囊贴端点手柄）', () => {
   it('短段（<60/scale）与零长段一并过滤；index = 真实段号', () => {
     const pts = [
       { x: 0, y: 0 },
@@ -268,7 +268,7 @@ describe('slideSegment 首末段（两档：长段拆几字形保正交 / 短段
   });
 });
 
-describe('branchSlotOffset 交替落位槽位（docs/08 §10，参考视频）', () => {
+describe('branchSlotOffset 交替落位槽位（docs/03-render-and-interaction/connectors-and-routing.md，参考视频）', () => {
   it('槽位交替：n=1 → -1、n=2 → +1、n=3 → -2、n=4 → +2（负侧 = 水平上方/垂直左方）', () => {
     const perp = 200; // stride = 200 + 70 = 270（整卡位 + 净间隙）
     expect(branchSlotOffset(1, perp)).toBe(-270);

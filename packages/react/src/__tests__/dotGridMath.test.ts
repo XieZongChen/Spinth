@@ -8,7 +8,7 @@ import {
 } from '../components/dotGridMath';
 
 /**
- * DotGrid 网格数学（docs/03 §6）——本组件的对齐 bug 曾靠浏览器相位对比才能验证，
+ * DotGrid 网格数学（docs/03-render-and-interaction/render-engine.md）——本组件的对齐 bug 曾靠浏览器相位对比才能验证，
  * 抽纯函数后回归常驻（质量护栏补强）。
  */
 

@@ -15,7 +15,7 @@ const UNDO_STACK_WARN_DEPTH = 1000;
 const UNDO_STACK_WARN_INTERVAL = 500;
 
 /**
- * 撤销重做（docs/10 §5）。
+ * 撤销重做（docs/01-architecture/collaboration-boundary.md）。
  *
  * 假 op 防护（实测修正后的双层）：
  * 1. origin 纪律（静态）：ws/db/replay 的 update 均携带非 null origin，
@@ -25,7 +25,7 @@ const UNDO_STACK_WARN_INTERVAL = 500;
  *    监听 afterTransaction 标记「remote 且 origin=null」的异常事务，
  *    若其紧随 stack-item-added 入栈则截掉该 item。
  *    （原方案的 rect observe 收窄为通用事务判定：污染不限于 rect 写法。）
- * 另：DataProcessor/yRectSet 的写前 diff 消除本地同值假 op（docs/02 §4）。
+ * 另：DataProcessor/yRectSet 的写前 diff 消除本地同值假 op（docs/02-data-and-storage/data-engine.md）。
  */
 export class HistoryService extends Disposable implements IHistoryService {
   private um: Y.UndoManager | null = null;
@@ -73,7 +73,7 @@ export class HistoryService extends Disposable implements IHistoryService {
     }
   };
 
-  /** 长会话监控计数（docs/16 §6）：自上次达到阈值以来新增的栈项数 */
+  /** 长会话监控计数（docs/03-render-and-interaction/performance.md）：自上次达到阈值以来新增的栈项数 */
   private stackItemsSinceWarn = 0;
 
   private onStackChanged = (): void => {
@@ -82,7 +82,7 @@ export class HistoryService extends Disposable implements IHistoryService {
   };
 
   /**
-   * 长会话内存监控（docs/16 §6）：Y.UndoManager 无外部修剪 API
+   * 长会话内存监控（docs/03-render-and-interaction/performance.md）：Y.UndoManager 无外部修剪 API
    * （仅 clear() = 丢全部撤销，不可用）——撤销栈随会话单调增长，内存有界性
    * 依赖「会话结束即重建」。行业参照：部分桌面编辑器会话内不限步数、仅受内存
    * 约束；部分默认 50、上限 1000；办公软件硬上限 100 级。spinth 采用会话内

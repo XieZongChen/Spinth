@@ -3,7 +3,7 @@ import { readSafeInsets, spinthCommands, useSpinthStore } from '@spinth/react';
 import { StoragePanel } from './StoragePanel';
 
 /**
- * 顶栏保存状态入口（docs/02 §6.1 / docs/12）：已保存/保存中/保存失败三态 +
+ * 顶栏保存状态入口（docs/02-data-and-storage/data-engine.md / docs/05-ui-and-platform/ui-layer.md）：已保存/保存中/保存失败三态 +
  * 点击打开本地存储面板。不新增顶栏控件位（D3）——替换原保存状态 span。
  * 面板 fixed 定位 + 视口 clamp（同 ProjectMenu），390px 不挤压顶栏。
  */

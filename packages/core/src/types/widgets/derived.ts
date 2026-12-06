@@ -1,6 +1,6 @@
 import { WIDGET_REGISTRY, type WidgetFamily } from './capabilities';
 
-/** family === 'tree' 的类型集（编译期从注册表派生，specs/tree-diagrams D1）：
+/** family === 'tree' 的类型集（编译期从注册表派生，docs/04-widgets-and-diagrams/tree-diagrams.md D1）：
  *  引擎判定单源——注册表加树类型而此处不覆盖会在 TREE_KINDS 编译锁处红 */
 export type TreeWidgetType = {
   [K in keyof typeof WIDGET_REGISTRY]: (typeof WIDGET_REGISTRY)[K]['family'] extends 'tree'

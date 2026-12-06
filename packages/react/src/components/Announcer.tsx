@@ -3,7 +3,7 @@ import { useSpinthStore } from '../store/spinthStore';
 import { announcementFor, type IAnnouncementSnapshot } from '../a11y/announcement';
 
 /**
- * 状态播报器（specs/a11y-closeout §8.3，W4）：**唯一** polite live region
+ * 状态播报器（docs/05-ui-and-platform/typography-and-a11y.md，W4）：**唯一** polite live region
  * （sr-only 常驻——live region 必须先于内容存在才能播报）。订阅 store 六字段
  * → announcementFor 差分 → 200ms 防抖合并（连续选中变化只播末次）；同一文案
  * 重复时先清空再置入（部分 AT 对相同文本不重播）。唯一播报源（D9）：

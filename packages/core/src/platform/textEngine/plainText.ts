@@ -3,12 +3,12 @@
  * EditingService 判空文本与渲染降级共用——platform 层不得反向 import widgets）。
  */
 
-/** 解析缓存（docs/16 ⑧，docs/07 §9 债 1）：几何变化触发的重渲染 text 不变，
+/** 解析缓存（docs/03-render-and-interaction/performance.md ⑧，docs/03-render-and-interaction/text-and-editing.md 债 1）：几何变化触发的重渲染 text 不变，
  *  DOMParser 解析重复率极高——LRU 上限 500。 */
 const PLAIN_CACHE_MAX = 500;
 const plainCache = new Map<string, string>();
 
-/** 文本模型为段落文本，样式 marks 后续接入（docs/17 §7 范围红线） */
+/** 文本模型为段落文本，样式 marks 后续接入（docs/03-render-and-interaction/text-and-editing.md 范围红线） */
 export function htmlToPlainText(html: string): string {
   const hit = plainCache.get(html);
   if (hit !== undefined) return hit;

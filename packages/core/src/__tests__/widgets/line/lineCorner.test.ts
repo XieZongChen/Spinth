@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { moveCorner } from '../../../widgets/line/handles/lineHandles';
 
 /**
- * 拐点拖拽纯函数（specs/flowchart-closeout §6.4/§10，G-11）：
+ * 拐点拖拽纯函数（docs/04-widgets-and-diagrams/flowchart.md，G-11）：
  * 相邻段保持轴对齐（同 X/Y 连续邻居同步）、首末锚点段不动。
  */
 

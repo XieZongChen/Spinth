@@ -1,5 +1,5 @@
 /**
- * 按需渲染调度（规格见 docs/03 §3）。
+ * 按需渲染调度（规格见 docs/03-render-and-interaction/render-engine.md）。
  *
  * 全局脏计数：任何视觉变化尾部调用 markRender()；
  * BoardApplication 的 rAF 循环比对计数，变了才真正 app.render()——静止时零 GPU 消耗。

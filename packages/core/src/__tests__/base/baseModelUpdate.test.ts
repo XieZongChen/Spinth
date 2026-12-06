@@ -6,7 +6,7 @@ import { ServiceRegistry, token, type Token } from '../../platform/registry/serv
 import { ShapeModel } from '../../widgets/shape/shapeModel';
 import type { IBaseModel, IWidgetData } from '../../types';
 
-/** BaseModel.update 局部校验（docs/16 §3，4.8 P1）：只 pick+parse 变更键 */
+/** BaseModel.update 局部校验（docs/03-render-and-interaction/performance.md，4.8 P1）：只 pick+parse 变更键 */
 describe('BaseModel.update 局部校验', () => {
   function makeModel() {
     const registry = new ServiceRegistry();

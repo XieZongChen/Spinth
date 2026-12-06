@@ -1,5 +1,5 @@
 /**
- * 文字默认色主题（docs/17 挂账清理 C2）：core 渲染色的 light/dark 两套默认值。
+ * 文字默认色主题（docs/03-render-and-interaction/text-and-editing.md 挂账清理 C2）：core 渲染色的 light/dark 两套默认值。
  * 环境级纯值状态（同 document 语言属性），非服务单例——「禁全局单例」铁律针对
  * 服务/依赖（构造环与隐式依赖），主题是所有渲染路径都要读的横切环境值，经
  * BoardSDK.setTheme 由 app 壳显式注入（theme.ts 的 applyTheme 时机）。

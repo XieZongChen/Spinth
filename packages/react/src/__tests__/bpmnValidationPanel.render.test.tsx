@@ -33,7 +33,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('BpmnValidationPanel（specs/bpmn.md §4.2）', () => {
+describe('BpmnValidationPanel（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   it('0 条：role=status 通过条 + 关闭发 clear-validation', () => {
     const cmd = vi.spyOn(spinthCommands, 'setDefaultToolOption');
     setValidation(JSON.stringify({ issues: [], checkedAt: Date.now() }));

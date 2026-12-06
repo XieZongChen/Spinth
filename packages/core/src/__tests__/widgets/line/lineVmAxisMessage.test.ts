@@ -5,7 +5,7 @@ import type { IAxisAnchor, IBaseModel, ISequenceLookup, LineData } from '../../.
 import type { IRect } from '../../../common/geometry';
 
 /**
- * LineVm 的轴消息语义（specs/sequence-diagram §4.5）：isAxisMessage 探针
+ * LineVm 的轴消息语义（docs/04-widgets-and-diagrams/sequence-diagram.md）：isAxisMessage 探针
  * （render 时按锚定字段重算）、拖线身只动 y 的预览、松手一次写
  * { startPort, endPort, points }。普通线的四覆写仍是空操作。
  * 夹具：消息 M 从轴 A（x=260，y 136…620）到轴 B（x=640，y 136…420），

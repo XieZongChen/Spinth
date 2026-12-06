@@ -1,4 +1,4 @@
-/** 对齐锚定线跟随 E2E（docs/05 §4.3/§8）：对齐/拖拽/宿主根增高并入同撤销项 */
+/** 对齐锚定线跟随 E2E（docs/03-render-and-interaction/selection-and-transform.md）：对齐/拖拽/宿主根增高并入同撤销项 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {
@@ -99,7 +99,9 @@ test('锚定线跟随宿主：对齐后自动重路由，undo 一步形状与线
   expect(ptsUndone.every((p, i) => close(p[1]!, ptsBefore[i]![1]!, 0.05))).toBe(true);
 });
 
-test('拖拽松手：锚定线跟随并入同一撤销项（docs/05 §4.3 挂账销账）', async ({ page }) => {
+test('拖拽松手：锚定线跟随并入同一撤销项（docs/03-render-and-interaction/selection-and-transform.md 挂账销账）', async ({
+  page,
+}) => {
   const docId = `e2e-align-dragcommit-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -242,7 +244,9 @@ test('MIND_MAP 宿主根增高：锚定线跟随（微任务相）与文字编�
   ).toBe(true);
 });
 
-test('缩放松手：锚定线跟随并入同一撤销项（docs/05 §4.4 挂账销账）', async ({ page }) => {
+test('缩放松手：锚定线跟随并入同一撤销项（docs/03-render-and-interaction/selection-and-transform.md 挂账销账）', async ({
+  page,
+}) => {
   const docId = `e2e-align-resizecommit-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);

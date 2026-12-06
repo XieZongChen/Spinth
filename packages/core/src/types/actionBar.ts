@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// ActionBar schema v2（docs/12 §4/§5：选中浮动操作栏，schema 驱动动态渲染；
+// ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md：选中浮动操作栏，schema 驱动动态渲染；
 //  参考视频对齐——多级化：bar 一级只放「当前值图标 + ▾」单按钮，
 // 选项收进二级面板；文字提示收进 tooltip。segmented/color kind 退役）
 // ----------------------------------------------------------------------------
@@ -16,7 +16,7 @@ export interface IActionBarOption {
   icon?: string;
   /** 色块选项的 hex 渲染色 */
   swatch?: string;
-  /** 文本选项的显示字（字号档位等数字型值，docs/17 §4 per-实例排版） */
+  /** 文本选项的显示字（字号档位等数字型值，docs/03-render-and-interaction/text-and-editing.md per-实例排版） */
   text?: string;
   /** 选项点击会打开编辑会话（如 LINE 两端标签）：面板关闭但不回焦触发钮——
    *  回焦会 blur 刚建立的 plain 编辑器并立刻提交退出 */
@@ -24,7 +24,7 @@ export interface IActionBarOption {
 }
 
 export interface IActionBarItem {
-  /** 语义键：popover/toggle = updateSelectedStyle 的 patch 键；action = 动作 id（commands 层分发，docs/05 §7） */
+  /** 语义键：popover/toggle = updateSelectedStyle 的 patch 键；action = 动作 id（commands 层分发，docs/03-render-and-interaction/selection-and-transform.md） */
   id: string;
   kind: ActionBarItemKind;
   /** 控件中文文案（一级按钮 tooltip + aria-label） */
@@ -48,7 +48,7 @@ export interface IActionBarSchema {
   items: IActionBarItem[];
 }
 
-/** 脑图焦点节点 +/- 按钮定位源（docs/12 §4；bounds = canvas 局部坐标，同 ActionBar 语义） */
+/** 脑图焦点节点 +/- 按钮定位源（docs/05-ui-and-platform/ui-layer.md；bounds = canvas 局部坐标，同 ActionBar 语义） */
 export interface IMindAddButtonsState {
   bounds: { x: number; y: number; width: number; height: number };
   /** 根节点：左右均显示建子按钮、无同级/删除 */
@@ -61,7 +61,7 @@ export interface IMindAddButtonsState {
   slotRight: number;
 }
 
-/** 树形图族 + 按钮槽位（specs/tree-diagrams §8.5/§11.3）：槽位由 core
+/** 树形图族 + 按钮槽位（docs/04-widgets-and-diagrams/tree-diagrams.md）：槽位由 core
  *  按 kind/orientation 计算（屏幕坐标、未钳制——钳制是 react 层职责）；
  *  child 槽带逻辑侧（mind vertical 时 left=上、right=下；org 无侧） */
 export interface ITreeAddButtonsState {

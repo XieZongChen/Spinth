@@ -6,7 +6,7 @@ import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
 
-/** 文本控件数据层（docs/07）：内容为 TipTap HTML，几何自动随内容测量 */
+/** 文本控件数据层（docs/03-render-and-interaction/text-and-editing.md）：内容为 TipTap HTML，几何自动随内容测量 */
 export class TextModel extends BaseModel<TextData & IRect> {
   readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.TEXT.capabilities; // 注册表单源
 

@@ -1,4 +1,4 @@
-/** 连线创建 E2E（docs/08 §10）：line 工具悬停/创建/保持激活/预览跟随 */
+/** 连线创建 E2E（docs/03-render-and-interaction/connectors-and-routing.md）：line 工具悬停/创建/保持激活/预览跟随 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { lineProbe, createRect } from './helpers/widgetProbeE2e';
@@ -34,7 +34,7 @@ test('line 工具悬停对象显示四边连接点、移开消失', async ({ pag
 
   // 边缘容差（用户实测回归）：光标压在左连接点上（元素边**外** 3px）指示器
   // 不消失、最近点高亮 = left（JOINS 序 3）——严格 point-in-bounds 曾闪烁。
-  // 探针是世界坐标，mouse.move 是屏幕坐标——加画布偏移（坐标纪律 docs/15）
+  // 探针是世界坐标，mouse.move 是屏幕坐标——加画布偏移（坐标纪律 docs/06-engineering/testing-and-visual.md）
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
   const leftAnchor = p0.lineAnchors!.find(
     (a) => a.x === Math.min(...p0.lineAnchors!.map((q) => q.x)),
@@ -191,6 +191,6 @@ test('绘制中拖入目标元素触发指示器（端点吸附反馈）', async
 });
 
 // ---------------------------------------------------------------------------
-// （docs/08 §10）：选中形状 → 四向连接点常显 + 快捷按钮连线/quick-add；
+// （docs/03-render-and-interaction/connectors-and-routing.md）：选中形状 → 四向连接点常显 + 快捷按钮连线/quick-add；
 // 端点拖拽重锚定；解绑。交互为参考同款（选中驱动，非悬停驱动）。
 // ---------------------------------------------------------------------------

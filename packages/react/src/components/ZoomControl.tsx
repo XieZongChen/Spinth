@@ -2,8 +2,8 @@ import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { Icon } from './Icon';
 
-/** 缩放胶囊（docs/12 §4）：右下角悬浮，与工具坞同族表面（白胶囊 + 停靠投影）。
- *  三钮均带 aria-label（specs/a11y-closeout §8.4——title 回退的 AT 兼容面窄；
+/** 缩放胶囊（docs/05-ui-and-platform/ui-layer.md）：右下角悬浮，与工具坞同族表面（白胶囊 + 停靠投影）。
+ *  三钮均带 aria-label（docs/05-ui-and-platform/typography-and-a11y.md——title 回退的 AT 兼容面窄；
  *  适应屏幕钮的名称带当前百分比 = Name,Role,Value 的 value 面） */
 export function ZoomControl() {
   const pageScale = useSpinthStore((s) => s.pageScale);

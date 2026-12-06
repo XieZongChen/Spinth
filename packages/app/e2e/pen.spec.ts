@@ -1,4 +1,4 @@
-/** 画笔 E2E（4.10/1.9-1.10）：可拖可缩（CI 条件跳过——合成输入管线级塌缩，docs/15 §3）/手势取消 */
+/** 画笔 E2E（4.10/1.9-1.10）：可拖可缩（CI 条件跳过——合成输入管线级塌缩，docs/06-engineering/testing-and-visual.md）/手势取消 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe } from './helpers/widgetProbeE2e';
@@ -167,7 +167,7 @@ test('4.10 画笔可缩：拖选区角手柄 bbox 重映射变大', async ({ pag
 });
 
 // ---------------------------------------------------------------------------
-// 连线交互（docs/08 §10）：悬停连接点指示器 + 工具保持激活
+// 连线交互（docs/03-render-and-interaction/connectors-and-routing.md）：悬停连接点指示器 + 工具保持激活
 
 test('1.9/1.10 手势取消面：pen 拖拽中 pointercancel 不留孤儿笔；拖拽中切工具选区框回位', async ({
   page,

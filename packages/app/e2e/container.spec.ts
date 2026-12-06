@@ -1,4 +1,4 @@
-/** 容器 / Frame E2E（specs/container-frame §8.2）：创建即归属/拖动带子/拖出
+/** 容器 / Frame E2E（docs/04-widgets-and-diagrams/containers-and-frames.md）：创建即归属/拖动带子/拖出
  *  脱离/拖入归属/删除级联/容器在子之下。断言走 __spinthDebug.__debug 探针
  *  （世界坐标）；指针坐标 = 世界 + 顶栏 44。容器经 dev 注入 engine.add 搭建
  *  （network.spec 先例）——容器工具快捷键 C 与拖拽创建在 P3 批接入后另补
@@ -509,7 +509,7 @@ test('C-9 框选口径：全含容器入选且子元素剔除；半含容器不�
 });
 
 test('C-1 拖拽创建与标题编辑：落库选中回 cursor；标题一步 undo 回空', async ({ page }) => {
-  // 工具快捷键 C（specs/container-frame §4.12）
+  // 工具快捷键 C（docs/04-widgets-and-diagrams/containers-and-frames.md）
   await page.keyboard.press('c');
   await expect
     .poll(() =>

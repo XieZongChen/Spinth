@@ -57,7 +57,7 @@ function getGlyphContext(kind: string): GraphicsContext | null {
 const PLACEHOLDER_MARK_SIZE = 18;
 
 /**
- * 符号控件视图层（specs/symbol-widget §7.1）：root（pivot 中心）→
+ * 符号控件视图层（docs/04-widgets-and-diagrams/symbols-and-network.md）：root（pivot 中心）→
  * glyphLayer（共享 context 的 Graphics，tint 着色 + contain 适配）+
  * labelDisplay（标签带内居中的 DocDisplay，颜色独立于父容器 tint）。
  * 重绘守卫：symbol/label/color/width/height/主题版本/_textEditing；

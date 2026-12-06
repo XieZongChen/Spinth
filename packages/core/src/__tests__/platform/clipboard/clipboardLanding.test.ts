@@ -5,7 +5,7 @@ import { makeFrameEnv } from '../../helpers/frameFidelityEnv';
 import type { IDataEngineService, IFrameLookup, IHistoryService } from '../../../types';
 
 /**
- * 粘贴落点归属（specs/container-frame §4.7，人类拍板）：真 Y.Doc + 真 DataEngine +
+ * 粘贴落点归属（docs/04-widgets-and-diagrams/containers-and-frames.md，人类拍板）：真 Y.Doc + 真 DataEngine +
  * 真 HistoryService + 真 ClipboardService + 真 FrameService。锁三件事——无父副本
  * 完全落进容器即归属；带父副本不被改判；粘贴与归属是同一步撤销。ClipboardService
  * 与 FrameService 之间的时序（粘贴批之后另起事务）桩测不出，必须在这层锁。

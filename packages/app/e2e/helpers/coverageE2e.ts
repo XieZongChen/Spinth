@@ -3,7 +3,7 @@ import {} from '@playwright/test';
 
 /**
  * 补齐 E2E（盘点 P2）：redo 全链路 / 图层操作 / ActionBar 色板族 / SHAPE 缩放 /
- * 快捷键面——均为已落地功能零护栏面。断言数据探针优先（docs/15 §3）。
+ * 快捷键面——均为已落地功能零护栏面。断言数据探针优先（docs/06-engineering/testing-and-visual.md）。
  */
 
 export interface VProbe {

@@ -1,4 +1,4 @@
-/** UML 时序图 E2E——生命线（specs/sequence-diagram §10 Q-1 / Q-2 / Q-16 /
+/** UML 时序图 E2E——生命线（docs/04-widgets-and-diagrams/sequence-diagram.md Q-1 / Q-2 / Q-16 /
  *  Q-18 / Q-20…Q-23）；追加 Q-18 的三组二级菜单与 Q-19 的 actor 头；追加
  *  Q-17（登录时序样本的项目文件往返与导出）。断言走 __spinthDebug.__debug 探针（世界
  *  坐标），指针坐标经公开查询 toScreenPoint 现算；批量路径后的断言读 model.toJSON()

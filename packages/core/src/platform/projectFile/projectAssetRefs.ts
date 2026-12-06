@@ -1,5 +1,5 @@
 /**
- * 从 Yjs widgets 收集项目文件关心的资产引用与外链统计（docs/20 §4.4/§6）。
+ * 从 Yjs widgets 收集项目文件关心的资产引用与外链统计（docs/02-data-and-storage/project-file.md）。
  * 引用集复用资产 GC 的内存态收集（权威口径，含隔离区 widget——隔离件仍是
  * 文档数据，导出必须带上其引用的资产）。
  */

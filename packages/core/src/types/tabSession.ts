@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** 标签角色（docs/21 §2）：pending=申请锁中；leader=持锁写者；
+/** 标签角色（docs/02-data-and-storage/multi-tab-and-readonly.md）：pending=申请锁中；leader=持锁写者；
  *  follower=锁被占，排队等待接管；solo=无 Web Locks 降级（单标签假设） */
 export const TabRoleSchema = z.enum(['pending', 'leader', 'follower', 'solo']);
 export type TabRole = z.infer<typeof TabRoleSchema>;

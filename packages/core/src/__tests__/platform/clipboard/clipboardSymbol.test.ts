@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ClipboardService } from '../../../platform/clipboard/clipboardService';
 
 /**
- * SYMBOL + 锚定线同批复制粘贴（specs/symbol-widget §2.5/§9.1）：快照复制 →
+ * SYMBOL + 锚定线同批复制粘贴（docs/04-widgets-and-diagrams/symbols-and-network.md）：快照复制 →
  * id 重排 → 连线端点重映射到新符号。ClipboardService 级桩测（engine.add
  * 捕获落库对象断言引用修正），JS 环境跑（navigator.clipboard 写失败被吞——
  * 内部 buffer 路径正是断言对象）。

@@ -44,7 +44,7 @@ type FrameWidgetSnapshot = {
 } & Record<string, unknown>;
 
 /**
- * 容器工具与归属服务（specs/container-frame §4.1/§4.2/§6.4）：
+ * 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：
  * - 创建：DragCreateServiceBase 模板（单击默认尺寸按下点居中/拖拽跟手/网格吸附），
  *   不收养既有元素（§0.2 拍板）；
  * - 归属（I5 唯一写入口）：自动归属的落点判定 adoptByLanding——创建即归属
@@ -78,7 +78,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     this.inBatchTransaction = false;
   };
 
-  /** 创建预设（specs/sequence-diagram §6.1）：每次 createWidget 合并它的返回值（键
+  /** 创建预设（docs/04-widgets-and-diagrams/sequence-diagram.md）：每次 createWidget 合并它的返回值（键
    *  覆盖缺省）。缺省 null = 容器工具行为不变。时序图的组合片段经 SequenceService
    *  注入——本服务的 handlers 与容器工具共用同一对象，注入方负责逐事件刷新、离开
    *  片段种类 / 离开时序图工具时清空 */
@@ -120,7 +120,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
   override createWidget(x: number, y: number, width: number, height: number): string {
     const id = genId();
     const preset = this.createPreset?.();
-    // 组合片段（有预设）创建即置底（specs/sequence-diagram §19.6）：它的标题带与边框环
+    // 组合片段（有预设）创建即置底（docs/04-widgets-and-diagrams/sequence-diagram.md）：它的标题带与边框环
     // 是命中区，在最上层会截走下层消息 / 轴上的点击。键 = layerOps「置底」纯函数对新件
     // 的结果——创建数据一次写对，不多一笔层级写。容器工具（无预设）仍取 genInitialOrder
     const zOrder = preset
@@ -233,7 +233,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     const data = this.widgetData(id);
     if (!data) return;
     if (data.type === 'FRAME' || isTreeWidgetType(data.type)) return; // 容器/树不归属（I1/§0.3）
-    // 时序图件不进容器（specs/sequence-diagram §2.5 S5：schema 无 parentId + 写侧拒绝）
+    // 时序图件不进容器（docs/04-widgets-and-diagrams/sequence-diagram.md S5：schema 无 parentId + 写侧拒绝）
     if (data.type === 'LIFELINE' || data.type === 'ACTIVATION') return;
     // 连线一律不参与落点判定（I2）：线不随拖拽 / 微移平移（LineVm.commitDrag 空操作），
     // 调用方的 rectOf 对会话内每个 id 都给「初值 + 位移」的虚拟位置——按它判定会把
@@ -357,7 +357,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     return this.titleEditor?.enterTitleEdit(id, world) ?? false;
   }
 
-  /** 泳道数切换（specs/bpmn.md §3.3）：1 清 lanes 回单泳道，2..8 保留旧名补新名；
+  /** 泳道数切换（docs/04-widgets-and-diagrams/bpmn.md）：1 清 lanes 回单泳道，2..8 保留旧名补新名；
    *  单事务 + stopCapturing = 一步撤销；同值零写。 */
   setLaneCount(id: string, count: number): void {
     if (!this.viewport.editable$.value || !Number.isFinite(count)) return;

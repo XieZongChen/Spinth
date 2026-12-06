@@ -1,4 +1,4 @@
-/** 多标签角色 E2E（docs/21 §1-§3）：leader/follower/接管/并行/降级 */
+/** 多标签角色 E2E（docs/02-data-and-storage/multi-tab-and-readonly.md-§3）：leader/follower/接管/并行/降级 */
 import { expect, test } from '@playwright/test';
 import { modelCount, persisted, ready } from './helpers/projectFileE2e';
 import { tabRole, waitRole, createShapeByDrag } from './helpers/multiTabE2e';

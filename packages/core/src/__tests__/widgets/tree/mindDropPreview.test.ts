@@ -8,7 +8,7 @@ import {
 
 const R = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h });
 
-describe('拖拽预置块位置（docs/11 §6，既有设计 calculateFakeBounds 逐分支）', () => {
+describe('拖拽预置块位置（docs/04-widgets-and-diagrams/tree-diagrams.md，既有设计 calculateFakeBounds 逐分支）', () => {
   const dest = R(100, 100, 80, 30);
 
   it('右树：块在父右侧 + offset，尺寸 40×16', () => {

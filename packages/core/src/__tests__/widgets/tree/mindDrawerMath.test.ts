@@ -10,7 +10,7 @@ import {
   ROOT_CURVE_START_PADDING,
 } from '../../../widgets/tree/connector/mind';
 
-describe('脑图连线数学（docs/11 §5）', () => {
+describe('脑图连线数学（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('f(x)：单调递增、边界 0/1、三段连续', () => {
     expect(mindF(0)).toBe(0);
     expect(mindF(1500)).toBeLessThanOrEqual(0.9); // 第一段末（未达 S1 满值）

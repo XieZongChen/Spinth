@@ -5,7 +5,7 @@ import { anchorOf, intersectLine, nearestSegBody, type ISegmentGeom } from '../r
 import { slicePathExcludingRect } from '../route/linePath';
 import { NODE_MARGIN } from '../route/lineRoute';
 
-/** 连线手柄域（docs/08 §10）：主段/胶囊手柄锚点、quick-add 落位槽位、连接点
+/** 连线手柄域（docs/03-render-and-interaction/connectors-and-routing.md）：主段/胶囊手柄锚点、quick-add 落位槽位、连接点
  *  外移点、段身容差、段滑移。依赖 lineGeometry/linePath/lineRoute 的下层几何。 */
 
 /** 可交互主段的最小屏显长度：走廊短段（如 30px）的胶囊会贴着端点手柄/肘部
@@ -156,7 +156,7 @@ export function dotOffsetCenter(bounds: IRect, j: JoinDir, rotation = 0, scale =
 }
 
 /** 外移点中心（预计算锚点版）：a 为已含旋转的锚点（bbox 或轮廓交点均可），
- *  只沿 join 法向外移 24/scale——反馈层统一轮廓锚点后（specs/flowchart-closeout
+ *  只沿 join 法向外移 24/scale——反馈层统一轮廓锚点后（docs/04-widgets-and-diagrams/flowchart.md
  *  §7.1 第 3 层），绘制圆点/外移快照/抓取热区共用同一锚点集合，本函数是
  *  「锚点 → 外移点」的唯一数学。 */
 export function anchorDotCenter(a: IPt, j: JoinDir, rotation = 0, scale = 1): IPt {
@@ -225,7 +225,7 @@ export function segmentBodyGrabbable(
 }
 
 // ---------------------------------------------------------------------------
-// 段滑移（docs/08 §10 waypoint，用户拍板参考图二 U 形）
+// 段滑移（docs/03-render-and-interaction/connectors-and-routing.md waypoint，用户拍板参考图二 U 形）
 // ---------------------------------------------------------------------------
 
 /** 唯一段拆分的锚点侧连接段长度（世界像素）：被拖段与锚点之间留出的 stub
@@ -308,7 +308,7 @@ export function slideSegment(pts: readonly IPt[], i: number, offset: number): IP
 }
 
 // ---------------------------------------------------------------------------
-// 拐点手柄（specs/flowchart-closeout §6.4/§10，G-11）
+// 拐点手柄（docs/04-widgets-and-diagrams/flowchart.md，G-11）
 // ---------------------------------------------------------------------------
 
 /** 拐点手柄屏幕尺寸（px，scale 反补偿）与抓取容差 */

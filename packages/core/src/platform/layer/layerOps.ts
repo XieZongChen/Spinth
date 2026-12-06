@@ -2,7 +2,7 @@ import { generateKeyBetween } from 'fractional-indexing';
 import { rectsIntersect, type IRect } from '../../common/geometry';
 
 /**
- * 图层操作纯逻辑（docs/02 §2 zOrder + 既有设计 LayerService 语义）。
+ * 图层操作纯逻辑（docs/02-data-and-storage/data-engine.md zOrder + 既有设计 LayerService 语义）。
  * zOrder 是 fractional indexing 字符串：调整层级 = 只改目标元素的 key，无冲突、免重排。
  */
 

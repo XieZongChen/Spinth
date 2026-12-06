@@ -5,7 +5,7 @@ import { rootStartX, rootT } from './../connector/mind';
 import { orthogonalPath } from './../connector/orthogonal';
 
 /**
- * 脑图拖拽落点预览（docs/11 §6，对齐既有设计 mindDraggerVm.renderFakeNode）：
+ * 脑图拖拽落点预览（docs/04-widgets-and-diagrams/tree-diagrams.md，对齐既有设计 mindDraggerVm.renderFakeNode）：
  * **40×16 蓝色圆角预置块**（尺寸与真实节点同源，落点后长什么样一目了然）+
  * 预连线（非根 = 父到块的正交折线；根 = 与实物同参数的三次贝塞尔）。
  *

@@ -10,7 +10,7 @@ import { stubPixiCanvasDocument } from '../../helpers/pixiNodeEnv';
 import type { IBaseModel, IBaseWidgetVm, IPointerEventInfo } from '../../../types';
 
 /**
- * 拖拽移动的「参考线先、网格后」三态契约（specs/flowchart-closeout §9.2 G-08）：
+ * 拖拽移动的「参考线先、网格后」三态契约（docs/04-widgets-and-diagrams/flowchart.md G-08）：
  * 等间距命中（matchedV/H 空但 spacingV/H 真）→ 网格不量化；无任何命中 → 量化；
  * 网格关 → 一律不量化。量化判定在 applyDragMove（lastDx/lastDy = 松手落库值）。
  */
@@ -84,7 +84,7 @@ function runMove(ctx: ISelectorDragContext): { dx: number; dy: number } {
   const state: DragState = {
     startWorld: { x: 0, y: 0 } as never, // applyDragMove 只读 x/y
     ids: ['drag'],
-    selectedIds: ['drag'], // 无容器语义（specs/container-frame §4.4 缺省 = ids）
+    selectedIds: ['drag'], // 无容器语义（docs/04-widgets-and-diagrams/containers-and-frames.md 缺省 = ids）
     wasSelected: true,
     initial: new Map([['drag', { x: 60, y: 100, width: 50, height: 50 }]]),
     initialUnion: { x: 60, y: 100, width: 50, height: 50 },
@@ -96,7 +96,7 @@ function runMove(ctx: ISelectorDragContext): { dx: number; dy: number } {
   return { dx: state.lastDx, dy: state.lastDy };
 }
 
-describe('applyDragMove 网格让位契约（specs/flowchart-closeout §9.2）', () => {
+describe('applyDragMove 网格让位契约（docs/04-widgets-and-diagrams/flowchart.md）', () => {
   beforeAll(stubPixiCanvasDocument); // 等距命中画徽标（PIXI Text 测量）
   it('等间距命中：网格开也不量化（spacingV 让位——量化会把 dx=15 劫持成 20）', () => {
     const refs = [

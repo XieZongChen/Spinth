@@ -8,7 +8,7 @@ import {
 } from '../../board/api/boardPublicApi';
 
 /**
- * 公共面 allowlist 护栏（specs/api-surface §6.2）：运行时成员在位（继承成员
+ * 公共面 allowlist 护栏（docs/01-architecture/overview.md）：运行时成员在位（继承成员
  * 也在原型链上，`in` 成立）+ 类型面等价 + 反向抽样（服务字段不进公开面）。
  * 分类完整性（未归类/重叠/幽灵键）由 boardPublicApi.ts 的三条编译锁承担。
  */
@@ -33,7 +33,7 @@ describe('BOARD_PUBLIC_MEMBERS allowlist', () => {
 });
 
 /**
- * 运行时投影护栏（specs/runtime-narrowing §6.1）：键集 = allowlist、内部字段
+ * 运行时投影护栏（docs/01-architecture/overview.md）：键集 = allowlist、内部字段
  * 不可枚举/不可读/不可调用、冻结、方法绑定与身份缓存、活 getter、缺成员报错。
  */
 describe('projectBoardPublicApi 运行时投影', () => {

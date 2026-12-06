@@ -13,7 +13,7 @@ import {
 } from '../../../widgets/symbol/symbolService';
 
 /**
- * 符号字形表护栏（specs/symbol-widget §4.1/§4.7）：清单双向覆盖 + 生成期
+ * 符号字形表护栏（docs/04-widgets-and-diagrams/symbols-and-network.md）：清单双向覆盖 + 生成期
  * 约束的运行时复核（生成脚本硬校验之外的第二道闸——防手改生成文件）。
  */
 describe('SYMBOL_GLYPHS / SYMBOL_KINDS / SYMBOL_OPTIONS', () => {
@@ -22,7 +22,7 @@ describe('SYMBOL_GLYPHS / SYMBOL_KINDS / SYMBOL_OPTIONS', () => {
   });
 
   it('两池与字形表双向覆盖（19 = 13 网络/存储/文档 + 6 BPMN）', () => {
-    // 符号工具坞仍只显示网络/存储/文档 13 项（specs/bpmn.md §2.1 分池）
+    // 符号工具坞仍只显示网络/存储/文档 13 项（docs/04-widgets-and-diagrams/bpmn.md 分池）
     expect(SYMBOL_OPTIONS).toHaveLength(13);
     expect(BPMN_SYMBOL_OPTIONS).toHaveLength(6);
     const all = [...SYMBOL_OPTIONS, ...BPMN_SYMBOL_OPTIONS];
@@ -62,7 +62,7 @@ describe('SYMBOL_GLYPHS / SYMBOL_KINDS / SYMBOL_OPTIONS', () => {
       'class=',
       'id=',
       // polyline/polygon：PIXI GraphicsContext.svg 对 points 解析有缺陷
-      // （specs/symbol-widget 资产约束修订），一律 path 表达
+      // （docs/04-widgets-and-diagrams/symbols-and-network.md 资产约束修订），一律 path 表达
       '<polyline',
       '<polygon',
       'points=',
@@ -81,7 +81,7 @@ describe('SYMBOL_GLYPHS / SYMBOL_KINDS / SYMBOL_OPTIONS', () => {
     }
   });
 
-  it('生成器负向夹具：非法 SVG 逐类拒收（specs/symbol-widget §9.1）', () => {
+  it('生成器负向夹具：非法 SVG 逐类拒收（docs/04-widgets-and-diagrams/symbols-and-network.md）', () => {
     const ok = (raw: string) => validateAsset('fixture', raw);
     // polyline/polygon（PIXI points 解析缺陷，§4.3 修订）
     expect(ok('<svg viewBox="0 0 48 48"><polyline points="1,1 2,2"/></svg>').ok).toBe(false);
@@ -110,7 +110,7 @@ describe('SYMBOL_GLYPHS / SYMBOL_KINDS / SYMBOL_OPTIONS', () => {
     }
   });
 
-  it('光学包围盒归一化（specs/symbol-widget §4.3：含描边 bounds 落 2..46、底 ≥45、最大边 ≥40）', async () => {
+  it('光学包围盒归一化（docs/04-widgets-and-diagrams/symbols-and-network.md：含描边 bounds 落 2..46、底 ≥45、最大边 ≥40）', async () => {
     // bounds 实测含 stroke 外扩（描边 2 → 几何 ±1）——阈值按光学口径直取
     const { GraphicsContext } = await import('pixi.js');
     for (const [kind, svg] of Object.entries(SYMBOL_GLYPHS)) {

@@ -15,7 +15,7 @@ import {
 } from './compartmentPaint';
 
 /**
- * COMPARTMENT 视图层（specs/uml-er §4.2）：外框/头区/分割线/ER 徽标走 Graphics，
+ * COMPARTMENT 视图层（docs/04-widgets-and-diagrams/uml-class-and-er.md）：外框/头区/分割线/ER 徽标走 Graphics，
  * 标题/栏文本走独立 Container 的 Pixi Text（无富文本，逐栏 plain 编辑）。
  * 拖拽走 root 预览；内容/主题/编辑态变化全量重绘（单件规模小，无快速路径）。
  */

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** 组织架构图（specs/tree-diagrams §5.4/§7.3）：与 MIND_MAP 同骨架
+/** 组织架构图（docs/04-widgets-and-diagrams/tree-diagrams.md）：与 MIND_MAP 同骨架
  *  的 kind 实例——树数据/编辑/撤销/持久化复用，布局/连线/导航/落点/样式按
  *  org 策略。orientation MVP 只写 top-down（left-right 为 扩宽） */
 export const OrgChartSchema = z.object({
@@ -19,7 +19,7 @@ export const MindMapSchema = z.object({
   zOrder: z.string(),
   /** 根节点 JSON 树（创建时输入；树结构由 MindNodeModel 构建期校验，schema 放行） */
   root: z.unknown().optional(),
-  /** 排列物理轴（specs/tree-diagrams D4）：optional 无 default——老文档零迁移，
+  /** 排列物理轴（docs/04-widgets-and-diagrams/tree-diagrams.md D4）：optional 无 default——老文档零迁移，
    *  消费侧 `?? 'horizontal'`。direction 恒逻辑侧 left/right（vertical 时
    *  left=上、right=下），切换 orientation 不重写任何节点；旧客户端忽略
    *  本字段按左右渲染（降级不损坏） */

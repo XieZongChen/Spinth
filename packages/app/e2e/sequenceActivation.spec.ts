@@ -1,4 +1,4 @@
-/** UML 时序图 E2E——激活条（specs/sequence-diagram §10 Q-10、Q-11、Q-13、Q-14 与
+/** UML 时序图 E2E——激活条（docs/04-widgets-and-diagrams/sequence-diagram.md Q-10、Q-11、Q-13、Q-14 与
  *  Q-9 的激活条部分）。生命线 / 条夹具用 engineAdd 搭建；创建一律经 UI 手势（时序图工具 →
  *  二级菜单选「激活条」→ 轴上按下纵向拖）；消息经 UI 画出；落库断言读 model.toJSON()
  *  文档真值。组合片段预设属——Q-13 用现有容器验证「不进容器」。 */

@@ -5,7 +5,7 @@ import { nudgeSelected } from '../../alignCommands';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 
 /**
- * 对齐/分布命令层守卫（docs/05 §7；——此前仅 E2E 护栏）：
+ * 对齐/分布命令层守卫（docs/03-render-and-interaction/selection-and-transform.md；——此前仅 E2E 护栏）：
  * resolveAlignParticipant 单源（锚定线剔除 / 自由线 points 平移通道）、参与数
  * 不足 no-op、零 delta 省写、transact → 位移 → reattach → stopCapturing 时序
  * （急切重路由并入同一撤销项——undo 裂项家族）。纯函数数学由 alignOps.test
@@ -194,7 +194,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     expect(h3.transact).not.toHaveBeenCalled();
   });
 
-  it('组折叠（docs/18 §5）：整组在集并为单参与体——delta 同值摊回每成员，相对位置不变', () => {
+  it('组折叠（docs/03-render-and-interaction/selection-and-transform.md）：整组在集并为单参与体——delta 同值摊回每成员，相对位置不变', () => {
     const h = harness(['A', 'B', 'C']);
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
@@ -242,7 +242,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     expect(h.commitDrag.get('C')).not.toHaveBeenCalled(); // 不在集不被带动
   });
 
-  it('容器剔除参与集（specs/container-frame §4.9）：FRAME 返 null，剩 1 参与者整体 no-op', () => {
+  it('容器剔除参与集（docs/04-widgets-and-diagrams/containers-and-frames.md）：FRAME 返 null，剩 1 参与者整体 no-op', () => {
     const h = harness(['F', 'A']);
     const ACommit = vi.fn();
     // 覆写 vm 表：F = 容器（resolver 剔除）、A = 唯一普通参与者 → 参与数 <2 no-op
@@ -272,7 +272,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
   });
 });
 
-describe('nudgeSelected 容器级联与事务内归属（specs/container-frame §4.5）', () => {
+describe('nudgeSelected 容器级联与事务内归属（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
   it('微移展开带子：容器与子各自位移，同事务内对展开前选区判父', () => {
     const order: string[] = [];
     const commitDrag = new Map<string, ReturnType<typeof vi.fn>>();
@@ -358,7 +358,7 @@ describe('nudgeSelected 容器级联与事务内归属（specs/container-frame �
   });
 });
 
-describe('随行件与条边让位（specs/sequence-diagram §1.2 G-11 / §9.6 陷阱 9）', () => {
+describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagram.md G-11 / §9.6 陷阱 9）', () => {
   type H = ReturnType<typeof harness>;
   const inject = (h: H): Record<string, unknown> => h.sdk as unknown as Record<string, unknown>;
   const vmOf = (h: H, id: string): Record<string, unknown> =>

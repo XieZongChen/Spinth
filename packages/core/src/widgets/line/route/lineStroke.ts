@@ -5,7 +5,7 @@ import { ELBOW_RADIUS, segmentDirection } from './lineGeometry';
 import { slicePathByDash } from './linePath';
 import type { IPt } from './lineMathTypes';
 
-/** 线身描边（自 lineVm 原样搬出，docs/08 §7.5）：直/ELBOWED 圆角/CURVE
+/** 线身描边（自 lineVm 原样搬出，docs/03-render-and-interaction/connectors-and-routing.md）：直/ELBOWED 圆角/CURVE
  *  都走同一条 `piece` 折线；虚线在描边前切分，相位跨拐点连续。 */
 
 /** 虚线周期（视觉规格：与 shape dashed 同节奏） */

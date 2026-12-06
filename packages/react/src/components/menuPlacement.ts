@@ -1,5 +1,5 @@
 /**
- * 右键菜单定位几何（specs/rem-typography §4.6）——纯函数：从 ContextMenu 渲染期
+ * 右键菜单定位几何（docs/05-ui-and-platform/typography-and-a11y.md）——纯函数：从 ContextMenu 渲染期
  * 逐行迁出，语义与迁出前等价。尺寸由调用方给：挂载后实测优先，未测到（首帧 /
  * jsdom 无布局）用 estimateMenuSize。面板宽与行高是 rem，随根字号缩放且文本可能
  * 折行，估算常量只做首帧兜底，不再承担最终定位。

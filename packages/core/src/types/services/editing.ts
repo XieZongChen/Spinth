@@ -1,14 +1,14 @@
 import type { Subject } from 'rxjs';
 import type { IEditorAttachStyle } from '../../platform/textEngine/richTextEditor';
 
-// ---- 统一编辑会话（docs/17：descriptor 协议 + 双内核 + 全局互斥） ----
+// ---- 统一编辑会话（docs/03-render-and-interaction/text-and-editing.md：descriptor 协议 + 双内核 + 全局互斥） ----
 
 export type EditKernelKind = 'html' | 'plain';
 
 /**
  * plain 内核（textarea）编辑样式：与 pixi Text 逐像素对齐所需。
  * lineHeightPx 是**像素值**非倍数——pixi Text 未设 lineHeight 时按 fontSize 度量
- * （mind 编辑器「1.3 倍行高编辑瞬间重影」教训，docs/11 §8）
+ * （mind 编辑器「1.3 倍行高编辑瞬间重影」教训，docs/04-widgets-and-diagrams/tree-diagrams.md）
  */
 export interface IPlainEditorStyle {
   /** 世界 px（内核内部 ×scale 应用到 DOM） */
@@ -29,7 +29,7 @@ export interface IPlainEditorStyle {
   maxWidth?: number;
 }
 
-/** 编辑会话描述符（docs/17 §2）：内核无关的会话契约——控件侧声明一次编辑的全部事实 */
+/** 编辑会话描述符（docs/03-render-and-interaction/text-and-editing.md）：内核无关的会话契约——控件侧声明一次编辑的全部事实 */
 export interface IEditSessionDescriptor {
   /** 编辑目标 widget id（mind 节点 = 所属 MIND_MAP widget id） */
   widgetId: string;
@@ -51,7 +51,7 @@ export interface IEditSessionDescriptor {
   /** 空文本退出策略：'delete-widget'（TEXT/STICKY）/ 'keep'（LINE / SHAPE / mind 节点） */
   emptyTextPolicy: 'delete-widget' | 'keep';
   /** 进会话视觉钩子——主要用法：TEXT/STICKY/SHAPE 的 setTextEditing(true)
-   *  （画布文字清出 + 编辑期 render 早退，docs/17 §6）；LINE 收手柄 / mind 建焦点态 */
+   *  （画布文字清出 + 编辑期 render 早退，docs/03-render-and-interaction/text-and-editing.md）；LINE 收手柄 / mind 建焦点态 */
   onEnter?(): void;
   /** 退会话收尾钩子——在 flush 与空文本策略之后调用（TEXT/STICKY/SHAPE 复位
    *  画布文字并 refresh / LINE 清镂空补 tick、恢复手柄 / mind 焦点恢复）。
@@ -66,7 +66,7 @@ export interface IEditSessionDescriptor {
   plainCursor?: 'end' | 'selectAll' | { replaceWith: string };
 }
 
-/** 统一编辑会话服务（docs/17）：跨控件编辑互斥 + 会话生命周期/节流单源 */
+/** 统一编辑会话服务（docs/03-render-and-interaction/text-and-editing.md）：跨控件编辑互斥 + 会话生命周期/节流单源 */
 export interface IEditingService {
   /** 进入（或切换到）一个编辑会话：已有活动会话先干净退出（flush → 空文本策略 →
    *  onExit → detach），零残留 */
@@ -78,7 +78,7 @@ export interface IEditingService {
   readonly editingWidgetId: string | null;
   /** 活动内核（无会话 null）——键位分流/手柄守卫用 */
   readonly activeKernel: EditKernelKind | null;
-  /** html 会话已登记但编辑器尚未 attach（加载窗口；docs/17 §3.1） */
+  /** html 会话已登记但编辑器尚未 attach（加载窗口；docs/03-render-and-interaction/text-and-editing.md） */
   readonly richAttachPending: boolean;
   /** 会话开始/结束广播（手柄守卫/选区框/awareness 跟随的重算触发器） */
   readonly session$: Subject<void>;

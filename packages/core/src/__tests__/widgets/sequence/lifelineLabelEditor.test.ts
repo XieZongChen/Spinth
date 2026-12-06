@@ -13,7 +13,7 @@ import {
 import { graphemes } from '../../../platform/textEngine/measure';
 import { setTextTheme } from '../../../platform/textEngine/theme';
 
-/** 生命线标签 plain 编辑会话（specs/sequence-diagram §3.7）：descriptor 语义、
+/** 生命线标签 plain 编辑会话（docs/04-widgets-and-diagrams/sequence-diagram.md）：descriptor 语义、
  *  同值跳过、落库清洗（空白折一 / 截 64 字素）、空标签 keep、Enter 恒提交、
  *  只读早退、按下点不在头框内拒绝、写过才切撤销项。
  *  frameTitleEditor.test 同款桩法：editing 桩捕获 descriptor 直驱回调。 */

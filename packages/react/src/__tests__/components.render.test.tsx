@@ -38,7 +38,7 @@ function render(el: ReactNode): void {
   act(() => root.render(el));
 }
 
-describe('Tooltip（docs/12 §5）', () => {
+describe('Tooltip（docs/05-ui-and-platform/ui-layer.md）', () => {
   it('hover 400ms 延迟出现、disabled 抑制', async () => {
     vi.useFakeTimers();
     render(

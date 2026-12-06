@@ -4,7 +4,7 @@ import { TextService } from '../../../widgets/text/textService';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 
 /**
- * textService 桩测试（docs/17 /C3）：descriptor 工厂（style 传递 /
+ * textService 桩测试（docs/03-render-and-interaction/text-and-editing.md /C3）：descriptor 工厂（style 传递 /
  * emptyTextPolicy delete-widget / onCommit 尾巴）+ styleWatch 防回环 +
  * reflowHeight。stub EditingService 捕获 descriptor 断言声明面。
  */
@@ -63,7 +63,7 @@ function makeHarness() {
   return { svc, model, vm, descriptors, exits, styleWatchHandlers, added, selector };
 }
 
-describe('textService descriptor 工厂（docs/17 §2）', () => {
+describe('textService descriptor 工厂（docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('enterEdit：向 EditingService 声明 delete-widget 空文本策略 + 默认排版 style', () => {
     const h = makeHarness();
     h.svc.enterEdit('w1');
@@ -95,7 +95,7 @@ describe('textService descriptor 工厂（docs/17 §2）', () => {
     expect(h.descriptors[0]!.style).toMatchObject({ fontSize: 16, lineHeight: 1.8 });
   });
 
-  it('SHAPE 分支（docs/17 §6）：图形常量 + keep 空文本策略 + 编辑框内接矩形', () => {
+  it('SHAPE 分支（docs/03-render-and-interaction/text-and-editing.md）：图形常量 + keep 空文本策略 + 编辑框内接矩形', () => {
     const h = makeHarness();
     (h.vm as unknown as { type: string }).type = 'SHAPE';
     (h.model.toJSON as ReturnType<typeof vi.fn>).mockReturnValue({
@@ -136,7 +136,7 @@ describe('textService descriptor 工厂（docs/17 §2）', () => {
   });
 });
 
-describe('textService styleWatch 防回环（docs/17 C3）', () => {
+describe('textService styleWatch 防回环（docs/03-render-and-interaction/text-and-editing.md C3）', () => {
   it('text 变更（排版未变）不重放 begin；fontSize 变更重放新 style', () => {
     const h = makeHarness();
     h.svc.enterEdit('w1');
@@ -176,7 +176,7 @@ describe('textService styleWatch 防回环（docs/17 C3）', () => {
     expect(h.model.updateRect).toHaveBeenCalled();
   });
 
-  it('pasteText：纯文本建 TEXT——转义 + \\n→<br> + 视口中心 + 选中（docs/09 留白销账）', () => {
+  it('pasteText：纯文本建 TEXT——转义 + \\n→<br> + 视口中心 + 选中（docs/03-render-and-interaction/clipboard-and-shortcuts.md 留白销账）', () => {
     const h = makeHarness();
     h.svc.pasteText('第一行<b>粗</b>\n第二行');
     expect(h.added).toHaveLength(1);
@@ -190,7 +190,7 @@ describe('textService styleWatch 防回环（docs/17 C3）', () => {
   });
 });
 
-describe('SHAPE autoHeight（docs/17 §6）', () => {
+describe('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）', () => {
   // 椭圆 240×60：node 垫片测宽 9.6px/字（16×0.6），20 字 = 192 > 内接宽
   // 240/√2 ≈ 169.7 → 折 2 行 → 文字高 2×24 = 48 → 撑高公式 48×√2 ≈ 67.88 > 60
   const tallText = '<p>一二三四五六七八九十一二三四五六七八九十</p>';

@@ -2,7 +2,7 @@ import * as Y from 'yjs';
 import { Subject } from 'rxjs';
 
 /**
- * 脑图节点数据层（docs/11 §3 增量树同步 + §0 硬规定）：
+ * 脑图节点数据层（docs/04-widgets-and-diagrams/tree-diagrams.md 增量树同步 + §0 硬规定）：
  * - 递归为每个 child 建 Model（双向 parent 引用）；
  * - yChildren.observe 的 Yjs delta（retain/delete/insert）→ 内存数组 splice
  *   → childrenChange$（VM 据此增量 build/destroy，不重建整树）；
@@ -17,7 +17,7 @@ export interface IMindNodeJson {
   direction?: 'left' | 'right';
   /** 缺省沿父链继承（getLineColor） */
   lineColor?: string;
-  /** 折叠（specs/tree-diagrams §4.5）：缺省 = 展开 */
+  /** 折叠（docs/04-widgets-and-diagrams/tree-diagrams.md）：缺省 = 展开 */
   collapsed?: boolean;
 }
 
@@ -89,7 +89,7 @@ export class TreeNodeModel {
     return () => this.yNode.unobserve(handler);
   }
 
-  /** 分支色：自身有值取自身，否则沿父链继承（docs/11 §2） */
+  /** 分支色：自身有值取自身，否则沿父链继承（docs/04-widgets-and-diagrams/tree-diagrams.md） */
   getLineColor(fallback: string): string {
     const own = this.yNode.get('lineColor');
     if (typeof own === 'string') return own;

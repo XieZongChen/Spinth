@@ -7,7 +7,7 @@ import {
   type ILineDrawPolicy,
 } from '../line/anchor/lineAxisAnchor';
 
-/** 时序图工具的图元种类（specs/sequence-diagram §7.1）：一个 CursorMode 对应多种
+/** 时序图工具的图元种类（docs/04-widgets-and-diagrams/sequence-diagram.md）：一个 CursorMode 对应多种
  *  图元。加种类 = 本表加一项 + 对应组的选项 + SequenceService 的转发分支。选项表与
  *  种类表的覆盖由 sequenceService.test 锁 */
 export const SEQUENCE_ELEMENT_KINDS = [
@@ -34,7 +34,7 @@ export const SEQUENCE_ELEMENT_OPTIONS: IActionBarOption[] = [
   { id: 'divider', label: '分隔线', icon: 'sequence-divider' },
 ];
 
-/** 工具坞二级菜单「消息」组（specs/sequence-diagram §4.3 / §8.1）：图标区分箭头
+/** 工具坞二级菜单「消息」组（docs/04-widgets-and-diagrams/sequence-diagram.md）：图标区分箭头
  *  形态——实心 / 开放 / 虚线 */
 export const SEQUENCE_MESSAGE_OPTIONS: IActionBarOption[] = [
   { id: 'message-sync', label: '同步消息', icon: 'sequence-message-sync' },

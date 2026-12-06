@@ -4,7 +4,7 @@ import type { Container, Point, Rectangle } from 'pixi.js';
 import type { IHostGeom, IPoint, IRect, JoinDir } from '../common/geometry';
 import type { IWidgetData } from './widget';
 
-/** 轴的 world 几何（specs/sequence-diagram §4.1）：x = 轴，top / bottom = 轴段两端。
+/** 轴的 world 几何（docs/04-widgets-and-diagrams/sequence-diagram.md）：x = 轴，top / bottom = 轴段两端。
  *  轴锚定宿主（生命线）经 getAxisAnchor 探针给出；连线落点、消息平移、加长保高度
  *  都以它为坐标系 */
 export interface IAxisAnchor {
@@ -25,7 +25,7 @@ export interface IBaseModel<D extends IWidgetData = IWidgetData> {
   /** @internal · SDK 写面收窄：宿主禁止持此引用直写——
    *  绕过 DataProcessor 同值跳过/审计日志；命令面走 update()/updateRect() */
   readonly yData: Y.Map<any>;
-  /** 控件能力位（交互层查询：不可缩放的类型不出手柄等；docs/02 §5） */
+  /** 控件能力位（交互层查询：不可缩放的类型不出手柄等；docs/02-data-and-storage/data-engine.md） */
   readonly capabilities: IWidgetCapabilities;
 
   /** 本地新建：new Y.Map + 经 DataProcessor 写入，返回后由 DataEngine push 进数组 */
@@ -49,7 +49,7 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   setState(next: Partial<D>, local?: boolean): void;
   /** 立即应用待合批的更新（编辑入口同步读几何前调用） */
   flushUpdate(): void;
-  /** 主题切换等环境级变化的强制重画（docs/17 C2——vmEngine.refreshAll 消费） */
+  /** 主题切换等环境级变化的强制重画（docs/03-render-and-interaction/text-and-editing.md C2——vmEngine.refreshAll 消费） */
   refresh(): void;
   dispose(): void;
 
@@ -57,19 +57,19 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   hitTestRect(r: Rectangle): boolean;
   /** 当前几何（世界坐标；拖拽中反映视觉位置） */
   getBounds(): IRect;
-  /** 数据语义几何（docs/05 §8 拆分）：rect 型 = 数据矩形；points/树型 = getBounds */
+  /** 数据语义几何（docs/03-render-and-interaction/selection-and-transform.md 拆分）：rect 型 = 数据矩形；points/树型 = getBounds */
   getLocalRect(): IRect;
-  /** 锚定链宿主几何（docs/05 §8）：视觉局部矩形 + θ */
+  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：视觉局部矩形 + θ */
   getHostGeom(): IHostGeom;
-  /** 宿主当前旋转角（弧度，docs/05 §8） */
+  /** 宿主当前旋转角（弧度，docs/03-render-and-interaction/selection-and-transform.md） */
   getRotation(): number;
-  /** 锚点世界坐标（specs/flowchart-closeout §7.1）：join 边 + 沿边参数
+  /** 锚点世界坐标（docs/04-widgets-and-diagrams/flowchart.md）：join 边 + 沿边参数
    *  t ∈ [0,1]（0.5 = 中点，缺省）。geom 显式传入 = 以该宿主几何为准（急切
    *  reattach 传落库后的权威几何——vm root 尚未重渲染，读 vm 会滞后一拍产生
    *  幻影事务）；缺省 = getHostGeom()（预览敏感，拖拽跟随用） */
   getAnchorPoint(join: JoinDir, t: number, geom?: IHostGeom): IPoint;
 
-  /* ---- 交互几何（docs/05 §4）：视觉反馈例外条款的 per-type 封装 ----
+  /* ---- 交互几何（docs/03-render-and-interaction/selection-and-transform.md）：视觉反馈例外条款的 per-type 封装 ----
    * rect 型（x/y/w/h 几何）用基类默认实现；points 世界坐标型（LINE/PEN）
    * 必须覆写——root 钉在原点，平移/缩放语义都落在 points 上。 */
 
@@ -81,20 +81,20 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   applyResizePreview(startRect: IRect, nextRect: IRect): void;
   /** 缩放落库（松手一次）：写 lastNext 目标矩形对应的真实数据 */
   commitResize(startRect: IRect, nextRect: IRect): void;
-  /** 旋转视觉预览（docs/05 §8）：直写 root.rotation 零落库 */
+  /** 旋转视觉预览（docs/03-render-and-interaction/selection-and-transform.md）：直写 root.rotation 零落库 */
   applyRotatePreview(theta: number): void;
   /** 旋转落库（松手一次）：写 rotation 字段 */
   commitRotate(theta: number): void;
 
-  /** 缩放整形（specs/sequence-diagram §3.5）：next = 吸附 / 量化之后的目标矩形，
+  /** 缩放整形（docs/04-widgets-and-diagrams/sequence-diagram.md）：next = 吸附 / 量化之后的目标矩形，
    *  返回整形后的目标矩形。经 `resizeMath.planResize` 以方法形式调用（this = vm）——
    *  预览 / 编辑框 / 选区框 / 落库同源（VM 层各自整形会让编辑框按未整形的矩形画）。
    *  契约：保持被拖边（dir 所指的边）的位置——那是吸附落点，挪了命中线就对不上。
    *  θ ≠ 0 的旋转态不调用：需要整形的控件都不可旋转。缺省 = 不整形 */
   constrainResize?(start: IRect, next: IRect, dir: ResizeDir): IRect;
 
-  /* ---- 轴锚定探针（specs/sequence-diagram §4.1）：可选成员、以方法形式调用
-   * （this = vm）；服务层不按 type 分支（docs/14 规则 6）。缺省 = 不是轴宿主 /
+  /* ---- 轴锚定探针（docs/04-widgets-and-diagrams/sequence-diagram.md）：可选成员、以方法形式调用
+   * （this = vm）；服务层不按 type 分支（docs/03-render-and-interaction/selection-and-transform.md 规则 6）。缺省 = 不是轴宿主 /
    * 不具备该语义 ---- */
 
   /** 轴锚定宿主（LifelineVm 实现）；null = 无轴（退化件）或非轴宿主。
@@ -108,11 +108,11 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   anchorFollowHosts?(): string[];
   /** 两端都锚在生命线轴上的直线，可沿轴平移（LineVm 实现；§4.5） */
   isAxisMessage?(): boolean;
-  /** 只沿纵轴缩放的件（ActivationVm 实现，specs/sequence-diagram §3.5）：缩放吸附
+  /** 只沿纵轴缩放的件（ActivationVm 实现，docs/04-widgets-and-diagrams/sequence-diagram.md）：缩放吸附
    *  只取手柄方向的纵向分量（se → s），横向不参与参考线吸附与网格量化 */
   resizeAxis?(): 'v' | null;
 
-  /** 选中轮廓（specs/sequence-diagram §3.3；LifelineVm 实现）：世界坐标多边形
+  /** 选中轮廓（docs/04-widgets-and-diagrams/sequence-diagram.md；LifelineVm 实现）：世界坐标多边形
    *  （自动闭合），选中蒙层画它而不是 bbox 圆角框——蒙层 = 命中区域。rect 显式传入
    *  = 拖拽 / 缩放跟随的目标矩形；缺省 = 含预览的视觉矩形。null / 不实现 = 用 bbox */
   getSelectionOutline?(rect?: IRect): IPoint[] | null;
@@ -123,7 +123,7 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-/** 时序图 VM 只读查询（specs/sequence-diagram §9.4 / §9.5）：LifelineVm / LineVm
+/** 时序图 VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：LifelineVm / LineVm
  *  经构造注入，组合根晚绑定注册 Tokens.SequenceLookup（门面闭包读服务——直接
  *  注册服务本体会在 registry.dispose 时被二次 dispose）。实现是 SequenceService；
  *  widgets/line 不能反向依赖 widgets/sequence，所以经此接口（分层纪律同
@@ -135,7 +135,7 @@ export interface ISequenceLookup {
   barsOf(lifelineId: string): IRect[];
 }
 
-/** 激活条随生命线的级联钩子（specs/sequence-diagram §5.3 / §9.4）：与 IFrameLookup
+/** 激活条随生命线的级联钩子（docs/04-widgets-and-diagrams/sequence-diagram.md）：与 IFrameLookup
  *  同款的分层纪律——平台层不 import widgets/sequence，经 composeCascadeLookup 把它
  *  与容器钩子合成同一个 IFrameLookup 后消费。实现是 SequenceService */
 export interface IActivationLookup {
@@ -153,12 +153,12 @@ export interface IActivationLookup {
 /** 缩放手柄方向（角 = 双轴，边 = 单轴）：整形探针的入参，rectEditor 的 HandleDir 沿用 */
 export type ResizeDir = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
-/** 控件能力位：交互层查询，控件自声明（docs/02 §4 六元；rotatable  旋转批、groupable  编组批） */
+/** 控件能力位：交互层查询，控件自声明（docs/02-data-and-storage/data-engine.md 六元；rotatable  旋转批、groupable  编组批） */
 export interface IWidgetCapabilities {
   resizable: boolean;
-  /** 可旋转（docs/05 §8）：rect 四类 true；LINE/PEN/MIND_MAP false */
+  /** 可旋转（docs/03-render-and-interaction/selection-and-transform.md）：rect 四类 true；LINE/PEN/MIND_MAP false */
   rotatable: boolean;
-  /** 可编组（docs/18 §2）：自由六类 true；MIND_MAP false（节点级选中走焦点体系）。
+  /** 可编组（docs/03-render-and-interaction/selection-and-transform.md）：自由六类 true；MIND_MAP false（节点级选中走焦点体系）。
    *  LINE 的锚定态排除是运行时判定，不进能力位 */
   groupable: boolean;
   movable: boolean;
@@ -166,7 +166,7 @@ export interface IWidgetCapabilities {
   keepRatio: boolean;
   /** 统一编辑会话三类 TEXT/STICKY/SHAPE（扩；LINE 线上文字走独立通道） */
   editable: boolean;
-  /** 参考线参照物（docs/06 §2 四类） */
+  /** 参考线参照物（docs/03-render-and-interaction/snapping-and-refline.md 四类） */
   referenceable: boolean;
   /** 分段橡皮目标（仅 PEN 笔迹） */
   erasable: boolean;

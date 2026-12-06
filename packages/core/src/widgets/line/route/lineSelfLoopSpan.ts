@@ -2,7 +2,7 @@ import type { IDataEngineService, IVmEngineService } from '../../../types';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
 
 /**
- * 同边自环嵌套分档（specs/flowchart-closeout §7.5）。
+ * 同边自环嵌套分档（docs/04-widgets-and-diagrams/flowchart.md）。
  *
  * 同边多线自动错开已在 拍板 B 中取消：所有非显式 port 的线端
  * 恒为边中点 0.5，同边多条线共享同一起笔点（视觉单点引出）；需要分开时由

@@ -8,7 +8,7 @@ import { effectivePath } from '../../../widgets/line/route/lineMath';
 import type { LineVm } from '../../../widgets/line/lineVm';
 
 /**
- * 拐点微移（<4px）松手回提交态（specs/flowchart-closeout）：
+ * 拐点微移（<4px）松手回提交态（docs/04-widgets-and-diagrams/flowchart.md）：
  * cornerDragMove 对微移也 previewRoute——up 恢复分支必须显式 previewRoute
  * (提交态) 拉回线身，否则线停在预览位与数据分离（手势期零写、无
  * onStateChanged 广播来纠正）。

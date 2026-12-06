@@ -4,7 +4,7 @@ import type { ITreeNodeSpec } from '../../../types/tree';
 import { nextBranchColor } from '../kinds/mind/colors';
 
 /**
- * 树节点构造/取色纯辅助（自 treeOps 拆出，specs/tree-diagrams §12.3）：
+ * 树节点构造/取色纯辅助（自 treeOps 拆出，docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * 新节点文案、单节点 Y.Map、序列化重建、一级分支取色——都不依赖 TreeOps 状态，
  * 独立可测，TreeOps 只负责事务边界与焦点委托。
  */

@@ -10,7 +10,7 @@ function wrapSub(sub: { unsubscribe(): void }): () => void {
 }
 
 /**
- * awareness 渲染编排（docs/10 §3）：peers$ diff → PeerRenderer 实例池。
+ * awareness 渲染编排（docs/01-architecture/collaboration-boundary.md）：peers$ diff → PeerRenderer 实例池。
  * 挂 optionLayer（世界坐标锚定）；仅渲染，不参与本地命中/zOrder。
  */
 export class AwarenessVm extends Disposable {

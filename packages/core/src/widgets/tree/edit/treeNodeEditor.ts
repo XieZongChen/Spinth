@@ -13,7 +13,7 @@ import { findMindNode } from './../model/treeMapModel';
 import { MIND_NODE_STYLE, MIND_COLORS, MIND_ROOT_STYLE } from './../vm/treeNodeVm';
 
 /**
- * 脑图节点文本编辑协作者（docs/11 §8，自 treeService 拆出的协作者；
+ * 脑图节点文本编辑协作者（docs/04-widgets-and-diagrams/tree-diagrams.md，自 treeService 拆出的协作者；
  *  编辑会话收编统一 EditingService plain 内核）：textarea
  * 生命周期/定位缩放/34ms 节流/blur 落库已在 PlainTextKernel，本类只声明
  * mind 节点的编辑事实——深度决定样式（IPlainEditorStyle）、树落库
@@ -26,7 +26,7 @@ export interface ITreeEditorHost {
   /** 编辑态 Tab：建子节点并聚焦，返回新子节点 id（无则 null） */
   addChildFocused(): string | null;
   /** 编辑器关闭后的焦点恢复（条件化：交互流已接管焦点则不覆写——blur 晚于
-   *  canvas pointerdown 的时序，docs/11 §9 故障表末条） */
+   *  canvas pointerdown 的时序，docs/04-widgets-and-diagrams/tree-diagrams.md 故障表末条） */
   restoreFocusAfterEdit(nodeId: string): void;
   /** 进入编辑即建立该节点的焦点态（AddButtons/ActionBar 跟随重算触发） */
   focusEditedNode(nodeId: string): void;
@@ -57,7 +57,7 @@ export class TreeNodeEditor extends Disposable {
   }
 
   /**
-   * 单击已选中脑图（通用激活通道入口，docs/11 §0）：命中哪个节点就编辑哪个；
+   * 单击已选中脑图（通用激活通道入口，docs/04-widgets-and-diagrams/tree-diagrams.md）：命中哪个节点就编辑哪个；
    * 未命中节点（点在树空白处）不动。既有设计「选中态元素上再点一次左键 → 编辑态」
    * 对脑图节点同样生效（mindSelector 订阅 singleEdited$）。
    */

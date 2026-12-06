@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EraserService } from '../../../widgets/eraser/eraserService';
 
 /**
- * 分段橡皮 service 落库守卫（docs/04 §8.1；——切割几何
+ * 分段橡皮 service 落库守卫（docs/04-widgets-and-diagrams/widget-system.md；——切割几何
  * 由 eraserGeometry.test 覆盖，这里锁三分支编排）：全擦删 / 剩一段 setPoints
  * 保 id / 多段首段原设 + 新建继承样式；每扫掠一个事务；PEN 过滤；up 时
  * stopCapturing；Escape 中途取消 = undo 本手势 + 吃事件。
@@ -146,7 +146,7 @@ describe('eraserService 落库三分支（一次扫掠一个事务）', () => {
   });
 
   it('多段新建继承 groupId 与 parentId（编组笔/容器内笔被擦断：不脱组、不脱容器）', () => {
-    // parentId 继承（specs/container-frame）：新段在 engine.transact 内创建，
+    // parentId 继承（docs/04-widgets-and-diagrams/containers-and-frames.md）：新段在 engine.transact 内创建，
     // 不走「创建即归属」（批量上下文不重判）——漏带即永久脱容器
     const h = makeHarness([
       {

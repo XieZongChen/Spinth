@@ -2,7 +2,7 @@
 // @ts-check
 /* global console, process */
 /**
- * 符号资产生成器（specs/symbol-widget §4.2/§4.3）：
+ * 符号资产生成器（docs/04-widgets-and-diagrams/symbols-and-network.md）：
  * 输入 packages/core/src/widgets/symbol/assets/*.svg，按 id 字典序输出
  * symbolGlyphs.generated.ts（内联字符串常量，运行时零网络请求零资产引用）。
  *
@@ -101,7 +101,7 @@ function parseAttrs(text) {
 }
 
 /** 校验单个资产并归一为单行字符串。
- *  纯函数（导出供单测喂负向夹具，specs/symbol-widget §9.1）：
+ *  纯函数（导出供单测喂负向夹具，docs/04-widgets-and-diagrams/symbols-and-network.md）：
  *  成功 → { ok: true, svg }（currentColor 已归一 TINT_BASE）；
  *  失败 → { ok: false, error }（首个违规原因）。 */
 export function validateAsset(id, raw) {
@@ -175,12 +175,12 @@ function render() {
     '// 本文件由 scripts/build-symbol-glyphs.mjs 自动生成——勿手改；改动 assets 后',
     '// 跑 `pnpm symbols:build` 重新生成（`pnpm symbols:check` 校验一致性）。',
     `// currentColor 已归一为纯白 ${TINT_BASE}——PIXI tint 是逐通道乘法，白是唯一能`,
-    '// 让 tint 呈现目标色的乘法基色（specs/symbol-widget §4.4 及其勘误记录）。',
+    '// 让 tint 呈现目标色的乘法基色（docs/04-widgets-and-diagrams/symbols-and-network.md 及其勘误记录）。',
     'export const SYMBOL_GLYPHS = {',
     ...entries,
     '} as const;',
     '',
-    '/** 符号种类 id（specs/symbol-widget §4.1）：新增符号 = 加 SVG + 重跑生成脚本 */',
+    '/** 符号种类 id（docs/04-widgets-and-diagrams/symbols-and-network.md）：新增符号 = 加 SVG + 重跑生成脚本 */',
     'export type SymbolKind = keyof typeof SYMBOL_GLYPHS;',
     '',
     'export const SYMBOL_KINDS: readonly SymbolKind[] = Object.keys(SYMBOL_GLYPHS) as readonly SymbolKind[];',
@@ -188,7 +188,7 @@ function render() {
   ].join('\n');
 }
 
-// CLI 入口守卫：被单测 import 时不执行（specs/symbol-widget §9.1 负向夹具）
+// CLI 入口守卫：被单测 import 时不执行（docs/04-widgets-and-diagrams/symbols-and-network.md 负向夹具）
 const isMain = import.meta.url === pathToFileURL(process.argv[1] ?? '').href;
 if (isMain) {
   const checkOnly = process.argv.includes('--check');

@@ -16,7 +16,7 @@ export const TEXT_MAX_CHARS = 500_000;
 export const POINTS_MAX = 100_000;
 
 /**
- * Model 基类：yData 是唯一数据源，toJSON 实时投影、无副本（docs/02 §5）。
+ * Model 基类：yData 是唯一数据源，toJSON 实时投影、无副本（docs/02-data-and-storage/data-engine.md）。
  * 双初始化路径：initialize（本地新建）/ initializeY（远端已有，含修补）。
  */
 export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> {
@@ -32,7 +32,7 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
   /** zod schema：类型与校验同源 */
   protected abstract readonly schema: z.ZodType<D>;
 
-  /** 控件能力位：控件自声明，交互层查询（不可缩放的类型不出手柄等，docs/02 §5） */
+  /** 控件能力位：控件自声明，交互层查询（不可缩放的类型不出手柄等，docs/02-data-and-storage/data-engine.md） */
   abstract readonly capabilities: IWidgetCapabilities;
 
   initialize(data: D): Y.Map<unknown> {
@@ -45,7 +45,7 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
   initializeY(yData: Y.Map<unknown>): void {
     this.yData = yData;
     this.id = yData.get('id') as string;
-    // 远端数据不可信：缺 rect 时补默认值（既有设计线上真实踩坑，docs/02 §3）。
+    // 远端数据不可信：缺 rect 时补默认值（既有设计线上真实踩坑，docs/02-data-and-storage/data-engine.md）。
     // REPAIR_ORIGIN：修补不进 undo 栈——null origin 会被
     // UndoManager 捕获成幽灵撤销步
     if (!yData.get('rect')) {
@@ -133,7 +133,7 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
     const schemaObj = this.schemaObject;
     let parsed: Record<string, unknown>;
     if (schemaObj) {
-      // 局部校验（docs/16 §3）：控件 schema 字段独立（无跨字段 refine），
+      // 局部校验（docs/03-render-and-interaction/performance.md）：控件 schema 字段独立（无跨字段 refine），
       // 只 pick + parse 变更键——pen 逐点写/样式切换不再全量 parse。
       // pick 结果按键集缓存（zod pick 克隆 + JIT 按实例编译，热路径不能每次新建）。
       // rect 键照原路径忽略（几何走 updateRect clamp）。行为差异：不再顺带

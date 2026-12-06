@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { GroupIdField, ParentIdField } from './common';
 
-/** 分栏控件变体（specs/uml-er §4.1）：UML 类框 / ER 实体表 */
+/** 分栏控件变体（docs/04-widgets-and-diagrams/uml-class-and-er.md）：UML 类框 / ER 实体表 */
 export const CompartmentVariantSchema = z.enum(['class', 'entity']);
 export type CompartmentVariant = z.infer<typeof CompartmentVariantSchema>;
 

@@ -1,7 +1,7 @@
 import type { IPoint } from '../../common/geometry';
 
 /**
- * 轮廓折线的曲线采样工具（specs/flowchart-closeout §23 新模块 <200 行拆分）：
+ * 轮廓折线的曲线采样工具（docs/04-widgets-and-diagrams/flowchart.md 新模块 <200 行拆分）：
  * 二次贝塞尔链与圆角弧的折线化——outlinePolyline 的 20 型数据表消费。
  * 采样密度与 shapePath.drawShapePath 共用 shapeMetrics 单源；弦高误差
  * < 0.5px（8 段/曲线）。独立成模块避免数据表与生成器互相牵连行数。

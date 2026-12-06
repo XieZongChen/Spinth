@@ -37,11 +37,11 @@ function BrandMark({ className }: { className?: string }) {
   );
 }
 
-/** 应用壳（docs/12 §3）：44px 顶栏 + 画布；工具坞/缩放胶囊悬浮在画布上。 */
+/** 应用壳（docs/05-ui-and-platform/ui-layer.md）：44px 顶栏 + 画布；工具坞/缩放胶囊悬浮在画布上。 */
 export function App() {
   const [boardReady, setBoardReady] = useState(false);
   const [theme, setTheme] = useState<Theme>('light');
-  // 项目菜单受控（docs/02 §6.1 D7）：存储面板「打开项目菜单」与顶栏按钮共用一个开合源
+  // 项目菜单受控（docs/02-data-and-storage/data-engine.md D7）：存储面板「打开项目菜单」与顶栏按钮共用一个开合源
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const docState = useSpinthStore((s) => s.docState);
   const initError = useSpinthStore((s) => s.initError);
@@ -57,7 +57,7 @@ export function App() {
   const isProd = (import.meta as unknown as { env?: { PROD?: boolean } }).env?.PROD;
   const assetMaintenanceBase = isProd !== false || params.get('assetMaint') === '1';
 
-  // 多标签角色（docs/21 §3）：锁 → 角色 → 画布。pending 不挂 Board——
+  // 多标签角色（docs/02-data-and-storage/multi-tab-and-readonly.md）：锁 → 角色 → 画布。pending 不挂 Board——
   // editable 从第一帧起就是终值，不存在「先可写、后降级」的窗口
   const tab = useTabRole(docId);
   const writable = tab.role === 'leader' || tab.role === 'solo';
@@ -71,7 +71,7 @@ export function App() {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, onSystemChange);
   }, []);
 
-  // 生产 E2E 只读探针（specs/pwa §11.2）：?e2e=1 门控，正常流量零暴露
+  // 生产 E2E 只读探针（docs/05-ui-and-platform/pwa-and-offline.md）：?e2e=1 门控，正常流量零暴露
   useEffect(() => attachE2eProbe(), []);
 
   const handleBoardReady = () => {
@@ -84,15 +84,15 @@ export function App() {
       data-spinth-tab-role={tab.role}
       data-spinth-build={__BUILD_TAG__}
     >
-      {/* 页面标题（specs/a11y-closeout §8.1，W4）：视觉标识在顶栏品牌，
+      {/* 页面标题（docs/05-ui-and-platform/typography-and-a11y.md，W4）：视觉标识在顶栏品牌，
           h1 sr-only 供屏读页面级定位 */}
       <h1 className="sr-only">spinth 白板</h1>
       <Announcer />
       {/* 安全区（安全区）：pt 垫高 safe-top（内容区仍 44，M1 不回归）、
           左右内边距计 safe-left/right；<380 紧凑变体（max-[379px]，不用 419——
-          390 的 M1 依赖胶囊截断，断点覆盖 390 基线即漂，specs/a11y-closeout §7.3） */}
+          390 的 M1 依赖胶囊截断，断点覆盖 390 基线即漂，docs/05-ui-and-platform/typography-and-a11y.md） */}
       <header className="z-20 flex h-[calc(2.75rem+var(--spinth-safe-top))] shrink-0 items-center justify-between border-b border-edge bg-surface pt-[var(--spinth-safe-top)] pl-[calc(1rem+var(--spinth-safe-left))] pr-[calc(1rem+var(--spinth-safe-right))] max-[379px]:pl-[calc(0.5rem+var(--spinth-safe-left))] max-[379px]:pr-[calc(0.5rem+var(--spinth-safe-right))]">
-        {/* min-w-0 + truncate：390px 下长 docId 截断（docs/12 移动端），顶栏不换行不横滚 */}
+        {/* min-w-0 + truncate：390px 下长 docId 截断（docs/05-ui-and-platform/ui-layer.md 移动端），顶栏不换行不横滚 */}
         <div className="flex min-w-0 items-center gap-2.5 max-[379px]:gap-1.5">
           <BrandMark className="h-7 w-auto" />
           <span
@@ -169,14 +169,14 @@ export function App() {
       </header>
 
       <main className="relative flex-1 overflow-hidden" aria-label="画布区域">
-        {/* 角色未定（pending）不挂画布（docs/21 §3）——loading 覆盖层在场 */}
+        {/* 角色未定（pending）不挂画布（docs/02-data-and-storage/multi-tab-and-readonly.md）——loading 覆盖层在场 */}
         {tab.role !== 'pending' && (
           <Board
             config={{
               docId,
               editable: writable,
               assetMaintenance: assetMaintenanceBase && writable,
-              // 宿主浮层快捷键闸门（specs/a11y-closeout §13.5-1）：面板根节点
+              // 宿主浮层快捷键闸门（docs/05-ui-and-platform/typography-and-a11y.md）：面板根节点
               // data-spinth-ui-modal 标记存在 ⟺ 打开，与右键菜单同源并入闸门
               isUiModalOpen: isHostUiModalOpen,
             }}

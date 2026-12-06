@@ -1,5 +1,5 @@
 /**
- * 正交折线圆角命令生成器（specs/tree-diagrams §6.4）：纯函数——
+ * 正交折线圆角命令生成器（docs/04-widgets-and-diagrams/tree-diagrams.md）：纯函数——
  * 给定拐点序列输出 moveTo/lineTo/arc 命令，拐角 R8 真圆弧（与 mind 鱼骨
  * 同一圆角语言）；共线相邻段自动退化（单子竖直连线无水平段、无拐角）。
  * 圆心 = corner + (离开方向 − 进入方向)·r（正交拐角内角平分），起止角取

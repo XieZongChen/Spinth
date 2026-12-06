@@ -5,7 +5,7 @@ import type { ISpacingGap } from './spacingGuides';
 
 const LINE_COLOR = 0xf5484d;
 const LINE_WIDTH_SCREEN = 2;
-/** 等间距徽标色（docs/06 §7 橙色系，与对齐红区分） */
+/** 等间距徽标色（docs/03-render-and-interaction/snapping-and-refline.md 橙色系，与对齐红区分） */
 const SPACING_COLOR = 0xe8930c;
 const SPACING_TEXT_COLOR = 0xffffff;
 /** 徽标屏幕规格：字号 11、胶囊内边 5×3、桥线端帽 4 */
@@ -14,7 +14,7 @@ const BADGE_PAD_SCREEN = 5;
 const BADGE_CAP_SCREEN = 4;
 
 /**
- * 参考线绘制（docs/06 §4/§7）：对齐命中线横贯当前视口（红）；等间距徽标 +
+ * 参考线绘制（docs/03-render-and-interaction/snapping-and-refline.md）：对齐命中线横贯当前视口（红）；等间距徽标 +
  * 间隙桥线（橙）。宽度/字号按缩放反向补偿（屏幕恒定）。root 为 Container——
  * 线走 Graphics、徽标文字走 Text（pixi Graphics 无法承载文本）。
  */

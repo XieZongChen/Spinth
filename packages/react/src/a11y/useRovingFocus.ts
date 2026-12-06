@@ -1,5 +1,5 @@
 /**
- * Roving focus DOM 契约 hook（specs/a11y-closeout §5.2）。
+ * Roving focus DOM 契约 hook（docs/05-ui-and-platform/typography-and-a11y.md）。
  *
  * DOM 契约（消费者必须遵守）：
  * 1. 每个可聚焦项加 `data-roving-item`，JSX 初始 `tabIndex={-1}`；

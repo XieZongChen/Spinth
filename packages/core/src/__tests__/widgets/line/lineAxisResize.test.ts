@@ -4,7 +4,7 @@ import type { ILineAnchorData } from '../../../widgets/line/draw/lineQuickAdd';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 
 /**
- * 加长保高度（specs/sequence-diagram §4.7，G-06）：轴宿主缩放后对其上的锚定端
+ * 加长保高度（docs/04-widgets-and-diagrams/sequence-diagram.md，G-06）：轴宿主缩放后对其上的锚定端
  * 重写端口——旧锚点高度不变，新 port = 新轴上同高度的比例。夹具：生命线
  * (200,100,120,520)，轴 x = 260、轴段 y 136…620（长 484）。
  */

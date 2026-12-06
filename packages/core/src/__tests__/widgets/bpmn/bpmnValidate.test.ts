@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateBpmnDiagram, type IBpmnWidgetSnapshot } from '../../../widgets/bpmn/bpmnValidate';
 
-/** BPMN 四条语义规则（specs/bpmn.md §4.2）：纯快照输入，空画布/普通流程图零误报 */
+/** BPMN 四条语义规则（docs/04-widgets-and-diagrams/bpmn.md）：纯快照输入，空画布/普通流程图零误报 */
 
 type Snap = IBpmnWidgetSnapshot;
 const frame = (id: string): Snap => ({ id, type: 'FRAME' });

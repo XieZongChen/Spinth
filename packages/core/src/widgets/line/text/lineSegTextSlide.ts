@@ -23,13 +23,13 @@ import type { Point } from 'pixi.js';
 
 /**
  * 线上文字/段滑移协作者（自 lineService 拆出， A1 整理6）：
- * - 文字滑移（docs/08 §6）：按住文字沿路径拖动 → textRatio 视觉
+ * - 文字滑移（docs/03-render-and-interaction/connectors-and-routing.md）：按住文字沿路径拖动 → textRatio 视觉
  *   跟随（vm.previewTextRatio 零模型写），松手落库一次；
- * - 段滑移（waypoint，docs/08 §10）：按住段身沿法向平移该段，
+ * - 段滑移（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：按住段身沿法向平移该段，
  *   松手单事务落库 points + pinned。
  * 两者均经 handleGestureDown 分发（grab 公开）；pointercancel 走 Up 同款
  * 收尾（moved<4 均无副作用，对打断安全， S1）。
- * - 拐点拖拽（G-11，specs/flowchart-closeout §6.4）：按住内部拐点横竖自由
+ * - 拐点拖拽（G-11，docs/04-widgets-and-diagrams/flowchart.md）：按住内部拐点横竖自由
  *   移动，相邻段保持正交（moveCorner runs 同步），松手单事务落库 + pinned。
  */
 
@@ -122,7 +122,7 @@ export class LineSegTextSlide extends Disposable {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     d.lastTarget = { x: world.x, y: world.y };
     const next = moveCorner(d.origPts, d.cornerIndex, world);
-    vm.previewRoute(next); // 视觉预览零模型写（docs/00 铁律 4）
+    vm.previewRoute(next); // 视觉预览零模型写（docs/01-architecture/overview.md 铁律 4）
     // 手柄跟随预览（胶囊 + 拐点方块同步重画）
     const scale = this.viewport.vpScale$.value || 1;
     this.overlay.showSegmentHandles(next, scale, null, vm, next.slice(1, -1));
@@ -200,7 +200,7 @@ export class LineSegTextSlide extends Disposable {
       vm.state.lineType ?? 'ELBOWED',
     );
     // 钳制 [0.05, 0.95]：文字不骑在端点上压箭头（schema 仍放行 0~1，
-    // 这是交互层视觉规格——docs/08 §6）
+    // 这是交互层视觉规格——docs/03-render-and-interaction/connectors-and-routing.md）
     const ratio = Math.min(0.95, Math.max(0.05, ratioAtPoint(pts, world)));
     d.lastRatio = ratio;
     vm.previewTextRatio(ratio);
@@ -230,7 +230,7 @@ export class LineSegTextSlide extends Disposable {
   };
 
   /**
-   * 段滑移抓取（waypoint，docs/08 §10）：
+   * 段滑移抓取（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：
    * - capsuleOnly：距 majorSegments **段中点** ≤12/scale（胶囊手柄显式区域——
    *   handleGestureDown 里优先于文字 bbox，点手柄=拖段不进文字编辑）；
    * - 否则：距段身 ≤8/scale（参考视频对齐——线身任意点按住即拖）。
@@ -311,7 +311,7 @@ export class LineSegTextSlide extends Disposable {
     const offset = (world.x - d.downWorld.x) * nx + (world.y - d.downWorld.y) * ny;
     d.lastOffset = offset;
     const next = slideSegment(d.origPts, d.segIndex, offset);
-    vm.previewRoute(next); // 视觉预览零模型写（docs/00 铁律 4）——drawLine 已更新 knockout
+    vm.previewRoute(next); // 视觉预览零模型写（docs/01-architecture/overview.md 铁律 4）——drawLine 已更新 knockout
     // 胶囊跟随预览（有字=两侧跟随）；拐点方块同步（段滑移保持正交，拐点在）
     this.overlay.showSegmentHandles(
       next,

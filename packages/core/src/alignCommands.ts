@@ -1,5 +1,5 @@
 /**
- * 对齐/分布/微移命令族（specs/api-surface §3.1 Step 4）——自 boardCommands.ts
+ * 对齐/分布/微移命令族（docs/01-architecture/overview.md Step 4）——自 boardCommands.ts
  * 逐字迁入：微移 + 对齐六向 + 分布两向 + 参与集解析（锚定线剔除/组折叠）+
  * 单事务批量位移。BoardCommands 同名方法一行委托至此；公开签名与编排时序
  * 零变化（alignCommand.test 的时序断言是护栏）。
@@ -16,16 +16,16 @@ import {
 } from './platform/selector/alignOps';
 import { collapseGroupParticipants, type ICollapsedPart } from './platform/selector/groupOps';
 
-/** 对齐/分布参与项（docs/05 §7）——自 boardCommands.ts 迁入（命令区私有契约）；
+/** 对齐/分布参与项（docs/03-render-and-interaction/selection-and-transform.md）——自 boardCommands.ts 迁入（命令区私有契约）；
  *  linePoints 仅自由线携带（落库分流标记）。localRect/rotation 是 reattach
- *  输入语义（docs/05 §8）——bounds 仍世界 AABB（对齐数学基准） */
+ *  输入语义（docs/03-render-and-interaction/selection-and-transform.md）——bounds 仍世界 AABB（对齐数学基准） */
 export interface IAlignParticipant {
   id: string;
   vm: {
     id: string;
     commitDrag(init: IRect, dx: number, dy: number): void;
     getLocalRect(): IRect;
-    /** 条边让位的宿主探针（specs/sequence-diagram §4.1；缺省 = 无）与宿主几何 */
+    /** 条边让位的宿主探针（docs/04-widgets-and-diagrams/sequence-diagram.md；缺省 = 无）与宿主几何 */
     anchorFollowHosts?(): string[];
     getHostGeom?(): IHostGeom;
   };
@@ -35,9 +35,9 @@ export interface IAlignParticipant {
   linePoints?: Array<[number, number]>;
 }
 
-/** 键盘微移（docs/09 §2）：一个事务合并本次所有选中元素的位移。
- *  走交互几何契约（docs/05 §4.4）：rect 型平移 x/y，points 型（LINE/PEN）平移 points。
- *  容器级联（specs/container-frame §4.5）：展开后逐件位移，同事务内跑归属
+/** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：一个事务合并本次所有选中元素的位移。
+ *  走交互几何契约（docs/03-render-and-interaction/selection-and-transform.md）：rect 型平移 x/y，points 型（LINE/PEN）平移 points。
+ *  容器级联（docs/04-widgets-and-diagrams/containers-and-frames.md）：展开后逐件位移，同事务内跑归属
  *  判定（ids = 展开前选区）——rectOf = getLocalRect() + 位移（事务内 state
  *  是位移前值，加 delta 即落点；未移动的父容器 localRect 即权威值）。 */
 export function nudgeSelected(
@@ -49,7 +49,7 @@ export function nudgeSelected(
   if (!ctx.viewport?.editable$.value) return;
   const ids = ctx.selector?.selected$.value ?? [];
   if (ids.length === 0) return;
-  // 级联查找：容器 ∪ 激活条随行（specs/sequence-diagram §5.3）；未合成时回落 frame
+  // 级联查找：容器 ∪ 激活条随行（docs/04-widgets-and-diagrams/sequence-diagram.md）；未合成时回落 frame
   const frames = ctx.cascade ?? ctx.frame;
   const expanded = frames ? frames.expandForCascade(ids) : ids;
   ctx.engine!.transact(() => {
@@ -91,7 +91,7 @@ export function nudgeSelected(
   ctx.history?.stopCapturing();
 }
 
-/** 多选几何命令：对齐六向（docs/05 §7，参考口径——以参与集最小包围盒为基准）。
+/** 多选几何命令：对齐六向（docs/03-render-and-interaction/selection-and-transform.md，参考口径——以参与集最小包围盒为基准）。
  *  参与集 = 选中集剔除锚定线（见 collectAlignParticipants）；参与数 <2 整体 no-op。 */
 export function alignSelection(ctx: IBoardCommandHost, mode: AlignMode): void {
   if (!ctx.viewport?.editable$.value) return;
@@ -133,7 +133,7 @@ function collectAlignParticipants(ctx: IBoardCommandHost): IAlignParticipant[] {
   return parts;
 }
 
-/** 参与集 + 组折叠（docs/18 §5）：**整组在集**并为单参与体（union bounds，
+/** 参与集 + 组折叠（docs/03-render-and-interaction/selection-and-transform.md）：**整组在集**并为单参与体（union bounds，
  *  delta 由 applyGeometryDeltas 同值摊回每成员——相对位置不变）；Alt 部分
  *  在集按单体参与（参考：组内选择 = 个体） */
 export function collectCollapsedParticipants(
@@ -149,13 +149,13 @@ export function collectCollapsedParticipants(
 /** 单个选中项的对齐参与解析（schema 可用性与命令参与集的**单源**，
  *  处置：双份判定会漂移）：锚定线（任一端绑定宿主——位置由锚定系统拥有：
  *  宿主在集内被移动时经 anchor-follow 自动重路由跟随，宿主不动则不动，
- *  docs/05 §7）返回 null；自由线携带 points 快照（落库走 points 平移而非
+ *  docs/03-render-and-interaction/selection-and-transform.md）返回 null；自由线携带 points 快照（落库走 points 平移而非
  *  commitDrag——LINE 的 commitDrag 是 §4.4 例外的空操作，与「线不可整体
  *  拖动」拍板零冲突）。契约面不暴露 vm.state，LINE 判定走 model.toJSON()。 */
 function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignParticipant | null {
   const vm = ctx.vmEngine?.getVmById(id);
   if (!vm) return null;
-  // 容器不参与对齐/分布（specs/container-frame §4.9，锚定线同款剔除）：
+  // 容器不参与对齐/分布（docs/04-widgets-and-diagrams/containers-and-frames.md，锚定线同款剔除）：
   // delta 只移动容器、子元素留在原地——「容器子集移动」接进 delta 分摊是
   // 后置能力；剔除后参与数不足时六向对齐/两向分布按钮各自禁用（既有逻辑）
   if (vm.type === 'FRAME') return null;
@@ -187,7 +187,7 @@ function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignPart
 }
 
 /** 单事务批量位移 + 锚定线急切重路由 + stopCapturing（= 一次撤销）。
- *  输入为组折叠后的参与体（docs/18 §5）：组参与体的 delta 同值摊回每成员
+ *  输入为组折叠后的参与体（docs/03-render-and-interaction/selection-and-transform.md）：组参与体的 delta 同值摊回每成员
  *  （相对位置不变）。选区框经 onStateChanged$ 自动跟随。急切重路由必须在
  *  transact 之后（Yjs 观察者相 vm.state 已同步刷新，可取准确 bounds）、
  *  stopCapturing 之前（其事务经 captureTimeout 窗口并入同一撤销项）——若留给
@@ -217,7 +217,7 @@ function applyGeometryDeltas(
         }
       }
     });
-    // 随行件（specs/sequence-diagram §1.2 G-11 / §9.6 陷阱 9）：参与体经级联查找
+    // 随行件（docs/04-widgets-and-diagrams/sequence-diagram.md G-11 / §9.6 陷阱 9）：参与体经级联查找
     // 展开带出的件（生命线 → 绑定的激活条）按各自宿主的 delta 同事务位移——否则
     // 「分布水平」一次就把全部激活条留在原地
     const participants = [...moved.keys()];

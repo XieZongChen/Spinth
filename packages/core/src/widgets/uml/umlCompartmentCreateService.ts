@@ -9,7 +9,7 @@ import type { CompartmentService } from '../compartment/compartmentService';
 import { CLASS_DEFAULT_SIZE, ENTITY_DEFAULT_SIZE } from '../compartment/compartmentLayout';
 import type { UmlElementKind } from './umlOptions';
 
-/** Uml 模式的 COMPARTMENT 创建手势（specs/uml-er §5.1）：复用 DragCreateServiceBase
+/** Uml 模式的 COMPARTMENT 创建手势（docs/04-widgets-and-diagrams/uml-class-and-er.md）：复用 DragCreateServiceBase
  *  的单击容差 / 拖拽跟手 / 网格吸附；不注册事件，由 UmlService 唯一注册后转发。 */
 export class UmlCompartmentCreateService extends DragCreateServiceBase {
   protected readonly scope = 'uml' as const;

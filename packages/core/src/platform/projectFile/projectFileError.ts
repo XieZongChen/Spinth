@@ -1,5 +1,5 @@
 /**
- * 项目文件错误模型（docs/20 §5.1/§10）：core 抛 `ProjectFileError`，app 只消费
+ * 项目文件错误模型（docs/02-data-and-storage/project-file.md）：core 抛 `ProjectFileError`，app 只消费
  * `code` 映射中文提示，不解析 message。message 仅开发诊断（console.error 记录），
  * 不得塞入原始二进制/JSON 内容。
  */

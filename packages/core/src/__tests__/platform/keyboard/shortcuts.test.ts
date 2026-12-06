@@ -6,7 +6,7 @@ import {
   UI_CHROME_ATTR,
 } from '../../../platform/keyboard/shortcuts';
 
-/** 铬件目标桩（specs/a11y-closeout §13.5-10）：closest 必须收到与常量一致的
+/** 铬件目标桩（docs/05-ui-and-platform/typography-and-a11y.md）：closest 必须收到与常量一致的
  *  精确选择器——用 includes 会放过「常量改名但判定没跟上」的回归 */
 const CHROME_SELECTOR = '[' + UI_CHROME_ATTR + ']';
 const chromeTarget = (hit: boolean) =>
@@ -29,7 +29,7 @@ describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
     const cmdEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('cmd+'));
     const ctrlEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('ctrl+'));
     // 12 对 = 缩放 3 + 撤销重做 2 + 层级 4 + 编组解组 2 + 树折叠 1
-    // （specs/tree-diagrams §8.2；docs/18）
+    // （docs/04-widgets-and-diagrams/tree-diagrams.md；docs/03-render-and-interaction/selection-and-transform.md）
     expect(cmdEntries).toHaveLength(12);
     expect(ctrlEntries).toHaveLength(12);
     for (const d of cmdEntries) {
@@ -51,7 +51,7 @@ describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
     );
     const keys = tools.map((d) => d.keys);
     expect(new Set(keys).size).toBe(keys.length); // 单字母工具键被两条定义共用 = 后者静默覆盖前者
-    // 时序图（specs/sequence-diagram D11）：Q——空闲字母里唯一能联想到 sequence 的
+    // 时序图（docs/04-widgets-and-diagrams/sequence-diagram.md D11）：Q——空闲字母里唯一能联想到 sequence 的
     expect(DEFAULT_SHORTCUTS.find((d) => d.id === 'tool.sequence')).toEqual({
       id: 'tool.sequence',
       keys: 'q',
@@ -104,7 +104,7 @@ describe('isEditableTarget（filter 闸门地基）', () => {
   });
 });
 
-describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级即顺序）', () => {
+describe('shortcutGateAllows 真值表（docs/05-ui-and-platform/typography-and-a11y.md，优先级即顺序）', () => {
   const inputTarget = { tagName: 'INPUT' } as unknown as EventTarget;
   const plainTarget = {} as EventTarget;
 
@@ -188,7 +188,7 @@ describe('shortcutGateAllows 真值表（specs/a11y-closeout §5.5，优先级�
     ).toBe(true);
   });
 
-  // 宿主铬件焦点作用域（specs/a11y-closeout §13.5-10）：焦点落在 data-spinth-ui
+  // 宿主铬件焦点作用域（docs/05-ui-and-platform/typography-and-a11y.md）：焦点落在 data-spinth-ui
   // 子树内（如 PWA 更新横幅按钮）时全静默——铬件内按键是控件语义，不得落到画布
   it('铬件焦点 + delete → false（横幅内 Delete 不删画布选中）', () => {
     expect(

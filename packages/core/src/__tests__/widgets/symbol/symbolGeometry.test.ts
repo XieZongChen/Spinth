@@ -18,7 +18,7 @@ import {
 } from '../../../platform/textEngine/measure';
 
 /**
- * 符号几何单测（specs/symbol-widget §3）：两段几何派生、contain 适配、
+ * 符号几何单测（docs/04-widgets-and-diagrams/symbols-and-network.md）：两段几何派生、contain 适配、
  * 图形区四边锚点（标签带不参与）、单行截断与落库清洗。
  */
 

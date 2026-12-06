@@ -15,7 +15,7 @@ import {
 import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
 import { makeService, makeTreeService, spec } from '../../helpers/mindServiceFixture';
 
-describe('TreeService 方向键导航逻辑（docs/11 §7）', () => {
+describe('TreeService 方向键导航逻辑（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('navigate：无焦点时返回 false（不拦截）', () => {
     const svc = makeService();
     expect(svc.navigate('ArrowLeft')).toBe(false);
@@ -34,7 +34,7 @@ describe('TreeService 方向键导航逻辑（docs/11 §7）', () => {
   });
 });
 
-describe('TreeService 建节点 + 焦点流（docs/11 §8，4.6 AddButtons 支撑）', () => {
+describe('TreeService 建节点 + 焦点流（docs/04-widgets-and-diagrams/tree-diagrams.md，4.6 AddButtons 支撑）', () => {
   it('addChild(direction)：根下按入参分配侧向；不传默认右侧', () => {
     const { svc, model } = makeTreeService(spec('根'));
     svc.addChild('left');

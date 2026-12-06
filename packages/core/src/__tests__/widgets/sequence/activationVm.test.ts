@@ -7,7 +7,7 @@ import type { IBaseModel, ActivationData } from '../../../types';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * 激活条视图层（specs/sequence-diagram §3.5 / §3.6 / §4.1）：探针返回值、
+ * 激活条视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：探针返回值、
  * 预览感知的世界矩形（首帧渲染前 / 拖拽 / 缩放预览中都正确——barsOf 依赖它）、
  * 点击判定外扩、锁宽整形接线。夹具条 x 295、y 300、10×80（轴 x = 300）。
  */

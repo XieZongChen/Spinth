@@ -53,22 +53,22 @@ export interface ILineDrawHost {
   readonly overlay: Pick<LineHoverOverlay, 'showDrawFeedback' | 'hideDrawFeedback'> | null;
   getDefaultLineType(): LineType;
   getDefaultStrokeWidth(): number;
-  /** 网格吸附开关探针（specs/flowchart-closeout §9.2 自由线端点；组合根注入，缺省关） */
+  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md 自由线端点；组合根注入，缺省关） */
   gridSnapOn(): boolean;
-  /** 线落定回调（specs/flowchart-closeout §7.3）：同边余线重排 + 本线终路由
+  /** 线落定回调（docs/04-widgets-and-diagrams/flowchart.md）：同边余线重排 + 本线终路由
    *  经 anchorFollow 单源（避障/spread/探针）；在 settle 事务关闭前调用 =
    *  重排写入并入本次创建（一步撤销）。 */
   onSettled?(): void;
-  /** 拉线策略（specs/sequence-diagram §4.3）：缺省 undefined = 既有连线路径；
+  /** 拉线策略（docs/04-widgets-and-diagrams/sequence-diagram.md）：缺省 undefined = 既有连线路径；
    *  时序图工具经 LineService.drawPolicyProbe 注入消息预设 */
   getDrawPolicy?(): ILineDrawPolicy | undefined;
 }
 
 /**
- * 拉线状态机（自 LineService 拆出，specs/split-large-files §4.2）：line 工具
+ * 拉线状态机（自 LineService 拆出，docs/01-architecture/conventions.md）：line 工具
  * 按下→拖出→松手 + quick-add 连接点拉线共用管线。持有 drawingId/pendingMove/
  * moveTimer/startAnchor；命中检测走 lineHitTest（与端点拖拽共用）。
- * 落点走 resolveAnchorPick 单源（specs/sequence-diagram §4.2）：轴宿主按指针侧
+ * 落点走 resolveAnchorPick 单源（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主按指针侧
  * 选边、端口 4 位小数；其他宿主与此前逐字节一致（无端口键）。有拉线策略时走
  * 消息路径（lineMessageDraft：草稿不入撤销栈、落定重建终线）。
  * 松手顺序契约：先 flush（终帧必达）再清 drawingId
@@ -160,7 +160,7 @@ export class LineDrawSession extends Disposable {
     if (this.policy?.requireAxisTargets && port === undefined) return;
     // 锚点单源经 vm.getAnchorPoint（ShapeVm 覆写轮廓交点；§7.1 第 3 层）
     const point = this.anchorPointOf(hit, join, port) ?? {
-      // 自由起点：网格开时量化（specs/flowchart-closeout §9.2 自由线端点——
+      // 自由起点：网格开时量化（docs/04-widgets-and-diagrams/flowchart.md 自由线端点——
       // 与自由终点、端点拖拽 lineEndpointDrag 同款）
       x: this.host.gridSnapOn() ? quantizeGrid(e.world.x) : e.world.x,
       y: this.host.gridSnapOn() ? quantizeGrid(e.world.y) : e.world.y,
@@ -185,7 +185,7 @@ export class LineDrawSession extends Disposable {
       startArrow: 'none',
       endArrow: 'arrow',
       // 新线线型/线宽读会话默认（初始 ELBOWED——拍板：现代白板默认正交折线；
-      // 两端同轴时路由自然退化为直线；工具坞二级菜单可切，docs/04 §2 会话态优先）
+      // 两端同轴时路由自然退化为直线；工具坞二级菜单可切，docs/04-widgets-and-diagrams/widget-system.md 会话态优先）
       lineType: this.host.getDefaultLineType(),
     } as never;
     // 只在端口有值时写键：写 undefined 会在 Yjs 里留下键，不再与无端口的线逐字节相等
@@ -214,7 +214,7 @@ export class LineDrawSession extends Disposable {
       const hit = policy?.freeEnds ? null : hitWidget(this.vmEngine, this.viewport, e.world);
       // 消息策略（requireAxisTargets）只认轴宿主：hitWidget 的容差环按世界 AABB 算，
       // 片段内部空白到包围盒的距离恒为 0，会被拾成目标——按下路径本就被「无端口不建线」
-      // 拦下，悬停却出四个连接点（specs/sequence-diagram §19.6）。通用连线工具不动
+      // 拦下，悬停却出四个连接点（docs/04-widgets-and-diagrams/sequence-diagram.md）。通用连线工具不动
       const target =
         hit && policy?.requireAxisTargets && !isAxisHost(this.vmEngine.getVmById(hit.id))
           ? null
@@ -269,7 +269,7 @@ export class LineDrawSession extends Disposable {
     const id = this.drawingId!;
     const model = this.engine.getModelById(id);
     if (!model) return;
-    // 悬停控件 → 端点吸附到边锚点（docs/08 §3）；指示器同步显示目标连接点
+    // 悬停控件 → 端点吸附到边锚点（docs/03-render-and-interaction/connectors-and-routing.md）；指示器同步显示目标连接点
     // （绘制中的吸附反馈——用户实测「连入元素时也要触发指示器」）
     const hit = this.hitAt(e.world);
     const pick = hit ? this.pickOf(hit, e.world) : null;
@@ -291,20 +291,20 @@ export class LineDrawSession extends Disposable {
       ? this.message.endAnchor(axis, start, hit.id, hit.geom, e.world, policy!)
       : null) ??
       this.anchorPointOf(hit, join, pick?.port) ?? {
-        // 自由终点：网格开时量化（specs/flowchart-closeout §9.2 自由线端点——
+        // 自由终点：网格开时量化（docs/04-widgets-and-diagrams/flowchart.md 自由线端点——
         // 与端点拖拽 lineEndpointDrag 同款，拉新线与拖旧线端点行为一致）
         x: this.host.gridSnapOn() ? quantizeGrid(e.world.x) : e.world.x,
         y: this.host.gridSnapOn() ? quantizeGrid(e.world.y) : e.world.y,
       };
     // 避让节点用世界 AABB（旋转宿主保守外接）；出线方向量化到最近轴
-    // （旋转宿主的走廊方向旋转感知——穿体修复，docs/05 §8）
+    // （旋转宿主的走廊方向旋转感知——穿体修复，docs/03-render-and-interaction/selection-and-transform.md）
     const hostAabb = (g: IHostGeom | null): IRect | null =>
       g ? rotatedRectBounds(g.rect, g.rotation) : null;
     const startNodeGeom =
       start.nodeId != null ? (this.vmEngine.getVmById(start.nodeId)?.getHostGeom() ?? null) : null;
     const route =
       (hit && axis ? this.message.route(policy!, start, id, hit.id, hit.geom, end) : null) ??
-      // 从 A 拖回 A（同节点）→ 紧凑自环（specs/flowchart-closeout §7.5，G-07）
+      // 从 A 拖回 A（同节点）→ 紧凑自环（docs/04-widgets-and-diagrams/flowchart.md，G-07）
       (hit && hit.id === start.nodeId && start.join && join
         ? routeSelfLoop({
             start: start.point,
@@ -376,7 +376,7 @@ export class LineDrawSession extends Disposable {
     this.host.onSettled?.();
     this.history.stopCapturing();
     this.selector.setSelected([id]);
-    // 工具保持激活（docs/08 §10，参考同款）：连续画线不必反复切工具；
+    // 工具保持激活（docs/03-render-and-interaction/connectors-and-routing.md，参考同款）：连续画线不必反复切工具；
     // Esc/V 即回 cursor（app.clearSelection 本就 setCursorMode('cursor')）
   }
 

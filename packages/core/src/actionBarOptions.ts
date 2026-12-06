@@ -1,5 +1,5 @@
 /**
- * ActionBar 选项常量与排版项工厂（specs/api-surface §3.5）——自 app.ts 迁出
+ * ActionBar 选项常量与排版项工厂（docs/01-architecture/overview.md）——自 app.ts 迁出
  * 的纯数据层：色板/档位/选项表 + typoItems 工厂。boardActionBar.ts 只留分支
  * 逻辑，本文件不放分支。选项与工具坞二级菜单同源（单源常量见各 import 来源）。
  */
@@ -9,7 +9,7 @@ import { PEN_COLOR_PALETTE } from './widgets/pen/penService';
 import { defaultTextColorForFill } from './widgets/shape/shapeVm';
 
 /** ActionBar 形状色板（视觉规格：与各控件 Service 默认色一致的语义色；流程图批
- *  追加 #ffffff/#000000——「白底黑框」可达，specs/flowchart-closeout §4.2） */
+ *  追加 #ffffff/#000000——「白底黑框」可达，docs/04-widgets-and-diagrams/flowchart.md） */
 export const SHAPE_PALETTE = [
   '#e8f0fb',
   '#d1fae5',
@@ -37,14 +37,14 @@ export const SHAPE_BORDER_WIDTH_OPTIONS: IActionBarOption[] = [1, 2, 4].map((n) 
 }));
 /** 连线/画笔共用色板（与 PEN_COLOR_PALETTE 同源—— 提名导出消内联双份） */
 export const LINE_PALETTE: readonly string[] = PEN_COLOR_PALETTE;
-/** 文字色板（specs/flowchart-closeout §16 对比度护栏）：深色六色（与线色
+/** 文字色板（docs/04-widgets-and-diagrams/flowchart.md 对比度护栏）：深色六色（与线色
  *  板同源）+ 白/浅灰——黑填充（#000000）上默认字色自适应为白后，深色字仍
  *  可显式选回、浅底上浅色字也可达；与 LINE_PALETTE 分源（线色板保持全深色：
  *  白线在白画布不可见，文字底则是形状填充色） */
 export const TEXT_COLOR_PALETTE: readonly string[] = [...PEN_COLOR_PALETTE, '#ffffff', '#f9fafb'];
 
 /** 色板 → 色块选项（id/label/swatch 同值）：各类型 ActionBar 的 popover 色板
- *  统一经此生成（SHAPE/LINE/TEXT 与容器共用，specs/container-frame 审查三轮） */
+ *  统一经此生成（SHAPE/LINE/TEXT 与容器共用，docs/04-widgets-and-diagrams/containers-and-frames.md 审查三轮） */
 export const swatches = (palette: readonly string[]): IActionBarOption[] =>
   palette.map((hex) => ({ id: hex, label: hex, swatch: hex }));
 

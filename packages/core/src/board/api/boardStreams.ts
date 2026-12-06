@@ -1,5 +1,5 @@
 /**
- * BoardSDK 输出流区（specs/api-surface §3.4）：17 条输出流 + 组装前兜底的
+ * BoardSDK 输出流区（docs/01-architecture/overview.md）：17 条输出流 + 组装前兜底的
  * 唯一持有者。getter 体自 app.ts 逐字迁入——兜底实例的惰性创建、返回同一
  * 实例、组装后返回真实流，语义与迁移前逐字一致。
  *
@@ -45,7 +45,7 @@ export class BoardOutputs {
     );
   }
 
-  /** 形状工具默认创建型（会话级，docs/04 §2 形状默认型小节；工具坞二级菜单消费） */
+  /** 形状工具默认创建型（会话级，docs/04-widgets-and-diagrams/widget-system.md 形状默认型小节；工具坞二级菜单消费） */
   get defaultShapeType$(): BehaviorSubject<ShapeType> {
     return (
       this.host.shapeService?.defaultShapeType$ ??
@@ -80,14 +80,14 @@ export class BoardOutputs {
     );
   }
 
-  /** ws 连接态（docs/10 §2；本地模式恒 'off'） */
+  /** ws 连接态（docs/01-architecture/collaboration-boundary.md；本地模式恒 'off'） */
   get wsState$() {
     return (
       this.host.engine?.wsState$ ?? (this.fallbacks.wsState ??= new BehaviorSubject<'off'>('off'))
     );
   }
 
-  /** 物理断网（阻断编辑；ws 断连仅提示不阻断——docs/10 §4）。组装前兜底
+  /** 物理断网（阻断编辑；ws 断连仅提示不阻断——docs/01-architecture/collaboration-boundary.md）。组装前兜底
    *  false（组装完成前：bridge 订阅早于 boardCompletion 完成） */
   get editBlocked$() {
     if (this.host.network) return this.host.network.editBlocked$;
@@ -105,7 +105,7 @@ export class BoardOutputs {
     );
   }
 
-  /** 浏览器持久化授权 + 站点配额（docs/02 §6.1——与 persistState$ 不混同） */
+  /** 浏览器持久化授权 + 站点配额（docs/02-data-and-storage/data-engine.md——与 persistState$ 不混同） */
   get storageStatus$() {
     return (
       this.host.storageStatus?.status$ ??
@@ -134,7 +134,7 @@ export class BoardOutputs {
     );
   }
 
-  /** 网格吸附开关（specs/flowchart-closeout §9.2）：视图偏好流（不写文档）。
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好流（不写文档）。
    *  组装前兜底 false */
   get gridSnap$(): BehaviorSubject<boolean> {
     if (this.host.gridSnap) return this.host.gridSnap.gridSnap$;

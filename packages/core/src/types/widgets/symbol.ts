@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { GroupIdField, ParentIdField } from './common';
 
-/** 符号控件（specs/symbol-widget §2）：矢量图标 + 外置单行标签（标签计入
+/** 符号控件（docs/04-widgets-and-diagrams/symbols-and-network.md）：矢量图标 + 外置单行标签（标签计入
  *  bbox，几何走独立 rect 同 SHAPE 扁平化路径）。symbol 不用 enum——旧客户端
- *  打开新项目文件未知类型跳过 + warning（docs/20），未知 id 渲染占位图（D7） */
+ *  打开新项目文件未知类型跳过 + warning（docs/02-data-and-storage/project-file.md），未知 id 渲染占位图（D7） */
 export const SymbolSchema = z.object({
   id: z.string(),
   type: z.literal('SYMBOL'),

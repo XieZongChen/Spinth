@@ -3,9 +3,9 @@ import type { Page } from '@playwright/test';
 import { persisted } from './helpers/projectFileE2e';
 
 /**
- * 冒烟链路（docs/15 §3）：刷新进入 → 工具创建控件 → 拖拽移动 → undo 复位 → 刷新恢复。
+ * 冒烟链路（docs/06-engineering/testing-and-visual.md）：刷新进入 → 工具创建控件 → 拖拽移动 → undo 复位 → 刷新恢复。
  * 断言全部基于 `window.__spinthDebug.__debug`（dev 调试句柄）——视觉断言的辅助手段见
- * docs/14 调试方法论（截图会撒谎，数据探针优先）。
+ * docs/03-render-and-interaction/selection-and-transform.md 调试方法论（截图会撒谎，数据探针优先）。
  */
 
 interface VmState {
@@ -61,7 +61,7 @@ test('创建 → 拖拽 → undo → 刷新恢复', async ({ page }) => {
   //    toScreen 是 canvas 局部坐标，page.mouse 用页坐标——必须补顶栏 44px，
   //    否则落点偏进选中态 ActionBar 浮层区域被其拦截（2尾-3 落地后实测）
   const center = await page.evaluate(() => {
-    // 公开面（toScreenPoint）与调试面拆两个断言（specs/runtime-narrowing §3.8）
+    // 公开面（toScreenPoint）与调试面拆两个断言（docs/01-architecture/overview.md）
     const pub = (
       window as unknown as {
         __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
@@ -321,13 +321,13 @@ test('单机断网不变量：断网仍可创建/撤销/落盘，无阻断提示
   await expect(page.locator('[data-spinth-offline-bar]')).toHaveCount(0);
   await expect(page.locator('[data-spinth-readonly-pill]')).toHaveCount(0);
 
-  // 不在断网时 reload：dev 不注册 SW（specs/pwa D2），断网刷新测的是网络不是产品
+  // 不在断网时 reload：dev 不注册 SW（docs/05-ui-and-platform/pwa-and-offline.md D2），断网刷新测的是网络不是产品
   await context.setOffline(false);
   await page.evaluate((id) => indexedDB.deleteDatabase(`spinth-doc:${id}`), docId);
 });
 
 test('S7 dev 不注册 Service Worker', async ({ page }) => {
-  // specs/pwa D2/D6：SW 注册仅生产构建；dev 下 HMR / React refresh 不受影响
+  // docs/05-ui-and-platform/pwa-and-offline.md D2/D6：SW 注册仅生产构建；dev 下 HMR / React refresh 不受影响
   const docId = `e2e-sm-devsw-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await expect

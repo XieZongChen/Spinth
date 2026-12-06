@@ -1,5 +1,5 @@
 /**
- * BoardSDK 销毁序列唯一真源（specs/api-surface §3.6）——自 app.ts dispose()
+ * BoardSDK 销毁序列唯一真源（docs/01-architecture/overview.md）——自 app.ts dispose()
  * 逐行照搬（顺序即语义：编辑会话先收口、纹理晚于 vmEngine、assetStore 最后关）。
  * 不允许「顺手整理」：diff 只允许文件位置变化，不允许行序变化；
  * boardSdkDispose.test 的幂等断言是护栏。

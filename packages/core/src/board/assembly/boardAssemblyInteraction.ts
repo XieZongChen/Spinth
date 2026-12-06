@@ -20,13 +20,13 @@ import type { BoardSDK } from '../../app';
 import type { IBoardConfig } from '../api/boardConfig';
 
 /**
- * 装配阶段 9：交互服务（specs/split-large-files §4.9 顺序契约步骤 9，
+ * 装配阶段 9：交互服务（docs/01-architecture/conventions.md 顺序契约步骤 9，
  * 原位置 181–299）。culling 先于恢复事件消费；lineService.initialize 后接
  * resizeMove$ 订阅——顺序不可重排。
  */
 export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // 交互服务（refLine 与 selector 相互依赖，getter 解环）
-  // 视口 culling（docs/16 §1）：vpBounds/数据/创建变化 → renderable 翻转
+  // 视口 culling（docs/03-render-and-interaction/performance.md）：vpBounds/数据/创建变化 → renderable 翻转
   // （装配晚于 IndexedDB 恢复，initialize 内立即全量一次）；预览 id 闭包晚绑定
   // selector（构造顺序 culling 先于 selector，首帧取空、不改变初始行为）
   sdk.culling = new CullingService(
@@ -47,9 +47,9 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.history = new HistoryService(sdk.engine!);
   sdk.history.initialize();
   sdk.refLine = new RefLineService(sdk.viewport!, sdk.vmEngine!, () => sdk.selector!, sdk.engine!);
-  // 边缘自动滚屏（specs/edge-auto-scroll §5.4，docs/05 §4.5）：先于 selector
+  // 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：先于 selector
   // 构造（selector 上报指针位置与起停，服务独占 rAF 与热区数学）
-  // 网格吸附开关（specs/flowchart-closeout §9.2）：视图偏好——会话态 +
+  // 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好——会话态 +
   // localStorage；浏览器环境直连 localStorage（SSR/测试注入 null 走缺省关）
   sdk.gridSnap = new GridSnapService(typeof localStorage !== 'undefined' ? localStorage : null);
   if (typeof localStorage !== 'undefined') {
@@ -67,21 +67,21 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     () => sdk.refLine!,
     () => sdk.group!,
     sdk.edgeScroll,
-    // 容器归属惰性解环（specs/container-frame §6.5，getGroups 同款）：sdk.frame
+    // 容器归属惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md，getGroups 同款）：sdk.frame
     // 在下方 editingService 之后才构造，调用时已就绪；sdk.cascade（容器 ∪ 激活条
-    // 随行，specs/sequence-diagram §5.3）在工具装配阶段才合成——未合成时回落 frame
+    // 随行，docs/04-widgets-and-diagrams/sequence-diagram.md）在工具装配阶段才合成——未合成时回落 frame
     () => sdk.cascade ?? sdk.frame,
   );
-  // 编组（docs/18）：选择聚合层服务——点击扩展/框选口径/建组解组命令
+  // 编组（docs/03-render-and-interaction/selection-and-transform.md）：选择聚合层服务——点击扩展/框选口径/建组解组命令
   sdk.group = new GroupService(sdk.engine!, sdk.vmEngine!, sdk.selector!, sdk.history!);
   sdk.refLine.initialize();
   sdk.selector.initialize();
   sdk.shapeService = new ShapeService(sdk.viewport!, sdk.engine!, sdk.history!, sdk.selector!);
   sdk.shapeService.initialize();
-  // 工具默认参数聚合流（docs/04 §2 工具默认参数节）：各 service 流 → 单表
+  // 工具默认参数聚合流（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：各 service 流 → 单表
   // （react 单字段镜像 + Toolbar 按 mode 查表——避免 per-tool ×N 样板）
   sdk.shapeService.defaultShapeType$.subscribe((v) => sdk.syncToolOption('shape', 'type', v));
-  // 符号工具（specs/symbol-widget §6.1/§6.2）：同基类 DragCreateServiceBase，
+  // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateServiceBase，
   // 顺序在 selector 之后（与 shapeService 同段）；种类记忆走同一聚合表
   sdk.symbolService = new SymbolService(sdk.viewport!, sdk.engine!, sdk.history!, sdk.selector!);
   sdk.symbolService.initialize();
@@ -100,17 +100,17 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.vmEngine!,
     sdk.selector!,
     sdk.history!,
-    // 容器钳制惰性解环（specs/container-frame §4.8）：sdk.frame 后构造
+    // 容器钳制惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md）：sdk.frame 后构造
     () => sdk.cascade ?? sdk.frame,
   );
-  // 统一编辑会话（docs/17：TEXT/STICKY 先接入；LINE、mind）
+  // 统一编辑会话（docs/03-render-and-interaction/text-and-editing.md：TEXT/STICKY 先接入；LINE、mind）
   sdk.editingService = new EditingService(sdk.viewport!, sdk.engine!, sdk.selector!, sdk.history!);
-  // 内核预取订阅（选区 / 工具变化幂等预取，docs/17 §3.1）；只读标签不订阅
+  // 内核预取订阅（选区 / 工具变化幂等预取，docs/03-render-and-interaction/text-and-editing.md）；只读标签不订阅
   sdk.editingService.initialize({ editable: config.editable !== false });
-  // 编辑会话闸门（specs/edge-auto-scroll S7）：进会话即停滚屏（订阅随服务
+  // 编辑会话闸门（docs/03-render-and-interaction/selection-and-transform.md S7）：进会话即停滚屏（订阅随服务
   // 生命周期，同下方 toolOption/resizeMove 订阅先例）
   sdk.editingService.session$.subscribe(() => sdk.edgeScroll?.stop());
-  // 容器工具与归属服务（specs/container-frame §6.5）：editingService 之后
+  // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
   // （标题 plain 内核）；onModelCreated$ 订阅建在 initialize——晚于
   // engine.initialize（恢复的存量件不触发创建即归属，§4.2 注）
   sdk.frame = new FrameService(
@@ -122,7 +122,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.editingService!,
   );
   sdk.frame.initialize();
-  // 分栏控件（specs/uml-er §4）：逐栏 plain 会话，editingService 之后构造
+  // 分栏控件（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏 plain 会话，editingService 之后构造
   sdk.compartment = new CompartmentService(
     sdk.viewport!,
     sdk.engine!,
@@ -144,7 +144,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   );
   // 单击已选中的 TEXT/STICKY/SHAPE = 进入编辑（STICKY 共用 TEXT 编辑器——Vm 层
   // 三态协议早有约定、组合根漏接 STICKY 分支曾致便签双击无反应，补；
-  // SHAPE 同通道接入  docs/17 §6）。
+  // SHAPE 同通道接入  docs/03-render-and-interaction/text-and-editing.md）。
   // LINE **不走单击激活**（用户拍板：双击连线才进文字编辑——
   // lineService.onLineDblClick 承接；线身单击是段滑移/胶囊手势，selector
   // 兜底激活分支曾把单击转发进编辑，这里删除该转发）
@@ -152,7 +152,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     if (type === 'TEXT' || type === 'STICKY' || type === 'SHAPE' || type === 'SYMBOL')
       sdk.textService?.enterEdit(id);
     // 容器：再点一次已选中（点标题带）→ 进标题 plain 编辑
-    //（specs/container-frame §4.10——不走 TYPES_WHERE('editable') 富文本通道）
+    //（docs/04-widgets-and-diagrams/containers-and-frames.md——不走 TYPES_WHERE('editable') 富文本通道）
     else if (type === 'FRAME') sdk.frame?.enterTitleEdit(id, world);
     // 分栏：再点一次已选中 → 按点击位置命中的标题/栏进 plain 编辑
     else if (type === 'COMPARTMENT' && world) sdk.compartment?.enterEditAt(id, world);
@@ -169,7 +169,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.history!,
     sdk.editingService!,
   );
-  // 网格吸附探针接线（specs/flowchart-closeout §9.2：四处落库量化共用同一开关）
+  // 网格吸附探针接线（docs/04-widgets-and-diagrams/flowchart.md：四处落库量化共用同一开关）
   sdk.selector.gridSnapOn = () => sdk.gridSnap?.enabled ?? false;
   sdk.rectEditor.gridSnapOn = () => sdk.gridSnap?.enabled ?? false;
   sdk.shapeService.bindGridSnap(() => sdk.gridSnap?.enabled ?? false);
@@ -184,7 +184,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.lineService.quickAddShapeTypeProbe = () => sdk.shapeService?.defaultShapeType ?? 'rect';
   // 连线手势下探（端点手柄抓取）+ 悬停抑制探针（缩放手势进行中）
   sdk.selector.lineGestureHook = (world) => sdk.lineService?.handleGestureDown(world) ?? false;
-  // 拖拽松手的锚定线急切重路由（docs/05 §4.3）：此时 root 仍携带末帧预览位移
+  // 拖拽松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）：此时 root 仍携带末帧预览位移
   // = 提交后位置，getBounds 直接可用（覆盖 MIND_MAP 宿主——线可锚定整图）；
   // 微任务相（onStateChanged$）的重复 reattach 被 samePoints 同值跳过拦下
   sdk.selector.onDragCommitted = (ids, dx, dy) => {
@@ -194,11 +194,11 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
       if (!vm) continue;
       if (vm.type === 'LINE') {
         // 线自身不触发 reattach（防自环）；轴消息平移后按锚点兜底重算
-        // （specs/sequence-diagram §4.5——纵向挪过激活条的上下沿时端点让位随之变）
+        // （docs/04-widgets-and-diagrams/sequence-diagram.md——纵向挪过激活条的上下沿时端点让位随之变）
         if (vm.isAxisMessage?.()) sdk.lineService?.refreshLine(id);
         continue;
       }
-      // 本件移动后要重路由的锚定宿主（specs/sequence-diagram §4.1 探针，缺省 = 自身）；
+      // 本件移动后要重路由的锚定宿主（docs/04-widgets-and-diagrams/sequence-diagram.md 探针，缺省 = 自身）；
       // 激活条 = 绑定的生命线：条边让位与拖拽同一步撤销。宿主未动，几何取它自己的
       for (const host of vm.anchorFollowHosts?.() ?? [id]) {
         const hostVm = host === id ? vm : sdk.vmEngine?.getVmById(host);
@@ -206,14 +206,14 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
       }
     }
   };
-  // 缩放松手的锚定线急切重路由（docs/05 §4.4）：next = commitResize 落库的
+  // 缩放松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）：next = commitResize 落库的
   // 目标矩形，与微任务相 reattach 将算出的 bounds 同源；reattach 对无锚定
   // 线的类型（PEN 等）天然 no-op
   sdk.rectEditor.onResizeCommitted = (id, next, start) => {
     const vm = sdk.vmEngine?.getVmById(id);
-    // next = 落库目标局部矩形（rectEditor 语义）；θ 取宿主 state（docs/05 §8）
+    // next = 落库目标局部矩形（rectEditor 语义）；θ 取宿主 state（docs/03-render-and-interaction/selection-and-transform.md）
     const rotation = vm?.getRotation() ?? 0;
-    // 加长保高度（specs/sequence-diagram §4.7）：轴宿主缩放后先按旧锚点高度重写
+    // 加长保高度（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主缩放后先按旧锚点高度重写
     // 锚定端端口，再急刻重路由——同在 stopCapturing 之前，与缩放同一撤销项；
     // 非轴宿主零写入
     rewirePortsAfterResize(
@@ -230,7 +230,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
       if (hostVm) sdk.lineService?.reattach(host, hostVm.getHostGeom());
     }
   };
-  // 旋转手势（docs/05 §8）：拖拽中锚定线实时跟随（用户拍板 ——
+  // 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：拖拽中锚定线实时跟随（用户拍板 ——
   // previewFollow 对 root.rotation 预览敏感）；松手急切重路由并同撤销项
   sdk.rectEditor.onRotatePreview = () => sdk.lineService?.previewFollow();
   sdk.rectEditor.onRotateCommitted = (id, theta) => {
@@ -247,7 +247,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.rectEditor.resizeMove$.subscribe(() => {
     sdk.lineService?.followQuickDots();
     // 激活条缩放 = 其生命线的条边让位在变：消息实时预览跟随（探针门控——其他件的
-    // 缩放期连线行为不变，docs/08 的「缩放期无连线跟随」挂账照旧）
+    // 缩放期连线行为不变，docs/03-render-and-interaction/connectors-and-routing.md 的「缩放期无连线跟随」挂账照旧）
     const only = sdk.selector!.selected$.value[0];
     if (only && sdk.vmEngine?.getVmById(only)?.anchorFollowHosts) {
       sdk.lineService?.previewFollow();

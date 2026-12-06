@@ -18,12 +18,12 @@ const CORNERS: HandleDir[] = ['nw', 'ne', 'se', 'sw'];
 const EDGES: HandleDir[] = ['n', 'e', 's', 'w'];
 /** 边缘热区厚度（屏幕像素）：hover 出 ns/ew-resize 光标，按下走对应边缩放 */
 const EDGE_HOT_SIZE = 10;
-/** 短件让位（specs/sequence-diagram §19.6）：选中件的边在屏幕上短于 EDGE_HOT_SIZE +
+/** 短件让位（docs/04-widgets-and-diagrams/sequence-diagram.md）：选中件的边在屏幕上短于 EDGE_HOT_SIZE +
  *  本值时，热区按「屏幕边长 − 本值」收窄，保证两条对边热区之间至少留这么厚的中段
  *  可拖（热区各伸入件内 t/2）——16px 高的激活条按固定 10 算中段只剩 6px、缩放
  *  ≤ 0.625× 时为 0（拖条身只会拖成缩放）。边长 ≥ 18px 的件逐值不变 */
 const EDGE_HOT_MIN_BODY = 8;
-/** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/05 §8——
+/** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/03-render-and-interaction/selection-and-transform.md——
  *  自 n 边中点迁移：与四向连接点 24px 外移位冲突） */
 export const ROTATE_HANDLE_OFFSET = 20;
 /** 旋转柄圆点半径（屏幕像素） */
@@ -59,8 +59,8 @@ const HANDLE_POSITIONS: Record<HandleDir, (r: IRect) => { x: number; y: number }
   w: (r) => ({ x: r.x, y: r.y + r.height / 2 }),
 };
 
-/** 单选元素的边框 + 四角缩放手柄 + 四边不可见缩放热区 + 旋转柄（docs/05 §2/§8）。
- *  随视口缩放反向补偿；θ≠0 时边框/角柄绕中心随转、边热区隐藏（docs/05 §8）。 */
+/** 单选元素的边框 + 四角缩放手柄 + 四边不可见缩放热区 + 旋转柄（docs/03-render-and-interaction/selection-and-transform.md）。
+ *  随视口缩放反向补偿；θ≠0 时边框/角柄绕中心随转、边热区隐藏（docs/03-render-and-interaction/selection-and-transform.md）。 */
 export class RectEditorVm {
   readonly root = new Container();
   private border = new Graphics();
@@ -104,7 +104,7 @@ export class RectEditorVm {
       this.handles.set(dir, h);
       this.root.addChild(h);
     }
-    // 旋转柄最上层（docs/05 §8）：左上角外斜向悬浮圆点（无连线——对角方向
+    // 旋转柄最上层（docs/03-render-and-interaction/selection-and-transform.md）：左上角外斜向悬浮圆点（无连线——对角方向
     // 连线会穿过 nw 缩放手柄，用户拍板）
     this.rotateDot.eventMode = 'static';
     this.rotateDot.cursor = ROTATE_CURSOR;
@@ -159,14 +159,14 @@ export class RectEditorVm {
   }
 
   /** dev 调试：旋转柄世界坐标（E2E 定位用）+ 可见性（入口隐藏时 visible=false——
-   *  坐标照算，柄不渲染、不命中，specs/rotate-hide） */
+   *  坐标照算，柄不渲染、不命中，docs/03-render-and-interaction/selection-and-transform.md） */
   get debugRotateHandle(): { x: number; y: number; visible: boolean } | null {
     if (!this.rect) return null;
     const p = this.rotateHandlePos(this.rect, this.rotation, this.scale);
     return { x: p.x, y: p.y, visible: this.rotateDot.visible };
   }
 
-  /** rect = 视觉局部矩形（getHostGeom 语义）；rotation = 绕中心角（docs/05 §8）；
+  /** rect = 视觉局部矩形（getHostGeom 语义）；rotation = 绕中心角（docs/03-render-and-interaction/selection-and-transform.md）；
    *  canRotate = 能力位闸门（LINE/PEN/MIND_MAP 不出旋转柄）；verticalOnly = 只沿
    *  纵轴缩放的件（IBaseWidgetVm.resizeAxis 探针）不出左右边热区——这两条对它毫无
    *  作用，却会盖满恒宽 10 的激活条条身，使已选中的条抓不住、拖不动 */
@@ -210,7 +210,7 @@ export class RectEditorVm {
     const th = this.rotation;
     const center = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 
-    // 边框：θ≠0 画旋转四边形（docs/05 §8——框随手柄一起转）
+    // 边框：θ≠0 画旋转四边形（docs/03-render-and-interaction/selection-and-transform.md——框随手柄一起转）
     this.border.clear();
     if (th === 0) {
       this.border.rect(r.x, r.y, r.width, r.height);
@@ -237,7 +237,7 @@ export class RectEditorVm {
       h.cursor = th === 0 ? `${dirToCursor(dir)}-resize` : `${quantizedDir(dir, th)}-resize`;
     }
     // 边缘热区：hitArea 位于该 Graphics 的本地系（root 无位移 → 即世界系），
-    // 沿边居中、随 redraw（选中/缩放视图变化）同步更新；θ≠0 隐藏（docs/05 §8
+    // 沿边居中、随 redraw（选中/缩放视图变化）同步更新；θ≠0 隐藏（docs/03-render-and-interaction/selection-and-transform.md
     // 降级——旋转态只出四角，边缩放开口方向的轴对齐语义已失真）
     const axisAligned = th === 0;
     // 短件让位：厚度 = min(EDGE_HOT_SIZE, max(0, 屏幕边长 − EDGE_HOT_MIN_BODY))，

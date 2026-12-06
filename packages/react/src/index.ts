@@ -1,12 +1,12 @@
 /**
- * @spinth/react — spinth SDK 的 React 胶水层（docs/12）。
+ * @spinth/react — spinth SDK 的 React 胶水层（docs/05-ui-and-platform/ui-layer.md）。
  * 只读镜像（spinthStore）+ 命令（spinthCommands）+ DOM UI 组件。
  */
 
 export { useSpinthStore, type SpinthUiState } from './store/spinthStore';
 export { spinthCommands, bindBoard, unbindBoard } from './store/commands';
 export { connectBoard } from './store/bridge';
-// 项目文件公共面（docs/20 §5.1——app 壳只消费 @spinth/react，经此转发 core 契约）
+// 项目文件公共面（docs/02-data-and-storage/project-file.md——app 壳只消费 @spinth/react，经此转发 core 契约）
 export {
   ProjectFileError,
   type ProjectFileErrorCode,
@@ -16,7 +16,7 @@ export {
   type IProjectImportResult,
   type IProjectWarning,
 } from '@spinth/core';
-// 存储状态公共面（docs/02 §6.1——app 壳只消费 @spinth/react；格式化单源）
+// 存储状态公共面（docs/02-data-and-storage/data-engine.md——app 壳只消费 @spinth/react；格式化单源）
 export {
   formatBytes,
   formatPercent,
@@ -24,14 +24,14 @@ export {
   type StoragePersistence,
   type StoragePressure,
 } from '@spinth/core';
-// 多标签会话公共面（docs/21——app 壳取标签角色；角色不是 SDK 能力，经此转发）
+// 多标签会话公共面（docs/02-data-and-storage/multi-tab-and-readonly.md——app 壳取标签角色；角色不是 SDK 能力，经此转发）
 export {
   INITIAL_TAB_SESSION_STATE,
   TabSessionService,
   createBrowserLockPort,
   type ITabSessionState,
 } from '@spinth/core';
-// 可访问性公共面（specs/a11y-closeout）：app 壳面板定位读安全区；
+// 可访问性公共面（docs/05-ui-and-platform/typography-and-a11y.md）：app 壳面板定位读安全区；
 // useRovingFocus 供 app 包菜单（ProjectMenu）与仓内五消费者共用（W1）
 export { readSafeInsets, parseInsetPx, type ISafeInsets } from './a11y/safeArea';
 export { useRovingFocus, type IUseRovingFocusOptions } from './a11y/useRovingFocus';

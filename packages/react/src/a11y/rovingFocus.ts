@@ -1,5 +1,5 @@
 /**
- * Roving focus 纯函数（specs/a11y-closeout §5.1）：方向键 → 步进、跳过禁用、
+ * Roving focus 纯函数（docs/05-ui-and-platform/typography-and-a11y.md）：方向键 → 步进、跳过禁用、
  * 首尾、wrap。五个消费者（ContextMenu/Toolbar/ToolFlyout/PopoverControl/
  * ProjectMenu）共用同一协议——同一逻辑重复五次必然漂移（D1）。
  * 纯函数无 DOM 依赖：单测矩阵在此，DOM 契约在 useRovingFocus。

@@ -15,7 +15,7 @@ import { BaseVm } from './baseVm';
 import { projectIncremental } from './projection';
 
 /**
- * 控件 VM 基类（docs/04 §2/§4）：
+ * 控件 VM 基类（docs/04-widgets-and-diagrams/widget-system.md）：
  * - setModel 模板方法：订阅 yData.observeDeep → setState → diff → render → 广播
  * - transaction.local 透传到 onStateChanged$（本地/远端来源标记）
  * - 渲染形态 = f(Model 数据, state)；VM 不缓存业务数据
@@ -63,7 +63,7 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
   protected onModelUpdate(model: IBaseModel<D>): void {
     /* eslint-disable @typescript-eslint/no-explicit-any -- yjs 事件泛型惯例 */
     const handler = (events: Y.YEvent<any>[], tr: Y.Transaction): void => {
-      // 增量投影（docs/16 §4）：YEvent path/keys → 顶层键直读构造 partial，
+      // 增量投影（docs/03-render-and-interaction/performance.md）：YEvent path/keys → 顶层键直读构造 partial，
       // 绕过全量 toJSON + 全字段 diff；null = 无法增量兜底全量
       const partial = projectIncremental<D>(model, events as Y.YEvent<never>[]);
       this.setState((partial ?? (model.toJSON() as unknown as Partial<D>)) as Partial<S>, tr.local);
@@ -106,7 +106,7 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
   }
 
   /** 主题切换等环境级变化后的强制重画（绕过 diff 管线——textVm 等以内部
-   *  守卫（主题版本）自行判定是否全量重建；docs/17 挂账清理 C2） */
+   *  守卫（主题版本）自行判定是否全量重建；docs/03-render-and-interaction/text-and-editing.md 挂账清理 C2） */
   refresh(): void {
     this.render(this.state, this.state);
     markRender();
@@ -129,17 +129,17 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
    *  抽象而非默认实现：各控件几何语义不同，且 localBounds 不可靠——
    *  rect 型会被描边外溢 0.5px/边（resize 起点矩形偏大，每次缩放 +1 漂移），
    *  points 型是 points bbox + root 拖拽偏移。子类必须按数据语义实现。
-   *  旋转首版起 rect 型返回世界 AABB（docs/05 §8 拆分）。 */
+   *  旋转首版起 rect 型返回世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分）。 */
   abstract getBounds(): IRect;
 
-  /** 数据语义几何（docs/05 §8 getBounds 拆分）：rect 四类覆写返回数据矩形
+  /** 数据语义几何（docs/03-render-and-interaction/selection-and-transform.md getBounds 拆分）：rect 四类覆写返回数据矩形
    *  （未旋转局部系——resize/锚定链/微移的输入语义）；points/树型默认 =
    *  getBounds（无旋转概念，两语义等价）。 */
   getLocalRect(): IRect {
     return this.getBounds();
   }
 
-  /** 锚定链视角的宿主几何（docs/05 §8）：默认 = 视觉 AABB + root.rotation
+  /** 锚定链视角的宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：默认 = 视觉 AABB + root.rotation
    *  （points/树型 root 恒无旋转——与旧 reattach(getBounds) 语义等价）；
    *  rect 四类覆写为「从 root 变换反推的视觉局部矩形 + θ」（预览感知）。 */
   getHostGeom(): IHostGeom {
@@ -147,12 +147,12 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
   }
 
   /** 宿主当前旋转角（弧度）：接口面不暴露 state 的惯例下供锚定链读取
-   *  （docs/05 §8；points/树型恒 0） */
+   *  （docs/03-render-and-interaction/selection-and-transform.md；points/树型恒 0） */
   getRotation(): number {
     return (this.state as { rotation?: number }).rotation ?? 0;
   }
 
-  /** 锚点世界坐标默认实现（specs/flowchart-closeout §7.1）：bbox 边插值 + θ。
+  /** 锚点世界坐标默认实现（docs/04-widgets-and-diagrams/flowchart.md）：bbox 边插值 + θ。
    *  geom 显式传入 = 以该宿主几何为准（急切 reattach 权威几何，防 vm root
    *  渲染滞后产生幻影事务）；缺省 = getHostGeom()（预览敏感）。
    *  ShapeVm 覆写为轮廓交点（非矩形形状锚点贴边，G-04） */
@@ -163,7 +163,7 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
 
   /* ---- 交互几何默认实现（rect 型语义；points 世界坐标型在 LINE/PEN 覆写） ---- */
 
-  /** pivot 式根变换单源（docs/05 §8 渲染落点）：x/y = 数据左上（未旋转局部
+  /** pivot 式根变换单源（docs/03-render-and-interaction/selection-and-transform.md 渲染落点）：x/y = 数据左上（未旋转局部
    *  系，数据语义不变），pivot = 中心、position = 中心——θ=0 时视觉左上 =
    *  posX − pivotX = x，与旧「position=左上」渲染逐字节等价。不碰 scale：
    *  「快速路径不碰 scale」是既定语义（也是单测区分快速/全量的探针），
@@ -174,7 +174,7 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
     this.root.rotation = rotation;
   }
 
-  /** 拖拽视觉平移：绝对定位 init + delta（docs/14 规则 1，禁止增量累加）。
+  /** 拖拽视觉平移：绝对定位 init + delta（docs/03-render-and-interaction/selection-and-transform.md 规则 1，禁止增量累加）。
    *  pivot 式下 position = 视觉中心（init 语义 = getLocalRect）。 */
   applyDragPreview(initBounds: IRect, dx: number, dy: number): void {
     this.root.position.set(
@@ -190,7 +190,7 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
 
   /** 缩放视觉预览（松手由 render 重置）：pivot 固定 startRect 半尺寸——
    *  scale 绕中心长，position = nextRect 新视觉中心；rotation 不动（旋转态
-   *  缩放自动呈现「沿控件自身轴缩放」，docs/05 §8）。 */
+   *  缩放自动呈现「沿控件自身轴缩放」，docs/03-render-and-interaction/selection-and-transform.md）。 */
   applyResizePreview(startRect: IRect, nextRect: IRect): void {
     this.root.position.set(nextRect.x + nextRect.width / 2, nextRect.y + nextRect.height / 2);
     this.root.scale.set(
@@ -199,12 +199,12 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
     );
   }
 
-  /** 缩放落库：直接写 lastNext 目标矩形（禁止从视觉反推，docs/14 规则 4） */
+  /** 缩放落库：直接写 lastNext 目标矩形（禁止从视觉反推，docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   commitResize(_startRect: IRect, nextRect: IRect): void {
     this._model?.updateRect(nextRect);
   }
 
-  /** 旋转视觉预览（docs/05 §8）：直写 root.rotation（零落库——pivot 式下
+  /** 旋转视觉预览（docs/03-render-and-interaction/selection-and-transform.md）：直写 root.rotation（零落库——pivot 式下
    *  其余变换不动）；锚定线实时跟随由手势编排层回调 */
   applyRotatePreview(theta: number): void {
     this.root.rotation = theta;

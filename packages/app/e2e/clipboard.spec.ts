@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * 剪贴板与右键菜单 E2E（docs/15 留白盘点补齐；docs/09 §1/§2）。
+ * 剪贴板与右键菜单 E2E（docs/06-engineering/testing-and-visual.md 留白盘点补齐；docs/03-render-and-interaction/clipboard-and-shortcuts.md）。
  *
  * 通道边界：copy/cut/paste 用合成 ClipboardEvent + DataTransfer 驱动——断言的是
  * spinth 自有的管线（快照序列化、换 id、连线引用修正、相对布局、单事务、右键
@@ -278,7 +278,9 @@ test('右键菜单：元素菜单就地选中、粘贴守卫（无缓冲禁用�
   expect((await probe(page)).modelCount).toBe(1); // 两件删一件（右键就地单选语义）
 });
 
-test('纯文本粘贴生成 TEXT（docs/09 留白销账）：转义换行落库 + 选中 + undo 删', async ({ page }) => {
+test('纯文本粘贴生成 TEXT（docs/03-render-and-interaction/clipboard-and-shortcuts.md 留白销账）：转义换行落库 + 选中 + undo 删', async ({
+  page,
+}) => {
   const docId = `e2e-paste-text-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);

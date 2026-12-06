@@ -7,7 +7,7 @@ import {
 } from './actionBarLayout';
 import type { ISafeInsets } from '../a11y/safeArea';
 
-/** 操作栏定位几何真值表（specs/a11y-closeout §7.4/§13.5-8）——从 ActionBar
+/** 操作栏定位几何真值表（docs/05-ui-and-platform/typography-and-a11y.md-8）——从 ActionBar
  *  渲染期迁出时的回归锚点：safe 全 0 的期望值按旧实现常量手算，逐像素一致。 */
 const SAFE0: ISafeInsets = { ...ZERO_INSETS };
 const B = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
@@ -92,7 +92,7 @@ describe('computeBarLayout（操作栏定位几何）', () => {
     expect(top, `上方应为 300-12-40-34=214（实际 ${top}）`).toBe(214);
   });
 
-  // 栏高入参（specs/rem-typography §4.6）：根字号放大时栏随 rem 变高，翻转判定改用实测
+  // 栏高入参（docs/05-ui-and-platform/typography-and-a11y.md）：根字号放大时栏随 rem 变高，翻转判定改用实测
   it('barH 缺省等于 BAR_HEIGHT_EST（1x 真值不变）', () => {
     const input = {
       bounds: B(250, 300, 120, 90),

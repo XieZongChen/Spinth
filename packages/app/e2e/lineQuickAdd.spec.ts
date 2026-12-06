@@ -1,4 +1,4 @@
-/** quick-add E2E（docs/08 §10）：四点常显/点击建对/交替落位/打断清理 */
+/** quick-add E2E（docs/03-render-and-interaction/connectors-and-routing.md）：四点常显/点击建对/交替落位/打断清理 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { lineProbe, createRect } from './helpers/widgetProbeE2e';

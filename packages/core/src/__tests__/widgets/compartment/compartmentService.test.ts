@@ -47,7 +47,7 @@ function makeHarness(data: Record<string, unknown> = {}) {
   return { service, state, added, rects, model, engine, vm };
 }
 
-describe('CompartmentService（specs/uml-er §4.2/§4.4）', () => {
+describe('CompartmentService（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('createCompartment：class 默认 200×132 / 两栏；entity 默认 220×120 / 一栏', () => {
     const h = makeHarness();
     h.service.createCompartment({ x: 1, y: 2, width: 0, height: 0 });

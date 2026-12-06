@@ -38,7 +38,7 @@ export class LineAnchorFollow extends Disposable {
   /** 探针：最后一帧预览路由（E2E 断言拖动中跟随） */
   private previewFollowLast: Array<[number, number]> | null = null;
 
-  /** 探针：最近一次 ELBOWED 重路由的第三方避障集合（specs/flowchart-closeout
+  /** 探针：最近一次 ELBOWED 重路由的第三方避障集合（docs/04-widgets-and-diagrams/flowchart.md
    *  §8.2/§14——E2E 断言避障真的生效；null = 未触发重路由）。字段名走中性
    *  recentObstacles——探针路径名（debugSnapshot 的 lastRouteObstacles 键）
    *  只允许存在于 dev 入口，生产产物零残留（check-debug-bundle 扫描） */
@@ -89,7 +89,7 @@ export class LineAnchorFollow extends Disposable {
   }
 
   /** 节点移动时重算关联线（由组合根在 vm onStateChanged$ 上调用）。
-   *  宿主几何 = IHostGeom（局部矩形 + θ，docs/05 §8——旋转宿主锚点随边中点转） */
+   *  宿主几何 = IHostGeom（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——旋转宿主锚点随边中点转） */
   reattach(nodeId: string, geom: IHostGeom): void {
     // 同边多线已改单点引出（B）；这里只算自环嵌套档
     const loops = this.selfLoopSpans();
@@ -142,7 +142,7 @@ export class LineAnchorFollow extends Disposable {
     this.respreadLines(() => false);
   }
 
-  /** 单线按锚点重算（轴消息平移后的兜底重算，specs/sequence-diagram §4.5——
+  /** 单线按锚点重算（轴消息平移后的兜底重算，docs/04-widgets-and-diagrams/sequence-diagram.md——
    *  激活条的条边让位接入后由它生效；samePoints 守卫 = 无变化零写入）。宿主几何
    *  取 vm 当前值（respreadLines 同式）；未锚定的线不算 */
   refreshLine(id: string): void {
@@ -162,11 +162,11 @@ export class LineAnchorFollow extends Disposable {
   }
 
   /**
-   * 拖拽预览期的连线实时跟随（docs/08 §3；用户实测「拖动中连线掉在原地、
+   * 拖拽预览期的连线实时跟随（docs/03-render-and-interaction/connectors-and-routing.md；用户实测「拖动中连线掉在原地、
    * 松手才跳」）：对锚定于被拖控件的线按**预览宿主几何**（getHostGeom
-   * 对预览位置/旋转敏感）重算路由，仅视觉重绘不写模型（docs/00 铁律 4——手势期零
+   * 对预览位置/旋转敏感）重算路由，仅视觉重绘不写模型（docs/01-architecture/overview.md 铁律 4——手势期零
    * Yjs 写）；松手落库触发既有 reattach 写真值并覆盖预览。
-   * 每帧 O(线数) toJSON——线多时换邻接线反查表（docs/16 §1 预留）。
+   * 每帧 O(线数) toJSON——线多时换邻接线反查表（docs/03-render-and-interaction/performance.md 预留）。
    */
   readonly previewFollow = (): void => {
     const moving = new Set(this.selector.selected$.value);
@@ -205,11 +205,11 @@ export class LineAnchorFollow extends Disposable {
   /**
    * 按两端锚定状态重算折线（reattach 写模型 / previewFollow 走视觉的共用核心）。
    * startGeom/endGeom 传 null = 该端不重锚（保持现点）；避让节点用世界 AABB
-   * （rotatedRectBounds——旋转宿主保守外接，docs/05 §8 降级口径）。未锚定返回 null。
+   * （rotatedRectBounds——旋转宿主保守外接，docs/03-render-and-interaction/selection-and-transform.md 降级口径）。未锚定返回 null。
    */
   /** 端点锚点单源：vm.getAnchorPoint（ShapeVm 覆写为轮廓交点，G-04；预览感知）
    *  ——vm 缺失（桩/极端时序）回退 bbox anchorOf(geom)，t 缺省 0.5 = 边中点
-   *  （specs/flowchart-closeout §7.1 第 3 层：不再直接调 anchorOf） */
+   *  （docs/04-widgets-and-diagrams/flowchart.md 第 3 层：不再直接调 anchorOf） */
   private anchorOfNode(
     nodeId: string | null,
     geom: IHostGeom | null,
@@ -224,7 +224,7 @@ export class LineAnchorFollow extends Disposable {
   }
 
   /**
-   * 同边自环嵌套档（specs/flowchart-closeout §7.5）——算法本体在
+   * 同边自环嵌套档（docs/04-widgets-and-diagrams/flowchart.md）——算法本体在
    * lineSelfLoopSpan（§23 <400 铁律；纯函数域供绘制/端点预览共享同源分配，
    * 预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
    * 自动错开已取消（决策 B：默认 0.5 单点，显式 port 手动分开）。
@@ -259,7 +259,7 @@ export class LineAnchorFollow extends Disposable {
     }
 
     if (data.pinned) {
-      // 用户手滑段锁定（waypoint，docs/08 §10）：拐点用户优先——两端
+      // 用户手滑段锁定（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：拐点用户优先——两端
       // 重贴锚点（锚定跟随保持连通），中间拐点保持（锚定节点移动 U 形不丢）。
       // mergeCollinear 清锚点重贴可能产生的重合点（新锚点恰落旧拐点 → 零长段，
       // 段手柄/滑移几何随之退化）
@@ -281,7 +281,7 @@ export class LineAnchorFollow extends Disposable {
       const g = this.vmEngine.getVmById(id)?.getHostGeom();
       return g ? rotatedRectBounds(g.rect, g.rotation) : null;
     };
-    // 紧凑自环（specs/flowchart-closeout §7.5，G-07）：优先级 pinned（上方早退）
+    // 紧凑自环（docs/04-widgets-and-diagrams/flowchart.md，G-07）：优先级 pinned（上方早退）
     // > 自环 > 常规 routeElbow；θ≠0 出线方向量化到最近轴（与走廊同口径）
     if (
       data.startNodeId &&
@@ -318,7 +318,7 @@ export class LineAnchorFollow extends Disposable {
     this.recentObstacles = obstacles.map((r) => ({ ...r }));
     const route = routeElbow({
       start: startPoint,
-      // 出线方向旋转感知（docs/05 §8 穿体修复）：锚点 θ 数学独立，走廊方向
+      // 出线方向旋转感知（docs/03-render-and-interaction/selection-and-transform.md 穿体修复）：锚点 θ 数学独立，走廊方向
       // 按边法向旋转后量化到最近轴
       startJoin:
         data.startJoin && startGeom
@@ -359,7 +359,7 @@ export class LineAnchorFollow extends Disposable {
       : null;
     // 路由与锚定跟随同源（routeLinePoints）：自环分支与同边多自环嵌套跨度一并
     // 生效。此前这里直接调 routeElbow——同边自环两端锚点重合，被压成两个重合点。
-    // 按 pinned:false 计算：切回 ELBOWED = 自动路由接管（docs/08 §10.3）
+    // 按 pinned:false 计算：切回 ELBOWED = 自动路由接管（docs/03-render-and-interaction/connectors-and-routing.md）
     const pts = this.routeLinePoints(
       { ...data, pinned: false },
       startGeom,

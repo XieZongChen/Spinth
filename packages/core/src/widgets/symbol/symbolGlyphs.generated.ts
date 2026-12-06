@@ -1,7 +1,7 @@
 // 本文件由 scripts/build-symbol-glyphs.mjs 自动生成——勿手改；改动 assets 后
 // 跑 `pnpm symbols:build` 重新生成（`pnpm symbols:check` 校验一致性）。
 // currentColor 已归一为纯白 #ffffff——PIXI tint 是逐通道乘法，白是唯一能
-// 让 tint 呈现目标色的乘法基色（specs/symbol-widget §4.4 及其勘误记录）。
+// 让 tint 呈现目标色的乘法基色（docs/04-widgets-and-diagrams/symbols-and-network.md 及其勘误记录）。
 export const SYMBOL_GLYPHS = {
   'bpmn-end-event': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19.5" fill="none" stroke="#ffffff" stroke-width="4.5"/></svg>',
   'bpmn-gateway-exclusive': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 3.5 L44.5 24 L24 44.5 L3.5 24 Z" fill="none" stroke="#ffffff" stroke-width="2.2"/><path d="M17.5 17.5 L30.5 30.5 M30.5 17.5 L17.5 30.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -24,7 +24,7 @@ export const SYMBOL_GLYPHS = {
   'net-user': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12" r="9"/><path d="M5.5 45A18.5 18.5 0 0 1 42.5 45"/></g></svg>',
 } as const;
 
-/** 符号种类 id（specs/symbol-widget §4.1）：新增符号 = 加 SVG + 重跑生成脚本 */
+/** 符号种类 id（docs/04-widgets-and-diagrams/symbols-and-network.md）：新增符号 = 加 SVG + 重跑生成脚本 */
 export type SymbolKind = keyof typeof SYMBOL_GLYPHS;
 
 export const SYMBOL_KINDS: readonly SymbolKind[] = Object.keys(SYMBOL_GLYPHS) as readonly SymbolKind[];

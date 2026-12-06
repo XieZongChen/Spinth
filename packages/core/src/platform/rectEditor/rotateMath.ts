@@ -1,7 +1,7 @@
 import type { IRect, IPoint } from '../../common/geometry';
 
 /**
- * 旋转数学（docs/05 §8 旋转首版；resizeMath 同款纪律）：无状态纯函数，
+ * 旋转数学（docs/03-render-and-interaction/selection-and-transform.md 旋转首版；resizeMath 同款纪律）：无状态纯函数，
  * 一切从「局部矩形 + θ + 输入点」推导，幂等。屏幕/世界共用（pixi 坐标系
  * y 轴向下，θ 正 = 视觉顺时针，与 pixi rotation 同向）。
  */
@@ -136,7 +136,7 @@ export function snapAngle(theta: number, step = ROTATE_STEP): number {
 }
 
 /**
- * pivot 式根变换（docs/05 §8 渲染落点）：x/y 数据语义（未旋转局部左上角）
+ * pivot 式根变换（docs/03-render-and-interaction/selection-and-transform.md 渲染落点）：x/y 数据语义（未旋转局部左上角）
  * 不变，pivot = 中心、position = 中心。θ=0 时视觉左上 = posX − w/2 = x
  * （与旧「position=左上」渲染逐字节等价）。
  */

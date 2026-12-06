@@ -1,9 +1,9 @@
 /**
- * 生命线几何单源（specs/sequence-diagram §3.1、§3.3、§3.5）：参与者头框、竖直
+ * 生命线几何单源（docs/04-widgets-and-diagrams/sequence-diagram.md、§3.3、§3.5）：参与者头框、竖直
  * 轴、命中（头框 ∪ 轴带）、标签区、缩放整形、轴虚线分段、标签截断——全部纯函数，
  * 单测直测。纯模块（无 PIXI）：渲染 Vm / 标签编辑链 / 命中测试共用。
  *
- * 轴锚定（specs/sequence-diagram §3.2）本文件只提供「矩形 → 轴」（lifelineAxis）；
+ * 轴锚定（docs/04-widgets-and-diagrams/sequence-diagram.md）本文件只提供「矩形 → 轴」（lifelineAxis）；
  * 轴上取点、选边、端口在连线层（widgets/line/lineAxisAnchor——生命线与消息共用，
  * 连线层不能反向依赖 sequence）。
  */

@@ -5,7 +5,7 @@ import { PlainTextKernel } from '../../../platform/textEngine/plainTextKernel';
 import type { IEditSessionDescriptor, IPlainEditorStyle } from '../../../types';
 
 /**
- * plain 内核桩测试（docs/17 §3）：textarea 生命周期——34ms 节流落库 / flush
+ * plain 内核桩测试（docs/03-render-and-interaction/text-and-editing.md）：textarea 生命周期——34ms 节流落库 / flush
  * 尾字 / blur 落库 / Esc discard / 同 nodeKey 重入不重建 DOM（IME 保护）。
  */
 
@@ -56,7 +56,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('PlainTextKernel（docs/17 §3 textarea 内核）', () => {
+describe('PlainTextKernel（docs/03-render-and-interaction/text-and-editing.md textarea 内核）', () => {
   it('begin 建 DOM；同 nodeKey 重入不重建（IME 保护）——appendChild 计数为证', () => {
     const { kernel } = makeKernel();
     const spy = vi.spyOn(document.body, 'appendChild');

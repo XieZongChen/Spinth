@@ -9,7 +9,7 @@ export type YDoc = Y.Doc;
 
 export type DocState = 'idle' | 'loading' | 'synced';
 
-/** ws 连接态（docs/10 §2 状态语义拆分）：off = 本地模式 */
+/** ws 连接态（docs/01-architecture/collaboration-boundary.md 状态语义拆分）：off = 本地模式 */
 export type WsState = 'off' | 'connecting' | 'synced' | 'disconnected';
 
 export interface IDataEngineService {
@@ -18,7 +18,7 @@ export interface IDataEngineService {
     wsUrl?: string;
     syncProviderFactory?: ISyncProviderFactory;
     userName?: string;
-    /** false = 只读标签：DbProvider 拒绝文档写入（docs/21 §4）。默认可写 */
+    /** false = 只读标签：DbProvider 拒绝文档写入（docs/02-data-and-storage/multi-tab-and-readonly.md）。默认可写 */
     writeEnabled?: boolean;
   }): Promise<void>;
   dispose(): void;
@@ -33,7 +33,7 @@ export interface IDataEngineService {
 
   readonly onModelCreated$: Subject<IBaseModel<IWidgetData>>;
   readonly onModelRemoved$: Subject<string[]>;
-  /** 文档任意 update（本地写/undo/redo/远端/replay）——几何变化通知面（docs/06 §3 置脏） */
+  /** 文档任意 update（本地写/undo/redo/远端/replay）——几何变化通知面（docs/03-render-and-interaction/snapping-and-refline.md 置脏） */
   readonly onModelUpdated$: Subject<void>;
   readonly docState$: BehaviorSubject<DocState>;
   /** ws 连接态（GC 等维护任务的单机态判定：off = 本地模式） */

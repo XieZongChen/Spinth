@@ -15,7 +15,7 @@ export const ANCHOR_GRAB_TOLERANCE_SCREEN = 8;
  *  严格命中优先；未命中按边缘容差取环内最近元素（连接点在边上——贴边
  *  悬停/按压点必须仍命中，否则指示器闪烁、起点抓空）。
  *  线 / 画笔 / isConnectionTarget() === false 的件不参与（isPickable）。
- *  命中返回宿主几何（局部矩形 + θ，docs/05 §8——锚点/最近边随旋转感知）；
+ *  命中返回宿主几何（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——锚点/最近边随旋转感知）；
  *  容差环按世界 AABB（保守外接），轴宿主按到轴段的距离。
  *  消费方：LineDrawSession（拉线起点吸附）与 LineEndpointDrag（重锚定命中）。
  */
@@ -40,7 +40,7 @@ export function hitWidget(
   return null;
 }
 
-/** quick-add 资格（specs/sequence-diagram §4.8）：选中态四向连接点（refreshHandles）
+/** quick-add 资格（docs/04-widgets-and-diagrams/sequence-diagram.md）：选中态四向连接点（refreshHandles）
  *  与抓取（maybeAnchorGrab）共用单源。轴宿主不出四点（消息从轴上任意高度起线，
  *  四向连接点只会聚在轴中段）、isConnectionTarget() === false 的件不出；线 / 画笔
  *  不在资格内（既有口径）。旋转件的禁用仍由调用处按 θ 判 */
@@ -56,7 +56,7 @@ export function canQuickAdd(
 
 /** 连线拾取排除项（两段循环共用）：PEN 不参与（用户拍板）——画笔元素
  *  不作为连线锚定/快捷创建目标（线画开路径，与笔画交叉会误抓）；
- *  isConnectionTarget() === false 的件跳过继续取下层（specs/sequence-diagram
+ *  isConnectionTarget() === false 的件跳过继续取下层（docs/04-widgets-and-diagrams/sequence-diagram.md
  *  §4.8——指针落在激活条上时取到下层的生命线） */
 function isPickable(vm: Pick<IBaseWidgetVm, 'type'>): boolean {
   if (vm.type === 'LINE' || vm.type === 'PEN') return false;

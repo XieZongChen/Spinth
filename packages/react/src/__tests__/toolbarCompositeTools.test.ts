@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildCompositeTools } from '../components/toolbarCompositeTools';
 
-describe('toolbarCompositeTools（specs/uml-er §5.1）', () => {
+describe('toolbarCompositeTools（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('UML 入口标题/图标与三组菜单；kind 记忆写入聚合通道', () => {
     const setCursorMode = vi.fn();
     const setDefaultToolOption = vi.fn();

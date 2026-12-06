@@ -1,5 +1,5 @@
 /**
- * BoardSDK 公共面 allowlist（specs/api-surface §3.7）：宿主可依赖的**唯一**
+ * BoardSDK 公共面 allowlist（docs/01-architecture/overview.md）：宿主可依赖的**唯一**
  * 名单——公开面 = 门面合同（生命周期 + 输出流 + 查询 + 命令）；内部 = 服务
  * 字段、组装态、调试探针、兜底字段、仅组合根用的写通道（syncToolOption）。
  *
@@ -7,7 +7,7 @@
  * - 新增成员未归类 → `_BoardKeysClassified` 红（不是静默公开）；
  * - 名单写了不存在的成员（拼写错误，Omit 对幽灵键静默放行的教训）→
  *   `_BoardKeysExist` 红。
- * 类型 + 运行时双层收窄（specs/runtime-narrowing §3.3）：类型层是下方的
+ * 类型 + 运行时双层收窄（docs/01-architecture/overview.md）：类型层是下方的
  * `Readonly<Pick>`；运行时层是 `projectBoardPublicApi`——只把 allowlist 成员
  * 定义到冻结投影上，内部字段不可枚举、不可读、不可调用。
  */
@@ -149,7 +149,7 @@ export type BoardInternalMember =
 export type BoardPublicApi = Readonly<Pick<BoardSDK, BoardPublicMember>>;
 
 /**
- * 运行时 allowlist：只把 BOARD_PUBLIC_MEMBERS 定义到投影上（specs/runtime-narrowing §3.3）。
+ * 运行时 allowlist：只把 BOARD_PUBLIC_MEMBERS 定义到投影上（docs/01-architecture/overview.md）。
  * - 方法：首次读取时 bind(source)，缓存函数身份；宿主拿不到未绑定 this。
  * - 流/查询 getter：每次读取都 Reflect.get(source)，保证组装前后切换真实流
  *  （BoardFacade 的流 getter 组装前回退 fallback 流，投影不能在构造时快照）。

@@ -32,17 +32,17 @@ import { LINE_WIDTH_STEPS } from './lineOptions';
 import { nearestLineEndpoint } from './route/lineHitTest';
 
 /**
- * 连接线交互层（docs/08 §7）：line 工具按下→拖出→松手；
+ * 连接线交互层（docs/03-render-and-interaction/connectors-and-routing.md）：line 工具按下→拖出→松手；
  * 悬停控件吸附边锚点（nearestJoin）；ELBOWED 拉线过程实时正交路由；
  * 绑定后节点移动 → 线跟随重路由（订阅节点 onStateChanged$）。
  * 线上文字：双击已选中的线 → 在双击位置 ratio 处编辑（onLineDblClick，
- * 拍板单击不进编辑——线身单击是段滑移/胶囊手势，docs/08 §10.3）。
+ * 拍板单击不进编辑——线身单击是段滑移/胶囊手势，docs/03-render-and-interaction/connectors-and-routing.md）。
  */
 // 线型/线宽选项表单源在 lineOptions；re-export 保持消费路径（§3.3 先例）
 export { LINE_TYPE_OPTIONS, LINE_WIDTH_STEPS, LINE_WIDTH_OPTIONS } from './lineOptions';
 
 export class LineService extends Disposable {
-  /** 工具默认线型（会话级，docs/04 §2——新线默认 ELBOWED 是 拍板）：
+  /** 工具默认线型（会话级，docs/04-widgets-and-diagrams/widget-system.md——新线默认 ELBOWED 是 拍板）：
    *  双创建链（本服务拉线 + quick-add 连接点建线）共享 */
   private defaultType: LineType = 'ELBOWED';
   readonly defaultLineType$ = new BehaviorSubject<LineType>('ELBOWED');
@@ -51,7 +51,7 @@ export class LineService extends Disposable {
    *  消 quick-add 硬编码 'rect' 与工具坞默认型的漂移，busyProbe 同模式） */
   quickAddShapeTypeProbe: () => ShapeType = () => 'rect';
 
-  /** 工具默认线宽（会话级，docs/04 §2）：四档 1/2/4/8，默认 2——双创建链共享 */
+  /** 工具默认线宽（会话级，docs/04-widgets-and-diagrams/widget-system.md）：四档 1/2/4/8，默认 2——双创建链共享 */
   private defaultWidth = 2;
   readonly defaultStrokeWidth$ = new BehaviorSubject<number>(2);
 
@@ -93,14 +93,14 @@ export class LineService extends Disposable {
   private segTextSlide: LineSegTextSlide | null = null;
   /** 手势忙态探针（组合根注入：rectEditor 缩放中等——悬停指示器抑制） */
   busyProbe: (() => boolean) | null = null;
-  /** 网格吸附开关探针（specs/flowchart-closeout §9.2；组合根注入。缺省关） */
+  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
   gridSnapOn: () => boolean = () => false;
-  /** 拉线策略探针（specs/sequence-diagram §4.3；时序图工具按图元种类注入——
+  /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；时序图工具按图元种类注入——
    *  SequenceService 转发 drawHandlers 时设值。缺省 / 返回 undefined = 既有连线路径） */
   drawPolicyProbe: (() => ILineDrawPolicy | undefined) | null = null;
 
   /** line 模式的指针处理器（只读属性而非 initialize() 内联字面量）：多图元工具的
-   *  转发者要拿到同一个对象按当前图元种类分发（specs/sequence-diagram §7.1——一个
+   *  转发者要拿到同一个对象按当前图元种类分发（docs/04-widgets-and-diagrams/sequence-diagram.md——一个
    *  CursorMode 只能注册一组处理器）。成员是箭头函数，只在事件到达时读协作者 */
   readonly drawHandlers: IPointerHandlers = {
     onPointerDown: (e) => this.drawSession.pointerDown(e),
@@ -206,7 +206,7 @@ export class LineService extends Disposable {
       this.segTextSlide,
     );
     this.overlay.initialize();
-    // 拖拽预览期的连线实时跟随（docs/08 §3）：通用与脑图节点拖拽两通道都发
+    // 拖拽预览期的连线实时跟随（docs/03-render-and-interaction/connectors-and-routing.md）：通用与脑图节点拖拽两通道都发
     // dragMove$——预览 bounds 重路由、仅视觉不写模型
     this.addDisposable(this.selector.dragMove$.subscribe(() => this.anchorFollow?.previewFollow()));
     if (typeof window !== 'undefined') {
@@ -220,7 +220,7 @@ export class LineService extends Disposable {
     this.addDisposable(
       this.selector.selected$.subscribe((ids) => this.overlay?.refreshHandles(ids)),
     );
-    // 解绑（docs/08 §3）：锚定形状被删 → 该端锚定字段置空，端点保持原位；
+    // 解绑（docs/03-render-and-interaction/connectors-and-routing.md）：锚定形状被删 → 该端锚定字段置空，端点保持原位；
     // 与删除同处 500ms 捕获窗（UndoManager 默认）→ 合并为一个撤销单元
     this.addDisposable(
       this.engine.onModelRemoved$.subscribe((ids) => this.anchorFollow?.unbindFrom(ids)),
@@ -320,7 +320,7 @@ export class LineService extends Disposable {
   }
 
   /**
-   * 连线手势下探（docs/08 §10，selector.onPointerDown 首行调用）：
+   * 连线手势下探（docs/03-render-and-interaction/connectors-and-routing.md，selector.onPointerDown 首行调用）：
    * 单选连线的端点手柄抓取（拖拽重锚定 / 拖离解绑）——消费返回 true，
    * selector 跳过本次手势。抓取半径 12 屏幕像素（手柄 8px + 余量）。
    */
@@ -359,18 +359,18 @@ export class LineService extends Disposable {
   }
 
   /** 节点移动时重算关联线（app.ts 契约；本体在 LineAnchorFollow 协作者）。
-   *  宿主几何 = IHostGeom（局部矩形 + θ，docs/05 §8） */
+   *  宿主几何 = IHostGeom（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md） */
   reattach(nodeId: string, geom: IHostGeom): void {
     this.anchorFollow?.reattach(nodeId, geom);
   }
 
-  /** 单线按锚点重算（轴消息平移后的兜底重算，specs/sequence-diagram §4.5；
+  /** 单线按锚点重算（轴消息平移后的兜底重算，docs/04-widgets-and-diagrams/sequence-diagram.md；
    *  本体在 LineAnchorFollow 协作者） */
   refreshLine(id: string): void {
     this.anchorFollow?.refreshLine(id);
   }
 
-  /** 拖拽/旋转预览期的锚定线实时跟随（旋转手势经组合根接线，docs/05 §8） */
+  /** 拖拽/旋转预览期的锚定线实时跟随（旋转手势经组合根接线，docs/03-render-and-interaction/selection-and-transform.md） */
   previewFollow(): void {
     this.anchorFollow?.previewFollow();
   }
@@ -380,7 +380,7 @@ export class LineService extends Disposable {
     this.anchorFollow?.rerouteLine(id);
   }
 
-  // ---------- 线上文字（docs/08 §6；编辑器本体在 LineTextEditor 协作者） ----------
+  // ---------- 线上文字（docs/03-render-and-interaction/connectors-and-routing.md；编辑器本体在 LineTextEditor 协作者） ----------
 
   /** 双击已选中的线 → 进入中部文字编辑（onLineDblClick 入口；转发协作者） */
   enterTextEdit(id: string, world?: { x: number; y: number }): void {

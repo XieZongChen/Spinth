@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TextVm } from '../../../widgets/text/textVm';
 
-/** TEXT 编辑期节能早退 + docDisplay-null 不变量与纯平移快速路径（docs/17 编辑体系统一） */
+/** TEXT 编辑期节能早退 + docDisplay-null 不变量与纯平移快速路径（docs/03-render-and-interaction/text-and-editing.md 编辑体系统一） */
 
 const state = {
   id: 't1',

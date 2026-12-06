@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /**
- * 单机断网不变量（specs/a11y-mobile §8）：组合根按
+ * 单机断网不变量（docs/05-ui-and-platform/ui-layer.md）：组合根按
  * `!!config.wsUrl` 决定 blockOnOffline——单机不传 wsUrl → 恒 false →
  * editBlocked 恒 false，断网仍可编辑。这些测试把语义锁死：wsUrl 一旦
- * 进入启动路径，这里先红，提醒补 editBlocked 交互矩阵（docs/10 §4）。
+ * 进入启动路径，这里先红，提醒补 editBlocked 交互矩阵（docs/01-architecture/collaboration-boundary.md）。
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NetworkService } from '../../../platform/network/networkService';

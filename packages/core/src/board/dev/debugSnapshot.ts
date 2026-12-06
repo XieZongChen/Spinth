@@ -3,7 +3,7 @@ import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 
 /**
  * dev/E2E 探针快照纯聚合：消费方是 boardDebug.ts 适配器（DEV 调试入口
- * window.__spinthDebug.__debug，specs/runtime-narrowing §3.5）。字段契约与
+ * window.__spinthDebug.__debug，docs/01-architecture/overview.md）。字段契约与
  * E2E 消费面零改动；本文件不 import 具体服务，依赖经 IDebugSnapshotDeps 注入。
  */
 
@@ -121,7 +121,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     lineSegments: d.lineService?.lineSegmentsDebug ?? null,
     lineSegmentActive: d.lineService?.lineSegmentActiveDebug ?? null,
     lineEndpointActive: d.lineService?.lineEndpointActiveDebug ?? null,
-    /** 最近一次 ELBOWED 重路由的第三方避障集合（specs/flowchart-closeout §8.2；
+    /** 最近一次 ELBOWED 重路由的第三方避障集合（docs/04-widgets-and-diagrams/flowchart.md；
      *  E2E 断言避障生效；null = 未触发重路由）。本键名 lastRouteObstacles 是
      *  E2E 探针路径——只允许存在于本 dev 入口（生产侧走中性 routeObstaclesProbe，
      *  check-debug-bundle 扫描本字面量在产物中为零） */
@@ -148,7 +148,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     })(),
     mindNodes: d.treeService?.nodesDebug ?? [],
     dropPreview: d.treeService?.dropPreviewDebug ?? null,
-    /** marks 渲染探针（docs/17 §4 刀 3）：首个 TEXT/STICKY 的渲染 span 清单
+    /** marks 渲染探针（docs/03-render-and-interaction/text-and-editing.md 刀 3）：首个 TEXT/STICKY 的渲染 span 清单
      *  （E2E 断言 bold/color 落位——与渲染同源 htmlToDoc） */
     textSpans: (() => {
       const tv = Array.from(d.vmMapping.values()).find(
@@ -191,7 +191,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
       ...(JSON.parse(JSON.stringify(vm.state)) as Record<string, unknown>),
       // 真渲染探针（P0 修复配套）：IMAGE 的 sprite 已建（占位=false）
       hasSprite: (vm as unknown as { hasSprite?: boolean }).hasSprite ?? null,
-      // 加载会话探针（docs/19 §4）：IMAGE 的 src/状态/重试次数/纹理标识
+      // 加载会话探针（docs/02-data-and-storage/assets.md）：IMAGE 的 src/状态/重试次数/纹理标识
       imageLoad: (vm as unknown as { loadDebug?: unknown }).loadDebug ?? null,
     })),
     /** 纹理缓存探针：entries[].key=assetId（refs>0 在租 / idle=true 保活空闲）；

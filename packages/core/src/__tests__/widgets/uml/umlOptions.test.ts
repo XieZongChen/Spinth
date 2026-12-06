@@ -11,7 +11,7 @@ import {
   isUmlRelationKind,
 } from '../../../widgets/uml/umlOptions';
 
-describe('UML / ER 选项与关系策略（specs/uml-er §5）', () => {
+describe('UML / ER 选项与关系策略（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('三组菜单顺序与 id 单源', () => {
     expect(UML_ELEMENT_OPTIONS.map((o) => o.id)).toEqual([
       'class',

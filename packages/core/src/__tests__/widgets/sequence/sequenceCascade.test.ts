@@ -4,7 +4,7 @@ import type { IFrameLookup } from '../../../types';
 import { composeCascadeLookup } from '../../../widgets/sequence/sequenceCascade';
 
 /**
- * 级联复合查找（specs/sequence-diagram §5.3）：容器的级联钩子与激活条的随行钩子
+ * 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器的级联钩子与激活条的随行钩子
  * 合成同一个 IFrameLookup——selector / clipboard / layer / alignCommands 的调用点
  * 不认具体类型，注入点换成它即可（零改动）。
  */

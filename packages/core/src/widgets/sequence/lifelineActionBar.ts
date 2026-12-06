@@ -1,5 +1,5 @@
 /**
- * 生命线 ActionBar schema 项（specs/sequence-diagram §8.2，自 boardActionBar 拆出——
+ * 生命线 ActionBar schema 项（docs/04-widgets-and-diagrams/sequence-diagram.md，自 boardActionBar 拆出——
  * 容器 frameActionBar / 连线 lineActionBar 同款）：头部样式一项。id 与 schema 字段同名
  * （head）——走 updateSelectedStyle 通用通道；切换时的锚定消息重算由 styleCommands
  * 在同一事务内分流到 SequenceService.onHeadChanged（§7.2）。

@@ -10,7 +10,7 @@ import type {
 } from '@spinth/core';
 
 /**
- * 只读镜像 store（docs/12 §2）：状态来源只有 SDK 输出流（bridge 写入），
+ * 只读镜像 store（docs/05-ui-and-platform/ui-layer.md）：状态来源只有 SDK 输出流（bridge 写入），
  * 命令走 spinthCommands（分离模块）。高频几何字段后续拆独立 slice。
  */
 export interface SpinthUiState {
@@ -18,15 +18,15 @@ export interface SpinthUiState {
   currentPhase: number;
 
   docState: DocState;
-  /** ws 连接态（docs/10 §2：off=本地模式；驱动重连提示/同步指示，3.4 消费） */
+  /** ws 连接态（docs/01-architecture/collaboration-boundary.md：off=本地模式；驱动重连提示/同步指示，3.4 消费） */
   wsState: WsState;
-  /** 物理断网（阻断编辑；docs/10 §4 两态拆分——与 wsState 无关） */
+  /** 物理断网（阻断编辑；docs/01-architecture/collaboration-boundary.md 两态拆分——与 wsState 无关） */
   editBlocked: boolean;
   /** 画布件数（1.23 空态引导） */
   modelCount: number;
   initError: string | null;
   persistState: 'saved' | 'saving' | 'failed';
-  /** 浏览器持久化授权 + 站点配额（docs/02 §6.1——与 persistState 不混同） */
+  /** 浏览器持久化授权 + 站点配额（docs/02-data-and-storage/data-engine.md——与 persistState 不混同） */
   storageStatus: IStorageStatus;
   cursorMode: CursorMode;
   /** 树形图入口的 kind 记忆（specs §10.1：初始 mind，随 M/O 直达更新；
@@ -50,18 +50,18 @@ export interface SpinthUiState {
     canPrune: boolean;
     canDetach: boolean;
   };
-  /** 选中浮动操作栏（docs/12 §4）：schema + 屏幕坐标外接矩形；拖拽中 bounds 置 null 隐藏 */
+  /** 选中浮动操作栏（docs/05-ui-and-platform/ui-layer.md）：schema + 屏幕坐标外接矩形；拖拽中 bounds 置 null 隐藏 */
   actionBar: {
     schema: IActionBarSchema | null;
     bounds: { x: number; y: number; width: number; height: number } | null;
   };
-  /** 脑图焦点节点 +/- 按钮（docs/12 §4）：null = 无焦点/拖拽中隐藏 */
+  /** 脑图焦点节点 +/- 按钮（docs/05-ui-and-platform/ui-layer.md）：null = 无焦点/拖拽中隐藏 */
   treeAddButtons: ITreeAddButtonsState | null;
   /** mind 幽灵抑制（指针悬停已有脑图——ToolGhost 消费，core 语义镜像） */
   mindGhostSuppressed: boolean;
-  /** 工具默认参数聚合（docs/04 §2 工具默认参数节——key = CursorMode；Toolbar 常驻二级菜单/ToolGhost 消费） */
+  /** 工具默认参数聚合（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节——key = CursorMode；Toolbar 常驻二级菜单/ToolGhost 消费） */
   defaultToolOptions: Record<string, Record<string, string>>;
-  /** 网格吸附开关（specs/flowchart-closeout §9.2 视图偏好——ContextMenu 勾选项消费） */
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md 视图偏好——ContextMenu 勾选项消费） */
   gridSnap: boolean;
 }
 

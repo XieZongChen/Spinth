@@ -15,7 +15,7 @@ import { mindKind } from '../kinds/mind';
 import { orgKind } from '../kinds/org';
 
 /**
- * 树形图整图视图基类（docs/11 §4，编排决策；specs/tree-diagrams §3.2）：
+ * 树形图整图视图基类（docs/04-widgets-and-diagrams/tree-diagrams.md，编排决策；docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * - 树内节点 Vm 由本类统一 build/destroy（childrenChange$ 增量）；
  * - **布局合批**：任何树变化（结构/文本）→ 微任务一次全量布局 +
  *   位置差异应用（纯函数布局 O(树) 代价可忽略；「每节点 render 排自己 children
@@ -82,7 +82,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
     this.syncTree(rootModel);
   }
 
-  /** Vm 树与 Model 树对齐：建缺失 + 销毁多余（先应用更新再销毁——docs/11 §3），
+  /** Vm 树与 Model 树对齐：建缺失 + 销毁多余（先应用更新再销毁——docs/04-widgets-and-diagrams/tree-diagrams.md），
    *  新建节点挂 observeSelf（文本变化 → refresh + 重排） */
   private syncTree(rootModel: TreeNodeModel): void {
     const alive = new Set<string>();
@@ -122,7 +122,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
     }
   }
 
-  /** 微任务合批：同帧多次树变化只布局一次（docs/11 §0） */
+  /** 微任务合批：同帧多次树变化只布局一次（docs/04-widgets-and-diagrams/tree-diagrams.md） */
   private scheduleRelayout(): void {
     if (this.relayoutScheduled) return;
     this.relayoutScheduled = true;
@@ -155,7 +155,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
     drawTreeConnectors(this.drawer, this.kind, this.orientation, model.root, layout, this.nodeVms);
     markRender();
     // 布局是派生视觉、不产生 Yjs 状态变更——但选区框/ActionBar/AddButtons 都按
-    // 「渲染完成后广播」契约重读几何（docs/11 §0）。不广播则它们永远停在布局
+    // 「渲染完成后广播」契约重读几何（docs/04-widgets-and-diagrams/tree-diagrams.md）。不广播则它们永远停在布局
     // 前的 0×0 锚点：选区框塌缩成点、操作栏不随选中元素居中。
     // bbox 变化时把几何键带进 diff（值 = 派生 bbox 非 state 值；键存在性是
     // app.ts 横切订阅的触发语义，值无消费方——vmEngine 只读 zOrder）：树生长/
@@ -218,7 +218,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
   }
 
   /** 拖拽落库：rect.x/y 存锚点（= 根左上角，创建语义）；bbox 尺寸为派生量不落库
-   *  （防 layout→写 rect→再 layout 循环，docs/11 §4） */
+   *  （防 layout→写 rect→再 layout 循环，docs/04-widgets-and-diagrams/tree-diagrams.md） */
   override commitDrag(initBounds: IRect, dx: number, dy: number): void {
     const bx = this.lastLayout?.bbox.x ?? 0;
     const by = this.lastLayout?.bbox.y ?? 0;
@@ -237,7 +237,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
   }
 
   /** 节点本体透明度（拖拽重排拖影：本体半透明留原地 + 快照跟随光标，
-   *  docs/11 §6「选中节点半透明 + 生成拖影快照」） */
+   *  docs/04-widgets-and-diagrams/tree-diagrams.md「选中节点半透明 + 生成拖影快照」） */
   setNodeAlpha(id: string, alpha: number): void {
     const vm = this.nodeVms.get(id);
     if (!vm || vm.alpha === alpha) return;

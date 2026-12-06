@@ -1,7 +1,7 @@
 import type { IRect } from '../../common/geometry';
 
 /**
- * 等间距参考线纯逻辑（docs/06 §7，参考equal-spacing guides）。
+ * 等间距参考线纯逻辑（docs/03-render-and-interaction/snapping-and-refline.md，参考equal-spacing guides）。
  *
  * 拖动中若与两侧邻居的间隙「接近相等」，吸附到精确等距位置并产出徽标数据：
  * - 触发：邻居与被拖矩形在该轴的**投影重叠**（只在「横向排」语境下谈水平间距）；
@@ -121,7 +121,7 @@ function axisSpacing(
   return { delta: best.d, gaps: best.gaps };
 }
 
-/** 端部链式等距（docs/06 §7）：被拖件单侧有邻居（≥2 个）时两种链解取偏差小者：
+/** 端部链式等距（docs/03-render-and-interaction/snapping-and-refline.md）：被拖件单侧有邻居（≥2 个）时两种链解取偏差小者：
  *  - 边间隙链：gap(A,P) = g(P,Q)（先评估——与中心链解重合时间隙徽标优先，中置同口径）；
  *  - 中心链：三心等差 A.cx = 2·P.cx − Q.cx（P=最近邻、Q=外侧连续次邻）。
  *  徽标两段等值；边间隙解构造上不与任何邻居重叠 */

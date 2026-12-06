@@ -1,5 +1,5 @@
 /**
- * 边缘自动滚屏纯数学（specs/edge-auto-scroll §3，docs/05 §4.5）：
+ * 边缘自动滚屏纯数学（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：
  * 热区判定、连续线性速度斜坡、方向符号、帧间隔钳制。全部为无状态纯函数——
  * 单测直接钉死符号与速度曲线（§2.3-①：panBy 正值 = 内容右/下移 = 露出左侧/
  * 上方世界，因此露出右侧世界要传负速度）。

@@ -9,7 +9,7 @@ import {
   resizeFrameLanes,
 } from '../../../widgets/frame/frameGeometry';
 
-/** FRAME 多泳道纯几何（specs/bpmn.md §3.2）：双列头、命中带、泳道数切换 */
+/** FRAME 多泳道纯几何（docs/04-widgets-and-diagrams/bpmn.md）：双列头、命中带、泳道数切换 */
 
 describe('frameLaneLayout', () => {
   it('top / 无 lanes / 单道 → null（旧单列路径零变化）', () => {

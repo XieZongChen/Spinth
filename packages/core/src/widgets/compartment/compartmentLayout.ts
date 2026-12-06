@@ -3,7 +3,7 @@ import type { ResizeDir } from '../../types';
 import type { CompartmentData } from '../../types';
 
 /**
- * COMPARTMENT 纯几何（specs/uml-er §4.2）：头区/栏矩形、ER 行解析、命中与
+ * COMPARTMENT 纯几何（docs/04-widgets-and-diagrams/uml-class-and-er.md）：头区/栏矩形、ER 行解析、命中与
  * 最小缩放。渲染、编辑框、命中三处同源；不依赖 PIXI，可单测直测。
  */
 
@@ -42,7 +42,7 @@ export interface IEntityRow {
 
 const BADGE_RE = /^\s*(PK\s*,\s*FK|FK\s*,\s*PK|PK|FK)\b\s*(.*)$/i;
 
-/** ER 行解析（specs/uml-er §4.2）：行首 PK/FK 徽标 + 字段名/类型 */
+/** ER 行解析（docs/04-widgets-and-diagrams/uml-class-and-er.md）：行首 PK/FK 徽标 + 字段名/类型 */
 export function parseEntityRow(rawLine: string): IEntityRow {
   const raw = rawLine ?? '';
   const m = BADGE_RE.exec(raw);

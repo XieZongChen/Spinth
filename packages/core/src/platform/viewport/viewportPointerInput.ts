@@ -4,7 +4,7 @@ import { Disposable } from '../../base/disposable';
 import type { IPoint } from '../../common/geometry';
 import type { CursorMode, IPointerEventInfo, IPointerHandlers } from '../../types';
 
-/** awareness 光标位置上报节流（docs/10 §3：80ms） */
+/** awareness 光标位置上报节流（docs/01-architecture/collaboration-boundary.md：80ms） */
 const AWARENESS_POS_THROTTLE_MS = 80;
 
 /** 指针输入宿主：ViewportService 实现——stage/canvas 于 initialize 后就绪
@@ -19,7 +19,7 @@ export interface IViewportPointerHost {
   isEditBlocked(): boolean;
 }
 
-/** 已投递 move 的重放快照（specs/edge-auto-scroll D3）：只存屏幕坐标与修饰键，
+/** 已投递 move 的重放快照（docs/03-render-and-interaction/selection-and-transform.md D3）：只存屏幕坐标与修饰键，
  *  世界坐标重放时按当前视口现算——跨帧缓存世界坐标正是补偿要消灭的形态 */
 interface IMoveSnapshot {
   x: number;
@@ -43,10 +43,10 @@ interface IDispatchEvent {
 }
 
 /**
- * 视口指针输入（docs/03 §4，工具状态机枢纽的输入侧）：stage 五事件绑定、
+ * 视口指针输入（docs/03-render-and-interaction/render-engine.md，工具状态机枢纽的输入侧）：stage 五事件绑定、
  * 活跃指针过滤（④）、主键过滤、原生 pointercancel
  * 与 window blur 取消通道（1.9①/③）、awareness 光标节流采集、模式 handlers
- * 查表分发、已投递 move 快照与重放（specs/edge-auto-scroll D3）。
+ * 查表分发、已投递 move 快照与重放（docs/03-render-and-interaction/selection-and-transform.md D3）。
  * 监听释放经 addDisposable（bind 内登记）。
  */
 export class ViewportPointerInput extends Disposable {
@@ -82,7 +82,7 @@ export class ViewportPointerInput extends Disposable {
     });
   }
 
-  /** 以最后一次已投递的 move 快照重放一次 move（specs/edge-auto-scroll §3.4）：
+  /** 以最后一次已投递的 move 快照重放一次 move（docs/03-render-and-interaction/selection-and-transform.md）：
    *  世界坐标按当前视口现算，走完整 dispatch 闸门。返回 false = 管线拒发
    *  （只读/断网/当前模式无 handler）——调用方据此回滚本帧平移 */
   replayLastMove(): boolean {
@@ -127,7 +127,7 @@ export class ViewportPointerInput extends Disposable {
         return false;
       this.activePointerId = null;
     }
-    // 编辑守卫（docs/10 §4）：只读或物理断网不分发交互（ws 断连不拦——离线可编辑）。
+    // 编辑守卫（docs/01-architecture/collaboration-boundary.md）：只读或物理断网不分发交互（ws 断连不拦——离线可编辑）。
     // up/upoutside 必须放行：拖拽中途断网若吞掉 up，交互状态机（如拉线中）会永久挂起。
     // 断网判定注入（组合根接 NetworkService.editBlocked$——两态单源，
     // 曾直接读 navigator.onLine 与 keyboard 闸门形成双源）
@@ -139,7 +139,7 @@ export class ViewportPointerInput extends Disposable {
     ) {
       return false;
     }
-    // awareness 光标采集：move 事件顺带更新（80ms 节流，docs/10 §3）
+    // awareness 光标采集：move 事件顺带更新（80ms 节流，docs/01-architecture/collaboration-boundary.md）
     if (kind === 'move') {
       const now = performance.now();
       if (now - this.lastPosAt >= AWARENESS_POS_THROTTLE_MS) {
@@ -220,7 +220,7 @@ export class ViewportPointerInput extends Disposable {
         altKey: boolean;
         button?: number;
       }): void => {
-        // 主键过滤（specs/a11y-closeout §5.3 派生修复）：右键的
+        // 主键过滤（docs/05-ui-and-platform/typography-and-a11y.md 派生修复）：右键的
         // down/up 不进模式 handlers——此前右键点已选中件会走「单击激活」路径
         // 异步开出内联编辑器，其挂载焦点抢走右键菜单的首项聚焦；右键语境 =
         // contextmenu 菜单（rightdown 通道与 DOM contextmenu 均不受影响）。

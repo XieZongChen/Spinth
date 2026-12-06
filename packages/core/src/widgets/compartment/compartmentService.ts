@@ -20,7 +20,7 @@ import { CompartmentEditor } from './compartmentEditor';
 import type { CompartmentVm } from './compartmentVm';
 
 /**
- * COMPARTMENT 服务（specs/uml-er §4.2/§4.3）：创建、双击逐栏编辑、autoHeight
+ * COMPARTMENT 服务（docs/04-widgets-and-diagrams/uml-class-and-er.md）：创建、双击逐栏编辑、autoHeight
  * 重排、ActionBar 变体/构造型/分栏样式。逐栏编辑走自有 plain 会话；本服务不改
  * dataEngine / vmEngine。后续 UML 工具服务调 createCompartment。
  */

@@ -18,7 +18,7 @@ const style: ITextStyleProps = {
   color: '#333',
 };
 
-describe('measureDoc 断行（docs/07 §5）', () => {
+describe('measureDoc 断行（docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('单行放得下：不换行，高度 = 1 行', () => {
     const view = measureDoc(
       { paragraphs: [{ spans: [{ text: 'hello' }] }], maxWidth: 100, style },
@@ -113,7 +113,7 @@ describe('measureDoc 断行（docs/07 §5）', () => {
   });
 });
 
-describe('measureDoc 对齐（docs/07 §5 fitTextAlign）', () => {
+describe('measureDoc 对齐（docs/03-render-and-interaction/text-and-editing.md fitTextAlign）', () => {
   const doc = (align: 'left' | 'center' | 'right') =>
     measureDoc(
       { paragraphs: [{ spans: [{ text: 'ab' }], align }], maxWidth: 100, style },
@@ -131,7 +131,7 @@ describe('measureDoc 对齐（docs/07 §5 fitTextAlign）', () => {
   });
 });
 
-describe('断行幂等与换行位置正确性（docs/14 规则 3 精神）', () => {
+describe('断行幂等与换行位置正确性（docs/03-render-and-interaction/selection-and-transform.md 规则 3 精神）', () => {
   it('同输入重复测量结果一致', () => {
     const input = {
       paragraphs: [{ spans: [{ text: 'the quick brown fox jumps' }] }],
@@ -154,7 +154,7 @@ describe('断行幂等与换行位置正确性（docs/14 规则 3 精神）', ()
   });
 });
 
-describe('LruMeasureCache 测量缓存池（docs/16 §5）', () => {
+describe('LruMeasureCache 测量缓存池（docs/03-render-and-interaction/performance.md）', () => {
   it('同键命中 + LRU 提升淘汰最旧', () => {
     const cache = new LruMeasureCache(3);
     cache.set('a', 1);
@@ -200,7 +200,7 @@ describe('LruMeasureCache 测量缓存池（docs/16 §5）', () => {
   });
 });
 
-describe('measureDoc 行内 marks（docs/17 §4 marks 渲染刀 1）', () => {
+describe('measureDoc 行内 marks（docs/03-render-and-interaction/text-and-editing.md marks 渲染刀 1）', () => {
   it('行内 bold 切分：同段混合样式按 (bold,color) 归并为多个 span，宽度按各自样式累加', () => {
     // 粗体 20px、常规 10px/字：总宽 = 3×20 + 5×10 = 110（≤ 120 单行）
     const boldMono: IMeasurer = {

@@ -11,7 +11,7 @@ export interface IImageKeepAliveBudget {
   maxBytes: number;
 }
 
-/** 默认预算（specs/texture-keepalive §4.4）：8 张 ≈ 6-56MB 量级，32MiB 上限挡 12MP 原图 */
+/** 默认预算（docs/02-data-and-storage/assets.md）：8 张 ≈ 6-56MB 量级，32MiB 上限挡 12MP 原图 */
 export const DEFAULT_IMAGE_KEEP_ALIVE: IImageKeepAliveBudget = {
   windowMs: 5_000,
   maxEntries: 8,
@@ -53,7 +53,7 @@ interface IPoolSlot {
 }
 
 /**
- * 空闲保活池：窗口 + 双上限 + LRU 的完整状态机（specs/texture-keepalive §5）。
+ * 空闲保活池：窗口 + 双上限 + LRU 的完整状态机（docs/02-data-and-storage/assets.md）。
  * 池只回答「还能留多久、留多少」；条目的销毁经 onEvict 交还调用方，且回调
  * 总在条目移出池**之后**触发——避免 onEvict → destroyEntry → forget 的重入环。
  * Map 的插入序即 LRU 序（重新 hold 会移到队尾）。

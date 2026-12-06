@@ -5,9 +5,9 @@ import type { TreeMapVm } from '../vm/treeMapVm';
 
 /**
  * 树拖拽拖影管理（自 treeDragController 拆出，保 400 行铁律；
- * docs/11 §6「本体半透明 + generateTexture 快照」语义逐字迁移）：
+ * docs/04-widgets-and-diagrams/tree-diagrams.md「本体半透明 + generateTexture 快照」语义逐字迁移）：
  * 惰性创建（拖动成立才建——按下即建会让「第一次单击」闪现）、快照绝对定位
- * 无状态化（docs/14）、销毁时纹理随删 + 本体恢复不透明。
+ * 无状态化（docs/03-render-and-interaction/selection-and-transform.md）、销毁时纹理随删 + 本体恢复不透明。
  */
 
 /** 拖影宿主边界（controller 提供；窄结构避免反向依赖具体引擎类型） */
@@ -47,7 +47,7 @@ export class TreeDragGhost {
     }
   }
 
-  /** 拖影跟随（快照绝对定位：起始世界 rect + 指针位移——无状态化，docs/14） */
+  /** 拖影跟随（快照绝对定位：起始世界 rect + 指针位移——无状态化，docs/03-render-and-interaction/selection-and-transform.md） */
   sync(d: ITreeGhostState | null, world: { x: number; y: number }): void {
     if (!d?.ghost) return;
     d.ghost.position.set(

@@ -1,5 +1,5 @@
-/** 标准流程图收口 E2E（specs/flowchart-closeout §18.3）：F-1…F-8。
- *  坐标纪律（docs/15）：断言一律走 __spinthDebug.__debug 探针（世界坐标）；
+/** 标准流程图收口 E2E（docs/04-widgets-and-diagrams/flowchart.md）：F-1…F-8。
+ *  坐标纪律（docs/06-engineering/testing-and-visual.md）：断言一律走 __spinthDebug.__debug 探针（世界坐标）；
  *  指针操作坐标 = 世界坐标 + canvas rect 偏移（本布局 canvas 顶边 ≈ 屏幕 y+44）。 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
@@ -8,7 +8,7 @@ import { probe } from './helpers/alignE2e';
 
 type Pt = [number, number];
 
-/** LINE vm 状态投影（锚定字段 + points；字段名即 schema，docs/08 §3） */
+/** LINE vm 状态投影（锚定字段 + points；字段名即 schema，docs/03-render-and-interaction/connectors-and-routing.md） */
 interface ILineSnap {
   points: Pt[];
   startNodeId: string | null;
@@ -76,7 +76,7 @@ function polyArea(pts: Pt[]): number {
   return s / 2;
 }
 
-/** 线段与矩形严格相交（内缩 0.5 防贴边误报；docs/15 AABB 口径） */
+/** 线段与矩形严格相交（内缩 0.5 防贴边误报；docs/06-engineering/testing-and-visual.md AABB 口径） */
 function segCrossRect(a: Pt, b: Pt, r: { x: number; y: number; width: number; height: number }) {
   const x0 = Math.min(a[0], b[0]);
   const x1 = Math.max(a[0], b[0]);

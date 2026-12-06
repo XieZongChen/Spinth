@@ -1,4 +1,4 @@
-/** 树导航公共契约（specs/tree-diagrams §8.1）：导航策略输入轻量导航树，
+/** 树导航公共契约（docs/04-widgets-and-diagrams/tree-diagrams.md）：导航策略输入轻量导航树，
  *  不依赖 Yjs/PIXI——边界情形单测锁死。 */
 
 /** 轻量导航树节点（TreeService 从 TreeNodeModel 构建；parent 反向引用建树时填） */

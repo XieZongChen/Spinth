@@ -1,7 +1,7 @@
 import type { ISyncProviderFactory } from '../../platform/dataEngine/syncProvider';
 
 /**
- * BoardSDK 配置契约（specs/api-surface §3.1 Step 5）——自 app.ts 迁出，
+ * BoardSDK 配置契约（docs/01-architecture/overview.md Step 5）——自 app.ts 迁出，
  * 避免门面文件背配置类型。消费方：BoardSDK.initialize / boardComposition /
  * @spinth/react（经 index.ts re-export）。
  */
@@ -18,6 +18,6 @@ export interface IBoardConfig {
    *  是 IO 压力源，E2E 仅专项用例显式开启 */
   assetMaintenance?: boolean;
   /** 宿主浮层（项目菜单/存储面板…）开着：与右键菜单同源并入快捷键闸门
-   *  （specs/a11y-closeout §13.5-1）。默认不提供 = 只有右键菜单生效 */
+   *  （docs/05-ui-and-platform/typography-and-a11y.md）。默认不提供 = 只有右键菜单生效 */
   isUiModalOpen?: () => boolean;
 }

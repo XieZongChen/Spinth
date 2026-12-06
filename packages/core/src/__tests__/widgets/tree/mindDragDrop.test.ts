@@ -6,13 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { makeService, spec } from '../../helpers/mindDragFixture';
 
 /**
- * 拖拽重排合法性回归（docs/11 §6：「目标是选中节点后代 → 拒绝」）：
+ * 拖拽重排合法性回归（docs/04-widgets-and-diagrams/tree-diagrams.md：「目标是选中节点后代 → 拒绝」）：
  * hitDropOnTree 曾只排除拖起节点自身、不排其后代——拖到自己后代上松手，
  * move() 的「删除→插入游离对象」两步里插入随游离 Y 对象丢失（事务不序列化），
  * 整棵子树静默消失（数据丢失级）。
  */
 
-describe('拖拽落点热区（docs/11 §6，对齐既有设计 DropArea 三层 + 距离择优）', () => {
+describe('拖拽落点热区（docs/04-widgets-and-diagrams/tree-diagrams.md，对齐既有设计 DropArea 三层 + 距离择优）', () => {
   it('兄弟缝隙（节点上下 80px 内）→ 命中兄弟位，不再判空白拆图', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A'), spec('B')]));
     const root = model.root;
@@ -53,7 +53,7 @@ describe('拖拽落点热区（docs/11 §6，对齐既有设计 DropArea 三层 
   });
 });
 
-describe('拖拽拖影（docs/11 §6：本体半透明 + 快照跟随光标）', () => {
+describe('拖拽拖影（docs/04-widgets-and-diagrams/tree-diagrams.md：本体半透明 + 快照跟随光标）', () => {
   it('拖影惰性：按下无视觉；超阈值后半透明+快照；dragEnd 恢复', () => {
     const { svc, model, rects, layerChildren, alphaCalls } = makeService(spec('根', [spec('A')]));
     const a = model.root.children[0]!;
@@ -87,7 +87,7 @@ describe('拖拽拖影（docs/11 §6：本体半透明 + 快照跟随光标）',
   });
 });
 
-describe('拖拽重排后重选被拖节点（docs/11 §6「move → 重选中」）', () => {
+describe('拖拽重排后重选被拖节点（docs/04-widgets-and-diagrams/tree-diagrams.md「move → 重选中」）', () => {
   it('同图搬移：焦点 = 重建后的新节点（曾回退根节点）', () => {
     const { svc, model, rects } = makeService(spec('根', [spec('A'), spec('B')]));
     const a = model.root.children[0]!;

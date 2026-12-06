@@ -10,9 +10,9 @@ import { BpmnValidationPanel } from './BpmnValidationPanel';
 const STAGE_HELP_ID = 'spinth-stage-help';
 
 /**
- * 画板容器（docs/12 §4）：挂载点 + 生命周期。
+ * 画板容器（docs/05-ui-and-platform/ui-layer.md）：挂载点 + 生命周期。
  * StrictMode 双挂载防御：异步 initialize 完成前被卸载则立即 dispose。
- * 经 createBoard() 拿冻结公共投影（specs/runtime-narrowing §3.6）：DEV 下
+ * 经 createBoard() 拿冻结公共投影（docs/01-architecture/overview.md）：DEV 下
  * `window.__spinth` = 公开投影、`window.__spinthDebug.__debug` = 调试面，
  * 两者原子曝光、生产构建剥离。
  */
@@ -23,7 +23,7 @@ export function Board({
 }: {
   config: IBoardConfig;
   onReady?: () => void;
-  /** app 壳主题态（docs/17 C2：注入 core 默认文字色并强制重画；undefined = 首载前） */
+  /** app 壳主题态（docs/03-render-and-interaction/text-and-editing.md C2：注入 core 默认文字色并强制重画；undefined = 首载前） */
   theme?: 'light' | 'dark';
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ export function Board({
         }
         bindBoard(board);
         disconnect = connectBoard(board);
-        // 纯渲染面对屏读隐藏（specs/a11y-closeout §8.1）：画布语义在宿主 div
+        // 纯渲染面对屏读隐藏（docs/05-ui-and-platform/typography-and-a11y.md）：画布语义在宿主 div
         //（role=application + 帮助文本），canvas 本体不可达
         ref.current
           ?.querySelectorAll('canvas')
@@ -104,7 +104,7 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 主题注入（docs/17 C2）：board 就绪后跟随 app 壳主题态（含首载与切换）
+  // 主题注入（docs/03-render-and-interaction/text-and-editing.md C2）：board 就绪后跟随 app 壳主题态（含首载与切换）
   useEffect(() => {
     if (theme) boardRef.current?.setTheme(theme);
   }, [theme]);
@@ -113,7 +113,7 @@ export function Board({
     // 层序用显式 z-index 而非 DOM 顺序：core 命令式追加的 canvas 与 React 子节点
     // （DotGrid）的相对顺序在重渲染后不可保证（实测 React 会把重渲染的子节点插到
     // canvas 之后）。canvas z-[1]：高于点阵（z-auto），低于 App 层浮层（z-10+）。
-    // 屏读语义（specs/a11y-closeout §8.2，W4/D8）：role=application——单字母键/
+    // 屏读语义（docs/05-ui-and-platform/typography-and-a11y.md，W4/D8）：role=application——单字母键/
     // 方向键/Esc 需透传给应用（group 会被浏览模式吞）；代价是必须给出说明与
     // 退出路径：tabIndex=0 Tab 进出 + aria-describedby 快捷键摘要（人工清单
     // 不通过则回退 role=group，决策 D8）

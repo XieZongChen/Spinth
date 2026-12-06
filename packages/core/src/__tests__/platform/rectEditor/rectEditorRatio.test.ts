@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** RectEditor 比例锁编排（图片手柄缩放按住 Shift，docs/05 §4.4）：能力位 keepRatio
+/** RectEditor 比例锁编排（图片手柄缩放按住 Shift，docs/03-render-and-interaction/selection-and-transform.md）：能力位 keepRatio
  *  的控件按住 Shift 拖手柄时按起点宽高比落库；每帧只看当前修饰键（无跨帧状态）。
  *  桩与 rectEditor.test.ts 同款（手柄入口经 onHandleDown 回调直驱，window
  *  pointermove/up 用真实 DOM 事件） */
@@ -103,7 +103,7 @@ function grabSe(h: Harness, rect = RECT): void {
   h.handleDown('se', rect.x + rect.width, rect.y + rect.height);
 }
 
-describe('RectEditor 比例锁（能力位 keepRatio + Shift，docs/05 §4.4）', () => {
+describe('RectEditor 比例锁（能力位 keepRatio + Shift，docs/03-render-and-interaction/selection-and-transform.md）', () => {
   it('keepRatio 控件按住 Shift 拖 se：落库保持起点宽高比，对侧角不动', () => {
     const h = makeHarness({ keepRatio: true });
     grabSe(h);

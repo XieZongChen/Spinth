@@ -4,7 +4,7 @@ import { htmlToPlainText } from '../../../platform/textEngine/plainText';
 
 /** htmlToPlainText（判空/降级通道）：marks 剥离 + 缓存 */
 
-describe('htmlToPlainText（docs/17 判空/纯文本降级通道）', () => {
+describe('htmlToPlainText（docs/03-render-and-interaction/text-and-editing.md 判空/纯文本降级通道）', () => {
   it('marks 剥离：strong/span color 只剩文本；实体与 nbsp 归一', () => {
     expect(
       htmlToPlainText('<p>前<strong>粗</strong><span style="color: #f00">红</span>后</p>'),

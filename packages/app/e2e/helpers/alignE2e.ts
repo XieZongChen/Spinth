@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 /**
- * 多选对齐/分布 E2E（docs/05 §7）。
+ * 多选对齐/分布 E2E（docs/03-render-and-interaction/selection-and-transform.md）。
  *
  * 覆盖面：六向对齐的 x/y 两轴数学、分布等距（两端不动）、可用性（2 选分布禁用/
  * 单选无对齐键）、自由线 points 平移参与、锚定线跟随宿主（对齐后重路由 +

@@ -1,5 +1,5 @@
 /**
- * COMPARTMENT ActionBar schema 项（specs/uml-er §4.4）：变体 / 构造型 /
+ * COMPARTMENT ActionBar schema 项（docs/04-widgets-and-diagrams/uml-class-and-er.md）：变体 / 构造型 /
  * 分栏数 / 背景色 / 边框色。变体/构造型/分栏走 styleCommands 分流到
  * CompartmentService；颜色走通用 updateSelectedStyle。
  */

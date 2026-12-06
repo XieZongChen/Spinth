@@ -29,9 +29,9 @@ const MISSING_STROKE = 0xd97706;
  * ImageLoadController（组合根经 setImageTextures 注入；未注入保持占位——
  * BoardSDK.initialize 必经 composeBoard，宿主不直接 new VM）。
  * 纹理归缓存租约所有：destroySprite 只销毁 sprite 自身，绝不销毁纹理
- * （同图多实例共享一份 GPU 纹理，docs/19 §3）。
+ * （同图多实例共享一份 GPU 纹理，docs/02-data-and-storage/assets.md）。
  * rect 型几何（root=世界坐标，sprite 拉伸到 state 宽高；保持比例不在视图层做
- * ——能力位 keepRatio 由 RectEditor 在按住 Shift 拖手柄时生效，docs/05 §4.4）。
+ * ——能力位 keepRatio 由 RectEditor 在按住 Shift 拖手柄时生效，docs/03-render-and-interaction/selection-and-transform.md）。
  */
 export class ImageVm extends BaseWidgetVm<ImageData & IRect> {
   private readonly placeholder = new Graphics();
@@ -56,7 +56,7 @@ export class ImageVm extends BaseWidgetVm<ImageData & IRect> {
   /** 纹理端口注入（组合根接线，onVmCreated$ 内同步完成——先于首帧 render）。
    *  当前仅在 VM 创建期注入一次；若未来支持重注入：须先 destroySprite 再
    *  dispose 旧 controller——先释放租约会触发缓存归零/保活，新会话提交前
-   *  sprite 可能仍引用已销毁纹理（specs/texture-keepalive §6 重注入行） */
+   *  sprite 可能仍引用已销毁纹理（docs/02-data-and-storage/assets.md 重注入行） */
   setImageTextures(port: IImageTexturePort): void {
     this.loader?.dispose();
     this.loader = new ImageLoadController(port, this.hostCallbacks());
@@ -174,7 +174,7 @@ export class ImageVm extends BaseWidgetVm<ImageData & IRect> {
     });
   }
 
-  /** 世界 AABB（docs/05 §8 拆分；θ=0 与旧实现逐字节等价） */
+  /** 世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分；θ=0 与旧实现逐字节等价） */
   override getBounds(): IRect {
     const b = this.state;
     const w = b.width * this.root.scale.x;
@@ -185,11 +185,11 @@ export class ImageVm extends BaseWidgetVm<ImageData & IRect> {
     );
   }
 
-  /** 数据矩形（未旋转局部系，docs/05 §8） */
+  /** 数据矩形（未旋转局部系，docs/03-render-and-interaction/selection-and-transform.md） */
   override getLocalRect(): IRect {
     return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
   }
-  /** 锚定链宿主几何（docs/05 §8）：「放平矩形」= 以视觉中心（root.position，
+  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：「放平矩形」= 以视觉中心（root.position，
    *  预览感知）为心、视觉尺寸的轴对齐矩形 + θ——anchorOf(rect, dir, θ) 的
    *  边中点向量相对中心正确（首版 off=R·pivot 反推是局部原点世界位，θ≠0 错） */
   override getHostGeom(): IHostGeom {

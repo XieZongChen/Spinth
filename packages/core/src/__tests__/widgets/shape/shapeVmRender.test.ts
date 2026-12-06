@@ -4,7 +4,7 @@ import { anchorOf } from '../../../widgets/line/route/lineMath';
 import { setTextTheme } from '../../../platform/textEngine/theme';
 import { ShapeVm } from '../../../widgets/shape/shapeVm';
 
-/** ShapeVm 渲染行为（docs/17 §6 编辑态 / docs/16 快速路径 / docs/05 §8 旋转） */
+/** ShapeVm 渲染行为（docs/03-render-and-interaction/text-and-editing.md 编辑态 / docs/03-render-and-interaction/performance.md 快速路径 / docs/03-render-and-interaction/selection-and-transform.md 旋转） */
 
 const state = {
   id: 's1',
@@ -26,7 +26,7 @@ const noTextState = { ...state, text: '' };
 const docOf = (vm: ShapeVm): { visible: boolean } | undefined =>
   vm.root.children.find((c) => !(c instanceof Graphics)) as { visible: boolean } | undefined;
 
-describe('setTextEditing 编辑期节能早退（docs/17 §6——编辑器 DOM 独占视觉）', () => {
+describe('setTextEditing 编辑期节能早退（docs/03-render-and-interaction/text-and-editing.md——编辑器 DOM 独占视觉）', () => {
   it('进编辑即清出画布文字；编辑期 render（34ms 落库触发）不重建、只挪位置', () => {
     const vm = new ShapeVm(null);
     vm.setState({ ...state });
@@ -56,7 +56,7 @@ describe('setTextEditing 编辑期节能早退（docs/17 §6——编辑器 DOM 
   });
 });
 
-describe('shapeVm 纯平移快速路径（两档守卫，docs/16 同系列）', () => {
+describe('shapeVm 纯平移快速路径（两档守卫，docs/03-render-and-interaction/performance.md 同系列）', () => {
   /** 快速/全量区分探针：全量路径尾部 root.scale.set(1)，快速路径不碰——
    *  预置 scale=2 后看平移是否保留（快速）或复位（全量） */
   it('有文字平移：docDisplay 引用不变 + scale 不被复位', () => {
@@ -98,7 +98,7 @@ describe('shapeVm 纯平移快速路径（两档守卫，docs/16 同系列）', 
   });
 });
 
-describe('旋转 pivot 语义（docs/05 §8——applyRootTransform/getBounds AABB/getLocalRect 拆分）', () => {
+describe('旋转 pivot 语义（docs/03-render-and-interaction/selection-and-transform.md——applyRootTransform/getBounds AABB/getLocalRect 拆分）', () => {
   const PI = Math.PI;
 
   it('θ=0：视觉左上 = 数据左上（与旧渲染逐字节等价）+ pivot=中心', () => {
@@ -154,7 +154,7 @@ describe('旋转 pivot 语义（docs/05 §8——applyRootTransform/getBounds AA
   });
 });
 
-describe('getHostGeom 放平矩形（docs/05 §8 锚定链——θ≠0 反推曾错，行为锁）', () => {
+describe('getHostGeom 放平矩形（docs/03-render-and-interaction/selection-and-transform.md 锚定链——θ≠0 反推曾错，行为锁）', () => {
   const PI = Math.PI;
   it('θ=90°：rect 以视觉中心对齐；anchorOf(rect, right, θ) = 视觉正下（中心 + w/2）', () => {
     const vm = new ShapeVm(null);
@@ -172,7 +172,7 @@ describe('getHostGeom 放平矩形（docs/05 §8 锚定链——θ≠0 反推曾
   });
 });
 
-describe('流程图样式批（specs/flowchart-closeout §4.2：白底黑框/无填充/守卫键）', () => {
+describe('流程图样式批（docs/04-widgets-and-diagrams/flowchart.md：白底黑框/无填充/守卫键）', () => {
   it('改 borderColor/borderWidth/fill 各自触发全量重画（守卫键漏加 = 快速路径吞掉）', () => {
     const vm = new ShapeVm(null);
     vm.setState({ ...noTextState });
@@ -203,7 +203,7 @@ describe('流程图样式批（specs/flowchart-closeout §4.2：白底黑框/无
   });
 });
 
-describe('主题版本守卫（specs/flowchart-closeout §16：无填充字色随主题）', () => {
+describe('主题版本守卫（docs/04-widgets-and-diagrams/flowchart.md：无填充字色随主题）', () => {
   it('setTheme 后 render(state,state) 不被快速路径吞掉——docDisplay 重建换新字色', () => {
     const vm = new ShapeVm(null);
     vm.setState({ ...state }); // 有文字（守卫在 hasText 档）
@@ -227,7 +227,7 @@ describe('主题版本守卫（specs/flowchart-closeout §16：无填充字色�
   });
 });
 
-describe('任务 / 子流程角标（specs/bpmn.md §2.2）', () => {
+describe('任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   it('badge 增删改都走全量重画（快速路径守卫）', () => {
     const vm = new ShapeVm(null);
     vm.setState({ ...noTextState, shapeType: 'round-rect' });

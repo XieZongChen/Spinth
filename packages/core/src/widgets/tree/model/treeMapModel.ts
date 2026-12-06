@@ -23,7 +23,7 @@ export { BRANCH_COLORS, branchColorAt, nextBranchColor } from '../kinds/mind/col
 export type { IMindNodeSpec, ITreeNodeSpec } from '../../../types/tree';
 
 /**
- * 树形图数据层基类（specs/tree-diagrams §4，docs/11 §2/§3）：树图是 widgets
+ * 树形图数据层基类（docs/04-widgets-and-diagrams/tree-diagrams.md，docs/04-widgets-and-diagrams/tree-diagrams.md）：树图是 widgets
  * 数组成员（整图一个 widget），树存 root Y.Map 内（节点不占 widget 类型/zOrder
  * ——4.1 决策）。TreeNodeModel 承担增量树同步；本类只持根引用与 JSON↔Y 树转换。
  * schema/capabilities 由 kind 从 WIDGET_REGISTRY 单源取——种类差异不进基类。

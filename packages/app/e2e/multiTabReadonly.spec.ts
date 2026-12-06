@@ -1,4 +1,4 @@
-/** 多标签只读面 E2E（docs/21 §4）：视图操作/右键/390/刷新/维护链/missing 图 */
+/** 多标签只读面 E2E（docs/02-data-and-storage/multi-tab-and-readonly.md）：视图操作/右键/390/刷新/维护链/missing 图 */
 import { expect, test, type Page } from '@playwright/test';
 import { cleanupDoc, modelCount, persisted, ready } from './helpers/projectFileE2e';
 import { waitRole, createShapeByDrag } from './helpers/multiTabE2e';
@@ -38,7 +38,7 @@ test('只读视图操作：抓手平移 + 快捷键缩放可用（白名单放�
     Math.abs(centerAfter.x - centerBefore.x) + Math.abs(centerAfter.y - centerBefore.y),
   ).toBeGreaterThan(20);
 
-  // 缩放快捷键在 allowInReadonly 白名单（docs/09）：Ctrl+= 放行
+  // 缩放快捷键在 allowInReadonly 白名单（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：Ctrl+= 放行
   const scaleOf = () =>
     pageB.evaluate(
       () =>
@@ -72,7 +72,7 @@ test('follower 右键：不建选区、无操作栏、菜单只读降级（画�
   await waitRole(pageB, 'follower');
   await expect.poll(() => modelCount(pageB), { timeout: 5_000 }).toBe(1);
 
-  // follower 右键元素中心（世界→client 精确换算，docs/15 §3）
+  // follower 右键元素中心（世界→client 精确换算，docs/06-engineering/testing-and-visual.md）
   const at = await pageB.evaluate(() => {
     const d = (
       window as unknown as {
@@ -87,7 +87,7 @@ test('follower 右键：不建选区、无操作栏、菜单只读降级（画�
   });
   await pageB.mouse.click(at.x, at.y, { button: 'right' });
 
-  // 只读：右键不建选区（docs/21 §4 只读禁止选择）→ ActionBar 不出现
+  // 只读：右键不建选区（docs/02-data-and-storage/multi-tab-and-readonly.md 只读禁止选择）→ ActionBar 不出现
   await expect
     .poll(() =>
       pageB.evaluate(() => {

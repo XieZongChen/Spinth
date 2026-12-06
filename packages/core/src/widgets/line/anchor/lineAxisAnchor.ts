@@ -5,7 +5,7 @@ import { nearestJoin } from '../route/lineGeometry';
 import { LINE_END_GAP } from '../route/linePath';
 
 /**
- * 轴上几何与落点（specs/sequence-diagram §3.2 / §4.2）：连线层的纯函数，生命线
+ * 轴上几何与落点（docs/04-widgets-and-diagrams/sequence-diagram.md）：连线层的纯函数，生命线
  * 与消息共用。连线层不能反向依赖 sequence，所以轴上几何不放 lifelineGeometry
  * （那里只留「矩形 → 轴」的 lifelineAxis）。
  */
@@ -66,12 +66,12 @@ export function axisHoverPoint(
   return { x: axis.x, y: Math.min(axis.bottom, Math.max(axis.top, world.y)) };
 }
 
-/** 轴宿主的最小形状：实现了 getAxisAnchor 探针（specs/sequence-diagram §4.1） */
+/** 轴宿主的最小形状：实现了 getAxisAnchor 探针（docs/04-widgets-and-diagrams/sequence-diagram.md） */
 export interface IAxisHostVm {
   getAxisAnchor(geom?: IHostGeom): IAxisAnchor | null;
 }
 
-/** 是否轴宿主 = 有 getAxisAnchor 探针（服务层不按 type 分支，docs/14 规则 6） */
+/** 是否轴宿主 = 有 getAxisAnchor 探针（服务层不按 type 分支，docs/03-render-and-interaction/selection-and-transform.md 规则 6） */
 export function isAxisHost(vm: { getAxisAnchor?: unknown } | null | undefined): vm is IAxisHostVm {
   return typeof vm?.getAxisAnchor === 'function';
 }
@@ -93,7 +93,7 @@ export function resolveAnchorPick(
 }
 
 /**
- * 拉线策略（specs/sequence-diagram §4.3）：有策略才走消息路径，缺省 undefined =
+ * 拉线策略（docs/04-widgets-and-diagrams/sequence-diagram.md）：有策略才走消息路径，缺省 undefined =
  * 既有连线路径。时序图工具按图元种类选用预设（SequenceService 注入）。
  */
 export interface ILineDrawPolicy {
@@ -141,7 +141,7 @@ export const MESSAGE_RETURN_POLICY: ILineDrawPolicy = {
   ...MESSAGE_ASYNC_POLICY,
   style: { ...MESSAGE_ASYNC_POLICY.style, dashed: true },
 };
-/** 分隔线（specs/sequence-diagram §6.2）：两端自由的虚线直线——忽略控件命中（在轴上 /
+/** 分隔线（docs/04-widgets-and-diagrams/sequence-diagram.md）：两端自由的虚线直线——忽略控件命中（在轴上 /
  *  形状上按下也落自由点）、不锁高度、不作自消息；落定保留首尾两点 */
 export const DIVIDER_POLICY: ILineDrawPolicy = {
   style: { lineType: 'STRAIGHT', startArrow: 'none', endArrow: 'none', dashed: true },
@@ -151,7 +151,7 @@ export const DIVIDER_POLICY: ILineDrawPolicy = {
   selfMessage: false,
 };
 
-/** join 归一（specs/sequence-diagram §4.4）：跨轴消息起点 = 去向侧、终点 = 来向侧。
+/** join 归一（docs/04-widgets-and-diagrams/sequence-diagram.md）：跨轴消息起点 = 去向侧、终点 = 来向侧。
  *  箭头让位方向由 join 决定，而 axisJoinFor 取的是指针侧——不归一的话从轴右侧
  *  按下、向左画的消息，箭头会让向远侧 */
 export function normalizeMessageJoins(start: IPoint, end: IPoint): [JoinDir, JoinDir] {

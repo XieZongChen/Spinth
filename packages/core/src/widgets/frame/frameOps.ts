@@ -1,5 +1,5 @@
 /**
- * 容器归属纯逻辑（specs/container-frame §2.4/§4.3/§6.4）：归属三态判定、
+ * 容器归属纯逻辑（docs/04-widgets-and-diagrams/containers-and-frames.md）：归属三态判定、
  * 级联展开、zOrder 钳制、剪贴板 parentId 桶重映射、框选归并——全部纯函数，
  * 无服务依赖，单测直测。服务层（FrameService）只做读取与落库编排。
  */
@@ -16,7 +16,7 @@ export type ParentUpdate = string | undefined | null;
  * {0,0,100,100}，按矩形判会被盖住左上角的容器误收。两类均不经此函数；落点判定
  * （reconcileParents）只对画笔生效——画笔随拖拽平移、拖入才归属（走 getLocalRect
  * 即真实包围盒），连线不随拖拽 / 微移平移、一律跳过。时序图件不进容器
- * （specs/sequence-diagram §2.5 S5：schema 无 parentId，生命线与激活条自成一体）
+ * （docs/04-widgets-and-diagrams/sequence-diagram.md S5：schema 无 parentId，生命线与激活条自成一体）
  */
 export function isAutoAdoptableType(type: string): boolean {
   return (

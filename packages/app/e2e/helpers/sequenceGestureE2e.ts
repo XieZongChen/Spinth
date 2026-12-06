@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-/** 时序图 E2E 的指针手势（specs/sequence-diagram §10）：世界坐标 → 页面坐标经公开
+/** 时序图 E2E 的指针手势（docs/04-widgets-and-diagrams/sequence-diagram.md）：世界坐标 → 页面坐标经公开
  *  查询 toScreenPoint 现算（画布局部 + 顶栏 44），不硬编码视口原点与缩放。
  *  只做手势与坐标换算，不读文档——带断言的建件 / 画线 helper 留在 sequenceE2e。 */
 

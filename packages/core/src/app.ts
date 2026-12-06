@@ -76,11 +76,11 @@ import type {
 import type { TreeOrientation } from './types/tree';
 
 /**
- * BoardSDK — 内部组合根门面（docs/04 §3）：显式装配全部服务，不导出到包
- * 入口——宿主经 createBoard() 拿冻结投影（specs/runtime-narrowing）。
+ * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
+ * 入口——宿主经 createBoard() 拿冻结投影（docs/01-architecture/overview.md）。
  * 对外只暴露「rxjs 输出流（读）+ 命令方法（写）」，UI 框架通过胶水层消费。
  * 纯委托（17 条流 getter + 31 条命令）在基类 BoardFacade；实现分区
- * （specs/api-surface）：组装 boardComposition / 命令 boardCommands +
+ * （docs/01-architecture/overview.md）：组装 boardComposition / 命令 boardCommands +
  * alignCommands·exportCommand·styleCommands / 输出流 boardStreams / ActionBar
  * boardActionBar / 查询 boardQueries / 销毁 boardTeardown / 项目门面
  * boardProject（调试适配器 boardDebug 由 DEV 入口 @spinth/core/dev 消费）——
@@ -88,19 +88,19 @@ import type { TreeOrientation } from './types/tree';
  */
 export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
-  // 原逐字段重复的 @internal 注释合并为本区块头（specs/api-surface Step 5）。
+  // 原逐字段重复的 @internal 注释合并为本区块头（docs/01-architecture/overview.md Step 5）。
   // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
   // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
   registry = new ServiceRegistry();
   /** 命令区实现（命令区）——委托面在 BoardFacade 基类 */
   readonly commands = new BoardCommands(this);
-  /** 输出流区实现（specs/api-surface Step 2）——委托面在 BoardFacade 基类；
+  /** 输出流区实现（docs/01-architecture/overview.md Step 2）——委托面在 BoardFacade 基类；
    *  构造器只存宿主引用（类字段初始化顺序 = 声明顺序，此刻服务字段尚 null） */
   protected readonly outputs = new BoardOutputs(this);
   viewport: IViewportService | null = null;
-  /** 边缘自动滚屏（specs/edge-auto-scroll）：交互装配阶段构造，selector 上报驱动 */
+  /** 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：交互装配阶段构造，selector 上报驱动 */
   edgeScroll: EdgeAutoScrollService | null = null;
-  /** 网格吸附开关（specs/flowchart-closeout §9.2）：视图偏好服务（交互装配阶段构造） */
+  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好服务（交互装配阶段构造） */
   gridSnap: GridSnapService | null = null;
   engine: DataEngineService | null = null;
   vmEngine: IVmEngineService | null = null;
@@ -108,19 +108,19 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   selector: ISelectorService | null = null;
   shapeService: ShapeService | null = null;
   symbolService: SymbolService | null = null;
-  /** 容器工具与归属服务（specs/container-frame）：交互装配阶段构造 */
+  /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：交互装配阶段构造 */
   frame: FrameService | null = null;
-  /** 分栏控件服务（specs/uml-er §4）：逐栏编辑 + autoHeight + ActionBar 分流 */
+  /** 分栏控件服务（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏编辑 + autoHeight + ActionBar 分流 */
   compartment: CompartmentService | null = null;
-  /** UML / ER 工具（specs/uml-er §5）：'uml' 模式唯一指针注册者 */
+  /** UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：'uml' 模式唯一指针注册者 */
   uml: UmlService | null = null;
-  /** BPMN 工具（specs/bpmn.md §4）：'bpmn' 模式唯一指针注册者 + 可选校验 */
+  /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者 + 可选校验 */
   bpmn: BpmnService | null = null;
-  /** 时序图：'sequence' 模式处理器的唯一注册者（specs/sequence-diagram §7.1） */
+  /** 时序图：'sequence' 模式处理器的唯一注册者（docs/04-widgets-and-diagrams/sequence-diagram.md） */
   sequence: SequenceService | null = null;
   /** 生命线工具（不注册，由 sequence 转发） */
   lifeline: LifelineService | null = null;
-  /** 级联复合查找（specs/sequence-diagram §5.3）：容器钩子 ∪ 激活条随行钩子——
+  /** 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子——
    *  selector / clipboard / layer 的注入点与 alignCommands 都指向它 */
   cascade: IFrameLookup | null = null;
   rectEditor: RectEditorService | null = null;
@@ -162,9 +162,9 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
     partial?: 'none' | 'budget' | 'cancelled';
     ms?: number;
   } | null = null;
-  /** 项目文件（docs/20 §5.2）：组合根构造注入，门面方法见 exportProject/importProject */
+  /** 项目文件（docs/02-data-and-storage/project-file.md）：组合根构造注入，门面方法见 exportProject/importProject */
   projectFile: ProjectFileService | null = null;
-  /** 存储状态（docs/02 §6.1）：组合根构造注入，门面见 storageStatus$/refreshStorageStatus */
+  /** 存储状态（docs/02-data-and-storage/data-engine.md）：组合根构造注入，门面见 storageStatus$/refreshStorageStatus */
   storageStatus: StorageStatusService | null = null;
   initialized = false;
 
@@ -190,12 +190,12 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
     return this.shapeService?.defaultShapeType ?? 'rect';
   }
 
-  /** 工具默认参数聚合表（各 service 会话态流合成；docs/04 §2 工具默认参数节）——
+  /** 工具默认参数聚合表（各 service 会话态流合成；docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）——
    *  react 单字段镜像 + Toolbar 按 mode/key 查表。**嵌套结构**（线宽笔宽批升级）：
    *  一工具多参数（line 存 {type,width}、pen 存 {color,width}），外层 key = CursorMode、
    *  内层 key = 参数名、value = 选项 id。写通道在本文件；.value 读取由 DEV 调试
    *  入口的适配器（boardDebug.ts）经 defaultToolOptions$ 完成
-   *  （specs/api-surface §3.4：写通道不是纯输出，不迁 BoardOutputs） */
+   *  （docs/01-architecture/overview.md：写通道不是纯输出，不迁 BoardOutputs） */
   private readonly defaultToolOptionsBs = new BehaviorSubject<
     Record<string, Record<string, string>>
   >({});
@@ -259,30 +259,30 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
     this.commands.setTreeOrientation(o);
   }
 
-  /** ActionBar schema v2（docs/12 §4/§5）——构建器在 boardActionBar.ts
-   *  （specs/api-surface Step 3 迁出，逐字段语义不变）；多选参与数经回调注入
+  /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts
+   *  （docs/01-architecture/overview.md Step 3 迁出，逐字段语义不变）；多选参与数经回调注入
    *  （只在多选分支计算，与迁移前调用时机一致） */
   getActionBarSchema(): IActionBarSchema | null {
     return buildActionBarSchema(this, () => this.commands.collectCollapsedParticipants().length);
   }
 
-  /** ActionBar 样式写入（实现在 styleCommands.ts，specs/api-surface Step 4 迁出；
+  /** ActionBar 样式写入（实现在 styleCommands.ts，docs/01-architecture/overview.md Step 4 迁出；
    *  不走 BoardCommands——避免给命令类加一个只有门面在用的方法） */
   updateSelectedStyle(patch: Record<string, unknown>): void {
     return updateSelectedStyleImpl(this, patch);
   }
 
-  /** 导出当前画布为 .spinth.zip（docs/20 §5.3）——门面在 boardProject.ts */
+  /** 导出当前画布为 .spinth.zip（docs/02-data-and-storage/project-file.md）——门面在 boardProject.ts */
   async exportProject(opts?: IProjectExportOptions): Promise<IProjectExportResult> {
     return exportProjectImpl(this, opts);
   }
 
-  /** 导入项目文件为新的本地画布（docs/20 §7：校验全通过才写库，不触碰当前画布） */
+  /** 导入项目文件为新的本地画布（docs/02-data-and-storage/project-file.md：校验全通过才写库，不触碰当前画布） */
   async importProject(file: Blob, opts?: IProjectImportOptions): Promise<IProjectImportResult> {
     return importProjectImpl(this, file, opts);
   }
 
-  /** 销毁序列唯一真源在 boardTeardown.ts（specs/api-surface Step 5 迁出） */
+  /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md Step 5 迁出） */
   dispose(): void {
     disposeBoard(this);
   }

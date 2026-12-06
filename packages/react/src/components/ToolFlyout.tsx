@@ -6,7 +6,7 @@ import { Tooltip } from './Tooltip';
 import type { IActionBarOption } from '@spinth/core';
 
 /**
- * 工具坞常驻二级菜单（docs/12 §4 Toolbar 行）：工具激活即在其按钮正上方
+ * 工具坞常驻二级菜单（docs/05-ui-and-platform/ui-layer.md Toolbar 行）：工具激活即在其按钮正上方
  * 常驻显示的横向变体面板。可见性是 `cursorMode === mode` 的**纯派生状态**——
  * 无开合状态、无 Esc 独占、切走工具自动隐藏（创建完成回 cursor 亦随之隐藏）。
  * 点选即切默认值且面板保持（工具仍激活，可连续创建）；与 ActionBar 二级面板
@@ -48,7 +48,7 @@ export function ToolFlyout({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  // roving（specs/a11y-closeout §5.7）：常驻面板不抢焦点（autoFocus=false，
+  // roving（docs/05-ui-and-platform/typography-and-a11y.md）：常驻面板不抢焦点（autoFocus=false，
   // 焦点仍在工具坞按钮），Tab 进入后方向键在选项间移动；Tooltip 包裹不改
   // DOM 层级，按钮仍是容器直接查询后代
   const { onKeyDown, onFocus } = useRovingFocus({

@@ -28,7 +28,7 @@ import {
 } from './lifelineGeometry';
 
 /**
- * 生命线视图层（specs/sequence-diagram §3.6）：头区（box = 白底 + 1px 深描边的头框 +
+ * 生命线视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：头区（box = 白底 + 1px 深描边的头框 +
  * 居中单行标签；actor = 主题墨色的小人，标签在小人下方）+ 自头区底边到 bbox 底边的
  * 竖直虚线轴（色 = 主题墨色）。
  * 命中 = 头区 ∪ 轴带（§3.3），轴带半宽按屏幕 px 折算（getScale 构造注入，现算不

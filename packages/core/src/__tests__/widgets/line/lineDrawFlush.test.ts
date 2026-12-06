@@ -105,7 +105,7 @@ function makeService() {
   return { handlers, updates, removed, evt };
 }
 
-describe('LineService 节流 up-flush（docs/08 §7 边界）', () => {
+describe('LineService 节流 up-flush（docs/03-render-and-interaction/connectors-and-routing.md 边界）', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });

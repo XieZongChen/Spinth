@@ -37,7 +37,7 @@ function spec(text: string, kids?: IMindNodeSpec[], direction?: 'left' | 'right'
   return { text, children: kids, direction };
 }
 
-describe('TreeMapModel + TreeMapVm（docs/11 §2/§4）', () => {
+describe('TreeMapModel + TreeMapVm（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('TreeMapModel.root 递归构建；hasRoot 延迟判断', () => {
     const { model } = makeMapModel(spec('中心主题'));
     expect(model.hasRoot()).toBe(true);

@@ -25,7 +25,7 @@ import {
 type PlainKeyEvent = Parameters<NonNullable<IEditSessionDescriptor['onPlainKeyDown']>>[0];
 
 /**
- * 容器标题编辑协作者（specs/container-frame §4.10、specs/bpmn.md §3.3）：
+ * 容器标题编辑协作者（docs/04-widgets-and-diagrams/containers-and-frames.md、docs/04-widgets-and-diagrams/bpmn.md）：
  * plain 内核（textarea）生命周期在 PlainTextKernel，本类只声明池标题 / 泳道标题
  * 的编辑事实——标题文字区几何（世界坐标实时求值，水平左对齐垂直居中）、单行
  * 键位（Enter 恒提交，不做 Shift+Enter 换行）、空标题 keep（容器不随文字删除）。

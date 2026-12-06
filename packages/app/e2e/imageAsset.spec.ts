@@ -1,4 +1,4 @@
-/** 资产服务 E2E（docs/19）：引用入库/存量迁移/objectURL 配平/GC */
+/** 资产服务 E2E（docs/02-data-and-storage/assets.md）：引用入库/存量迁移/objectURL 配平/GC */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { imageState, persisted, PNG_B64 } from './helpers/imageProbeE2e';
@@ -307,7 +307,7 @@ test('objectURL 配平回归：删图进保活持 1/1、到期归零 revoke；un
     ).__spinthDebug;
     w.__debug.engine.removeByIds(w.__debug.selectedIds);
   });
-  // 删除生效 + 保活持有（specs/texture-keepalive D1：租约随窗口）在同一次轮询内
+  // 删除生效 + 保活持有（docs/02-data-and-storage/assets.md D1：租约随窗口）在同一次轮询内
   // 判定——拆两次往返时，CI 停顿跨过 5s 窗口会让 1/1 断言在到期后假红；
   // count 条件保留（未删除的 1/1 不得通过）
   await expect

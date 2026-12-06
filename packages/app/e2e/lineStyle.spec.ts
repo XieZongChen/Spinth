@@ -1,4 +1,4 @@
-/** 连线样式 E2E（docs/08 /4）：ActionBar 线型/箭头/曲线/多级 popover */
+/** 连线样式 E2E（docs/03-render-and-interaction/connectors-and-routing.md /4）：ActionBar 线型/箭头/曲线/多级 popover */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { createRect, createTwoRects, barPick, lineSelectionState } from './helpers/widgetProbeE2e';
@@ -80,7 +80,7 @@ async function clickWorld(page: Page, x: number, y: number): Promise<void> {
   await page.waitForTimeout(250);
 }
 
-/** 点线身中段中点选中（首末两点中点不一定在路径上，docs/15） */
+/** 点线身中段中点选中（首末两点中点不一定在路径上，docs/06-engineering/testing-and-visual.md） */
 async function clickLineMid(page: Page, pts: Pt[]): Promise<void> {
   const midI = Math.floor(pts.length / 2);
   await clickWorld(
@@ -163,9 +163,9 @@ test('ActionBar 线型/箭头切换——折线与菱形落库 + undo 回退', a
   await page.waitForTimeout(200);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
-  expect((await lineStyle(page)).lineType).toBe('ELBOWED'); // 新线一律正交折线（docs/08 §4 决策）
+  expect((await lineStyle(page)).lineType).toBe('ELBOWED'); // 新线一律正交折线（docs/03-render-and-interaction/connectors-and-routing.md 决策）
 
-  // 点线身选中（路径中段中点——首末中点在肘部内侧不在路径上，docs/15）
+  // 点线身选中（路径中段中点——首末中点在肘部内侧不在路径上，docs/06-engineering/testing-and-visual.md）
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
   const pts = await page.evaluate(() => {
     const d = (
@@ -380,7 +380,7 @@ test('ActionBar v2：多级 popover + 中文 tooltip + bar 收窄（参考视频
   // 1) 一级 10 个按钮位（线型/线宽笔宽批增的线宽/虚线/起箭头/终箭头/颜色 +
   //    per-实例排版 增的字号/文字颜色 + 时序图增的文字与标签，再/删除）
   //    ——原 11 个文字平铺位收进二级面板（v2 定案）；LINE 排版项无对齐（恒 center
-  //    与锚点绑定，docs/17 §4）
+  //    与锚点绑定，docs/03-render-and-interaction/text-and-editing.md）
   const labels = await bar
     .locator('button[aria-label]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
@@ -400,7 +400,7 @@ test('ActionBar v2：多级 popover + 中文 tooltip + bar 收窄（参考视频
   // 2) bar 收窄护栏（原 LINE 全套文字样式 ~400px+；per-实例排版 +2 位实测 ~337、
   //    线宽批 +1 图标位 ~371、导出批 +1 公共动作位 ~405——阈值 430；时序图
   //    +1 文字与标签 ~451，阈值 480。35 轮「再抬时重审」注：导出为一次性动作钮非样式项；
-  //    下一项按 specs/sequence-diagram §19.4 人类确认落为一级项，窄屏靠 flex-wrap）
+  //    下一项按 docs/04-widgets-and-diagrams/sequence-diagram.md 人类确认落为一级项，窄屏靠 flex-wrap）
   expect(await bar.evaluate((el) => el.offsetWidth)).toBeLessThan(480);
 
   // 3) 点「线型」→ 二级面板现身、触发钮 expanded、当前值描边圈（aria-checked）
@@ -490,7 +490,7 @@ test('ActionBar popover 互斥：连点两个触发钮同屏至多一面板', as
   await expect(page.locator('[data-spinth-popover-panel]')).toHaveCount(0);
 });
 
-// ---- 线型切回折线（docs/08 §7 自环 / §10.3）：重路由与锚定跟随同一路由 ----
+// ---- 线型切回折线（docs/03-render-and-interaction/connectors-and-routing.md 自环 / §10.3）：重路由与锚定跟随同一路由 ----
 
 test('线型切回折线：同边自环 直线 → 折线 仍是 U 形环（跨度 80、非零面积）', async ({ page }) => {
   await page.goto(`/?doc=e2e-linetype-selfloop-${Date.now()}`);

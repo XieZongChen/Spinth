@@ -1,10 +1,10 @@
 /**
- * mind 节点呈现策略（specs/tree-diagrams §7.2 行为冻结）：字号按层级、
+ * mind 节点呈现策略（docs/04-widgets-and-diagrams/tree-diagrams.md 行为冻结）：字号按层级、
  * 根深底白字、一级分支色描边——测量与渲染同源的唯一取值面（ITreeNodePresentation）。
  * MIND_* 常量是公开导出源（包入口 re-export 冻结，specs §11.2）。
  */
 
-/** 根节点视觉规格（docs/11 §4 常量表；mind 工具幽灵根共享同一规格，所见即所得） */
+/** 根节点视觉规格（docs/04-widgets-and-diagrams/tree-diagrams.md 常量表；mind 工具幽灵根共享同一规格，所见即所得） */
 export const MIND_ROOT_STYLE = {
   fontSize: 28,
   padX: 32,

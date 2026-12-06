@@ -1,5 +1,5 @@
 /**
- * 树形图 +/- 按钮槽位钳制（specs/tree-diagrams §8.5，自 mindAddLayout 泛化）：
+ * 树形图 +/- 按钮槽位钳制（docs/04-widgets-and-diagrams/tree-diagrams.md，自 mindAddLayout 泛化）：
  * 槽位几何由 core getTreeAddButtons 计算（按 kind/orientation），本层只做
  * 两轴钳制——靠边节点的按钮不冲出视口（390 实测口径延续）。
  * 不翻转：child 槽的语义侧与位置绑定（翻转会让按钮语义与位置矛盾）。

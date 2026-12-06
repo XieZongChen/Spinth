@@ -1,4 +1,4 @@
-/** 旋转锚定线 E2E（docs/05 §8）：注入旋转态的线重路由/undo 粒度/扫角无穿体 */
+/** 旋转锚定线 E2E（docs/03-render-and-interaction/selection-and-transform.md）：注入旋转态的线重路由/undo 粒度/扫角无穿体 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe, setShapeRotation, dragCreateRect } from './helpers/rotateE2e';

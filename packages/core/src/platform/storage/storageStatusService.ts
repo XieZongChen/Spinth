@@ -1,5 +1,5 @@
 /**
- * 存储状态服务（docs/02 §6.1）：组合 IStorageManager 注入端口，输出单一
+ * 存储状态服务（docs/02-data-and-storage/data-engine.md）：组合 IStorageManager 注入端口，输出单一
  * status$ 流（persisted 授权 + estimate 配额）。不轮询——只在启动、面板
  * 打开、窗口可见、persistState 转 failed 时由宿主调 refresh()。
  *

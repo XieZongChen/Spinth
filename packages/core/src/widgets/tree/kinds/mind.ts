@@ -1,5 +1,5 @@
 /**
- * mind kind 配置（specs/tree-diagrams §3.3/§5.2/§6.2/§8.1）：策略工厂包装
+ * mind kind 配置（docs/04-widgets-and-diagrams/tree-diagrams.md）：策略工厂包装
  * 现有纯函数——行为冻结，竖向（orientation 分派）在 落位。
  * 本文件只 import 纯策略模块，不 import Model/Vm/Service（防环）。
  */

@@ -13,7 +13,7 @@ import type { PenModel } from './penModel';
 /** 采样节流（既有设计 60ms 同款） */
 const SAMPLE_MS = 60;
 
-/** 画笔默认色六色（docs/04 §2 工具默认参数节）：与 LINE/PEN ActionBar 色板同源——
+/** 画笔默认色六色（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：与 LINE/PEN ActionBar 色板同源——
  *  id/swatch = hex，label 走 hex（色板类选项无中文文案惯例，tooltip 由 UI 兜底） */
 export const PEN_COLOR_PALETTE = [
   '#4b5563',
@@ -40,7 +40,7 @@ export const PEN_WIDTH_OPTIONS: IActionBarOption[] = PEN_WIDTH_STEPS.map((n) => 
 
 /** 画笔交互层：pen 工具按下起笔 → move 节流采样全量写 → up 收笔 */
 export class PenService extends Disposable {
-  /** 工具默认颜色（会话级，docs/04 §2——初始 #1f2937 = 原创建硬编码值） */
+  /** 工具默认颜色（会话级，docs/04-widgets-and-diagrams/widget-system.md——初始 #1f2937 = 原创建硬编码值） */
   private defaultColor = '#1f2937';
   readonly defaultColor$ = new BehaviorSubject<string>(this.defaultColor);
 
@@ -116,7 +116,7 @@ export class PenService extends Disposable {
     if (now - this.lastSample < SAMPLE_MS) return;
     this.lastSample = now;
     const model = this.engine.getModelById(this.drawingId) as PenModel | undefined;
-    // Y.Array 增量 push（update 帧只含新点，docs/16 §2）
+    // Y.Array 增量 push（update 帧只含新点，docs/03-render-and-interaction/performance.md）
     model?.appendPoint([e.world.x, e.world.y]);
   }
 

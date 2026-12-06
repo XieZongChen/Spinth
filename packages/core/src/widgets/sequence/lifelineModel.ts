@@ -5,7 +5,7 @@ import type { IRect } from '../../common/geometry';
 import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
 import type { IWidgetCapabilities } from '../../types';
 
-/** 生命线数据层（specs/sequence-diagram §2.1）：schema 与校验同源，几何走 yRect */
+/** 生命线数据层（docs/04-widgets-and-diagrams/sequence-diagram.md）：schema 与校验同源，几何走 yRect */
 export class LifelineModel extends BaseModel<LifelineData & IRect> {
   readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.LIFELINE.capabilities; // 注册表单源
 

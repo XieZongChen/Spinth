@@ -1,4 +1,4 @@
-/** 工具坞常驻二级菜单 E2E（docs/04 §2）：形状/画笔/便签/文本/橡皮/20 型/390px */
+/** 工具坞常驻二级菜单 E2E（docs/04-widgets-and-diagrams/widget-system.md）：形状/画笔/便签/文本/橡皮/20 型/390px */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { centerOf } from './helpers/toolbarE2e';
@@ -289,7 +289,7 @@ test('text 常驻二级菜单：默认字号切换 + 新文本随档（text 型�
   await page.waitForTimeout(300);
   const st = await textState();
   expect(st?.fontSize).toBe(24);
-  expect(st?.height).toBe(24 * 1.5 + 16); // 高度初值公式随会话字号（docs/04 §2）
+  expect(st?.height).toBe(24 * 1.5 + 16); // 高度初值公式随会话字号（docs/04-widgets-and-diagrams/widget-system.md）
 });
 
 test('eraser 常驻二级菜单：大小档直设 + 圆指示即刻跟随 + 方括号共存', async ({ page }) => {

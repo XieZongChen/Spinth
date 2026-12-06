@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { htmlToDoc } from '../../../platform/textEngine/htmlDoc';
 
-/** TipTap HTML → 段落 span 解析（docs/17 §4 marks 渲染刀 2） */
+/** TipTap HTML → 段落 span 解析（docs/03-render-and-interaction/text-and-editing.md marks 渲染刀 2） */
 
 describe('htmlToDoc（marks 解析）', () => {
   it('纯文本段落：<p> 无 marks → 单 span 无样式', () => {

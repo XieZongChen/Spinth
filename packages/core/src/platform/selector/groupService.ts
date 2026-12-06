@@ -17,9 +17,9 @@ import {
 } from './groupOps';
 
 /**
- * 编组业务服务（docs/18，拍板）：命令（建组/解组）+ 组籍查询 +
+ * 编组业务服务（docs/03-render-and-interaction/selection-and-transform.md，拍板）：命令（建组/解组）+ 组籍查询 +
  * 选择层接线的语义包装。组是选择聚合层——拖动/删除/复制/层级等平铺机制
- * 零改动（docs/18 §1）。
+ * 零改动（docs/03-render-and-interaction/selection-and-transform.md）。
  * 组籍无索引：groupOf 单模型 O(1) 读、membersOf O(n) 扫描（点击/命令频率
  * 可接受）；marquee 每帧过滤用手势级一次性索引（createMarqueeFilter）。
  */
@@ -39,7 +39,7 @@ export class GroupService extends Disposable {
     return data?.groupId;
   }
 
-  /** groupId → 存活成员（zOrder 序——选中顺序语义，docs/18 §4.1） */
+  /** groupId → 存活成员（zOrder 序——选中顺序语义，docs/03-render-and-interaction/selection-and-transform.md） */
   membersOf(groupId: string): string[] {
     return this.indexMembers().get(groupId) ?? [];
   }
@@ -66,7 +66,7 @@ export class GroupService extends Disposable {
     return out;
   }
 
-  /** 可组性单源（docs/18 §3.1）：类型能力位 groupable + LINE 锚定态运行时判定 */
+  /** 可组性单源（docs/03-render-and-interaction/selection-and-transform.md）：类型能力位 groupable + LINE 锚定态运行时判定 */
   isGroupable(id: string): boolean {
     const model = this.engine.getModelById(id);
     if (!model || !model.capabilities.groupable) return false;
@@ -79,7 +79,7 @@ export class GroupService extends Disposable {
 
   // ---------- 选择接线语义包装（selectorService 消费） ----------
 
-  /** 点击扩展（docs/18 §4.1）：组员 → 存活成员全集 */
+  /** 点击扩展（docs/03-render-and-interaction/selection-and-transform.md）：组员 → 存活成员全集 */
   expandIds(ids: string[]): string[] {
     return expandIdsToGroups(
       ids,
@@ -88,7 +88,7 @@ export class GroupService extends Disposable {
     );
   }
 
-  /** shift 组原子切换（docs/18 §4.2） */
+  /** shift 组原子切换（docs/03-render-and-interaction/selection-and-transform.md） */
   toggleIds(ids: string[], hitId: string): string[] {
     return toggleIdWithGroups(
       ids,
@@ -98,7 +98,7 @@ export class GroupService extends Disposable {
     );
   }
 
-  /** marquee 过滤闭包（docs/18 §4.3）：组索引按手势建一次（拖框期间组籍/
+  /** marquee 过滤闭包（docs/03-render-and-interaction/selection-and-transform.md）：组索引按手势建一次（拖框期间组籍/
    *  成员不变，几何读取走实时 getBounds），过程与松手同口径 */
   createMarqueeFilter(): (hitIds: string[], marquee: IRect) => string[] {
     const byGroup = this.indexMembers();
@@ -114,16 +114,16 @@ export class GroupService extends Disposable {
       filterMarqueeByGroups(hitIds, marquee, boundsOf, groupOf, membersOf);
   }
 
-  // ---------- 命令（docs/18 §3） ----------
+  // ---------- 命令（docs/03-render-and-interaction/selection-and-transform.md） ----------
 
-  /** 建组可否（ActionBar 禁用态/快捷键守卫同源）：≥2 且全可组（docs/18 §3.1） */
+  /** 建组可否（ActionBar 禁用态/快捷键守卫同源）：≥2 且全可组（docs/03-render-and-interaction/selection-and-transform.md） */
   canGroupSelection(): boolean {
     const ids = this.selector.selected$.value;
     return ids.length >= 2 && ids.every((id) => this.isGroupable(id));
   }
 
   /** 建组：新 groupId 覆写（旧组成员改籍）+ zOrder 归拢，单事务一步 undo；
-   *  选区不变（docs/18 §3.1）。混入不可组元素整命令拒绝——不部分建组 */
+   *  选区不变（docs/03-render-and-interaction/selection-and-transform.md）。混入不可组元素整命令拒绝——不部分建组 */
   groupSelection(): void {
     const ids = [...this.selector.selected$.value];
     const { rejected } = partitionGroupable(ids, (id) => this.isGroupable(id));
@@ -133,7 +133,7 @@ export class GroupService extends Disposable {
       for (const id of ids) {
         this.engine.getModelById(id)?.update({ groupId } as never);
       }
-      // zOrder 归拢（docs/18 §3.3）：连续区段置于原成员最高层
+      // zOrder 归拢（docs/03-render-and-interaction/selection-and-transform.md）：连续区段置于原成员最高层
       const items = this.vmEngine.getAllVms().map((vm) => ({
         id: vm.id,
         zOrder: vm.root.zOrder ?? '',
@@ -146,7 +146,7 @@ export class GroupService extends Disposable {
     this.history.stopCapturing();
   }
 
-  /** 解组可否：选中集涉及任一组（Alt 单选一名成员也算，docs/18 §3.2） */
+  /** 解组可否：选中集涉及任一组（Alt 单选一名成员也算，docs/03-render-and-interaction/selection-and-transform.md） */
   canUngroupSelection(): boolean {
     return (
       collectInvolvedGroupIds(this.selector.selected$.value, (id) => this.groupOf(id)).length > 0
@@ -154,7 +154,7 @@ export class GroupService extends Disposable {
   }
 
   /** 解组：涉及组整组清 groupId（键删除投影），单事务一步 undo；
-   *  选区保持原成员集不变（docs/18 §3.2） */
+   *  选区保持原成员集不变（docs/03-render-and-interaction/selection-and-transform.md） */
   ungroupSelection(): void {
     const groups = collectInvolvedGroupIds(this.selector.selected$.value, (id) => this.groupOf(id));
     if (groups.length === 0) return;
@@ -168,7 +168,7 @@ export class GroupService extends Disposable {
     this.history.stopCapturing();
   }
 
-  /** ActionBar 组切换单钮单源（docs/18 §3.4，拍板）：显示
+  /** ActionBar 组切换单钮单源（docs/03-render-and-interaction/selection-and-transform.md，拍板）：显示
    *  「解组」当且仅当选中集恰为一个整组，或兜底（涉组可解但编组不可行——
    *  否则死按钮）；其余一律「编组」（建组/多组合并/收编/Alt 改籍，参考
    *  Cmd+G 同款意图——点完选中恰成一整组，按钮随之翻「解组」）。

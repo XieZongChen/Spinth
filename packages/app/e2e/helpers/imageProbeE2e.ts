@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-/** 图片/资产 E2E 公共探针 helper（specs/split-large-files §5.3） */
+/** 图片/资产 E2E 公共探针 helper（docs/01-architecture/conventions.md） */
 
 /** 1×1 PNG（长边 1 ≤ 480 钳制上限自然满足；断言用 natural 尺寸） */
 export const PNG_B64 =
@@ -56,8 +56,8 @@ export async function persisted(page: Page): Promise<void> {
     .toBe('saved');
 }
 
-/** 纹理缓存/租约/加载会话探针（docs/19 §3-§4）；idle=true 为保活空闲条目，
- *  keepAlive 汇报空闲池条目数与估算字节（specs/texture-keepalive §4.6） */
+/** 纹理缓存/租约/加载会话探针（docs/02-data-and-storage/assets.md-§4）；idle=true 为保活空闲条目，
+ *  keepAlive 汇报空闲池条目数与估算字节（docs/02-data-and-storage/assets.md） */
 export function textureProbes(page: Page): Promise<{
   entries: Array<{ key: string; refs: number; uid: number; idle: boolean }>;
   pending: number;

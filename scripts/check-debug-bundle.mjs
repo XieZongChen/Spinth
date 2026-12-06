@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* global process, console */
 /**
- * 产物调试面扫描（specs/runtime-narrowing §3.9 / S6 收紧版）：
+ * 产物调试面扫描（docs/01-architecture/overview.md / S6 收紧版）：
  * - 普通构建（SPINTH_E2E !== '1'）：`__spinth`（不含 __spinthDebug）、
  *   `__spinthDebug`、`__debug`、core 入口标记 `spinth:core-dev-debug`
  *   全部必须 0 处——DEV 双句柄与调试快照代码经常量折叠 + DCE 剥离，
@@ -9,10 +9,10 @@
  * - SPINTH_E2E=1 构建：`__spinth`、`__spinthDebug`、`__debug` 必须存在
  *   （e2eProbe 只读探针在位，pwa.spec 的 ready/modelCount 依赖）；
  *   `spinth:core-dev-debug` 仍必须 0（E2E 探针不带 core 入口标记）。
- * - 探针字面量 `lastRouteObstacles`（specs/flowchart-closeout §18.2）：只允许
+ * - 探针字面量 `lastRouteObstacles`（docs/04-widgets-and-diagrams/flowchart.md）：只允许
  *   存在于 dev 入口（debugSnapshot 快照键，DCE 剥离）——任何构建产物必须 0 处
  *   （生产侧 getter 走中性名 routeObstaclesProbe，字段 recentObstacles）。
- * - 首屏分包形态（specs/lazy-rich-editor）：`index.html` 的 modulepreload 不得含
+ * - 首屏分包形态（docs/03-render-and-interaction/performance.md）：`index.html` 的 modulepreload 不得含
  *   `tiptap-*.js`（富文本内核动态加载；对 richTextEditor 的静态值导入一回归，
  *   首屏就重新预加载整包），且该 chunk 必须仍在产物里（内核随产物发布）。
  * 用法：node scripts/check-debug-bundle.mjs [distDir]（默认 packages/app/dist）。
@@ -82,7 +82,7 @@ if (IS_E2E) {
   if (totals.debugBag === 0) fail('SPINTH_E2E=1 构建缺少 __debug 只读字段');
 }
 
-// ---- 首屏分包形态（specs/lazy-rich-editor）----
+// ---- 首屏分包形态（docs/03-render-and-interaction/performance.md）----
 /** 按需加载的 vendor chunk：vite.config 的 manualChunks 把 @tiptap / prosemirror 归入的名字 */
 const LAZY_CHUNK_RE = /(^|\/)tiptap-[\w-]+\.js$/;
 const htmlPath = join(distDir, 'index.html');

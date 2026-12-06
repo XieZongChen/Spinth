@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 
 /**
- * 工具单击创建的滑移容差（docs/04 §2，specs/click-create-slip）：创建工具激活后
+ * 工具单击创建的滑移容差（docs/04-widgets-and-diagrams/widget-system.md，docs/03-render-and-interaction/selection-and-transform.md）：创建工具激活后
  * 在画布单击，按下到松开间的滑移未达拖拽分界一律按单击——默认尺寸、以按下点
  * 为中心、工具保持（可连击放置）、不选中。分界：形状 10 屏幕 px（旧 5px 下同样
  * 的手抖会画出 8×8 小图形并被选中、回选择工具）；便签两轴各 ≥ 24 屏幕 px。

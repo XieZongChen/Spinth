@@ -8,7 +8,7 @@ import { PenModel } from '../../../widgets/pen/penModel';
 import { PenVm } from '../../../widgets/pen/penVm';
 import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
 
-/** pen points 增量写（docs/16 §2，4.8 P1）——纯数据层测试 */
+/** pen points 增量写（docs/03-render-and-interaction/performance.md，4.8 P1）——纯数据层测试 */
 
 function makePen(initialPoints: Array<[number, number]> = [[0, 0]]) {
   const doc = new Y.Doc();
@@ -30,7 +30,7 @@ function makePen(initialPoints: Array<[number, number]> = [[0, 0]]) {
   return { doc, model };
 }
 
-describe('PenModel points Y.Array 化（docs/16 §2）', () => {
+describe('PenModel points Y.Array 化（docs/03-render-and-interaction/performance.md）', () => {
   it('appendPoint 增量：每次 delta 只 insert 1 点（不再全量替换）', () => {
     const { doc, model } = makePen([[0, 0]]);
     const yPoints = (doc.getArray('widgets').get(0) as Y.Map<unknown>).get('points') as Y.Array<

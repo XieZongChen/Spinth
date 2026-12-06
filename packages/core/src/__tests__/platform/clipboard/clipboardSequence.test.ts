@@ -5,7 +5,7 @@ import { composeCascadeLookup } from '../../../widgets/sequence/sequenceCascade'
 import type { IActivationLookup, IFrameLookup } from '../../../types';
 
 /**
- * 激活条的复制粘贴（specs/sequence-diagram §5.4）：复制生命线经级联复合查找带上
+ * 激活条的复制粘贴（docs/04-widgets-and-diagrams/sequence-diagram.md）：复制生命线经级联复合查找带上
  * 其绑定的条；粘贴时 lifelineId 同批 → 新生命线 id、批外 → 删键，随后由
  * adoptByLanding（复合）给无绑定的副本做落点重绑。ClipboardService 级桩测
  * （clipboardFrame 同款；JS 环境——内部 buffer 路径）。
@@ -94,7 +94,7 @@ const FIXTURE = (): Widget[] => [
   { id: 'l2', type: 'LIFELINE', x: 640, y: 100, width: 120, height: 600 },
 ];
 
-describe('激活条复制粘贴（specs/sequence-diagram §5.4）', () => {
+describe('激活条复制粘贴（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   it('复制生命线：快照经复合查找带上其绑定的条；粘贴后 lifelineId 指向副本生命线，生命线排在条之前', async () => {
     const h = makeHarness(FIXTURE(), ['l1']);
     await h.svc.copySelected();

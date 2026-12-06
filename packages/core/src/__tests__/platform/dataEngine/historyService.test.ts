@@ -4,11 +4,11 @@ import * as Y from 'yjs';
 import type { IRestoredWidget } from '../../../platform/history/historyService';
 
 /**
- * undo 防护三路验证 + restoredWidgets$（docs/10 §5，决策：
+ * undo 防护三路验证 + restoredWidgets$（docs/01-architecture/collaboration-boundary.md，决策：
  * spinth 架构下假 op 被 origin 纪律 / remote 事务过滤 / 写前 diff 三层静态消解）。
  */
 
-describe('HistoryService undo 防护（docs/10 §5 三路消解）', () => {
+describe('HistoryService undo 防护（docs/01-architecture/collaboration-boundary.md 三路消解）', () => {
   it('路 1：origin 纪律——非 null origin 的本地事务不入栈', () => {
     const doc = new Y.Doc();
     const widgets = doc.getArray('widgets');
@@ -88,7 +88,7 @@ class WebsocketProviderLike {
   readonly tag = 'origin-like';
 }
 
-describe('HistoryService redo 面（docs/10 §5：盘点 canRedo$/redo 栈互转）', () => {
+describe('HistoryService redo 面（docs/01-architecture/collaboration-boundary.md：盘点 canRedo$/redo 栈互转）', () => {
   it('undo → redo 往返：数据与栈互转（redoStack 消费后可再 undo）', () => {
     const doc = new Y.Doc();
     const w = doc.getArray('widgets');

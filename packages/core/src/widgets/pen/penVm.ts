@@ -11,7 +11,7 @@ import type { PenData } from '../../types';
 import type { PenModel } from './penModel';
 
 /**
- * 画笔视图层：中点二次贝塞尔平滑（既有设计同款，docs/04 §8）：
+ * 画笔视图层：中点二次贝塞尔平滑（既有设计同款，docs/04-widgets-and-diagrams/widget-system.md）：
  * >3 点时以相邻中点为端点、原采样点为控制点逐段 quadraticCurveTo；
  * ≤3 点退化为折线。points 为世界坐标（控件自身不位移，root 恒在原点）。
  */
@@ -88,7 +88,7 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
     return false;
   }
 
-  /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/14 规则 4） */
+  /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   override getBounds(): IRect {
     const pts = this.state.points;
     if (pts.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
@@ -127,7 +127,7 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
   }
 
   private _commitPoints(points: Array<[number, number]>): void {
-    // 整笔变换（低频全量替换；保持 Y.Array 形态，docs/16 §2）
+    // 整笔变换（低频全量替换；保持 Y.Array 形态，docs/03-render-and-interaction/performance.md）
     (this.model as PenModel | null)?.setPoints(points);
   }
 

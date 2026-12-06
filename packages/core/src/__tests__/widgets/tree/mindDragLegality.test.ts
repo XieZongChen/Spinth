@@ -6,13 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { makeService, spec } from '../../helpers/mindDragFixture';
 
 /**
- * 拖拽重排合法性回归（docs/11 §6：「目标是选中节点后代 → 拒绝」）：
+ * 拖拽重排合法性回归（docs/04-widgets-and-diagrams/tree-diagrams.md：「目标是选中节点后代 → 拒绝」）：
  * hitDropOnTree 曾只排除拖起节点自身、不排其后代——拖到自己后代上松手，
  * move() 的「删除→插入游离对象」两步里插入随游离 Y 对象丢失（事务不序列化），
  * 整棵子树静默消失（数据丢失级）。
  */
 
-describe('MindDragger 拖到自身后代（docs/11 §6 合法性）', () => {
+describe('MindDragger 拖到自身后代（docs/04-widgets-and-diagrams/tree-diagrams.md 合法性）', () => {
   it('拖起节点的后代不产生 drop 命中（松手不吞子树）', () => {
     // 根 → A → B；拖 A 到 B 上方 —— B 是 A 的后代，必须拒绝
     const { svc, model, rects } = makeService(spec('根', [spec('A', [spec('B')])]));

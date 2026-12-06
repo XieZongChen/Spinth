@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** RectEditor 纵轴缩放编排（specs/sequence-diagram §3.5）：声明了
+/** RectEditor 纵轴缩放编排（docs/04-widgets-and-diagrams/sequence-diagram.md）：声明了
  *  `resizeAxis() === 'v'` 的件（激活条）缩放时吸附 / 量化只取手柄方向的纵向分量——
  *  se → s、e → 空。条的东西沿距生命线中心参考线恰一个线端留隙，横向参与吸附会
  *  常亮一条吸不上的参考线。桩与 rectEditorRatio.test 同款。 */
@@ -81,7 +81,7 @@ function committed(h: Harness): IRect {
   return h.vmStub.commitResize.mock.calls[0]![1] as IRect;
 }
 
-describe('RectEditor 纵轴缩放（resizeAxis 探针，specs/sequence-diagram §3.5）', () => {
+describe('RectEditor 纵轴缩放（resizeAxis 探针，docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   it('se 手柄：吸附只拿纵向分量（方向 s）——横向吸附值不参与，高度照常吸', () => {
     const h = makeHarness({ vertical: true, snapWidth: 60, snapHeight: 150 });
     h.handleDown('se', BAR.x + BAR.width, BAR.y + BAR.height); // 右下角

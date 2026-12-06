@@ -23,7 +23,7 @@ export function marqueeRectOf(m: MarqueeState): IRect {
  * 选区框同步（自 selectorService.syncSelectionVm 拆出——审查 400 行拆分，
  * 逻辑逐字搬移）：空选区/拖拽中隐藏；单选树焦点画节点框；单选连线不画 bbox
  * （U 形线补第四边）；单选件给出选中轮廓时画轮廓（生命线 = 头区 ∪ 轴带，
- * specs/sequence-diagram §3.3）；其余画选中集 union 框。
+ * docs/04-widgets-and-diagrams/sequence-diagram.md）；其余画选中集 union 框。
  */
 export function syncSelectionFrame(args: {
   selectionVm: {
@@ -63,7 +63,7 @@ export function syncSelectionFrame(args: {
       return;
     }
     // 单选件给出选中轮廓（生命线 = 头区 ∪ 轴带）：蒙层画轮廓而不是整 bbox。按探针
-    // 分发，不按 type 分支（docs/14 规则 6）。跟随时的目标矩形交回探针按 rect 现算
+    // 分发，不按 type 分支（docs/03-render-and-interaction/selection-and-transform.md 规则 6）。跟随时的目标矩形交回探针按 rect 现算
     // ——轮廓不是 bbox 的平移关系；以方法形式调用（this = vm）
     const outline = only?.getSelectionOutline?.() ?? null;
     if (outline && outline.length >= 3 && selectionVm.showOutline) {
@@ -76,7 +76,7 @@ export function syncSelectionFrame(args: {
   selectionVm.showBounds(bounds);
 }
 
-/** 框选橡皮筋（docs/05 §2）：只在空白处按下拖动时出现 */
+/** 框选橡皮筋（docs/03-render-and-interaction/selection-and-transform.md）：只在空白处按下拖动时出现 */
 export class SelectorVm {
   readonly graphics = new Graphics();
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 右键菜单键盘协议（specs/a11y-closeout §5.3/§5.8）：打开聚焦
+ * 右键菜单键盘协议（docs/05-ui-and-platform/typography-and-a11y.md）：打开聚焦
  * 首项、方向键跳过禁用、Esc/Tab 关闭（经 stub board 走真实 close 链路把
  * store 翻回 show=false）、工具坞单 Tab 停靠 + 方向键移动。手法同
  * readonlyGate.render：createRoot + act + store 直写，零新依赖。

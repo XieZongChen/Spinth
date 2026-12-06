@@ -1,4 +1,4 @@
-/** BPMN 订单审批工具 / 校验 / 平台闭环 E2E（specs/bpmn.md §5–§9）。 */
+/** BPMN 订单审批工具 / 校验 / 平台闭环 E2E（docs/04-widgets-and-diagrams/bpmn.md–§9）。 */
 import { expect, test, type Page } from '@playwright/test';
 import { openBoardDoc } from './helpers/boardE2e';
 import {

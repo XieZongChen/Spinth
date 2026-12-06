@@ -6,7 +6,7 @@ import { updateSelectedStyle } from '../../../styleCommands';
 import { buildActionBarSchema } from '../../../board/api/boardActionBar';
 import type { IActionBarHost, IBoardCommandHost } from '../../../board/api/boardHost';
 
-/** 任务 / 子流程角标（specs/bpmn.md §2.2）：几何坐标、小框早退、schema 迁移、
+/** 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：几何坐标、小框早退、schema 迁移、
  *  命令转写与 ActionBar 条件展示。 */
 
 describe('shapeBadgeGeometry：三种角标几何', () => {

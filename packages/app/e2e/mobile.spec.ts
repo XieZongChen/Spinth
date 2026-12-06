@@ -13,7 +13,7 @@ import {
 /**
  * 390px 移动端布局矩阵（spec §7.3）：九个浮层/铬件在
  * 390×844 全部视口内、不互相重叠、文档不横向滚动；触控目标 ≥24（WCAG
- * 2.2 AA 2.5.8），工具坞按钮另守 40×40（docs/12 设计目标）。
+ * 2.2 AA 2.5.8），工具坞按钮另守 40×40（docs/05-ui-and-platform/ui-layer.md 设计目标）。
  * 断言只用 data-spinth-* 标记；坐标从 canvas boundingBox / __spinth 探针
  * 推导。只读提示条/存储面板/项目文件已有 390 用例（multiTab/storage/
  * projectFile spec），此处不复制。
@@ -80,7 +80,7 @@ test('M2 工具坞：四边在视口内、按钮 40×40、坞内横滚、文档�
       .toBeGreaterThanOrEqual(39.5);
   }
 
-  // 390 横滚是 docs/12 的口径：坞内部横向滚动，文档不动
+  // 390 横滚是 docs/05-ui-and-platform/ui-layer.md 的口径：坞内部横向滚动，文档不动
   const dockScroll = await dock.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(dockScroll).toBeGreaterThan(0);
   await noDocHScroll(page);

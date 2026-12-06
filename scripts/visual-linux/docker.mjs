@@ -25,7 +25,7 @@ export function readPlaywrightVersion() {
   if (!spec || /^[\^~>]/.test(spec)) {
     die(
       2,
-      `package.json 的 @playwright/test 必须是精确版本（当前 "${spec}"）——specs/linux-visual §5.1`,
+      `package.json 的 @playwright/test 必须是精确版本（当前 "${spec}"）——docs/06-engineering/testing-and-visual.md`,
     );
   }
   return spec;

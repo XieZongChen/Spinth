@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 
-/** UML / ER 双样本固定数据（specs/uml-er §7）：engine.add 直建，坐标为世界坐标，
+/** UML / ER 双样本固定数据（docs/04-widgets-and-diagrams/uml-class-and-er.md）：engine.add 直建，坐标为世界坐标，
  *  视觉基线与项目文件往返复用；U-6 的真实手势另测。 */
 
 export const UML_CLASS_SAMPLE_CLIP = { x: 60, y: 114, width: 920, height: 560 } as const;

@@ -10,7 +10,7 @@ import {
 } from '../../../widgets/frame/frameOps';
 import type { IFrameLookup } from '../../../types';
 
-/** 容器归属纯逻辑（specs/container-frame §2.4/§4.3/§6.4） */
+/** 容器归属纯逻辑（docs/04-widgets-and-diagrams/containers-and-frames.md） */
 
 const R = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h });
 
@@ -266,7 +266,7 @@ describe('isAutoAdoptableType（创建 / 粘贴落点的参与资格，§2.4）'
     for (const t of ['SHAPE', 'TEXT', 'STICKY', 'IMAGE', 'SYMBOL', 'COMPARTMENT']) {
       expect(isAutoAdoptableType(t), t).toBe(true);
     }
-    // 时序图件不进容器（specs/sequence-diagram §2.5 S5：schema 无 parentId + 双重拒绝）
+    // 时序图件不进容器（docs/04-widgets-and-diagrams/sequence-diagram.md S5：schema 无 parentId + 双重拒绝）
     for (const t of ['FRAME', 'MIND_MAP', 'ORG_CHART', 'PEN', 'LINE', 'LIFELINE', 'ACTIVATION']) {
       expect(isAutoAdoptableType(t), t).toBe(false);
     }

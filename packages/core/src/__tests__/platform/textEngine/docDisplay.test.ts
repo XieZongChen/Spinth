@@ -54,7 +54,7 @@ function nestedTexts(d: DocDisplay): Text[] {
   return out;
 }
 
-describe('DocDisplay 两级渲染（docs/07 §6）', () => {
+describe('DocDisplay 两级渲染（docs/03-render-and-interaction/text-and-editing.md）', () => {
   it('无纹理服务：直接高清 Text 模式', () => {
     const d = new DocDisplay(viewOf('hello'), style, null);
     expect(d.renderMode).toBe('text');
@@ -139,7 +139,7 @@ describe('DocDisplay 两级渲染（docs/07 §6）', () => {
     expect(d3.snapshotResolution).toBeCloseTo(2 * 0.3, 6);
   });
 
-  it('高清模式分辨率漂移 >10% 才调整（docs/07 §6）', () => {
+  it('高清模式分辨率漂移 >10% 才调整（docs/03-render-and-interaction/text-and-editing.md）', () => {
     const d = new DocDisplay(viewOf('hi'), style, fakeService({ dpr: 1 }));
     d.updateForViewport(true, 1);
     const [t1] = nestedTexts(d);
@@ -186,7 +186,7 @@ describe('DocDisplay 两级渲染（docs/07 §6）', () => {
     expect(t!.y).toBe(span.rect.y);
   });
 
-  it('两级阈值常量与规格一致（docs/07 §6 = 10px）', () => {
+  it('两级阈值常量与规格一致（docs/03-render-and-interaction/text-and-editing.md = 10px）', () => {
     expect(MIN_TEXT_LINE_HEIGHT).toBe(10);
   });
 });

@@ -2,7 +2,7 @@ import type { Point } from 'pixi.js';
 import type { IPointerEventInfo, ITreeDragDelegate } from '../../types';
 
 /**
- * 树按下门（docs/11 §6，自 selectorService.onPointerDown 拆出——审查
+ * 树按下门（docs/04-widgets-and-diagrams/tree-diagrams.md，自 selectorService.onPointerDown 拆出——审查
  * 400 行拆分，逻辑逐字搬移）：按下在树控件上时的节点级接管分支。
  * 返回结果供宿主落字段（treeDragging/treeDragWasSelected 归 SelectorService，
  * 拆出只搬判定不搬状态）。
@@ -22,7 +22,7 @@ export function treePointerDown(
   isSelected: (id: string) => boolean,
   setSelected: (ids: string[]) => void,
 ): TreeGateResult {
-  // 折叠徽标优先于节点拖拽（specs/tree-diagrams §8.4）：命中 → 建选区/节点
+  // 折叠徽标优先于节点拖拽（docs/04-widgets-and-diagrams/tree-diagrams.md）：命中 → 建选区/节点
   // 焦点、执行展开、消费本次按下（不建拖拽会话）；未命中才走 startDrag。
   // 只读态指针分发整条丢弃（不会到达此处），徽标不可操作由该闸门保证
   const toggleId = delegate.hitToggle?.(top.id, e.world);

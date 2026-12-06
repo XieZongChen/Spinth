@@ -1,5 +1,5 @@
 /**
- * BPMN 可选语义校验（specs/bpmn.md §4.2）：纯函数、零写操作、零副作用。
+ * BPMN 可选语义校验（docs/04-widgets-and-diagrams/bpmn.md）：纯函数、零写操作、零副作用。
  * 输入为扁平快照（服务层从 model.toJSON 投影），池判定只认存活 FRAME。
  */
 

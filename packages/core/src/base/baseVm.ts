@@ -2,7 +2,7 @@ import { Disposable } from './disposable';
 import { markRender } from '../common/render';
 
 /**
- * 迷你 React 渲染管线（docs/04 §4）：
+ * 迷你 React 渲染管线（docs/04-widgets-and-diagrams/widget-system.md）：
  * setState 合并 batchState → 微任务合批 → forceUpdate 走
  * shouldUpdate → beforeUpdate → render(prev, next) → afterUpdate。
  * 一次 tick 内多次 setState 只触发一次更新。

@@ -9,9 +9,9 @@ import {
   SHAPE_TEXT_PADDING,
 } from '../../../widgets/shape/shapeVm';
 
-/** 图形内文字（docs/17 §6）：撑高公式 + 排版解析（override → 图形常量默认） */
+/** 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：撑高公式 + 排版解析（override → 图形常量默认） */
 
-describe('shapeHeightFromTextHeight 撑高公式（docs/17 §6 autoHeight）', () => {
+describe('shapeHeightFromTextHeight 撑高公式（docs/03-render-and-interaction/text-and-editing.md autoHeight）', () => {
   it('rect/round-rect = textH + 2×padding（textH 60 → 90）', () => {
     expect(shapeHeightFromTextHeight('rect', 60)).toBe(90);
     expect(shapeHeightFromTextHeight('round-rect', 60)).toBe(90);

@@ -2,7 +2,7 @@ import type { BoardPublicApi } from '@spinth/core';
 import { useSpinthStore } from './spinthStore';
 
 /**
- * 桥（docs/12 §2）：SDK rxjs 输出流 → zustand 只读镜像。
+ * 桥（docs/05-ui-and-platform/ui-layer.md）：SDK rxjs 输出流 → zustand 只读镜像。
  * 返回解除函数（Board 组件卸载时调用）。
  */
 export function connectBoard(sdk: BoardPublicApi): () => void {
@@ -58,7 +58,7 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
       store.setState(treeKind ? { cursorMode: v, treeKind } : { cursorMode: v });
       syncTreeButtons();
     }),
-    // 工具默认参数聚合（会话级，docs/04 §2——Toolbar 常驻二级菜单/ToolGhost 消费）
+    // 工具默认参数聚合（会话级，docs/04-widgets-and-diagrams/widget-system.md——Toolbar 常驻二级菜单/ToolGhost 消费）
     sdk.defaultToolOptions$.subscribe((v) =>
       store.setState({
         defaultToolOptions: Object.fromEntries(Object.entries(v).map(([k, m]) => [k, { ...m }])),
@@ -79,7 +79,7 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     // 视口/数据变化 → ActionBar 跟随（schema 里的当前值同步刷新）
     sdk.vpScale$.subscribe(() => syncSchema()),
     sdk.vpBounds$.subscribe(() => syncSchema()),
-    // 网格吸附开关（specs/flowchart-closeout §9.2）：ContextMenu 勾选项消费
+    // 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：ContextMenu 勾选项消费
     sdk.gridSnap$.subscribe((v) => store.setState({ gridSnap: v })),
     sdk.widgetsChanged$.subscribe(() => {
       invalidateSchema();
@@ -99,7 +99,7 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     }),
     sdk.vpScale$.subscribe(() => syncTreeButtons()),
     sdk.vpBounds$.subscribe(() => syncTreeButtons()),
-    // 拖拽中隐藏（docs/12 §3：拖拽中置 null），松手落库后 widgetsChanged$ 恢复
+    // 拖拽中隐藏（docs/05-ui-and-platform/ui-layer.md：拖拽中置 null），松手落库后 widgetsChanged$ 恢复
     sdk.dragMove$.subscribe(() => {
       store.setState({ actionBar: { schema: null, bounds: null } });
       store.setState({ treeAddButtons: null });

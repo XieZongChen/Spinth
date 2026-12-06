@@ -1,8 +1,8 @@
 import type { CursorMode } from '../../types';
 
 /**
- * 声明式快捷键注册表（docs/09 §2）：定义与实现分离；setShortcuts 支持程序化
- * 全量重绑（无用户改键 UI——docs/09 §2 口径）。
+ * 声明式快捷键注册表（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：定义与实现分离；setShortcuts 支持程序化
+ * 全量重绑（无用户改键 UI——docs/03-render-and-interaction/clipboard-and-shortcuts.md 口径）。
  * keys 语法为 hotkeys-js 格式；description 面向未来的快捷键面板。
  */
 export interface IShortcutDef {
@@ -33,17 +33,17 @@ export interface IShortcutHandlers {
   /** 橡皮大小调整（方括号；仅 eraser 模式生效，服务内自查） */
   eraserSize(delta: number): void;
   /** 脑图 Tab 建子节点；返回 false = 无脑图焦点未消费（键盘层放行原生 Tab，
-   *  specs/a11y-closeout §5.9 键盘陷阱修复——body 焦点下 Tab 原先被吞死） */
+   *  docs/05-ui-and-platform/typography-and-a11y.md 键盘陷阱修复——body 焦点下 Tab 原先被吞死） */
   mindAddChild(): boolean;
   /** 脑图 Enter 建同级节点；返回 false 语义同上 */
   mindAddSibling(): boolean;
   /** 脑图方向键焦点导航；返回 true = 已被脑图消费（跳过 1px 微移） */
   mindNavigate(key: string): boolean;
-  /** 折叠/展开焦点子树（specs/tree-diagrams §8.2 Cmd/Ctrl+.；无焦点 no-op） */
+  /** 折叠/展开焦点子树（docs/04-widgets-and-diagrams/tree-diagrams.md Cmd/Ctrl+.；无焦点 no-op） */
   treeToggleCollapse(): void;
-  /** 编组（docs/18 §3.1）：≥2 全可组才建 */
+  /** 编组（docs/03-render-and-interaction/selection-and-transform.md）：≥2 全可组才建 */
   groupSelection(): void;
-  /** 解组（docs/18 §3.2）：涉及组整组解 */
+  /** 解组（docs/03-render-and-interaction/selection-and-transform.md）：涉及组整组解 */
   ungroupSelection(): void;
 }
 
@@ -62,12 +62,12 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'tool.sticky', keys: 's', description: '便签工具' },
   { id: 'tool.mind', keys: 'm', description: '脑图工具' },
   { id: 'tool.org', keys: 'o', description: '组织架构图工具' },
-  // 容器工具（specs/container-frame §4.12）：用 C 不用 F——F 已被 view.zoomFit
+  // 容器工具（docs/04-widgets-and-diagrams/containers-and-frames.md）：用 C 不用 F——F 已被 view.zoomFit
   // 「适应屏幕」占用（右键菜单 hint 即 F），抢键破坏既有习惯
   { id: 'tool.frame', keys: 'c', description: '容器工具' },
-  // 时序图工具（specs/sequence-diagram D11）：Q——空闲字母里唯一能联想到 sequence 的
+  // 时序图工具（docs/04-widgets-and-diagrams/sequence-diagram.md D11）：Q——空闲字母里唯一能联想到 sequence 的
   { id: 'tool.sequence', keys: 'q', description: '时序图工具' },
-  // 类图 / ER 工具（specs/uml-er §5.1）：U for UML
+  // 类图 / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：U for UML
   { id: 'tool.uml', keys: 'u', description: '类图 / ER 工具' },
   { id: 'tool.bpmn', keys: 'b', description: 'BPMN 工具' },
   // 视图
@@ -112,13 +112,13 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'layer.front2', keys: 'ctrl+alt+]', description: '置顶（Ctrl，Linux/Windows）' },
   { id: 'layer.back', keys: 'cmd+alt+[', description: '置底' },
   { id: 'layer.back2', keys: 'ctrl+alt+[', description: '置底（Ctrl，Linux/Windows）' },
-  // 编组（docs/18 §3，双注册同上；浏览器 cmd+g = 查找下一个——bind 内
+  // 编组（docs/03-render-and-interaction/selection-and-transform.md，双注册同上；浏览器 cmd+g = 查找下一个——bind 内
   // preventDefault 拦截默认行为，参考同款）
   { id: 'edit.group', keys: 'cmd+g', description: '编组' },
   { id: 'edit.group2', keys: 'ctrl+g', description: '编组（Ctrl，Linux/Windows）' },
   { id: 'edit.ungroup', keys: 'cmd+shift+g', description: '解组' },
   { id: 'edit.ungroup2', keys: 'ctrl+shift+g', description: '解组（Ctrl，Linux/Windows）' },
-  // 脑图节点（docs/11 §8，选中 MIND_MAP 时生效）
+  // 脑图节点（docs/04-widgets-and-diagrams/tree-diagrams.md，选中 MIND_MAP 时生效）
   { id: 'mind.addChild', keys: 'tab', description: '建子节点' },
   { id: 'mind.addSibling', keys: 'enter', description: '建同级节点' },
   { id: 'tree.toggleCollapse', keys: 'cmd+.', description: '折叠/展开焦点子树' },
@@ -128,7 +128,7 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
     description: '折叠/展开焦点子树（Ctrl，Linux/Windows）',
   },
   // 微移（八向组合由 hotkeys-js 逗号分隔逐个绑定）
-  // 脑图焦点存在时方向键先走 mind.navigate（键盘层在 handler 内分流，docs/11 §7）
+  // 脑图焦点存在时方向键先走 mind.navigate（键盘层在 handler 内分流，docs/04-widgets-and-diagrams/tree-diagrams.md）
   { id: 'move.up', keys: 'up', description: '上移 1px' },
   { id: 'move.down', keys: 'down', description: '下移 1px' },
   { id: 'move.left', keys: 'left', description: '左移 1px' },
@@ -147,7 +147,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-/** 应用铬件标记（specs/a11y-closeout §13.5-10）：焦点落在该子树内时，全局
+/** 应用铬件标记（docs/05-ui-and-platform/typography-and-a11y.md）：焦点落在该子树内时，全局
  *  热键一律不接管——铬件内的按键是控件语义，不得落到画布。与模态浮层
  *  （data-spinth-ui-modal）互补：铬件按焦点作用域判定（常驻件不吞全局），
  *  模态按存在性判定（开着即全静默） */
@@ -181,7 +181,7 @@ export const NATIVE_UI_KEYS = new Set([
   'arrowright',
 ]);
 
-/** hotkeys.filter 的纯函数输入（specs/a11y-closeout §5.5）——抽出来可单测 */
+/** hotkeys.filter 的纯函数输入（docs/05-ui-and-platform/typography-and-a11y.md）——抽出来可单测 */
 export interface IShortcutGateInput {
   /** capture 相输入态快照（见 KeyboardService.editableAtCapture 注释） */
   editableAtCapture: boolean;
@@ -197,8 +197,8 @@ export interface IShortcutGateInput {
 /**
  * 快捷键总闸门（顺序即优先级）：输入态 → false；铬件焦点 → false；UI 模态
  * 浮层开着 → false；单独修饰键 → true（不干扰组合键判定）；其余 → true
- *（只读白名单由 bindAll 的 handler 守卫兜底，docs/09 §2）。抽纯函数的唯一
- * 动机：闸门规则真值表可单测（specs/a11y-closeout §5.8）。
+ *（只读白名单由 bindAll 的 handler 守卫兜底，docs/03-render-and-interaction/clipboard-and-shortcuts.md）。抽纯函数的唯一
+ * 动机：闸门规则真值表可单测（docs/05-ui-and-platform/typography-and-a11y.md）。
  */
 export function shortcutGateAllows(input: IShortcutGateInput): boolean {
   // 加载窗口：编辑器尚未出现，焦点仍在画布，isEditableTarget 看不到这段状态。

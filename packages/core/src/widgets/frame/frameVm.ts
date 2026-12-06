@@ -28,12 +28,12 @@ import {
 
 /** 虚线规格与 SHAPE 同源（shapeVm DASH = 8px 实 + 8px 空，specs §3.4） */
 const DASH = 8;
-/** 标题深色（浅带底自适应双态之一，specs/container-frame §5.4——SHAPE §16 同款） */
+/** 标题深色（浅带底自适应双态之一，docs/04-widgets-and-diagrams/containers-and-frames.md——SHAPE §16 同款） */
 const TITLE_DARK = '#333333';
 const TITLE_LIGHT = '#ffffff';
 
 /**
- * 容器控件视图层（specs/container-frame §3.4）：背景 + 边框 + 标题带（与底
+ * 容器控件视图层（docs/04-widgets-and-diagrams/containers-and-frames.md）：背景 + 边框 + 标题带（与底
  * 同色，'none' 时透明）+ 带沿分隔线 + 单行左对齐标题。子元素不是容器的
  * 子树——不裁剪、渲染互不相干（§0.2 拍板）。命中 = 标题带 ∪ 边框环
  * （§3.3），边框环宽按屏幕 px 折算（getScale 构造注入，现算不缓存）。
@@ -155,7 +155,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       }
     }
     if (layout) {
-      // 多泳道：池/泳道两列右边线 + 各道间水平线（specs/bpmn.md §3.3）
+      // 多泳道：池/泳道两列右边线 + 各道间水平线（docs/04-widgets-and-diagrams/bpmn.md）
       this.drawLaneSeparators(layout, next.width, next.height, strokeColor);
     } else {
       // 带沿分隔线（§3.4）：top 带画底边线、left 带画右边线——泳道「行」的视觉
@@ -352,7 +352,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
 /** 合法着色：#RRGGBB（ActionBar 色板全 6 位 hex；坏值兜底防 hexToNum NaN） */
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
-/** 标题缺省色（specs/container-frame §5.4 双态护栏）：per-实例 titleColor 优先；
+/** 标题缺省色（docs/04-widgets-and-diagrams/containers-and-frames.md 双态护栏）：per-实例 titleColor 优先；
  *  填充实色随带底自适应（深带浅字/浅带深字——SHAPE defaultTextColorForFill
  *  同款判据，因 frameGeometry 保持纯模块不复用 shapeVm 的导出）；无填充对
  *  画布走主题墨色。渲染 / 编辑器 / 对比度护栏测试共用本单源 */

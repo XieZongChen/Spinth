@@ -6,7 +6,7 @@ import type { IconName } from './Icon';
 import { Tooltip } from './Tooltip';
 
 /**
- * ActionBar 多级控件（docs/12 §5，参考视频规格）：一级只占
+ * ActionBar 多级控件（docs/05-ui-and-platform/ui-layer.md，参考视频规格）：一级只占
  * 「当前值图标/色点 + ▾」单按钮位；点击展开二级面板（横向一排图标/色块，
  * 选中项描边圈），点选即应用并收起；Esc / 点击外部收起。
  * 开合受控（open/onOpenChange）：单源在 ActionBar 的 openPopoverId——
@@ -38,7 +38,7 @@ export function PopoverControl({
   const current = typeof item.value === 'string' ? item.value : '';
   const curOpt = item.options?.find((o) => o.id === current);
 
-  // 关闭即回焦触发钮（specs/a11y-closeout §5.7：选项/外点/Esc 三路一致——
+  // 关闭即回焦触发钮（docs/05-ui-and-platform/typography-and-a11y.md：选项/外点/Esc 三路一致——
   // 面板收起即卸载，焦点不落地会掉到 body）。
   // latest-ref：宿主 ActionBar 传的 onOpenChange 是每渲染重建的内联箭头，
   // 直接进 useCallback 依赖会让 Esc/outside-click 两个 window 监听随宿主
@@ -52,7 +52,7 @@ export function PopoverControl({
     triggerRef.current?.focus();
   }, []);
 
-  // roving（specs/a11y-closeout §5.7）：面板 both 方向 + wrap；面板仅在 open
+  // roving（docs/05-ui-and-platform/typography-and-a11y.md）：面板 both 方向 + wrap；面板仅在 open
   // 时挂载，收起时容器为 null——hook 对空容器不做任何事
   const { onKeyDown, onFocus } = useRovingFocus({
     containerRef: panelRef,

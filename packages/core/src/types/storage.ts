@@ -1,5 +1,5 @@
 /**
- * 存储状态公共契约（docs/02 §6.1）：浏览器持久化授权与站点配额的可见化。
+ * 存储状态公共契约（docs/02-data-and-storage/data-engine.md）：浏览器持久化授权与站点配额的可见化。
  * 区分两种状态：persistState$ 是文档写 IndexedDB 的落盘状态（DbProvider）；
  * IStorageStatus 是浏览器持久化授权 + 站点配额估算（navigator.storage）。
  * zod schema 是状态边界的唯一运行时校验源；IStorageManager 为注入端口，

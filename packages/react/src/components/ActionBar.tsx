@@ -15,12 +15,12 @@ import { Tooltip } from './Tooltip';
 import type { IActionBarSchema } from '@spinth/core';
 
 /**
- * 选中浮动操作栏（docs/12 §4/§5）：schema 驱动动态渲染——一级 bar 只放
+ * 选中浮动操作栏（docs/05-ui-and-platform/ui-layer.md）：schema 驱动动态渲染——一级 bar 只放
  * 「当前值图标 + ▾」单按钮位（popover 字段）与 toggle，选项收进二级面板，
  * 文字说明收进 tooltip（参考视频对齐；各元素类型只维护
  * core 侧 schema，样式与交互全部由本组件体系统一承载）。
  * 定位用纯算术（选区屏幕外接矩形上方居中 + 视口钳制）——单锚点场景
- * 不引入 floating-ui（决策差异记录于 docs/12 §5）。
+ * 不引入 floating-ui（决策差异记录于 docs/05-ui-and-platform/ui-layer.md）。
  *
  * 坐标系（遮挡 bug 修正）：bridge 给的 bounds 是 canvas 局部坐标，
  * 而本组件挂在 <main>（relative，画布区域）内、style.top 参照 main——两者同系，
@@ -58,7 +58,7 @@ function ToggleControl({
   );
 }
 
-/** 多选动作命令表（docs/05 §7 几何八键 + docs/18 编组两键）：schema action id → 命令分发（id 契约单源在 core schema） */
+/** 多选动作命令表（docs/03-render-and-interaction/selection-and-transform.md 几何八键 + docs/03-render-and-interaction/selection-and-transform.md 编组两键）：schema action id → 命令分发（id 契约单源在 core schema） */
 const ALIGN_ACTIONS: Record<string, () => void> = {
   'align-left': (): void => spinthCommands.alignSelection('left'),
   'align-hcenter': (): void => spinthCommands.alignSelection('hcenter'),
@@ -118,7 +118,7 @@ function renderSchema(
 
 export function ActionBar() {
   const actionBar = useSpinthStore((s) => s.actionBar);
-  const editable = useSpinthStore((s) => s.editable); // 只读态整条不渲染（docs/21 §4）
+  const editable = useSpinthStore((s) => s.editable); // 只读态整条不渲染（docs/02-data-and-storage/multi-tab-and-readonly.md）
   const { schema, bounds } = actionBar;
 
   // popover 互斥单源：开合状态只在 ActionBar 层持有一份（Toolbar cursorMode 同款
@@ -137,9 +137,9 @@ export function ActionBar() {
   // 实测宽度参与居中/钳制计算：栏宽随 schema 内容变化，预估定值会导致
   // 视觉不居中（反馈）。useLayoutEffect 在绘制前完成校正
   // （同步 setState → 重渲染），用户看不到中间帧。
-  // 实测高度参与上下翻转判定（specs/rem-typography §4.6）：栏高随根字号的 rem 缩放，
+  // 实测高度参与上下翻转判定（docs/05-ui-and-platform/typography-and-a11y.md）：栏高随根字号的 rem 缩放，
   // 只用估算高会让放大后的栏压住选区。
-  // 安全区与几何同窗测量（specs/a11y-closeout §13.5-8）：渲染期读
+  // 安全区与几何同窗测量（docs/05-ui-and-platform/typography-and-a11y.md）：渲染期读
   // getComputedStyle 是纯度+性能债，且没有失效路径——真机旋转/软键盘/
   // 地址栏收缩都会改 inset，靠 resize/orientationchange 失效重算。
   const barRef = useRef<HTMLDivElement | null>(null);
@@ -208,7 +208,7 @@ export function ActionBar() {
         // 防画布 pointerdown 语义（原样）。bar 内点击被此遮蔽、到不了各控件
         // 挂在 window 的 outside-click——点当前面板之外（其他触发钮/toggle/
         // 动作钮/栏空白）时在此统一收起；收起时回焦面板触发钮——面板卸载
-        // 焦点不落地（specs/a11y-closeout §5.7 同款意图；点其他按钮时浏览器
+        // 焦点不落地（docs/05-ui-and-platform/typography-and-a11y.md 同款意图；点其他按钮时浏览器
         // 随后的 mousedown 聚焦会覆盖，不冲突）
         e.stopPropagation();
         if (

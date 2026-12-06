@@ -1,4 +1,4 @@
-/** 编组操作 E2E（docs/18 §4-§5）：Alt 直选/原子切换/框选口径/拖动/对齐/粘贴/混线/编辑 */
+/** 编组操作 E2E（docs/03-render-and-interaction/selection-and-transform.md-§5）：Alt 直选/原子切换/框选口径/拖动/对齐/粘贴/混线/编辑 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {

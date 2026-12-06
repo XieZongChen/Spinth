@@ -13,7 +13,7 @@ import {
 } from '../../../widgets/line/route/lineMath';
 
 // ---------------------------------------------------------------------------
-// ELBOWED 正交路由（docs/08 §4 候选走廊法）
+// ELBOWED 正交路由（docs/03-render-and-interaction/connectors-and-routing.md 候选走廊法）
 // ---------------------------------------------------------------------------
 
 /** 两矩形并排：A(100,100,200,100) B(500,150,200,100) */
@@ -42,7 +42,7 @@ function hugs(pts: IPt[], r: IRect): boolean {
   return false;
 }
 
-describe('routeElbow 正交路由（docs/08 §4）', () => {
+describe('routeElbow 正交路由（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
   it('right→left 并排：正交、锚点精确、不穿两端节点', () => {
     const start = anchorOf(NODE_A, 'right'); // (300,150)
     const end = anchorOf(NODE_B, 'left'); // (500,200)
@@ -377,7 +377,7 @@ describe('锚定进入段最短长度（短末段挤压箭头）', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 第三方避障（specs/flowchart-closeout §8.2，G-06）
+// 第三方避障（docs/04-widgets-and-diagrams/flowchart.md，G-06）
 // ---------------------------------------------------------------------------
 
 describe('全局避障：第三方障碍只进穿模过滤', () => {
@@ -443,7 +443,7 @@ describe('全局避障：第三方障碍只进穿模过滤', () => {
 });
 
 describe('collectRouteObstacles 收集（G-06 单源）', () => {
-  it('无填充 SHAPE 豁免（specs/network-diagram §5.2）：isRouteObstacle false 不入，缺省仍入', async () => {
+  it('无填充 SHAPE 豁免（docs/04-widgets-and-diagrams/symbols-and-network.md）：isRouteObstacle false 不入，缺省仍入', async () => {
     const { collectRouteObstacles } = await import('../../../widgets/line/route/lineRoute');
     const rect = (x: number, y: number, fillNone = false) => ({
       id: `v${x}_${y}`,
@@ -512,7 +512,7 @@ describe('collectRouteObstacles 收集（G-06 单源）', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 紧凑自环（specs/flowchart-closeout §7.5，G-07/M-02）
+// 紧凑自环（docs/04-widgets-and-diagrams/flowchart.md，G-07/M-02）
 // ---------------------------------------------------------------------------
 
 describe('routeSelfLoop 紧凑自环路由', () => {
@@ -593,7 +593,7 @@ describe('routeSelfLoop 紧凑自环路由', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 自环跨度（specs/flowchart-closeout §7.5：同 join 锚点重合按目标跨度展开）
+// 自环跨度（docs/04-widgets-and-diagrams/flowchart.md：同 join 锚点重合按目标跨度展开）
 // ---------------------------------------------------------------------------
 
 describe('routeSelfLoop 同 join 跨度（错开豁免联动）', () => {

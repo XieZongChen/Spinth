@@ -5,7 +5,7 @@ import { capsuleAnchors, type IPt } from '../route/lineMath';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * 线段中点手柄（docs/08 §10，参考同款）：单选连线时的蓝色胶囊
+ * 线段中点手柄（docs/03-render-and-interaction/connectors-and-routing.md，参考同款）：单选连线时的蓝色胶囊
  * （沿段方向旋转），提示段级操作（滑移手势抓取点）。
  * 锚点 = capsuleAnchors 单一事实源（参考规格）：无字 = 每主段
  * （屏显 ≥60px）中点；有字 = 文字两侧各侧可见部分弧长中点（避字双胶囊）。
@@ -31,7 +31,7 @@ export class LineSegmentHandles extends Container {
 
   /** 显示段手柄（pts 视觉语义路径；scale 反补偿；activeIndex = 锚点数组
    *  序号，hover 放大；knockout = 文字镂空矩形（null = 无字走主段口径）；
-   *  corners = 内部拐点手柄（specs/flowchart-closeout §6.4 G-11——6 屏幕 px
+   *  corners = 内部拐点手柄（docs/04-widgets-and-diagrams/flowchart.md G-11——6 屏幕 px
    *  方块，仅 ELBOWED 传入；null = 不画）；anchored = 端点锚定标记
    *  （近形禁拖：锚定端相邻段不出胶囊——与抓取 segmentBodyGrabbable 同源） */
   show(

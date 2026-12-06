@@ -9,7 +9,7 @@ import { setTextTheme } from '../../../platform/textEngine/theme';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 
 /**
- * SYMBOL 编辑链单测（specs/symbol-widget §5/§9.1）：editStyleOf 常量与着色、
+ * SYMBOL 编辑链单测（docs/04-widgets-and-diagrams/symbols-and-network.md）：editStyleOf 常量与着色、
  * descriptor（标签带中心 getRect / 纯文本 getContent / keep 空策略 / anchor
  * center）、提交端纯文本落库（转义回文本、空白折叠、64 字素截断、零几何写）。
  */

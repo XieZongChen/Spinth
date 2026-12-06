@@ -3,9 +3,9 @@ import { markRender } from '../../common/render';
 import type { IDocView, ITextStyleProps } from './measure';
 
 /**
- * 文本视图 → PIXI 显示对象（docs/07 §5 输出的消费端）。
+ * 文本视图 → PIXI 显示对象（docs/03-render-and-interaction/text-and-editing.md 输出的消费端）。
  *
- * 两级渲染（docs/07 §6）：
+ * 两级渲染（docs/03-render-and-interaction/text-and-editing.md）：
  * - 快照级：整棵 DocView 离屏生成纹理（可能切块为多 Sprite 容器），缩远/屏外时用
  * - 高清级：每行一个 PIXI.Text，屏内且行高×scale 足够时替换
  *
@@ -19,16 +19,16 @@ export interface ITextRenderService {
   register(display: DocDisplay): void;
   unregister(display: DocDisplay): void;
   /** 控件几何变化（拖拽落库等）后请求重评可视性/清晰度档位——
-   *  修复「拖文本出屏不触发升级/降级」（docs/16 P3 ① 尾巴） */
+   *  修复「拖文本出屏不触发升级/降级」（docs/03-render-and-interaction/performance.md P3 ① 尾巴） */
   markDirty(): void;
   /** 快照节点（常规 1 Sprite；超过 MAX_TEXTURE_SIZE 切块为多 Sprite 容器）；不可用返回 null */
   snapshot(view: IDocView, style: ITextStyleProps, resolution: number): Container | null;
 }
 
-/** 两级切换阈值（docs/07 §6）：行高 × scale ≤ 10 屏幕像素不值得高清渲染 */
+/** 两级切换阈值（docs/03-render-and-interaction/text-and-editing.md）：行高 × scale ≤ 10 屏幕像素不值得高清渲染 */
 export const MIN_TEXT_LINE_HEIGHT = 10;
 
-/** 已屏内后分辨率漂移超过 10% 才调整（docs/07 §6，防缩放中频繁重建） */
+/** 已屏内后分辨率漂移超过 10% 才调整（docs/03-render-and-interaction/text-and-editing.md，防缩放中频繁重建） */
 const RESOLUTION_DRIFT = 0.1;
 
 /** 下划线视觉规格（pixi 8 TextStyle 无 underline 能力——按 span 手绘）：
@@ -55,7 +55,7 @@ export function buildTextTree(
           style: {
             fontFamily: style.fontFamily,
             fontSize: style.fontSize,
-            // 行内 marks（docs/17 §4 刀 3）：span 级颜色覆盖 doc 级（DOM 规范化
+            // 行内 marks（docs/03-render-and-interaction/text-and-editing.md 刀 3）：span 级颜色覆盖 doc 级（DOM 规范化
             // rgb() 形态，pixi fill 直接消费）
             fill,
             fontWeight: span.bold ? 'bold' : 'normal',
@@ -66,7 +66,7 @@ export function buildTextTree(
         t.position.set(span.rect.x, span.rect.y);
         root.addChild(t);
         if (span.underline) {
-          // 下划线手绘（docs/07 §6）：色随文字 fill，宽 = 度量出的 span 宽
+          // 下划线手绘（docs/03-render-and-interaction/text-and-editing.md）：色随文字 fill，宽 = 度量出的 span 宽
           const g = new Graphics();
           g.rect(
             span.rect.x,
@@ -116,7 +116,7 @@ export class DocDisplay extends Container {
     for (const child of [...this.children]) destroyTree(child);
   }
 
-  /** 快照级分辨率（docs/07 §6）：max(1, MIN_LINE_HEIGHT / lineHeight) × dpr——小字号保证最小行高 10 物理像素 */
+  /** 快照级分辨率（docs/03-render-and-interaction/text-and-editing.md）：max(1, MIN_LINE_HEIGHT / lineHeight) × dpr——小字号保证最小行高 10 物理像素 */
   /** 快照分辨率：纳入视口 scale（下限 0.25 防过度模糊）——
    *  此前与 scale 无关，深缩放下屏外/低清快照线性过采样（0.05x ≈ 20×）。
    *  scale ≥ 1 保持原值（行为零漂移）；快照是过渡显示（入屏切高清 Text），
@@ -167,7 +167,7 @@ export class DocDisplay extends Container {
   }
 
   /**
-   * 视口变化时的升级/降级判断（docs/07 §6）：
+   * 视口变化时的升级/降级判断（docs/03-render-and-interaction/text-and-editing.md）：
    * 屏内且行高×scale > 10px → 高清 Text；否则快照纹理。
    */
   updateForViewport(visible: boolean, scale: number): void {

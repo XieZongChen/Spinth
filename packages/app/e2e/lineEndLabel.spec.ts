@@ -1,4 +1,4 @@
-/** 两端多重性标签 E2E（specs/uml-er.md §3 / docs/08 §6.1）：添加/编辑/清空/
+/** 两端多重性标签 E2E（docs/04-widgets-and-diagrams/uml-class-and-er.md / docs/03-render-and-interaction/connectors-and-routing.md）：添加/编辑/清空/
  *  跟随/撤销/复制粘贴/刷新/只读。断言以模型真值 + lineEndLabels 探针为准。 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';

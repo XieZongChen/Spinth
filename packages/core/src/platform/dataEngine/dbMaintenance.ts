@@ -68,7 +68,7 @@ export async function scanDocAssetRefs(docId: string): Promise<Set<string>> {
   }
 }
 
-/** `createDocFromSnapshot` 的「库已存在」专用错误（导入层据此换 id 重试，docs/20 §5.4） */
+/** `createDocFromSnapshot` 的「库已存在」专用错误（导入层据此换 id 重试，docs/02-data-and-storage/project-file.md） */
 export class DocExistsError extends Error {
   constructor(docId: string) {
     super(`文档库已存在：${DOC_DB_PREFIX}${docId}`);
@@ -77,7 +77,7 @@ export class DocExistsError extends Error {
 }
 
 /**
- * 一次性从全量快照创建新文档库（项目文件导入的写入面，docs/20 §5.4）。
+ * 一次性从全量快照创建新文档库（项目文件导入的写入面，docs/02-data-and-storage/project-file.md）。
  * 与 `DbProvider.attach` 的区别：不建实例、不挂监听、不触发 compaction——导入
  * 是「原子创建新文档」，需要最小、可回滚的写入面：
  * 1. docId 校验 `[A-Za-z0-9_-]{1,128}`；

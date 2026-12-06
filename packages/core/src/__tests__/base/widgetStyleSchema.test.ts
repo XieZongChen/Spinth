@@ -3,7 +3,7 @@ import { LineSchema } from '../../types';
 import { ShapeSchema } from '../../types/widget';
 
 /**
- * 流程图样式批 schema 增量（specs/flowchart-closeout §11.1）：SHAPE 的
+ * 流程图样式批 schema 增量（docs/04-widgets-and-diagrams/flowchart.md）：SHAPE 的
  * borderColor/borderWidth/fill 与 LINE 的 startPort/endPort 全部 optional 无
  * default——老文档零迁移（字段缺失 = 旧行为），消费侧 `?? 缺省` 单源在
  * shapeStyle.resolveShapeStyle / lineAnchorFollow 端口分配。

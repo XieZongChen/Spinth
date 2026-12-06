@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EraserService } from '../../../widgets/eraser/eraserService';
 
-/** 橡皮大小档位（docs/04 §2 工具默认参数节，——唯一「调参即刻生效」项） */
+/** 橡皮大小档位（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节，——唯一「调参即刻生效」项） */
 
 function makeService(mode = 'eraser'): EraserService {
   return new EraserService(

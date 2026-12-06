@@ -6,7 +6,7 @@ import type { IPt } from '../route/lineMathTypes';
 import type { LineData } from '../../../types';
 
 /**
- * 连线两端标签（多重性，specs/uml-er.md §3.2 / docs/08 §6.1）：
+ * 连线两端标签（多重性，docs/04-widgets-and-diagrams/uml-class-and-er.md / docs/03-render-and-interaction/connectors-and-routing.md）：
  * 锚点单源 + 惰性常驻 Text 精灵 + 编辑框几何。标签不切线、不镂空——
  * 端点附近线段短，镂空会把线切碎；固定端距 + 法向偏移足够。
  */

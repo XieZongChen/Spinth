@@ -1,7 +1,7 @@
 import type { IActivationLookup, IFrameLookup } from '../../types';
 
 /**
- * 级联复合查找（specs/sequence-diagram §5.3）：容器的级联钩子与激活条的随行钩子
+ * 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器的级联钩子与激活条的随行钩子
  * 合成同一个 IFrameLookup。selector / clipboard / layer 的调用点不认具体类型，
  * 注入点从 FrameService 换成它即可（调用方零改动）；alignCommands 经命令宿主的
  * cascade 字段读它。

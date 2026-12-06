@@ -18,7 +18,7 @@ import {
 import { snapEqualSpacing, type ISpacingGap } from './spacingGuides';
 import { RefLineVm } from './refLineVm';
 
-/** 参照物类型（docs/06 §2）：矩形语义控件全部参与（IMAGE 为未来类型，先登记）。
+/** 参照物类型（docs/03-render-and-interaction/snapping-and-refline.md）：矩形语义控件全部参与（IMAGE 为未来类型，先登记）。
  *  LINE/PEN 刻意不参与：斜线/笔迹的 bbox 会产生大量无实体的幻影边，误导吸附。 */
 // 参照四类从注册表派生（能力位 referenceable 单源）
 const REFERENCE_TYPES = new Set(TYPES_WHERE('referenceable'));
@@ -29,18 +29,18 @@ const ADSORB_DISTANCE_SCREEN = 6;
 const MIN_ADSORB_DISTANCE_WORLD = 1;
 
 /**
- * 参考线服务（docs/06）：懒重建参照线集（选中/视口/数据变化置脏），
+ * 参考线服务（docs/03-render-and-interaction/snapping-and-refline.md）：懒重建参照线集（选中/视口/数据变化置脏），
  * 向拖拽（snapForDrag）与缩放（snapForResize）提供吸附与命中线绘制。
  */
 export class RefLineService extends Disposable {
   private vm!: RefLineVm;
   private refLines: IRefLineSet = { v: [], h: [] };
-  /** 参照物原始矩形（等间距配对用——6 线集丢了矩形形状，docs/06 §7） */
+  /** 参照物原始矩形（等间距配对用——6 线集丢了矩形形状，docs/03-render-and-interaction/snapping-and-refline.md） */
   private referenceRects: IRect[] = [];
   /** 最近一次等间距命中（徽标数据；E2E 探针消费） */
   private lastGaps: ISpacingGap[] = [];
-  /** 粘滞会话状态：上一帧命中线（docs/06 §3）。Service 持有、显式传参给纯函数，
-   *  纯函数保持幂等（docs/14 规则 3）；hideMatches / 深缩放跳过时清空 */
+  /** 粘滞会话状态：上一帧命中线（docs/03-render-and-interaction/snapping-and-refline.md）。Service 持有、显式传参给纯函数，
+   *  纯函数保持幂等（docs/03-render-and-interaction/selection-and-transform.md 规则 3）；hideMatches / 深缩放跳过时清空 */
   private sticky: IStickyRefLines = { v: [], h: [] };
   private dirty = true;
 
@@ -64,7 +64,7 @@ export class RefLineService extends Disposable {
       this.viewport.vpBounds$.subscribe(markDirty),
       this.engine.onModelCreated$.subscribe(markDirty),
       this.engine.onModelRemoved$.subscribe(markDirty),
-      // 几何变化置脏（docs/06 §3）：本地交互面 pointerdown 必 setSelected（selected$
+      // 几何变化置脏（docs/03-render-and-interaction/snapping-and-refline.md）：本地交互面 pointerdown 必 setSelected（selected$
       // 无 diff、每次发射）天然重建——本通道补的是**拖拽/缩放进行中**的其他元素
       // 几何变化（协同远端移动等选中/视窗/增删都不触发的窗口）与语义正确性
       this.engine.onModelUpdated$.subscribe(markDirty),
@@ -72,9 +72,9 @@ export class RefLineService extends Disposable {
   }
 
   /** 拖拽吸附：rect 为拖拽元素的初始包围盒。对齐（红）与等间距（橙）同 move
-   *  内合并——同轴比较两者偏差，**更小者胜**（docs/06 §7：弱对齐不再截胡
+   *  内合并——同轴比较两者偏差，**更小者胜**（docs/03-render-and-interaction/snapping-and-refline.md：弱对齐不再截胡
    *  更准的等距解；平局对齐胜，语义更强）；异轴并存。
-   *  axis = 'v'（纵向会话，specs/sequence-diagram §4.5）：横向不匹配、dx 原样返回 */
+   *  axis = 'v'（纵向会话，docs/04-widgets-and-diagrams/sequence-diagram.md）：横向不匹配、dx 原样返回 */
   snapForDrag(initialRect: IRect, dx: number, dy: number, axis?: 'v'): ISnapResult {
     const threshold = this.currentThreshold();
     this.lastGaps = [];
@@ -119,7 +119,7 @@ export class RefLineService extends Disposable {
       dy: outDy,
       matchedV: alignWinsV ? align.matchedV : [],
       matchedH: alignWinsH ? align.matchedH : [],
-      // 等间距让位轴（specs/flowchart-closeout §9.2）：消费方（selectorDragOps
+      // 等间距让位轴（docs/04-widgets-and-diagrams/flowchart.md）：消费方（selectorDragOps
       // 网格量化）凭此跳过该轴——否则 matchedV/H 为空会被误判「未命中参考线」
       spacingV: !freeV && !alignWinsV && spacing.gaps.some((g) => g.axis === 'x'),
       spacingH: !alignWinsH && spacing.gaps.some((g) => g.axis === 'y'),
@@ -169,13 +169,13 @@ export class RefLineService extends Disposable {
     );
   }
 
-  /** 可视区内参照物（剔除选中集）→ 6 线集（docs/06 §2；
-   *  收集走空间索引粗筛——O(全量) → O(可视格)，docs/16 §1） */
+  /** 可视区内参照物（剔除选中集）→ 6 线集（docs/03-render-and-interaction/snapping-and-refline.md；
+   *  收集走空间索引粗筛——O(全量) → O(可视格)，docs/03-render-and-interaction/performance.md） */
   private rebuildIfDirty(): void {
     if (!this.dirty) return;
     this.dirty = false;
     const bounds = this.viewport.vpBounds$.value;
-    // 排除面 = 选中集 ∪ 拖拽预览集（specs/container-frame §4.4）：拖容器时
+    // 排除面 = 选中集 ∪ 拖拽预览集（docs/04-widgets-and-diagrams/containers-and-frames.md）：拖容器时
     // 子元素不在选区却跟着动——只排 selected$ 会把它们当参照物，容器吸到
     // 自己的子元素上。previewIds 在拖拽期间恒为展开集（框选/脑图恒空数组）
     const sel = this.getSelector();
@@ -184,7 +184,7 @@ export class RefLineService extends Disposable {
     for (const vm of this.vmEngine.getVmsInRect(bounds)) {
       if (selected.has(vm.id)) continue;
       if (!REFERENCE_TYPES.has(vm.type)) continue;
-      // 旋转件不产参照线（docs/05 §8 降级项）：AABB 边不是视觉边，
+      // 旋转件不产参照线（docs/03-render-and-interaction/selection-and-transform.md 降级项）：AABB 边不是视觉边，
       // 吸附/等间距语义失真——LINE/PEN 豁免同款先例
       if (vm.getRotation() !== 0) continue;
       rects.push(vm.getBounds());

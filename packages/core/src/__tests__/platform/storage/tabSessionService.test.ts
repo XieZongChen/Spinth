@@ -8,7 +8,7 @@ import {
 } from '../../../platform/tabSession/tabSessionService';
 import type { ITabLockHandle, ITabLockPort } from '../../../types/tabSession';
 
-/** 内存 ITabLockPort 桩（docs/21 §7）：held 集合 + FIFO 排队授予（对齐 Web Locks
+/** 内存 ITabLockPort 桩（docs/02-data-and-storage/multi-tab-and-readonly.md）：held 集合 + FIFO 排队授予（对齐 Web Locks
  *  行为——持锁者 release 时队首 wait 者立即获得锁） */
 class MemoryLockPort implements ITabLockPort {
   private readonly held = new Map<string, ITabLockHandle>();

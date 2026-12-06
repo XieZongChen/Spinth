@@ -17,7 +17,7 @@ class TestVm extends BaseVm<TestState> {
   }
 }
 
-describe('BaseVm 微任务合批（docs/04 §4，验收 1.12）', () => {
+describe('BaseVm 微任务合批（docs/04-widgets-and-diagrams/widget-system.md，验收 1.12）', () => {
   it('一个 tick 内多次 setState 只触发一次 render', async () => {
     const vm = new TestVm();
     vm.setState({ n: 1 });

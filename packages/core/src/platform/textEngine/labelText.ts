@@ -1,7 +1,7 @@
 import { graphemes, type IMeasurer, type ITextStyleProps } from './measure';
 
 /**
- * 单行标签的清洗与截断（specs/sequence-diagram §3.1）：SYMBOL 标签、FRAME 标题、
+ * 单行标签的清洗与截断（docs/04-widgets-and-diagrams/sequence-diagram.md）：SYMBOL 标签、FRAME 标题、
  * LIFELINE 标签共用。落点在 platform/textEngine——两个函数都依赖文字测量；
  * `common/` 按目录约定不依赖 platform / widgets（common/README.md）。
  * 纯函数，单测直测。
@@ -21,7 +21,7 @@ export function clampSingleLineLabel(raw: string, maxChars: number): string {
  * 单行截断：超出可用宽时按字素二分找最长前缀 + '…'（前缀宽度单调）；连省略号
  * 都放下的极端窄宽返回 '…'（由调用方的最小宽度兜底）。measure 注入——canvas
  * 测宽单源在调用方组装，本函数不关心样式。textEngine 的 overflow:'hidden' 未实现
- * （measure.ts Pending，docs/07 §5），单行文字靠它在渲染前截短。
+ * （measure.ts Pending，docs/03-render-and-interaction/text-and-editing.md），单行文字靠它在渲染前截短。
  */
 export function truncateWithEllipsis(
   text: string,

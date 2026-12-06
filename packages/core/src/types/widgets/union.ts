@@ -12,7 +12,7 @@ import { WIDGET_REGISTRY } from './capabilities';
 export type IWidgetData = z.infer<typeof WidgetDataUnion> & IRect;
 
 /** 注册表派生判别联合——schema 单源（ADR-2「schema 即类型唯一来源」的全量兑现面；
- *  加类型只在 WIDGET_REGISTRY 加一项，union 零改动（specs/api-surface §3.8 a：
+ *  加类型只在 WIDGET_REGISTRY 加一项，union 零改动（docs/01-architecture/overview.md a：
  *  此前逐键手列七个 schema 引用，注册表加项忘改此表即静默漏类）。
  *  派生等价由本文件三条 `_Union*` 编译锁 + widgetRegistry.test 的类型锁防漂移 */
 type RegistrySchema = (typeof WIDGET_REGISTRY)[keyof typeof WIDGET_REGISTRY]['schema'];

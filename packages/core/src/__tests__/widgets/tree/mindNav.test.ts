@@ -59,7 +59,7 @@ const spanMap = (rows: Array<[string, number, number]>): ((n: INavNode) => ISpan
   return (n) => map.get(n.id) ?? null;
 };
 
-describe('脑图导航纯逻辑（docs/11 §7，对齐既有设计 mindFocusController）', () => {
+describe('脑图导航纯逻辑（docs/04-widgets-and-diagrams/tree-diagrams.md，对齐既有设计 mindFocusController）', () => {
   describe('effectiveDirection：侧向沿父链继承', () => {
     it('一级节点带 direction，深层继承', () => {
       const root = tree({

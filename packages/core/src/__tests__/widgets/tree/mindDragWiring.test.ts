@@ -7,7 +7,7 @@ import type { RefLineService } from '../../../platform/refLine/refLineService';
 /**
  * 回归（审查）：4.4 拖拽重排的 startDrag/dragMove/dragEnd 曾是
  * 全仓零调用的死代码——roadmap 标 ✅ 但用户拖不动节点。守卫：cursor 指针序列
- * 按下在脑图非根节点上时，selector 委托 TreeService 接管（docs/11 §6 接线）。
+ * 按下在脑图非根节点上时，selector 委托 TreeService 接管（docs/04-widgets-and-diagrams/tree-diagrams.md 接线）。
  */
 
 function makeHarness(opts: { startDragOk: boolean } = { startDragOk: true }) {
@@ -88,7 +88,7 @@ function makeHarness(opts: { startDragOk: boolean } = { startDragOk: true }) {
   return { selector, delegate, handlers, evt, mindVm };
 }
 
-describe('selector↔mind 拖拽委托接线（docs/11 §6，4.4 防死代码回归）', () => {
+describe('selector↔mind 拖拽委托接线（docs/04-widgets-and-diagrams/tree-diagrams.md，4.4 防死代码回归）', () => {
   it('按下在非根节点：委托 startDrag 接管 + 就地选中整图', () => {
     const h = makeHarness();
     h.handlers.onPointerDown?.(h.evt(120, 120));

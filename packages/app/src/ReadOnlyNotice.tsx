@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 /**
- * 只读提示条（docs/21 §4）：仅多标签 follower 角色渲染。说明本页只读与接管
+ * 只读提示条（docs/02-data-and-storage/multi-tab-and-readonly.md）：仅多标签 follower 角色渲染。说明本页只读与接管
  * 行为；「知道了」仅本次会话关闭（不持久化——接管是自动的，提示无需跨会话）。
  * 390px：顶部居中 + max-w 视口钳制，不与底部工具坞重叠。
  */
@@ -9,7 +9,7 @@ export function ReadOnlyNotice() {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   return (
-    // role=region（specs/a11y-closeout §8.3，W4/D9）：live region 内不放交互
+    // role=region（docs/05-ui-and-platform/typography-and-a11y.md，W4/D9）：live region 内不放交互
     // 控件——只读切换由 Announcer 播报（editable 跃迁），本条只做可见呈现；
     // aria-label 让 region 在 landmarks 巡航时可命名到达
     <div

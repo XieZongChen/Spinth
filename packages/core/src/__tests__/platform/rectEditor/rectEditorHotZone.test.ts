@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** RectEditor 边热区的短件让位（specs/sequence-diagram §19.6）：热区厚度 =
+/** RectEditor 边热区的短件让位（docs/04-widgets-and-diagrams/sequence-diagram.md）：热区厚度 =
  *  min(EDGE_HOT_SIZE, max(0, 屏幕边长 − 8))——两条对边的热区各伸入件内 t/2，按固定 10 算
  *  16px 高的激活条中段只剩 6px 可拖、缩放 ≤ 0.625× 时为 0（拖条身只会拖成缩放）。
  *  屏幕边长 ≥ 18px 的件逐值不变。桩与 rectEditorAxis.test 同款。 */
@@ -49,7 +49,7 @@ function makeHarness(rect: IRect, scale = 1, vertical = false) {
 const thicknessOf = (svc: { __edgeZones: Array<{ dir: string; thickness: number }> }) =>
   Object.fromEntries(svc.__edgeZones.map((z) => [z.dir, z.thickness]));
 
-describe('RectEditor 边热区短件让位（specs/sequence-diagram §19.6）', () => {
+describe('RectEditor 边热区短件让位（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   it('正常尺寸逐值不变：200×120 的件四条边热区都是 10 屏幕 px', () => {
     expect(thicknessOf(makeHarness({ x: 0, y: 0, width: 200, height: 120 }))).toEqual({
       n: 10,

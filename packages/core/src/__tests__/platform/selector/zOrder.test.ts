@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateKeyBetween } from 'fractional-indexing';
 
-/** fractional indexing zOrder（docs/04 §5，验收 1.12） */
+/** fractional indexing zOrder（docs/04-widgets-and-diagrams/widget-system.md，验收 1.12） */
 describe('fractional indexing zOrder', () => {
   it('生成的 key 字典序正确插入任意两层之间', () => {
     const a = generateKeyBetween(null, null);

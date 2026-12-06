@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { buildPrecacheManifest, type IPrecacheFile } from './src/pwa/precacheManifest';
 
 /**
- * SW 构建（specs/pwa.md D13，两步构建的第二步）：扫 dist 实算预缓存清单，
+ * SW 构建（docs/05-ui-and-platform/pwa-and-offline.md D13，两步构建的第二步）：扫 dist 实算预缓存清单，
  * `define` 注入 sw.js，并在包根写侧车 `.sw-manifest.json` 供 check-pages-build
  * 校验（纯 Node 脚本不能 import TS，侧车免复制算法，D5）。
  * 顺序铁律：主构建（vite build）先产出 dist，本配置启动时缺 index.html 直接抛错
@@ -29,7 +29,7 @@ function listDistFiles(dir: string, out: string[] = []): string[] {
 
 if (!existsSync(join(DIST_DIR, 'index.html'))) {
   throw new Error(
-    '[vite.sw] 缺少 dist/index.html——请先运行主构建（vite build），SW 构建必须在主构建之后（specs/pwa.md D13）',
+    '[vite.sw] 缺少 dist/index.html——请先运行主构建（vite build），SW 构建必须在主构建之后（docs/05-ui-and-platform/pwa-and-offline.md D13）',
   );
 }
 

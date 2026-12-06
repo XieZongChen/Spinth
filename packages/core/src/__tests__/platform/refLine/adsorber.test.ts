@@ -6,7 +6,7 @@ import {
   type IStickyRefLines,
 } from '../../../platform/refLine/adsorber';
 
-describe('buildRefLines（docs/06 §2）', () => {
+describe('buildRefLines（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   it('每矩形生成 6 条线且按 3 位小数去重', () => {
     const refs = buildRefLines([
       { x: 100, y: 50, width: 200, height: 100 },
@@ -24,7 +24,7 @@ describe('buildRefLines（docs/06 §2）', () => {
   });
 });
 
-describe('snapRect 拖拽吸附（docs/06 §3）', () => {
+describe('snapRect 拖拽吸附（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   const refs = buildRefLines([{ x: 300, y: 300, width: 100, height: 50 }]);
 
   it('阈值内吸附：左边贴上参照左边（阈值 6）', () => {
@@ -160,7 +160,7 @@ describe('snapRect 拖拽吸附（docs/06 §3）', () => {
     expect(r.matchedV).toEqual([350]);
   });
 
-  it('幂等（docs/14 规则 3）：同输入（含 sticky）重复调用结果一致', () => {
+  it('幂等（docs/03-render-and-interaction/selection-and-transform.md 规则 3）：同输入（含 sticky）重复调用结果一致', () => {
     const sticky: IStickyRefLines = { v: [{ pos: 300, kind: 'edge' }], h: [] };
     const a = snapRect({ x: 0, y: 0, width: 50, height: 50 }, 302, 0, refs, 6, sticky);
     const b = snapRect({ x: 0, y: 0, width: 50, height: 50 }, 302, 0, refs, 6, sticky);
@@ -217,7 +217,7 @@ describe('snapRect 拖拽吸附（docs/06 §3）', () => {
   });
 });
 
-describe('snapResize 缩放吸附（docs/06 §3）', () => {
+describe('snapResize 缩放吸附（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
   const refs = buildRefLines([{ x: 300, y: 300, width: 100, height: 50 }]);
 
   it('拖东边（e）：右边贴参照边', () => {

@@ -16,7 +16,7 @@ import type { IBoardCommandHost } from '../../../board/api/boardHost';
 import type { IPointerEventInfo, IPointerHandlers } from '../../../types';
 
 /**
- * 时序图工具编排（specs/sequence-diagram §7.1）：'sequence' 是多图元
+ * 时序图工具编排（docs/04-widgets-and-diagrams/sequence-diagram.md）：'sequence' 是多图元
  * 工具——一个 CursorMode 只能注册一组处理器，SequenceService 是唯一注册者，
  * 事件到达时按当前图元种类转发到该图元自己的服务（生命线服务不注册）。
  */
@@ -367,7 +367,7 @@ describe('LifelineService：不自行注册、创建与标签编辑入口', () =
   });
 });
 
-describe('SequenceService：分隔线与片段的转发（specs/sequence-diagram §6.1 / §7.1）', () => {
+describe('SequenceService：分隔线与片段的转发（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   function makeKindHarness() {
     const cursorMode$ = new BehaviorSubject('sequence');
     const registered = new Map<string, IPointerHandlers>();

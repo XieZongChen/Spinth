@@ -15,18 +15,18 @@ import type {
 import { isTreeWidgetType } from '../../types';
 
 /** onStateChanged$ diff 中标志几何变化的键（rect 四键 + points 型几何）。
- *  rotation 在列：世界 AABB 随 θ 变化（docs/05 §8）——索引须重算 */
+ *  rotation 在列：世界 AABB 随 θ 变化（docs/03-render-and-interaction/selection-and-transform.md）——索引须重算 */
 const GEOMETRY_KEYS = ['x', 'y', 'width', 'height', 'points', 'rotation'];
 
 /**
- * VM 引擎（docs/04 §5）：订阅 onModelCreated$/onModelRemoved$，
+ * VM 引擎（docs/04-widgets-and-diagrams/widget-system.md）：订阅 onModelCreated$/onModelRemoved$，
  * 工厂建 VM → setModel → 挂 widgetLayer。本地与远端同一条路径。
- * 空间索引（docs/16 §1，4.8）：增删/几何变化增量维护，命中与框选走格查询。
+ * 空间索引（docs/03-render-and-interaction/performance.md，4.8）：增删/几何变化增量维护，命中与框选走格查询。
  */
 export class VmEngineService extends Disposable implements IVmEngineService {
   private vmMapping = new Map<string, IBaseWidgetVm>();
   /** 树形图 vm 集：查询豁免索引用（树增长不走 widget 几何 diff，索引恒过期——
-   *  与 culling 的树豁免同因，docs/13 决策记录；数量级小，粗筛并入代价可忽略）。
+   *  与 culling 的树豁免同因，docs/01-architecture/roadmap.md 决策记录；数量级小，粗筛并入代价可忽略）。
    *  判定走 family（isTreeWidgetType）——新增树种类自动覆盖，引擎零改动 */
   private readonly treeVmIds = new Set<string>();
   /** VM 创建完成（含恢复）事件流——连线跟随等横切订阅入口 */
@@ -125,7 +125,7 @@ export class VmEngineService extends Disposable implements IVmEngineService {
     return Array.from(this.vmMapping.values());
   }
 
-  /** 主题切换等环境级变化的强制重画（docs/17 C2——各 Vm 以内部守卫自行判定，
+  /** 主题切换等环境级变化的强制重画（docs/03-render-and-interaction/text-and-editing.md C2——各 Vm 以内部守卫自行判定，
    *  textVm 的主题版本守卫使「纯平移」判定失效从而全量重建） */
   refreshAll(): void {
     for (const vm of this.vmMapping.values()) {

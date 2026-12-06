@@ -1,5 +1,5 @@
 /**
- * 形状内接矩形与撑高公式（docs/04 §8.2 / docs/17 §6）——从 shapeVm 抽离的
+ * 形状内接矩形与撑高公式（docs/04-widgets-and-diagrams/widget-system.md / docs/03-render-and-interaction/text-and-editing.md）——从 shapeVm 抽离的
  * 纯几何单源（-3：shapeVm 544 行破 <400 铁律恶化最重的一刀；
  * textService 测高消费、零 VM 依赖）。
  */
@@ -178,7 +178,7 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
   };
 }
 
-/** autoHeight 撑高公式（docs/17 §6，拍板；与 insetRectOf 单源同
+/** autoHeight 撑高公式（docs/03-render-and-interaction/text-and-editing.md，拍板；与 insetRectOf 单源同
  *  居——公式保证「该文字高度在内接几何下放得下」）：rect/round = textH+2×padding；
  *  ellipse = textH×√2（insetRectOf 的 h/√2 内接反解，弃既有设计保守值 ×2）；
  *  diamond = textH×2（半高箱 h/2 ≥ textH 反解，两口径等价）。消费侧只撑不缩。 */

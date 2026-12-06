@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../../../app';
 
 /**
- * 树命令层守卫单测（/，specs/tree-diagrams）：
+ * 树命令层守卫单测（/，docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * 只读门禁（toggleTreeCollapse/setTreeOrientation 早退不触服务）、
  * setTreeOrientation 的 kind 守卫（非树选中不下发）、applySelection 对
  * ORG_CHART 的焦点归属（family 化——曾只认 MIND_MAP 导致 org 选中即清焦点）。

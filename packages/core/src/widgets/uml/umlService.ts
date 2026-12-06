@@ -26,7 +26,7 @@ type UmlFrame = Pick<FrameService, 'handlers' | 'createPreset'>;
 type UmlLine = Pick<LineService, 'drawHandlers' | 'drawPolicyProbe'>;
 
 /**
- * UML / ER 工具（specs/uml-er §5）：一个 CursorMode（'uml'）对应 4 种图元 + 10 种
+ * UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：一个 CursorMode（'uml'）对应 4 种图元 + 10 种
  * 关系。本服务是 'uml' 模式的唯一指针注册者，事件到达时按 kind 转发：
  * class/interface/entity → 自有 COMPARTMENT 创建手势；package → FRAME 手势 + 预设；
  * 关系 → LINE 拉线管线 + 预设。离开模式或切种类清 FRAME 预设，防污染容器工具。

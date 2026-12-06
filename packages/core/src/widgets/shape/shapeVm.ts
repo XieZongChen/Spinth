@@ -30,7 +30,7 @@ const DASH = 8;
 /** 图形内文字（视觉规格：水平+垂直居中、不随形状缩放——resize 只重排换行） */
 export const SHAPE_TEXT_FONT_SIZE = 16;
 export const SHAPE_LINE_HEIGHT = 1.5;
-/** 排版解析（docs/17 §4 per-实例：override → 图形常量默认；实色填充的字色
+/** 排版解析（docs/03-render-and-interaction/text-and-editing.md per-实例：override → 图形常量默认；实色填充的字色
  *  不主题化——填充色是实例数据，无填充字色随主题（theme.ts 环境通道）；
  *  per-实例 textColor 优先；缺省字色随填充自适应） */
 export function resolveShapeTextStyle(state: {
@@ -54,8 +54,8 @@ export function resolveShapeTextStyle(state: {
 }
 
 /**
- * 图形控件视图层：默认全量重绘 Graphics（docs/04 §2；纯平移走快速路径零重画，
- * docs/16）+ 图形内文字（docs/17 §6：内接矩形换行 + 双向居中 + 溢出裁剪）。
+ * 图形控件视图层：默认全量重绘 Graphics（docs/04-widgets-and-diagrams/widget-system.md；纯平移走快速路径零重画，
+ * docs/03-render-and-interaction/performance.md）+ 图形内文字（docs/03-render-and-interaction/text-and-editing.md：内接矩形换行 + 双向居中 + 溢出裁剪）。
  * 渲染 = f(state)；root.position 承载平移（拖拽反馈直接改 position，松手经 Model 写回）。
  */
 export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
@@ -126,12 +126,12 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       prev.shapeType === next.shapeType &&
       prev.color === next.color &&
       prev.borderStyle === next.borderStyle &&
-      // 样式三键（specs/flowchart-closeout §4.2）：漏加会让改边框色/宽/填充态
+      // 样式三键（docs/04-widgets-and-diagrams/flowchart.md）：漏加会让改边框色/宽/填充态
       // 走快速路径不重画（resolveShapeStyle 的全部输入键）
       prev.borderColor === next.borderColor &&
       prev.borderWidth === next.borderWidth &&
       prev.fill === next.fill &&
-      // 角标（specs/bpmn.md §2.2）：漏加会让切换人工/服务/子流程走快速路径不重画
+      // 角标（docs/04-widgets-and-diagrams/bpmn.md）：漏加会让切换人工/服务/子流程走快速路径不重画
       prev.badge === next.badge &&
       prev.width === next.width &&
       prev.height === next.height;
@@ -161,7 +161,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
     this.renderedThemeVer = textThemeVersion();
     const g = this.shapeGraphics;
     g.clear();
-    // 样式解析单源（specs/flowchart-closeout §4.2）：缺省 = 派生边框色/宽 1/
+    // 样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：缺省 = 派生边框色/宽 1/
     // 恒填充——老文档渲染逐字节不变
     const style = resolveShapeStyle(next);
 
@@ -197,7 +197,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       }
     }
 
-    // 任务 / 子流程角标（specs/bpmn.md §2.2）：边框色单源；无边框回退自适应字色
+    // 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：边框色单源；无边框回退自适应字色
     if (next.badge) {
       const badgeColor =
         next.borderStyle !== 'none'
@@ -206,7 +206,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       drawShapeBadge(g, next.badge, next.width, next.height, badgeColor);
     }
 
-    // 图形内文字（docs/17 §6）：内接矩形内换行、水平（段落 align 默认 center）+
+    // 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：内接矩形内换行、水平（段落 align 默认 center）+
     // 垂直居中；溢出裁剪（overflow hidden——autoHeight 首版不做，挂账）。
     // 挂载模式同 stickyVm：shapeGraphics 常驻保留，doc 每帧销毁重建
     const inset = insetRectOf(next.shapeType, next.width, next.height);
@@ -241,7 +241,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
 
     this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
     // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/16 ⑧ 探针同源）
+    // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
     this.root.scale.set(1);
   }
 
@@ -258,7 +258,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
   }
 
   override hitTestRect(r: Rectangle): boolean {
-    // 框选精判：旋转矩形 vs marquee（docs/05 §8；θ=0 退化为数据矩形相交）
+    // 框选精判：旋转矩形 vs marquee（docs/03-render-and-interaction/selection-and-transform.md；θ=0 退化为数据矩形相交）
     return rotatedRectIntersectsRect(this.getLocalRect(), this.state.rotation ?? 0, {
       x: r.x,
       y: r.y,
@@ -267,7 +267,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
     });
   }
 
-  /** 世界 AABB（docs/05 §8 拆分）：局部矩形绕中心旋 root.rotation 的外接矩形。
+  /** 世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分）：局部矩形绕中心旋 root.rotation 的外接矩形。
    *  root.position/scale 感知（拖拽/缩放预览中同样正确）；不读 localBounds：
    *  描边使 localBounds 外溢 0.5px/边。θ=0 时与旧「root 左上」实现逐字节等价。 */
   override getBounds(): IRect {
@@ -280,11 +280,11 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
     );
   }
 
-  /** 数据矩形（未旋转局部系——resize/锚定/微移的输入语义，docs/05 §8） */
+  /** 数据矩形（未旋转局部系——resize/锚定/微移的输入语义，docs/03-render-and-interaction/selection-and-transform.md） */
   override getLocalRect(): IRect {
     return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
   }
-  /** 锚定链宿主几何（docs/05 §8）：「放平矩形」= 以视觉中心（root.position，
+  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：「放平矩形」= 以视觉中心（root.position，
    *  预览感知）为心、视觉尺寸的轴对齐矩形 + θ——anchorOf(rect, dir, θ) 的
    *  边中点向量相对中心正确（首版 off=R·pivot 反推是局部原点世界位，θ≠0 错） */
   override getHostGeom(): IHostGeom {
@@ -296,7 +296,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
     };
   }
 
-  /** 锚点 = 轮廓交点（specs/flowchart-closeout §7.2，G-04）：局部系求交后
+  /** 锚点 = 轮廓交点（docs/04-widgets-and-diagrams/flowchart.md，G-04）：局部系求交后
    *  平移到宿主矩形、绕心旋转 θ。rect 族与 bbox 边点逐字节等价（回归锁）。
    *  geom 显式传入 = 急切 reattach 的权威几何（vm root 渲染滞后防幻影事务） */
   override getAnchorPoint(join: JoinDir, t: number, geom?: IHostGeom): IPoint {
@@ -313,14 +313,14 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
     return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
   }
 
-  /** 避障豁免（specs/network-diagram §5.2）：无填充（fill 'none'）= 只描边
+  /** 避障豁免（docs/04-widgets-and-diagrams/symbols-and-network.md）：无填充（fill 'none'）= 只描边
    *  的标注/区域框，不入 collectRouteObstacles；缺省/实填充 = 障碍。读
    *  state 直判（undefined = 缺省填充），与 resolveShapeStyle 同口径 */
   isRouteObstacle(): boolean {
     return this.state.fill !== 'none';
   }
 
-  /** 手动缩放解除 autoHeight（docs/17 §6 四点拍板：参考惯例 + 既有设计同款）：
+  /** 手动缩放解除 autoHeight（docs/03-render-and-interaction/text-and-editing.md 四点拍板：参考惯例 + 既有设计同款）：
    *  宽/高任一被用户改变即关——此后形状高度恒用户控制（reflowHeight 闸门拦下）。
    *  仅平移（对齐/拖拽走 commitDrag）不解除。updateRect 与 update 背靠背两事务
    *  经 captureTimeout 合并为一个 undo 项（TEXT 先例同款） */

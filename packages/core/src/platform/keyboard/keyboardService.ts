@@ -11,21 +11,21 @@ import {
   type IShortcutHandlers,
 } from './shortcuts';
 
-/** 微移步长：1px / shift 10px（docs/09 §2） */
+/** 微移步长：1px / shift 10px（docs/03-render-and-interaction/clipboard-and-shortcuts.md） */
 const NUDGE_STEP = 1;
 const NUDGE_STEP_LARGE = 10;
 
 /**
- * 快捷键服务（docs/09 §2）：声明式注册表 + hotkeys-js 绑定 + filter 全局闸门。
+ * 快捷键服务（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：声明式注册表 + hotkeys-js 绑定 + filter 全局闸门。
  * 闸门矩阵：输入态不触发；只读模式仅 allowInReadonly。
  */
 export class KeyboardService extends Disposable {
   private defs: IShortcutDef[] = DEFAULT_SHORTCUTS;
 
-  /** 物理断网判定（组合根注入 NetworkService.editBlocked$——两态语义单源，docs/10 §4） */
+  /** 物理断网判定（组合根注入 NetworkService.editBlocked$——两态语义单源，docs/01-architecture/collaboration-boundary.md） */
   isBlocked: () => boolean = () => (typeof navigator !== 'undefined' ? !navigator.onLine : false);
 
-  /** UI 模态浮层判定（组合根注入「右键菜单开合 ∥ 宿主浮层谓词」，specs/a11y-closeout
+  /** UI 模态浮层判定（组合根注入「右键菜单开合 ∥ 宿主浮层谓词」，docs/05-ui-and-platform/typography-and-a11y.md
    *  §5.5/§13.5-1）：任一开着快捷键全静默（D3）——浮层期 hotkeys 不命中画布命令 */
   isUiModalOpen: () => boolean = () => false;
 
@@ -50,8 +50,8 @@ export class KeyboardService extends Disposable {
   }
 
   initialize(): void {
-    // 总闸门走纯函数 shortcutGateAllows（specs/a11y-closeout §5.5，真值表单测在彼）：
-    // 输入态/UI 模态浮层期全静默、单独修饰键放行；只读白名单由 bindAll 守卫兜底（docs/09 §2）
+    // 总闸门走纯函数 shortcutGateAllows（docs/05-ui-and-platform/typography-and-a11y.md，真值表单测在彼）：
+    // 输入态/UI 模态浮层期全静默、单独修饰键放行；只读白名单由 bindAll 守卫兜底（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
     hotkeys.filter = (event): boolean =>
       shortcutGateAllows({
         editableAtCapture: this.editableAtCapture,
@@ -68,7 +68,7 @@ export class KeyboardService extends Disposable {
     this.addDisposable(() => hotkeys.unbind());
   }
 
-  /** 程序化全量重绑（替换 defs 重挂；无用户改键 UI——docs/09 §2 口径） */
+  /** 程序化全量重绑（替换 defs 重挂；无用户改键 UI——docs/03-render-and-interaction/clipboard-and-shortcuts.md 口径） */
   setShortcuts(defs: IShortcutDef[]): void {
     this.defs = defs;
     hotkeys.unbind();
@@ -91,13 +91,13 @@ export class KeyboardService extends Disposable {
         ) {
           return;
         }
-        // 只读/物理断网白名单（docs/09 §2 + docs/10 §4）：非白名单快捷键统一在此闸掉。
+        // 只读/物理断网白名单（docs/03-render-and-interaction/clipboard-and-shortcuts.md + docs/01-architecture/collaboration-boundary.md）：非白名单快捷键统一在此闸掉。
         // 只断 ws（editBlocked=false）不拦——离线可编辑是 CRDT 卖点
         if (!allowInReadonly) {
           if (!this.viewport.editable$.value) return;
           if (this.isBlocked()) return;
         }
-        // handler 返回 false = 未消费（脑图 tab/enter 无焦点态，specs/a11y-closeout
+        // handler 返回 false = 未消费（脑图 tab/enter 无焦点态，docs/05-ui-and-platform/typography-and-a11y.md
         // §5.9 键盘陷阱修复）：不 preventDefault，Tab/Enter 走原生焦点序列；
         // void/true = 消费，维持吞键。preventDefault 在 dispatch 完成前仍生效
         const acted = handler(event);
@@ -226,7 +226,7 @@ export class KeyboardService extends Disposable {
         case 'move.left':
         case 'move.right':
           bind(def.keys, (e) => {
-            // 脑图焦点存在时方向键 = 节点导航（docs/11 §7）：由脑图消费掉，
+            // 脑图焦点存在时方向键 = 节点导航（docs/04-widgets-and-diagrams/tree-diagrams.md）：由脑图消费掉，
             // 不做 1px 微移——既有设计在脑图选中态下方向键同样是焦点导航
             if (this.handlers.mindNavigate(e.key)) return;
             const step = e.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP;

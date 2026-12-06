@@ -110,7 +110,7 @@ test('拖拽落点预置块落在被悬停的那一侧，且拖拽中隐藏浮�
   expect(mid.preview!.x + mid.preview!.width).toBeLessThanOrEqual(
     geo.canvas.left + root.worldRect.x,
   );
-  expect(mid.actionBar).toBe(false); // 拖拽中隐藏浮动层（docs/12 §3）
+  expect(mid.actionBar).toBe(false); // 拖拽中隐藏浮动层（docs/05-ui-and-platform/ui-layer.md）
   expect(mid.addButtons).toBe(false);
   await page.mouse.up();
 });

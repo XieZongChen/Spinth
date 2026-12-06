@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import {} from '@playwright/test';
 
 /**
- * 旋转 E2E（docs/05 §8）：旋转手柄入口暂时隐藏（specs/rotate-hide）期间，旋转态
+ * 旋转 E2E（docs/03-render-and-interaction/selection-and-transform.md）：旋转手柄入口暂时隐藏（docs/03-render-and-interaction/selection-and-transform.md）期间，旋转态
  * 用 `setShapeRotation` 数据注入建立（模拟已旋转的旧文档），守护渲染/命中/缩放/
  * 连线锚定等数据链路；手柄手势用例暂跳过、恢复入口时启用。
  * 断言走数据探针（vmStates.rotation）+ rotateHandle 探针（坐标 + visible）。

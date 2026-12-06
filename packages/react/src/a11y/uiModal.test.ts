@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { isHostUiModalOpen, UI_MODAL_ATTR } from './uiModal';
 
-/** 宿主浮层标记真值表（specs/a11y-closeout §13.5-1）：标记存在 ⟺ 面板打开 */
+/** 宿主浮层标记真值表（docs/05-ui-and-platform/typography-and-a11y.md）：标记存在 ⟺ 面板打开 */
 describe('isHostUiModalOpen（宿主浮层标记查询）', () => {
   afterEach(() => {
     for (const el of document.querySelectorAll(`[${UI_MODAL_ATTR}]`)) el.remove();

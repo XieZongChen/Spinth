@@ -1,4 +1,4 @@
-/** 树连线公共契约（specs/tree-diagrams §6.1）：策略输出纯命令数组，
+/** 树连线公共契约（docs/04-widgets-and-diagrams/tree-diagrams.md）：策略输出纯命令数组，
  *  Vm 只负责 Graphics 执行——根贝塞尔也能单测，预览与实物同源。 */
 
 /** 连线画笔指令（VM 层逐条落到 PIXI Graphics，纯逻辑可单测） */
