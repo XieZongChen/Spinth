@@ -1,4 +1,4 @@
-import { Graphics, type Container } from 'pixi.js';
+import { Graphics } from 'pixi.js';
 import type { IRect } from '../../common/geometry';
 import { markRender } from '../../common/render';
 import { SELECTION_COLOR, SELECTION_RADIUS } from '../../common/selectionStyle';
