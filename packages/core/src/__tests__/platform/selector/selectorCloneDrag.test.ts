@@ -41,7 +41,7 @@ function vm(id: string, rect: IVm['rect'], type = 'SHAPE'): IVm {
 
 function makeHarness(vms: IVm[]) {
   let pressed = vms[0]!;
-  let handlers: Record<string, ((e: unknown) => void) | undefined> = {};
+  const handlers: Record<string, ((e: unknown) => void) | undefined> = {};
   const layerChildren: Graphics[] = [];
   const transact = vi.fn((fn: () => void) => fn());
   const stopCapturing = vi.fn();

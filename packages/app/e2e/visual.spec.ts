@@ -132,6 +132,8 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
   //    含工具坞 DOM——UI 改动会误伤本用例，docs/04-widgets-and-diagrams/flowchart.md）
   await page.keyboard.press('Escape');
   await page.waitForTimeout(120);
+  await page.mouse.move(1380, 100); // 悬停轮廓不入镜
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('delay-tall.png', {
     clip: { x: 290, y: 234, width: 160, height: 260 }, // 世界 400,200 起局部（含描边余量）
     animations: 'disabled',
@@ -186,6 +188,8 @@ test('视觉快照 @visual：主题双态整帧（同文档 light/dark）', asyn
   // （theme-light 变/dark 不变的根因，docs/06-engineering/testing-and-visual.md）
   await page.keyboard.press('Escape'); // 再一次 Esc：清选区（退出编辑的 Esc 已按过）
   await page.waitForTimeout(200);
+  await page.mouse.move(1380, 100); // 悬停轮廓不入镜
+  await page.waitForTimeout(80);
   await expect(page.locator('canvas').first()).toHaveScreenshot('theme-light.png', {
     clip: canvasClip,
   });
@@ -197,6 +201,8 @@ test('视觉快照 @visual：主题双态整帧（同文档 light/dark）', asyn
   });
   await ready(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page.locator('canvas').first()).toHaveScreenshot('theme-dark.png', {
     clip: canvasClip,
   });
@@ -269,6 +275,8 @@ test('视觉快照 @visual：marks 渲染（粗体/斜体/下划线/彩色落画
     ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'TEXT')!;
     return { x: s.x, y: s.y, width: s.width, height: s.height };
   });
+  await page.mouse.move(1380, 100); // 悬停轮廓不入镜
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('marks-render.png', {
     clip: {
       x: Math.max(0, b.x - 20),
@@ -344,6 +352,8 @@ test('视觉快照 @visual：矩形旋转 45°（pivot 渲染——已旋转旧�
   expect(rot).toBeCloseTo(Math.PI / 4, 6);
 
   // 4. 截控件区域（无选中，不含旋转框/手柄）
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('rotate-45.png', {
     clip: { x: probe.x - 60, y: probe.y + 44 - 60, width: probe.w + 120, height: probe.h + 120 },
   });
@@ -491,6 +501,8 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
 
   // page 级 clip（locator 级 toHaveScreenshot 的 clip 选项被忽略——基线曾是
   // 整画布 1440×856，docs/04-widgets-and-diagrams/flowchart.md；rotate 用例同款 page 级写法）
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('flowchart-sample.png', {
     clip: { x: 380, y: 224, width: 700, height: 380 }, // 世界 380..1080 / 180..560
   });
@@ -536,6 +548,8 @@ test('视觉快照 @visual：脑图横向样本（根 + 右链 3 层 + 左分支
   await page.goto(`/?doc=${docId}`);
   await ready(page);
   await buildMindSample(page, false);
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('mind-horizontal.png', {
     clip: { x: 120, y: 150, width: 1100, height: 480 },
   });
@@ -548,6 +562,8 @@ test('视觉快照 @visual：脑图竖向样本（同树切上下——转置镜
   await page.goto(`/?doc=${docId}`);
   await ready(page);
   await buildMindSample(page, true);
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('mind-vertical.png', {
     clip: { x: 300, y: 80, width: 860, height: 660 },
   });
@@ -751,6 +767,8 @@ test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交
   await page.waitForTimeout(200);
 
   // 内容 bbox = x 112..1080 / y 60..520，外扩 24
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('network-sample.png', {
     clip: { x: 88, y: 80, width: 1016, height: 508 },
   });
@@ -832,6 +850,8 @@ test('视觉快照 @visual：组织架构样本（层级对齐 + 正交总线 + 
   await page.keyboard.press('Escape'); // 清选区/收 ActionBar
   await page.waitForTimeout(200);
 
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('org-sample.png', {
     clip: { x: 200, y: 150, width: 1000, height: 520 },
   });
@@ -929,6 +949,8 @@ test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行
   await page.waitForTimeout(200);
 
   // 内容 bbox = x 100..700 / y 100..560，外扩 24（页坐标 y = 世界 + 顶栏 44）
+  await page.mouse.move(1380, 100);
+  await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('container-sample.png', {
     clip: { x: 76, y: 120, width: 648, height: 508 },
   });
