@@ -16,6 +16,8 @@ import { LineService } from '../../widgets/line/lineService';
 import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize';
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
+import { ViewportService } from '../../platform/viewport/viewportService';
+import { HoverController } from '../../platform/selection/hoverController';
 import type { BoardSDK } from '../../app';
 import type { IBoardConfig } from '../api/boardConfig';
 
@@ -110,6 +112,16 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // 编辑会话闸门（docs/03-render-and-interaction/selection-and-transform.md S7）：进会话即停滚屏（订阅随服务
   // 生命周期，同下方 toolOption/resizeMove 订阅先例）
   sdk.editingService.session$.subscribe(() => sdk.edgeScroll?.stop());
+  // 悬停轮廓（未选中图元，docs/03-render-and-interaction/selection-and-transform.md）：挂在 optionLayer 最低层，
+  // 只读指针观察流；构造晚于 selector/editingService，早于任何用户操作
+  sdk.hover = new HoverController({
+    viewport: sdk.viewport!,
+    vmEngine: sdk.vmEngine!,
+    selector: sdk.selector!,
+    editingService: sdk.editingService!,
+    isViewportPanning: () => (sdk.viewport as ViewportService).isPanning,
+  });
+  sdk.hover.initialize();
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
   // （标题 plain 内核）；onModelCreated$ 订阅建在 initialize——晚于
   // engine.initialize（恢复的存量件不触发创建即归属，§4.2 注）

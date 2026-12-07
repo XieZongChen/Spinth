@@ -3,6 +3,7 @@ import type { IRect } from './common/geometry';
 import { ServiceRegistry } from './platform/registry/serviceRegistry';
 import { DataEngineService } from './platform/dataEngine/dataEngineService';
 import type { GroupService } from './platform/selector/groupService';
+import type { HoverController } from './platform/selection/hoverController';
 import { BoardCommands } from './board/api/boardCommands';
 import { BoardOutputs } from './board/api/boardStreams';
 import { BoardFacade } from './board/api/boardFacade';
@@ -106,6 +107,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   vmEngine: IVmEngineService | null = null;
   history: IHistoryService | null = null;
   selector: ISelectorService | null = null;
+  /** 悬停轮廓（未选中图元；交互装配阶段构造） */
+  hover: HoverController | null = null;
   shapeService: ShapeService | null = null;
   symbolService: SymbolService | null = null;
   /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：交互装配阶段构造 */

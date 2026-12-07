@@ -104,6 +104,7 @@ export type BoardInternalMember =
   | 'history'
   | 'gridSnap'
   | 'selector'
+  | 'hover'
   | 'shapeService'
   | 'symbolService'
   | 'frame'

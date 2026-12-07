@@ -3,10 +3,10 @@ import { Viewport } from 'pixi-viewport';
 import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { markRender } from '../../common/render';
-import type { IPoint, IRect } from '../../common/geometry';
-import { isInteractiveUiTarget } from '../keyboard/shortcuts';
+import { rectsEqual, type IPoint, type IRect } from '../../common/geometry';
 import type { CursorMode, IPointerHandlers, IViewportService } from '../../types';
 import { BoardApplication } from './boardApplication';
+import { ViewportPanInput } from './viewportPanInput';
 import { ViewportPointerInput } from './viewportPointerInput';
 import { ViewportZoom, MIN_SCALE, MAX_SCALE } from './viewportZoom';
 
@@ -35,11 +35,17 @@ export class ViewportService extends Disposable implements IViewportService {
   /** 指针输入与相机缩放协作者（initialize 时创建并绑定；监听释放随 Disposable） */
   private pointerInput!: ViewportPointerInput;
   private zoom!: ViewportZoom;
+  /** 中键拖拽 / 空格临时抓手（不修改 cursorMode$） */
+  private panInput!: ViewportPanInput;
 
   /** 物理断网判定（组合根注入 NetworkService.editBlocked$；默认直读 navigator） */
   isEditBlocked: () => boolean = () =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false;
-  private prevModeBeforeSpace: CursorMode | null = null;
+  /** 空格临时抓手阻断探针（模态浮层/加载窗口；组合根注入） */
+  isUiModalOpen: () => boolean = () => false;
+  isEditInputPending: () => boolean = () => false;
+  /** 在途手势探针（元素拖拽/框选/缩放手势期不切临时抓手） */
+  isInteractionBusy: () => boolean = () => false;
 
   readonly cursorMode$ = new BehaviorSubject<CursorMode>('cursor');
   readonly vpScale$ = new BehaviorSubject(1);
@@ -117,9 +123,25 @@ export class ViewportService extends Disposable implements IViewportService {
     this.addDisposable(this.pointerInput);
     this.pointerInput.bind();
 
+    // 中键拖拽 / 空格临时抓手：独立协作者——空格不写 cursorMode$，工具坞不闪
+    this.panInput = new ViewportPanInput({
+      canvas: app.canvas,
+      cursorMode$: this.cursorMode$,
+      isSpacePanBlocked: () =>
+        this.isUiModalOpen() ||
+        this.isEditInputPending() ||
+        this.isInteractionBusy() ||
+        (this.pointerInput?.isPointerActive ?? false),
+      refreshDragPlugin: () => this.refreshDragPlugin(),
+      setRoutingPaused: (paused) => this.pointerInput.setRoutingPaused(paused),
+      panBy: (dx, dy) => this.panBy(dx, dy),
+      refreshCursor: () => this.refreshCursor(),
+    });
+    this.addDisposable(this.panInput);
+    this.panInput.bind();
+
     this.bindViewportEvents();
     this.bindWheelModifier();
-    this.bindSpaceGrab();
     this.observeResize();
 
     this.syncViewportState(true);
@@ -180,7 +202,7 @@ export class ViewportService extends Disposable implements IViewportService {
     const scale = this.viewport.scale.x;
     const bounds = this.getPageBounds();
     const changed =
-      initial || this.vpScale$.value !== scale || !rectsClose(this.vpBounds$.value, bounds);
+      initial || this.vpScale$.value !== scale || !rectsEqual(this.vpBounds$.value, bounds, 1e-3);
     if (changed) {
       this.vpScale$.next(scale);
       this.vpBounds$.next(bounds);
@@ -243,6 +265,16 @@ export class ViewportService extends Disposable implements IViewportService {
     this.pointerInput.register(mode, handlers);
   }
 
+  /** @internal 旁观指针 move / 离开（悬停轮廓等只读指示器） */
+  observePointer(observer: (world: IPoint | null) => void): () => void {
+    return this.pointerInput ? this.pointerInput.observe(observer) : () => {};
+  }
+
+  /** 中键拖拽中或空格按下（悬停轮廓抑制用；与 cursorMode$ 无关） */
+  get isPanning(): boolean {
+    return this.panInput?.isPanning ?? false;
+  }
+
   /** 对指定模式派发手势取消：切工具/Esc 收口入口——
    *  换模式前对**旧模式** handlers 发 cancel（换完再发会路由到新模式） */
   dispatchGestureCancel(mode: CursorMode): void {
@@ -265,34 +297,6 @@ export class ViewportService extends Disposable implements IViewportService {
     );
   }
 
-  /** 空格按住临时抓手（要求的手感项） */
-  private bindSpaceGrab(): void {
-    const isTypingTarget = (t: EventTarget | null): boolean => {
-      const el = t as HTMLElement | null;
-      return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA'].includes(el.tagName));
-    };
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.code !== 'Space' || e.repeat || isTypingTarget(e.target)) return;
-      // 键盘可达性（4.1）：聚焦按钮/链接时 Space 是原生
-      // 激活——放行，不切抓手
-      if (isInteractiveUiTarget(e.target)) return;
-      e.preventDefault();
-      if (this.prevModeBeforeSpace) return;
-      this.prevModeBeforeSpace = this.cursorMode$.value;
-      this.setCursorMode('hand');
-    };
-    const onKeyUp = (e: KeyboardEvent): void => {
-      if (e.code !== 'Space') return;
-      if (!this.prevModeBeforeSpace) return;
-      this.setCursorMode(this.prevModeBeforeSpace);
-      this.prevModeBeforeSpace = null;
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    this.addDisposable(() => window.removeEventListener('keydown', onKeyDown));
-    this.addDisposable(() => window.removeEventListener('keyup', onKeyUp));
-  }
-
   private static CURSOR_STYLES: Partial<Record<CursorMode, string>> = {
     cursor: 'default',
     hand: 'grab',
@@ -313,25 +317,41 @@ export class ViewportService extends Disposable implements IViewportService {
     // 回弹、框选蓝框隐藏、绘制草稿 settle，不随模式断流悬空
     this.dispatchGestureCancel(this.cursorMode$.value);
     this.cursorMode$.next(mode);
-    // hand 模式启用视口拖拽，其余暂停（元素交互优先）
-    if (mode === 'hand') {
+    // hand 模式或空格临时抓手期启用视口拖拽，其余暂停（元素交互优先）
+    this.refreshDragPlugin();
+    this.refreshCursor();
+  }
+
+  /** 视口拖拽插件启停：hand 与空格临时抓手共用，空格结束不切回 cursorMode */
+  private refreshDragPlugin(): void {
+    if (!this.viewport) return;
+    if (this.cursorMode$.value === 'hand' || (this.panInput?.spacePanning ?? false)) {
       this.viewport.plugins.resume('drag');
     } else {
       this.viewport.plugins.pause('drag');
     }
+  }
+
+  /** 光标单源：平移覆盖（grab/grabbing）优先，否则由当前模式决定 */
+  private refreshCursor(): void {
     const canvas = this.boardApp?.app?.canvas;
-    if (canvas) {
-      canvas.style.cursor = ViewportService.CURSOR_STYLES[mode] ?? 'default';
-    }
+    if (!canvas) return;
+    canvas.style.cursor =
+      this.panInput?.cursorOverride ??
+      ViewportService.CURSOR_STYLES[this.cursorMode$.value] ??
+      'default';
   }
 
   /** 悬停态临时光标（连线手柄等 eventMode:none 对象，pixi 不接管 cursor）：
-   *  null = 恢复当前模式默认。模式切换会覆盖临时光标（语义正确）。 */
+   *  null = 恢复当前模式默认。平移覆盖优先于悬停光标，模式切换会覆盖临时光标。 */
   setHoverCursor(cursor: string | null): void {
     const canvas = this.boardApp?.app?.canvas;
     if (!canvas) return;
     canvas.style.cursor =
-      cursor ?? ViewportService.CURSOR_STYLES[this.cursorMode$.value] ?? 'default';
+      this.panInput?.cursorOverride ??
+      cursor ??
+      ViewportService.CURSOR_STYLES[this.cursorMode$.value] ??
+      'default';
   }
 
   // ---------- 缩放（相机数学本体在 ViewportZoom 协作者） ----------
@@ -371,16 +391,8 @@ export class ViewportService extends Disposable implements IViewportService {
   override dispose(): void {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
+    this.panInput?.dispose();
     this.boardApp?.dispose();
     super.dispose();
   }
-}
-
-function rectsClose(a: IRect, b: IRect, eps = 1e-3): boolean {
-  return (
-    Math.abs(a.x - b.x) < eps &&
-    Math.abs(a.y - b.y) < eps &&
-    Math.abs(a.width - b.width) < eps &&
-    Math.abs(a.height - b.height) < eps
-  );
 }

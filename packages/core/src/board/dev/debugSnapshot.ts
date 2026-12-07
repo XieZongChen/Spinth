@@ -34,6 +34,8 @@ export interface IDebugSnapshotDeps {
   engine: { modelMapping?: Map<string, unknown> } | null;
   vmMapping: Map<string, AnyVm>;
   selector: { __selectionFrame?: IRect | null; selected$: { value: string[] } } | null;
+  /** 悬停轮廓探针（E2E 精确断言当前 hover id；未构造为 null） */
+  hover: { hoveredId: string | null } | null;
   rectEditor: {
     __editorFrame?: IRect | null;
     __rotateHandle?: { x: number; y: number; visible: boolean } | null;
@@ -102,6 +104,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     renderCount: d.renderCount,
     canvasCount: typeof document !== 'undefined' ? document.querySelectorAll('canvas').length : 0,
     selectionFrame: d.selector?.__selectionFrame ?? null,
+    hoveredId: d.hover?.hoveredId ?? null,
     editorFrame: d.rectEditor?.__editorFrame ?? null,
     rotateHandle: d.rectEditor?.__rotateHandle ?? null,
     textRender: d.textRender?.stats ?? { registered: 0, snapshot: 0, text: 0 },

@@ -57,6 +57,10 @@ export class ViewportPointerInput extends Disposable {
   private lastPosAt = 0;
   /** 最近一次**已投递**的 move（被闸门拦下的不记录——重放必须走同一闸门语义） */
   private lastMove: IMoveSnapshot | null = null;
+  /** 悬停指示器等旁观者：只读指针位置，不参与手势路由 */
+  private observers = new Set<(world: IPoint | null) => void>();
+  /** 空格临时平移期暂停左键派发（pixi-viewport drag 插件接管视角） */
+  private routingPaused = false;
 
   constructor(private readonly host: IViewportPointerHost) {
     super();
@@ -66,9 +70,33 @@ export class ViewportPointerInput extends Disposable {
     this.handlers.set(mode, handlers);
   }
 
+  /** 订阅指针 move / 离开（返回取消函数）。观察者不参与 handler 路由，不与工具注册冲突 */
+  observe(observer: (world: IPoint | null) => void): () => void {
+    this.observers.add(observer);
+    return () => {
+      this.observers.delete(observer);
+    };
+  }
+
+  get isPointerActive(): boolean {
+    return this.activePointerId !== null;
+  }
+
+  /** 空格临时平移期：左键 down/move/up 不派发给工具 handlers；cancel 仍派发 */
+  setRoutingPaused(paused: boolean): void {
+    if (this.routingPaused === paused) return;
+    this.routingPaused = paused;
+    if (paused) this.notify(null);
+  }
+
+  private notify(world: IPoint | null): void {
+    for (const observer of [...this.observers]) observer(world);
+  }
+
   /** 对指定模式派发手势取消：切工具/Esc 收口入口——
    *  换模式前对**旧模式** handlers 发 cancel（换完再发会路由到新模式） */
   dispatchCancel(mode: CursorMode): void {
+    this.notify(null);
     const handlers = this.handlers.get(mode);
     if (!handlers?.onPointerCancel) return;
     handlers.onPointerCancel({
@@ -139,14 +167,20 @@ export class ViewportPointerInput extends Disposable {
     ) {
       return false;
     }
+    // 空格临时平移：drag 插件接管左键拖动，工具 handlers 静默（cancel 仍放行收口）
+    if (this.routingPaused && kind !== 'cancel') return false;
+    const world = this.host.toWorld(e.global);
     // awareness 光标采集：move 事件顺带更新（80ms 节流，docs/01-architecture/collaboration-boundary.md）
     if (kind === 'move') {
       const now = performance.now();
       if (now - this.lastPosAt >= AWARENESS_POS_THROTTLE_MS) {
         this.lastPosAt = now;
-        const world = this.host.toWorld(e.global);
         this.host.curPos$.next({ x: world.x, y: world.y });
       }
+      this.notify(world);
+    } else if (kind === 'down' || kind === 'cancel') {
+      // 按下即收起悬停轮廓（拖拽/框选/点击都会改变语境）；离开/取消同理
+      this.notify(null);
     }
     const handlers = this.handlers.get(this.host.cursorMode$.value);
     if (!handlers) return false;
@@ -155,7 +189,7 @@ export class ViewportPointerInput extends Disposable {
     // dispatchGestureCancel 收口，交互状态机不会悬挂在等 up 的半路
     if (!this.host.editable$.value && kind !== 'cancel') return false;
     const info: IPointerEventInfo = {
-      world: this.host.toWorld(e.global),
+      world,
       screen: e.global.clone(),
       shiftKey: e.shiftKey,
       metaKey: e.metaKey,
@@ -256,6 +290,11 @@ export class ViewportPointerInput extends Disposable {
     canvasEl.addEventListener('pointercancel', onNativeCancel);
     disposers.push(() => canvasEl.removeEventListener('pointercancel', onNativeCancel));
 
+    // 指针离开画布：悬停轮廓等旁观指示器立即收起（不依赖模式 handlers）
+    const onLeave = (): void => this.notify(null);
+    canvasEl.addEventListener('pointerleave', onLeave);
+    disposers.push(() => canvasEl.removeEventListener('pointerleave', onLeave));
+
     // window blur watchdog（1.9③）：切窗/失焦时对当前模式派发 cancel——
     // stage 管线会话冻结在预览态、window 管线（rectEditor 等）复焦后无按键续拖
     const onBlur = (): void => {
@@ -271,5 +310,10 @@ export class ViewportPointerInput extends Disposable {
     window.addEventListener('blur', onBlur);
     disposers.push(() => window.removeEventListener('blur', onBlur));
     for (const d of disposers) this.addDisposable(d);
+  }
+
+  override dispose(): void {
+    this.observers.clear();
+    super.dispose();
   }
 }

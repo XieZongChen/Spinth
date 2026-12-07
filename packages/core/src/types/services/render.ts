@@ -58,6 +58,9 @@ export interface IViewportService {
   readonly optionLayer: Container;
 
   registerGlobalEventListener(mode: CursorMode, handlers: IPointerHandlers): void;
+  /** @internal 旁观指针 move / 离开（悬停轮廓等只读指示器）：返回取消订阅。
+   *  不参与工具 handler 路由，不受 cursorMode 注册覆盖影响 */
+  observePointer(observer: (world: IPoint | null) => void): () => void;
   /** DOM 事件挂载目标（右键菜单等）；initialize 后可用 */
   readonly container: HTMLElement | null;
   /** 控件层（导出 target 等渲染离线消费；渲染排布归本服务） */

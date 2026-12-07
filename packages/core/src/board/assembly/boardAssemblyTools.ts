@@ -136,9 +136,15 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   // 基于打开瞬间的选中集，撤销/删除会让它指向已失效对象）。宿主谓词经
   // config 注入（@spinth/react 的 data-spinth-ui-modal 标记查询）。
   // 闭包惰性引用 contextMenu（先于此构造，顺序已有注释）
-  sdk.keyboard.isUiModalOpen = () =>
+  const isUiModalOpen = (): boolean =>
     (sdk.contextMenu?.options$.value.show ?? false) || (config.isUiModalOpen?.() ?? false);
-  (sdk.viewport as ViewportService).isEditBlocked = () => sdk.network?.editBlocked$.value ?? false;
+  sdk.keyboard.isUiModalOpen = isUiModalOpen;
+  const viewport = sdk.viewport as ViewportService;
+  viewport.isEditBlocked = () => sdk.network?.editBlocked$.value ?? false;
+  // 空格临时抓手闸门（与键盘同源）：输入态/模态浮层/在途手势期不切视口平移
+  viewport.isUiModalOpen = isUiModalOpen;
+  viewport.isEditInputPending = () => sdk.editingService?.richAttachPending ?? false;
+  viewport.isInteractionBusy = () => !!(sdk.selector?.isDragging || sdk.rectEditor?.isResizing);
   sdk.keyboard.initialize();
   sdk.clipboard = new ClipboardService(
     sdk.engine!,

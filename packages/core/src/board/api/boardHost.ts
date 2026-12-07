@@ -53,6 +53,7 @@ import type { AssetStore } from '../../platform/dataEngine/assetStore';
 import type { ImageTextureCache } from '../../widgets/image/imageTextureCache';
 import type { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import type { GridSnapService } from '../../platform/viewport/gridSnapService';
+import type { HoverController } from '../../platform/selection/hoverController';
 
 /** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */
 export interface IBoardServices {
@@ -66,6 +67,8 @@ export interface IBoardServices {
   rectEditor: RectEditorService | null;
   history: IHistoryService | null;
   selector: ISelectorService | null;
+  /** 未选中图元悬停轮廓（docs/03-render-and-interaction/selection-and-transform.md） */
+  hover: HoverController | null;
   shapeService: ShapeService | null;
   symbolService: SymbolService | null;
   /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：几何归属层，组是选择层 */
@@ -174,6 +177,7 @@ export interface IBoardDebugHost extends Pick<
   | 'awareness'
   | 'imageTextures'
   | 'assetStore'
+  | 'hover'
 > {
   defaultToolOptions$: { value: Record<string, Record<string, string>> };
 }
