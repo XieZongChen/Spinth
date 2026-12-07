@@ -33,16 +33,29 @@ interface IMenuPanelOptions {
 export function ContextMenu() {
   const options = useSpinthStore((s) => s.contextMenu);
   const gridSnap = useSpinthStore((s) => s.gridSnap);
+  const modelCount = useSpinthStore((s) => s.modelCount);
+  const editable = useSpinthStore((s) => s.editable);
   if (!options.show) return null;
-  return <ContextMenuPanel options={options} gridSnap={gridSnap} />;
+  return (
+    <ContextMenuPanel
+      options={options}
+      gridSnap={gridSnap}
+      modelCount={modelCount}
+      editable={editable}
+    />
+  );
 }
 
 function ContextMenuPanel({
   options,
   gridSnap,
+  modelCount,
+  editable,
 }: {
   options: IMenuPanelOptions;
   gridSnap: boolean;
+  modelCount: number;
+  editable: boolean;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   /** 归还目标：面板挂载瞬间（首项聚焦前——layout effect 先于 hook 的被动
@@ -125,6 +138,15 @@ function ContextMenuPanel({
       action: () => void spinthCommands.cutSelected().then(close),
     },
     {
+      label: '创建副本',
+      icon: 'copy',
+      hint: '⌘D',
+      action: () => {
+        spinthCommands.duplicateSelected();
+        close();
+      },
+    },
+    {
       label: '粘贴',
       icon: 'paste',
       hint: '⌘V',
@@ -187,7 +209,17 @@ function ContextMenuPanel({
         close();
       },
     },
-    { label: '全选', icon: 'select-all', hint: '⌘A', disabled: true, action: close },
+    {
+      label: '全选',
+      icon: 'select-all',
+      hint: '⌘A',
+      // 空画布/只读禁用；命令层另有 editable$ 守卫
+      disabled: !editable || modelCount === 0,
+      action: () => {
+        spinthCommands.selectAll();
+        close();
+      },
+    },
     {
       label: '导出画布 PNG',
       icon: 'image-down',

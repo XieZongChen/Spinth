@@ -72,6 +72,14 @@ export const spinthCommands = {
   async cutSelected(): Promise<void> {
     await board?.cutSelected();
   },
+  /** 全选画布全部存活图元（只读命令层自守） */
+  selectAll(): void {
+    board?.selectAll();
+  },
+  /** Cmd+D 智能等距复写：返回新副本 id（右键菜单用） */
+  duplicateSelected(): string[] {
+    return board?.duplicateSelected() ?? [];
+  },
   /** 粘贴到当前视口中心（右键菜单用；带坐标粘贴走 SDK pasteAt） */
   pasteAtCenter(): void {
     board?.pasteAtScreenCenter();
