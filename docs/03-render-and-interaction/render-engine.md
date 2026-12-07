@@ -10,7 +10,7 @@
 Stage（WebGL canvas 透明，backgroundAlpha: 0）
  └── Viewport（pixi-viewport）
       ├── widgetLayer   控件层（按 zOrder 字典序物理排序）
-      └── optionLayer   交互层（选区框 / 缩放手柄 / 参考线 / 框选 / 协同光标，恒在上）
+      └── optionLayer   交互层（悬停轮廓 / 选区框 / 缩放手柄 / 参考线 / 框选 / 协同光标，恒在上）
 
 DOM 层（canvas 之下）：画布底色（--spinth-canvas）+ DotGrid 点阵背景
 ```
@@ -27,7 +27,7 @@ DOM 层（canvas 之下）：画布底色（--spinth-canvas）+ DotGrid 点阵�
 ### 3.1 视口配置与平移缩放
 
 - 缩放边界：`minScale: 0.05`、`maxScale: 4`。
-- 手势约定：裸滚轮平移画布，按住 `Ctrl/Meta` 滚轮或触控板捏合缩放；`cursor` 模式暂停视口拖拽，`hand` 或按住空格键临时抓手允许拖拽平移。
+- 手势约定：裸滚轮平移画布，按住 `Ctrl/Meta` 滚轮或触控板捏合缩放；`cursor` 模式暂停视口拖拽，`hand` 或按住空格键临时抓手允许拖拽平移。鼠标中键按住拖拽同样平移（只读可用，`preventDefault` 拦截浏览器自动滚屏）。空格临时抓手只切换视口内部 `spacePanning` 与 drag 插件、暂停工具指针派发，不写 `cursorMode$`，因此工具坞激活态与当前选区不丢失；`hand`/空格按压期光标为 `grabbing`，松开恢复。
 - 状态派发：监听 `moved` 并微任务合并派发 `vpScale$` / `vpBounds$` / `vpTransform$`；程序化平移入口 `panBy`（供边缘自动滚屏逐帧驱动）同步派发状态流。
 - `setPageScale` 必须显式传 `position`（缺省取当前视口中心世界坐标），避免 `pixi-viewport` 只改 scale 不触发 `moved` 导致状态流滞后。
 - `zoomToFit` 按 `widgetLayer` 包围盒自适应居中（默认 padding `100`）。

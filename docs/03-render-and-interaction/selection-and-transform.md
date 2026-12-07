@@ -11,16 +11,17 @@
 5. **松手落库使用最后一帧数学输出，不从视觉反推**：落库直取会话记录的 `lastDx/lastDy`（已含吸附修正）或 `lastNext`，避免「拖拽对齐、松手跳回」；points 世界坐标型（`LINE` / `PEN`）的 `getBounds()` 必须计入预览期间的 `root.position` 偏移。
 6. **交互几何 per-type 分派**：拖拽与缩放的「视觉预览 + 松手落库」收口在 `IBaseWidgetVm` 四个覆写方法，平台层服务禁止 `switch(type)` 分支。
 
-## 2. 选中体系与四种视觉框
+## 2. 选中体系与悬停轮廓
 
 选中状态唯一权威源为 `SelectorService.selected$`（有序 widget id 数组）。同一元素任何时刻仅展示一层选中视觉，主题功能蓝 `#2878ff` 与常量统一来自 `common/selectionStyle.ts`。
 
-| 组件           | 职责                                         | 触发条件                     |
-| -------------- | -------------------------------------------- | ---------------------------- |
-| `SelectorVm`   | 空白处拖出的框选橡皮筋（半透明填充）         | `cursor` 模式空白处按下拖拽  |
-| `SelectionVm`  | 选区外框或自定义轮廓（可拖动）               | 单选或多选（单选连线不画框） |
-| `RectEditorVm` | 单选边框 + 四角缩放手柄 + 四边不可见缩放热区 | 单选可缩放控件               |
-| `RangeVm`      | 协同远端用户选中框（单机不启用）             | 协同 awareness               |
+| 组件           | 职责                                         | 触发条件                      |
+| -------------- | -------------------------------------------- | ----------------------------- |
+| `SelectorVm`   | 空白处拖出的框选橡皮筋（半透明填充）         | `cursor` 模式空白处按下拖拽   |
+| `SelectionVm`  | 选区外框或自定义轮廓（可拖动）               | 单选或多选（单选连线不画框）  |
+| `HoverVm`      | 未选中图元的 1px 悬停轮廓（零填充）          | `cursor` 模式指针命中未选中件 |
+| `RectEditorVm` | 单选边框 + 四角缩放手柄 + 四边不可见缩放热区 | 单选可缩放控件                |
+| `RangeVm`      | 协同远端用户选中框（单机不启用）             | 协同 awareness                |
 
 关键命中与轮廓规则：
 
@@ -28,6 +29,7 @@
 - **容器命中与框选**：`FRAME` 仅在「标题带 ∪ 边框环（屏宽 8px 折算世界值上限 32）」命中，内部空白清选区；框选时容器必须**完全包含**才入选，且入选容器的子元素从选区结果剔除。
 - **树形图选中**：`selected$` 仍为树 widget id，节点级选中与框选由 `TreeService` 焦点体系承载。
 - **手柄手势抑制单击编辑**：`RectEditor` 手柄按下时设置单击抑制并执行 `setPointerCapture`，仅匹配手势指针的 `pointerup / pointercancel / lostpointercapture / cancelGesture` 才终止手势并清除抑制，防止缩放松手误触发文本编辑。
+- **悬停轮廓**：`HoverVm` 挂在 `optionLayer` 最低层（`eventMode = 'none'`），线宽 `1 / vpScale`（屏幕恒定 1px）、复用 `SELECTION_COLOR`、`alpha 0.65`、零内部填充。命中取 `vmEngine.getVmByPoint` 最顶层；命中件已在 `selected$`、类型为 `LINE`（不画 bbox）或无命中时隐藏。`getSelectionOutline()` 返回 ≥3 点多边形时画该轮廓（如 `LIFELINE`），否则按 `getLocalRect() + root.rotation` 绘制：θ=0 画圆角矩形，θ≠0 用 `rotatedRectCorners` 画旋转四边形。仅在 `cursor` 模式、可写、非拖拽/框选、无编辑会话且非视口平移时生效；指针离开画布、切工具、只读、进入编辑、按下或开始视口平移立即隐藏；`vpScale$` 变化时按最近指针位置重绘以保持 1px 屏幕线宽；同 id 同几何短路，不重复触发 `markRender()`。
 
 ## 3. 拖拽、起拖阻尼与单击创建容差
 
@@ -45,6 +47,13 @@
 - **级联展开（`composeCascadeLookup`）**：容器钩子与激活条随行钩子合成为统一 `IFrameLookup`——拖动容器携带其全部存活子元素，拖动生命线携带其绑定激活条（`selectedIds` 保持展开前集合，归属判定仅作用于用户选中的元素）。
 - **单事务落库**：松手用最后一帧吸附/量化后的 `lastDx/lastDy` 批量调 `vm.commitDrag`，包入单次 `engine.transact`（一步撤销），事务内同步执行容器归属三态判定、激活条绑定重判，并在 `stopCapturing()` 前经 `onDragCommitted`（通过 `anchorFollowHosts()` 探针）急切重路由锚定连线。
 - **纯线选区特例**：普通连线不可整体拖动，纯线选区不建空拖拽会话（避免仅触发隐藏 `ActionBar` 的副作用）；仅当选区含时序图**轴消息**时建立纵向受限会话（`axis: 'v'`，`dx = 0`）。
+
+### 3.3 Alt / Option + 拖拽克隆
+
+- **按下语义**：命中件已在选区且按住 Alt（非 Shift）时，按下暂不拆组，记录 `altClickTarget`；未拖动松手才收敛为 `setSelected([top.id])`（保留既有 Alt 进组直选单体）。命中件不在选区时沿用原行为直选单体；越过 `DRAG_TRACTION_SCREEN` 后按当前帧 `e.altKey` 进入克隆预览。
+- **交互期零写库**：克隆态下所有原件 `applyDragPreview(init, 0, 0)` 保持原地，不改 VM 位置、不写 Yjs；`optionLayer` 的 `SelectorClonePreview` 绘制 `init + (dx, dy)` 的半透明虚影（矩形/旋转四边形），选区框照常 `moveTo(initialUnion + delta)`，参考线与网格吸附照常。拖拽中按下/松开 Alt 实时切换虚影与普通移动预览。
+- **松手落库**：`finishDragGesture` 以最终帧 Alt 状态分派；克隆分支不调用 `vm.commitDrag`，改调 `onCloneDragCommitted(selectedIds, lastDx, lastDy)`，组合根接 `ClipboardService.cloneByOffset`——与 `Cmd+D` 共用单一克隆内核，在一个撤销捕获窗内写入新副本并选中。原件纹丝不动，一次 `Cmd+Z` 完整撤回全部克隆件。
+- **取消与纯线特例**：pointercancel / Esc / 切工具 / 只读降级清虚影、原件预览复位，零 Yjs 残留。纯线选区沿用「不可整体拖动」契约，不建立拖拽会话，因此 Alt+拖不克隆纯线；含形状的混合选区、容器与编组按克隆内核的级联/组语义处理。
 
 ## 4. 交互几何契约、缩放与比例锁
 
