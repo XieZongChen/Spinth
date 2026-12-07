@@ -60,6 +60,8 @@ export const BOARD_PUBLIC_MEMBERS = [
   'redo',
   'zoomToFit',
   'removeSelected',
+  'selectAll',
+  'duplicateSelected',
   'mindAddChild',
   'mindAddSibling',
   'mindDeleteFocused',
@@ -133,6 +135,7 @@ export type BoardInternalMember =
   | 'contextMenu'
   | 'keyboard'
   | 'clipboard'
+  | 'duplicate'
   | 'textRender'
   | 'spatial'
   | 'culling'

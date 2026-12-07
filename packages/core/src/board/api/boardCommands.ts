@@ -99,6 +99,7 @@ export class BoardCommands {
    */
   pruneDanglingLines(): number {
     if (!this.assertEditable()) return 0;
+    this.resetDuplicate();
     const ids = danglingLineIds({
       getAllVms: () => this.ctx.vmEngine?.getAllVms() ?? [],
       getModelById: (id) => this.ctx.engine?.getModelById(id),
@@ -172,16 +173,38 @@ export class BoardCommands {
 
   undo(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     this.ctx.history?.undo();
   }
 
   redo(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     this.ctx.history?.redo();
+  }
+
+  /** 全选画布全部存活图元（只读不建选区，防 ActionBar 泄漏进只读画布） */
+  selectAll(): void {
+    if (!this.assertEditable()) return;
+    const ids = this.ctx.vmEngine?.getAllVms().map((vm) => vm.id) ?? [];
+    if (ids.length === 0) return;
+    this.ctx.selector?.setSelected(ids);
+  }
+
+  /** Cmd+D / 右键「创建副本」：返回新副本 id；智能等距状态由 DuplicateService 持有 */
+  duplicateSelected(): string[] {
+    if (!this.assertEditable()) return [];
+    return this.ctx.duplicate?.duplicateSelected() ?? [];
+  }
+
+  /** 非连拍编辑动作的统一重置入口（撤销/删除/样式/几何/层级/编组） */
+  private resetDuplicate(): void {
+    this.ctx.duplicate?.reset();
   }
 
   removeSelected(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     // 4.9：单选脑图且焦点为子节点 → 删节点（删根/整图仍走通用路径删整图）
     if (this.ctx.treeService?.isNodeFocused()) {
       this.ctx.treeService.deleteFocused();
@@ -228,31 +251,37 @@ export class BoardCommands {
 
   bringToFront(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     this.ctx.layer?.apply('front');
   }
 
   sendToBack(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     this.ctx.layer?.apply('back');
   }
 
   bringForward(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     this.ctx.layer?.apply('forward');
   }
 
   sendBackward(): void {
     if (!this.assertEditable()) return;
+    this.resetDuplicate();
     this.ctx.layer?.apply('backward');
   }
 
   /** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）——实现在 alignCommands.ts（docs/01-architecture/overview.md Step 4） */
   nudgeSelected(dx: number, dy: number, _shift: boolean): void {
+    this.resetDuplicate();
     nudgeSelectedImpl(this.ctx, dx, dy, _shift);
   }
 
   /** 多选几何命令：对齐六向（docs/03-render-and-interaction/selection-and-transform.md）——实现在 alignCommands.ts */
   alignSelection(mode: AlignMode): void {
+    this.resetDuplicate();
     alignSelectionImpl(this.ctx, mode);
   }
 
@@ -263,6 +292,7 @@ export class BoardCommands {
 
   /** 多选几何命令：分布两向——实现在 alignCommands.ts */
   distributeSelection(axis: DistributeAxis): void {
+    this.resetDuplicate();
     distributeSelectionImpl(this.ctx, axis);
   }
 
@@ -273,6 +303,7 @@ export class BoardCommands {
 
   groupSelection(): void {
     if (!this.ctx.viewport?.editable$.value) return;
+    this.resetDuplicate();
     this.ctx.group?.groupSelection();
   }
 
@@ -283,6 +314,7 @@ export class BoardCommands {
 
   ungroupSelection(): void {
     if (!this.ctx.viewport?.editable$.value) return;
+    this.resetDuplicate();
     this.ctx.group?.ungroupSelection();
   }
 

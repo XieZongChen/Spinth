@@ -21,11 +21,13 @@ import { SelectionVm } from '../selection/selectionVm';
 import {
   applyDragMove,
   cancelDrag,
-  commitDrag,
   createDragState,
+  finishDragGesture,
   type DragState,
   type ISelectorDragContext,
 } from './selectorDragOps';
+import { SelectorClonePreview } from './selectorClonePreview';
+import { planSelectionDown } from './selectorSelectionPlan';
 import type { RefLineService } from '../refLine/refLineService';
 import type { GroupService } from './groupService';
 
@@ -61,6 +63,8 @@ export class SelectorService extends Disposable implements ISelectorService {
   suppressClickActivation = false;
   private selectorVm!: SelectorVm;
   private selectionVm!: SelectionVm;
+  /** Alt+拖拽克隆虚影（交互层视觉代理；原件不动） */
+  private clonePreview!: SelectorClonePreview;
 
   constructor(
     private viewport: IViewportService,
@@ -84,6 +88,11 @@ export class SelectorService extends Disposable implements ISelectorService {
 
   initialize(): void {
     this.selectorVm = new SelectorVm(this.viewport.optionLayer);
+    // 克隆虚影先于 SelectionVm 构造：opacity 轮廓在选中框之下
+    this.clonePreview = new SelectorClonePreview(
+      this.viewport.optionLayer,
+      () => this.viewport.vpScale$.value,
+    );
     this.selectionVm = new SelectionVm(
       this.viewport.optionLayer,
       () => this.viewport.vpScale$.value,
@@ -99,6 +108,8 @@ export class SelectorService extends Disposable implements ISelectorService {
       gridSnapOn: () => this.gridSnapOn(),
       getRefLine: () => this.getRefLine(),
       syncSelectionVm: () => this.syncSelectionVm(),
+      clonePreview: this.clonePreview,
+      onCloneDragCommitted: (ids, dx, dy) => this.onCloneDragCommitted?.(ids, dx, dy),
       onDragCommitted: (ids, dx, dy) => this.onDragCommitted?.(ids, dx, dy),
       // 容器归属（docs/04-widgets-and-diagrams/containers-and-frames.md）：commitDrag 事务内回写（I6）
       reconcileParents: (ids, rectOf) => this.getFrames()?.reconcileParents(ids, rectOf),
@@ -227,39 +238,21 @@ export class SelectorService extends Disposable implements ISelectorService {
       // focus-root / pass：落回通用路径（选整图 / 框选）
     }
     if (top) {
-      const wasSelected = !e.shiftKey && this.selected$.value.includes(top.id);
-      let ids = this.selected$.value;
-      const groups = this.getGroups();
-      if (e.shiftKey) {
-        // 组原子切换（docs/03-render-and-interaction/selection-and-transform.md）：命中组员整组加/移除；无组 = 单 id 切换
-        ids = groups
-          ? groups.toggleIds(ids, top.id)
-          : ids.includes(top.id)
-            ? ids.filter((i) => i !== top.id)
-            : [...ids, top.id];
-        this.setSelected(ids);
-      } else if (e.altKey) {
-        // Alt 直选单体（docs/03-render-and-interaction/selection-and-transform.md 进组）：跳过组扩展；已在单选态保持
-        // （再点已选中 → 激活编辑的语义不受影响）
-        if (!(ids.length === 1 && ids[0] === top.id)) {
-          ids = [top.id];
-          this.setSelected(ids);
-        }
-      } else if (!ids.includes(top.id)) {
-        // 组员 → 整组选中（docs/03-render-and-interaction/selection-and-transform.md）；单员组扩展 = 自身，老行为零漂移
-        ids = groups ? groups.expandIds([top.id]) : [top.id];
-        this.setSelected(ids);
-      }
-      // 容器级联展开（docs/04-widgets-and-diagrams/containers-and-frames.md）：会话 ids = 展开后全集（预览/
-      //  落库/取消带子），selectedIds 保持展开前（归属判定只对用户选中的件）；
-      //  纯线选区 + 容器混拖照常（展开集里有非线件）
+      // 选择语义（shift 组切换 / Alt 进组直选 / Alt 已选中延迟拆组）在纯函数内判定
+      const plan = planSelectionDown({
+        topId: top.id,
+        e,
+        current: this.selected$.value,
+        groups: this.getGroups(),
+      });
+      if (plan.selectionChanged) this.setSelected(plan.ids);
+      // 容器级联展开：会话 ids = 展开后全集（预览/落库/取消带子），selectedIds 保持展开前
       const frames = this.getFrames();
-      const sessionIds = frames ? frames.expandForCascade(ids) : ids;
-      // initial（per-id）= getLocalRect（commitDrag/预览的输入语义——数据矩形）；
-      // initialUnion = 世界 AABB union（选区框视觉，θ≠0 外接矩形大于数据矩形）。
-      // 无可平移件的线选区在 createDragState 内部拒绝（空操作会话的 ActionBar
-      // 停隐副作用——完整因果见 selectorDragOps 注释，下沉）
-      const dragState = createDragState(this.dragCtx, sessionIds, e, wasSelected, ids);
+      const sessionIds = frames ? frames.expandForCascade(plan.ids) : plan.ids;
+      const dragState = createDragState(this.dragCtx, sessionIds, e, plan.wasSelected, plan.ids, {
+        cloneCandidate: plan.cloneCandidate,
+        altClickTarget: plan.altClickTarget,
+      });
       if (dragState) this.dragState = dragState;
     } else {
       if (!e.shiftKey && this.selected$.value.length > 0) {
@@ -341,16 +334,18 @@ export class SelectorService extends Disposable implements ISelectorService {
     }
     if (this.dragState) {
       const d = this.dragState;
-      commitDrag(this.dragCtx, d); // moved 分支：transact + onDragCommitted + stopCapturing
+      // 未拖动 = Alt 延迟拆组或单击激活；拖动 = 普通落库或 Alt 克隆（克隆钩子写库）
+      const finish = finishDragGesture(this.dragCtx, d, e.altKey);
       this.dragState = null;
       this.getRefLine().hideMatches();
       this.syncSelectionVm();
-      // 未拖动且按下时就已选中 = 单击已选中元素 → 激活编辑（docs/03-render-and-interaction/selection-and-transform.md；
-      // 原实现提前 return 导致该路径不可达——线上文字实测，TEXT 编辑同受益）。
-      // 单选限定：多选/编组整组态下再点成员
-      // 是「确认选区」语义，不应打开该件编辑器（其余成员仍选中态却出了编辑框）。
-      // 手柄手势抑制同拦本分支：多指下第二指在手势期点已选中件，up 不得激活
-      if (!d.moved && d.wasSelected) this.maybeActivateOnClick(e, suppressClick);
+      if (finish.kind === 'alt-click') {
+        this.setSelected([finish.id]);
+      } else if (finish.kind === 'none' && !d.moved && d.wasSelected) {
+        // 单选限定：多选/编组整组态下再点成员是确认选区，不打开成员编辑器；
+        // 手柄手势抑制同拦（多指下第二指在手势期点已选中件，up 不得激活）
+        this.maybeActivateOnClick(e, suppressClick);
+      }
       return;
     }
     if (this.marquee) {
@@ -377,6 +372,8 @@ export class SelectorService extends Disposable implements ISelectorService {
   onActivate: ((id: string, type: string, world?: { x: number; y: number }) => void) | null = null;
   /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/03-render-and-interaction/selection-and-transform.md） */
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
+  /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset；selector 不直接写库） */
+  onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
   private singleClickActivate = true;
 
   private syncSelectionVm(): void {

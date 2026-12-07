@@ -79,8 +79,8 @@ function makeSelector(vms: ReturnType<typeof stubVm>[]) {
       }) as never,
   );
   selector.initialize();
-  // layerChildren：[0] = SelectorVm（框选），[1] = SelectionVm（选区框）的 graphics
-  return { selector, frame: layerChildren[1]! };
+  // layerChildren：[0] = SelectorVm（框选），[1] = 克隆虚影，[2] = SelectionVm（选区框）的 graphics
+  return { selector, frame: layerChildren[2]! };
 }
 
 const BASE: IRect = { x: 0, y: 0, width: 100, height: 200 };

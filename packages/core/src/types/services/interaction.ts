@@ -41,6 +41,9 @@ export interface ISelectorService {
    *  并入同一撤销项，docs/03-render-and-interaction/selection-and-transform.md；ids = 本次拖拽选中集，dx/dy = 末帧吸附
    *  修正位移。此时 root 仍携带末帧预览位移 = 提交后位置，getBounds 直接可用） */
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
+  /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset）：selector 只做预览，
+   *  写库统一走克隆内核；ids = 展开前选区，dx/dy = 末帧吸附后的位移 */
+  onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
   /** 连线手势下探（docs/03-render-and-interaction/connectors-and-routing.md，组合根注入 LineService）：单选连线的
    *  端点手柄抓取——消费返回 true 则 selector 跳过本次手势 */
   lineGestureHook: ((world: IPoint) => boolean) | null;

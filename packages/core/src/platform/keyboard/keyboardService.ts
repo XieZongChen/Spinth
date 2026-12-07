@@ -184,6 +184,14 @@ export class KeyboardService extends Disposable {
         case 'edit.delete':
           bind(def.keys, () => this.handlers.removeSelected());
           break;
+        case 'edit.selectAll':
+        case 'edit.selectAll2':
+          bind(def.keys, () => this.handlers.selectAll());
+          break;
+        case 'edit.duplicate':
+        case 'edit.duplicate2':
+          bind(def.keys, () => this.handlers.duplicateSelected());
+          break;
         case 'edit.escape':
           bind(def.keys, () => this.handlers.clearSelection(), true); // 只读可退出/取消
           break;

@@ -43,6 +43,7 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.contextMenu?.dispose();
   host.edgeScroll?.dispose(); // 滚屏 rAF 先于其上报方 selector 停止
   host.hover?.dispose(); // 悬停观察者先于 selector/viewport 释放
+  host.duplicate?.dispose(); // 选区订阅先于 selector 释放
   host.selector?.dispose();
   host.history?.dispose();
   host.vmEngine?.dispose(); // 只退订（不逐 VM dispose）——缓存销毁必须自洽

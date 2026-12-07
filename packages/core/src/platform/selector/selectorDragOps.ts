@@ -13,6 +13,8 @@ import type {
 } from '../../types';
 import type { SelectionVm } from '../selection/selectionVm';
 import type { RefLineService } from '../refLine/refLineService';
+import type { ICloneGhost, SelectorClonePreview } from './selectorClonePreview';
+
 export interface DragState {
   startWorld: Point;
   /** 拖拽会话的全量 id（容器级联展开后——预览/落库/取消都作用于它） */
@@ -33,6 +35,12 @@ export interface DragState {
   /** 纵向会话（docs/04-widgets-and-diagrams/sequence-diagram.md；线选区恒置 'v'）：dx 恒 0、只做纵向
    *  吸附与网格量化、选区框只动 y——线选区里只有轴消息会动，它们只动纵向 */
   axis?: 'v';
+  /** Alt+拖拽可进入克隆候选（按下时 Alt 且非 shift；轴会话不参与） */
+  cloneCandidate: boolean;
+  /** Alt+点击已选中件的延迟拆组目标：未拖动松手才 setSelected([target]) */
+  altClickTarget: string | null;
+  /** 当前帧是否处于克隆预览态（原件不动，虚影跟随） */
+  cloneActive: boolean;
 }
 
 /** 拖拽操作上下文：状态仍归 SelectorService（dragState 创建/清空/isDragging），
@@ -53,6 +61,10 @@ export interface ISelectorDragContext {
    *  内**调用（与移动同一事务，一次 undo 回退到底）；ids = 展开前选区。
    *  缺省 = 无容器语义（老桩零改动） */
   reconcileParents?: (ids: string[], rectOf: (id: string) => IRect) => void;
+  /** Alt+拖拽克隆虚影（交互层视觉代理；缺省 = 不画虚影，动作语义不变） */
+  clonePreview?: Pick<SelectorClonePreview, 'show' | 'hide'>;
+  /** 克隆松手落库（组合根接 ClipboardService.cloneByOffset）：selector 不直接写库 */
+  onCloneDragCommitted?: (ids: string[], dx: number, dy: number) => void;
 }
 
 /** 拖拽态创建（selector.onPointerDown 命中分支尾段）：
@@ -72,6 +84,8 @@ export function createDragState(
   wasSelected: boolean,
   /** 展开前选区（docs/04-widgets-and-diagrams/containers-and-frames.md；缺省 = ids，老调用零改动） */
   selectedIds?: string[],
+  /** Alt 克隆候选（缺省 false：既有拖拽零行为差） */
+  opts: { cloneCandidate?: boolean; altClickTarget?: string | null } = {},
 ): DragState | null {
   const lineOnly = ids.every((id) => ctx.vmEngine.getVmById(id)?.type === 'LINE');
   // 线选区：没有任何可平移件（无轴消息）→ 不建——空操作会话只带来 ActionBar
@@ -99,6 +113,9 @@ export function createDragState(
     lastDx: 0,
     lastDy: 0,
     ...(lineOnly ? { axis: 'v' as const } : {}),
+    cloneCandidate: opts.cloneCandidate ?? false,
+    altClickTarget: opts.altClickTarget ?? null,
+    cloneActive: false,
   };
 }
 
@@ -140,12 +157,12 @@ export function applyDragMove(
   // 视觉反馈：per-type 平移预览（rect 型 root=init+delta；points 世界坐标型
   // root=delta、几何在 points 上）——选区框统一用初始包络 + 全量 delta 绝对定位
   // （禁止对框做增量累加——多次 pointermove 下会复合漂移，框以倍速飞离形状）
-  for (const id of d.ids) {
-    const vm = ctx.vmEngine.getVmById(id);
-    const init = d.initial.get(id);
-    if (vm && init) {
-      vm.applyDragPreview(init, dx, dy);
-    }
+  setDragCloneMode(ctx, d, e.altKey);
+  if (d.cloneActive) {
+    // 克隆态：原件零位移，只移动 optionLayer 虚影
+    ctx.clonePreview?.show(cloneGhostEntries(ctx, d), dx, dy);
+  } else {
+    applyMovePreview(ctx, d, dx, dy);
   }
   ctx.selectionVm.moveTo({
     x: d.initialUnion.x + dx,
@@ -155,6 +172,82 @@ export function applyDragMove(
   });
   ctx.dragMove$.next();
   markRender();
+}
+
+function applyMovePreview(
+  ctx: ISelectorDragContext,
+  state: DragState,
+  dx: number,
+  dy: number,
+): void {
+  for (const id of state.ids) {
+    const vm = ctx.vmEngine.getVmById(id);
+    const init = state.initial.get(id);
+    if (vm && init) vm.applyDragPreview(init, dx, dy);
+  }
+}
+
+/** 克隆虚影参与件：LINE 不画 bbox（与选中视觉一致），旋转件按旋转角画四边形 */
+function cloneGhostEntries(ctx: ISelectorDragContext, state: DragState): ICloneGhost[] {
+  const out: ICloneGhost[] = [];
+  for (const id of state.ids) {
+    const vm = ctx.vmEngine.getVmById(id);
+    const init = state.initial.get(id);
+    if (!vm || !init || vm.type === 'LINE') continue;
+    out.push({ rect: init, rotation: vm.root.rotation });
+  }
+  return out;
+}
+
+/**
+ * Alt 克隆/普通移动的视觉态切换（每帧由当前 altKey 判定，无跨帧隐藏状态）：
+ * 进入克隆 → 原件预览复位到初始位；退出克隆 → 收起虚影并恢复移动预览。
+ */
+export function setDragCloneMode(
+  ctx: ISelectorDragContext,
+  state: DragState,
+  altKey: boolean,
+): void {
+  if (!state.cloneCandidate || state.axis) return;
+  if (state.cloneActive === altKey) return;
+  state.cloneActive = altKey;
+  if (altKey) {
+    for (const id of state.ids) {
+      const vm = ctx.vmEngine.getVmById(id);
+      const init = state.initial.get(id);
+      if (vm && init) vm.applyDragPreview(init, 0, 0);
+    }
+    return;
+  }
+  ctx.clonePreview?.hide();
+  applyMovePreview(ctx, state, state.lastDx, state.lastDy);
+}
+
+export type DragFinish = { kind: 'none' } | { kind: 'alt-click'; id: string } | { kind: 'clone' };
+
+/**
+ * 拖拽松手分派（selector.onPointerUp 的 dragState 分支）：未拖动 → Alt 延迟拆组或
+ * 普通单击；克隆态 → 只调克隆钩子（原图元不动）；普通拖动 → 原有单事务落库。
+ * 松手帧的 altKey 决定最终语义（拖拽途中可动态按/松 Alt）。
+ */
+export function finishDragGesture(
+  ctx: ISelectorDragContext,
+  state: DragState,
+  altKey: boolean,
+): DragFinish {
+  if (!state.moved) {
+    return state.altClickTarget
+      ? { kind: 'alt-click', id: state.altClickTarget }
+      : { kind: 'none' };
+  }
+  setDragCloneMode(ctx, state, altKey);
+  if (state.cloneActive) {
+    ctx.clonePreview?.hide();
+    ctx.onCloneDragCommitted?.(state.selectedIds, state.lastDx, state.lastDy);
+    return { kind: 'clone' };
+  }
+  commitDrag(ctx, state);
+  return { kind: 'none' };
 }
 
 /** 拖拽落库（selector.onPointerUp 的 moved 分支）：松手统一落库——一个事务 =
@@ -207,6 +300,7 @@ export function commitDrag(ctx: ISelectorDragContext, state: DragState): void {
  *  root 只改了视觉 position，按 initial 零位移复位（下一帧渲染依数据重画，
  *  此处显式复位防「冻结在预览位直到下次点击」）；吸附参考线收起。 */
 export function cancelDrag(ctx: ISelectorDragContext, state: DragState): void {
+  ctx.clonePreview?.hide();
   for (const id of state.ids) {
     const vm = ctx.vmEngine.getVmById(id);
     const init = state.initial.get(id);

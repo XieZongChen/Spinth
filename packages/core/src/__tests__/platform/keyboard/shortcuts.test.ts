@@ -24,14 +24,14 @@ const chromeTarget = (hit: boolean) =>
  */
 
 describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
-  it('每条 cmd 系键位都有 ctrl 系孪生（11 对），反向无孤儿 ctrl 项', () => {
+  it('每条 cmd 系键位都有 ctrl 系孪生（14 对），反向无孤儿 ctrl 项', () => {
     const keys = new Set(DEFAULT_SHORTCUTS.map((d) => d.keys));
     const cmdEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('cmd+'));
     const ctrlEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('ctrl+'));
-    // 12 对 = 缩放 3 + 撤销重做 2 + 层级 4 + 编组解组 2 + 树折叠 1
+    // 14 对 = 缩放 3 + 撤销重做 2 + 层级 4 + 编组解组 2 + 树折叠 1 + 全选 1 + 复写 1
     // （docs/04-widgets-and-diagrams/tree-diagrams.md；docs/03-render-and-interaction/selection-and-transform.md）
-    expect(cmdEntries).toHaveLength(12);
-    expect(ctrlEntries).toHaveLength(12);
+    expect(cmdEntries).toHaveLength(14);
+    expect(ctrlEntries).toHaveLength(14);
     for (const d of cmdEntries) {
       expect(keys.has(d.keys.replace('cmd+', 'ctrl+'))).toBe(true);
     }

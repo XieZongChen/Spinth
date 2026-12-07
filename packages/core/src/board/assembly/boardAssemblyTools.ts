@@ -1,6 +1,7 @@
 import { Rectangle } from 'pixi.js';
 import { KeyboardService } from '../../platform/keyboard/keyboardService';
 import { ClipboardService } from '../../platform/clipboard/clipboardService';
+import { DuplicateService } from '../../platform/clipboard/duplicateService';
 import { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
 import { NetworkService } from '../../platform/network/networkService';
 import { AwarenessService } from '../../platform/awareness/awarenessService';
@@ -94,6 +95,10 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
       removeSelected: () => {
         if (sdk.viewport!.editable$.value) sdk.removeSelected();
       },
+      selectAll: () => sdk.selectAll(),
+      duplicateSelected: () => {
+        sdk.duplicateSelected();
+      },
       clearSelection: () => {
         // 加载窗口：Esc 的唯一语义是退出待 attach 的会话（空文本策略照常）
         if (sdk.editingService?.richAttachPending) {
@@ -160,6 +165,17 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.clipboard.initialize();
   sdk.clipboard.onPasteImage = (blob) => sdk.imageService?.pasteImage(blob);
   sdk.clipboard.onPastePlainText = (text) => sdk.textService?.pasteText(text);
+  // Cmd+D 智能等距复写（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：状态单独持有，
+  // 写库复用同一克隆内核；Alt+拖拽克隆松手也走同一入口
+  sdk.duplicate = new DuplicateService(
+    sdk.clipboard,
+    sdk.selector!,
+    sdk.editingService ?? undefined,
+  );
+  sdk.duplicate.initialize();
+  sdk.selector!.onCloneDragCommitted = (ids, dx, dy) => {
+    sdk.clipboard?.cloneByOffset(ids, dx, dy);
+  };
   sdk.treeService = new TreeService(
     sdk.viewport!,
     sdk.engine!,

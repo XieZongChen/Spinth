@@ -91,6 +91,9 @@ function runMove(ctx: ISelectorDragContext): { dx: number; dy: number } {
     moved: true,
     lastDx: 0,
     lastDy: 0,
+    cloneCandidate: false,
+    altClickTarget: null,
+    cloneActive: false,
   };
   applyDragMove(ctx, state, { world: { x: 15, y: 0 } } as IPointerEventInfo);
   return { dx: state.lastDx, dy: state.lastDy };

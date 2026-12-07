@@ -200,6 +200,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // = 提交后位置，getBounds 直接可用（覆盖 MIND_MAP 宿主——线可锚定整图）；
   // 微任务相（onStateChanged$）的重复 reattach 被 samePoints 同值跳过拦下
   sdk.selector.onDragCommitted = (ids, dx, dy) => {
+    // 智能等距记忆必须在零位移早退之前判定（拖回原位的非副本拖拽也要重置）
+    sdk.duplicate?.onDragCommitted(ids, dx, dy);
     if (dx === 0 && dy === 0) return;
     for (const id of ids) {
       const vm = sdk.vmEngine?.getVmById(id);
@@ -222,6 +224,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // 目标矩形，与微任务相 reattach 将算出的 bounds 同源；reattach 对无锚定
   // 线的类型（PEN 等）天然 no-op
   sdk.rectEditor.onResizeCommitted = (id, next, start) => {
+    sdk.duplicate?.reset();
     const vm = sdk.vmEngine?.getVmById(id);
     // next = 落库目标局部矩形（rectEditor 语义）；θ 取宿主 state（docs/03-render-and-interaction/selection-and-transform.md）
     const rotation = vm?.getRotation() ?? 0;
@@ -246,6 +249,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // previewFollow 对 root.rotation 预览敏感）；松手急切重路由并同撤销项
   sdk.rectEditor.onRotatePreview = () => sdk.lineService?.previewFollow();
   sdk.rectEditor.onRotateCommitted = (id, theta) => {
+    sdk.duplicate?.reset();
     const vm = sdk.vmEngine?.getVmById(id);
     if (!vm) return;
     // θ 用手势参数而非 vm.getRotation()——state 投影是微任务合批，transact

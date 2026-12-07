@@ -23,6 +23,10 @@ export interface IShortcutHandlers {
   undo(): void;
   redo(): void;
   removeSelected(): void;
+  /** 全选画布全部存活图元（只读命令层自守） */
+  selectAll(): void;
+  /** Cmd+D 智能等距复写（只读命令层自守） */
+  duplicateSelected(): void;
   clearSelection(): void;
   bringForward(): void;
   sendBackward(): void;
@@ -102,6 +106,11 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'edit.redo2', keys: 'ctrl+shift+z', description: '重做（Ctrl，Linux/Windows）' },
   // 编辑
   { id: 'edit.delete', keys: 'delete,backspace', description: '删除选中' },
+  // 全选 / 复写（hotkeys 的 cmd = metaKey 专指，Linux/Windows 需 ctrl 双注册）
+  { id: 'edit.selectAll', keys: 'cmd+a', description: '全选' },
+  { id: 'edit.selectAll2', keys: 'ctrl+a', description: '全选（Ctrl，Linux/Windows）' },
+  { id: 'edit.duplicate', keys: 'cmd+d', description: '创建副本' },
+  { id: 'edit.duplicate2', keys: 'ctrl+d', description: '创建副本（Ctrl，Linux/Windows）' },
   { id: 'edit.escape', keys: 'esc', description: '退出/取消' },
   // 层级（同上双注册；macOS Chrome 会拦截 cmd+]/[ 为历史导航——E2E 走 SDK 命令）
   { id: 'layer.forward', keys: 'cmd+]', description: '上移一层' },

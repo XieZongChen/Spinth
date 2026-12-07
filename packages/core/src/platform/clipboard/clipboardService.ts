@@ -1,5 +1,4 @@
 import { Disposable } from '../../base/disposable';
-import { genId } from '../../utils/id';
 import { unionRects, type IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
@@ -8,8 +7,13 @@ import type {
   ISelectorService,
   IViewportService,
   IVmEngineService,
-  IWidgetData,
 } from '../../types';
+import {
+  cloneWidgetsByOffset,
+  collectSnapshots,
+  insertSnapshots,
+  type ICloneKernelHost,
+} from './cloneWidgets';
 import { parsePastePayload, serializeToHtml, type IWidgetSnapshot } from './clipboardData';
 import { isEditableTarget } from '../keyboard/shortcuts';
 
@@ -48,6 +52,16 @@ export class ClipboardService extends Disposable {
     return frames ? frames.expandForCascade(ids) : ids;
   }
 
+  /** 克隆内核宿主（粘贴/复写/Alt+拖共用同一套重映射实现） */
+  private kernelHost(): ICloneKernelHost {
+    return {
+      engine: this.engine,
+      vmEngine: this.vmEngine,
+      history: this.history,
+      getFrames: this.getFrames,
+    };
+  }
+
   initialize(): void {
     const onCopy = (e: ClipboardEvent): void => this.handleCopy(e, false);
     const onCut = (e: ClipboardEvent): void => this.handleCopy(e, true);
@@ -73,14 +87,7 @@ export class ClipboardService extends Disposable {
     const ids = this.expandForCopy(this.selector.selected$.value);
     if (ids.length === 0) return;
     e.preventDefault();
-    const snapshots: IWidgetSnapshot[] = [];
-    for (const id of ids) {
-      const vm = this.vmEngine.getVmById(id);
-      const model = this.engine.getModelById(id);
-      if (vm && model) {
-        snapshots.push({ data: model.toJSON(), bounds: vm.getBounds() });
-      }
-    }
+    const snapshots = collectSnapshots(this.kernelHost(), ids);
     this.buffer = snapshots;
     const html = serializeToHtml(snapshots);
     const plain = JSON.stringify(snapshots);
@@ -151,104 +158,25 @@ export class ClipboardService extends Disposable {
     return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, width: 0, height: 0 };
   }
 
-  /** 粘贴：相对布局保持 → 换 id（连线引用同批修正）→ 容器先入批 + 递增 zOrder
-   *  → 一个事务 → 无父副本的落点归属（紧随的事务，同一捕获窗）→ 重新选中 */
+  /** 粘贴：相对布局保持 → 克隆内核（换 id / 引用重映射 / 容器先入批 /
+   *  单事务 / 落点归属同一捕获窗）→ 重新选中 */
   private pasteSnapshots(snapshots: IWidgetSnapshot[], target: { x: number; y: number }): void {
     const anchor = unionRects(snapshots.map((s) => s.bounds));
     if (!anchor) return;
-    const dx = target.x - anchor.x;
-    const dy = target.y - anchor.y;
-    // 先为全部快照分配新 id（连线引用需要「同批 old→new」映射才能修正）
-    const idMap = new Map<string, string>();
-    // 组重映射（docs/03-render-and-interaction/selection-and-transform.md）：同源组一桶一**新** groupId——一拷贝一组，源组
-    // 与拷贝组互不联动；批外成员带进来的旧 groupId 一并重映射（半组快照也归桶）
-    const groupIdMap = new Map<string, string>();
-    const prepared = snapshots.map(({ data }) => {
-      const id = genId();
-      idMap.set(data.id, id);
-      const srcGroup = (data as { groupId?: string }).groupId;
-      if (srcGroup && !groupIdMap.has(srcGroup)) groupIdMap.set(srcGroup, genId());
-      return { data, id };
-    });
-    const newIds: string[] = [];
-    // 容器先入批（docs/04-widgets-and-diagrams/containers-and-frames.md/I3）：新件 zOrder 按入批序递增生成，
-    // 容器副本的 key 必然低于批内全部子元素——层级在创建数据里即正确。不能改成
-    // 「全部 add 后再 update 钳制」：外层事务内紧随创建的写入对刚挂上的 vm 观察者
-    // 不可见（yjs 不为本事务新建的类型登记变更），结果是文档钳了、root.zOrder
-    // 没动——白底容器盖住子副本直到刷新（E2E container C-16）。
-    // 生命线同理先于激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：选区序可能条在前，
-    // 白底条必须压在生命线的虚线轴之上。其余保持快照序（稳定排序）
-    const batchRank = (type: string): number =>
-      type === 'FRAME' ? 0 : type === 'LIFELINE' ? 1 : 2;
-    const ordered = [...prepared].sort((a, b) => batchRank(a.data.type) - batchRank(b.data.type));
-    // 容器归属桶重映射（docs/04-widgets-and-diagrams/containers-and-frames.md，groupIdMap 同款内联）：
-    // 批内父 → 该容器的新 id（一拷贝一容器）；批外父（复制了子没复制容器）
-    // → undefined——原归属关系不随副本走，否则粘贴体指向原容器，拖原件会带走
-    // 副本；副本是否归属落点处的新容器由收尾的落点判定另算。
-    // idMap 此刻已全量（prepared 循环完成）
-    const parentIdOf = new Map<string, string | undefined>();
-    for (const { data } of snapshots) {
-      const srcParent = (data as { parentId?: string }).parentId;
-      if (srcParent === undefined) continue;
-      parentIdOf.set(idMap.get(data.id)!, idMap.get(srcParent));
-    }
-    this.engine.transact(() => {
-      for (const { data, id } of ordered) {
-        const zOrder = this.engine.genInitialOrder();
-        const moved: IWidgetData = {
-          ...data,
-          id,
-          zOrder,
-          x: data.x + dx,
-          y: data.y + dy,
-        } as IWidgetData;
-        // points 世界坐标型（LINE/PEN）：几何在 points，必须平移（只动 x/y 无效，粘贴回原位的根因）
-        if (Array.isArray((data as { points?: unknown }).points)) {
-          (moved as { points: Array<[number, number]> }).points = (
-            data as unknown as { points: Array<[number, number]> }
-          ).points.map((p) => [p[0]! + dx, p[1]! + dy] as [number, number]);
-        }
-        // 连线引用修正：同批复制的节点 → 指向新 id；批外（已被剪切掉的）→ 解绑为 null
-        if (data.type === 'LINE') {
-          const line = moved as unknown as { startNodeId: string | null; endNodeId: string | null };
-          line.startNodeId =
-            data.startNodeId && idMap.has(data.startNodeId) ? idMap.get(data.startNodeId)! : null;
-          line.endNodeId =
-            data.endNodeId && idMap.has(data.endNodeId) ? idMap.get(data.endNodeId)! : null;
-        }
-        // 激活条绑定修正（docs/04-widgets-and-diagrams/sequence-diagram.md，LINE 端点同款）：同批生命线 →
-        // 指向副本；批外（宿主没一起复制）→ 删键，落点重绑由收尾的 adoptByLanding 判
-        if (data.type === 'ACTIVATION') {
-          const bar = moved as unknown as { lifelineId?: string };
-          const srcHost = (data as { lifelineId?: string }).lifelineId;
-          if (srcHost && idMap.has(srcHost)) bar.lifelineId = idMap.get(srcHost);
-          else delete bar.lifelineId;
-        }
-        // 组标记重映射（docs/03-render-and-interaction/selection-and-transform.md）：桶内新 groupId；无组快照显式清字段——
-        // 源对象组籍不随复制扩散到无组粘贴件
-        const movedRec = moved as unknown as { groupId?: string };
-        const srcGroup = (data as { groupId?: string }).groupId;
-        if (srcGroup) movedRec.groupId = groupIdMap.get(srcGroup);
-        else delete movedRec.groupId;
-        // 容器归属重映射（§4.7）：桶内父 → 新容器 id；批外父显式清键——
-        // 快照 parentId 指向的是**原**容器，不清则副本被原容器级联带走
-        const movedRecP = moved as unknown as { parentId?: string };
-        const srcParent = (data as { parentId?: string }).parentId;
-        if (srcParent !== undefined) movedRecP.parentId = parentIdOf.get(id);
-        else delete movedRecP.parentId;
-        this.engine.add(moved);
-        newIds.push(id);
-      }
-    });
-    // 粘贴落点归属（docs/04-widgets-and-diagrams/containers-and-frames.md，人类拍板）：无父副本完全落进存活
-    // 容器即归属。必须在粘贴批**之外**另起事务——批内写入对刚建 vm 的观察者不可见
-    // （yjs 不为本事务新建的类型登记变更），文档写了归属而 vm.state 没有；放在
-    // stopCapturing 之前 = 与粘贴同一捕获窗，一步 undo。参与资格与「已带父不动」
-    // 由 adoptByLanding 单源判定
-    const frames = this.getFrames();
-    if (frames) this.engine.transact(() => frames.adoptByLanding(newIds));
-    this.history.stopCapturing();
-    this.selector.setSelected(newIds);
+    const newIds = insertSnapshots(
+      this.kernelHost(),
+      snapshots,
+      target.x - anchor.x,
+      target.y - anchor.y,
+    );
+    if (newIds.length > 0) this.selector.setSelected(newIds);
+  }
+
+  /** Cmd+D / Alt+拖拽克隆共用入口：只读/加载窗口静默拒绝 */
+  cloneByOffset(ids: string[], dx: number, dy: number): string[] {
+    if (this.isEditInputPending()) return [];
+    if (!this.viewport.editable$.value) return [];
+    return cloneWidgetsByOffset({ ...this.kernelHost(), selector: this.selector }, ids, dx, dy);
   }
 
   /** 程序化复制（右键菜单用）：建内部缓冲 + 尽力写系统剪贴板 */
@@ -257,14 +185,7 @@ export class ClipboardService extends Disposable {
     if (!this.viewport.editable$.value) return;
     const ids = this.expandForCopy(this.selector.selected$.value);
     if (ids.length === 0) return;
-    const snapshots: IWidgetSnapshot[] = [];
-    for (const id of ids) {
-      const vm = this.vmEngine.getVmById(id);
-      const model = this.engine.getModelById(id);
-      if (vm && model) {
-        snapshots.push({ data: model.toJSON(), bounds: vm.getBounds() });
-      }
-    }
+    const snapshots = collectSnapshots(this.kernelHost(), ids);
     this.buffer = snapshots;
     this.bufferPlainFingerprint = JSON.stringify(snapshots); // 1.12 指纹（与 handleCopy 同源）
     try {

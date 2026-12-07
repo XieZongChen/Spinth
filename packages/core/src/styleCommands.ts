@@ -11,6 +11,8 @@ import type { LifelineData } from './types';
 export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string, unknown>): void {
   const ids = ctx.selector?.selected$.value ?? [];
   if (ids.length === 0 || !ctx.viewport?.editable$.value) return;
+  // 样式编辑不是连拍动作：智能等距记忆回到默认偏移
+  ctx.duplicate?.reset();
   // 折叠 toggle（docs/04-widgets-and-diagrams/tree-diagrams.md）：文档写走 TreeService，不进通用
   // widget update（collapsed 是树内字段非 schema 字段；只读闸门沿用上方 editable）
   if (typeof patch.treeCollapsed === 'boolean') {

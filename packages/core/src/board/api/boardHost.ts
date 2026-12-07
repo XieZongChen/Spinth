@@ -40,6 +40,7 @@ import type { StickyService } from '../../widgets/sticky/stickyService';
 import type { TreeService } from '../../widgets/tree/service/treeService';
 import type { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
 import type { ClipboardService } from '../../platform/clipboard/clipboardService';
+import type { DuplicateService } from '../../platform/clipboard/duplicateService';
 import type { CullingService } from '../../platform/spatial/cullingService';
 import type { NetworkService } from '../../platform/network/networkService';
 import type { StorageStatusService } from '../../platform/storage/storageStatusService';
@@ -98,6 +99,8 @@ export interface IBoardServices {
   contextMenu: ContextMenuService | null;
   keyboard: KeyboardService | null;
   clipboard: ClipboardService | null;
+  /** Cmd+D 智能等距复写（组合根构造；剪贴板内核之上） */
+  duplicate: DuplicateService | null;
   culling: CullingService | null;
   network: NetworkService | null;
   storageStatus: StorageStatusService | null;

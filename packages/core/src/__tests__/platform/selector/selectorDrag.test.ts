@@ -304,7 +304,8 @@ describe('选中元素被 undo 删除 → 选区清理（框残留原地）', ()
         }) as never,
     );
     selector.initialize();
-    const frame = layerChildren[1] as { visible: boolean };
+    // optionLayer 子序：SelectorVm → ClonePreview → SelectionVm
+    const frame = layerChildren[2] as { visible: boolean };
     selector.setSelected(['s1']);
     expect(frame.visible).toBe(true);
     // undo 删除（不经 removeSelected 的路径）——选区被剔除、框隐藏

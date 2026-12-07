@@ -4,12 +4,12 @@ import { debugOf } from './helpers/debugE2e';
 
 /**
  * 运行时公共面 / 调试面 E2E（docs/01-architecture/overview.md）：
- * `window.__spinth` 是 createBoard() 的冻结投影（71 成员 allowlist），
+ * `window.__spinth` 是 createBoard() 的冻结投影（73 成员 allowlist），
  * `window.__spinthDebug.__debug` 是 DEV 调试入口；内部字段在公开面
  * 不可枚举、不可读，写入抛 TypeError。
  */
 
-test('公共面：71 成员、冻结、内部字段不可见不可写', async ({ page }) => {
+test('公共面：73 成员、冻结、内部字段不可见不可写', async ({ page }) => {
   await openBoardDoc(page, `e2e-debug-surface-${Date.now()}`);
   const pub = await page.evaluate(() => {
     const w = window as unknown as { __spinth?: Record<string, unknown> };
@@ -35,7 +35,7 @@ test('公共面：71 成员、冻结、内部字段不可见不可写', async ({
     };
   });
   expect(pub).not.toBeNull();
-  expect(pub!.keyCount).toBe(71); // 树形图族 +3（getTreeAddButtons/toggleTreeCollapse/setTreeOrientation）后 71（docs/04-widgets-and-diagrams/tree-diagrams.md）
+  expect(pub!.keyCount).toBe(73); // 树形图族 +3（后 71）+ 全选/复写 2（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
   expect(pub!.frozen).toBe(true);
   expect(pub!.viewport).toBeUndefined();
   expect(pub!.viewportIn).toBe(false);

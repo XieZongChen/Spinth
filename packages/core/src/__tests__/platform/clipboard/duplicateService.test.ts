@@ -1,0 +1,78 @@
+import { BehaviorSubject, Subject } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { DuplicateService } from '../../../platform/clipboard/duplicateService';
+
+/**
+ * 复写编排（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
+ * 选区/克隆/拖拽/编辑会话的状态联动；写库委托克隆端口。
+ */
+
+function makeHarness() {
+  const selected$ = new BehaviorSubject<string[]>(['s1']);
+  const session$ = new Subject<void>();
+  let nextIds = ['c1'];
+  const cloneByOffset = vi.fn((ids: string[], dx: number, dy: number) => {
+    void ids;
+    void dx;
+    void dy;
+    selected$.next(nextIds);
+    return nextIds;
+  });
+  const svc = new DuplicateService({ cloneByOffset }, { selected$ }, { session$ });
+  svc.initialize();
+  return {
+    svc,
+    selected$,
+    session$,
+    cloneByOffset,
+    setNextIds(ids: string[]) {
+      nextIds = ids;
+    },
+  };
+}
+
+describe('DuplicateService 编排', () => {
+  it('空选区 no-op；默认位移 24 并返回副本 id', () => {
+    const h = makeHarness();
+    h.selected$.next([]);
+    expect(h.svc.duplicateSelected()).toEqual([]);
+    expect(h.cloneByOffset).not.toHaveBeenCalled();
+
+    h.selected$.next(['s1']);
+    expect(h.svc.duplicateSelected()).toEqual(['c1']);
+    expect(h.cloneByOffset).toHaveBeenCalledWith(['s1'], 24, 24);
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+  });
+
+  it('拖动副本集后记忆间距；拖其它件重置', () => {
+    const h = makeHarness();
+    h.setNextIds(['c1']);
+    h.svc.duplicateSelected();
+    h.svc.onDragCommitted(['c1'], 100, 20);
+    expect(h.svc.step).toEqual({ dx: 124, dy: 44 });
+
+    h.selected$.next(['other']);
+    h.svc.onDragCommitted(['other'], 50, 50);
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+  });
+
+  it('选区切走/编辑会话/显式 reset 均回默认', () => {
+    const h = makeHarness();
+    h.svc.duplicateSelected();
+    h.svc.onDragCommitted(['c1'], 10, 0);
+    expect(h.svc.step).toEqual({ dx: 34, dy: 24 });
+
+    h.selected$.next(['s1']);
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+
+    h.svc.duplicateSelected();
+    h.svc.onDragCommitted(['c1'], 10, 0);
+    h.session$.next();
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+
+    h.svc.duplicateSelected();
+    h.svc.onDragCommitted(['c1'], 10, 0);
+    h.svc.reset();
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+  });
+});

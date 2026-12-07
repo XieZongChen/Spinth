@@ -15,6 +15,7 @@ import { GridSnapService } from './platform/viewport/gridSnapService';
 import { LayerService } from './platform/layer/layerService';
 import { KeyboardService } from './platform/keyboard/keyboardService';
 import { ClipboardService } from './platform/clipboard/clipboardService';
+import type { DuplicateService } from './platform/clipboard/duplicateService';
 import { ShapeService } from './widgets/shape/shapeService';
 import { SymbolService } from './widgets/symbol/symbolService';
 import { FrameService } from './widgets/frame/frameService';
@@ -142,6 +143,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   contextMenu: ContextMenuService | null = null;
   keyboard: KeyboardService | null = null;
   clipboard: ClipboardService | null = null;
+  /** Cmd+D 智能等距复写（剪贴板内核之上；工具装配阶段构造） */
+  duplicate: DuplicateService | null = null;
   textRender: TextRenderService | null = null;
   spatial: SpatialIndex | null = null;
   culling: CullingService | null = null;

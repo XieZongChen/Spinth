@@ -203,8 +203,8 @@ describe('节点级选中的整树框隐藏（4.9 视觉对齐既有设计）', 
     );
     selector.treeDragDelegate = delegate;
     selector.initialize();
-    // layerChildren：[0] = SelectorVm（框选）的 graphics，[1] = SelectionVm（选区框）的 graphics
-    const frame = layerChildren[1] as { visible: boolean };
+    // layerChildren：[0] = SelectorVm（框选），[1] = 克隆虚影，[2] = SelectionVm（选区框）
+    const frame = layerChildren[2] as { visible: boolean };
     const evt = (x = 120, y = 120): unknown => ({
       world: { x, y, clone: () => ({ x, y }) },
       screen: { x, y },

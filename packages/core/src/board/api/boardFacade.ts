@@ -161,6 +161,14 @@ export abstract class BoardFacade {
     return this.commands.redo();
   }
 
+  selectAll(): void {
+    return this.commands.selectAll();
+  }
+
+  duplicateSelected(): string[] {
+    return this.commands.duplicateSelected();
+  }
+
   removeSelected(): void {
     return this.commands.removeSelected();
   }
