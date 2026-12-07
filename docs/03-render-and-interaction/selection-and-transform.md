@@ -29,7 +29,7 @@
 - **容器命中与框选**：`FRAME` 仅在「标题带 ∪ 边框环（屏宽 8px 折算世界值上限 32）」命中，内部空白清选区；框选时容器必须**完全包含**才入选，且入选容器的子元素从选区结果剔除。
 - **树形图选中**：`selected$` 仍为树 widget id，节点级选中与框选由 `TreeService` 焦点体系承载。
 - **手柄手势抑制单击编辑**：`RectEditor` 手柄按下时设置单击抑制并执行 `setPointerCapture`，仅匹配手势指针的 `pointerup / pointercancel / lostpointercapture / cancelGesture` 才终止手势并清除抑制，防止缩放松手误触发文本编辑。
-- **悬停轮廓**：`HoverVm` 挂在 `optionLayer` 最低层（`eventMode = 'none'`），线宽 `1 / vpScale`（屏幕恒定 1px）、复用 `SELECTION_COLOR`、`alpha 0.65`、零内部填充。命中取 `vmEngine.getVmByPoint` 最顶层；命中件已在 `selected$`、类型为 `LINE`（不画 bbox）或无命中时隐藏。`getSelectionOutline()` 返回 ≥3 点多边形时画该轮廓（如 `LIFELINE`），否则按 `getLocalRect() + root.rotation` 绘制：θ=0 画圆角矩形，θ≠0 用 `rotatedRectCorners` 画旋转四边形。仅在 `cursor` 模式、可写、非拖拽/框选、无编辑会话且非视口平移时生效；指针离开画布、切工具、只读、进入编辑、按下或开始视口平移立即隐藏；`vpScale$` 变化时按最近指针位置重绘以保持 1px 屏幕线宽；同 id 同几何短路，不重复触发 `markRender()`。
+- **悬停轮廓**：`HoverVm` 挂在 `optionLayer` 最低层（`eventMode = 'none'`），线宽 `1 / vpScale`（屏幕恒定 1px）、复用 `SELECTION_COLOR`、`alpha 0.65`、零内部填充。命中取 `vmEngine.getVmByPoint` 最顶层；命中件已在 `selected$`、类型为 `LINE`（不画 bbox）或无命中时隐藏。`getSelectionOutline()` 返回 ≥3 点多边形时画该轮廓（如 `LIFELINE`），否则按 `getLocalRect() + root.rotation` 绘制：θ=0 画圆角矩形，θ≠0 用 `rotatedRectCorners` 画旋转四边形。仅在 `cursor` 模式、可写、非拖拽/框选、非缩放/旋转手势（`rectEditor.isResizing`）、无编辑会话且非视口平移时生效；指针离开画布、切工具、只读、进入编辑、按下或开始视口平移立即隐藏；`vpScale$` 变化时按最近指针位置重绘以保持 1px 屏幕线宽；同 id 同几何短路，不重复触发 `markRender()`。
 
 ## 3. 拖拽、起拖阻尼与单击创建容差
 
