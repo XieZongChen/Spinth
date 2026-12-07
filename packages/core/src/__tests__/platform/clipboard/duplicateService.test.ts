@@ -56,6 +56,22 @@ describe('DuplicateService 编排', () => {
     expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
   });
 
+  it('外部克隆记录位移；零位移不覆盖默认步长', () => {
+    const h = makeHarness();
+    h.selected$.next(['ext1']);
+    h.svc.recordExternalClone(['ext1'], 120, 40);
+    h.setNextIds(['c1']);
+    expect(h.svc.duplicateSelected()).toEqual(['c1']);
+    expect(h.cloneByOffset).toHaveBeenLastCalledWith(['ext1'], 120, 40);
+
+    h.svc.reset();
+    h.selected$.next(['ext1']);
+    h.svc.recordExternalClone(['ext1'], 0, 0);
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+    h.svc.recordExternalClone([], 80, 80);
+    expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
+  });
+
   it('选区切走/编辑会话/显式 reset 均回默认', () => {
     const h = makeHarness();
     h.svc.duplicateSelected();

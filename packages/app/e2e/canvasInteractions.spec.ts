@@ -13,6 +13,7 @@ interface IProbe {
   selectedIds: string[];
   vmStates: Array<Record<string, unknown>>;
   hoveredId: string | null;
+  editingWidgetId: string | null;
 }
 
 interface ShapeSnap {
@@ -41,6 +42,7 @@ async function probe(page: Page): Promise<IProbe> {
       selectedIds: [...d.selectedIds],
       vmStates: d.vmStates,
       hoveredId: d.hoveredId ?? null,
+      editingWidgetId: d.editingWidgetId ?? null,
     };
   });
 }
@@ -275,6 +277,82 @@ test('Alt+拖拽：拖拽期零写库、原件不动；松手落新副本并一�
   await page.keyboard.press('ControlOrMeta+z');
   await page.waitForTimeout(300);
   expect((await probe(page)).modelCount).toBe(1);
+});
+
+test('空格平移先松 Space 再松左键：不卡 grabbing、不误进内联编辑', async ({ page }) => {
+  await openBoard(page, `e2e-ci-space-pending-${Date.now()}`);
+  const a = await createRect(page, 450, 300);
+  const before = await vpBounds(page);
+  const beforeShape = shapeById(await probe(page), a.id);
+
+  await page.locator('#stage-container').focus();
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(80);
+  const center = await screenOf(page, a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(center.x + 120, center.y + 80, { steps: 8 });
+  await page.waitForTimeout(80);
+
+  // 先松 Space：延迟收口；routing 仍暂停，pointerup 不会漏进选择器
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(50);
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+
+  const after = await vpBounds(page);
+  expect(Math.abs(before.x - after.x - 120)).toBeLessThan(2);
+  expect(Math.abs(before.y - after.y - 80)).toBeLessThan(2);
+  expect(await canvasCursor(page)).not.toBe('grabbing');
+  const p = await probe(page);
+  expect(p.editingWidgetId).toBeNull();
+  expect(p.selectedIds).toEqual([a.id]);
+  const afterShape = shapeById(p, a.id);
+  expect(Math.abs(afterShape.x - beforeShape.x)).toBeLessThan(0.5);
+  expect(Math.abs(afterShape.y - beforeShape.y)).toBeLessThan(0.5);
+});
+
+test('无 Alt 起拖途中按 Alt 克隆，Cmd+D 沿该位移继续连拍', async ({ page }) => {
+  await openBoard(page, `e2e-ci-mid-alt-clone-${Date.now()}`);
+  const a = await createRect(page, 450, 300);
+  const before = shapeById(await probe(page), a.id);
+  const center = await screenOf(page, before.x + before.width / 2, before.y + before.height / 2);
+
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(center.x + 40, center.y + 20, { steps: 4 }); // 无 Alt：普通移动
+  await page.keyboard.down('Alt');
+  await page.waitForTimeout(30);
+  await page.mouse.move(center.x + 120, center.y + 60, { steps: 6 }); // 途中 Alt：克隆预览
+  await page.waitForTimeout(120);
+
+  const mid = await probe(page);
+  expect(mid.modelCount).toBe(1);
+  const midOriginal = shapeById(mid, a.id);
+  expect(Math.abs(midOriginal.x - before.x)).toBeLessThan(0.5);
+  expect(Math.abs(midOriginal.y - before.y)).toBeLessThan(0.5);
+
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  await page.waitForTimeout(500);
+
+  const after = await probe(page);
+  expect(after.modelCount).toBe(2);
+  const original = shapeById(after, a.id);
+  expect(Math.abs(original.x - before.x)).toBeLessThan(0.5);
+  expect(Math.abs(original.y - before.y)).toBeLessThan(0.5);
+  const copy = shapesOf(after).find((s) => s.id !== a.id)!;
+  expect(Math.abs(copy.x - before.x - 120)).toBeLessThan(3);
+  expect(Math.abs(copy.y - before.y - 60)).toBeLessThan(3);
+  expect(after.selectedIds).toEqual([copy.id]);
+
+  await page.keyboard.press('ControlOrMeta+d');
+  await page.waitForTimeout(400);
+  const p3 = await probe(page);
+  expect(p3.modelCount).toBe(3);
+  const third = shapeById(p3, p3.selectedIds[0]!);
+  expect(Math.abs(third.x - copy.x - (copy.x - before.x))).toBeLessThan(2.5);
+  expect(Math.abs(third.y - copy.y - (copy.y - before.y))).toBeLessThan(2.5);
 });
 
 test('中键拖拽平移视口（只读无关的视图导航）', async ({ page }) => {

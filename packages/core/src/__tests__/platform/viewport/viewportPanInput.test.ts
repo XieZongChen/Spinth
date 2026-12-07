@@ -132,6 +132,50 @@ describe('ViewportPanInput', () => {
     expect(h.input.cursorOverride).toBeNull();
   });
 
+  it('空格延迟收口：左键仍按下时先松空格保持平移，松左键后再退出', () => {
+    h = makeHarness();
+    key('keydown');
+    pointer(h.canvas, 'pointerdown', { button: 0, clientX: 10, clientY: 10 });
+    key('keyup');
+
+    expect(h.input.spacePanning).toBe(true);
+    expect(h.input.cursorOverride).toBe('grabbing');
+    expect(h.calls.routing).toHaveBeenLastCalledWith(true);
+
+    pointer(window, 'pointerup', { button: 0, clientX: 10, clientY: 10 });
+    expect(h.input.spacePanning).toBe(false);
+    expect(h.input.cursorOverride).toBeNull();
+    expect(h.calls.routing).toHaveBeenLastCalledWith(false);
+    expect(h.calls.drag).toHaveBeenCalledTimes(2); // keydown 进入 + pointerup 收口
+  });
+
+  it('延迟收口期再次按下空格：取消延迟，松左键后回到 grab', () => {
+    h = makeHarness();
+    key('keydown');
+    pointer(h.canvas, 'pointerdown', { button: 0, clientX: 10, clientY: 10 });
+    key('keyup');
+    key('keydown'); // 取消 pending，继续本次平移
+
+    expect(h.input.spacePanning).toBe(true);
+    pointer(window, 'pointerup', { button: 0, clientX: 10, clientY: 10 });
+    expect(h.input.spacePanning).toBe(true);
+    expect(h.input.cursorOverride).toBe('grab');
+    expect(h.calls.routing).toHaveBeenLastCalledWith(true);
+
+    key('keyup');
+    expect(h.input.spacePanning).toBe(false);
+    expect(h.input.cursorOverride).toBeNull();
+    expect(h.calls.routing).toHaveBeenLastCalledWith(false);
+  });
+
+  it('中键按下即暂停工具路由，松开恢复', () => {
+    h = makeHarness();
+    pointer(h.canvas, 'pointerdown', { button: 1, clientX: 10, clientY: 10 });
+    expect(h.calls.routing).toHaveBeenLastCalledWith(true);
+    pointer(window, 'pointerup', { button: 1, clientX: 10, clientY: 10 });
+    expect(h.calls.routing).toHaveBeenLastCalledWith(false);
+  });
+
   it('hand 模式左键按压 grabbing，松开恢复模式光标', () => {
     h = makeHarness();
     h.cursorMode$.next('hand');

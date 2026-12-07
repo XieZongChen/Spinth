@@ -107,7 +107,22 @@ function makeHarness(widgets: Widget[]) {
     getFrames: () => frames,
   };
   const commandHost = { ...host, selector: selector as never };
-  return { host, commandHost, frames, engine, vmEngine, history, selector, added, log, selected };
+  return {
+    host,
+    commandHost,
+    frames,
+    engine,
+    vmEngine,
+    history,
+    selector,
+    added,
+    log,
+    selected,
+    /** 模拟剪切/跨文档：源模型与 VM 已不存在，但快照仍在调用方手里 */
+    removeLive(ids: string[]) {
+      for (const id of ids) byId.delete(id);
+    },
+  };
 }
 
 const SHAPES: Widget[] = [
@@ -216,6 +231,38 @@ describe('cloneWidgets 容器与组语义', () => {
     ]);
     cloneWidgetsByOffset(h.commandHost, ['s1'], 24, 24);
     expect('groupId' in h.added[0]!).toBe(false);
+  });
+
+  it('剪切整组后粘贴（源组已无存活成员）：副本仍生成同一个新 groupId', () => {
+    const h = makeHarness([
+      { id: 's1', type: 'SHAPE', x: 0, y: 0, groupId: 'g1' },
+      { id: 's2', type: 'SHAPE', x: 100, y: 0, groupId: 'g1' },
+    ]);
+    const snapshots = collectSnapshots(h.host, ['s1', 's2']);
+    h.removeLive(['s1', 's2']);
+    const ids = insertSnapshots(h.host, snapshots, 24, 24);
+    expect(ids).toHaveLength(2);
+    const gids = h.added.map((w) => w.groupId);
+    expect(gids[0]).toBeTruthy();
+    expect(gids[1]).toBe(gids[0]);
+    expect(gids[0]).not.toBe('g1');
+  });
+
+  it('单件快照（画布无原组成员）：副本清除 groupId', () => {
+    const h = makeHarness([
+      { id: 's1', type: 'SHAPE', x: 0, y: 0, groupId: 'g1' },
+      { id: 's2', type: 'SHAPE', x: 100, y: 0, groupId: 'g1' },
+    ]);
+    const snapshots = collectSnapshots(h.host, ['s1']);
+    h.removeLive(['s1', 's2']);
+    insertSnapshots(h.host, snapshots, 24, 24);
+    expect('groupId' in h.added[0]!).toBe(false);
+  });
+
+  it('批外父容器的副本不保留 parentId 自有键', () => {
+    const h = makeHarness([{ id: 'c1', type: 'SHAPE', parentId: 'missing-frame', x: 10, y: 10 }]);
+    cloneWidgetsByOffset(h.commandHost, ['c1'], 5, 5);
+    expect('parentId' in h.added[0]!).toBe(false);
   });
 });
 

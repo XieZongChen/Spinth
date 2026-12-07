@@ -163,6 +163,27 @@ describe('Alt+拖拽克隆编排', () => {
     expect(h.cloneHook).not.toHaveBeenCalled();
   });
 
+  it('无 Alt 起拖 → 途中按下 Alt：原件复位、虚影可见、松手走克隆', () => {
+    const v = vm('w1', { x: 100, y: 100, width: 50, height: 50 });
+    const h = makeHarness([v]);
+    h.selector.setSelected(['w1']);
+
+    h.handlers().onPointerDown?.(h.evt(125, 125, false));
+    h.handlers().onPointerMove?.(h.evt(175, 145, false)); // 普通移动预览 dx 50/dy 20
+    expect(v.applyDragPreview.mock.calls.at(-1)![1]).toBe(50);
+
+    h.handlers().onPointerMove?.(h.evt(225, 175, true)); // 途中 Alt：复位并出虚影
+    expect(h.layerChildren[1]!.visible).toBe(true);
+    const last = v.applyDragPreview.mock.calls.at(-1)!;
+    expect(last[1]).toBe(0);
+    expect(last[2]).toBe(0);
+
+    h.handlers().onPointerUp?.(h.evt(225, 175, true));
+    expect(h.cloneHook).toHaveBeenCalledWith(['w1'], 100, 50);
+    expect(v.commitDrag).not.toHaveBeenCalled();
+    expect(h.transact).not.toHaveBeenCalled();
+  });
+
   it('Alt+点击已选组：未拖动才降为单体直选，且不触发单击编辑', () => {
     const a = vm('w1', { x: 100, y: 100, width: 50, height: 50 });
     const b = vm('w2', { x: 200, y: 100, width: 50, height: 50 });

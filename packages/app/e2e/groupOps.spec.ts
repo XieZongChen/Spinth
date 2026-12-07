@@ -1,5 +1,5 @@
 /** 编组操作 E2E（docs/03-render-and-interaction/selection-and-transform.md-§5）：Alt 直选/原子切换/框选口径/拖动/对齐/粘贴/混线/编辑 */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {
   probe,
@@ -14,6 +14,21 @@ import {
   screenOf,
   createGroupedPair,
 } from './helpers/groupE2e';
+
+/** Chromium 对非编辑区物理 Cut 不保证派发事件：走真实 document 监听器的确定性合成通道 */
+async function fireClipboard(page: Page, kind: 'cut' | 'paste', plain?: string): Promise<string> {
+  return page.evaluate(
+    ({ kind, plain }) => {
+      const dt = new DataTransfer();
+      if (plain !== undefined) dt.setData('text/plain', plain);
+      document.dispatchEvent(
+        new ClipboardEvent(kind, { clipboardData: dt, bubbles: true, cancelable: true }),
+      );
+      return dt.getData('text/plain');
+    },
+    { kind, plain },
+  );
+}
 
 test('Alt 直选单体：跳过组扩展（进入组）', async ({ page }) => {
   const docId = `e2e-group-alt-${Date.now()}`;
@@ -160,6 +175,28 @@ test('粘贴保组：拷贝组粘贴 = 新 groupId 一组，源组不变', async
   expect(newGid).toBeTruthy(); // 拷贝是一组（新 groupId）
   expect(gids.filter((g) => g === newGid)).toHaveLength(2);
   expect(p.selectedIds).toHaveLength(2); // 粘贴后选中拷贝组
+});
+
+test('剪切整组再粘贴：源组已消失仍保组（新 groupId）', async ({ page }) => {
+  const docId = `e2e-group-cut-paste-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  const { groupId } = await createGroupedPair(page);
+
+  const plain = await fireClipboard(page, 'cut');
+  await page.waitForTimeout(250);
+  expect((await probe(page)).modelCount).toBe(0);
+
+  await fireClipboard(page, 'paste', plain);
+  await page.waitForTimeout(400);
+  const p = await probe(page);
+  expect(p.modelCount).toBe(2);
+  const gids = shapesOf(p).map((r) => r.groupId);
+  expect(gids).toHaveLength(2);
+  expect(gids.every(Boolean)).toBe(true);
+  expect(new Set(gids).size).toBe(1);
+  expect(gids[0]).not.toBe(groupId);
+  expect(p.selectedIds).toHaveLength(2);
 });
 
 test('混入锚定线：编组键禁用（仅自由元素）', async ({ page }) => {

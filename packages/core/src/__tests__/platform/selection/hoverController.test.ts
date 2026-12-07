@@ -18,6 +18,7 @@ interface IState {
   editing: string | null;
   pending: boolean;
   panning: boolean;
+  busy: boolean;
 }
 
 function makeHarness() {
@@ -34,6 +35,7 @@ function makeHarness() {
     editing: null,
     pending: false,
     panning: false,
+    busy: false,
   };
   const rect = { x: 10, y: 20, width: 100, height: 50 };
   let outline: Array<{ x: number; y: number }> | null = null;
@@ -81,6 +83,7 @@ function makeHarness() {
       session$,
     },
     isViewportPanning: () => state.panning,
+    isInteractionBusy: () => state.busy,
   };
   const controller = new HoverController(host as never);
   controller.initialize();
@@ -190,6 +193,19 @@ describe('HoverController 显隐与绘制', () => {
     h.rect.x = 30;
     h.move();
     expect(roundRect).toHaveBeenCalledTimes(2);
+    h.controller.dispose();
+  });
+
+  it('缩放手势等非拖拽交互进行中：抑制并隐藏既有悬停轮廓', () => {
+    const h = makeHarness();
+    h.move();
+    expect(h.controller.hoveredId).toBe('w1');
+    expect(graphicsOf(h.optionLayer).visible).toBe(true);
+
+    h.state.busy = true;
+    h.move();
+    expect(h.controller.hoveredId).toBeNull();
+    expect(graphicsOf(h.optionLayer).visible).toBe(false);
     h.controller.dispose();
   });
 
