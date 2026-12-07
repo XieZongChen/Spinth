@@ -181,6 +181,7 @@ export interface IBoardDebugHost extends Pick<
   | 'imageTextures'
   | 'assetStore'
   | 'hover'
+  | 'editingService'
 > {
   defaultToolOptions$: { value: Record<string, Record<string, string>> };
 }

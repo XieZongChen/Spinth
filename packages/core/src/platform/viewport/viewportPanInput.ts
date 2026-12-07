@@ -25,6 +25,8 @@ export interface IViewportPanHost {
  */
 export class ViewportPanInput extends Disposable {
   private space = false;
+  /** 空格已松开但左键仍按下：延迟到 pointerup 再收口，避免 pointerup 漏进工具路由 */
+  private spacePendingRelease = false;
   private middle: { pointerId: number; x: number; y: number } | null = null;
   private leftDown = false;
   private override: 'grab' | 'grabbing' | null = null;
@@ -92,6 +94,12 @@ export class ViewportPanInput extends Disposable {
   private onKeyDown(e: KeyboardEvent): void {
     if (e.code !== 'Space' || e.repeat) return;
     if (isEditableTarget(e.target) || isInteractiveUiTarget(e.target)) return;
+    // 延迟收口期重新按下空格 = 取消收口，继续本次平移（左键仍按下）
+    if (this.spacePendingRelease) {
+      this.spacePendingRelease = false;
+      e.preventDefault();
+      return;
+    }
     if (this.middle) return;
     if (this.host.isSpacePanBlocked()) {
       // 在途拖拽期 Space 不接管，但仍拦页面滚动
@@ -102,16 +110,21 @@ export class ViewportPanInput extends Disposable {
     if (this.space) return;
     this.space = true;
     this.override = this.leftDown ? 'grabbing' : 'grab';
-    this.host.setRoutingPaused(true);
+    this.syncRoutingPaused();
     this.host.refreshDragPlugin();
     this.host.refreshCursor();
   }
 
   private onKeyUp(e: KeyboardEvent): void {
     if (e.code !== 'Space' || !this.space) return;
+    // 左键仍按住：保持 drag 插件/routing/grabbing 到 pointerup，避免 up 漏给工具
+    if (this.leftDown && this.host.cursorMode$.value !== 'hand') {
+      this.spacePendingRelease = true;
+      return;
+    }
     this.space = false;
     this.override = this.middle || this.leftDown ? 'grabbing' : null;
-    this.host.setRoutingPaused(false);
+    this.syncRoutingPaused();
     this.host.refreshDragPlugin();
     this.host.refreshCursor();
   }
@@ -122,6 +135,8 @@ export class ViewportPanInput extends Disposable {
       if (this.middle) return;
       this.middle = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
       this.override = 'grabbing';
+      // 中键按下即暂停左键工具路由；setRoutingPaused(true) 会同步收起 Hover
+      this.syncRoutingPaused();
       try {
         this.host.canvas.setPointerCapture?.(e.pointerId);
       } catch {
@@ -155,6 +170,15 @@ export class ViewportPanInput extends Disposable {
     }
     if (e.button === 0 && this.leftDown) {
       this.leftDown = false;
+      if (this.spacePendingRelease) {
+        this.space = false;
+        this.spacePendingRelease = false;
+        this.override = this.middle ? 'grabbing' : null;
+        this.syncRoutingPaused();
+        this.host.refreshDragPlugin();
+        this.host.refreshCursor();
+        return;
+      }
       this.override = this.space ? 'grab' : null;
       this.host.refreshCursor();
     }
@@ -170,16 +194,22 @@ export class ViewportPanInput extends Disposable {
       // 捕获未建立（或已失效）时释放无副作用
     }
     this.override = this.leftDown ? 'grabbing' : this.space ? 'grab' : null;
+    this.syncRoutingPaused();
     this.host.refreshCursor();
   }
 
+  /** 路由暂停单源：空格临时平移或中键平移任一进行中即暂停左键工具派发 */
+  private syncRoutingPaused(): void {
+    this.host.setRoutingPaused(this.space || this.middle !== null);
+  }
+
   private resetAll(): void {
-    const wasSpace = this.space;
     this.space = false;
+    this.spacePendingRelease = false;
     this.middle = null;
     this.leftDown = false;
     this.override = null;
-    if (wasSpace) this.host.setRoutingPaused(false);
+    this.syncRoutingPaused();
     this.host.refreshDragPlugin();
     this.host.refreshCursor();
   }

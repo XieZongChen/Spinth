@@ -11,7 +11,7 @@ export interface ISelectionDownPlan {
   selectionChanged: boolean;
   /** 按下时该件已在选区（松手未拖动 = 单击已选中 → 激活编辑） */
   wasSelected: boolean;
-  /** 本次按下可进入 Alt+拖拽克隆候选（shift/轴会话等不进入） */
+  /** 本次按下可进入 Alt+拖拽克隆候选（shift 不进入；普通拖拽可中途按 Alt 进入） */
   cloneCandidate: boolean;
   /** Alt+点击已选中件：按下先不拆组，未拖动松手才降为单体直选 */
   altClickTarget: string | null;
@@ -73,7 +73,8 @@ export function planSelectionDown(args: {
       ids,
       selectionChanged: true,
       wasSelected,
-      cloneCandidate: false,
+      // 无 Alt 起拖也可在拖拽途中按 Alt 进入克隆；轴会话由 DragState.axis 阻止
+      cloneCandidate: true,
       altClickTarget: null,
     };
   }
@@ -82,7 +83,7 @@ export function planSelectionDown(args: {
     ids: current,
     selectionChanged: false,
     wasSelected,
-    cloneCandidate: false,
+    cloneCandidate: true,
     altClickTarget: null,
   };
 }

@@ -21,6 +21,8 @@ export interface IHoverHost {
   editingService: Pick<IEditingService, 'editingWidgetId' | 'richAttachPending' | 'session$'>;
   /** 视口中键/空格平移中（悬停轮廓不参与视口手势） */
   isViewportPanning: () => boolean;
+  /** 缩放手势等非拖拽交互进行中（可选探针；未注入时行为不变） */
+  isInteractionBusy?: () => boolean;
 }
 
 /**
@@ -107,7 +109,8 @@ export class HoverController extends Disposable {
       !this.host.selector.isDragging &&
       this.host.editingService.editingWidgetId === null &&
       !this.host.editingService.richAttachPending &&
-      !this.host.isViewportPanning()
+      !this.host.isViewportPanning() &&
+      !(this.host.isInteractionBusy?.() ?? false)
     );
   }
 

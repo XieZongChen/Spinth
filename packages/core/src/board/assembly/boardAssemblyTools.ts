@@ -174,7 +174,8 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   );
   sdk.duplicate.initialize();
   sdk.selector!.onCloneDragCommitted = (ids, dx, dy) => {
-    sdk.clipboard?.cloneByOffset(ids, dx, dy);
+    const newIds = sdk.clipboard?.cloneByOffset(ids, dx, dy) ?? [];
+    if (newIds.length > 0) sdk.duplicate?.recordExternalClone(newIds, dx, dy);
   };
   sdk.treeService = new TreeService(
     sdk.viewport!,

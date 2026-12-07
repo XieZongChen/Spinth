@@ -66,6 +66,12 @@ export class DuplicateService extends Disposable {
     this.state = recordDragAfterClone(this.state, ids, this.selector.selected$.value, dx, dy);
   }
 
+  /** 外部克隆（Alt+拖拽落库）记入等距状态；零位移不污染默认步长 */
+  recordExternalClone(newIds: string[], dx: number, dy: number): void {
+    if (newIds.length === 0 || (dx === 0 && dy === 0)) return;
+    this.state = recordClone(this.state, newIds, { dx, dy });
+  }
+
   /** 撤销/删除/样式/几何/编辑等非连拍动作的显式重置 */
   reset(): void {
     this.state = resetDuplicateState();

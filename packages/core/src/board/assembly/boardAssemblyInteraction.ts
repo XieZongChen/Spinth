@@ -120,6 +120,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     selector: sdk.selector!,
     editingService: sdk.editingService!,
     isViewportPanning: () => (sdk.viewport as ViewportService).isPanning,
+    isInteractionBusy: () => !!sdk.rectEditor?.isResizing,
   });
   sdk.hover.initialize();
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后

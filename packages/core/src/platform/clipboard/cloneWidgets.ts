@@ -57,10 +57,10 @@ export function insertSnapshots(
   const groupIdMap = buildGroupIdMap(host, snapshots);
 
   // 容器父映射在 add 前一次算全：批内父 → 新容器 id；批外父 → undefined（清键）
-  const parentIdOf = new Map<string, string | undefined>();
+  const parentIdMap = new Map<string, string | undefined>();
   for (const { data } of snapshots) {
-    const srcParent = parentIdOfOf(data);
-    if (srcParent !== undefined) parentIdOf.set(idMap.get(data.id)!, idMap.get(srcParent));
+    const srcParent = srcParentOf(data);
+    if (srcParent !== undefined) parentIdMap.set(idMap.get(data.id)!, idMap.get(srcParent));
   }
 
   // 容器先入批（I3 层级在创建数据里即正确）；生命线先于激活条。其余保持快照序
@@ -107,9 +107,10 @@ export function insertSnapshots(
       } else {
         delete group.groupId;
       }
-      const srcParent = parentIdOfOf(data);
+      const srcParent = srcParentOf(data);
       const parent = moved as { parentId?: string };
-      if (srcParent !== undefined) parent.parentId = parentIdOf.get(id);
+      const mappedParent = srcParent !== undefined ? parentIdMap.get(id) : undefined;
+      if (mappedParent !== undefined) parent.parentId = mappedParent;
       else delete parent.parentId;
       host.engine.add(moved);
       newIds.push(id);
@@ -159,7 +160,10 @@ function buildGroupIdMap(
   }
   const mapped = new Map<string, string>();
   for (const [g, count] of batch) {
-    if (total.get(g) === count) mapped.set(g, genId());
+    // 单件永不保组；源组已无存活成员（剪切恢复/跨文档粘贴）时整组仍保组
+    if (count < 2) continue;
+    const live = total.get(g) ?? 0;
+    if (live === 0 || live === count) mapped.set(g, genId());
   }
   return mapped;
 }
@@ -168,6 +172,6 @@ function groupIdOf(data: IWidgetData | undefined): string | undefined {
   return (data as (IWidgetData & { groupId?: string }) | undefined)?.groupId;
 }
 
-function parentIdOfOf(data: IWidgetData): string | undefined {
+function srcParentOf(data: IWidgetData): string | undefined {
   return (data as IWidgetData & { parentId?: string }).parentId;
 }

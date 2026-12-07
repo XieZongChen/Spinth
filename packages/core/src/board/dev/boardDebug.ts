@@ -21,6 +21,7 @@ export function buildBoardDebugSnapshot(host: IBoardDebugHost) {
       selected$: { value: string[] };
     } | null,
     hover: host.hover,
+    editingService: host.editingService,
     rectEditor: host.rectEditor as unknown as {
       __editorFrame?: { x: number; y: number; width: number; height: number } | null;
       __rotateHandle?: { x: number; y: number; visible: boolean } | null;
