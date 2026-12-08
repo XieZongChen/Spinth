@@ -46,9 +46,20 @@ export class ResizeSizeBadge {
     const s = scale || 1;
     this.label = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
     this.anchor = anchorOf(rect, rotation, s);
-    this.ensureText();
-
     const font = FONT_SCREEN / s;
+    this.ensureText();
+    // 必须先改文案/字号再测量：否则底框按上一帧旧文案或初始 11px 字号撑开，
+    // 文案位数变化/非 1× 缩放首帧会滞后一帧
+    if (this.text) {
+      if (this.text.text !== this.label) this.text.text = this.label;
+      if (this.text.style.fontSize !== font) this.text.style.fontSize = font;
+      const res = Math.max(
+        1,
+        Math.min(4, s * (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)),
+      );
+      if (this.text.resolution !== res) this.text.resolution = res;
+    }
+
     const padX = PAD_X_SCREEN / s;
     const padY = PAD_Y_SCREEN / s;
     const textW = this.measureWidth(font);
@@ -59,33 +70,19 @@ export class ResizeSizeBadge {
     this.bg.roundRect(-w / 2, 0, w, h, Math.min(4 / s, h / 2)).fill({ color: SELECTION_COLOR });
     this.root.position.set(this.anchor.x, this.anchor.y);
     this.root.visible = true;
-    if (this.text) {
-      this.text.text = this.label;
-      this.text.style.fontSize = font;
-      this.text.resolution = Math.max(
-        1,
-        Math.min(4, s * (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)),
-      );
-      this.text.position.set(-textW / 2, padY);
-    }
+    if (this.text) this.text.position.set(-textW / 2, padY);
     markRender();
   }
 
   hide(): void {
     if (!this.root.visible) return;
     this.root.visible = false;
-    markRender();
   }
 
-  /** Text 惰性创建：jsdom/无 Canvas 2D 时只保留背景，绝不抛错 */
+  /** Text 惰性创建：jsdom/无 Canvas 2D 时构造或测量抛错即只保留背景 */
   private ensureText(): void {
     if (this.text || this.textUnavailable) return;
     try {
-      const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-      if (!canvas || !canvas.getContext('2d')) {
-        this.textUnavailable = true;
-        return;
-      }
       this.text = new Text({
         text: '',
         style: {

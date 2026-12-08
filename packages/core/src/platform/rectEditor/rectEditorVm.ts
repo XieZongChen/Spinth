@@ -100,18 +100,6 @@ export class RectEditorVm {
         const p = this.root.toLocal(e.global);
         this.onHandleDown?.(dir, p.x, p.y, e.pointerId);
       });
-      g.on('pointerover', () => {
-        if (this.hoveredDir === dir) return;
-        this.hoveredDir = dir;
-        this.drawCornerHandle(dir, g);
-        markRender();
-      });
-      g.on('pointerout', () => {
-        if (this.hoveredDir !== dir) return;
-        this.hoveredDir = null;
-        this.drawCornerHandle(dir, g);
-        markRender();
-      });
     };
     // 热区先加入（层级在下），四角手柄后加入——pixi 命中测试从最上层子元素开始，
     // 角部小方块优先于边缘热区，光标/手势不会在角落被边抢走
@@ -124,6 +112,20 @@ export class RectEditorVm {
     for (const dir of CORNERS) {
       const h = new Graphics();
       bind(dir, h);
+      // hover 监听只属于四角可见圆柄：边热区是空 Graphics + Rectangle 命中区，
+      // 绑在同一 bind 里会在悬停边时误画圆点并覆写整条边的拉伸热区
+      h.on('pointerover', () => {
+        if (this.hoveredDir === dir) return;
+        this.hoveredDir = dir;
+        this.drawCornerHandle(dir, h);
+        markRender();
+      });
+      h.on('pointerout', () => {
+        if (this.hoveredDir !== dir) return;
+        this.hoveredDir = null;
+        this.drawCornerHandle(dir, h);
+        markRender();
+      });
       this.handles.set(dir, h);
       this.root.addChild(h);
     }
