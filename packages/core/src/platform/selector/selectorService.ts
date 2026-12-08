@@ -87,7 +87,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   private getGroups: () => GroupService | null;
 
   initialize(): void {
-    this.selectorVm = new SelectorVm(this.viewport.optionLayer);
+    this.selectorVm = new SelectorVm(this.viewport.optionLayer, () => this.viewport.vpScale$.value);
     // 克隆虚影先于 SelectionVm 构造：opacity 轮廓在选中框之下
     this.clonePreview = new SelectorClonePreview(
       this.viewport.optionLayer,

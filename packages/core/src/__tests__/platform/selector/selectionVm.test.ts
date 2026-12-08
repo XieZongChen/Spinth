@@ -48,12 +48,12 @@ describe('SelectionVm 选中轮廓（docs/04-widgets-and-diagrams/sequence-diagr
     expect(vm.outline).toEqual(T_OUTLINE);
   });
 
-  it('样式与圆角框同源：选中蓝、8% 填充、线宽按视口缩放补偿', () => {
+  it('样式与圆角框同源：选中蓝、无内部填充、线宽按视口缩放补偿', () => {
     const fill = vi.spyOn(Graphics.prototype, 'fill');
     const stroke = vi.spyOn(Graphics.prototype, 'stroke');
     const vm = new SelectionVm(new Container(), () => 2);
     vm.showOutline(T_OUTLINE, () => T_OUTLINE);
-    expect(fill).toHaveBeenCalledWith({ color: 0x2878ff, alpha: 0.08 });
+    expect(fill).not.toHaveBeenCalled();
     expect(stroke).toHaveBeenCalledWith({ width: SELECTION_LINE_WIDTH / 2, color: 0x2878ff });
   });
 

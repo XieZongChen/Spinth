@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { getRenderId } from '../../../common/render';
+import { SELECTION_RADIUS } from '../../../common/selectionStyle';
 import { HoverController } from '../../../platform/selection/hoverController';
 import type { CursorMode } from '../../../types';
 
@@ -121,7 +122,7 @@ describe('HoverController 显隐与绘制', () => {
     h.move();
     expect(h.controller.hoveredId).toBe('w1');
     expect(graphicsOf(h.optionLayer).visible).toBe(true);
-    expect(roundRect).toHaveBeenCalledWith(10, 20, 100, 50, 6);
+    expect(roundRect).toHaveBeenCalledWith(10, 20, 100, 50, SELECTION_RADIUS);
     expect(fill).not.toHaveBeenCalled();
     expect(stroke).toHaveBeenCalledWith({ width: 1, color: 0x2878ff, alpha: 0.65 });
     h.controller.dispose();

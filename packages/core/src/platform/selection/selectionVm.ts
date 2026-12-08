@@ -98,10 +98,11 @@ export class SelectionVm {
   private drawRect(r: IRect): void {
     const s = this.getScale() || 1;
     this.graphics.clear();
-    this.graphics
-      .roundRect(r.x, r.y, r.width, r.height, SELECTION_RADIUS / s)
-      .fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA })
-      .stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
+    this.graphics.roundRect(r.x, r.y, r.width, r.height, SELECTION_RADIUS / s);
+    if (SELECTION_FILL_ALPHA > 0) {
+      this.graphics.fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA });
+    }
+    this.graphics.stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
     markRender();
   }
 
@@ -110,10 +111,11 @@ export class SelectionVm {
     const flat: number[] = [];
     for (const p of points) flat.push(p.x, p.y);
     this.graphics.clear();
-    this.graphics
-      .poly(flat)
-      .fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA })
-      .stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
+    this.graphics.poly(flat);
+    if (SELECTION_FILL_ALPHA > 0) {
+      this.graphics.fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA });
+    }
+    this.graphics.stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
     markRender();
   }
 }

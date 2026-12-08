@@ -1,6 +1,11 @@
 import { Graphics, Point } from 'pixi.js';
 import { markRender } from '../../common/render';
 import type { IPoint, IRect } from '../../common/geometry';
+import {
+  MARQUEE_FILL_ALPHA,
+  MARQUEE_STROKE_ALPHA,
+  SELECTION_COLOR,
+} from '../../common/selectionStyle';
 import type { SelectionOutlineProject } from '../selection/selectionVm';
 
 /** 框选手势状态（start 按下点 / cur 当前点，世界坐标） */
@@ -80,7 +85,10 @@ export function syncSelectionFrame(args: {
 export class SelectorVm {
   readonly graphics = new Graphics();
 
-  constructor(parent: { addChild(c: Graphics): void }) {
+  constructor(
+    parent: { addChild(c: Graphics): void },
+    private getScale: () => number = () => 1,
+  ) {
     this.graphics.eventMode = 'none';
     this.graphics.visible = false;
     parent.addChild(this.graphics);
@@ -101,10 +109,15 @@ export class SelectorVm {
   }
 
   private draw(r: IRect): void {
+    const s = this.getScale() || 1;
     this.graphics.clear();
     this.graphics.rect(r.x, r.y, r.width, r.height);
-    this.graphics.fill({ color: 0x2878ff, alpha: 0.08 });
-    this.graphics.stroke({ width: 1, color: 0x2878ff, alpha: 0.6 });
+    this.graphics.fill({ color: SELECTION_COLOR, alpha: MARQUEE_FILL_ALPHA });
+    this.graphics.stroke({
+      width: 1 / s,
+      color: SELECTION_COLOR,
+      alpha: MARQUEE_STROKE_ALPHA,
+    });
     markRender();
   }
 }

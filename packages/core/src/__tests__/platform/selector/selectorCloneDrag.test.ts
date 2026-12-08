@@ -2,6 +2,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { SelectorService } from '../../../platform/selector/selectorService';
+import { SELECTION_RADIUS } from '../../../common/selectionStyle';
 import { SelectorClonePreview } from '../../../platform/selector/selectorClonePreview';
 import type { RefLineService } from '../../../platform/refLine/refLineService';
 
@@ -238,7 +239,7 @@ describe('SelectorClonePreview 绘制', () => {
 
     preview.show([{ rect: { x: 0, y: 0, width: 10, height: 10 }, rotation: 0 }], 5, 5);
     expect(preview.visible).toBe(true);
-    expect(roundRect).toHaveBeenCalledWith(5, 5, 10, 10, 6);
+    expect(roundRect).toHaveBeenCalledWith(5, 5, 10, 10, SELECTION_RADIUS);
     expect(poly).not.toHaveBeenCalled();
 
     preview.show([{ rect: { x: 0, y: 0, width: 10, height: 10 }, rotation: Math.PI / 2 }], 5, 5);
