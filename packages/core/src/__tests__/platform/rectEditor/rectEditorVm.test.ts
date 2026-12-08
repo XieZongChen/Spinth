@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Container, Circle, Graphics } from 'pixi.js';
+import { Container, Circle, Graphics, Rectangle } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RectEditorVm } from '../../../platform/rectEditor/rectEditorVm';
 import {
@@ -62,11 +62,29 @@ describe('RectEditorVm 圆形手柄', () => {
 
     emit('pointerover');
     vm.hide();
-    vm.show({ x: 0, y: 0, width: 100, height: 50 }, 1, 0, false);
     circle.mockClear();
     vm.show({ x: 0, y: 0, width: 100, height: 50 }, 1, 0, false);
-    expect(circle.mock.calls.map((c) => c[2] as number)).toEqual(
+    const radii = circle.mock.calls.map((c) => c[2] as number);
+    expect(radii).not.toContain(HANDLE_HOVER_RADIUS);
+    expect(radii).toEqual(
       expect.arrayContaining([HANDLE_RADIUS, HANDLE_RADIUS + HANDLE_SHADOW_EXTRA]),
     );
+  });
+
+  it('悬停/移出四边热区：不画圆点且 hitArea 仍为 Rectangle', () => {
+    const circle = vi.spyOn(Graphics.prototype, 'circle');
+    const { vm } = makeVm();
+    const edgeZones = (vm as unknown as { edgeZones: Map<string, Graphics> }).edgeZones;
+    const north = edgeZones.get('n')!;
+    expect(north.hitArea).toBeInstanceOf(Rectangle);
+    const emit = (event: string): void =>
+      (north as unknown as { emit(e: string): void }).emit(event);
+
+    circle.mockClear();
+    emit('pointerover');
+    emit('pointerout');
+    expect(circle).not.toHaveBeenCalled();
+    expect(north.hitArea).toBeInstanceOf(Rectangle);
+    expect(north.hitArea).not.toBeInstanceOf(Circle);
   });
 });
