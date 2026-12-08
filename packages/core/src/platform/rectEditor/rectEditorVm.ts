@@ -1,16 +1,25 @@
-import { Container, FederatedPointerEvent, Graphics, Rectangle } from 'pixi.js';
+import { Circle, Container, FederatedPointerEvent, Graphics, Rectangle } from 'pixi.js';
 import { markRender } from '../../common/render';
 import type { IRect } from '../../common/geometry';
 import type { HandleDir } from './resizeMath';
 import { rotatePointAround, rotatedRectCorners } from './rotateMath';
+import { ResizeSizeBadge, type IResizeSizeBadgeState } from './resizeSizeBadge';
+import {
+  HANDLE_FILL,
+  HANDLE_HIT_RADIUS,
+  HANDLE_HOVER_RADIUS,
+  HANDLE_RADIUS,
+  HANDLE_SHADOW_ALPHA,
+  HANDLE_SHADOW_COLOR,
+  HANDLE_SHADOW_EXTRA,
+  HANDLE_SHADOW_OFFSET_Y,
+  HANDLE_STROKE_WIDTH,
+  SELECTION_COLOR,
+  SELECTION_LINE_WIDTH,
+} from '../../common/selectionStyle';
 
-import { SELECTION_COLOR, HANDLE_FILL } from '../../common/selectionStyle';
-
-const BORDER = SELECTION_COLOR;
 const HANDLE_COLOR = HANDLE_FILL;
 const HANDLE_BORDER = SELECTION_COLOR;
-const HANDLE_SIZE = 8; // 屏幕像素
-const BORDER_WIDTH = 1.5;
 
 /** 四角可见抓手的方向集（边中点抓手不做——边上 hover 热区即可拉伸，视觉更干净） */
 const CORNERS: HandleDir[] = ['nw', 'ne', 'se', 'sw'];
@@ -67,6 +76,8 @@ export class RectEditorVm {
   private handles = new Map<HandleDir, Graphics>();
   private edgeZones = new Map<HandleDir, Graphics>();
   private rotateDot = new Graphics();
+  private hoveredDir: HandleDir | null = null;
+  private readonly badge: ResizeSizeBadge;
 
   onHandleDown:
     ((dir: HandleDir, worldX: number, worldY: number, pointerId?: number) => void) | null = null;
@@ -88,6 +99,18 @@ export class RectEditorVm {
         this.captureGesturePointer(e);
         const p = this.root.toLocal(e.global);
         this.onHandleDown?.(dir, p.x, p.y, e.pointerId);
+      });
+      g.on('pointerover', () => {
+        if (this.hoveredDir === dir) return;
+        this.hoveredDir = dir;
+        this.drawCornerHandle(dir, g);
+        markRender();
+      });
+      g.on('pointerout', () => {
+        if (this.hoveredDir !== dir) return;
+        this.hoveredDir = null;
+        this.drawCornerHandle(dir, g);
+        markRender();
       });
     };
     // 热区先加入（层级在下），四角手柄后加入——pixi 命中测试从最上层子元素开始，
@@ -116,6 +139,7 @@ export class RectEditorVm {
       this.onRotateDown?.(p.x, p.y, e.pointerId);
     });
     this.root.addChild(this.rotateDot);
+    this.badge = new ResizeSizeBadge(this.root);
     parent.addChild(this.root);
   }
 
@@ -183,8 +207,24 @@ export class RectEditorVm {
   hide(): void {
     this.rect = null;
     this.rotation = 0;
+    this.hoveredDir = null;
+    this.badge.hide();
     this.root.visible = false;
     markRender();
+  }
+
+  /** 缩放期尺寸胶囊：Service 在 startResize / move 调用，up/cancel/hide 隐藏 */
+  showSizeBadge(rect: IRect, scale: number, rotation = 0): void {
+    this.badge.show(rect, scale, rotation);
+  }
+
+  hideSizeBadge(): void {
+    this.badge.hide();
+  }
+
+  /** dev 调试：尺寸胶囊状态（隐藏时 null） */
+  get debugSizeBadge(): IResizeSizeBadgeState | null {
+    return this.badge.state;
   }
 
   /** 旋转柄位置：nw 角外斜向 45°（用户拍板——原 n 边中点正上方与
@@ -208,7 +248,6 @@ export class RectEditorVm {
     const r = this.rect;
     const s = this.scale;
     const th = this.rotation;
-    const center = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 
     // 边框：θ≠0 画旋转四边形（docs/03-render-and-interaction/selection-and-transform.md——框随手柄一起转）
     this.border.clear();
@@ -223,19 +262,9 @@ export class RectEditorVm {
         .lineTo(c3.x, c3.y)
         .closePath();
     }
-    this.border.stroke({ width: BORDER_WIDTH / s, color: BORDER });
+    this.border.stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
 
-    const hs = HANDLE_SIZE / s;
-    for (const [dir, h] of this.handles) {
-      const local = HANDLE_POSITIONS[dir](r);
-      const p = th === 0 ? local : rotatePointAround(local, center, th);
-      h.clear();
-      h.rect(p.x - hs / 2, p.y - hs / 2, hs, hs)
-        .fill({ color: HANDLE_COLOR })
-        .stroke({ width: 1 / s, color: HANDLE_BORDER });
-      // θ≠0 光标量化 8 向（自绘旋转光标不做——量化是零成本近似）
-      h.cursor = th === 0 ? `${dirToCursor(dir)}-resize` : `${quantizedDir(dir, th)}-resize`;
-    }
+    for (const [dir, h] of this.handles) this.drawCornerHandle(dir, h);
     // 边缘热区：hitArea 位于该 Graphics 的本地系（root 无位移 → 即世界系），
     // 沿边居中、随 redraw（选中/缩放视图变化）同步更新；θ≠0 隐藏（docs/03-render-and-interaction/selection-and-transform.md
     // 降级——旋转态只出四角，边缩放开口方向的轴对齐语义已失真）
@@ -264,15 +293,41 @@ export class RectEditorVm {
       markRender();
       return;
     }
-    // 旋转柄：nw 角外斜向悬浮圆点（无连线，屏幕恒定尺寸/距离）
+    // 旋转柄：nw 角外斜向悬浮圆点（无连线，屏幕恒定尺寸/距离；同款轻投影）
     const rp = this.rotateHandlePos(r, th, s);
     const rs = ROTATE_DOT_RADIUS / s;
     this.rotateDot.clear();
     this.rotateDot
+      .circle(rp.x, rp.y + HANDLE_SHADOW_OFFSET_Y / s, rs + HANDLE_SHADOW_EXTRA / s)
+      .fill({ color: HANDLE_SHADOW_COLOR, alpha: HANDLE_SHADOW_ALPHA });
+    this.rotateDot
       .circle(rp.x, rp.y, rs)
       .fill({ color: HANDLE_COLOR })
-      .stroke({ width: 1 / s, color: HANDLE_BORDER });
+      .stroke({ width: HANDLE_STROKE_WIDTH / s, color: HANDLE_BORDER });
     markRender();
+  }
+
+  /** 四角圆柄：底影 + 白心蓝边 + 圆形命中区；hover 时按屏幕常量放大 */
+  private drawCornerHandle(dir: HandleDir, h: Graphics): void {
+    if (!this.rect) return;
+    const s = this.scale;
+    const th = this.rotation;
+    const r = this.rect;
+    const local = HANDLE_POSITIONS[dir](r);
+    const center = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    const p = th === 0 ? local : rotatePointAround(local, center, th);
+    const radius = (this.hoveredDir === dir ? HANDLE_HOVER_RADIUS : HANDLE_RADIUS) / s;
+    h.clear();
+    h.circle(p.x, p.y + HANDLE_SHADOW_OFFSET_Y / s, radius + HANDLE_SHADOW_EXTRA / s).fill({
+      color: HANDLE_SHADOW_COLOR,
+      alpha: HANDLE_SHADOW_ALPHA,
+    });
+    h.circle(p.x, p.y, radius)
+      .fill({ color: HANDLE_COLOR })
+      .stroke({ width: HANDLE_STROKE_WIDTH / s, color: HANDLE_BORDER });
+    h.hitArea = new Circle(p.x, p.y, HANDLE_HIT_RADIUS / s);
+    // θ≠0 光标量化 8 向（自绘旋转光标不做——量化是零成本近似）
+    h.cursor = th === 0 ? `${dirToCursor(dir)}-resize` : `${quantizedDir(dir, th)}-resize`;
   }
 }
 

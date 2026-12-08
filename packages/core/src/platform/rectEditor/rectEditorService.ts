@@ -10,6 +10,7 @@ import type {
   IVmEngineService,
 } from '../../types';
 import { RectEditorVm } from './rectEditorVm';
+import type { IResizeSizeBadgeState } from './resizeSizeBadge';
 import { createResizeSnaps, planResize, resizeSnapsOnAxis, type HandleDir } from './resizeMath';
 import { inverseRotatePoint } from './rotateMath';
 import { RectEditorRotate, type IRectEditorRotateHost } from './rectEditorRotate';
@@ -130,6 +131,11 @@ export class RectEditorService extends Disposable {
     return this.vm.debugRect;
   }
 
+  /** dev 调试：缩放期尺寸胶囊状态（非缩放期 null） */
+  get __sizeBadge(): IResizeSizeBadgeState | null {
+    return this.vm.debugSizeBadge;
+  }
+
   /** dev 调试：旋转柄世界坐标 + 可见性（E2E 定位与入口隐藏锁用，docs/03-render-and-interaction/selection-and-transform.md） */
   get __rotateHandle(): { x: number; y: number; visible: boolean } | null {
     return this.vm.debugRotateHandle;
@@ -230,6 +236,7 @@ export class RectEditorService extends Disposable {
     // cancelGesture 单源清除）——「一次性消费」会在 blur/多指等中途事件泄掉，
     // 复窗松手仍误进编辑。up 不用 once：异指针的 up 不得偷走监听
     this.selector.suppressClickActivation = true;
+    this.vm.showSizeBadge(startBounds, this.viewport.vpScale$.value, vm.getRotation());
     this.armWindowListeners(this.onWindowMove, this.onWindowUp);
   }
 
@@ -314,6 +321,7 @@ export class RectEditorService extends Disposable {
       true,
       this.verticalOnlyOf(this.resize.vmId),
     );
+    this.vm.showSizeBadge(next, this.viewport.vpScale$.value, th);
     // 选区框实时跟随被缩放的形状（否则框冻结在旧尺寸）
     this.selector.updateSelectionFrame(next);
     this.resizeMove$.next();
@@ -326,6 +334,7 @@ export class RectEditorService extends Disposable {
     // up 即手势终止：单击激活抑制在此单源清除（stage 相位的 selector up 已
     // 早于本 window 相位读过它——顺序天然正确）
     this.selector.suppressClickActivation = false;
+    this.vm.hideSizeBadge();
     this.endWindowListeners(this.onWindowMove, this.onWindowUp);
     this.refLine.hideMatches();
     const { vmId, start, lastNext } = this.resize;
@@ -359,6 +368,7 @@ export class RectEditorService extends Disposable {
       const { vmId, start } = this.resize;
       const vm = this.vmEngine.getVmById(vmId);
       if (vm) vm.applyResizePreview(start, start); // scale 归 1 = 回到起点视觉
+      this.vm.hideSizeBadge();
       this.refLine.hideMatches();
       this.resize = null;
       // 跟随层复位（与 onWindowMove 同款通知）：快捷连接点按模型几何重排；

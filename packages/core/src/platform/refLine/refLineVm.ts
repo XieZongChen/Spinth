@@ -1,10 +1,13 @@
 import { Graphics, Container, Text } from 'pixi.js';
 import { markRender } from '../../common/render';
-import type { IRect } from '../../common/geometry';
+import type { IRefLineSegment } from './adsorber';
 import type { ISpacingGap } from './spacingGuides';
 
-const LINE_COLOR = 0xf5484d;
-const LINE_WIDTH_SCREEN = 2;
+const LINE_COLOR = 0xf43f5e;
+const LINE_WIDTH_SCREEN = 1;
+/** 局部线段两端各外延 6 屏幕 px；端标垂直于主线、每端半长 3 屏幕 px（总宽 6px） */
+const LINE_EXTEND_SCREEN = 6;
+const LINE_TICK_HALF_SCREEN = 3;
 /** 等间距徽标色（docs/03-render-and-interaction/snapping-and-refline.md 橙色系，与对齐红区分） */
 const SPACING_COLOR = 0xe8930c;
 const SPACING_TEXT_COLOR = 0xffffff;
@@ -32,23 +35,41 @@ export class RefLineVm {
   }
 
   show(
-    vPositions: number[],
-    hPositions: number[],
+    vSegments: IRefLineSegment[],
+    hSegments: IRefLineSegment[],
     gaps: ISpacingGap[],
-    vpBounds: IRect,
     scale: number,
   ): void {
-    const has = vPositions.length > 0 || hPositions.length > 0 || gaps.length > 0;
+    const has = vSegments.length > 0 || hSegments.length > 0 || gaps.length > 0;
     this.root.visible = has;
     if (!has) return;
     const lw = LINE_WIDTH_SCREEN / scale;
+    const ext = LINE_EXTEND_SCREEN / scale;
+    const tick = LINE_TICK_HALF_SCREEN / scale;
     const g = this.lineG;
     g.clear();
-    for (const x of vPositions) {
-      g.rect(x - lw / 2, vpBounds.y, lw, vpBounds.height).fill({ color: LINE_COLOR });
+    const stroke = { width: lw, color: LINE_COLOR };
+    for (const seg of vSegments) {
+      const y0 = seg.start - ext;
+      const y1 = seg.end + ext;
+      g.moveTo(seg.pos, y0).lineTo(seg.pos, y1).stroke(stroke);
+      g.moveTo(seg.pos - tick, y0)
+        .lineTo(seg.pos + tick, y0)
+        .stroke(stroke);
+      g.moveTo(seg.pos - tick, y1)
+        .lineTo(seg.pos + tick, y1)
+        .stroke(stroke);
     }
-    for (const y of hPositions) {
-      g.rect(vpBounds.x, y - lw / 2, vpBounds.width, lw).fill({ color: LINE_COLOR });
+    for (const seg of hSegments) {
+      const x0 = seg.start - ext;
+      const x1 = seg.end + ext;
+      g.moveTo(x0, seg.pos).lineTo(x1, seg.pos).stroke(stroke);
+      g.moveTo(x0, seg.pos - tick)
+        .lineTo(x0, seg.pos + tick)
+        .stroke(stroke);
+      g.moveTo(x1, seg.pos - tick)
+        .lineTo(x1, seg.pos + tick)
+        .stroke(stroke);
     }
     this.drawBadges(gaps, scale);
     markRender();

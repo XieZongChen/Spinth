@@ -41,6 +41,7 @@ export interface IDebugSnapshotDeps {
   rectEditor: {
     __editorFrame?: IRect | null;
     __rotateHandle?: { x: number; y: number; visible: boolean } | null;
+    __sizeBadge?: { text: string; x: number; y: number } | null;
   } | null;
   widgetChildrenCount: number;
   renderCount: number;
@@ -52,6 +53,10 @@ export interface IDebugSnapshotDeps {
   lineService: Record<string, unknown> | null;
   refLine: {
     __spacingGaps: Array<{ axis: string; from: number; to: number; cross: number; value: number }>;
+    __matchedSegments: {
+      v: Array<{ pos: number; start: number; end: number }>;
+      h: Array<{ pos: number; start: number; end: number }>;
+    };
   } | null;
   shapeTypeOptionIds: string[];
   treeService: {
@@ -110,6 +115,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     editingWidgetId: d.editingService?.editingWidgetId ?? null,
     editorFrame: d.rectEditor?.__editorFrame ?? null,
     rotateHandle: d.rectEditor?.__rotateHandle ?? null,
+    sizeBadge: d.rectEditor?.__sizeBadge ?? null,
     textRender: d.textRender?.stats ?? { registered: 0, snapshot: 0, text: 0 },
     culledCount: d.culling?.culledCount ?? 0,
     selectedIds: [...(d.selector?.selected$.value ?? [])],
@@ -118,6 +124,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     eraserRadius: d.eraserService?.currentRadiusPx ?? 10,
     lineAnchors: d.lineService?.anchorHoverDebug ?? null,
     spacingGaps: d.refLine?.__spacingGaps ?? [],
+    refLineSegments: d.refLine?.__matchedSegments ?? { v: [], h: [] },
     shapeTypeOptions: d.shapeTypeOptionIds,
     lineAnchorActive: d.lineService?.anchorActiveDebug ?? null,
     linePreview: d.lineService?.previewFollowDebug ?? null,

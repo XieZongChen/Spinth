@@ -9,8 +9,10 @@ import type {
 } from '../../types';
 import {
   buildRefLines,
+  computeRefLineSegments,
   snapRect,
   snapResize,
+  type IRefLineSegment,
   type IRefLineSet,
   type ISnapResult,
   type IStickyRefLines,
@@ -39,6 +41,8 @@ export class RefLineService extends Disposable {
   private referenceRects: IRect[] = [];
   /** 最近一次等间距命中（徽标数据；E2E 探针消费） */
   private lastGaps: ISpacingGap[] = [];
+  /** 最近一次实际绘制的对齐线局部跨度（E2E 探针/调试） */
+  private lastSegments: { v: IRefLineSegment[]; h: IRefLineSegment[] } = { v: [], h: [] };
   /** 粘滞会话状态：上一帧命中线（docs/03-render-and-interaction/snapping-and-refline.md）。Service 持有、显式传参给纯函数，
    *  纯函数保持幂等（docs/03-render-and-interaction/selection-and-transform.md 规则 3）；hideMatches / 深缩放跳过时清空 */
   private sticky: IStickyRefLines = { v: [], h: [] };
@@ -80,6 +84,7 @@ export class RefLineService extends Disposable {
     this.lastGaps = [];
     if (threshold === null) {
       this.sticky = { v: [], h: [] };
+      this.lastSegments = { v: [], h: [] };
       return { dx, dy, matchedV: [], matchedH: [] };
     }
     this.rebuildIfDirty();
@@ -114,17 +119,39 @@ export class RefLineService extends Disposable {
       ...(alignWinsH ? [] : spacing.gaps.filter((g) => g.axis === 'y')),
     ];
     this.lastGaps = gaps;
+    // 绘制跨度必须基于最终输出位移（一轴等距、另一轴对齐时正交跨度也要贴合实际位置）
+    const target = {
+      x: initialRect.x + outDx,
+      y: initialRect.y + outDy,
+      width: initialRect.width,
+      height: initialRect.height,
+    };
+    const vSegments =
+      !freeV && alignWinsV
+        ? computeRefLineSegments(
+            align.matchedV,
+            this.refLines.v,
+            target.y,
+            target.y + target.height,
+          )
+        : [];
+    const hSegments = alignWinsH
+      ? computeRefLineSegments(align.matchedH, this.refLines.h, target.x, target.x + target.width)
+      : [];
+    this.lastSegments = { v: vSegments, h: hSegments };
     const result: ISnapResult = {
       dx: outDx,
       dy: outDy,
       matchedV: alignWinsV ? align.matchedV : [],
       matchedH: alignWinsH ? align.matchedH : [],
+      matchedVSegments: vSegments,
+      matchedHSegments: hSegments,
       // 等间距让位轴（docs/04-widgets-and-diagrams/flowchart.md）：消费方（selectorDragOps
       // 网格量化）凭此跳过该轴——否则 matchedV/H 为空会被误判「未命中参考线」
       spacingV: !freeV && !alignWinsV && spacing.gaps.some((g) => g.axis === 'x'),
       spacingH: !alignWinsH && spacing.gaps.some((g) => g.axis === 'y'),
     };
-    this.drawMatches(result.matchedV, result.matchedH, gaps);
+    this.drawMatches(vSegments, hSegments, gaps);
     return result;
   }
 
@@ -133,13 +160,34 @@ export class RefLineService extends Disposable {
     return this.lastGaps;
   }
 
-  /** 缩放吸附：只吸附被拖动的边 */
-  snapForResize(rect: IRect, dir: string): { rect: IRect; matchedV: number[]; matchedH: number[] } {
+  /** dev/E2E：最近一次实际绘制的对齐线局部跨度 */
+  get __matchedSegments(): { v: IRefLineSegment[]; h: IRefLineSegment[] } {
+    return this.lastSegments;
+  }
+
+  /** 缩放吸附：只吸附被拖动的边；局部跨度直接取纯函数输出 */
+  snapForResize(
+    rect: IRect,
+    dir: string,
+  ): {
+    rect: IRect;
+    matchedV: number[];
+    matchedH: number[];
+    matchedVSegments?: IRefLineSegment[];
+    matchedHSegments?: IRefLineSegment[];
+  } {
     const threshold = this.currentThreshold();
-    if (threshold === null) return { rect, matchedV: [], matchedH: [] };
+    if (threshold === null) {
+      this.lastSegments = { v: [], h: [] };
+      return { rect, matchedV: [], matchedH: [] };
+    }
     this.rebuildIfDirty();
     const result = snapResize(rect, dir, this.refLines, threshold);
-    this.drawMatches(result.matchedV, result.matchedH, []);
+    this.lastSegments = {
+      v: result.matchedVSegments ?? [],
+      h: result.matchedHSegments ?? [],
+    };
+    this.drawMatches(this.lastSegments.v, this.lastSegments.h, []);
     return result;
   }
 
@@ -151,22 +199,21 @@ export class RefLineService extends Disposable {
 
   hideMatches(): void {
     this.lastGaps = [];
+    this.lastSegments = { v: [], h: [] };
     this.sticky = { v: [], h: [] };
     this.vm.hide();
   }
 
-  private drawMatches(matchedV: number[], matchedH: number[], gaps: ISpacingGap[]): void {
-    if (matchedV.length === 0 && matchedH.length === 0 && gaps.length === 0) {
+  private drawMatches(
+    vSegments: IRefLineSegment[],
+    hSegments: IRefLineSegment[],
+    gaps: ISpacingGap[],
+  ): void {
+    if (vSegments.length === 0 && hSegments.length === 0 && gaps.length === 0) {
       this.vm.hide();
       return;
     }
-    this.vm.show(
-      matchedV,
-      matchedH,
-      gaps,
-      this.viewport.vpBounds$.value,
-      this.viewport.vpScale$.value,
-    );
+    this.vm.show(vSegments, hSegments, gaps, this.viewport.vpScale$.value);
   }
 
   /** 可视区内参照物（剔除选中集）→ 6 线集（docs/03-render-and-interaction/snapping-and-refline.md；

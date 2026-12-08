@@ -16,6 +16,17 @@ export type RefLineKind = 'edge' | 'center';
 export interface IRefLineDef {
   pos: number;
   kind: RefLineKind;
+  /** 该参照线在正交轴上的覆盖区间（竖线 = y 区间，横线 = x 区间）；
+   *  可选字段保持既有手写字面量测试兼容 */
+  spanStart?: number;
+  spanEnd?: number;
+}
+
+/** 对齐命中线的局部绘制段（世界坐标，未含两端 6/scale 外延） */
+export interface IRefLineSegment {
+  pos: number;
+  start: number;
+  end: number;
 }
 
 export interface IRefLineSet {
@@ -43,16 +54,34 @@ const DIRECTION_DEAD_ZONE_RATIO = 1 / 3;
 export function buildRefLines(rects: IRect[]): IRefLineSet {
   const vMap = new Map<string, IRefLineDef>();
   const hMap = new Map<string, IRefLineDef>();
-  const push = (map: Map<string, IRefLineDef>, pos: number, kind: RefLineKind): void => {
-    map.set(refLineKey({ pos, kind }), { pos, kind });
+  const push = (
+    map: Map<string, IRefLineDef>,
+    pos: number,
+    kind: RefLineKind,
+    spanStart: number,
+    spanEnd: number,
+  ): void => {
+    const key = refLineKey({ pos, kind });
+    const existing = map.get(key);
+    if (existing) {
+      // 同坐标共线去重：区间取并集，local 线覆盖所有参与参照物
+      existing.spanStart = Math.min(existing.spanStart ?? spanStart, spanStart);
+      existing.spanEnd = Math.max(existing.spanEnd ?? spanEnd, spanEnd);
+      return;
+    }
+    map.set(key, { pos, kind, spanStart, spanEnd });
   };
   for (const r of rects) {
-    push(vMap, r.x, 'edge');
-    push(vMap, r.x + r.width / 2, 'center');
-    push(vMap, r.x + r.width, 'edge');
-    push(hMap, r.y, 'edge');
-    push(hMap, r.y + r.height / 2, 'center');
-    push(hMap, r.y + r.height, 'edge');
+    const y0 = r.y;
+    const y1 = r.y + r.height;
+    const x0 = r.x;
+    const x1 = r.x + r.width;
+    push(vMap, r.x, 'edge', y0, y1);
+    push(vMap, r.x + r.width / 2, 'center', y0, y1);
+    push(vMap, r.x + r.width, 'edge', y0, y1);
+    push(hMap, r.y, 'edge', x0, x1);
+    push(hMap, r.y + r.height / 2, 'center', x0, x1);
+    push(hMap, r.y + r.height, 'edge', x0, x1);
   }
   return { v: [...vMap.values()], h: [...hMap.values()] };
 }
@@ -66,6 +95,9 @@ export interface ISnapResult {
   /** 命中线完整定义（kind+pos），调用方回写粘滞状态用 */
   matchedVDefs?: IRefLineDef[];
   matchedHDefs?: IRefLineDef[];
+  /** 命中线的局部绘制段（吸附修正后目标矩形的正交跨度） */
+  matchedVSegments?: IRefLineSegment[];
+  matchedHSegments?: IRefLineSegment[];
   /** 该轴由等间距吸附定值（无对齐命中但有等距解）——网格量化须让位
    *  （docs/04-widgets-and-diagrams/flowchart.md「参考线先、网格后」含等间距） */
   spacingV?: boolean;
@@ -123,7 +155,34 @@ function snapAxis(
     }
   }
   if (!best) return { delta: 0, matched: [], matchedDefs: [] };
-  return { delta: best.dist, matched: [best.ref.pos], matchedDefs: [best.ref] };
+  // sticky 只需要 pos/kind 身份；span 由 computeRefLineSegments 从完整 refs 取
+  const def = { pos: best.ref.pos, kind: best.ref.kind };
+  return { delta: best.dist, matched: [best.ref.pos], matchedDefs: [def] };
+}
+
+/**
+ * 命中坐标 → 局部绘制段：以吸附修正后目标矩形的正交轴区间为初始跨度，
+ * 并入所有同坐标参照线（含同坐标 edge/center 共线）的 span 并集。
+ */
+export function computeRefLineSegments(
+  positions: number[],
+  refs: IRefLineDef[],
+  targetStart: number,
+  targetEnd: number,
+): IRefLineSegment[] {
+  const out: IRefLineSegment[] = [];
+  for (const pos of positions) {
+    let start = targetStart;
+    let end = targetEnd;
+    for (const ref of refs) {
+      if (Math.abs(ref.pos - pos) >= 1e-3) continue;
+      if (ref.spanStart === undefined || ref.spanEnd === undefined) continue;
+      start = Math.min(start, ref.spanStart);
+      end = Math.max(end, ref.spanEnd);
+    }
+    out.push({ pos, start, end });
+  }
+  return out;
 }
 
 /** 拖拽吸附：对期望位移 (dx,dy) 修正，命中线供绘制；sticky 为上一帧命中线（可选） */
@@ -140,6 +199,12 @@ export function snapRect(
   const stickyH = sticky && sticky.h.length > 0 ? new Set(sticky.h.map(refLineKey)) : undefined;
   const sx = snapAxis(V_EDGES, rect, dx, refs.v, threshold, stickyV);
   const sy = snapAxis(H_EDGES, rect, dy, refs.h, threshold, stickyH);
+  const snapped = {
+    x: rect.x + dx + sx.delta,
+    y: rect.y + dy + sy.delta,
+    width: rect.width,
+    height: rect.height,
+  };
   return {
     dx: dx + sx.delta,
     dy: dy + sy.delta,
@@ -147,6 +212,18 @@ export function snapRect(
     matchedH: sy.matched,
     matchedVDefs: sx.matchedDefs,
     matchedHDefs: sy.matchedDefs,
+    matchedVSegments: computeRefLineSegments(
+      sx.matched,
+      refs.v,
+      snapped.y,
+      snapped.y + snapped.height,
+    ),
+    matchedHSegments: computeRefLineSegments(
+      sy.matched,
+      refs.h,
+      snapped.x,
+      snapped.x + snapped.width,
+    ),
   };
 }
 
@@ -162,7 +239,13 @@ export function snapResize(
   refs: IRefLineSet,
   threshold: number,
   minSize = 8,
-): { rect: IRect; matchedV: number[]; matchedH: number[] } {
+): {
+  rect: IRect;
+  matchedV: number[];
+  matchedH: number[];
+  matchedVSegments?: IRefLineSegment[];
+  matchedHSegments?: IRefLineSegment[];
+} {
   const out = { ...rect };
   const matchedV: number[] = [];
   const matchedH: number[] = [];
@@ -215,5 +298,11 @@ export function snapResize(
       out.height = snap - top;
     }
   }
-  return { rect: out, matchedV, matchedH };
+  return {
+    rect: out,
+    matchedV,
+    matchedH,
+    matchedVSegments: computeRefLineSegments(matchedV, refs.v, out.y, out.y + out.height),
+    matchedHSegments: computeRefLineSegments(matchedH, refs.h, out.x, out.x + out.width),
+  };
 }
