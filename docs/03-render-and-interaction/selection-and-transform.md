@@ -13,12 +13,12 @@
 
 ## 2. 选中体系与悬停轮廓
 
-选中状态唯一权威源为 `SelectorService.selected$`（有序 widget id 数组）。同一元素任何时刻仅展示一层选中视觉，主题功能蓝 `#2878ff` 与常量统一来自 `common/selectionStyle.ts`。
+选中状态唯一权威源为 `SelectorService.selected$`（有序 widget id 数组）。同一元素任何时刻仅展示一层选中视觉，主题功能蓝 `#2878ff`、1.5px 屏幕恒定边框、2px 微圆角与零内部填充统一来自 `common/selectionStyle.ts`。
 
 | 组件           | 职责                                         | 触发条件                      |
 | -------------- | -------------------------------------------- | ----------------------------- |
 | `SelectorVm`   | 空白处拖出的框选橡皮筋（半透明填充）         | `cursor` 模式空白处按下拖拽   |
-| `SelectionVm`  | 选区外框或自定义轮廓（可拖动）               | 单选或多选（单选连线不画框）  |
+| `SelectionVm`  | 1.5px 选区外框或自定义轮廓（无内部填充）     | 单选或多选（单选连线不画框）  |
 | `HoverVm`      | 未选中图元的 1px 悬停轮廓（零填充）          | `cursor` 模式指针命中未选中件 |
 | `RectEditorVm` | 单选边框 + 四角缩放手柄 + 四边不可见缩放热区 | 单选可缩放控件                |
 | `RangeVm`      | 协同远端用户选中框（单机不启用）             | 协同 awareness                |
@@ -29,6 +29,7 @@
 - **容器命中与框选**：`FRAME` 仅在「标题带 ∪ 边框环（屏宽 8px 折算世界值上限 32）」命中，内部空白清选区；框选时容器必须**完全包含**才入选，且入选容器的子元素从选区结果剔除。
 - **树形图选中**：`selected$` 仍为树 widget id，节点级选中与框选由 `TreeService` 焦点体系承载。
 - **手柄手势抑制单击编辑**：`RectEditor` 手柄按下时设置单击抑制并执行 `setPointerCapture`，仅匹配手势指针的 `pointerup / pointercancel / lostpointercapture / cancelGesture` 才终止手势并清除抑制，防止缩放松手误触发文本编辑。
+- **选中框与手柄视觉**：选区框 `1.5px` 功能蓝（`/ vpScale` 屏幕恒定）、`2px` 微圆角、零内部填充；框选橡皮筋保留 `8%` 淡蓝填充与 `0.6` 半透明蓝边。`RectEditorVm` 四角手柄为 `4.5px` 半径白心蓝边圆（hover 放大至 `5.5px`）、`7px` 圆形命中区，底影为纯 Graphics 半透明偏移圆（零 Filter）。缩放手势期间在选区底边中点下方 `10 / vpScale` 显示 `W × H` 蓝色胶囊，旋转态取世界 AABB 底边中点；松手、取消或隐藏立即消失，普通选中静止与拖拽移动不显示。
 - **悬停轮廓**：`HoverVm` 挂在 `optionLayer` 最低层（`eventMode = 'none'`），线宽 `1 / vpScale`（屏幕恒定 1px）、复用 `SELECTION_COLOR`、`alpha 0.65`、零内部填充。命中取 `vmEngine.getVmByPoint` 最顶层；命中件已在 `selected$`、类型为 `LINE`（不画 bbox）或无命中时隐藏。`getSelectionOutline()` 返回 ≥3 点多边形时画该轮廓（如 `LIFELINE`），否则按 `getLocalRect() + root.rotation` 绘制：θ=0 画圆角矩形，θ≠0 用 `rotatedRectCorners` 画旋转四边形。仅在 `cursor` 模式、可写、非拖拽/框选、非缩放/旋转手势（`rectEditor.isResizing`）、无编辑会话且非视口平移时生效；指针离开画布、切工具、只读、进入编辑、按下或开始视口平移立即隐藏；`vpScale$` 变化时按最近指针位置重绘以保持 1px 屏幕线宽；同 id 同几何短路，不重复触发 `markRender()`。
 
 ## 3. 拖拽、起拖阻尼与单击创建容差
