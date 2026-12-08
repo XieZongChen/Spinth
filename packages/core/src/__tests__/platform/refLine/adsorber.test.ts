@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildRefLines,
+  computeRefLineSegments,
   snapRect,
   snapResize,
   type IStickyRefLines,
@@ -21,6 +22,41 @@ describe('buildRefLines（docs/03-render-and-interaction/snapping-and-refline.md
     const refs = buildRefLines([{ x: 0, y: 0, width: 100, height: 100 }]);
     expect(refs.v.find((l) => l.pos === 0)?.kind).toBe('edge');
     expect(refs.v.find((l) => l.pos === 50)?.kind).toBe('center');
+  });
+
+  it('同坐标共线去重：span 取参与参照矩形的并集', () => {
+    const refs = buildRefLines([
+      { x: 100, y: 0, width: 50, height: 20 },
+      { x: 100, y: 100, width: 50, height: 30 },
+    ]);
+    const left = refs.v.find((l) => l.pos === 100 && l.kind === 'edge')!;
+    expect(left.spanStart).toBe(0);
+    expect(left.spanEnd).toBe(130);
+  });
+});
+
+describe('对齐参考线局部跨度（docs/03-render-and-interaction/snapping-and-refline.md）', () => {
+  it('computeRefLineSegments：同坐标 edge/center 的 span 全部并入', () => {
+    const refs = [
+      { pos: 50, kind: 'edge' as const, spanStart: 100, spanEnd: 120 },
+      { pos: 50, kind: 'center' as const, spanStart: 0, spanEnd: 200 },
+    ];
+    expect(computeRefLineSegments([50], refs, 80, 90)).toEqual([{ pos: 50, start: 0, end: 200 }]);
+  });
+
+  it('snapRect 的局部段用吸附修正后的目标正交区间，不贯穿视口', () => {
+    const refs = buildRefLines([{ x: 100, y: 100, width: 50, height: 50 }]);
+    const r = snapRect({ x: 0, y: 80, width: 50, height: 50 }, 96, 0, refs, 6);
+    expect(r.matchedV).toEqual([100]);
+    // y 轴也发生中心→边吸附（105→100，snapped y=75），跨度用修正后目标
+    expect(r.matchedVSegments).toEqual([{ pos: 100, start: 75, end: 150 }]);
+  });
+
+  it('snapResize 的局部段用吸附后的输出矩形正交区间', () => {
+    const refs = buildRefLines([{ x: 300, y: 300, width: 100, height: 50 }]);
+    const out = snapResize({ x: 0, y: 300, width: 297, height: 50 }, 'e', refs, 6);
+    expect(out.rect.width).toBe(300);
+    expect(out.matchedVSegments).toEqual([{ pos: 300, start: 300, end: 350 }]);
   });
 });
 

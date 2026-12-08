@@ -121,6 +121,35 @@ describe('RectEditor 缩放编排（docs/06-engineering/testing-and-visual.md �
     expect(h.stopCapturing).toHaveBeenCalled();
   });
 
+  it('缩放尺寸胶囊：start 显示初始尺寸、move 实时更新、up 隐藏', () => {
+    const h = makeHarness();
+    h.selected$.next(['w1']);
+    expect(h.svc.__sizeBadge).toBeNull();
+
+    (
+      h.svc as unknown as { vm: { onHandleDown: (d: string, x: number, y: number) => void } }
+    ).vm.onHandleDown('se', 150, 150);
+    expect(h.svc.__sizeBadge).toEqual({ text: '50 × 50', x: 125, y: 160 });
+
+    h.fireMove(180, 170);
+    expect(h.svc.__sizeBadge).toEqual({ text: '80 × 70', x: 140, y: 180 });
+
+    h.fireUp();
+    expect(h.svc.__sizeBadge).toBeNull();
+  });
+
+  it('取消缩放手势立即隐藏尺寸胶囊', () => {
+    const h = makeHarness();
+    h.selected$.next(['w1']);
+    (
+      h.svc as unknown as { vm: { onHandleDown: (d: string, x: number, y: number) => void } }
+    ).vm.onHandleDown('se', 150, 150);
+    h.fireMove(180, 170);
+    expect(h.svc.__sizeBadge).not.toBeNull();
+    h.fireCancelId(1);
+    expect(h.svc.__sizeBadge).toBeNull();
+  });
+
   it('多帧拖拽：落库只看最后一帧（中间帧全部被 lastNext 覆盖）', () => {
     const h = makeHarness();
     h.selected$.next(['w1']);

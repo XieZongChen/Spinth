@@ -126,6 +126,21 @@ describe('refLineService 粘滞生命周期（docs/03-render-and-interaction/sna
   });
 });
 
+describe('refLineService 局部参考线跨度', () => {
+  it('拖拽对齐产出局部跨度探针；hideMatches 清空', () => {
+    const { svc } = createService([
+      { id: 'ref', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },
+    ]);
+    const r = svc.snapForDrag({ x: 0, y: 80, width: 50, height: 50 }, 96, 0);
+    expect(r.matchedV).toEqual([100]);
+    expect(svc.__matchedSegments.v).toEqual([{ pos: 100, start: 75, end: 150 }]);
+    expect(svc.__matchedSegments.v[0]!.end - svc.__matchedSegments.v[0]!.start).toBeLessThan(2000);
+    svc.hideMatches();
+    expect(svc.__matchedSegments).toEqual({ v: [], h: [] });
+    svc.dispose();
+  });
+});
+
 describe('refLineService 对齐/等距同轴竞争（docs/03-render-and-interaction/snapping-and-refline.md 偏差最小者胜）', () => {
   // 等距命中会画徽标（PIXI Text 测量依赖 DOM canvas）——node 环境先桩掉
   beforeAll(stubPixiCanvasDocument);

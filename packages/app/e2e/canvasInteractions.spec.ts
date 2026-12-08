@@ -14,6 +14,11 @@ interface IProbe {
   vmStates: Array<Record<string, unknown>>;
   hoveredId: string | null;
   editingWidgetId: string | null;
+  sizeBadge: { text: string; x: number; y: number } | null;
+  refLineSegments: {
+    v: Array<{ pos: number; start: number; end: number }>;
+    h: Array<{ pos: number; start: number; end: number }>;
+  };
 }
 
 interface ShapeSnap {
@@ -43,6 +48,8 @@ async function probe(page: Page): Promise<IProbe> {
       vmStates: d.vmStates,
       hoveredId: d.hoveredId ?? null,
       editingWidgetId: d.editingWidgetId ?? null,
+      sizeBadge: d.sizeBadge ?? null,
+      refLineSegments: d.refLineSegments ?? { v: [], h: [] },
     };
   });
 }
@@ -371,6 +378,52 @@ test('中键拖拽平移视口（只读无关的视图导航）', async ({ page 
   expect(Math.abs(before.x - after.x - 120)).toBeLessThan(2);
   expect(Math.abs(before.y - after.y - 80)).toBeLessThan(2);
   expect(after.width).toBeCloseTo(before.width, 1);
+});
+
+test('缩放实时 W × H 尺寸胶囊：按下显示、move 更新、松手隐藏且落库一致', async ({ page }) => {
+  await openBoard(page, `e2e-ci-size-badge-${Date.now()}`);
+  const a = await createRect(page, 450, 300);
+  expect((await probe(page)).sizeBadge).toBeNull();
+
+  const se = await screenOf(page, a.x + a.width, a.y + a.height);
+  await page.mouse.move(se.x, se.y);
+  await page.mouse.down();
+  await page.mouse.move(se.x + 40, se.y + 30, { steps: 6 });
+
+  await expect.poll(async () => (await probe(page)).sizeBadge?.text).toBe('160 × 110');
+  const mid = await probe(page);
+  expect(mid.sizeBadge!.x).toBeCloseTo(a.x + 80, 0);
+  expect(mid.sizeBadge!.y).toBeCloseTo(a.y + 110 + 10, 0);
+
+  await page.mouse.up();
+  await expect.poll(async () => (await probe(page)).sizeBadge).toBeNull();
+  const after = shapeById(await probe(page), a.id);
+  expect(after.width).toBeCloseTo(160, 0);
+  expect(after.height).toBeCloseTo(110, 0);
+});
+
+test('局部智能参考线：拖动对齐时跨度覆盖两形状联合区间，松手清空', async ({ page }) => {
+  await openBoard(page, `e2e-ci-refspan-${Date.now()}`);
+  const a = await createRect(page, 450, 300);
+  const b = await createRect(page, 800, 400);
+  const bc = await screenOf(page, b.x + b.width / 2, b.y + b.height / 2);
+
+  await page.mouse.move(bc.x, bc.y);
+  await page.mouse.down();
+  await page.mouse.move(bc.x, bc.y - 100, { steps: 8 });
+  await page.waitForTimeout(150);
+
+  const mid = await probe(page);
+  const seg = mid.refLineSegments.h.find((s) => Math.abs(s.pos - a.y) < 1.5);
+  expect(seg).toBeDefined();
+  expect(seg!.start).toBeCloseTo(a.x, 0);
+  expect(seg!.end).toBeCloseTo(b.x + b.width, 0);
+  const vp = await vpBounds(page);
+  expect(seg!.end - seg!.start).toBeLessThan(vp.width);
+
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  expect((await probe(page)).refLineSegments).toEqual({ v: [], h: [] });
 });
 
 test('空格临时平移：不改 cursorMode、不移动元素、工具坞激活态与选区保持', async ({ page }) => {
