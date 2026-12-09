@@ -26,7 +26,8 @@ Canvas 无法原生承载 IME、选区与光标编辑，而 DOM 编辑器无法�
 ### 2.3 两级文字渲染与主题化
 
 - **两级 LOD 渲染**：默认渲染低清快照纹理（`resolution = max(1, MIN_TEXT_LINE_HEIGHT / lineHeight) × dpr`）；当控件与视口相交且 `lineHeight × vpScale > 10px` 时自动升级为真实 PIXI 文本树（`buildTextTree`，`resolution = scale × dpr`，下划线手绘 `Graphics` 细线）。屏内缩放分辨率漂移超过 10% 才原地更新，不重建树；切换快照时连同 `textureSource` 一起销毁防 GPU 泄漏。
-- **per-实例排版（`TypoFields`）**：全部 optional 零迁移——`TEXT` / `STICKY` / `SHAPE` 含 `fontSize / textColor / align / lineHeight`（`SHAPE` 默认居中），`LINE` 含 `fontSize / textColor`（恒居中）；解析由 `resolve*TextStyle` / `editStyleOf` 同源合并「实例 override → 控件默认」。
+- **per-实例排版（`TypoFields`）**：全部 optional 零迁移——`TEXT` / `STICKY` / `SHAPE` 含 `fontSize / textColor / align / lineHeight / fontFamily`（`SHAPE` 默认居中），`LINE` 含 `fontSize / textColor`（恒居中）。`fontFamily` 取 `sans / mono / hand`，缺省 `sans`；解析由 `resolve*TextStyle` / `editStyleOf` 同源合并「实例 override → 控件默认」。
+- **画布字体单一源**：`common/font.ts` 的 `CANVAS_FONT_SANS / MONO / HAND` 同时供 PIXI 渲染、Canvas `measureText`、TipTap 编辑器与 Plain 编辑器消费；字体切换会触发文本重排（`autoHeight` 重新撑高），当前编辑会话也会实时重放 font-family。
 - **主题默认色**：`TEXT`、`LINE`、无填充 `SHAPE`、`actor` 生命线及未着色 `SYMBOL` 默认文字色随浅/深主题切换（`setTheme → setTextTheme + vmEngine.refreshAll()`）；实色 `STICKY` / `SHAPE` 与显式 `textColor` 优先固定，不随主题反转。
 
 ## 3. DOM–画布对齐与统一编辑会话（`EditingService`）
