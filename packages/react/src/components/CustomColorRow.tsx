@@ -1,0 +1,89 @@
+import { useEffect, useState, type KeyboardEvent } from 'react';
+
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+
+export function isHexColor(value: string): boolean {
+  return HEX6.test(value);
+}
+
+function normalizeHex(raw: string): string | null {
+  const trimmed = raw.trim();
+  const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  return HEX6.test(withHash) ? withHash.toLowerCase() : null;
+}
+
+/** 轻量自定义取色行：原生取色器 + hex 输入 + 确认；非法草稿不写回。 */
+export function CustomColorRow({
+  value,
+  onPick,
+}: {
+  value: string;
+  onPick: (hex: string) => void;
+}) {
+  const [draft, setDraft] = useState(isHexColor(value) ? value.toLowerCase() : '');
+
+  useEffect(() => {
+    setDraft(isHexColor(value) ? value.toLowerCase() : '');
+  }, [value]);
+
+  const commit = (raw: string): void => {
+    const hex = normalizeHex(raw);
+    if (hex) onPick(hex);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      commit(draft);
+      return;
+    }
+    if (
+      e.key === 'ArrowLeft' ||
+      e.key === 'ArrowRight' ||
+      e.key === 'ArrowUp' ||
+      e.key === 'ArrowDown' ||
+      e.key === 'Home' ||
+      e.key === 'End'
+    ) {
+      // roving focus 挂在面板上；输入框内方向键必须留给光标
+      e.stopPropagation();
+    }
+  };
+
+  const valid = isHexColor(draft);
+
+  return (
+    <div className="mt-1 flex basis-full items-center gap-1 border-t border-edge pt-1.5">
+      <input
+        type="color"
+        aria-label="自定义颜色"
+        value={valid ? draft : '#000000'}
+        onChange={(e) => {
+          const hex = e.target.value.toLowerCase();
+          setDraft(hex);
+          commit(hex);
+        }}
+        className="h-7 w-7 cursor-pointer rounded border border-edge bg-transparent p-0"
+      />
+      <input
+        type="text"
+        aria-label="输入十六进制色值"
+        aria-invalid={draft.length > 0 && !valid}
+        placeholder="#RRGGBB"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={onKeyDown}
+        className="h-7 w-20 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent"
+      />
+      <button
+        type="button"
+        aria-label="确认颜色"
+        onClick={() => commit(draft)}
+        className="h-7 rounded-md px-2 text-xs font-medium text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink"
+      >
+        确定
+      </button>
+    </div>
+  );
+}

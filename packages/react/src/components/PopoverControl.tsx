@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IActionBarItem } from '@spinth/core';
 import { useRovingFocus } from '../a11y/useRovingFocus';
 import { Icon } from './Icon';
@@ -19,6 +19,12 @@ function iconNameOf(raw: string | undefined): IconName {
   return (raw ?? '') as IconName; // Icon 内有 FALLBACK 占位（schema 配错不破布局）
 }
 
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+/** 自定义取色只在面板打开时加载，避免进入首屏主 chunk */
+const CustomColorRow = lazy(() =>
+  import('./CustomColorRow').then((m) => ({ default: m.CustomColorRow })),
+);
+
 export function PopoverControl({
   item,
   onPick,
@@ -37,6 +43,8 @@ export function PopoverControl({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const current = typeof item.value === 'string' ? item.value : '';
   const curOpt = item.options?.find((o) => o.id === current);
+  const currentSwatch =
+    curOpt?.swatch ?? item.displaySwatch ?? (HEX6.test(current) ? current : undefined);
 
   // 关闭即回焦触发钮（docs/05-ui-and-platform/typography-and-a11y.md：选项/外点/Esc 三路一致——
   // 面板收起即卸载，焦点不落地会掉到 body）。
@@ -124,10 +132,10 @@ export function PopoverControl({
               : 'text-ink-2 hover:bg-surface-hover/60 hover:text-ink'
           }`}
         >
-          {(curOpt?.swatch ?? item.displaySwatch) ? (
+          {currentSwatch ? (
             <span
               className="h-3.5 w-3.5 rounded-full border border-black/10"
-              style={{ backgroundColor: curOpt?.swatch ?? item.displaySwatch }}
+              style={{ backgroundColor: currentSwatch }}
             />
           ) : curOpt?.text !== undefined ? (
             <span className="min-w-5 text-center text-xs font-semibold tabular-nums">
@@ -194,6 +202,17 @@ export function PopoverControl({
               </Tooltip>
             );
           })}
+          {item.allowCustomColor && (
+            <Suspense fallback={null}>
+              <CustomColorRow
+                value={current}
+                onPick={(hex) => {
+                  onPick(item.id, hex);
+                  closeAndRefocus();
+                }}
+              />
+            </Suspense>
+          )}
         </div>
       )}
     </div>
