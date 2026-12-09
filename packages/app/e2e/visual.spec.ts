@@ -397,8 +397,8 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
   ]) {
     await page.mouse.click(cx, cy);
     await page.waitForTimeout(150);
-    await barPick(page, '填充色', '#ffffff');
-    await barPick(page, '边框色', '#000000');
+    await barPick(page, '填充色', '纯白');
+    await barPick(page, '边框色', '纯黑');
     await barPick(page, '边框宽', '2 px');
     await page.waitForTimeout(150);
   }

@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Graphics, Text } from 'pixi.js';
-import { FrameVm, resolveFrameTitleColor } from '../../../widgets/frame/frameVm';
+import {
+  FrameVm,
+  resolveFrameBorderColor,
+  resolveFrameTitleColor,
+} from '../../../widgets/frame/frameVm';
+import { setTextTheme } from '../../../platform/textEngine/theme';
 
 /** FrameVm 渲染行为（docs/04-widgets-and-diagrams/containers-and-frames.md 编辑早退） */
 
@@ -67,6 +72,33 @@ describe('标题渲染（§3.2/§3.4）', () => {
       vm.flushUpdate();
     }).not.toThrow();
     expect(titleOf(vm)).toBeDefined();
+  });
+});
+
+describe('容器圆角与明暗边框', () => {
+  it('常规容器画 10px 圆角；默认边框随明暗主题', () => {
+    const rr = vi.spyOn(Graphics.prototype, 'roundRect');
+    const vm = new FrameVm();
+    vm.setState({ ...state });
+    vm.flushUpdate();
+    expect(rr.mock.calls.some((c) => c[4] === 10)).toBe(true);
+    expect(resolveFrameBorderColor({})).toBe('#cbd5e1');
+    setTextTheme('dark');
+    try {
+      expect(resolveFrameBorderColor({})).toBe('#475569');
+    } finally {
+      setTextTheme('light');
+    }
+    rr.mockRestore();
+  });
+
+  it('多泳道池保持直角：不调用 roundRect', () => {
+    const rr = vi.spyOn(Graphics.prototype, 'roundRect');
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'left', lanes: ['销售', '财务'] });
+    vm.flushUpdate();
+    expect(rr).not.toHaveBeenCalled();
+    rr.mockRestore();
   });
 });
 

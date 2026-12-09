@@ -109,6 +109,7 @@ describe('buildActionBarSchema 单选分支', () => {
       'borderColor',
       'borderWidth',
       'fontSize',
+      'fontFamily',
       'textColor',
       'lineHeight',
       'align',
@@ -123,6 +124,11 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(byId.fontSize?.value).toBe('16');
     expect(byId.lineHeight?.value).toBe('1.5');
     expect(byId.align?.value).toBe('center');
+    expect(byId.fontFamily?.value).toBe('sans');
+    expect(byId.fontFamily?.options?.map((o) => o.id)).toEqual(['sans', 'mono', 'hand']);
+    expect(byId.color?.allowCustomColor).toBe(true);
+    expect(byId.borderColor?.allowCustomColor).toBe(true);
+    expect(byId.textColor?.allowCustomColor).toBe(true);
   });
 
   it('SHAPE：流程图样式批三项（docs/04-widgets-and-diagrams/flowchart.md）——无填充选项/边框色板/宽度档位/缺省值', () => {
@@ -396,6 +402,7 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(sticky?.items.map((i) => i.id)).toEqual([
       'color',
       'fontSize',
+      'fontFamily',
       'textColor',
       'lineHeight',
       'align',
@@ -405,7 +412,13 @@ describe('buildActionBarSchema 单选分支', () => {
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'TEXT' }, data: {} }),
       () => 0,
     );
-    expect(text?.items.map((i) => i.id)).toEqual(['fontSize', 'textColor', 'lineHeight', 'align']);
+    expect(text?.items.map((i) => i.id)).toEqual([
+      'fontSize',
+      'fontFamily',
+      'textColor',
+      'lineHeight',
+      'align',
+    ]);
   });
 
   it('MIND_MAP：节点焦点只出分支色（value 来自 getFocusedLineColor）；根焦点空 items', () => {

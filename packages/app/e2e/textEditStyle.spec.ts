@@ -151,9 +151,65 @@ test('排版打磨（docs/03-render-and-interaction/text-and-editing.md）：文
   expect(await colorOf()).toBeUndefined(); // 默认随主题，非实例值
 
   // 色板选色（swatch 选项 aria-label = 色值本体）→ textColor 落库
-  await barPick(page, '文字颜色', '#2563eb');
+  await barPick(page, '文字颜色', '钴蓝');
   await expect.poll(colorOf, { timeout: 5_000 }).toBe('#2563eb');
   // undo：实例色回退（undefined → 默认随主题）——一个撤销单元
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(colorOf, { timeout: 5_000 }).toBeUndefined();
+});
+
+test('字体三档：ActionBar 切等宽落库 + undo 还原', async ({ page }) => {
+  const docId = `e2e-font-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  await page.keyboard.press('t');
+  const canvas = page.locator('canvas').first();
+  await canvas.click({ position: { x: 600, y: 300 } });
+  await page.keyboard.type('字体');
+  await page.keyboard.press('Escape');
+  const fontOf = () =>
+    page.evaluate(() => {
+      const s = (
+        window as unknown as {
+          __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
+        }
+      ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'TEXT');
+      return s?.fontFamily as string | undefined;
+    });
+  expect(await fontOf()).toBeUndefined();
+  await barPick(page, '字体', '等宽字体');
+  await expect.poll(fontOf, { timeout: 5_000 }).toBe('mono');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(fontOf, { timeout: 5_000 }).toBeUndefined();
+});
+
+test('自定义取色：合法 #1a2b3c 落库 + undo，非法值不写', async ({ page }) => {
+  const docId = `e2e-custom-color-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  await page.keyboard.press('t');
+  const canvas = page.locator('canvas').first();
+  await canvas.click({ position: { x: 600, y: 300 } });
+  await page.keyboard.type('自定义色');
+  await page.keyboard.press('Escape');
+  const colorOf = () =>
+    page.evaluate(() => {
+      const s = (
+        window as unknown as {
+          __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
+        }
+      ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'TEXT');
+      return s?.textColor as string | undefined;
+    });
+  const bar = page.locator('[data-spinth-action-bar]');
+  await bar.locator('button[aria-label="文字颜色"]').click();
+  const input = page.getByLabel('输入十六进制色值');
+  await input.fill('#zzz');
+  await input.press('Enter');
+  expect(await colorOf()).toBeUndefined();
+  await input.fill('#1a2b3c');
+  await input.press('Enter');
+  await expect.poll(colorOf, { timeout: 5_000 }).toBe('#1a2b3c');
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(colorOf, { timeout: 5_000 }).toBeUndefined();
 });
@@ -184,6 +240,15 @@ test('编辑中排版实时跟随（docs/03-render-and-interaction/text-and-edit
   );
   // 编辑器 DOM 换装 24px（sameTarget 重放——不重建，输入内容保持）
   await expect(editor).toHaveCSS('font-size', '24px');
+  await expect(editor).toContainText('跟随');
+  await page.evaluate(() =>
+    (
+      window as unknown as { __spinth: { updateSelectedStyle(p: Record<string, unknown>): void } }
+    ).__spinth.updateSelectedStyle({ fontFamily: 'mono' }),
+  );
+  await expect
+    .poll(async () => editor.evaluate((el) => getComputedStyle(el).fontFamily), { timeout: 5_000 })
+    .toContain('monospace');
   await expect(editor).toContainText('跟随');
 });
 

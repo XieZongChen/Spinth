@@ -367,7 +367,7 @@ test('S-9 着色：ActionBar 选色落库、撤销回主题色、刷新保真', 
   const bar = page.locator('[data-spinth-action-bar]');
   await expect(bar).toBeVisible();
   await bar.getByRole('button', { name: /颜色/ }).click();
-  await page.getByRole('menuitemradio', { name: '#dc2626' }).click();
+  await page.getByRole('menuitemradio', { name: '朱红' }).click();
   await expect.poll(async () => (await symbols(page))[0]!.color).toBe('#dc2626');
   await page.waitForTimeout(700); // 出捕获窗：选色独立成撤销项
 

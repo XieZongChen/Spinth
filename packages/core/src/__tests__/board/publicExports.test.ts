@@ -25,8 +25,10 @@ describe('publicExports（1.0 mind 导出冻结）', () => {
     expect(spinth.MIND_ROOT_STYLE.fontSize).toBe(28);
     expect(spinth.MIND_NODE_STYLE.fontSizeFirst).toBe(18);
     expect(spinth.MIND_NODE_STYLE.fontSizeNode).toBe(14);
-    expect(spinth.MIND_COLORS.rootFill).toBe('#1f2937');
-    expect(spinth.MIND_COLORS.lineFallback).toBe('#22ab68');
+    expect(spinth.MIND_ROOT_STYLE.radius).toBe(12);
+    expect(spinth.MIND_NODE_STYLE.radius).toBe(8);
+    expect(spinth.MIND_COLORS.rootFill).toBe('#4f46e5');
+    expect(spinth.MIND_COLORS.lineFallback).toBe('#10b981');
     expect(spinth.NODE_MAX_WIDTH).toBe(360);
   });
 });

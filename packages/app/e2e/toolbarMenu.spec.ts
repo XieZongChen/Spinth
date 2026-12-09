@@ -106,17 +106,17 @@ test('pen 常驻二级菜单：默认颜色切换 + 新笔随色（swatch 型选
       return p ? `${p.color}:${p.strokeWidth ?? 'def'}` : '';
     });
 
-  // 1. 'p' 激活 → 面板现身（两组：色 6 + 笔宽 4 = 10 项；#1f2937/4 像素笔宽默认选中）
+  // 1. 'p' 激活 → 面板现身（两组：色 6 + 笔宽 4 = 10 项；炭黑/4 像素笔宽默认选中）
   await page.keyboard.press('p');
   await expect(flyout).toBeVisible();
   await expect(flyout.locator('button[role="menuitemradio"]')).toHaveCount(10);
-  await expect(flyout.locator('button[aria-checked="true"][aria-label="#1f2937"]')).toHaveCount(1);
+  await expect(flyout.locator('button[aria-checked="true"][aria-label="炭黑"]')).toHaveCount(1);
   await expect(flyout.locator('button[aria-checked="true"][aria-label="4 像素笔宽"]')).toHaveCount(
     1,
   );
 
   // 2. 切红色 → 聚合探针 + 选中圈移动（swatch ring），面板保持（pen 落笔不回 cursor）
-  await flyout.locator('button[aria-label="#dc2626"]').click();
+  await flyout.locator('button[aria-label="朱红"]').click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -131,7 +131,7 @@ test('pen 常驻二级菜单：默认颜色切换 + 新笔随色（swatch 型选
       ),
     )
     .toBe('#dc2626');
-  await expect(flyout.locator('button[aria-checked="true"][aria-label="#dc2626"]')).toHaveCount(1);
+  await expect(flyout.locator('button[aria-checked="true"][aria-label="朱红"]')).toHaveCount(1);
   await expect(flyout).toBeVisible();
 
   // 3. 画一笔 → 新笔 color = #dc2626、默认档笔宽零字段（vmStates 回落 4）
@@ -199,16 +199,16 @@ test('sticky 常驻二级菜单：默认底色切换 + 新便签随色', async (
       return p?.color ?? '';
     });
 
-  // 1. 's' 激活 → 面板现身（四色 swatch；#fff3b0 默认选中）
+  // 1. 's' 激活 → 面板现身（8 色 swatch；奶油黄默认选中）
   await page.keyboard.press('s');
   await expect(flyout).toBeVisible();
   await expect(flyout.locator('button[aria-checked="true"]')).toHaveAttribute(
     'aria-label',
-    '#fff3b0',
+    '奶油黄',
   );
 
   // 2. 切蓝 → 聚合探针 + 选中圈移动；单击创建（sticky 单击即可建 180×180）
-  await flyout.locator('button[aria-label="#c9e3f7"]').click();
+  await flyout.locator('button[aria-label="晴空蓝"]').click();
   await expect
     .poll(() =>
       page.evaluate(

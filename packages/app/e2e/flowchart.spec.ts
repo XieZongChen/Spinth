@@ -97,8 +97,8 @@ test('F-1 白底黑框：填充/边框色/边框宽落库 + 无填充两态 + �
   await page.waitForTimeout(250);
 
   // S1 样本：白底 + 黑框 + 2px
-  await barPick(page, '填充色', '#ffffff');
-  await barPick(page, '边框色', '#000000');
+  await barPick(page, '填充色', '纯白');
+  await barPick(page, '边框色', '纯黑');
   await barPick(page, '边框宽', '2 px');
   await page.waitForTimeout(250);
   let s = (await probe(page)).vmStates.find((v) => v.type === 'SHAPE')!;
@@ -112,7 +112,7 @@ test('F-1 白底黑框：填充/边框色/边框宽落库 + 无填充两态 + �
   await page.waitForTimeout(250);
   s = (await probe(page)).vmStates.find((v) => v.type === 'SHAPE')!;
   expect(s.fill).toBe('none');
-  await barPick(page, '填充色', '#ffffff');
+  await barPick(page, '填充色', '纯白');
   await page.waitForTimeout(250);
 
   // 导出成功（ActionBar 公共尾部；download 事件即产物）

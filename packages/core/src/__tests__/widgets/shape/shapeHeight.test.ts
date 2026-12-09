@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CANVAS_FONT_SANS } from '../../../common/font';
 import {
   insetRectOf,
   resolveShapeTextStyle,
@@ -59,7 +60,7 @@ describe('shapeHeightFromTextHeight 撑高公式（docs/03-render-and-interactio
 describe('resolveShapeTextStyle（override → 图形常量默认）', () => {
   it('无 override 全默认（16/1.5/#333，不主题化）', () => {
     expect(resolveShapeTextStyle({})).toEqual({
-      fontFamily: 'sans-serif',
+      fontFamily: CANVAS_FONT_SANS,
       fontSize: SHAPE_TEXT_FONT_SIZE,
       lineHeight: SHAPE_LINE_HEIGHT,
       color: SHAPE_TEXT_COLOR,

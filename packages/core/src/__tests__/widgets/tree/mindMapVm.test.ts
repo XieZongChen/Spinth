@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import { stubPixiCanvasDocument } from '../../helpers/pixiNodeEnv';
 
 stubPixiCanvasDocument();
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Graphics } from 'pixi.js';
 import * as Y from 'yjs';
 import {
   MindMapModel,
@@ -58,6 +59,25 @@ describe('TreeMapModel + TreeMapVm（docs/04-widgets-and-diagrams/tree-diagrams.
         resolve();
       });
     });
+  });
+
+  it('根/一级节点绘制圆角柔影，节点尺寸不受影响', async () => {
+    const rr = vi.spyOn(Graphics.prototype, 'roundRect');
+    const { model } = makeMapModel(spec('根', [spec('右1')]));
+    const vm = new MindMapVm();
+    vm.setModel(model as never);
+    vm.render({ x: 0, y: 0 } as never, { x: 0, y: 0 } as never);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(rr.mock.calls.some((c) => c[1] === 2 && c[4] === 12)).toBe(true);
+    const node = (
+      vm as unknown as { nodeVms: Map<string, { nodeWidth: number; nodeHeight: number }> }
+    ).nodeVms
+      .values()
+      .next().value;
+    expect(node!.nodeWidth).toBeGreaterThan(0);
+    expect(node!.nodeHeight).toBeGreaterThan(0);
+    rr.mockRestore();
+    vm.dispose();
   });
 
   it('syncTree 对齐：Vm 树节点数 = Model 树节点数', async () => {

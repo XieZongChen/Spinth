@@ -41,6 +41,20 @@ describe('textVm setTextEditing 编辑期节能早退', () => {
     expect(vm.root.children.length).toBeGreaterThan(0);
   });
 
+  it('fontFamily 切换必触发全量重建；同字族纯平移复用', () => {
+    const vm = new TextVm(null);
+    vm.setState({ ...state });
+    vm.flushUpdate();
+    const doc = vm.root.children[0]!;
+    vm.setState({ fontFamily: 'mono' });
+    vm.flushUpdate();
+    expect(vm.root.children[0]).not.toBe(doc);
+    const monoDoc = vm.root.children[0]!;
+    vm.setState({ x: 12 });
+    vm.flushUpdate();
+    expect(vm.root.children[0]).toBe(monoDoc);
+  });
+
   it('退出后恢复正常快速路径：纯平移不重建', () => {
     const vm = new TextVm(null);
     vm.setState({ ...state });

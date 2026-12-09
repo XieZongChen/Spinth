@@ -72,6 +72,22 @@ describe('shapeVm 纯平移快速路径（两档守卫，docs/03-render-and-inte
     expect(vm.root.scale.x).toBe(2); // 快速路径未碰 scale
   });
 
+  it('fontFamily 切换必走全量；同字族平移仍快速', () => {
+    const vm = new ShapeVm(null);
+    vm.setState({ ...state });
+    vm.flushUpdate();
+    const doc = docOf(vm);
+    vm.setState({ fontFamily: 'mono' });
+    vm.flushUpdate();
+    expect(docOf(vm)).not.toBe(doc);
+    const monoDoc = docOf(vm);
+    vm.root.scale.set(2);
+    vm.setState({ x: 61 });
+    vm.flushUpdate();
+    expect(docOf(vm)).toBe(monoDoc);
+    expect(vm.root.scale.x).toBe(2);
+  });
+
   it('无文字平移：只比图形键，零 Graphics 重画（scale 探针同上）', () => {
     const vm = new ShapeVm(null);
     vm.setState({ ...noTextState });

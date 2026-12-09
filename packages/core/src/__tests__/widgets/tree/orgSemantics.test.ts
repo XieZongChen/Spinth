@@ -56,8 +56,8 @@ describe('buildYTree kind 投影（org 不写脏字段）', () => {
     doc.getMap('holder').set('root', yRoot);
     const first = yRoot.get('children') as Y.Array<Y.Map<unknown>>;
     expect(first.get(0)?.get('direction')).toBe('left');
-    expect(first.get(0)?.get('lineColor')).toBe('#e0559c'); // branchColorAt(0)
-    expect(first.get(1)?.get('lineColor')).toBe('#3e8bff'); // branchColorAt(1)
+    expect(first.get(0)?.get('lineColor')).toBe('#f43f5e'); // branchColorAt(0)
+    expect(first.get(1)?.get('lineColor')).toBe('#3b82f6'); // branchColorAt(1)
   });
 });
 

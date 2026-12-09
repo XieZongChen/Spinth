@@ -74,6 +74,24 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
   });
 });
 
+describe('updateSelectedStyle：字族切换触发高度重排', () => {
+  it('fontFamily patch 在主事务后调用 reflowHeight（换行行数会变）', () => {
+    const reflowHeight = vi.fn();
+    const host = {
+      selector: { selected$: { value: ['T1'] } },
+      viewport: { editable$: { value: true } },
+      engine: {
+        transact: (fn: () => void) => fn(),
+        getModelById: () => ({ toJSON: () => ({}), update: vi.fn() }),
+      },
+      history: { stopCapturing: vi.fn() },
+      textService: { reflowHeight },
+    } as unknown as IBoardCommandHost;
+    updateSelectedStyle(host, { fontFamily: 'mono' });
+    expect(reflowHeight).toHaveBeenCalledWith('T1');
+  });
+});
+
 describe('updateSelectedStyle：文字位置的「线上」转写（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
   function makePatchHost(selected: string[] = ['L1'], compartmentHandled = false) {
     const model = { toJSON: () => ({}), update: vi.fn() };

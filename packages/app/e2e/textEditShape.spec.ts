@@ -446,7 +446,7 @@ test('SHAPE 编辑器字色随填充自适应（docs/04-widgets-and-diagrams/flo
   await page.waitForTimeout(200);
   await page.mouse.click(620, 340); // 中心选中
   await page.waitForTimeout(250);
-  await barPick(page, '填充色', '#000000');
+  await barPick(page, '填充色', '纯黑');
   await page.waitForTimeout(250);
 
   // 两击进编辑 → 编辑器 color = 白（写死 #333 时黑底上文字直接不可见）

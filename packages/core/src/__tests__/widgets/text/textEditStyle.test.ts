@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { setTextTheme } from '../../../platform/textEngine/theme';
 import { editStyleOf } from '../../../widgets/text/textEditStyle';
 import { STICKY_TEXT_COLOR } from '../../../widgets/sticky/stickyVm';
+import { CANVAS_FONT_HAND, CANVAS_FONT_MONO, CANVAS_FONT_SANS } from '../../../common/font';
 
 /**
  * 编辑样式字色单源（docs/04-widgets-and-diagrams/flowchart.md）：SHAPE 编辑器
@@ -40,6 +41,13 @@ describe('editStyleOf SHAPE 字色单源（与渲染 defaultTextColorForFill 对
     expect(
       editStyleOf('SHAPE', { textColor: '#dc2626', fill: 'solid', color: '#000000' }).color,
     ).toBe('#dc2626');
+  });
+
+  it('三型字族同源：缺省 sans / 显式 mono / hand；SYMBOL 固定 sans', () => {
+    expect(editStyleOf('TEXT', {}).fontFamily).toBe(CANVAS_FONT_SANS);
+    expect(editStyleOf('STICKY', { fontFamily: 'mono' }).fontFamily).toBe(CANVAS_FONT_MONO);
+    expect(editStyleOf('SHAPE', { fontFamily: 'hand' }).fontFamily).toBe(CANVAS_FONT_HAND);
+    expect(editStyleOf('SYMBOL', { fontFamily: 'mono' }).fontFamily).toBe(CANVAS_FONT_SANS);
   });
 
   it('TEXT/STICKY 分支不回归：TEXT 随主题、STICKY 恒浅黄底深字', () => {

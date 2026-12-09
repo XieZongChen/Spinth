@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { RichTextEditor } from '../../../platform/textEngine/richTextEditor';
 import type { IViewportService } from '../../../types';
+import { CANVAS_FONT_MONO } from '../../../common/font';
 
 function fakeViewport(): IViewportService {
   return {
@@ -23,8 +24,8 @@ function pointerDownOn(el: Element): void {
 }
 
 /** 编辑器根 DOM（容器 #spinth-text-layer 的唯一子节点；dom 字段为私有） */
-function editorDom(): Element {
-  const dom = document.querySelector('#spinth-text-layer > div');
+function editorDom(): HTMLElement {
+  const dom = document.querySelector<HTMLElement>('#spinth-text-layer > div');
   if (!dom) throw new Error('editor dom not mounted');
   return dom;
 }
@@ -85,6 +86,25 @@ describe('RichTextEditor 点外退出（onExit 布线）', () => {
     pointerDownOn(document.body);
     expect(cb.onExit).not.toHaveBeenCalled();
 
+    ed.dispose();
+  });
+
+  it('attach 的 fontFamily 显式写到编辑器 DOM；缺省回到 sans', async () => {
+    const cb = fakeCallbacks();
+    const ed = new RichTextEditor(fakeViewport(), cb);
+    ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'select', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+      fontFamily: CANVAS_FONT_MONO,
+    });
+    await vi.waitFor(() => expect(editorDom().style.fontFamily).toContain('ui-monospace'));
+    ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'select', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+    });
+    expect(editorDom().style.fontFamily).toContain('Nunito Variable');
     ed.dispose();
   });
 

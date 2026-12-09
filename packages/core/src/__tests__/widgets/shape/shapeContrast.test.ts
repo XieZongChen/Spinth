@@ -14,6 +14,8 @@ import {
 } from '../../../widgets/sequence/lifelineGeometry';
 import { ACTIVATION_BORDER, ACTIVATION_FILL } from '../../../widgets/sequence/sequenceOps';
 import { defaultTextColor } from '../../../platform/textEngine/theme';
+import { STICKY_COLOR_PALETTE, STICKY_TEXT_COLOR } from '../../../widgets/sticky/stickyVm';
+import { MIND_COLORS } from '../../../widgets/tree/kinds/mind/style';
 
 /**
  * 对比度护栏（docs/04-widgets-and-diagrams/flowchart.md）：黑填充（#000000）配默认深字
@@ -68,6 +70,20 @@ describe('默认字色自适应（defaultTextColorForFill）', () => {
     ).toBe('#333333'); // 用户显式深字不做主
     expect(resolveShapeTextStyle({ fill: 'solid', color: '#000000' }).color).toBe('#ffffff');
     expect(resolveShapeTextStyle({ fill: 'solid', color: '#fef3c7' }).color).toBe(SHAPE_TEXT_COLOR);
+  });
+});
+
+describe('便签 / 脑图色板对比度', () => {
+  it('便签 8 色：STICKY_TEXT_COLOR 对每色 ≥ 4.5:1', () => {
+    for (const fill of STICKY_COLOR_PALETTE) {
+      const ratio = contrastRatio(STICKY_TEXT_COLOR, fill);
+      expect(ratio, `便签字色 on ${fill} = ${ratio}:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('脑图根/节点：rootText on rootFill、nodeText on nodeFill ≥ 4.5:1', () => {
+    expect(contrastRatio(MIND_COLORS.rootText, MIND_COLORS.rootFill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(MIND_COLORS.nodeText, MIND_COLORS.nodeFill)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

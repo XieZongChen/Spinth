@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Graphics } from 'pixi.js';
-import { StickyVm } from '../../../widgets/sticky/stickyVm';
+import { STICKY_CORNER_RADIUS, StickyVm } from '../../../widgets/sticky/stickyVm';
 
 /** 便签编辑期节能早退（docs/03-render-and-interaction/text-and-editing.md——编辑器 DOM 独占视觉，与 SHAPE 同模式） */
 
@@ -49,6 +49,21 @@ describe('stickyVm setTextEditing 编辑期节能早退', () => {
   });
 });
 
+describe('便签纸感阴影与几何', () => {
+  it('先画远/近两层柔影再画本体；圆角 8；几何盒不变', () => {
+    const rr = vi.spyOn(Graphics.prototype, 'roundRect');
+    const vm = new StickyVm(null);
+    vm.setState({ ...state });
+    vm.flushUpdate();
+    const calls = rr.mock.calls;
+    expect(calls[0]?.[1]).toBe(4);
+    expect(calls[1]?.[1]).toBe(1.5);
+    for (const c of calls) expect(c[4]).toBe(STICKY_CORNER_RADIUS);
+    expect(vm.getBounds()).toEqual({ x: 0, y: 0, width: 180, height: 180 });
+    rr.mockRestore();
+  });
+});
+
 describe('stickyVm 纯平移快速路径（docs/03-render-and-interaction/performance.md——此前便签连拖动都全量重画）', () => {
   it('纯平移：docDisplay 引用不变（复用不重建）+ 位置更新', () => {
     const vm = new StickyVm(null);
@@ -60,6 +75,20 @@ describe('stickyVm 纯平移快速路径（docs/03-render-and-interaction/perfor
     vm.flushUpdate();
     expect(docOf(vm)).toBe(doc); // 同一引用
     expect(vm.root.x - vm.root.pivot.x).toBe(77);
+  });
+
+  it('fontFamily 切换必触发重建；同字族纯平移复用', () => {
+    const vm = new StickyVm(null);
+    vm.setState({ ...state });
+    vm.flushUpdate();
+    const doc = docOf(vm);
+    vm.setState({ fontFamily: 'hand' });
+    vm.flushUpdate();
+    expect(docOf(vm)).not.toBe(doc);
+    const handDoc = docOf(vm);
+    vm.setState({ x: 21 });
+    vm.flushUpdate();
+    expect(docOf(vm)).toBe(handDoc);
   });
 
   it('改底色/改字号必触发重建（守卫键防漏双向锁）', () => {
