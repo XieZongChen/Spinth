@@ -1,11 +1,6 @@
-import {
-  TEXT_FONT,
-  TEXT_FONT_SIZE,
-  TEXT_LINE_HEIGHT,
-  TEXT_MIN_WIDTH,
-  TEXT_PADDING,
-} from './textVm';
+import { TEXT_FONT_SIZE, TEXT_LINE_HEIGHT, TEXT_MIN_WIDTH, TEXT_PADDING } from './textVm';
 import { defaultTextColor } from '../../platform/textEngine/theme';
+import { CANVAS_FONT_SANS, resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import {
   STICKY_FONT_SIZE,
   STICKY_LINE_HEIGHT,
@@ -52,13 +47,14 @@ export function editStyleOf(
      *  编辑器字色与渲染 resolveShapeTextStyle 单源（黑填充自适应白字等） */
     fill?: 'solid' | 'none';
     color?: string;
+    fontFamily?: FontFamilyKey;
   },
 ): ITextEditStyle {
   if (type === 'STICKY') {
     return {
       padding: STICKY_PADDING,
       minWidth: 60,
-      fontFamily: 'sans-serif',
+      fontFamily: resolveFontFamily(data.fontFamily),
       align: data.align ?? 'left',
       fontSize: data.fontSize ?? STICKY_FONT_SIZE,
       lineHeight: data.lineHeight ?? STICKY_LINE_HEIGHT,
@@ -72,7 +68,7 @@ export function editStyleOf(
     return {
       padding: SYMBOL_LABEL_PADDING_X,
       minWidth: TEXT_MIN_WIDTH,
-      fontFamily: 'sans-serif',
+      fontFamily: CANVAS_FONT_SANS,
       align: 'center',
       fontSize: SYMBOL_LABEL_FONT_SIZE,
       lineHeight: SYMBOL_LABEL_LINE_HEIGHT / SYMBOL_LABEL_FONT_SIZE,
@@ -83,7 +79,7 @@ export function editStyleOf(
     return {
       padding: SHAPE_TEXT_PADDING,
       minWidth: TEXT_MIN_WIDTH,
-      fontFamily: 'sans-serif',
+      fontFamily: resolveFontFamily(data.fontFamily),
       align: data.align ?? 'center',
       fontSize: data.fontSize ?? SHAPE_TEXT_FONT_SIZE,
       lineHeight: data.lineHeight ?? SHAPE_LINE_HEIGHT,
@@ -95,7 +91,7 @@ export function editStyleOf(
   return {
     padding: TEXT_PADDING,
     minWidth: TEXT_MIN_WIDTH,
-    fontFamily: TEXT_FONT,
+    fontFamily: resolveFontFamily(data.fontFamily),
     align: data.align ?? 'left',
     fontSize: data.fontSize ?? TEXT_FONT_SIZE,
     lineHeight: data.lineHeight ?? TEXT_LINE_HEIGHT,

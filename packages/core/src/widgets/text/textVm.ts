@@ -4,6 +4,7 @@ import { markRender } from '../../common/render';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
+import { CANVAS_FONT_SANS, resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import { type IHostGeom, type IRect } from '../../common/geometry';
 import type { TextData } from '../../types';
@@ -14,7 +15,7 @@ import {
 } from '../../platform/rectEditor/rotateMath';
 
 /** 文本控件默认样式（视觉规格：与 DOM 编辑器一致保证像素对齐） */
-export const TEXT_FONT = 'sans-serif';
+export const TEXT_FONT = CANVAS_FONT_SANS;
 export const TEXT_FONT_SIZE = 16;
 /** 字号档位表（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单与 ActionBar 字号 popover 共用 */
 // 含 STICKY 默认 15（stickyVm STICKY_FONT_SIZE）——默认档入表可显可选
@@ -44,6 +45,7 @@ export function resolveTextStyle(state: {
   fontSize?: number;
   textColor?: string;
   lineHeight?: number;
+  fontFamily?: FontFamilyKey;
 }): {
   fontFamily: string;
   fontSize: number;
@@ -51,7 +53,7 @@ export function resolveTextStyle(state: {
   color: string;
 } {
   return {
-    fontFamily: TEXT_FONT,
+    fontFamily: resolveFontFamily(state.fontFamily),
     fontSize: state.fontSize ?? TEXT_FONT_SIZE,
     lineHeight: state.lineHeight ?? TEXT_LINE_HEIGHT,
     // 主题默认色（docs/03-render-and-interaction/text-and-editing.md C2）：per-实例 textColor 优先，无 override 随主题
@@ -100,6 +102,7 @@ export class TextVm extends BaseWidgetVm<TextData & IRect> {
       textColor: undefined,
       align: undefined,
       lineHeight: undefined,
+      fontFamily: undefined,
       x: 0,
       y: 0,
       width: 0,
@@ -127,6 +130,7 @@ export class TextVm extends BaseWidgetVm<TextData & IRect> {
       prev.textColor === next.textColor &&
       prev.align === next.align &&
       prev.lineHeight === next.lineHeight &&
+      prev.fontFamily === next.fontFamily &&
       this.renderedThemeVer === textThemeVersion()
     ) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);

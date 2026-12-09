@@ -9,7 +9,7 @@ export const MIND_ROOT_STYLE = {
   fontSize: 28,
   padX: 32,
   padY: 24,
-  radius: 8,
+  radius: 12,
 } as const;
 
 /**
@@ -19,15 +19,15 @@ export const MIND_ROOT_STYLE = {
  * #1b1b22 对比度仅 ~1.2:1，曾整块隐身），浅色画布上与底同色无害。
  */
 export const MIND_COLORS = {
-  rootFill: '#1f2937',
-  rootStroke: '#f8f9fa',
+  rootFill: '#4f46e5',
+  rootStroke: '#c7d2fe',
   rootStrokeWidth: 1.5,
   rootText: '#ffffff',
   nodeFill: '#ffffff',
-  nodeStroke: '#d1d5db',
-  nodeText: '#1f2937',
-  lineFallback: '#22ab68',
-  thumbConnector: '#9ca3af',
+  nodeStroke: '#e2e8f0',
+  nodeText: '#1e293b',
+  lineFallback: '#10b981',
+  thumbConnector: '#94a3b8',
 } as const;
 
 /** 新建脑图根节点默认文案 */
@@ -39,7 +39,7 @@ export const MIND_NODE_STYLE = {
   fontSizeNode: 14,
   padX: 14,
   padY: 8,
-  radius: 6,
+  radius: 8,
 } as const;
 
 export const NODE_MAX_WIDTH = 360;

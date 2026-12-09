@@ -4,6 +4,7 @@ import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
+import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { outlineAnchor } from './shapeOutline';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
@@ -39,6 +40,7 @@ export function resolveShapeTextStyle(state: {
   lineHeight?: number;
   fill?: 'solid' | 'none';
   color?: string;
+  fontFamily?: FontFamilyKey;
 }): {
   fontFamily: string;
   fontSize: number;
@@ -46,7 +48,7 @@ export function resolveShapeTextStyle(state: {
   color: string;
 } {
   return {
-    fontFamily: 'sans-serif',
+    fontFamily: resolveFontFamily(state.fontFamily),
     fontSize: state.fontSize ?? SHAPE_TEXT_FONT_SIZE,
     lineHeight: state.lineHeight ?? SHAPE_LINE_HEIGHT,
     color: state.textColor ?? defaultTextColorForFill(state.fill, state.color),
@@ -101,6 +103,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       textColor: undefined,
       align: undefined,
       lineHeight: undefined,
+      fontFamily: undefined,
       // 几何（摊平自 rect）
       x: 0,
       y: 0,
@@ -133,6 +136,7 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       prev.fill === next.fill &&
       // 角标（docs/04-widgets-and-diagrams/bpmn.md）：漏加会让切换人工/服务/子流程走快速路径不重画
       prev.badge === next.badge &&
+      prev.fontFamily === next.fontFamily &&
       prev.width === next.width &&
       prev.height === next.height;
     const hasText = htmlToPlainText(next.text ?? '').trim().length > 0;

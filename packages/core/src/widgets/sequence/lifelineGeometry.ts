@@ -12,6 +12,7 @@ import { rectsIntersect } from '../../common/geometry';
 import { truncateLabelToWidth } from '../../platform/textEngine/labelText';
 import { createCanvasMeasurer, type ITextStyleProps } from '../../platform/textEngine/measure';
 import { defaultTextColor } from '../../platform/textEngine/theme';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import type { IAxisAnchor, ResizeDir } from '../../types/base';
 
 /** 头部样式：box = 矩形头框；actor = 小人（标签在小人下方） */
@@ -270,7 +271,7 @@ export function constrainLifelineResize(start: IRect, next: IRect, dir: ResizeDi
 export function truncateLifelineLabel(label: string, width: number, head?: LifelineHead): string {
   if (width < LIFELINE_LABEL_MIN_WIDTH) return '';
   const style: ITextStyleProps = {
-    fontFamily: 'sans-serif',
+    fontFamily: CANVAS_FONT_SANS,
     fontSize: LIFELINE_LABEL_FONT_SIZE,
     lineHeight: LIFELINE_LABEL_LINE_HEIGHT / LIFELINE_LABEL_FONT_SIZE,
     color: LIFELINE_HEAD_BORDER,

@@ -7,6 +7,7 @@ import type { IActionBarItem, IActionBarOption } from './types';
 import { FONT_SIZE_OPTIONS } from './widgets/text/textVm';
 import { PEN_COLOR_PALETTE } from './widgets/pen/penService';
 import { defaultTextColorForFill } from './widgets/shape/shapeVm';
+import { colorLabel } from './common/colorPalettes';
 
 /** ActionBar 形状色板（视觉规格：与各控件 Service 默认色一致的语义色；流程图批
  *  追加 #ffffff/#000000——「白底黑框」可达，docs/04-widgets-and-diagrams/flowchart.md） */
@@ -16,6 +17,8 @@ export const SHAPE_PALETTE = [
   '#fde8e8',
   '#fef3c7',
   '#ede9fe',
+  '#ffedd5',
+  '#cffafe',
   '#f1f5f9',
   '#ffffff',
   '#000000',
@@ -46,7 +49,7 @@ export const TEXT_COLOR_PALETTE: readonly string[] = [...PEN_COLOR_PALETTE, '#ff
 /** 色板 → 色块选项（id/label/swatch 同值）：各类型 ActionBar 的 popover 色板
  *  统一经此生成（SHAPE/LINE/TEXT 与容器共用，docs/04-widgets-and-diagrams/containers-and-frames.md 审查三轮） */
 export const swatches = (palette: readonly string[]): IActionBarOption[] =>
-  palette.map((hex) => ({ id: hex, label: hex, swatch: hex }));
+  palette.map((hex) => ({ id: hex, label: colorLabel(hex), swatch: hex }));
 
 /** 连线箭头选项（起点/终点两个字段共用；icon = @spinth/react Icon 语义名） */
 export const ARROW_BAR_OPTIONS: IActionBarOption[] = [
@@ -72,6 +75,13 @@ export const LINE_HEIGHT_OPTIONS: IActionBarOption[] = [1.2, 1.4, 1.45, 1.5, 1.6
   text: String(n),
 }));
 
+/** 字族三档（2 字短文案适配 28px 按钮；label 进 tooltip/aria） */
+export const FONT_FAMILY_OPTIONS: IActionBarOption[] = [
+  { id: 'sans', label: '无衬线字体', text: '标准' },
+  { id: 'mono', label: '等宽字体', text: '等宽' },
+  { id: 'hand', label: '手写字体', text: '手写' },
+];
+
 /** 文字对齐三态（TEXT/STICKY） */
 export const ALIGN_OPTIONS: IActionBarOption[] = [
   { id: 'left', label: '左对齐', icon: 'align-left' },
@@ -86,6 +96,7 @@ export const typoItems = (
   def: { fontSize: number; align: 'left' | 'center' | 'right'; lineHeight: number },
   withAlign: boolean,
   withLineHeight: boolean,
+  withFontFamily = true,
 ): IActionBarItem[] => {
   const items: IActionBarItem[] = [
     {
@@ -95,11 +106,23 @@ export const typoItems = (
       value: String(data.fontSize ?? def.fontSize),
       options: FONT_SIZE_OPTIONS,
     },
+    ...(withFontFamily
+      ? [
+          {
+            id: 'fontFamily',
+            kind: 'popover' as const,
+            label: '字体',
+            value: String(data.fontFamily ?? 'sans'),
+            options: FONT_FAMILY_OPTIONS,
+          },
+        ]
+      : []),
     {
       id: 'textColor',
       kind: 'popover',
       label: '文字颜色',
       value: String(data.textColor ?? ''),
+      allowCustomColor: true,
       // 缺省字色自适应（shapeVm 单源：深填充浅字/无填充随主题）——触发钮如实
       // 显示该色点。SHAPE 判别用 data.shapeType（TEXT/STICKY 的 model 无此
       // 字段，避免 STICKY 的便签底色被误当填充）；fill 三态全收（缺省 = 恒填充，
@@ -110,7 +133,11 @@ export const typoItems = (
       (data.fill === undefined || data.fill === 'solid' || data.fill === 'none')
         ? { displaySwatch: defaultTextColorForFill(data.fill, data.color) }
         : {}),
-      options: TEXT_COLOR_PALETTE.map((hex) => ({ id: hex, label: hex, swatch: hex })),
+      options: TEXT_COLOR_PALETTE.map((hex) => ({
+        id: hex,
+        label: colorLabel(hex),
+        swatch: hex,
+      })),
     },
   ];
   if (withLineHeight) {

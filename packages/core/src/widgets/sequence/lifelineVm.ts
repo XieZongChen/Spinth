@@ -2,6 +2,7 @@ import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
@@ -143,7 +144,7 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
       this.labelText = new Text({
         text: visible,
         style: {
-          fontFamily: 'sans-serif',
+          fontFamily: CANVAS_FONT_SANS,
           fontSize: LIFELINE_LABEL_FONT_SIZE,
           fill: hexToNum(lifelineLabelColor(next.head)),
         },

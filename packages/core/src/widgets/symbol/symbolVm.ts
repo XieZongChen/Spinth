@@ -2,6 +2,7 @@ import { Graphics, GraphicsContext, Point, Text, type Rectangle } from 'pixi.js'
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import {
@@ -165,7 +166,7 @@ export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
     const band = symbolLabelRect(next.width, next.height);
     if (hasLabel && band.height >= SYMBOL_LABEL_BAND - 0.01) {
       const style: ITextStyleProps = {
-        fontFamily: 'sans-serif',
+        fontFamily: CANVAS_FONT_SANS,
         fontSize: SYMBOL_LABEL_FONT_SIZE,
         lineHeight: SYMBOL_LABEL_LINE_HEIGHT / SYMBOL_LABEL_FONT_SIZE,
         color,
@@ -218,7 +219,7 @@ export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
     if (!this.placeholderMark) {
       this.placeholderMark = new Text({
         text: '?',
-        style: { fontFamily: 'sans-serif', fontSize: PLACEHOLDER_MARK_SIZE, fill: 0xffffff },
+        style: { fontFamily: CANVAS_FONT_SANS, fontSize: PLACEHOLDER_MARK_SIZE, fill: 0xffffff },
       });
       this.placeholderMark.anchor.set(0.5);
       this.placeholderLayer.addChild(this.placeholderMark);

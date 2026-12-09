@@ -1,5 +1,6 @@
 import { Graphics, Container, Text } from 'pixi.js';
 import { markRender } from '../../common/render';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import type { IRefLineSegment } from './adsorber';
 import type { ISpacingGap } from './spacingGuides';
 
@@ -132,7 +133,7 @@ export class RefLineVm {
   private mkBadge(label: string, x: number, y: number, font: number, scale: number): Container {
     const text = new Text({
       text: label,
-      style: { fill: SPACING_TEXT_COLOR, fontSize: font, fontFamily: 'sans-serif' },
+      style: { fill: SPACING_TEXT_COLOR, fontSize: font, fontFamily: CANVAS_FONT_SANS },
     });
     text.resolution = Math.max(1, scale); // 高倍缩放下保持文字清晰
     const pad = BADGE_PAD_SCREEN / scale;

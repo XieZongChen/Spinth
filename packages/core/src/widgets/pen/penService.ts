@@ -1,6 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import type { IActionBarOption } from '../../types';
 import { Disposable } from '../../base/disposable';
+import { colorLabel } from '../../common/colorPalettes';
 import { genId } from '../../utils/id';
 import type {
   IDataEngineService,
@@ -25,7 +26,7 @@ export const PEN_COLOR_PALETTE = [
 ] as const;
 export const PEN_COLOR_OPTIONS = PEN_COLOR_PALETTE.map((hex) => ({
   id: hex,
-  label: hex,
+  label: colorLabel(hex),
   swatch: hex,
 }));
 

@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { markRender } from '../../../common/render';
 import { hexToNum } from '../../../common/color';
+import { CANVAS_FONT_SANS } from '../../../common/font';
 import type { TreeNodeModel } from '../model/treeNodeModel';
 import type { ITreeStyle } from '../registry';
 import { MIND_COLORS } from '../kinds/mind/style';
@@ -32,7 +33,7 @@ export class TreeNodeVm extends Container {
   private readonly badge = new Graphics();
   private readonly badgeLabel = new Text({
     text: '',
-    style: { fontFamily: 'sans-serif', fontSize: 11, fontWeight: '600', fill: 0xffffff },
+    style: { fontFamily: CANVAS_FONT_SANS, fontSize: 11, fontWeight: '600', fill: 0xffffff },
   });
   /** 折叠徽标（null = 无徽标）；由 TreeMapVm 布局后写入。vertical 时
    *  left 锚上边中点、right 锚下边中点（specs §8.4 锚定随物理轴） */
@@ -56,7 +57,7 @@ export class TreeNodeVm extends Container {
     this.textLabel = new Text({
       text: '',
       style: {
-        fontFamily: 'sans-serif',
+        fontFamily: CANVAS_FONT_SANS,
         fontSize: p.title.fontSize,
         fontWeight: p.title.fontWeight as never,
         fill: hexToNum(p.title.fill),
@@ -97,6 +98,13 @@ export class TreeNodeVm extends Container {
     this.nodeHeight = Math.ceil(this.textLabel.height) + p.padding.y * 2;
 
     this.bg.clear();
+    // 根/一级节点纯 Graphics 柔影（不参与 nodeWidth/nodeHeight 布局）
+    if (this.depth <= 1) {
+      this.bg.roundRect(0, 2, this.nodeWidth, this.nodeHeight, p.radius).fill({
+        color: 0x0f172a,
+        alpha: this.depth === 0 ? 0.14 : 0.06,
+      });
+    }
     this.bg.roundRect(0, 0, this.nodeWidth, this.nodeHeight, p.radius);
     this.bg
       .fill({ color: hexToNum(p.fill) })
@@ -146,7 +154,7 @@ export class TreeNodeVm extends Container {
       return;
     }
     const c = this.badgeCenter();
-    this.badge.circle(c.x, c.y, TREE_BADGE_SIZE / 2).fill({ color: 0x1f2937 });
+    this.badge.circle(c.x, c.y, TREE_BADGE_SIZE / 2).fill({ color: 0x334155 });
     this.badgeLabel.visible = true;
     this.badgeLabel.text = `+${st.hiddenCount}`;
     if (!this.badgeLabel.parent) this.badge.addChild(this.badgeLabel);

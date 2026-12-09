@@ -1,5 +1,6 @@
 import { Container, Text } from 'pixi.js';
 import { hexToNum } from '../../../common/color';
+import { CANVAS_FONT_SANS } from '../../../common/font';
 import { defaultLineTextColor } from '../../../platform/textEngine/theme';
 import { pathLength, pointAtRatio } from '../route/lineMath';
 import type { IPt } from '../route/lineMathTypes';
@@ -89,7 +90,7 @@ export function createLineEndLabelSprite(): Text {
   const node = new Text({
     text: '',
     style: {
-      fontFamily: 'sans-serif',
+      fontFamily: CANVAS_FONT_SANS,
       fontSize: LINE_END_LABEL_FONT_SIZE,
       lineHeight: LINE_END_LABEL_LINE_HEIGHT,
       fill: hexToNum(defaultLineTextColor()),

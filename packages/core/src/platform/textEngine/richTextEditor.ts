@@ -5,6 +5,7 @@ import { Color } from '@tiptap/extension-color';
 import { Disposable } from '../../base/disposable';
 import type { IViewportService } from '../../types';
 import { defaultTextColor } from './theme';
+import { CANVAS_FONT_SANS } from '../../common/font';
 
 /**
  * 三态文本编辑器（docs/03-render-and-interaction/text-and-editing.md）：preview / select / edit。
@@ -33,6 +34,8 @@ export interface IEditorAttachStyle {
   fontSize: number;
   color: string;
   lineHeight: number;
+  /** 画布字族（缺省 CANVAS_FONT_SANS；与 PIXI 渲染同源） */
+  fontFamily?: string;
   /** 定位锚点：topleft（默认）= worldRect 左上；center = 元素中心对准 worldRect.x/y（LINE 文字） */
   anchor?: 'topleft' | 'center';
   /** 宽度：fixed（默认）= worldRect.width×scale；content = max-content 随内容长宽（min 60/max 240 钳定） */
@@ -191,6 +194,7 @@ export class RichTextEditor extends Disposable {
     this.dom.style.fontSize = `${style.fontSize}px`;
     this.dom.style.lineHeight = String(style.lineHeight);
     this.dom.style.color = style.color;
+    this.dom.style.fontFamily = style.fontFamily ?? CANVAS_FONT_SANS;
     this.dom.style.textAlign = style.textAlign ?? 'left';
     // 可视框显式双向重置：LINE 编辑框不留残到 TEXT/STICKY，反之亦然
     if (style.frame) {

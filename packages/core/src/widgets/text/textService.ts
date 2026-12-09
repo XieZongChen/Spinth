@@ -19,12 +19,14 @@ import {
   TEXT_FONT_SIZE_STEPS,
 } from './textVm';
 import { insetRectOf } from '../shape/shapeVm';
+import { STICKY_CORNER_RADIUS } from '../sticky/stickyVm';
 import { SYMBOL_LABEL_PADDING_X, symbolLabelRect } from '../symbol/symbolGeometry';
 import type { ShapeType } from '../../types';
 import { createCanvasMeasurer, measureDoc } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { editStyleOf } from './textEditStyle';
 import { commitTextEdit } from './textCommit';
+import type { FontFamilyKey } from '../../common/font';
 
 /**
  * 文本控件交互层（docs/03-render-and-interaction/text-and-editing.md + docs/03-render-and-interaction/text-and-editing.md）：text 工具落点创建 + 编辑会话 descriptor
@@ -56,7 +58,12 @@ export class TextService extends Disposable {
   /** 会话期排版订阅退订器（编辑中远端/程序化改排版 → 编辑器实时跟随，docs/03-render-and-interaction/text-and-editing.md C3） */
   private styleWatch: (() => void) | null = null;
   /** 当前会话已生效的排版（防回环：onCommit 的 model.update 也触发 observeDeep） */
-  private lastSessionStyle: { fontSize: number; lineHeight: number; color: string } | null = null;
+  private lastSessionStyle: {
+    fontSize: number;
+    lineHeight: number;
+    color: string;
+    fontFamily: string;
+  } | null = null;
 
   constructor(
     private viewport: IViewportService,
@@ -133,13 +140,19 @@ export class TextService extends Disposable {
       shapeType?: ShapeType;
       fill?: 'solid' | 'none';
       color?: string;
+      fontFamily?: FontFamilyKey;
     };
     const st = editStyleOf(vm.type, data);
     const shapeType = data.shapeType ?? 'rect';
     const isShape = vm.type === 'SHAPE';
     // SYMBOL 标签带中心锚定（docs/04-widgets-and-diagrams/symbols-and-network.md）：与 SHAPE 同款 anchor
     // center（打字时上下对称生长），宽 = 标签可用宽（与画布截断同源）
-    this.lastSessionStyle = { fontSize: st.fontSize, lineHeight: st.lineHeight, color: st.color };
+    this.lastSessionStyle = {
+      fontSize: st.fontSize,
+      lineHeight: st.lineHeight,
+      color: st.color,
+      fontFamily: st.fontFamily,
+    };
     this.editing.begin({
       widgetId: id,
       kernel: 'html',
@@ -173,7 +186,7 @@ export class TextService extends Disposable {
           };
         }
         // STICKY：编辑框盖满整张便签（「只盖一角」——
-        // 高度此前由内容撑、空便签 ≈ 一行高）；文字内缩 14px 移交编辑器 padding
+        // 高度此前由内容撑、空便签 ≈ 一行高）；文字内缩 16px 移交编辑器 padding
         if (vm.type === 'STICKY') {
           return { x: b.x, y: b.y, width: b.width, height: b.height, rotation: theta };
         }
@@ -199,6 +212,7 @@ export class TextService extends Disposable {
         fontSize: st.fontSize,
         color: st.color,
         lineHeight: st.lineHeight,
+        fontFamily: st.fontFamily,
         textAlign: st.align,
         // SHAPE 编辑框中心锚定（LINE 同款 anchor 选项）
         anchor: isShape || vm.type === 'SYMBOL' ? 'center' : undefined,
@@ -210,7 +224,11 @@ export class TextService extends Disposable {
         ...(vm.type === 'STICKY'
           ? {
               heightMode: 'fixed' as const,
-              frame: { borderColor: '#2878ff', radius: 6, padding: `${st.padding}px` },
+              frame: {
+                borderColor: '#2878ff',
+                radius: STICKY_CORNER_RADIUS,
+                padding: `${st.padding}px`,
+              },
             }
           : {}),
       },
@@ -261,13 +279,15 @@ export class TextService extends Disposable {
           shapeType?: ShapeType;
           fill?: 'solid' | 'none';
           color?: string;
+          fontFamily?: FontFamilyKey;
         },
       );
       if (
         this.lastSessionStyle &&
         this.lastSessionStyle.fontSize === st.fontSize &&
         this.lastSessionStyle.lineHeight === st.lineHeight &&
-        this.lastSessionStyle.color === st.color
+        this.lastSessionStyle.color === st.color &&
+        this.lastSessionStyle.fontFamily === st.fontFamily
       ) {
         return;
       }
@@ -299,6 +319,7 @@ export class TextService extends Disposable {
       fontSize?: number;
       textColor?: string;
       lineHeight?: number;
+      fontFamily?: FontFamilyKey;
     };
     commitTextEdit(
       { engine: this.engine, vmEngine: this.vmEngine },

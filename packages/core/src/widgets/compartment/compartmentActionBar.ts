@@ -57,6 +57,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
       kind: 'popover',
       label: '背景色',
       value: String(data.color ?? ''),
+      allowCustomColor: true,
       options: swatches(SHAPE_PALETTE),
     },
     {
@@ -64,6 +65,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
       kind: 'popover',
       label: '边框色',
       value: String(data.borderColor ?? ''),
+      allowCustomColor: true,
       options: swatches(SHAPE_BORDER_PALETTE),
     },
   ];

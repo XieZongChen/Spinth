@@ -4,8 +4,11 @@ import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
+import { currentTextTheme, textThemeVersion } from '../../platform/textEngine/theme';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { type IHostGeom, type IRect } from '../../common/geometry';
+import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
+import { colorLabel } from '../../common/colorPalettes';
 import type { StickyData } from '../../types';
 import {
   pointInRotatedRect,
@@ -17,10 +20,19 @@ import {
 export const STICKY_DEFAULT_COLOR = '#fff3b0';
 
 /** 便签底色四色板（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单与 ActionBar 便签色 popover 共用 */
-export const STICKY_COLOR_PALETTE = ['#fff3b0', '#c8ecd0', '#c9e3f7', '#f9d3e0'] as const;
+export const STICKY_COLOR_PALETTE = [
+  '#fff3b0',
+  '#ffe4c4',
+  '#f9d3e0',
+  '#e9d5ff',
+  '#c9e3f7',
+  '#c8ecd0',
+  '#ccfbf1',
+  '#f1f5f9',
+] as const;
 export const STICKY_COLOR_OPTIONS = STICKY_COLOR_PALETTE.map((hex) => ({
   id: hex,
-  label: hex,
+  label: colorLabel(hex),
   swatch: hex,
 }));
 
@@ -41,7 +53,8 @@ export function resolveStickyColor(color: string): string {
 /** 便签文本样式（导出：textService 编辑入口同源消费，docs/03-render-and-interaction/text-and-editing.md） */
 export const STICKY_FONT_SIZE = 15;
 export const STICKY_LINE_HEIGHT = 1.45;
-export const STICKY_PADDING = 14;
+export const STICKY_PADDING = 16;
+export const STICKY_CORNER_RADIUS = 8;
 export const STICKY_TEXT_COLOR = '#4a3f35';
 const DEFAULT_SIZE = 180;
 
@@ -51,6 +64,7 @@ export function resolveStickyTextStyle(state: {
   fontSize?: number;
   textColor?: string;
   lineHeight?: number;
+  fontFamily?: FontFamilyKey;
 }): {
   fontFamily: string;
   fontSize: number;
@@ -58,7 +72,7 @@ export function resolveStickyTextStyle(state: {
   color: string;
 } {
   return {
-    fontFamily: 'sans-serif',
+    fontFamily: resolveFontFamily(state.fontFamily),
     fontSize: state.fontSize ?? STICKY_FONT_SIZE,
     lineHeight: state.lineHeight ?? STICKY_LINE_HEIGHT,
     color: state.textColor ?? STICKY_TEXT_COLOR,
@@ -77,6 +91,8 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
    *  编辑视觉由 DOM 编辑器独占）；退出自 refresh——全量恢复由 docDisplay===null
    *  保证（快速路径首条件不命中），单源不变量 */
   private _textEditing = false;
+  /** 渲染时主题版本（textVm 同模式）：明暗切换走 render(state,state)，无守卫会被快速路径吞掉 */
+  private renderedThemeVer = -1;
 
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;
@@ -105,6 +121,7 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
       textColor: undefined,
       align: undefined,
       lineHeight: undefined,
+      fontFamily: undefined,
       x: 0,
       y: 0,
       width: DEFAULT_SIZE,
@@ -126,24 +143,44 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
     if (
       this.docDisplay &&
       (_prev.text || '') === (next.text || '') &&
+      this.renderedThemeVer === textThemeVersion() &&
       _prev.width === next.width &&
       _prev.height === next.height &&
       _prev.color === next.color &&
       _prev.fontSize === next.fontSize &&
       _prev.textColor === next.textColor &&
       _prev.align === next.align &&
-      _prev.lineHeight === next.lineHeight
+      _prev.lineHeight === next.lineHeight &&
+      _prev.fontFamily === next.fontFamily
     ) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
       this.textRender?.markDirty();
       return;
     }
+    this.renderedThemeVer = textThemeVersion();
     const fill = resolveStickyColor(next.color);
+    const dark = currentTextTheme() === 'dark';
+    const w = next.width;
+    const h = next.height;
+    const r = STICKY_CORNER_RADIUS;
+    // 双层柔和底影（纯 Graphics；阴影不扩 getBounds/hitTest）
     this.bg.clear();
+    this.bg.roundRect(0, 4, w, h, r).fill({
+      color: 0x0f172a,
+      alpha: dark ? 0.24 : 0.08,
+    });
+    this.bg.roundRect(0, 1.5, w, h, r).fill({
+      color: 0x0f172a,
+      alpha: dark ? 0.16 : 0.06,
+    });
+    this.bg.roundRect(0, 0, w, h, r).fill({ color: hexToNum(fill) });
     this.bg
-      .roundRect(0, 0, next.width, next.height, 4)
-      .fill({ color: hexToNum(fill) })
-      .stroke({ width: 1, color: darkenHex(fill, 0.22) }); // 深一档描边（同 shape 规则）
+      .roundRect(0, 0, w, h, r)
+      .stroke(
+        dark
+          ? { width: 1, color: 0xffffff, alpha: 0.14 }
+          : { width: 1, color: darkenHex(fill, 0.14), alpha: 0.14 },
+      );
 
     const textStyle = resolveStickyTextStyle(next);
     const view: IDocView = measureDoc(

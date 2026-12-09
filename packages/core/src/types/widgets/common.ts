@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FONT_FAMILY_KEYS } from '../../common/font';
 
 /** 排版 override 字段（docs/03-render-and-interaction/text-and-editing.md per-实例排版）：optional 无 default——
  *  老文档零迁移；编辑器 profile 与渲染 Vm 同源消费「override → 控件常量默认」 */
@@ -10,6 +11,8 @@ export const TypoFields = {
   /** 行高（倍数，1.5 = 1.5×fontSize）。LINE 不引用：编辑/渲染经 LINE_TEXT_LINE_HEIGHT
    *  常量同源，但连线文字单行居多不暴露 per-实例 */
   lineHeight: z.number().optional(),
+  /** 字族（sans/mono/hand；缺省 sans——旧文档零迁移） */
+  fontFamily: z.enum(FONT_FAMILY_KEYS).optional(),
 } as const;
 
 /** 旋转角（弧度，绕中心顺时针——pixi rotation 同向；docs/03-render-and-interaction/selection-and-transform.md 旋转首版）：

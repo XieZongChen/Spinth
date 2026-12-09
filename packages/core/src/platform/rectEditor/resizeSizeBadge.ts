@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import type { IRect } from '../../common/geometry';
 import { markRender } from '../../common/render';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import { SELECTION_COLOR } from '../../common/selectionStyle';
 import { rotatedRectCorners } from './rotateMath';
 
@@ -15,7 +16,6 @@ const FONT_SCREEN = 11;
 const PAD_X_SCREEN = 6;
 const PAD_Y_SCREEN = 3;
 const GAP_SCREEN = 10;
-const FONT_FAMILY = "'Nunito Variable', 'Nunito', -apple-system, sans-serif";
 
 /**
  * 缩放实时 W × H 尺寸胶囊（docs/03-render-and-interaction/selection-and-transform.md）：
@@ -89,7 +89,7 @@ export class ResizeSizeBadge {
           fill: 0xffffff,
           fontSize: FONT_SCREEN,
           fontWeight: '600',
-          fontFamily: FONT_FAMILY,
+          fontFamily: CANVAS_FONT_SANS,
         },
       });
       this.root.addChild(this.text);

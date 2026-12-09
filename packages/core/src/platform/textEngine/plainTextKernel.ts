@@ -1,4 +1,5 @@
 import { Disposable } from '../../base/disposable';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import type { IEditSessionDescriptor, IPlainEditorStyle, IViewportService } from '../../types';
 
 /**
@@ -79,7 +80,7 @@ export class PlainTextKernel extends Disposable {
     s.border = 'none';
     s.outline = 'none';
     s.resize = 'none';
-    s.fontFamily = 'sans-serif';
+    s.fontFamily = CANVAS_FONT_SANS;
     s.fontWeight = style.fontWeight ?? '500';
     s.textAlign = style.textAlign ?? 'left';
     s.background = style.background;

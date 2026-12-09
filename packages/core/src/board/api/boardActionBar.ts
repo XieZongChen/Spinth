@@ -166,6 +166,7 @@ export function buildActionBarSchema(
             // 无填充时 value='none'（触发钮显示「无填充」图标、面板 aria-checked
             // 如实反映 fill 态——data.color 保留旧值只是渲染不读，UI 不得说谎）
             value: data.fill === 'none' ? 'none' : String(data.color ?? ''),
+            allowCustomColor: true,
             options: [
               ...swatches(SHAPE_PALETTE),
               // 无填充（docs/04-widgets-and-diagrams/flowchart.md）：只描边不填充的注释框。
@@ -190,6 +191,7 @@ export function buildActionBarSchema(
             kind: 'popover',
             label: '边框色',
             value: String(data.borderColor ?? ''),
+            allowCustomColor: true,
             // 未写过 borderColor = 渲染派生色（darkenHex(color,0.25)，shapeStyle
             // 单源同式）——触发钮显示派生色点而非 fallback 灰点；面板仍无
             // 「自动」选项（§22.1 拍板不提供还原入口）
@@ -253,6 +255,7 @@ export function buildActionBarSchema(
             kind: 'popover',
             label: '颜色',
             value: String(data.color ?? ''),
+            allowCustomColor: true,
             options: swatches(LINE_PALETTE),
           },
         ],
@@ -266,6 +269,7 @@ export function buildActionBarSchema(
             kind: 'popover',
             label: '便签色',
             value: String(data.color ?? '#fff3b0'),
+            allowCustomColor: true,
             options: STICKY_COLOR_OPTIONS,
           },
           ...typoItems(data, { fontSize: 15, align: 'left', lineHeight: 1.45 }, true, true),

@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { hexToNum } from '../../common/color';
 import { contrastRatio } from '../../common/contrast';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
 import type { CompartmentData } from '../../types';
 import {
@@ -128,7 +129,7 @@ function addText(
   const node = new Text({
     text,
     style: {
-      fontFamily: 'sans-serif',
+      fontFamily: CANVAS_FONT_SANS,
       fill: hexToNum(defaultTextColor()),
       ...style,
     } as never,

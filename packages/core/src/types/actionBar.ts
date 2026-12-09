@@ -40,6 +40,8 @@ export interface IActionBarItem {
   options?: IActionBarOption[];
   /** action：不可用时的禁用态（分布键 <3 选中，参考同款） */
   disabled?: boolean;
+  /** 颜色 popover 是否显示自定义取色行（#RRGGBB 校验后写回） */
+  allowCustomColor?: boolean;
 }
 
 export interface IActionBarSchema {

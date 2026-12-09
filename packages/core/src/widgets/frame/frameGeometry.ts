@@ -32,7 +32,10 @@ export const FRAME_DEFAULT_SIZE = { width: 320, height: 220 };
 /** 拖拽草稿 / resize 软下限（再低只退化不禁止） */
 export const FRAME_MIN_SIZE = { width: 40, height: 40 };
 export const FRAME_DEFAULT_COLOR = '#ffffff';
-export const FRAME_DEFAULT_BORDER = '#94a3b8';
+export const FRAME_DEFAULT_BORDER = '#cbd5e1';
+export const FRAME_DEFAULT_BORDER_DARK = '#475569';
+/** 常规单表头容器圆角（多泳道 BPMN 池保持直角） */
+export const FRAME_CORNER_RADIUS = 10;
 /** 标题渲染/编辑退化阈值：低于此值带内放不下文字（§3.2 退化不抛错） */
 export const FRAME_TITLE_MIN_SIZE = 24;
 

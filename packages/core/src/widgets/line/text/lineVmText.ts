@@ -1,5 +1,6 @@
 import { Rectangle, Text } from 'pixi.js';
 import { hexToNum } from '../../../common/color';
+import { CANVAS_FONT_SANS } from '../../../common/font';
 import { pointAtRatio, type IPt } from '../route/lineMath';
 import { htmlToPlainText } from '../../text/textVm';
 import { defaultLineTextColor } from '../../../platform/textEngine/theme';
@@ -25,7 +26,7 @@ export function createLineTextNode(): Text {
   const node = new Text({
     text: '',
     style: {
-      fontFamily: 'sans-serif',
+      fontFamily: CANVAS_FONT_SANS,
       fontSize: LINE_TEXT_FONT_SIZE,
       lineHeight: LINE_TEXT_FONT_SIZE * LINE_TEXT_LINE_HEIGHT,
       fill: hexToNum(defaultLineTextColor()),

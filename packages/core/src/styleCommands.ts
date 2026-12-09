@@ -113,6 +113,7 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   if (
     patch2.fontSize !== undefined ||
     patch2.lineHeight !== undefined ||
+    patch2.fontFamily !== undefined ||
     patch2.shapeType !== undefined
   ) {
     // 高度重排：autoHeight 只在编辑提交路径触发，外部改字号/行高/切图形类型

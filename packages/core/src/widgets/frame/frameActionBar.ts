@@ -11,7 +11,7 @@ import {
   SHAPE_BORDER_PALETTE,
   swatches,
 } from '../../actionBarOptions';
-import { FRAME_DEFAULT_BORDER } from './frameGeometry';
+import { resolveFrameBorderColor } from './frameVm';
 
 export function frameActionBarItems(data: Record<string, unknown>): IActionBarItem[] {
   // 泳道项仅 left：1 = 单泳道池；2..4 = 多泳道（lanes 允许 5..8，UI 只暴露 1..4）
@@ -42,6 +42,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
       // 无填充时 value='none'（触发钮显示「无填充」图标、面板 aria-checked
       // 如实反映 fill 态——data.color 保留旧值只是渲染不读，UI 不得说谎）
       value: data.fill === 'none' ? 'none' : String(data.color ?? ''),
+      allowCustomColor: true,
       options: [...swatches(SHAPE_PALETTE), { id: 'none', label: '无填充', icon: 'border-none' }],
     },
     {
@@ -49,8 +50,9 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
       kind: 'popover',
       label: '边框色',
       value: String(data.borderColor ?? ''),
-      // 未写过 = 常量缺省（§2.1 写死不自适应——非 SHAPE 的填充派生口径）
-      ...(data.borderColor ? {} : { displaySwatch: FRAME_DEFAULT_BORDER }),
+      // 未写过 = 明暗自适应默认边框（非 SHAPE 的填充派生口径）
+      ...(data.borderColor ? {} : { displaySwatch: resolveFrameBorderColor(data) }),
+      allowCustomColor: true,
       options: swatches(SHAPE_BORDER_PALETTE),
     },
     {

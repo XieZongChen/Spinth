@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
+import { CANVAS_FONT_SANS } from '../../common/font';
 import type { IAwarenessState } from './awarenessService';
 
 /**
@@ -72,7 +73,7 @@ export class PeerRenderer extends Container {
     this.nameTag = new Text({
       text: '',
       style: {
-        fontFamily: 'sans-serif',
+        fontFamily: CANVAS_FONT_SANS,
         fontSize: NAME_TAG_FONT_SIZE,
         fontWeight: '700',
         fill: 0xffffff,

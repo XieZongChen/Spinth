@@ -2,13 +2,26 @@ import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
+import { CANVAS_FONT_SANS } from '../../common/font';
+import {
+  drawFrameBody,
+  drawFrameBorder,
+  drawFrameHeaderTint,
+  drawFrameSeparator,
+} from './framePaint';
 import { contrastRatio } from '../../common/contrast';
-import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
+import {
+  currentTextTheme,
+  defaultTextColor,
+  textThemeVersion,
+} from '../../platform/textEngine/theme';
 import { createCanvasMeasurer } from '../../platform/textEngine/measure';
 import { type IHostGeom, type IRect } from '../../common/geometry';
 import type { FrameData } from '../../types';
 import {
+  FRAME_CORNER_RADIUS,
   FRAME_DEFAULT_BORDER,
+  FRAME_DEFAULT_BORDER_DARK,
   FRAME_HIT_EDGE,
   FRAME_HIT_EDGE_MAX,
   FRAME_TITLE_FONT,
@@ -26,8 +39,6 @@ import {
   rotatedRectIntersectsRect,
 } from '../../platform/rectEditor/rotateMath';
 
-/** 虚线规格与 SHAPE 同源（shapeVm DASH = 8px 实 + 8px 空，specs §3.4） */
-const DASH = 8;
 /** 标题深色（浅带底自适应双态之一，docs/04-widgets-and-diagrams/containers-and-frames.md——SHAPE §16 同款） */
 const TITLE_DARK = '#333333';
 const TITLE_LIGHT = '#ffffff';
@@ -136,31 +147,29 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     this.renderedThemeVer = textThemeVersion();
     const side = next.headerSide ?? 'top';
     const borderWidth = next.borderWidth ?? 1;
-    // 边框色缺省 = 常量 FRAME_DEFAULT_BORDER（§2.1 写死不自适应；坏值兜底防 NaN 色）
+    // 边框色缺省随明暗主题（§2.1：浅 slate-300 / 暗 slate-600；坏值兜底防 NaN 色）
     const strokeColor = hexToNum(resolveFrameBorderColor(next));
     const layout = frameLaneLayout(next.width, next.height, side, next.lanes);
+    const w = next.width;
+    const h = next.height;
+    const radius = Math.min(FRAME_CORNER_RADIUS, w / 2, h / 2);
+    const fill = next.fill !== 'none';
 
     this.g.clear();
-    // 底：fill 'none' 不画（无底只有边框的标注框语义）
-    if (next.fill !== 'none') {
-      this.g.rect(0, 0, next.width, next.height).fill({ color: hexToNum(next.color) });
-    }
-    // 边：实线/虚线/无（虚线与 SHAPE 同源手工点划——v8 Graphics 无原生虚线）
-    if (next.borderStyle !== 'none') {
-      this.g.setStrokeStyle({ width: borderWidth, color: strokeColor, cap: 'round' });
-      if (next.borderStyle === 'dashed') {
-        this.drawDashedBorder(next.width, next.height);
-      } else {
-        this.g.rect(0, 0, next.width, next.height).stroke();
-      }
-    }
     if (layout) {
-      // 多泳道：池/泳道两列右边线 + 各道间水平线（docs/04-widgets-and-diagrams/bpmn.md）
-      this.drawLaneSeparators(layout, next.width, next.height, strokeColor);
+      // 多泳道 BPMN 池：严格直角 rect，不走圆角卡片
+      if (fill) this.g.rect(0, 0, w, h).fill({ color: hexToNum(next.color) });
+      if (next.borderStyle === 'solid') {
+        this.g.rect(0, 0, w, h).stroke({ width: borderWidth, color: strokeColor });
+      } else {
+        drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, 0);
+      }
+      this.drawLaneSeparators(layout, w, h, strokeColor);
     } else {
-      // 带沿分隔线（§3.4）：top 带画底边线、left 带画右边线——泳道「行」的视觉
-      // 分隔；恒画（borderStyle none 时仍是结构分隔），色同边框
-      this.drawSeparator(side, next.width, next.height, strokeColor);
+      if (fill) drawFrameBody(this.g, w, h, radius, hexToNum(next.color));
+      if (fill) drawFrameHeaderTint(this.g, side, w, h, radius);
+      drawFrameSeparator(this.g, side, w, h, strokeColor, radius);
+      drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, radius);
     }
 
     // 标题：单行左对齐、带内垂直居中，超出可用宽截断（退化尺寸不画不抛错）
@@ -175,7 +184,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       const color = resolveFrameTitleColor(next);
       const measurer = createCanvasMeasurer();
       const measureStyle = {
-        fontFamily: 'sans-serif',
+        fontFamily: CANVAS_FONT_SANS,
         fontSize: FRAME_TITLE_FONT,
         lineHeight: 1,
         color,
@@ -206,41 +215,6 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     this.root.scale.set(1);
   }
 
-  /** 手工虚线边（shapeVm.drawDashedStroke 同款：四边按 DASH 点划） */
-  private drawDashedBorder(w: number, h: number): void {
-    const edges: Array<[number, number, number, number]> = [
-      [0, 0, w, 0],
-      [w, 0, w, h],
-      [w, h, 0, h],
-      [0, h, 0, 0],
-    ];
-    for (const [x1, y1, x2, y2] of edges) {
-      const len = Math.hypot(x2 - x1, y2 - y1);
-      const n = Math.max(1, Math.floor(len / DASH));
-      for (let i = 0; i < n; i += 2) {
-        const t1 = i / n;
-        const t2 = Math.min((i + 1) / n, 1);
-        this.g.moveTo(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1);
-        this.g.lineTo(x1 + (x2 - x1) * t2, y1 + (y2 - y1) * t2);
-        this.g.stroke();
-      }
-    }
-  }
-
-  /** 带沿分隔线：1px、同边框色；带被压扁（带宽 = 整尺寸）时不画（与边框重叠无意义） */
-  private drawSeparator(side: 'top' | 'left', w: number, h: number, color: number): void {
-    const band = side === 'top' ? Math.min(28, h) : Math.min(112, w);
-    if (band <= 0) return;
-    this.g.setStrokeStyle({ width: 1, color });
-    if (side === 'top') {
-      if (h - band < 1) return;
-      this.g.moveTo(0, band).lineTo(w, band).stroke();
-    } else {
-      if (w - band < 1) return;
-      this.g.moveTo(band, 0).lineTo(band, h).stroke();
-    }
-  }
-
   /** 多泳道分隔线：池/泳道两列右边线 + 各道间水平线（不出容器边界） */
   private drawLaneSeparators(layout: IFrameLaneLayout, w: number, h: number, color: number): void {
     const a = Math.min(layout.laneHeaderX, w);
@@ -266,7 +240,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     const visible = truncateTitle(text, rect.width, measure);
     const node = new Text({
       text: visible,
-      style: { fontFamily: 'sans-serif', fontSize: FRAME_TITLE_FONT, fill: hexToNum(color) },
+      style: { fontFamily: CANVAS_FONT_SANS, fontSize: FRAME_TITLE_FONT, fill: hexToNum(color) },
     });
     node.anchor.set(0, 0.5);
     node.position.set(rect.x, rect.y + rect.height / 2);
@@ -366,7 +340,8 @@ export function resolveFrameTitleColor(data: {
   return contrastRatio(TITLE_DARK, data.color) >= 4.5 ? TITLE_DARK : TITLE_LIGHT;
 }
 
-/** 边框缺省色（§2.1 写死不自适应；ActionBar 派生色点与渲染共用） */
+/** 边框缺省色（明暗自适应；ActionBar 派生色点与渲染共用） */
 export function resolveFrameBorderColor(data: { borderColor?: string }): string {
-  return data.borderColor && HEX6.test(data.borderColor) ? data.borderColor : FRAME_DEFAULT_BORDER;
+  if (data.borderColor && HEX6.test(data.borderColor)) return data.borderColor;
+  return currentTextTheme() === 'dark' ? FRAME_DEFAULT_BORDER_DARK : FRAME_DEFAULT_BORDER;
 }

@@ -61,9 +61,10 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
       kind: 'popover',
       label: '颜色',
       value: String(data.color ?? ''),
+      allowCustomColor: true,
       options: swatches(LINE_PALETTE),
     },
-    ...typoItems(data, { fontSize: 12, align: 'left', lineHeight: 1.4 }, false, false),
+    ...typoItems(data, { fontSize: 12, align: 'left', lineHeight: 1.4 }, false, false, false),
     {
       // 线上文字位置（docs/04-widgets-and-diagrams/sequence-diagram.md）：「线上」的选项 id `on` 不是合法
       // 枚举值——styleCommands 转写为 textSide: undefined（读回即缺省）
