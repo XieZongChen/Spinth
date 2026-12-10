@@ -2,7 +2,7 @@
 
 ## 1. 设计目标与 WCAG 2.2 AA 对齐
 
-面向所有 UI 铬件（顶栏、工具坞、二级菜单、操作栏、右键菜单、项目菜单、存储面板、提示条、错误态）建立可持续自动守卫的 WCAG 2.2 AA 基线：
+面向所有 UI 铬件（顶部悬浮岛、工具坞、图表库、二级菜单、操作栏、右键菜单、项目菜单、存储面板、缩放菜单、快捷键弹窗、提示条、错误态）建立可持续自动守卫的 WCAG 2.2 AA 基线：
 
 - **文本与页面缩放（1.4.4）**：浏览器默认字号放大至 200%（16px → 32px）或桌面 1440×900 页面缩放 200%（720×450）时，全部铬件文字随根字号等比缩放，无裁切、无重叠、页面无二维滚动（`#stage-container` 画布本身属二维内容豁免）；
 - **对比度（1.4.3 / 1.4.11）**：浅/深双主题下文本前景 `>= 4.5:1`，图形、焦点环与控件边界 `>= 3:1`；
@@ -15,7 +15,7 @@
 - **根字号锚点**：`packages/app/src/index.css` 显式声明 `html { font-size: 100% }`，尊重用户浏览器默认字号设置（禁止写死像素或 `62.5%`）。
 - **令牌与刻度**（按 `px / 16` 精确换算，1x 下与原设计逐像素一致）：
   - Tailwind 默认刻度：`text-xs`（`0.75rem`，带行高）、`text-sm`（`0.875rem`，带行高）；
-  - 自定义只给字号令牌（不覆写行高，继承根 `1.5`）：`text-3xs`（`0.625rem` / 10px）、`text-2xs`（`0.6875rem` / 11px）、`text-md`（`0.8125rem` / 13px）、`text-brand`（`0.9375rem` / 15px 顶栏字标）；需要继承根行高的 12px 场景写 `text-[0.75rem]`。
+  - 自定义只给字号令牌（不覆写行高，继承根 `1.5`）：`text-3xs`（`0.625rem` / 10px）、`text-2xs`（`0.6875rem` / 11px）、`text-md`（`0.8125rem` / 13px）、`text-brand`（`0.9375rem` / 15px 悬浮岛字标）；需要继承根行高的 12px 场景写 `text-[0.75rem]`。
 - **弹性容器配套**：文字撑高的容器不写死 `px` 高度（菜单行使用 `min-h-[2.125rem]`、右键菜单宽 `13.5rem + max-w-[calc(100vw-1rem)]`、Tooltip `w-max` + 视口上限折行）；依赖面板尺寸的浮层采用实测重定位。
 - **px 合理保留区**：文档世界字号（由视口 zoom 缩放）、PIXI 文本渲染、DOM 编辑浮层（须与画布逐像素对齐）、Canvas 测量字体串、交互几何阈值、1px 描边/阴影、媒体查询断点与图标尺寸。
 - **自动化护栏**：`scripts/check-font-units.mjs` 纳入 `pnpm verify` 与 CI gate，拦截三包源码与 `index.html` 中四类非白名单 `px` 字号写法。
@@ -34,12 +34,12 @@
 
 ### 4.1 统一 Roving Focus 协议
 
-`packages/react/src/a11y/rovingFocus.ts`（纯函数：方向步进、跳过禁用项、首尾环绕）与 `useRovingFocus` hook 为五个容器提供单一键盘焦点协议：
+`packages/react/src/a11y/rovingFocus.ts`（纯函数：方向步进、跳过禁用项、首尾环绕）与 `useRovingFocus` hook 为菜单容器提供单一键盘焦点协议：
 
 - `Toolbar`（`role="toolbar"`，单 Tab 停靠，方向键在工具间移动）；
 - `ToolFlyout`（`role="menu"`，支持双向方向键，工具按钮声明 `aria-haspopup / aria-expanded / aria-controls`）；
 - `ContextMenu`（`role="menu"` + `menuitem / separator`，打开聚焦首非禁用项，支持方向键、`Home`/`End`、`Esc`/`Tab` 关闭并归还触发前焦点，点外部关闭不强抢焦点）；
-- `PopoverControl` 面板与 `ProjectMenu`（`role="menu"`，`autoFocus` 仅在挂载/清空重建时一次性触发，防止忙碌文案重渲染抢走焦点）。
+- `PopoverControl` 面板、`ProjectMenu` 与缩放预设菜单（`role="menu"`，`autoFocus` 仅在挂载/清空重建时一次性触发，防止忙碌文案重渲染抢走焦点）。
 
 ### 4.2 右键与编辑焦点保护
 
@@ -51,6 +51,7 @@
 - **画布宿主**：`#stage-container` 声明 `role="application"`、中文可访问名称与快捷键帮助描述，内部 WebGL `<canvas>` 标记 `aria-hidden="true"`；
 - **状态播报（`Announcer`）**：唯一 `role="status"` `aria-live="polite"` 区域，200ms 防抖差分播报（工具切换优先级高于选区清空，避免换工具清选时播报噪音）；
 - **错误态（`ErrorState`）**：唯一 `role="alert"`，挂载自动聚焦标题，错误信息支持任意换行与滚动。
+- **悬浮岛 Tab 序**：左上岛标题/项目菜单、右上岛存储/主题共 4 个按钮，第 5 次 Tab 到达 `#stage-container`，下一次 Tab 进入工具坞单停靠；左下历史岛与右下缩放岛在工具坞之后。`ProjectMenu`、存储面板、缩放预设菜单与快捷键弹窗均挂 `data-spinth-ui-modal`，Escape 独占关闭并回焦触发钮。
 
 ## 5. 已知可访问性挂账
 

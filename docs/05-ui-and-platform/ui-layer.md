@@ -12,7 +12,7 @@
 
 不引入 `floating-ui`，全部浮层基于选区屏幕矩形采用纯算术定位 + `useLayoutEffect` 实测微调（渲染期零 DOM 读取）：
 
-- **统一偏移常量**：`TOPBAR_HEIGHT = 44` 定义在 `@spinth/react` 唯一位置；`toScreenPoint` 输出 `<main>` 画布局部坐标，挂在 `<main>` 内的浮层直接使用局部坐标，仅「DOM 页坐标 ↔ 画布局部」互转才增减 44。
+- **零顶栏偏移**：画布 `<main>` 占满 `100dvh`，顶边为 0；`toScreenPoint` 输出画布局部坐标，与页面坐标在默认视口下重合，挂在 `<main>` 内的浮层直接使用局部坐标。
 - **`ActionBar` 定位（`actionBarLayout.ts`）**：选区上方居中 + 左右视口夹取 + 顶部不足时向下翻转（按 `max(实测栏高, 40)` 判定，响应 `resize` 重算）。
 - **`ContextMenu` 定位（`menuPlacement.ts`）**：首帧按估算尺寸同步定位夹取，挂载后在 `useLayoutEffect` 实测不同才重定位，按打开签名隔离实测缓存。
 - **宿主浮层与铬件快捷键契约**：
@@ -23,18 +23,21 @@
 
 ### 3.1 核心画布 UI 组件（`@spinth/react`）
 
-| 组件                                                                                | 职责与核心交互                                                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Board`                                                                             | `#stage-container` 挂载、StrictMode 双挂载防御、`createBoard()` 生命周期、主题注入、`role="application"` 可访问宿主；DEV 动态挂载 `__spinth` 与 `__spinthDebug`                                                         |
-| `Toolbar` / `ToolFlyout`                                                            | 底部 14 钮工具坞（选择、抓手、形状 R、符号 N、文本 T、连线 L、画笔 P、橡皮 E、便签 S、树形图 M/O、容器 C、时序图 Q、类图/ER U、BPMN B）+ 常驻二级菜单（portal 挂 body，由 Toolbar 受控提供锚点坐标，测量失败 rAF 补帧） |
-| `ActionBar` / `PopoverControl`                                                      | Schema v2 驱动浮动操作栏；多选含对齐六向、分布两向与编组单钮；只读态不渲染；一级栏宽护栏 480px，窄屏 `flex-wrap` 收纳                                                                                                   |
-| `ContextMenu`                                                                       | 右键菜单（元素菜单含「创建副本」「移出容器」；画布菜单含「全选」「清理悬空连线」「导出画布 PNG」「适应屏幕」；全选在空画布/只读禁用）；`role="menu"` 完整键盘协议                                                       |
-| `TreeAddButtons`                                                                    | 树形图焦点节点 `+` 按钮（由 `getTreeAddButtons` 产出槽位并两轴夹取）                                                                                                                                                    |
-| `BpmnValidationPanel`                                                               | BPMN 可选校验结果浮层（0 告警显示通过条，多告警支持点击选中定位，Esc/写操作/离工具自动清空）                                                                                                                            |
-| `ZoomControl`                                                                       | 右下角缩放胶囊（`−` / 百分比适应屏幕 / `＋`）                                                                                                                                                                           |
-| `Icon`                                                                              | 语义名图标注册表（`lucideIcons` + `svgIcons` + `bpmnIcons`）；禁止业务组件直接 import 图标库                                                                                                                            |
-| `Announcer`                                                                         | 全局唯一 `role="status"` polite live region（200ms 防抖播报加载完成/选中变化/工具切换/保存失败/只读切换）                                                                                                               |
-| `Tooltip` / `ErrorState` / `ErrorBoundary` / `OfflineBar` / `ToolGhost` / `DotGrid` | 通用悬停提示（400ms、focus 可达）、共享 `role="alert"` 错误态（标题自动聚焦、详情可滚）、协同断网提示条（单机不可达）、指针幽灵与点阵背景                                                                               |
+| 组件                                                                                | 职责与核心交互                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Board`                                                                             | `#stage-container` 挂载、StrictMode 双挂载防御、`createBoard()` 生命周期、主题注入、`role="application"` 可访问宿主；DEV 动态挂载 `__spinth` 与 `__spinthDebug`                                                  |
+| `Toolbar` / `ToolFlyout`                                                            | 底部 8 核心工具（选择、抓手、形状、便签、文本、连线、画笔、橡皮）+ 图表库入口；专业模式（符号/容器/树/时序/UML/BPMN）仍由单字母快捷键激活，二级菜单在图表库按钮上方按需挂载（portal 挂 body，测量失败 rAF 补帧） |
+| `HistoryControl`                                                                    | 左下角撤销/重做悬浮岛（`data-spinth-history`），只读或历史空时禁用，Tooltip 带快捷键键帽                                                                                                                         |
+| `DiagramLibraryPanel`                                                               | 左侧非模态图表库抽屉（按需 `React.lazy`）：中文标签 + 中英文搜索 + 7 组可折叠卡片；点选只写工具默认参数，不关闭面板                                                                                              |
+| `ShortcutHelpModal`                                                                 | `?` 快捷键速查模态（按需 `React.lazy`）：消费 `DEFAULT_SHORTCUTS` 并补 `D` / `?`，挂 `UI_MODAL_ATTR`                                                                                                             |
+| `ActionBar` / `PopoverControl`                                                      | Schema v2 驱动浮动操作栏；多选含对齐六向、分布两向与编组单钮；只读态不渲染；一级栏宽护栏 480px，窄屏 `flex-wrap` 收纳                                                                                            |
+| `ContextMenu`                                                                       | 右键菜单（元素菜单含「创建副本」「移出容器」；画布菜单含「全选」「清理悬空连线」「导出画布 PNG」「适应屏幕」；全选在空画布/只读禁用）；`role="menu"` 完整键盘协议                                                |
+| `TreeAddButtons`                                                                    | 树形图焦点节点 `+` 按钮（由 `getTreeAddButtons` 产出槽位并两轴夹取）                                                                                                                                             |
+| `BpmnValidationPanel`                                                               | BPMN 可选校验结果浮层（0 告警显示通过条，多告警支持点击选中定位，Esc/写操作/离工具自动清空）                                                                                                                     |
+| `ZoomControl`                                                                       | 右下角缩放岛（`−` / 百分比预设菜单 / `＋` / `?`）；菜单含 50/100/200、适应屏幕与网格吸附，打开时挂 `UI_MODAL_ATTR`                                                                                               |
+| `Icon`                                                                              | 语义名图标注册表（`lucideIcons` + `svgIcons` + `bpmnIcons`）；禁止业务组件直接 import 图标库                                                                                                                     |
+| `Announcer`                                                                         | 全局唯一 `role="status"` polite live region（200ms 防抖播报加载完成/选中变化/工具切换/保存失败/只读切换）                                                                                                        |
+| `Tooltip` / `ErrorState` / `ErrorBoundary` / `OfflineBar` / `ToolGhost` / `DotGrid` | 通用悬停提示（400ms、focus 可达）、共享 `role="alert"` 错误态（标题自动聚焦、详情可滚）、协同断网提示条（单机不可达）、指针幽灵与点阵背景                                                                        |
 
 ### 3.2 ActionBar Popover 单源互斥协议
 
@@ -47,11 +50,12 @@
 ### 3.3 应用壳组件与启动链路（`@spinth/app`）
 
 - **单编辑页路由**：URL 参数 `?doc=<docId>`（缺省生成 8 位随机 id 并稳定于 `sessionStorage`）。
-- **顶栏（44px）**：左侧品牌标 + `spinth` 字标 + `docId` 胶囊；右侧依次为只读徽标、`StorageStatusButton`（点击开受控 `StoragePanel`）、复制链接、新建画布、`ProjectMenu`（导出/导入 `.spinth.zip`）、主题切换。
+- **四角悬浮岛**：`<header>` 为 `pointer-events-none` 的 fixed 语义地标，两座岛自身 `pointer-events-auto`，中间空白透传画布。左上岛 = 品牌标 + `spinth` 字标 + 行内可编辑 `CanvasTitle`（localStorage `spinth:title:<docId>`，默认回显 docId）+ `ProjectMenu`；右上岛 = 只读徽标（仅只读）+ `StorageStatusButton` + 主题切换。左下 `HistoryControl`，底部中央 `Toolbar`，右下 `ZoomControl`。
+- **ProjectMenu 聚合**：新建画布、复制本文档链接、导出/导入 `.spinth.zip`、导出画布 PNG、网格吸附；面板按需 `React.lazy`，左对齐触发钮并夹取视口。
 - **启动链路**：`index.html` 静态首帧 + 内联防闪烁 `data-theme` 预置 → `TabSessionService` 判定写者角色 → 挂载 `Board` 与加载覆盖层 → `docState === 'synced'` 后展示画布与空画布快捷引导（只读态隐藏），同时 idle 预取富文本内核与（仅可写标签）资产维护链；初始化失败统一落入共享 `ErrorState`。
 
 ## 4. 主题令牌与宿主契约
 
 - **唯一色源**：`packages/app/src/styles/tokens.css` 以 CSS 变量定义 canvas/surface/edge/ink/accent/danger/warning/工具色/阴影，`index.css` 通过 `@theme inline` 映射 Tailwind 类，`data-theme` 切换即整站换肤。
 - **宿主五项契约**：使用 `@spinth/react` 的宿主必须提供语义令牌、工具类映射、动效类、字体（Nunito Variable `@fontsource`，本地打包，CJK 回退系统字）以及 Tailwind `@source '../../react/src'` 源扫描。
-- **窄窗口防溢出保护**：顶栏 `docId` 胶囊 `min-w-0 + truncate` 防止撑破顶栏；工具坞在视口较窄时允许内部横向滚动（页面级零横滚）；二级菜单、项目菜单、存储面板、右键菜单与 ActionBar 均带视口边缘夹取与最大高度内部滚动，确保桌面分屏与 200% 浏览器缩放下交互完整。
+- **窄窗口防溢出保护**：左上岛标题与顶部两岛均 `min-w-0 + truncate` 并夹取视口；工具坞在视口较窄时允许内部横向滚动（页面级零横滚）；图表库抽屉、二级菜单、项目菜单、存储面板、右键菜单与 ActionBar 均带视口边缘夹取与最大高度内部滚动，确保桌面分屏与 200% 浏览器缩放下交互完整。

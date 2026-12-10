@@ -41,7 +41,7 @@
 
 ## 2. 声明式快捷键体系
 
-快捷键以 `DEFAULT_SHORTCUTS`（`platform/keyboard/shortcuts.ts` 单源）声明，由 `KeyboardService.bindAll` 经 `hotkeys-js` 分发至组合根注入的处理器（暂不做用户自定义改键）：
+快捷键以 `DEFAULT_SHORTCUTS`（`platform/keyboard/shortcuts.ts` 单源，经 `@spinth/core` 导出供快捷键速查消费）声明，由 `KeyboardService.bindAll` 经 `hotkeys-js` 分发至组合根注入的处理器（暂不做用户自定义改键）。`D` 与 `?` 是 React 壳层键，不进入 `DEFAULT_SHORTCUTS` 的 hotkeys 绑定：
 
 ```ts
 interface IShortcutDef {
@@ -70,6 +70,8 @@ interface IShortcutDef {
 | `Mod+]` / `Mod+[`（`+Alt`）             | 上移 / 下移一层（置顶 / 置底）                                                               |
 | `Mod+G` / `Shift+Mod+G`                 | 编组 / 解组                                                                                  |
 | `Tab` / `Enter` / `Mod+.`               | 树形图建子节点 / 建同级节点 / 折叠展开子树（无树焦点时不吞原生 `Tab`）                       |
+| `D`                                     | 打开/关闭左侧图表库（UI 壳层键；输入框聚焦、宿主模态打开时不抢占）                           |
+| `?`                                     | 打开/关闭快捷键速查（UI 壳层键；模态打开期间画布快捷键全部静默）                             |
 | `Shift+F10` / `Menu`                    | 键盘打开右键菜单（只读下打开画布菜单）                                                       |
 | `Esc`                                   | 优先级：关菜单 → 退出编辑 → 取消橡皮在途擦除（undo 本手势且不切模式）→ 清选区 / 退回选择工具 |
 
