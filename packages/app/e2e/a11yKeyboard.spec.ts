@@ -174,7 +174,7 @@ test('宿主浮层闸门不残留：面板关闭后 Delete 恢复删除（§13.5
 
 test('Tab 序：8 次内达 stage；工具坞单停靠；ProjectMenu 方向键可达', async ({ page }) => {
   await openBoard(page, `e2e-kb5-${Date.now()}`);
-  // 顶栏 5 钮 → stage（DOM 序即 Tab 序）
+  // 左上岛标题/项目 + 右上岛存储/主题 共 4 钮 → stage（DOM 序即 Tab 序）
   let reached = false;
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Tab');
@@ -243,6 +243,7 @@ test.describe('W4 屏读语义（docs/05-ui-and-platform/typography-and-a11y.md�
     const groups = [
       'header button',
       '[data-spinth-toolbar] button',
+      '[data-spinth-history] button',
       '[data-spinth-zoom] button',
       '[data-spinth-action-bar] button',
     ];
@@ -252,6 +253,7 @@ test.describe('W4 屏读语义（docs/05-ui-and-platform/typography-and-a11y.md�
     const needsLabel = new Set([
       'header button',
       '[data-spinth-toolbar] button',
+      '[data-spinth-history] button',
       '[data-spinth-zoom] button',
     ]);
     for (const sel of groups) {

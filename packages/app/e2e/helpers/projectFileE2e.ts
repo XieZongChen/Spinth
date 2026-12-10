@@ -133,7 +133,7 @@ export async function pastePng(page: Page, bytes: Buffer): Promise<void> {
   }, new Uint8Array(bytes));
 }
 
-/** 画布中央拖出一个控件（快捷键 + 鼠标拖拽；页坐标 +44 顶栏） */
+/** 画布中央拖出一个控件（快捷键 + 鼠标拖拽；画布顶边为 0） */
 export async function dragWidget(page: Page, key: string, dx = 120): Promise<void> {
   await page.keyboard.press(key);
   await page.mouse.move(200, 300);
@@ -169,6 +169,11 @@ export async function exportViaMenu(page: Page): Promise<{ fileName: string; pat
 }
 
 export async function importViaInput(page: Page, path: string): Promise<void> {
+  const panel = page.locator('[data-spinth-project-menu-panel]');
+  if (!(await panel.isVisible())) {
+    await page.getByRole('button', { name: '项目' }).click();
+    await expect(panel).toBeVisible();
+  }
   await page.setInputFiles('input[data-spinth-project-import]', path);
 }
 

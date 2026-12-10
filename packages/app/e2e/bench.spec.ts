@@ -186,13 +186,13 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
       (p) => p.id.startsWith('bs') && p.x > 600 && p.x < 800 && p.y > 300 && p.y < 450,
     )!;
     const sc = pub.toScreenPoint({ x: s.x + 40, y: s.y + 30 });
-    return { id: s.id, wx: s.x, sx: sc.x, sy: sc.y + 44, rc: d.renderCount };
+    return { id: s.id, wx: s.x, sx: sc.x, sy: sc.y, rc: d.renderCount };
   });
   const canvas = page.locator('canvas').first();
   // toScreen 是 canvas 局部系；hover({position}) 也是元素相对系——不加顶栏 44px
   // （page.mouse 才需要 page 系；此处全程走 locator/mouse 同系）
   const px = Math.round(target.sx);
-  const py = Math.round(target.sy - 44);
+  const py = Math.round(target.sy);
   await canvas.hover({ position: { x: px, y: py } });
   await page.mouse.down();
   // 窗口按帧数自适应拉长（minFrames=80 = 门限 60 + trim 首尾 20；上限 8s），

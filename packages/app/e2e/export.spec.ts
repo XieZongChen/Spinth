@@ -22,9 +22,9 @@ async function ready(page: Page): Promise<void> {
 
 async function dragCreateRect(page: Page, x: number, y: number): Promise<void> {
   await page.keyboard.press('r');
-  await page.mouse.move(x, y + 44);
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 120, y + 80 + 44, { steps: 5 });
+  await page.mouse.move(x + 120, y + 80, { steps: 5 });
   await page.waitForTimeout(60);
   await page.mouse.up();
   await page.waitForTimeout(150);

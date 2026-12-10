@@ -45,6 +45,6 @@ export async function centerOf(page: Page, type: string): Promise<{ x: number; y
       x: p.x + Number(st?.width ?? 0) / 2,
       y: p.y + Number(st?.height ?? 0) / 2,
     });
-    return { x: Math.round(s.x), y: Math.round(s.y + 44) };
+    return { x: Math.round(s.x), y: Math.round(s.y) };
   }, type);
 }

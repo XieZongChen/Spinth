@@ -18,7 +18,7 @@ export async function centerOf(page: Page, type: string): Promise<{ x: number; y
         __spinthDebug: { __debug: { vmStates: Array<Record<string, number>> } };
       }
     ).__spinthDebug.__debug.vmStates.find((v) => String(v.type) === t)!;
-    return { x: s.x + s.width / 2, y: s.y + s.height / 2 + 44 };
+    return { x: s.x + s.width / 2, y: s.y + s.height / 2 };
   }, type);
 }
 

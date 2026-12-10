@@ -70,7 +70,7 @@ export async function worldToScreen(
           __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
         }
       ).__spinth.toScreenPoint({ x: wx, y: wy });
-      return { x: Math.round(s.x), y: Math.round(s.y + 44) };
+      return { x: Math.round(s.x), y: Math.round(s.y) };
     },
     [x, y],
   );

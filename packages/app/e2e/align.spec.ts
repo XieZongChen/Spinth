@@ -92,6 +92,9 @@ test('可用性：2 选时分布两键禁用、对齐六键可用；单选无对
   await waitForSynced(page);
   await createRect(page, 450, 300);
   await createRect(page, 700, 400);
+  // 清掉第二块建件后的 ActionBar；否则它在零顶栏布局下会盖住第一块，点不中
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
 
   // 单选第一块：bar 无任何对齐键（对齐键只在多选分支）
   await page.mouse.click(450, 300);

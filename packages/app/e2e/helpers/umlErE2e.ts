@@ -3,8 +3,8 @@ import { type Page } from '@playwright/test';
 /** UML / ER 双样本固定数据（docs/04-widgets-and-diagrams/uml-class-and-er.md）：engine.add 直建，坐标为世界坐标，
  *  视觉基线与项目文件往返复用；U-6 的真实手势另测。 */
 
-export const UML_CLASS_SAMPLE_CLIP = { x: 60, y: 114, width: 920, height: 560 } as const;
-export const ER_SAMPLE_CLIP = { x: 60, y: 144, width: 820, height: 420 } as const;
+export const UML_CLASS_SAMPLE_CLIP = { x: 60, y: 70, width: 920, height: 560 } as const;
+export const ER_SAMPLE_CLIP = { x: 60, y: 100, width: 820, height: 420 } as const;
 
 export const UML_CLASS_IDS = {
   frame: 'uml-frame-auth',

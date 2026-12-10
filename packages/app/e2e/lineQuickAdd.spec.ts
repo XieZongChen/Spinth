@@ -18,7 +18,7 @@ test('选中形状四点常显；hover 连接点放大出影子；拖点建线�
   expect(p.lineAnchors!).toHaveLength(4);
   expect(p.cursorMode).toBe('cursor');
 
-  // 指针移到底边锚点上（client = world + 44 画布偏移）→ 未到外移点：无影子
+  // 指针移到底边锚点上（client = world 画布偏移）→ 未到外移点：无影子
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
   const anchorClient = { x: 450 + c.left, y: 346 + c.top }; // A 底锚 (450,346) world
   await page.mouse.move(anchorClient.x, anchorClient.y);

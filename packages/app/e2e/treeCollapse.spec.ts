@@ -7,7 +7,7 @@ import { probe, type Probe } from './helpers/mindProbeE2e';
 async function buildChain(page: import('@playwright/test').Page, docId: string): Promise<void> {
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250); // 根编辑器自动打开
   // 编辑态连 Tab：根 → A → A1 → A2（4 节点链）

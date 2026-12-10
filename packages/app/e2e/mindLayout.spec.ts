@@ -9,7 +9,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：Tab 连建 10 层布局收
   const docId = `e2e-mind-chain-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250); // 根编辑器自动打开
 
@@ -62,7 +62,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：长文本 360px 上限自�
   const docId = `e2e-mind-wrap-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
@@ -119,7 +119,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：拖节点到空白处成�
   const docId = `e2e-mind-dragout-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
@@ -157,7 +157,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：拖节点到空白处成�
   expect(p1.mindNodes).toHaveLength(1);
   expect(p1.mindNodes[0]!.text).toBe('子节点 1');
   expect(Math.abs(p1.mindNodes[0]!.worldRect.x - 980)).toBeLessThanOrEqual(3);
-  expect(Math.abs(p1.mindNodes[0]!.worldRect.y - (720 - 44))).toBeLessThanOrEqual(3);
+  expect(Math.abs(p1.mindNodes[0]!.worldRect.y - 720)).toBeLessThanOrEqual(3);
 
   // 原树正确移除：只剩根
   await page.mouse.click(geo.rootC.x, geo.rootC.y);

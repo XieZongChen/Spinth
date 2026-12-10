@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
-  HEADER_H,
   ZOOM_200,
   assertNoTextClip,
   boxWithin,
@@ -29,18 +28,22 @@ async function drawShape(page: Page, from: { x: number; y: number }, to: { x: nu
 test.describe('Z1 720×450（页面缩放 200% 代理，WCAG 1.4.4）', () => {
   test.use({ viewport: ZOOM_200 });
 
-  test('Z1-a 壳层与面板：顶栏/工具坞/缩放胶囊/项目菜单/存储面板四边在视口', async ({ page }) => {
+  test('Z1-a 壳层与面板：四角悬浮岛/工具坞/项目菜单/存储面板四边在视口', async ({ page }) => {
     await openBoard(page, `e2e-z1a-${Date.now()}`);
     const header = page.locator('header');
-    expect(Math.round((await header.boundingBox())!.height)).toBe(HEADER_H);
-    // 顶栏按钮 ≥24×24 且在视口内（钳制后不越界）
+    await expect(header.locator('[data-spinth-island="top-left"]')).toBeVisible();
+    await expect(header.locator('[data-spinth-island="top-right"]')).toBeVisible();
+    // 顶部岛按钮 ≥24×24 且在视口内（钳制后不越界）
     const btns = header.locator('button');
     const n = await btns.count();
     for (let i = 0; i < n; i++) {
       await boxWithin(btns.nth(i), ZOOM_200, 0);
       await minTarget(btns.nth(i));
     }
+    await boxWithin(page.locator('[data-spinth-island="top-left"]'), ZOOM_200, 0);
+    await boxWithin(page.locator('[data-spinth-island="top-right"]'), ZOOM_200, 0);
     await boxWithin(page.locator('[data-spinth-toolbar]'), ZOOM_200, 0);
+    await boxWithin(page.locator('[data-spinth-history]'), ZOOM_200, 0);
     await boxWithin(page.locator('[data-spinth-zoom]'), ZOOM_200, 0);
     await noDocHScroll(page);
     // 项目菜单：打开后四边在视口（pad 8）、面板可滚
@@ -64,8 +67,7 @@ test.describe('Z1 720×450（页面缩放 200% 代理，WCAG 1.4.4）', () => {
     await page.keyboard.press('r');
     const flyout = page.locator('[data-spinth-tool-flyout]');
     await expect(flyout).toBeVisible();
-    const fBox = await boxWithin(flyout, ZOOM_200, 8);
-    expect(fBox.y).toBeGreaterThanOrEqual(HEADER_H - 0.5);
+    await boxWithin(flyout, ZOOM_200, 8);
     // 右键菜单只在 cursor 模式开（core modeGuard）——先切回选择工具；
     // 右下角开（翻转 + clamp 生效面）
     await page.keyboard.press('v');

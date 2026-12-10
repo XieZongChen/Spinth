@@ -9,7 +9,7 @@ import { modelCount, ready } from './helpers/projectFileE2e';
 import { waitRole } from './helpers/multiTabE2e';
 import { barPick } from './helpers/widgetProbeE2e';
 
-const TOP_BAR = 44;
+const TOP_BAR = 0;
 
 interface Snap {
   id: string;

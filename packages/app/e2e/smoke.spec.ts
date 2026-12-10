@@ -73,7 +73,7 @@ test('创建 → 拖拽 → undo → 刷新恢复', async ({ page }) => {
       }
     ).__spinthDebug.__debug.vmPositions[0]!;
     const s = pub.toScreenPoint({ x: p.x + 80, y: p.y + 60 });
-    return { x: Math.round(s.x), y: Math.round(s.y + 44) };
+    return { x: Math.round(s.x), y: Math.round(s.y) };
   });
   await page.mouse.move(center.x, center.y);
   await page.mouse.down();
@@ -142,7 +142,7 @@ test('1.22 只读态 UI：updateEditable(false) → 徽标 + 写面禁用 + 运�
   await page.mouse.move(660, 420, { steps: 8 });
   await page.mouse.up();
   await expect.poll(async () => (await debug(page)).modelCount).toBe(1);
-  await page.getByTitle('选择 (V)').click();
+  await page.getByRole('button', { name: '选择 (V)' }).click();
   const at = await page.evaluate(() => {
     const d = (
       window as unknown as {
@@ -157,7 +157,7 @@ test('1.22 只读态 UI：updateEditable(false) → 徽标 + 写面禁用 + 运�
   });
   await page.mouse.click(at.x, at.y);
   await expect(page.locator('[data-spinth-action-bar]')).toHaveCount(1); // 选中 → 操作栏可见
-  await expect(page.getByTitle('撤销 (Cmd+Z)')).toBeEnabled();
+  await expect(page.getByRole('button', { name: '撤销 (Cmd+Z)' })).toBeEnabled();
 
   // 运行时降级：徽标 + 语义收口（选区清空/工具回 cursor）+ 呈现收口（操作栏/三键）
   await page.evaluate(() =>
@@ -165,7 +165,7 @@ test('1.22 只读态 UI：updateEditable(false) → 徽标 + 写面禁用 + 运�
       window as unknown as { __spinth: { updateEditable(v: boolean): void } }
     ).__spinth.updateEditable(false),
   );
-  await expect(page.getByTitle('此画布为只读——编辑命令已禁用')).toBeVisible();
+  await expect(page.locator('[data-spinth-readonly-pill]')).toBeVisible();
   await expect(page.locator('[data-spinth-action-bar]')).toHaveCount(0); // 降级清选区 → 操作栏消失
   await expect
     .poll(() =>
@@ -175,9 +175,9 @@ test('1.22 只读态 UI：updateEditable(false) → 徽标 + 写面禁用 + 运�
       }),
     )
     .toBe(0);
-  await expect(page.getByTitle('撤销 (Cmd+Z)')).toBeDisabled();
-  await expect(page.getByTitle('重做 (Shift+Cmd+Z)')).toBeDisabled();
-  await expect(page.getByTitle('删除选中 (Delete)')).toBeDisabled();
+  await expect(page.getByRole('button', { name: '撤销 (Cmd+Z)' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '重做 (Shift+Cmd+Z)' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '删除选中 (Delete)' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /矩形/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: /选择/ })).toBeEnabled(); // 读类工具不受限
 
@@ -203,7 +203,7 @@ test('1.22 只读态 UI：updateEditable(false) → 徽标 + 写面禁用 + 运�
       ),
     )
     .toBe('cursor');
-  await expect(page.getByTitle('此画布为只读——编辑命令已禁用')).toBeVisible();
+  await expect(page.locator('[data-spinth-readonly-pill]')).toBeVisible();
 
   // 真钳制路径（D5）：只读态宿主直接调写工具 → 仍被钳回 cursor
   // （去掉钳制后此处会停在 pen——与上一条可区分的回归锁）
@@ -243,8 +243,9 @@ test('1.23 空态引导与文档操作：空画布提示现身/建件即隐 + �
   await page.mouse.move(500, 380, { steps: 4 });
   await page.mouse.up();
   await expect(page.getByText('空画布')).toHaveCount(0);
-  // 新建画布：URL 换新 doc 且空态再现
-  await page.getByRole('button', { name: '新建画布' }).click();
+  // 新建画布：主菜单内入口 → URL 换新 doc 且空态再现
+  await page.click('[data-spinth-project-menu]');
+  await page.getByRole('menuitem', { name: '新建画布' }).click();
   await page.waitForFunction(
     () => {
       const w = window as unknown as { __spinth?: { docState$: { getValue(): string } } };

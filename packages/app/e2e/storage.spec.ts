@@ -190,8 +190,8 @@ test('备份入口：面板「打开项目菜单」打开 ProjectMenu，Escape �
   await expect(menu).toBeVisible();
   const exportItem = menu.getByRole('menuitem', { name: /导出项目/ });
   await expect(exportItem).toBeEnabled();
-  //  #1：外部入口打开后焦点移入首个菜单项（不在 body）
-  await expect(exportItem).toBeFocused();
+  //  #1：外部入口打开后焦点移入首个菜单项（新建画布，不在 body）
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
@@ -228,7 +228,7 @@ test('外部重开清旧错误：坏包错误 → 关闭 → 存储面板重开�
   await expect(panel).toBeHidden();
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('alert')).toHaveCount(0);
-  await expect(menu.getByRole('menuitem', { name: /导出项目/ })).toBeFocused();
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();

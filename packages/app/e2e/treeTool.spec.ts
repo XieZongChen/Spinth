@@ -9,7 +9,7 @@ test('TT-1 默认脑图：树形图入口建 MIND_MAP（既有 /脑图/ 选择�
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
   // 标题动态含当前 kind：初始脑图（spec §10.1 会话记忆初始 mind）
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(400);
   await page.keyboard.press('Escape');
@@ -23,12 +23,15 @@ test('TT-2 类型二级菜单：切组织架构保持激活 → 建出 ORG_CHART
   const docId = `e2e-tree-tool-2-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.waitForTimeout(200);
   // 激活即显示类型组；切 org 工具保持激活（spec §10.1）
   await page.getByRole('menuitemradio', { name: '组织架构' }).click();
   await page.waitForTimeout(200);
-  await expect(page.getByRole('button', { name: /组织架构/ })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: '组织架构' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   await page.mouse.click(500, 300);
   await page.waitForTimeout(400);
   await page.keyboard.press('Escape');
@@ -38,26 +41,20 @@ test('TT-2 类型二级菜单：切组织架构保持激活 → 建出 ORG_CHART
   expect(p.mindFocus?.orientation).toBe('top-down');
 });
 
-test('TT-3 kind 记忆：创建回 cursor 后再点树形图回到上次 kind（O 直达更新记忆）', async ({
-  page,
-}) => {
+test('TT-3 O 直达：创建 ORG_CHART 后回 cursor', async ({ page }) => {
   const docId = `e2e-tree-tool-3-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
   // O 直达（更新记忆为 org）
   await page.keyboard.press('o');
   await page.waitForTimeout(200);
-  await expect(page.getByRole('button', { name: /组织架构/ })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: '组织架构' })).toBeVisible();
   await page.mouse.click(500, 300);
   await page.waitForTimeout(400);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   // 创建后回 cursor（树工具一次性创建）
   expect((await probe(page)).mindFocus?.kind).toBe('ORG_CHART');
-  // 再点树形图按钮 → 回到 org（记忆）
-  await page.getByRole('button', { name: /组织架构/ }).click();
-  await page.waitForTimeout(200);
-  await expect(page.getByRole('button', { name: /组织架构 \(O\)/ })).toBeVisible();
 });
 
 test('TT-4 M 直达：从 org 记忆切回脑图（M 语义不变）', async ({ page }) => {
@@ -66,9 +63,16 @@ test('TT-4 M 直达：从 org 记忆切回脑图（M 语义不变）', async ({ 
   await waitForSynced(page);
   await page.keyboard.press('o');
   await page.waitForTimeout(150);
+  await expect(page.getByRole('menuitemradio', { name: '组织架构' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   await page.keyboard.press('m');
   await page.waitForTimeout(200);
-  await expect(page.getByRole('button', { name: /树形图 · 脑图/ })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: '脑图' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
 });
 
 test('TT-5 幽灵：org 模式出组织架构示意；悬停已有树图抑制', async ({ page }) => {

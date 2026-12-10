@@ -74,7 +74,7 @@ export const SEQ_SAMPLE = {
 } as const;
 
 /** 内容 bbox x 136…1064 / y 0…756（世界 y −12 起外扩 24，顶到画布上沿）；页坐标 y = 世界 + 顶栏 44 */
-export const SEQ_SAMPLE_CLIP = { x: 136, y: 44, width: 928, height: 756 } as const;
+export const SEQ_SAMPLE_CLIP = { x: 136, y: 0, width: 928, height: 756 } as const;
 
 export interface SequenceSampleIds {
   lifelineIds: string[];

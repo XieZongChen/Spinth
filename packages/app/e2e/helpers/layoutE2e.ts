@@ -9,9 +9,6 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** 720×450：1440×900 页面缩放 200% 的等价视口（WCAG 1.4.4 代理，§3.2） */
 export const ZOOM_200 = { width: 720, height: 450 } as const;
 
-/** 顶栏高度（h-11） */
-export const HEADER_H = 44;
-
 /** 两帧 rAF：样式注入 / 视口变化后等布局与绘制收敛 */
 export async function twoFrames(page: Page): Promise<void> {
   await page.evaluate(

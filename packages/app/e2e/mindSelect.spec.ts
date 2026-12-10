@@ -7,7 +7,7 @@ test('浮动 UI 跟随焦点节点：＋ 按钮贴节点两侧、删除按钮在
   const docId = `e2e-mind-affordance-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(430, 300);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape'); // 退出根编辑，回到选中态
@@ -54,7 +54,7 @@ test('拖拽落点预置块落在被悬停的那一侧，且拖拽中隐藏浮�
   const docId = `e2e-mind-drop-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(200);
   await page.keyboard.press('Escape');
@@ -119,7 +119,7 @@ test('4.9 点根 = 整图选中：框在根本体、整体拖动、Delete 删整
   const docId = `e2e-mind-rootsel-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
@@ -167,7 +167,7 @@ test('4.9 子节点 Delete：删节点、焦点转同侧后兄弟（既有设计
   const docId = `e2e-mind-nodedel-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
@@ -217,7 +217,7 @@ test('4.9 Tab/Enter 作用于选中子节点：建子 / 建同级（焦点与选
   const docId = `e2e-mind-keys-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
@@ -273,7 +273,7 @@ test('4.9 ActionBar 按节点出操作：删除按钮只删焦点节点', async 
   const docId = `e2e-mind-abdel-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');
@@ -311,7 +311,7 @@ test('4.9 框选：命中子节点 = 节点级选中、框中根本体 = 整图'
   const docId = `e2e-mind-marquee-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');

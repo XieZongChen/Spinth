@@ -68,9 +68,11 @@ async function ready(page: Page): Promise<void> {
   // StrictMode 双挂载会短暂 attach/detach 调试面；等一拍稳定后再读
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // 视觉基线只记录画布内容：悬浮岛含动态 docId/标题，截图前隐藏，避免不稳定文本入镜。
+  await page.addStyleTag({ content: 'header { visibility: hidden !important; }' });
 }
 
-const canvasClip = { x: 0, y: 44, width: 1440, height: 856 };
+const canvasClip = { x: 0, y: 0, width: 1440, height: 900 }; // header 已在 ready() 隐藏
 
 /** 调试面可能在 StrictMode 双挂载窗口短暂 detach——读探针前再等一次 */
 async function waitDebug(page: Page): Promise<void> {
@@ -95,9 +97,9 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
   await flyout.locator('button[aria-label="延迟"]').click();
   // React 状态提交后再画：容器负载下 click 与 setDefaultToolOption 之间可能隔一帧
   await expect(flyout.locator('button[aria-label="延迟"]')).toHaveAttribute('aria-checked', 'true');
-  await page.mouse.move(400, 244);
+  await page.mouse.move(400, 200);
   await page.mouse.down();
-  await page.mouse.move(520, 324, { steps: 5 });
+  await page.mouse.move(520, 280, { steps: 5 });
   await page.waitForTimeout(60);
   await page.mouse.up();
   await page.waitForTimeout(150);
@@ -105,11 +107,11 @@ test('视觉快照 @visual：delay 扁高守界（30×240 退化窄月牙不出 
   await page.waitForTimeout(80);
 
   // 2. 点击选中 → 拖东南角把手 resize 至 30×240（世界右下 520,280 → 430,440）
-  await page.mouse.click(460, 284);
+  await page.mouse.click(460, 240);
   await page.waitForTimeout(150);
-  await page.mouse.move(520, 324);
+  await page.mouse.move(520, 280);
   await page.mouse.down();
-  await page.mouse.move(430, 484, { steps: 24 });
+  await page.mouse.move(430, 440, { steps: 24 });
   await page.waitForTimeout(120);
   await page.mouse.up();
   await page.waitForTimeout(200);
@@ -280,7 +282,7 @@ test('视觉快照 @visual：marks 渲染（粗体/斜体/下划线/彩色落画
   await expect(page).toHaveScreenshot('marks-render.png', {
     clip: {
       x: Math.max(0, b.x - 20),
-      y: Math.max(44, b.y - 20 + 44),
+      y: Math.max(0, b.y - 20),
       width: b.width + 40,
       height: b.height + 40,
     },
@@ -355,7 +357,7 @@ test('视觉快照 @visual：矩形旋转 45°（pivot 渲染——已旋转旧�
   await page.mouse.move(1380, 100);
   await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('rotate-45.png', {
-    clip: { x: probe.x - 60, y: probe.y + 44 - 60, width: probe.w + 120, height: probe.h + 120 },
+    clip: { x: probe.x - 60, y: probe.y - 60, width: probe.w + 120, height: probe.h + 120 },
   });
 });
 
@@ -373,27 +375,27 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
   // 两条正向锚定线 + 一条回边（C 底 → A 右）+ 三处线上标签。
   // 世界坐标：A 480..600/218..298，B 菱形 660..780/400..480，C 920..1040/400..480。
   // 形状工具一次创建后即回 cursor（连线工具才保持激活）——用 createRect 每件点按钮
-  await createRect(page, 540, 302); // A（屏幕中心 540,302）
-  await createRect(page, 720, 484); // B
-  await createRect(page, 980, 484); // C
+  await createRect(page, 540, 258); // A（世界中心 540,258）
+  await createRect(page, 720, 440); // B
+  await createRect(page, 980, 440); // C
   await page.keyboard.press('Escape');
   await page.waitForTimeout(80);
 
   // A 切起止（stadium）、B 切菱形（决策节点）：选中 → 图形类型
-  await page.mouse.click(540, 282); // A 中心
+  await page.mouse.click(540, 238); // A 中心
   await page.waitForTimeout(200);
   await barPick(page, '图形类型', '起止');
   await page.waitForTimeout(200);
-  await page.mouse.click(720, 484); // B 中心（世界 720,440）
+  await page.mouse.click(720, 440); // B 中心（世界 720,440）
   await page.waitForTimeout(200);
   await barPick(page, '图形类型', '菱形');
   await page.waitForTimeout(200);
 
   // S1 白底黑框：三个节点统一 填充 #ffffff + 边框 #000000 + 2px
   for (const [cx, cy] of [
-    [540, 282],
-    [720, 484],
-    [980, 484],
+    [540, 238],
+    [720, 440],
+    [980, 440],
   ]) {
     await page.mouse.click(cx, cy);
     await page.waitForTimeout(150);
@@ -405,19 +407,19 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
 
   // 锚定连线 ×3：A 底 → B 顶；B 右 → C 左；回边 C 底 → A 右（默认 ELBOWED + 终点箭头）
   await page.getByRole('button', { name: /连线/ }).click();
-  await page.mouse.move(540, 336); // A 底边内侧（世界 540,292）
+  await page.mouse.move(540, 292); // A 底边内侧（世界 540,292）
   await page.mouse.down();
-  await page.mouse.move(720, 452, { steps: 5 }); // B 顶边内侧（世界 720,408）
+  await page.mouse.move(720, 408, { steps: 5 }); // B 顶边内侧（世界 720,408）
   await page.mouse.up();
   await page.waitForTimeout(200);
-  await page.mouse.move(774, 484); // B 右缘内侧（世界 774,440）
+  await page.mouse.move(774, 440); // B 右缘内侧（世界 774,440）
   await page.mouse.down();
-  await page.mouse.move(926, 484, { steps: 5 }); // C 左缘内侧（世界 926,440）
+  await page.mouse.move(926, 440, { steps: 5 }); // C 左缘内侧（世界 926,440）
   await page.mouse.up();
   await page.waitForTimeout(200);
-  await page.mouse.move(980, 518); // C 底边内侧（世界 980,474）
+  await page.mouse.move(980, 474); // C 底边内侧（世界 980,474）
   await page.mouse.down();
-  await page.mouse.move(598, 280, { steps: 6 }); // A 右缘内侧（世界 598,236）
+  await page.mouse.move(598, 236, { steps: 6 }); // A 右缘内侧（世界 598,236）
   await page.mouse.up();
   await page.waitForTimeout(300);
   await page.keyboard.press('Escape'); // 清工具与选中（不含手柄/ActionBar）
@@ -464,10 +466,10 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
       const blocked = others.some((o) =>
         o.slice(0, -1).some((p, j) => distToSeg(mx, my, p, o[j + 1]!) <= 14),
       );
-      if (!blocked) return { x: mx, y: my + 44 }; // canvas 顶栏偏移
+      if (!blocked) return { x: mx, y: my }; // canvas 顶栏偏移
     }
     const f = segs[0]!;
-    return { x: (f.a[0] + f.b[0]) / 2, y: (f.a[1] + f.b[1]) / 2 + 44 };
+    return { x: (f.a[0] + f.b[0]) / 2, y: (f.a[1] + f.b[1]) / 2 };
   };
   for (const [i, label] of ['请求', '判定', '回退'].entries()) {
     const lines = await allLinePts();
@@ -500,7 +502,7 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
   await page.waitForTimeout(200);
 
   // page 级 clip（locator 级 toHaveScreenshot 的 clip 选项被忽略——基线曾是
-  // 整画布 1440×856，docs/04-widgets-and-diagrams/flowchart.md；rotate 用例同款 page 级写法）
+  // 整画布 1440×900，docs/04-widgets-and-diagrams/flowchart.md；rotate 用例同款 page 级写法）
   await page.mouse.move(1380, 100);
   await page.waitForTimeout(80);
   await expect(page).toHaveScreenshot('flowchart-sample.png', {
@@ -511,7 +513,7 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
 /** 脑图基线样本（docs/04-widgets-and-diagrams/tree-diagrams.md）：根 + 右 2 层 + 左 1 层。
  *  建图锚点 (500,300)；清选区后截画布区（DOM chrome 不入镜）。 */
 async function buildMindSample(page: Page, vertical: boolean): Promise<void> {
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250); // 根编辑器自动打开
   // 编辑器内连 Tab：根→A→A1（右侧/下侧链 3 层）
@@ -725,9 +727,9 @@ test('视觉快照 @visual：网络拓扑样本（云区域 + 10 设备 + 正交
       await page.waitForTimeout(120);
     }
     const [x1, y1, x2, y2] = edgePoints(a, b, dir);
-    await page.mouse.move(x1, y1 + 44);
+    await page.mouse.move(x1, y1);
     await page.mouse.down();
-    await page.mouse.move(x2, y2 + 44, { steps: 6 });
+    await page.mouse.move(x2, y2, { steps: 6 });
     await page.mouse.up();
     await page.waitForTimeout(160);
   }
@@ -927,9 +929,9 @@ test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行
 
   // 跨行正交连线（行 1 首任务 → 行 2 首任务；连线工具默认 ELBOWED）
   await page.keyboard.press('l');
-  await page.mouse.move(260, 170 + 44);
+  await page.mouse.move(260, 170);
   await page.mouse.down();
-  await page.mouse.move(260, 330 + 44, { steps: 6 });
+  await page.mouse.move(260, 330, { steps: 6 });
   await page.mouse.up();
   await page.waitForTimeout(300);
 

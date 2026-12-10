@@ -6,7 +6,7 @@ import { type Page } from '@playwright/test';
  * pinned 固定折点——拖动池时由 lineAnchorFollow 跟随，不依赖路由重算。
  */
 
-export const BPMN_SAMPLE_CLIP = { x: 0, y: 64, width: 1440, height: 540 } as const;
+export const BPMN_SAMPLE_CLIP = { x: 0, y: 20, width: 1440, height: 540 } as const;
 
 export const BPMN_SAMPLE_IDS = {
   customerPool: 'bpmn-pool-customer',

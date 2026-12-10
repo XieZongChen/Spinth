@@ -18,7 +18,7 @@ import type { IActionBarSchema } from '@spinth/core';
  *
  * 坐标系（遮挡 bug 修正）：bridge 给的 bounds 是 canvas 局部坐标，
  * 而本组件挂在 <main>（relative，画布区域）内、style.top 参照 main——两者同系，
- * 直接使用即可，禁止再 +TOPBAR_HEIGHT（否则顶栏偏移双计，栏压在图形上）。
+ * 直接使用即可；画布顶边为 0，禁止再叠加任何顶栏偏移。
  * 定位几何在 actionBarLayout.ts 纯函数；宽度与容器宽在 useLayoutEffect 内测量
  * （渲染期零 DOM 读取），resize 失效重算。
  */

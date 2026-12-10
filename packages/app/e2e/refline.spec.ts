@@ -21,7 +21,7 @@ async function ready(page: Page): Promise<void> {
 }
 
 /** 世界 → 屏幕（canvas 顶栏 44px） */
-const sy = (worldY: number): number => worldY + 44;
+const sy = (worldY: number): number => worldY;
 
 /** 按 id 取控件几何（vmStates 探针） */
 async function geomOf(page: Page, id: string): Promise<{ x: number; y: number }> {

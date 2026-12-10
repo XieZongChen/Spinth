@@ -59,7 +59,7 @@ test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md
       }
     ).__spinthDebug.__debug.vmStates.find((v) => String(v.type) === 'SHAPE')!;
     const p = pub.toScreenPoint({ x: s.x + s.width / 2, y: s.y + s.height / 2 });
-    return { x: p.x, y: p.y + 44 };
+    return { x: p.x, y: p.y };
   });
   const box = (await editor.boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - shapeCenter.x)).toBeLessThan(4);
@@ -353,7 +353,7 @@ test('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）�
         __spinthDebug: { __debug: { vmStates: Array<Record<string, number>> } };
       }
     ).__spinthDebug.__debug.vmStates.find((v) => String(v.type) === 'SHAPE')!;
-    return { x: s.x + s.width, y: s.y + s.height + 44 };
+    return { x: s.x + s.width, y: s.y + s.height };
   });
   await page.mouse.move(corner.x, corner.y);
   await page.mouse.down();

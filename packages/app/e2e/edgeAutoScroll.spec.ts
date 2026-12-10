@@ -242,7 +242,7 @@ test('E-5 脑图节点拖到边缘：视口滚动中松手成新图，落点贴�
   // 建脑图（默认根 + Tab 一个右子），同 mindSelect 4.9 的建树节奏；
   // 创建期点击用画布盒相对坐标（canvas 局部 (600,280)≈既有 spec 的页面 (600,320)）
   const box0 = (await page.locator('#stage-container').boundingBox())!;
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(box0.x + 600, box0.y + 280);
   await page.waitForTimeout(200);
   await page.keyboard.press('Escape'); // 退出根编辑

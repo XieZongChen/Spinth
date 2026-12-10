@@ -163,7 +163,7 @@ test('Q-5 落空取消：松手在空白 / 普通形状 → 模型与撤销栈�
     ],
     [shape('sq', 860, 120)],
   );
-  const undoBtn = page.getByTitle('撤销 (Cmd+Z)');
+  const undoBtn = page.getByRole('button', { name: '撤销 (Cmd+Z)' });
   // engineAdd 的搭建步骤本身可撤销（步数取决于捕获窗口）——全部撤销再重做，把栈
   // 规整成「一步」：之后一次撤销应恰好清空画板
   let undos = 0;

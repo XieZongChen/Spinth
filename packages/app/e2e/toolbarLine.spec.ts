@@ -70,8 +70,8 @@ test('line 常驻二级菜单：默认线型切换 + 双创建链（工具拉线
   await page.waitForTimeout(200);
   await page.mouse.click(450, 350); // 选中 A（连接点随之常显）
   await page.waitForTimeout(300);
-  // 底边中点 world (450,346) 外移 24 → screen (450, 346+24+44) = (450,414)
-  await page.mouse.move(450, 414);
+  // 底边中点 world (450,346) 外移 24 → screen (450, 346+24) = (450,370)
+  await page.mouse.move(450, 370);
   await page.waitForTimeout(250);
   await page.mouse.down();
   await page.mouse.up();
@@ -125,7 +125,7 @@ test('line 线宽：flyout 第二组切档建件随宽 + ActionBar 改宽 undo �
   // 2. 选中该线 → ActionBar 线宽 popover 改 4 → 落库 4 → undo 单步回 8
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
-  await page.mouse.click(500, 394); // 线中段 world (500,350) → screen +44
+  await page.mouse.click(500, 350); // 线中段 world (500,350)
   await page.waitForTimeout(250);
   const bar = page.locator('[data-spinth-action-bar]');
   await bar.locator('button[aria-label="线宽"]').click();

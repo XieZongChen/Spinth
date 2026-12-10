@@ -9,7 +9,7 @@ test('脑图节点编辑器与画布节点逐像素对齐（页面坐标 = 画�
   await waitForSynced(page);
 
   // 建图后自动进入根节点编辑（既有设计 addMindMap → select → pointerup 激活）
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(420, 320);
   await page.waitForTimeout(250);
 
@@ -42,7 +42,7 @@ test('子节点：点一次出蓝框（框在本体）、再点一次进编辑�
   const docId = `e2e-mind-child-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(200);
   await page.keyboard.press('Escape');
@@ -101,7 +101,7 @@ test('按下瞬间选中框即落点击节点（编辑器 blur 不抢焦点回�
   const docId = `e2e-press-frame-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(300);
   await page.keyboard.press('Tab');
@@ -154,7 +154,7 @@ test('中文输入法首键竞态：合成首键（keyCode 229）不污染文本
   const docId = `e2e-mind-ime-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');

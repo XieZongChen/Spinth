@@ -10,7 +10,7 @@ test('脑图工具：选中不创建、幽灵示意跟随、悬停已有图隐�
 
   const ghostBox = () => page.locator('[data-spinth-tool-ghost="mind"]');
   // 1) 点工具本身：不建图，幽灵 DOM 出现
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.move(500, 260);
   await page.waitForTimeout(150);
   let p = await probe(page);
@@ -41,7 +41,11 @@ test('脑图工具：选中不创建、幽灵示意跟随、悬停已有图隐�
   await page.keyboard.press('Escape');
 
   // 4) 重新激活 mind 工具：悬停根节点本体 → 幽灵隐藏；移开恢复
-  await page.getByRole('button', { name: /脑图/ }).click();
+  // 键盘快捷键不经过工具按钮的 pointerdown，先再 Esc 清掉建图后的单选，
+  // 否则幽灵层因选区存在保持隐藏。
+  await page.keyboard.press('Escape');
+  await page.locator('#stage-container').focus();
+  await page.keyboard.press('m');
   const rootC = await page.evaluate(() => {
     const d = (
       window as unknown as {

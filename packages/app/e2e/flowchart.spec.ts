@@ -1,6 +1,6 @@
 /** 标准流程图收口 E2E（docs/04-widgets-and-diagrams/flowchart.md）：F-1…F-8。
  *  坐标纪律（docs/06-engineering/testing-and-visual.md）：断言一律走 __spinthDebug.__debug 探针（世界坐标）；
- *  指针操作坐标 = 世界坐标 + canvas rect 偏移（本布局 canvas 顶边 ≈ 屏幕 y+44）。 */
+ *  指针操作坐标 = 世界坐标 + canvas rect 偏移（本布局 canvas 顶边 ≈ 屏幕 y）。 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { barPick, createRect, lineProbe } from './helpers/widgetProbeE2e';
@@ -124,8 +124,8 @@ test('F-1 白底黑框：填充/边框色/边框宽落库 + 无填充两态 + �
 test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 全部 0.5 单点引出（不自动错开）', async ({ page }) => {
   await page.goto(`/?doc=e2e-fc-spread-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 450, 350); // A 世界 (390,266,120,80)
-  await createRect(page, 850, 350); // B 世界 (790,266,120,80)
+  await createRect(page, 450, 350); // A 世界 (390,310,120,80)
+  await createRect(page, 850, 350); // B 世界 (790,310,120,80)
   await page.getByRole('button', { name: /连线/ }).click();
   // 起止压在 A 右缘/B 左缘中点附近（join 固定 right/left——同边分组的键）
   for (let i = 0; i < 3; i++) {
@@ -139,23 +139,23 @@ test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 全部 0.5 单点引
     expect(l.startNodeId).not.toBeNull();
     expect(l.endNodeId).not.toBeNull();
   }
-  // 决策 B：自动错开取消——A 右缘 x=510、y = 266 + 80×0.5 = 306
+  // 决策 B：自动错开取消——A 右缘 x=510、y = 310 + 80×0.5 = 350
   // 三条线共享同一起笔/落点（允许重叠；需要分开时手动拖端点写显式 port）
   for (const l of ls) {
     expect(l.points[0]![0]).toBeCloseTo(510, 0);
-    expect(l.points[0]![1]).toBeCloseTo(306, 0);
+    expect(l.points[0]![1]).toBeCloseTo(350, 0);
     expect(l.points[l.points.length - 1]![0]).toBeCloseTo(790, 0); // B 左缘
-    expect(l.points[l.points.length - 1]![1]).toBeCloseTo(306, 0);
+    expect(l.points[l.points.length - 1]![1]).toBeCloseTo(350, 0);
   }
 });
 
 test('F-3 轮廓锚点：三角形快照贴轮廓 + 实际拉线起点贴斜边中点（判别实现）', async ({ page }) => {
   await page.goto(`/?doc=e2e-fc-anchor-tri-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)
   await page.getByRole('button', { name: /选择/ }).click();
   await page.waitForTimeout(150);
-  await page.mouse.click(500, 400); // 世界 (500,356) = 中心
+  await page.mouse.click(500, 400); // 世界 (500,400) = 中心
   await page.waitForTimeout(250);
   await barPick(page, '图形类型', '上三角');
   await page.waitForTimeout(250);
@@ -170,42 +170,42 @@ test('F-3 轮廓锚点：三角形快照贴轮廓 + 实际拉线起点贴斜边�
   const anchors = (await lineProbe(page)).lineAnchors!;
   expect(anchors).toHaveLength(4);
   const expected = [
-    { x: 500, y: 316 }, // top：顶点（恰与 bbox 重合）
-    { x: 530, y: 356 }, // right：右斜边中点
-    { x: 500, y: 396 }, // bottom：底边中点（恰与 bbox 重合）
-    { x: 470, y: 356 }, // left：左斜边中点
+    { x: 500, y: 360 }, // top：顶点（恰与 bbox 重合）
+    { x: 530, y: 400 }, // right：右斜边中点
+    { x: 500, y: 440 }, // bottom：底边中点（恰与 bbox 重合）
+    { x: 470, y: 400 }, // left：左斜边中点
   ];
   for (const e of expected) {
     const hit = anchors.some((a) => Math.abs(a.x - e.x) <= 1 && Math.abs(a.y - e.y) <= 1);
     expect(hit, `锚点应贴轮廓交点 (${e.x},${e.y})，实际 ${JSON.stringify(anchors)}`).toBe(true);
   }
-  // 反向判别：bbox 左右边中点 (440/560,356) 不在快照里
+  // 反向判别：bbox 左右边中点 (440/560,400) 不在快照里
   for (const wrong of [
-    { x: 440, y: 356 },
-    { x: 560, y: 356 },
+    { x: 440, y: 400 },
+    { x: 560, y: 400 },
   ]) {
     const hit = anchors.some((a) => Math.abs(a.x - wrong.x) <= 1 && Math.abs(a.y - wrong.y) <= 1);
     expect(hit, `bbox 边中点 (${wrong.x},${wrong.y}) 不应出现在锚点快照中`).toBe(false);
   }
 
-  // 实际拉线：从右斜边内侧按下（世界 (525,356)，join=right）→ 落库起点 =
-  // 轮廓锚点 (530,356)，不是 bbox 边中点 (560,356)（快照与落线同源的端到端锁）
+  // 实际拉线：从右斜边内侧按下（世界 (525,400)，join=right）→ 落库起点 =
+  // 轮廓锚点 (530,400)，不是 bbox 边中点 (560,400)（快照与落线同源的端到端锁）
   await drawLine(page, 525, 400, 740, 400); // 屏幕 = 世界 + (0,44)
   const line = await firstLine(page);
   expect(line.startJoin).toBe('right');
   expect(line.startNodeId).not.toBeNull();
   expect(line.points[0]![0]).toBeCloseTo(530, 0);
-  expect(line.points[0]![1]).toBeCloseTo(356, 0);
+  expect(line.points[0]![1]).toBeCloseTo(400, 0);
   expect(Math.abs(line.points[0]![0] - 560)).toBeGreaterThan(4); // ≠ bbox 边中点
 });
 
 test('F-3b 轮廓锚点：菱形四锚点 = 轮廓四顶点（贴边 ≤1px）', async ({ page }) => {
   await page.goto(`/?doc=e2e-fc-diamond-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)
   await page.getByRole('button', { name: /选择/ }).click();
   await page.waitForTimeout(150);
-  await page.mouse.click(500, 400); // 世界 (500,356) = 中心
+  await page.mouse.click(500, 400); // 世界 (500,400) = 中心
   await page.waitForTimeout(250);
   await barPick(page, '图形类型', '菱形');
   await page.waitForTimeout(250);
@@ -218,10 +218,10 @@ test('F-3b 轮廓锚点：菱形四锚点 = 轮廓四顶点（贴边 ≤1px）',
   expect(anchors).toHaveLength(4);
   // 菱形轮廓顶点：上/右/下/左（锚点在轮廓上——不是 bbox 角点）
   const expected = [
-    { x: 500, y: 316 },
-    { x: 560, y: 356 },
-    { x: 500, y: 396 },
-    { x: 440, y: 356 },
+    { x: 500, y: 360 },
+    { x: 560, y: 400 },
+    { x: 500, y: 440 },
+    { x: 440, y: 400 },
   ];
   for (const e of expected) {
     const hit = anchors.some((a) => Math.abs(a.x - e.x) <= 1 && Math.abs(a.y - e.y) <= 1);
@@ -232,7 +232,7 @@ test('F-3b 轮廓锚点：菱形四锚点 = 轮廓四顶点（贴边 ≤1px）',
 test('F-3c 轮廓锚点：平行四边形左右锚点贴斜边（≠ bbox 边中点）', async ({ page }) => {
   await page.goto(`/?doc=e2e-fc-anchor-par-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)
   await page.getByRole('button', { name: /选择/ }).click();
   await page.waitForTimeout(150);
   await page.mouse.click(500, 400);
@@ -249,18 +249,18 @@ test('F-3c 轮廓锚点：平行四边形左右锚点贴斜边（≠ bbox 边中
   const anchors = (await lineProbe(page)).lineAnchors!;
   expect(anchors).toHaveLength(4);
   const expected = [
-    { x: 500, y: 316 }, // top：上边中点（x=60 ∈ (21.6,120)，恰与 bbox 重合）
-    { x: 549.2, y: 356 }, // right：右斜边中点
-    { x: 500, y: 396 }, // bottom：下边中点（x=60 ∈ (0,98.4)）
-    { x: 450.8, y: 356 }, // left：左斜边中点
+    { x: 500, y: 360 }, // top：上边中点（x=60 ∈ (21.6,120)，恰与 bbox 重合）
+    { x: 549.2, y: 400 }, // right：右斜边中点
+    { x: 500, y: 440 }, // bottom：下边中点（x=60 ∈ (0,98.4)）
+    { x: 450.8, y: 400 }, // left：左斜边中点
   ];
   for (const e of expected) {
     const hit = anchors.some((a) => Math.abs(a.x - e.x) <= 1 && Math.abs(a.y - e.y) <= 1);
     expect(hit, `锚点应贴轮廓交点 (${e.x},${e.y})，实际 ${JSON.stringify(anchors)}`).toBe(true);
   }
   for (const wrong of [
-    { x: 440, y: 356 },
-    { x: 560, y: 356 },
+    { x: 440, y: 400 },
+    { x: 560, y: 400 },
   ]) {
     const hit = anchors.some((a) => Math.abs(a.x - wrong.x) <= 1 && Math.abs(a.y - wrong.y) <= 1);
     expect(hit, `bbox 边中点 (${wrong.x},${wrong.y}) 不应出现在锚点快照中`).toBe(false);
@@ -321,7 +321,7 @@ test('F-5 自环：同节点拖回生成非零面积正交环 + 选中/拖段/�
 }) => {
   await page.goto(`/?doc=e2e-fc-selfloop-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)：顶边 y=316 / 底边 y=396
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)：顶边 y=360 / 底边 y=440
   await page.getByRole('button', { name: /连线/ }).click();
   await page.mouse.move(500, 362); // 世界 (500,318)：顶边内侧 2px → join top
   await page.mouse.down();
@@ -401,7 +401,7 @@ test('F-5b 同边自环：A 顶边拖回 A 顶边 → U 形跨度 = 目标跨度
 }) => {
   await page.goto(`/?doc=e2e-fc-selfloop-same-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)：顶边 y=316
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)：顶边 y=360
   await page.getByRole('button', { name: /连线/ }).click();
   // 顶边内侧按下 → 顶边内侧偏移 10px 松手（同 join top、同节点）。
   // 同边多线 B 单点口径：两端恒 0.5 → 锚点重合 → routeSelfLoop 按跨度
@@ -437,10 +437,10 @@ test('F-5b 同边自环：A 顶边拖回 A 顶边 → U 形跨度 = 目标跨度
 test('F-5c 同边双自环嵌套：两条 A 顶边拖回 → 内环 80 / 外环 120 + 车道分层', async ({ page }) => {
   await page.goto(`/?doc=e2e-fc-selfloop-nest-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)：顶边 y=316
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)：顶边 y=360
   await page.getByRole('button', { name: /连线/ }).click();
   // 两条同边（top→top）自环：内环跨度 80（460..540）、外环 min(160,120)=120
-  // （440..560 钳边长），车道 y = 316−30 / 316−60 分层——内嵌不重叠
+  // （440..560 钳边长），车道 y = 360−30 / 360−60 分层——内嵌不重叠
   // （§7.5id 字典序定内外，断言不区分先后）
   await page.mouse.move(500, 362);
   await page.mouse.down();
@@ -480,8 +480,8 @@ test('F-5c 同边双自环嵌套：两条 A 顶边拖回 → 内环 80 / 外环 
   expect(spans[0]).toBeCloseTo(80, 0); // 内环
   expect(spans[1]).toBeCloseTo(120, 0); // 外环（钳边长）
   const lanes = ls.map((l) => Math.min(...l.points.map((p) => p[1]))).sort((a, b) => a - b);
-  expect(lanes[0]).toBeCloseTo(256, 0); // 316 − 60（外环车道）
-  expect(lanes[1]).toBeCloseTo(286, 0); // 316 − 30（内环车道）
+  expect(lanes[0]).toBeCloseTo(300, 0); // 360 − 60（外环车道）
+  expect(lanes[1]).toBeCloseTo(330, 0); // 360 − 30（内环车道）
 });
 
 test('F-6 网格吸附：开后落库坐标 mod 16 = 0，关后自由落点', async ({ page }) => {
@@ -587,7 +587,7 @@ test('F-6c 网格吸附：拉线自由起点/终点量化（未命中控件时�
 test('F-6d 网格吸附：缩放手柄落库量化（se 角固定 nw）', async ({ page }) => {
   await page.goto(`/?doc=e2e-fc-grid-resize-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)：右缘 560 贴格、下缘 396 余 12
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)：右缘 560 贴格、下缘 440 余 12
   await page.evaluate(() =>
     (window as unknown as { __spinth: { setGridSnap(b: boolean): void } }).__spinth.setGridSnap(
       true,

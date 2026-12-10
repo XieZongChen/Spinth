@@ -7,7 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 
-const TOP_BAR = 44;
+const TOP_BAR = 0;
 type Pt = [number, number];
 
 interface SymSnap {
@@ -136,10 +136,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('N-1 工具坞连放 10 设备：计数/类型正确，连击不退工具，flyout 种类记忆', async ({ page }) => {
-  await page
-    .getByRole('toolbar', { name: '画板工具' })
-    .getByRole('button', { name: '符号 (N)' })
-    .click();
+  await page.locator('#stage-container').click();
+  await page.keyboard.press('n');
   const flyoutItem = (label: string) =>
     page.locator(`[data-spinth-tool-flyout] [role="menuitemradio"][aria-label="${label}"]`);
   // 10 设备：服务器×3 路由器×2 交换机×2 防火墙/负载均衡/云×1（§1 清单子集）
@@ -869,9 +867,9 @@ test('N-11 只读：工具禁用、双击不进编辑、ActionBar 不出现', as
   );
   await expect.poll(() => symbolsOf(pageB).then((s) => s.length)).toBe(1);
 
-  // 工具禁用（符号/形状/连线）
+  // 图表库入口 + 写工具禁用
+  await expect(pageB.locator('[data-spinth-library-toggle]')).toBeDisabled();
   const bar = pageB.getByRole('toolbar', { name: '画板工具' });
-  await expect(bar.getByRole('button', { name: '符号 (N)' })).toBeDisabled();
   await expect(bar.getByRole('button', { name: /\(R\)$/ })).toBeDisabled();
   await expect(bar.getByRole('button', { name: /连线/ })).toBeDisabled();
 

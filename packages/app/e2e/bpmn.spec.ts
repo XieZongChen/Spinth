@@ -17,7 +17,7 @@ import {
   waitForImportedNav,
 } from './helpers/projectFileE2e';
 
-const TOP_BAR = 44;
+const TOP_BAR = 0;
 
 interface W {
   id: string;
@@ -192,10 +192,7 @@ test('B-5：BPMN 工具 / 预设隔离 / 只读', async ({ page }) => {
   });
   await page.keyboard.press('b');
   await expect.poll(() => modeOf(page)).toBe('cursor');
-  const bpmnBtn = page.getByRole('toolbar', { name: '画板工具' }).getByRole('button', {
-    name: 'BPMN (B)',
-  });
-  await expect(bpmnBtn).toBeDisabled();
+  await expect(page.locator('[data-spinth-library-toggle]')).toBeDisabled();
   await expect(page.locator('[data-spinth-tool-flyout]')).toHaveCount(0);
   await cleanupDoc(page, docId);
 });

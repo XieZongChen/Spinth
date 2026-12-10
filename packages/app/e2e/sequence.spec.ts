@@ -174,9 +174,8 @@ test('Q-16 只读（follower 标签）：按 Q 钳回 cursor、工具钮禁用�
   );
   await expect.poll(async () => (await lifelinesOf(pageB)).length).toBe(1);
 
-  // 工具钮禁用；快捷键 Q 被只读钳制拦下
-  const bar = pageB.getByRole('toolbar', { name: '画板工具' });
-  await expect(bar.getByRole('button', { name: '时序图 (Q)' })).toBeDisabled();
+  // 图表库入口禁用；快捷键 Q 被只读钳制拦下
+  await expect(pageB.locator('[data-spinth-library-toggle]')).toBeDisabled();
   await pageB.keyboard.press('q');
   await pageB.waitForTimeout(300);
   expect(await cursorModeOf(pageB)).toBe('cursor');
@@ -203,14 +202,17 @@ test('Q-16 只读（follower 标签）：按 Q 钳回 cursor、工具钮禁用�
 test.describe('Q-18 时序图工具坞与菜单', () => {
   const DESKTOP = { width: 1440, height: 900 } as const;
 
-  test('工具坞第 12 钮可达、三组二级菜单不出视口；快捷键 Q 切工具', async ({ page }) => {
+  test('快捷键 Q 切时序工具、三组二级菜单不出视口', async ({ page }) => {
     const docId = docIdOf('q18');
     await openBoard(page, docId);
     const dock = page.locator('[data-spinth-toolbar]');
-    const btn = dock.getByRole('button', { name: '时序图 (Q)' });
-    await btn.click();
+    await page.locator('#stage-container').click();
+    await page.keyboard.press('q');
     await expect.poll(() => cursorModeOf(page)).toBe('sequence');
-    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-spinth-library-toggle]')).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
 
     const flyout = page.locator('[data-spinth-tool-flyout]');
     await expect(flyout).toBeVisible();

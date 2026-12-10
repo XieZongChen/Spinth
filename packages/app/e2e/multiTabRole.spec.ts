@@ -28,8 +28,8 @@ test('双标签同文档：先到 leader、后到 follower（徽标/提示条/�
   // 写工具 disabled；视图工具（cursor/hand）可用
   const toolbar = pageB.getByRole('toolbar', { name: '画板工具' });
   await expect(toolbar.getByRole('button', { name: /\(R\)$/ })).toBeDisabled();
-  await expect(toolbar.getByTitle('抓手 (H / 空格)')).toBeEnabled();
-  await expect(toolbar.getByTitle('抓手 (H / 空格)')).not.toBeDisabled();
+  await expect(toolbar.getByRole('button', { name: '抓手 (H / 空格)' })).toBeEnabled();
+  await expect(toolbar.getByRole('button', { name: '抓手 (H / 空格)' })).not.toBeDisabled();
 
   // follower 按 R（非白名单快捷键被闸门拦）+ 拖拽 + undo：modelCount 纹丝不动
   const before = await modelCount(pageB);

@@ -7,7 +7,7 @@ import { modelCount } from './helpers/projectFileE2e';
 import { waitRole } from './helpers/multiTabE2e';
 
 /** 世界→屏幕纵偏移：顶栏 44px（clickCreateSlip 同款口径；初始视口 scale=1） */
-const TOP_BAR = 44;
+const TOP_BAR = 0;
 
 interface SymState {
   id: string;
@@ -330,10 +330,7 @@ test('S-8 只读跟随：符号工具禁用、双击不进编辑', async ({ page
   await waitRole(pageB, 'follower');
 
   // 符号工具按钮禁用；N 键被只读闸门拦截
-  const symbolBtn = pageB
-    .getByRole('toolbar', { name: '画板工具' })
-    .getByRole('button', { name: '符号 (N)' });
-  await expect(symbolBtn).toBeDisabled();
+  await expect(pageB.locator('[data-spinth-library-toggle]')).toBeDisabled();
   await pageB.keyboard.press('n');
   await expect.poll(() => cursorMode(pageB)).toBe('cursor');
   // 双击符号图形区中心不进编辑（中心从 pageB 自己的 vm 几何现算，不硬编码）

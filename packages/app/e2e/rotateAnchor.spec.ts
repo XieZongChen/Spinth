@@ -11,12 +11,12 @@ test('锚定线跟随：宿主注入 90° → 线重路由；undo 回旋转、�
   await dragCreateRect(page, 620, 240);
   await expect.poll(async () => (await probe(page)).count).toBe(2);
 
-  // line 工具：A 右边中点 → B 左边中点（锚定）。世界 + 44 顶栏偏移：
+  // line 工具：A 右边中点 → B 左边中点（锚定）。画布顶边为 0：
   // A (260,200,120,80) 右边中点 (380,240)；B (620,240,120,80) 左边中点 (620,280)
   await page.keyboard.press('l');
-  await page.mouse.move(380, 284);
+  await page.mouse.move(380, 240);
   await page.mouse.down();
-  await page.mouse.move(620, 324, { steps: 6 });
+  await page.mouse.move(620, 280, { steps: 6 });
   await page.waitForTimeout(60);
   await page.mouse.up();
   await page.waitForTimeout(200);
@@ -64,9 +64,9 @@ test('锚定线扫角无穿体（quantizeJoin 出线方向 + 首末段避让豁�
   }
   await expect.poll(async () => (await probe(page)).count).toBe(2);
   await page.keyboard.press('l');
-  await page.mouse.move(380, 284);
+  await page.mouse.move(380, 240);
   await page.mouse.down();
-  await page.mouse.move(620, 324, { steps: 6 });
+  await page.mouse.move(620, 280, { steps: 6 });
   await page.waitForTimeout(60);
   await page.mouse.up();
   await page.waitForTimeout(250);

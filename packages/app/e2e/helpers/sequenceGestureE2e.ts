@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
  *  查询 toScreenPoint 现算（画布局部 + 顶栏 44），不硬编码视口原点与缩放。
  *  只做手势与坐标换算，不读文档——带断言的建件 / 画线 helper 留在 sequenceE2e。 */
 
-export const TOP_BAR = 44;
+export const TOP_BAR = 0;
 
 /** 世界 → 页面坐标（公开查询 toScreenPoint：画布局部 + 顶栏） */
 export async function toPage(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {

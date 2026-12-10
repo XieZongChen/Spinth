@@ -17,7 +17,7 @@ import {
   buildUmlClassSample,
 } from './helpers/umlErE2e';
 
-const TOP_BAR = 44;
+const TOP_BAR = 0;
 
 interface W {
   id: string;
@@ -190,10 +190,7 @@ test('U-6：U 快捷键 / 三组菜单 / 图元与包创建 / FRAME 预设清理
   });
   await page.keyboard.press('u');
   await expect.poll(() => modeOf(page)).toBe('cursor');
-  const umlBtn = page.getByRole('toolbar', { name: '画板工具' }).getByRole('button', {
-    name: '类图 / ER (U)',
-  });
-  await expect(umlBtn).toBeDisabled();
+  await expect(page.locator('[data-spinth-library-toggle]')).toBeDisabled();
   await cleanupDoc(page, docId);
 });
 

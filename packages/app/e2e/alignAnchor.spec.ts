@@ -161,7 +161,7 @@ test('MIND_MAP 宿主根增高：锚定线跟随（微任务相）与文字编�
   await waitForSynced(page);
 
   // 脑图：工具激活后按下点建图（根「中心主题」），Esc 回 cursor（退出编辑器+工具）
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.move(500, 320);
   await page.mouse.down();
   await page.mouse.up();

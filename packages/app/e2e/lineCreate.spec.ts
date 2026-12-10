@@ -46,7 +46,7 @@ test('line 工具悬停对象显示四边连接点、移开消失', async ({ pag
   expect(p.lineAnchorActive).toBe(3);
 
   // 光标在元素内部偏上 → 最近点 = top（0）
-  await page.mouse.move(500 + c.left, 286 + c.top);
+  await page.mouse.move(500 + c.left, 330 + c.top);
   await page.waitForTimeout(120);
   p = await lineProbe(page);
   expect(p.lineAnchorActive).toBe(0);

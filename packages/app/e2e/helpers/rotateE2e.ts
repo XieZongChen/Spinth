@@ -77,7 +77,7 @@ export async function worldToScreen(
           __spinth: { toScreenPoint(p: { x: number; y: number }): { x: number; y: number } };
         }
       ).__spinth.toScreenPoint({ x: wx, y: wy });
-      return { x: Math.round(s.x), y: Math.round(s.y + 44) };
+      return { x: Math.round(s.x), y: Math.round(s.y) };
     },
     [x, y],
   );
@@ -137,9 +137,9 @@ export async function setShapeRotation(page: Page, id: string, rad: number): Pro
  *  末尾 Escape 只是清掉选中 */
 export async function dragCreateRect(page: Page, x: number, y: number): Promise<void> {
   await page.keyboard.press('r');
-  await page.mouse.move(x, y + 44);
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 120, y + 80 + 44, { steps: 5 });
+  await page.mouse.move(x + 120, y + 80, { steps: 5 });
   await page.waitForTimeout(60);
   await page.mouse.up();
   await page.waitForTimeout(150);

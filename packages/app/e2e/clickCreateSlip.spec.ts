@@ -9,7 +9,7 @@ import { openBoardDoc } from './helpers/boardE2e';
  */
 
 /** 世界 → 屏幕（canvas 顶栏 44px，默认视口 1x 无平移） */
-const sy = (worldY: number): number => worldY + 44;
+const sy = (worldY: number): number => worldY;
 
 interface IGeom {
   x: number;

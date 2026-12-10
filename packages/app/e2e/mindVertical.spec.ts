@@ -13,7 +13,7 @@ async function canvasOrigin(page: import('@playwright/test').Page) {
 
 /** 建根图（脑图工具点空白）并退出编辑 */
 async function createMap(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: /脑图/ }).click();
+  await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape');

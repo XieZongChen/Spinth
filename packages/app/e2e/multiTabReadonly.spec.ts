@@ -15,7 +15,10 @@ test('只读视图操作：抓手平移 + 快捷键缩放可用（白名单放�
   await waitRole(pageB, 'follower');
 
   // 抓手拖动平移：世界中心跟随变化
-  await pageB.getByRole('toolbar', { name: '画板工具' }).getByTitle('抓手 (H / 空格)').click();
+  await pageB
+    .getByRole('toolbar', { name: '画板工具' })
+    .getByRole('button', { name: '抓手 (H / 空格)' })
+    .click();
   const centerOf = () =>
     pageB.evaluate(() => {
       const vp = (
@@ -130,9 +133,9 @@ test('只读提示条：在视口内不遮顶栏、「知道了」可关闭', as
   const box = (await notice.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(1440);
-  expect(box.y).toBeGreaterThanOrEqual(44); // 不遮顶栏
-  const header = await pageB.locator('header').boundingBox();
-  expect(header?.height).toBe(44);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  await expect(pageB.locator('[data-spinth-island="top-left"]')).toBeVisible();
+  await expect(pageB.locator('[data-spinth-island="top-right"]')).toBeVisible();
 
   // 「知道了」仅会话内关闭
   await notice.getByRole('button', { name: '知道了' }).click();
