@@ -34,6 +34,8 @@ describe('中文色名单源', () => {
     expect(colorLabel('#2563eb')).toBe('钴蓝');
     expect(colorLabel('#dc2626')).toBe('朱红');
     expect(colorLabel('#059669')).toBe('翠绿');
+    expect(colorLabel('#FFFFFF')).toBe('纯白');
+    expect(colorLabel('#FFF3B0')).toBe('奶油黄');
   });
 
   it('自定义色无映射回落 hex', () => {

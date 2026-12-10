@@ -92,6 +92,25 @@ describe('容器圆角与明暗边框', () => {
     rr.mockRestore();
   });
 
+  it('常规顶部分隔线贯通到边框；标题带只做外侧圆角', () => {
+    const rr = vi.spyOn(Graphics.prototype, 'roundRect');
+    const moveTo = vi.spyOn(Graphics.prototype, 'moveTo');
+    const lineTo = vi.spyOn(Graphics.prototype, 'lineTo');
+    const quad = vi.spyOn(Graphics.prototype, 'quadraticCurveTo');
+    const vm = new FrameVm();
+    vm.setState({ ...state });
+    vm.flushUpdate();
+    expect(moveTo).toHaveBeenCalledWith(0, 28);
+    expect(lineTo).toHaveBeenCalledWith(320, 28);
+    expect(quad).toHaveBeenCalled();
+    expect(rr.mock.calls.some((c) => c[2] === 320 && c[3] === 28)).toBe(false);
+    vm.dispose();
+    rr.mockRestore();
+    moveTo.mockRestore();
+    lineTo.mockRestore();
+    quad.mockRestore();
+  });
+
   it('多泳道池保持直角：不调用 roundRect', () => {
     const rr = vi.spyOn(Graphics.prototype, 'roundRect');
     const vm = new FrameVm();

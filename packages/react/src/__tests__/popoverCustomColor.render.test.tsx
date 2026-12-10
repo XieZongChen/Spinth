@@ -41,9 +41,13 @@ function setInputValue(input: HTMLInputElement, value: string): void {
   });
 }
 
-async function renderOpen(it: IActionBarItem, onPick = vi.fn()): Promise<HTMLInputElement> {
+async function renderOpen(
+  it: IActionBarItem,
+  onPick = vi.fn(),
+  onOpenChange = vi.fn(),
+): Promise<HTMLInputElement> {
   act(() => {
-    root.render(<PopoverControl item={it} onPick={onPick} open onOpenChange={() => {}} />);
+    root.render(<PopoverControl item={it} onPick={onPick} open onOpenChange={onOpenChange} />);
   });
   let input: HTMLInputElement | null = null;
   await vi.waitFor(() => {
@@ -56,7 +60,8 @@ async function renderOpen(it: IActionBarItem, onPick = vi.fn()): Promise<HTMLInp
 describe('PopoverControl 自定义取色', () => {
   it('合法 hex 提交 onPick 并收起；非法值不写', async () => {
     const onPick = vi.fn();
-    const input = await renderOpen(item(), onPick);
+    const onOpenChange = vi.fn();
+    const input = await renderOpen(item(), onPick, onOpenChange);
 
     setInputValue(input, '#zzz');
     act(() => host.querySelector<HTMLButtonElement>('button[aria-label="确认颜色"]')!.click());
@@ -65,6 +70,33 @@ describe('PopoverControl 自定义取色', () => {
     setInputValue(input, '#12ab34');
     act(() => host.querySelector<HTMLButtonElement>('button[aria-label="确认颜色"]')!.click());
     expect(onPick).toHaveBeenCalledWith('color', '#12ab34');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('原生取色器实时预览只写色值，不收起面板', async () => {
+    const onPick = vi.fn();
+    const onOpenChange = vi.fn();
+    await renderOpen(item(), onPick, onOpenChange);
+    const colorInput = host.querySelector<HTMLInputElement>('input[type="color"]');
+    expect(colorInput).not.toBeNull();
+
+    setInputValue(colorInput!, '#112233');
+    expect(onPick).toHaveBeenCalledWith('color', '#112233');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('hex 输入 Enter 提交并收起面板', async () => {
+    const onPick = vi.fn();
+    const onOpenChange = vi.fn();
+    const input = await renderOpen(item(), onPick, onOpenChange);
+    setInputValue(input, '#12ab34');
+    act(() => {
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      );
+    });
+    expect(onPick).toHaveBeenCalledWith('color', '#12ab34');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it('输入框内方向键不触发面板 roving 抢焦', async () => {
