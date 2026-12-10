@@ -43,25 +43,16 @@ describe('工具坞「BPMN」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('第 14 钮；点击激活 bpmn，四组共 16 项、开始事件点亮', () => {
-    const setMode = vi.spyOn(spinthCommands, 'setCursorMode');
+  it('专业模式仍走图标库 Flyout：四组共 16 项、开始事件点亮', () => {
     render(<Toolbar />);
-    const tool = buttons().find((b) => b.title === 'BPMN (B)');
-    expect(tool).toBeDefined();
-    expect(buttons()).toHaveLength(14);
-    click(tool!);
-    expect(setMode).toHaveBeenCalledWith('bpmn');
+    expect(buttons()).toHaveLength(8);
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'bpmn',
         defaultToolOptions: { bpmn: { kind: 'start-event' } },
       }),
     );
-    expect(
-      buttons()
-        .find((b) => b.title === 'BPMN (B)')!
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(document.querySelector('[data-spinth-library-toggle]')).not.toBeNull();
     const all = items();
     expect(all).toHaveLength(16);
     expect(all.filter((i) => i.getAttribute('aria-checked') === 'true')).toHaveLength(1);
@@ -69,11 +60,11 @@ describe('工具坞「BPMN」入口', () => {
     expect(document.querySelectorAll('[data-spinth-tool-flyout] > [aria-hidden]').length).toBe(3);
   });
 
-  it('只读禁用；任务种类与校验动作写入工具默认参数', () => {
+  it('只读禁用图表库；任务种类与校验动作写入工具默认参数', () => {
     useSpinthStore.setState({ editable: false });
     render(<Toolbar />);
-    const readOnly = buttons().find((b) => b.title === 'BPMN (B)');
-    expect(readOnly!.disabled).toBe(true);
+    const library = document.querySelector<HTMLButtonElement>('[data-spinth-library-toggle]');
+    expect(library!.disabled).toBe(true);
 
     act(() => useSpinthStore.setState({ editable: true, cursorMode: 'bpmn' }));
     const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption');

@@ -38,22 +38,15 @@ describe('工具坞「类图 / ER」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('第 13 钮；点击激活 uml，三组共 14 项，默认 class 点亮', () => {
-    const setMode = vi.spyOn(spinthCommands, 'setCursorMode');
+  it('专业模式三组共 14 项，默认 class 点亮', () => {
     render(<Toolbar />);
-    const tool = buttons().find((b) => b.title === '类图 / ER (U)')!;
-    expect(tool).toBeDefined();
-    expect(buttons()).toHaveLength(14);
-    click(tool);
-    expect(setMode).toHaveBeenCalledWith('uml');
+    expect(buttons()).toHaveLength(8);
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'uml',
         defaultToolOptions: { uml: { kind: 'class' } },
       }),
     );
-    const active = buttons().find((b) => b.title === '类图 / ER (U)')!;
-    expect(active.getAttribute('aria-pressed')).toBe('true');
     const items = [
       ...document.querySelectorAll<HTMLElement>('[data-spinth-tool-flyout] [role="menuitemradio"]'),
     ];
@@ -63,11 +56,12 @@ describe('工具坞「类图 / ER」入口', () => {
     expect(document.querySelectorAll('[data-spinth-tool-flyout] > [aria-hidden]').length).toBe(2);
   });
 
-  it('只读禁用；三组选项写入工具默认参数', () => {
+  it('只读禁用图表库；三组选项写入工具默认参数', () => {
     useSpinthStore.setState({ editable: false });
     render(<Toolbar />);
-    const tool = buttons().find((b) => b.title === '类图 / ER (U)')!;
-    expect(tool.disabled).toBe(true);
+    expect(
+      document.querySelector<HTMLButtonElement>('[data-spinth-library-toggle]')!.disabled,
+    ).toBe(true);
     act(() => useSpinthStore.setState({ editable: true, cursorMode: 'uml' }));
     const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption');
     const items = [

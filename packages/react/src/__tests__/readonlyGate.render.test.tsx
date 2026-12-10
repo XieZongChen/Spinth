@@ -9,7 +9,7 @@ import { act } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Toolbar } from '../components/Toolbar';
+import { HistoryControl } from '../components/HistoryControl';
 import { ActionBar } from '../components/ActionBar';
 import { TreeAddButtons } from '../components/TreeAddButtons';
 import { useSpinthStore, type SpinthUiState } from '../store/spinthStore';
@@ -39,42 +39,30 @@ function setState(patch: Partial<SpinthUiState>): void {
   act(() => useSpinthStore.setState(patch));
 }
 
-/** 按 title 找按钮并取原生 disabled */
-const disabledByTitle = (title: string): boolean => {
-  const btn = host.querySelector<HTMLButtonElement>(`button[title="${title}"]`);
-  if (!btn) throw new Error(`button[title="${title}"] not found`);
+/** 按 aria-label 找按钮并取原生 disabled */
+const disabledByLabel = (label: string): boolean => {
+  const btn = host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+  if (!btn) throw new Error(`button[aria-label="${label}"] not found`);
   return btn.disabled;
 };
 
-describe('Toolbar 只读三键（矩阵：undo/redo/delete 禁用，视图工具可用）', () => {
-  it('editable=false 且历史非空/有选区：三键仍禁用（不留"可点但静默 no-op"）', () => {
+describe('HistoryControl 只读矩阵（undo/redo 禁用）', () => {
+  it('editable=false 且历史非空：两键仍禁用（不留"可点但静默 no-op"）', () => {
     const base = useSpinthStore.getState();
-    setState({ editable: false, canUndo: true, canRedo: true, selectedCount: 1 });
-    render(<Toolbar />);
-    expect(disabledByTitle('撤销 (Cmd+Z)')).toBe(true);
-    expect(disabledByTitle('重做 (Shift+Cmd+Z)')).toBe(true);
-    expect(disabledByTitle('删除选中 (Delete)')).toBe(true);
-    setState({
-      editable: base.editable,
-      canUndo: base.canUndo,
-      canRedo: base.canRedo,
-      selectedCount: base.selectedCount,
-    });
+    setState({ editable: false, canUndo: true, canRedo: true });
+    render(<HistoryControl />);
+    expect(disabledByLabel('撤销 (Cmd+Z)')).toBe(true);
+    expect(disabledByLabel('重做 (Shift+Cmd+Z)')).toBe(true);
+    setState({ editable: base.editable, canUndo: base.canUndo, canRedo: base.canRedo });
   });
 
-  it('editable=true 同状态：三键可点（区分验证——禁用来自只读而非状态）', () => {
+  it('editable=true 同状态：两键可点（区分验证——禁用来自只读而非状态）', () => {
     const base = useSpinthStore.getState();
-    setState({ editable: true, canUndo: true, canRedo: true, selectedCount: 1 });
-    render(<Toolbar />);
-    expect(disabledByTitle('撤销 (Cmd+Z)')).toBe(false);
-    expect(disabledByTitle('重做 (Shift+Cmd+Z)')).toBe(false);
-    expect(disabledByTitle('删除选中 (Delete)')).toBe(false);
-    setState({
-      editable: base.editable,
-      canUndo: base.canUndo,
-      canRedo: base.canRedo,
-      selectedCount: base.selectedCount,
-    });
+    setState({ editable: true, canUndo: true, canRedo: true });
+    render(<HistoryControl />);
+    expect(disabledByLabel('撤销 (Cmd+Z)')).toBe(false);
+    expect(disabledByLabel('重做 (Shift+Cmd+Z)')).toBe(false);
+    setState({ editable: base.editable, canUndo: base.canUndo, canRedo: base.canRedo });
   });
 });
 

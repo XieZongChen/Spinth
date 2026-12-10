@@ -47,34 +47,24 @@ describe('工具坞「时序图」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('工具坞共 14 个工具钮（时序图后接 UML / BPMN）：「时序图 (Q)」+ 二级菜单语义', () => {
+  it('主坞保留 8 个核心工具 + 图表库入口；专业模式 Flyout 仍由 D 岛承载', () => {
     render(<Toolbar />);
     const tools = toolButtons();
-    expect(tools).toHaveLength(14);
-    const seq = tools.find((b) => b.title === '时序图 (Q)')!;
-    expect(seq.title).toBe('时序图 (Q)');
-    expect(seq.getAttribute('aria-label')).toBe('时序图 (Q)');
-    expect(seq.getAttribute('aria-pressed')).toBe('false');
-    expect(seq.getAttribute('aria-haspopup')).toBe('menu');
+    expect(tools).toHaveLength(8);
+    expect(document.querySelector('[data-spinth-library-toggle]')).not.toBeNull();
     // 工具钮的可访问名互不重复
     const names = tools.map((b) => b.getAttribute('aria-label'));
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('点击 → setCursorMode(sequence)；激活后 aria-pressed=true 并出图元组二级菜单', () => {
-    const setMode = vi.spyOn(spinthCommands, 'setCursorMode');
+  it('快捷键/程序化进入 sequence 后出图元组二级菜单', () => {
     render(<Toolbar />);
-    click(toolButtons().find((b) => b.title === '时序图 (Q)')!);
-    expect(setMode).toHaveBeenCalledWith('sequence');
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
         defaultToolOptions: { sequence: { kind: 'lifeline' } },
       }),
     );
-    const seq = toolButtons().find((b) => b.title === '时序图 (Q)')!;
-    expect(seq.getAttribute('aria-pressed')).toBe('true');
-    expect(seq.getAttribute('aria-expanded')).toBe('true');
     const items = [
       ...document.querySelectorAll<HTMLElement>('[data-spinth-tool-flyout] [role="menuitemradio"]'),
     ];
@@ -194,12 +184,14 @@ describe('工具坞「时序图」入口', () => {
     expect(item?.getAttribute('aria-label')).toBe('生命线');
   });
 
-  it('只读态禁用（写工具同款；选择/抓手仍可用）', () => {
+  it('只读态禁用图表库（写工具同款；选择/抓手仍可用）', () => {
     act(() => useSpinthStore.setState({ editable: false }));
     render(<Toolbar />);
     const tools = toolButtons();
     const byName = (n: string) => tools.find((b) => b.getAttribute('aria-label')?.startsWith(n))!;
-    expect(byName('时序图').disabled).toBe(true);
+    expect(
+      document.querySelector<HTMLButtonElement>('[data-spinth-library-toggle]')!.disabled,
+    ).toBe(true);
     expect(byName('选择').disabled).toBe(false);
     expect(byName('抓手').disabled).toBe(false);
   });

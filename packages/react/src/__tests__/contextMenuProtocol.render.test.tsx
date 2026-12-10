@@ -159,9 +159,9 @@ describe('Toolbar roving（单 Tab 停靠 + 方向键移动，specs §5.7）', (
     const stops = Array.from(dock!.querySelectorAll<HTMLButtonElement>('button')).filter(
       (b) => b.tabIndex === 0,
     );
-    expect(stops).toHaveLength(1); // 12+3 钮只占一个 Tab 停靠
+    expect(stops).toHaveLength(1); // 8 核心工具 + 图表库只占一个 Tab 停靠
     const buttons = Array.from(dock!.querySelectorAll<HTMLButtonElement>('[data-roving-item]'));
-    expect(buttons.length).toBeGreaterThanOrEqual(12);
+    expect(buttons).toHaveLength(9);
     const first = buttons[0]!;
     first.focus();
     expect(document.activeElement).toBe(first);

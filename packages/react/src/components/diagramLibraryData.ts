@@ -1,0 +1,222 @@
+import {
+  BPMN_ACTIVITY_POOL_OPTIONS,
+  BPMN_EVENT_GATEWAY_OPTIONS,
+  BPMN_FLOW_OPTIONS,
+  ER_RELATION_OPTIONS,
+  SEQUENCE_ELEMENT_OPTIONS,
+  SEQUENCE_FRAGMENT_OPTIONS,
+  SEQUENCE_MESSAGE_OPTIONS,
+  SHAPE_TYPE_OPTIONS,
+  SYMBOL_OPTIONS,
+  UML_ELEMENT_OPTIONS,
+  UML_RELATION_OPTIONS,
+  type CursorMode,
+  type IActionBarOption,
+} from '@spinth/core';
+import type { IconName } from './icons/iconNames';
+
+/** 图表库纯数据（可独立单测）：7 组、中文标签、中英文搜索别名。
+ *  点击动作由 DiagramLibraryPanel 解释，数据层不碰 store/命令。 */
+export interface DiagramLibraryItem {
+  id: string;
+  label: string;
+  icon?: IconName;
+  text?: string;
+  keywords: string[];
+  mode: CursorMode;
+  optionKey?: string;
+  optionId?: string;
+  action?: 'bpmn-validate';
+}
+
+export interface DiagramLibraryGroup {
+  id: string;
+  label: string;
+  icon: IconName;
+  keywords: string[];
+  items: DiagramLibraryItem[];
+}
+
+function fromOption(
+  mode: CursorMode,
+  optionKey: string | undefined,
+  o: IActionBarOption,
+  extra: string[] = [],
+): DiagramLibraryItem {
+  return {
+    id: `${mode}:${optionKey ?? 'kind'}:${o.id}`,
+    label: o.label,
+    icon: o.icon as IconName | undefined,
+    text: o.text,
+    keywords: [o.label, o.id, ...extra].map((s) => s.toLowerCase()),
+    mode,
+    optionKey,
+    optionId: o.id,
+  };
+}
+
+function withAliases(item: DiagramLibraryItem, aliases: string[]): DiagramLibraryItem {
+  return { ...item, keywords: [...item.keywords, ...aliases.map((s) => s.toLowerCase())] };
+}
+
+const shapes = SHAPE_TYPE_OPTIONS.map((o) => {
+  const aliases: Record<string, string[]> = {
+    'eng-database': ['数据库', 'db', '存储'],
+    'eng-queue': ['队列', '消息队列'],
+    'eng-file': ['文件', '文档'],
+    'eng-folder': ['文件夹', '目录'],
+    'predefined-process': ['子过程', '子流程'],
+  };
+  return withAliases(fromOption('shape', 'type', o), aliases[o.id] ?? []);
+});
+
+const symbols = SYMBOL_OPTIONS.map((o) => {
+  const aliases: Record<string, string[]> = {
+    'net-database': ['数据库', 'db'],
+    'net-server': ['服务器', '主机'],
+    'net-cloud': ['云', 'cloud'],
+    'net-user': ['用户', '人'],
+    'doc-file': ['文件'],
+    'doc-folder': ['文件夹'],
+  };
+  return withAliases(fromOption('symbol', 'kind', o), aliases[o.id] ?? []);
+});
+
+const sequence = [
+  ...SEQUENCE_ELEMENT_OPTIONS.map((o) => fromOption('sequence', 'kind', o)),
+  ...SEQUENCE_MESSAGE_OPTIONS.map((o) => fromOption('sequence', 'kind', o)),
+  ...SEQUENCE_FRAGMENT_OPTIONS.map((o) =>
+    withAliases(fromOption('sequence', 'kind', o), ['片段', 'fragment']),
+  ),
+].map((item) =>
+  item.optionId === 'lifeline'
+    ? withAliases(item, ['生命线', 'lifeline'])
+    : item.optionId?.startsWith('fragment-')
+      ? withAliases(item, ['组合片段'])
+      : item,
+);
+
+const uml = [
+  ...UML_ELEMENT_OPTIONS.map((o) => fromOption('uml', 'kind', o)),
+  ...UML_RELATION_OPTIONS.map((o) => fromOption('uml', 'kind', o)),
+  ...ER_RELATION_OPTIONS.map((o) => withAliases(fromOption('uml', 'kind', o), ['er', '实体关系'])),
+];
+
+const bpmn = [
+  ...BPMN_EVENT_GATEWAY_OPTIONS.map((o) => fromOption('bpmn', 'kind', o)),
+  ...BPMN_ACTIVITY_POOL_OPTIONS.map((o) => fromOption('bpmn', 'kind', o)),
+  ...BPMN_FLOW_OPTIONS.map((o) => fromOption('bpmn', 'kind', o)),
+];
+
+const container: DiagramLibraryItem[] = [
+  {
+    id: 'frame:frame',
+    label: '常规容器',
+    icon: 'frame',
+    keywords: ['容器', 'frame', '组', '泳道'],
+    mode: 'frame',
+  },
+  {
+    id: 'bpmn:kind:pool',
+    label: '单泳道池',
+    icon: 'bpmn-pool',
+    keywords: ['泳道', '池', 'pool', 'bpmn', '容器'],
+    mode: 'bpmn',
+    optionKey: 'kind',
+    optionId: 'pool',
+  },
+  {
+    id: 'bpmn:kind:pool-lanes',
+    label: '双泳道池',
+    icon: 'bpmn-pool-lanes',
+    keywords: ['泳道', '池', 'pool', 'bpmn', '容器', '多泳道'],
+    mode: 'bpmn',
+    optionKey: 'kind',
+    optionId: 'pool-lanes',
+  },
+];
+
+const tree: DiagramLibraryItem[] = [
+  {
+    id: 'tree:mind',
+    label: '思维导图',
+    icon: 'mindmap',
+    keywords: ['脑图', 'mind', '思维导图', '树形图'],
+    mode: 'mind',
+  },
+  {
+    id: 'tree:org',
+    label: '组织架构图',
+    icon: 'orgchart',
+    keywords: ['组织', 'org', '架构', '树形图'],
+    mode: 'org',
+  },
+];
+
+export const DIAGRAM_LIBRARY_GROUPS: DiagramLibraryGroup[] = [
+  { id: 'shape', label: '基础形状', icon: 'shape', keywords: ['形状', 'shape'], items: shapes },
+  { id: 'tree', label: '树形图', icon: 'tree', keywords: ['树', 'tree', '脑图'], items: tree },
+  {
+    id: 'container',
+    label: '容器与泳道',
+    icon: 'frame',
+    keywords: ['容器', '泳道', 'frame', 'pool'],
+    items: container,
+  },
+  {
+    id: 'symbol',
+    label: '网络与系统符号',
+    icon: 'symbol',
+    keywords: ['网络', '符号', 'network', 'system'],
+    items: symbols,
+  },
+  {
+    id: 'sequence',
+    label: 'UML 时序图',
+    icon: 'sequence',
+    keywords: ['时序', 'sequence', 'uml', '生命线'],
+    items: sequence,
+  },
+  {
+    id: 'uml',
+    label: 'UML 类图与 ER 图',
+    icon: 'uml',
+    keywords: ['uml', '类图', 'er', '实体关系'],
+    items: uml,
+  },
+  {
+    id: 'bpmn',
+    label: 'BPMN 2.0',
+    icon: 'bpmn',
+    keywords: ['bpmn', '流程', '工作流'],
+    items: [
+      ...bpmn,
+      {
+        id: 'bpmn:action:validate',
+        label: '校验流程',
+        icon: 'bpmn-check',
+        keywords: ['校验', '检查', 'validate', 'bpmn'],
+        mode: 'bpmn',
+        action: 'bpmn-validate',
+      },
+    ],
+  },
+];
+
+function matches(item: DiagramLibraryItem, q: string): boolean {
+  return item.label.toLowerCase().includes(q) || item.keywords.some((k) => k.includes(q));
+}
+
+/** 空查询返回全部 7 组；组名命中时整组返回；无匹配显示空状态。 */
+export function filterDiagramLibrary(query: string): DiagramLibraryGroup[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return DIAGRAM_LIBRARY_GROUPS;
+  const out: DiagramLibraryGroup[] = [];
+  for (const group of DIAGRAM_LIBRARY_GROUPS) {
+    const groupHit =
+      group.label.toLowerCase().includes(q) || group.keywords.some((k) => k.includes(q));
+    const items = groupHit ? group.items : group.items.filter((item) => matches(item, q));
+    if (items.length > 0) out.push({ ...group, items });
+  }
+  return out;
+}
