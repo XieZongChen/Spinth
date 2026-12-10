@@ -22,6 +22,14 @@ export default defineConfig({
           include: ['src/__tests__/*.render.test.tsx'],
         },
       },
+      {
+        root: 'packages/app',
+        test: {
+          name: 'app-dom',
+          environment: 'jsdom',
+          include: ['src/__tests__/*.render.test.tsx'],
+        },
+      },
     ],
     rootDir: '.',
     // coverage 仅由根 `pnpm test:coverage` 按需启用；日常 `pnpm test` 不付插桩成本。

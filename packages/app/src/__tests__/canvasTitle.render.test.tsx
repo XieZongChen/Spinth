@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { CanvasTitle } from '../CanvasTitle';
+
+(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLElement;
+let root: Root;
+
+beforeEach(() => {
+  localStorage.clear();
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  localStorage.clear();
+});
+
+function input(): HTMLInputElement {
+  return host.querySelector<HTMLInputElement>('input[aria-label="画布标题"]')!;
+}
+
+describe('CanvasTitle 行内编辑', () => {
+  it('保存到 localStorage，空串回落 docId', () => {
+    act(() => root.render(<CanvasTitle docId="doc-1" editable />));
+    act(() => host.querySelector<HTMLButtonElement>('button')!.click());
+    const el = input();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(el, '我的画布');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(localStorage.getItem('spinth:title:doc-1')).toBe('我的画布');
+    expect(host.textContent).toContain('我的画布');
+
+    act(() => host.querySelector<HTMLButtonElement>('button')!.click());
+    const el2 = input();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(el2, '');
+      el2.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      el2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(localStorage.getItem('spinth:title:doc-1')).toBeNull();
+    expect(host.textContent).toContain('doc-1');
+  });
+
+  it('Escape 取消草稿并回焦按钮；只读不可编辑', () => {
+    act(() => root.render(<CanvasTitle docId="doc-2" editable />));
+    act(() => host.querySelector<HTMLButtonElement>('button')!.click());
+    const el = input();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(el, '草稿');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(host.querySelector('input')).toBeNull();
+    expect(host.textContent).toContain('doc-2');
+
+    act(() => root.render(<CanvasTitle docId="doc-2" editable={false} />));
+    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('[data-spinth-doc-id]')?.textContent).toBe('doc-2');
+  });
+});

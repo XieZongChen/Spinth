@@ -1,6 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { spinthCommands, useSpinthStore } from '@spinth/react';
-import { StoragePanel } from './StoragePanel';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import { spinthCommands, Tooltip, useSpinthStore } from '@spinth/react';
+
+const StoragePanel = lazy(() =>
+  import('./StoragePanel').then((m) => ({ default: m.StoragePanel })),
+);
 
 /**
  * 顶栏保存状态入口（docs/02-data-and-storage/data-engine.md / docs/05-ui-and-platform/ui-layer.md）：已保存/保存中/保存失败三态 +
@@ -31,7 +42,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
       top,
       right: Math.max(8, Math.min(desiredRight, maxRight)),
       width: `${width}px`,
-      maxHeight: `calc(100dvh - ${Math.round(top) + 8}px)`,
+      maxHeight: `calc(100dvh - ${Math.round(top) + 40}px)`,
       overflowY: 'auto',
     });
   }, [open]);
@@ -65,11 +76,11 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
     return () => window.removeEventListener('pointerdown', onDown);
   }, [open]);
 
-  // 打开时焦点移入面板。依赖含 panelStyle：面板「先定位后挂载」，首次打开时
-  // 面板在 panelStyle 就绪后才挂载——只依赖 open 会在挂载前跑一次空聚焦（#1）
-  useEffect(() => {
-    if (open) panelRef.current?.focus();
-  }, [open, panelStyle]);
+  // 懒加载面板挂载时聚焦；effect 在 chunk 到位前会跑空，改由 callback ref 兜底。
+  const attachPanel = (node: HTMLDivElement | null): void => {
+    panelRef.current = node;
+    node?.focus();
+  };
 
   // 刷新时机（D6：不轮询）：面板打开 / 窗口 focus / 页面重新可见 / 写失败
   useEffect(() => {
@@ -110,42 +121,45 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
 
   return (
     <div ref={rootRef} className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        title={pressureHint ? `本地存储详情（${pressureHint}）` : '本地存储详情'}
-        aria-label={ariaLabel}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? 'spinth-storage-panel' : undefined}
-        data-spinth-storage-button=""
-        onClick={() => setOpen((v) => !v)}
-        className={`flex min-h-6 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold transition-colors duration-100 ${
-          failed
-            ? 'bg-danger-soft text-danger-ink hover:text-danger-ink'
-            : 'text-ink-2 hover:bg-surface-hover hover:text-ink'
-        }`}
-      >
-        <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden />
-        <span>{label}</span>
-      </button>
+      <Tooltip label={pressureHint ? `本地存储详情（${pressureHint}）` : '本地存储详情'}>
+        <button
+          ref={buttonRef}
+          type="button"
+          aria-label={ariaLabel}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? 'spinth-storage-panel' : undefined}
+          data-spinth-storage-button=""
+          onClick={() => setOpen((v) => !v)}
+          className={`flex min-h-6 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold transition-colors duration-100 ${
+            failed
+              ? 'bg-danger-soft text-danger-ink hover:text-danger-ink'
+              : 'text-ink-2 hover:bg-surface-hover hover:text-ink'
+          }`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} aria-hidden />
+          <span>{label}</span>
+        </button>
+      </Tooltip>
 
       {/* 先定位后挂载：面板首帧若为 static 会挤歪按钮位置（useLayoutEffect 量到负坐标）；
           panelStyle 就绪后挂载即 fixed，重开时旧样式亦是 fixed 不影响测量 */}
       {open && panelStyle !== null && (
-        <StoragePanel
-          status={storageStatus}
-          persistState={persistState}
-          onRetryPersist={() => spinthCommands.retryPersist()}
-          onRequestPersist={() => spinthCommands.requestStoragePersist()}
-          onOpenProjectMenu={() => {
-            setOpen(false);
-            onOpenProjectMenu();
-          }}
-          onClose={closePanel}
-          panelRef={panelRef}
-          style={panelStyle}
-        />
+        <Suspense fallback={null}>
+          <StoragePanel
+            status={storageStatus}
+            persistState={persistState}
+            onRetryPersist={() => spinthCommands.retryPersist()}
+            onRequestPersist={() => spinthCommands.requestStoragePersist()}
+            onOpenProjectMenu={() => {
+              setOpen(false);
+              onOpenProjectMenu();
+            }}
+            onClose={closePanel}
+            panelRef={attachPanel}
+            style={panelStyle}
+          />
+        </Suspense>
       )}
     </div>
   );
