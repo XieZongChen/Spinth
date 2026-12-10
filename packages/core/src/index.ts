@@ -162,7 +162,8 @@ export {
 
 // 宿主铬件标记（docs/05-ui-and-platform/typography-and-a11y.md）：快捷键闸门按焦点作用域静默；
 // 打标方（@spinth/react 消费者）与 isInteractiveUiTarget 选择器共用单源
-export { UI_CHROME_ATTR } from './platform/keyboard/shortcuts';
+export { DEFAULT_SHORTCUTS, UI_CHROME_ATTR, isEditableTarget } from './platform/keyboard/shortcuts';
+export type { IShortcutDef } from './platform/keyboard/shortcuts';
 
 /**
  * 宿主公共面 = 生命周期 + 输出流 + 查询 + 命令——由 boardPublicApi.ts 的

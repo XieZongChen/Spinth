@@ -16,10 +16,13 @@ const SHOW_DELAY_MS = 400;
 
 export function Tooltip({
   label,
+  shortcut,
   disabled = false,
   children,
 }: {
   label: string;
+  /** 可选快捷键键帽（纯视觉辅助，不参与可访问名） */
+  shortcut?: string;
   /** true 时不出现在悬停/聚焦（受控抑制） */
   disabled?: boolean;
   children: ReactNode;
@@ -52,9 +55,14 @@ export function Tooltip({
         <span
           role="tooltip"
           data-spinth-tooltip=""
-          className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 rounded-md bg-ink px-2 py-1 text-2xs font-medium text-surface shadow-dock"
+          className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-1.5 rounded-md bg-ink px-2 py-1 text-2xs font-medium text-surface shadow-dock"
         >
-          {label}
+          <span>{label}</span>
+          {shortcut && (
+            <kbd className="rounded border border-surface/25 bg-surface/15 px-1 py-0.5 font-ui text-3xs font-bold leading-none text-surface/90">
+              {shortcut}
+            </kbd>
+          )}
           {/* 下指小箭头（参考同款）：四向透明边框拼三角 */}
           <span
             aria-hidden

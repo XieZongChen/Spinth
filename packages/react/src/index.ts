@@ -40,6 +40,7 @@ export { UI_MODAL_ATTR, isHostUiModalOpen } from './a11y/uiModal';
 export { UI_CHROME_ATTR } from '@spinth/core';
 export { Board } from './components/Board';
 export { Toolbar } from './components/Toolbar';
+export { HistoryControl } from './components/HistoryControl';
 export { ToolFlyout } from './components/ToolFlyout';
 export { ZoomControl } from './components/ZoomControl';
 export { ContextMenu } from './components/ContextMenu';

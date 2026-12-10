@@ -150,6 +150,12 @@ export type IconName =
   | 'upload'
   | 'more'
   | 'chevron-down'
+  | 'chevron-right'
+  | 'library'
+  | 'search'
+  | 'help'
+  | 'grid'
+  | 'close'
   | BpmnIconName;
 
 /** lucide 直映的名字子集（icons/lucideIcons.tsx 的键集） */
@@ -186,6 +192,12 @@ export type LucideIconName =
   | 'add'
   | 'remove'
   | 'chevron-down'
+  | 'chevron-right'
+  | 'library'
+  | 'search'
+  | 'help'
+  | 'grid'
+  | 'close'
   | 'shape-rect'
   | 'shape-round-rect'
   | 'shape-ellipse'
