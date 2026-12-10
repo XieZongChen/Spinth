@@ -206,7 +206,8 @@ export function PopoverControl({
             <Suspense fallback={null}>
               <CustomColorRow
                 value={current}
-                onPick={(hex) => {
+                onPreview={(hex) => onPick(item.id, hex)}
+                onCommit={(hex) => {
                   onPick(item.id, hex);
                   closeAndRefocus();
                 }}

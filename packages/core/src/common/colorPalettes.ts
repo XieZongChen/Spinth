@@ -34,5 +34,5 @@ export const COLOR_LABELS: Record<string, string> = {
 };
 
 export function colorLabel(hex: string): string {
-  return COLOR_LABELS[hex] ?? hex;
+  return COLOR_LABELS[hex.toLowerCase()] ?? hex;
 }

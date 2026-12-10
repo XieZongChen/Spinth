@@ -12,13 +12,15 @@ function normalizeHex(raw: string): string | null {
   return HEX6.test(withHash) ? withHash.toLowerCase() : null;
 }
 
-/** 轻量自定义取色行：原生取色器 + hex 输入 + 确认；非法草稿不写回。 */
+/** 轻量自定义取色行：原生取色器实时预览，hex 输入/确认才提交；非法草稿不写回。 */
 export function CustomColorRow({
   value,
-  onPick,
+  onPreview,
+  onCommit,
 }: {
   value: string;
-  onPick: (hex: string) => void;
+  onPreview: (hex: string) => void;
+  onCommit: (hex: string) => void;
 }) {
   const [draft, setDraft] = useState(isHexColor(value) ? value.toLowerCase() : '');
 
@@ -28,7 +30,7 @@ export function CustomColorRow({
 
   const commit = (raw: string): void => {
     const hex = normalizeHex(raw);
-    if (hex) onPick(hex);
+    if (hex) onCommit(hex);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -62,7 +64,7 @@ export function CustomColorRow({
         onChange={(e) => {
           const hex = e.target.value.toLowerCase();
           setDraft(hex);
-          commit(hex);
+          onPreview(hex);
         }}
         className="h-7 w-7 cursor-pointer rounded border border-edge bg-transparent p-0"
       />
