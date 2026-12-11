@@ -78,6 +78,15 @@ describe('SelectorDblClick', () => {
     }
   });
 
+  it('DOM 按钮双击忽略', () => {
+    const h = harness();
+    const button = document.createElement('button');
+    document.body.appendChild(button);
+    h.fire(button);
+    expect(h.textService.enterEdit).not.toHaveBeenCalled();
+    h.dbl.dispose();
+  });
+
   it('单击已选中不触发编辑；LINE/IMAGE 双击放行', () => {
     const h = harness();
     h.canvas.dispatchEvent(new MouseEvent('click', { bubbles: true }));

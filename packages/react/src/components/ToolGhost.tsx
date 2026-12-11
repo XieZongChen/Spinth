@@ -36,6 +36,7 @@ function ShapeOutline({ type }: { type: string }) {
     fillOpacity: 0.08,
     stroke: 'currentColor',
     strokeWidth: 1.5,
+    vectorEffect: 'non-scaling-stroke' as const,
   };
   const box = { x: 1, y: 1, width: 118, height: 78 };
   if (type === 'round-rect') {
