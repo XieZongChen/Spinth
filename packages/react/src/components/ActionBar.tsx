@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
@@ -166,7 +166,7 @@ export function ActionBar() {
       window.removeEventListener('resize', bump);
     };
   }, []);
-  useLayoutEffect(() => {
+  const measure = useCallback((): void => {
     const el = barRef.current;
     if (!el) return;
     const barW = el.offsetWidth;
@@ -180,9 +180,23 @@ export function ActionBar() {
         ? prev
         : { barW, barH, areaW },
     );
-    // 依赖 schema/bounds/rev：栏内容/选区几何变化或视口失效时重量
-    //（相等短路保证不循环）
-  }, [schema, bounds, rev]);
+  }, []);
+
+  useLayoutEffect(() => {
+    // 依赖 schema/bounds/rev/richFormatState：栏内容、选区几何、视口失效或
+    // 富文本格式条懒加载挂载/卸载时重量（相等短路保证不循环）
+    measure();
+  }, [schema, bounds, rev, richFormatState, measure]);
+
+  // 内容异步变化（懒加载格式条、字体/图标就绪）可能不经过上述依赖；
+  // ResizeObserver 兜底把尺寸变化折回 rev，复用同一重测路径。
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setRev((v) => v + 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [editable, schema, bounds]);
 
   // 只读早退（hooks 之后，顺序稳定）：选区在只读态本就不存在（右键不建选区、
   // 降级即清），操作栏附着于选区——隐藏是语义结果而非特判，六个写控件不出现
