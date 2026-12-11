@@ -142,7 +142,7 @@ export function PopoverControl({
               {curOpt.text}
             </span>
           ) : (
-            <Icon name={iconNameOf(curOpt?.icon)} size={15} strokeWidth={2} />
+            <Icon name={iconNameOf(curOpt?.icon ?? item.icon)} size={15} strokeWidth={2} />
           )}
           <Icon
             name="chevron-down"
@@ -172,17 +172,20 @@ export function PopoverControl({
                   type="button"
                   role="menuitemradio"
                   aria-checked={active}
+                  aria-disabled={opt.disabled === true}
                   aria-label={opt.label}
                   data-roving-item=""
                   tabIndex={-1}
+                  disabled={opt.disabled === true}
                   onClick={() => {
+                    if (opt.disabled === true) return;
                     onPick(item.id, opt.id);
                     // 打开编辑会话的选项：关闭面板但不回焦触发钮——回焦会
                     // blur 刚 focus 的 plain 编辑器，会话立即提交退出
                     if (opt.action === true) onOpenChange(false);
                     else closeAndRefocus();
                   }}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 ${
+                  className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
                     active
                       ? 'bg-surface-hover text-ink'
                       : 'text-ink-2 hover:bg-surface-hover/60 hover:text-ink'
@@ -190,7 +193,9 @@ export function PopoverControl({
                 >
                   {opt.swatch ? (
                     <span
-                      className="h-4 w-4 rounded-full border border-black/10"
+                      className={`h-4 w-4 rounded-full border border-black/10 ${
+                        active ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : ''
+                      }`}
                       style={{ backgroundColor: opt.swatch }}
                     />
                   ) : opt.text !== undefined ? (

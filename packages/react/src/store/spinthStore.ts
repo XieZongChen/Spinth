@@ -5,6 +5,7 @@ import type {
   DocState,
   WsState,
   IActionBarSchema,
+  IRichFormatState,
   ITreeAddButtonsState,
   IStorageStatus,
 } from '@spinth/core';
@@ -63,6 +64,8 @@ export interface SpinthUiState {
   defaultToolOptions: Record<string, Record<string, string>>;
   /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md 视图偏好——ContextMenu 勾选项消费） */
   gridSnap: boolean;
+  /** html 编辑态五维格式（非 html 会话 null；ActionBarRichControls 消费） */
+  richFormatState: IRichFormatState | null;
 }
 
 export const useSpinthStore = create<SpinthUiState>(() => ({
@@ -96,6 +99,7 @@ export const useSpinthStore = create<SpinthUiState>(() => ({
   actionBar: { schema: null, bounds: null },
   treeAddButtons: null,
   gridSnap: false,
+  richFormatState: null,
   mindGhostSuppressed: false,
   defaultToolOptions: {},
 }));

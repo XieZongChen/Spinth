@@ -44,7 +44,7 @@ export { HistoryControl } from './components/HistoryControl';
 export { ToolFlyout } from './components/ToolFlyout';
 export { ZoomControl } from './components/ZoomControl';
 export { ContextMenu } from './components/ContextMenu';
-export { ActionBar } from './components/ActionBar';
+export { ActionBar } from './components/ActionBarLazy';
 export { TreeAddButtons } from './components/TreeAddButtons';
 export { ToolGhost } from './components/ToolGhost';
 export { OfflineBar } from './components/OfflineBar';

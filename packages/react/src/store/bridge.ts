@@ -81,6 +81,8 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     sdk.vpBounds$.subscribe(() => syncSchema()),
     // 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：ContextMenu 勾选项消费
     sdk.gridSnap$.subscribe((v) => store.setState({ gridSnap: v })),
+    // html 编辑态格式条（非 html 会话 null；不触发 schema 重算）
+    sdk.richFormatState$.subscribe((v) => store.setState({ richFormatState: v })),
     sdk.widgetsChanged$.subscribe(() => {
       invalidateSchema();
       syncSchema();

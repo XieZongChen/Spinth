@@ -20,6 +20,11 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
+  Bold,
+  Italic,
+  List,
+  Strikethrough,
+  Underline,
   BringToFront,
   ChevronDown,
   Circle,
@@ -135,6 +140,11 @@ export const LUCIDE_ICONS: Record<LucideIconName, LucideIcon> = {
   upload: Upload,
   more: MoreHorizontal,
   ungroup: Ungroup,
+  'rich-bold': Bold,
+  'rich-italic': Italic,
+  'rich-underline': Underline,
+  'rich-strike': Strikethrough,
+  'rich-list': List,
 };
 
 /** 直映表里组件的值类型（与 SvgIconCmp 同 props 面）——合并处用它，不必碰图标库 */

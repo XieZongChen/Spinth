@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
@@ -22,6 +22,11 @@ import type { IActionBarSchema } from '@spinth/core';
  * 定位几何在 actionBarLayout.ts 纯函数；宽度与容器宽在 useLayoutEffect 内测量
  * （渲染期零 DOM 读取），resize 失效重算。
  */
+
+/** 格式条只在 html 编辑态出现；懒加载避免 B/I/U/S 图标与按钮进入首屏 chunk */
+const ActionBarRichControls = lazy(() =>
+  import('./ActionBarRichControls').then((m) => ({ default: m.ActionBarRichControls })),
+);
 
 function ToggleControl({
   item,
@@ -90,29 +95,43 @@ function renderSchema(
   openPopoverId: string | null,
   setOpenPopoverId: (id: string | null) => void,
 ): React.ReactNode {
-  const pick = (id: string, value: string): void =>
+  const pick = (id: string, value: string): void => {
+    if (id === 'alignDistribute') {
+      ALIGN_ACTIONS[value]?.();
+      return;
+    }
     spinthCommands.updateSelectedStyle({ [id]: value });
+  };
   const toggle = (id: string, value: boolean): void =>
     spinthCommands.updateSelectedStyle({ [id]: value });
-  return schema.items.map((item) => (
-    <div key={item.id} className="flex items-center gap-1">
-      {item.kind === 'popover' && (
-        <PopoverControl
-          item={item}
-          onPick={pick}
-          open={openPopoverId === item.id}
-          onOpenChange={(next) => setOpenPopoverId(next ? item.id : null)}
-        />
-      )}
-      {item.kind === 'toggle' && <ToggleControl item={item} onToggle={toggle} />}
-      {item.kind === 'action' && <ActionControl item={item} />}
-    </div>
-  ));
+  const out: React.ReactNode[] = [];
+  schema.items.forEach((item, index) => {
+    const prev = schema.items[index - 1];
+    if (prev?.group && item.group && prev.group !== item.group) {
+      out.push(<span key={`sep-${item.id}`} className="mx-0.5 h-4 w-px bg-edge" aria-hidden />);
+    }
+    out.push(
+      <div key={item.id} className="flex items-center gap-1">
+        {item.kind === 'popover' && (
+          <PopoverControl
+            item={item}
+            onPick={pick}
+            open={openPopoverId === item.id}
+            onOpenChange={(next) => setOpenPopoverId(next ? item.id : null)}
+          />
+        )}
+        {item.kind === 'toggle' && <ToggleControl item={item} onToggle={toggle} />}
+        {item.kind === 'action' && <ActionControl item={item} />}
+      </div>,
+    );
+  });
+  return out;
 }
 
 export function ActionBar() {
   const actionBar = useSpinthStore((s) => s.actionBar);
   const editable = useSpinthStore((s) => s.editable); // 只读态整条不渲染（docs/02-data-and-storage/multi-tab-and-readonly.md）
+  const richFormatState = useSpinthStore((s) => s.richFormatState);
   const { schema, bounds } = actionBar;
 
   // popover 互斥单源：开合状态只在 ActionBar 层持有一份（Toolbar cursorMode 同款
@@ -184,7 +203,7 @@ export function ActionBar() {
     <div
       ref={barRef}
       data-spinth-action-bar=""
-      className="pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-1 rounded-xl border border-edge bg-surface px-2 py-1 shadow-dock"
+      className="pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border border-edge bg-surface px-2 py-1 shadow-dock"
       style={{ left, top }}
       onPointerDown={(e) => {
         // 防画布 pointerdown 语义（原样）。bar 内点击被此遮蔽、到不了各控件
@@ -207,7 +226,17 @@ export function ActionBar() {
       }}
     >
       {renderSchema(schema, openPopoverId, setOpenPopoverId)}
-      {schema.items.length > 0 && <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />}
+      {richFormatState && (
+        <>
+          <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
+          <Suspense fallback={null}>
+            <ActionBarRichControls state={richFormatState} />
+          </Suspense>
+        </>
+      )}
+      {(schema.items.length > 0 || richFormatState !== null) && (
+        <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
+      )}
       <Tooltip label="导出 PNG">
         <button
           type="button"

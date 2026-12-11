@@ -105,7 +105,7 @@ export function Toolbar() {
     id: 'shape',
     mode: 'shape',
     icon: (shapeOpt.icon ?? 'shape') as IconName,
-    title: `${shapeOpt.label} (R)`,
+    title: '图形 (R)',
     tone: 'shape',
     subMenuGroups: [{ key: 'type', options: SHAPE_TYPE_OPTIONS }],
   };

@@ -182,6 +182,87 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     restore();
   });
 
+  it('分组分隔线、色块选中环、选项级禁用与 Mixed 图标兜底', () => {
+    const grouped: IActionBarSchema = {
+      type: 'SHAPE',
+      items: [
+        {
+          id: 'shapeType',
+          kind: 'popover',
+          label: '图形',
+          group: 'form',
+          value: 'rect',
+          options: [],
+        },
+        {
+          id: 'color',
+          kind: 'popover',
+          label: '填充',
+          group: 'style',
+          icon: 'shape',
+          value: '#f00',
+          options: [
+            { id: '#f00', label: '红', swatch: '#f00' },
+            { id: '#0f0', label: '绿', swatch: '#0f0', disabled: true },
+          ],
+        },
+        {
+          id: 'fontSize',
+          kind: 'popover',
+          label: '字号',
+          group: 'text',
+          icon: 'text',
+          value: '',
+          options: [],
+        },
+      ],
+    };
+    setState({ editable: true, actionBar: { schema: grouped, bounds } });
+    render(<ActionBar />);
+    const bar = host.querySelector('[data-spinth-action-bar]')!;
+    expect(bar.querySelectorAll(':scope > span[aria-hidden]')).toHaveLength(3);
+    fire(trigger('填充'), 'pointerdown');
+    fire(trigger('填充'), 'click');
+    const activeSwatch = host.querySelector(
+      '[data-spinth-popover-panel] button[aria-checked="true"] span',
+    )!;
+    expect(activeSwatch.className).toContain('ring-2');
+    const disabled = host.querySelector<HTMLButtonElement>(
+      '[data-spinth-popover-panel] button[aria-label="绿"]',
+    )!;
+    expect(disabled.disabled).toBe(true);
+    expect(disabled.getAttribute('aria-disabled')).toBe('true');
+    // Mixed（value=''）触发钮用 item.icon，而不是 FALLBACK 占位
+    expect(trigger('字号').querySelector('svg')).not.toBeNull();
+    restore();
+  });
+
+  it('richFormatState 非空时渲染 5 个格式按钮并按态 aria-pressed', async () => {
+    setState({
+      editable: true,
+      actionBar: { schema, bounds },
+      richFormatState: {
+        widgetId: 'w1',
+        bold: true,
+        italic: false,
+        underline: true,
+        strike: false,
+        bulletList: false,
+      },
+    });
+    render(<ActionBar />);
+    await vi.waitFor(() =>
+      expect(host.querySelectorAll('[data-spinth-rich-controls] button')).toHaveLength(5),
+    );
+    expect(host.querySelector('button[aria-label="加粗"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(host.querySelector('button[aria-label="斜体"]')?.getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+    setState({ richFormatState: null });
+  });
+
   it('宿主重渲染（bounds 变、schema 引用不变）不重挂 Esc/外点监听', () => {
     mount();
     fire(trigger('填充'), 'pointerdown');

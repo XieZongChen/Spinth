@@ -13,7 +13,7 @@ import {
  *  模式/默认子选项，不关闭面板——用户可以连续点选后直接到画布创建。 */
 export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState('');
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -121,8 +121,10 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
               key={group.id}
               group={group}
               query={query}
-              collapsed={collapsed[group.id] === true}
-              onToggle={() => setCollapsed((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
+              expandedGroups={expandedGroups}
+              onToggle={() =>
+                setExpandedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))
+              }
               active={active}
               onPick={pick}
             />
@@ -136,19 +138,19 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
 function LibraryGroup({
   group,
   query,
-  collapsed,
+  expandedGroups,
   onToggle,
   active,
   onPick,
 }: {
   group: DiagramLibraryGroup;
   query: string;
-  collapsed: boolean;
+  expandedGroups: Record<string, boolean>;
   onToggle: () => void;
   active: (item: DiagramLibraryItem) => boolean;
   onPick: (item: DiagramLibraryItem) => void;
 }) {
-  const expanded = query.length > 0 || !collapsed;
+  const expanded = query.trim().length > 0 || expandedGroups[group.id] === true;
   return (
     <section className="mb-1.5" aria-label={group.label}>
       <button
