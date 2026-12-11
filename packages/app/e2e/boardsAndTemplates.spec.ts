@@ -12,6 +12,11 @@ test('空画布 6 类模板：落库、空提示隐藏、一步撤销与工具�
   await openBoardDoc(page, 'e2e-template-' + Date.now());
   const hint = page.locator('[data-spinth-empty-hint]');
   await expect(hint).toBeVisible();
+  const panelBox = await hint.locator('div').first().boundingBox();
+  const toolbarBox = await page.locator('[role="toolbar"]').first().boundingBox();
+  expect(panelBox).not.toBeNull();
+  expect(toolbarBox).not.toBeNull();
+  expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(toolbarBox!.y + 0.5);
 
   await page.locator('[data-spinth-template="flowchart"]').click();
   await expect.poll(async () => modelCount(page), { timeout: 15_000 }).toBeGreaterThan(0);
@@ -39,10 +44,25 @@ test('我的画布：重命名/切换/非当前删除/当前删除', async ({ pa
   await page.locator('input[aria-label="画布标题"]').fill('画布一');
   await page.locator('input[aria-label="画布标题"]').press('Enter');
 
-  await page.locator('button[aria-label="我的画布"]').click();
   const drawer = page.locator('[data-spinth-boards-drawer]');
+  await expect(drawer).toHaveCount(0);
+  await page.locator('button[aria-label="我的画布"]').click();
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText('画布一');
+
+  const titleButton = page.locator('header button[aria-label="编辑画布标题"]');
+  await drawer.locator('li', { hasText: id }).getByRole('button', { name: '重命名' }).click();
+  const rename = drawer.getByRole('textbox', { name: '重命名画布' });
+  await rename.fill('临时标题');
+  await rename.press('Escape');
+  await expect(drawer).toBeVisible();
+  await expect(rename).toHaveCount(0);
+  await expect(titleButton).toHaveText('画布一');
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(page.locator('button[aria-label="我的画布"]')).toBeFocused();
+  await page.locator('button[aria-label="我的画布"]').click();
+  await expect(drawer).toBeVisible();
 
   await drawer.getByRole('button', { name: '新建空白画布' }).click();
   await page.waitForURL((u) => u.searchParams.get('doc') !== id);

@@ -82,7 +82,7 @@ test('Tooltip Portal：底坞上方、顶部岛下方且不撑滚动条', async 
 
 test('D / 图表库搜索 → BPMN 网关并可创建', async ({ page }) => {
   await openBoard(page, 'e2e-shell-library-' + Date.now());
-  await page.locator('#stage-container').click();
+  await page.locator('#stage-container').focus();
   await page.keyboard.press('d');
   const panel = page.locator('#spinth-diagram-library');
   await expect(panel).toBeVisible();
@@ -114,7 +114,7 @@ test('D / 图表库搜索 → BPMN 网关并可创建', async ({ page }) => {
 
 test('图表库不抢搜索焦点；Esc 分层关闭', async ({ page }) => {
   await openBoard(page, 'e2e-shell-library-focus-' + Date.now());
-  await page.locator('#stage-container').click();
+  await page.locator('#stage-container').focus();
   await page.keyboard.press('d');
   const panel = page.locator('#spinth-diagram-library');
   await expect(panel).toBeVisible();
@@ -164,7 +164,7 @@ test('缩放预设菜单 200% / 100% / 网格吸附', async ({ page }) => {
 
 test('? 快捷键弹窗阻断画布热键，Escape 关闭回焦', async ({ page }) => {
   await openBoard(page, 'e2e-shell-help-' + Date.now());
-  await page.locator('#stage-container').click();
+  await page.locator('#stage-container').focus();
   await page.keyboard.press('Shift+Slash');
   const modal = page.locator('[data-spinth-shortcut-modal]');
   await expect(modal).toBeVisible();
