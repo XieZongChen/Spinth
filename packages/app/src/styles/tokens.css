@@ -77,6 +77,10 @@
   --spinth-tool-mind-soft: #fdeaf4;
   --spinth-tool-mind-ink: #b03574;
 
+  /* 细窄滚动条（全站滚动容器统一；不写裸色） */
+  --spinth-scrollbar-thumb: rgba(29, 29, 36, 0.18);
+  --spinth-scrollbar-thumb-hover: rgba(29, 29, 36, 0.34);
+
   /* 悬浮投影（铬件浮在画布上的凭据） */
   --spinth-shadow-dock: 0 6px 24px rgba(24, 22, 44, 0.1), 0 1px 3px rgba(24, 22, 44, 0.06);
   --spinth-shadow-pop: 0 12px 32px rgba(24, 22, 44, 0.14), 0 2px 6px rgba(24, 22, 44, 0.08);
@@ -136,6 +140,9 @@
   --spinth-tool-pen-ink: var(--spinth-tool-pen);
   --spinth-tool-sticky-ink: var(--spinth-tool-sticky);
   --spinth-tool-mind-ink: var(--spinth-tool-mind);
+
+  --spinth-scrollbar-thumb: rgba(237, 237, 242, 0.2);
+  --spinth-scrollbar-thumb-hover: rgba(237, 237, 242, 0.36);
 
   --spinth-shadow-dock: 0 6px 24px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
   --spinth-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);

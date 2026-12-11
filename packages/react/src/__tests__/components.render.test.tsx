@@ -52,11 +52,14 @@ describe('Tooltip（docs/05-ui-and-platform/ui-layer.md）', () => {
       // onFocus 由 focusin 冒泡委托——同一 enter 逻辑（键盘可达面）
       btn.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     });
-    expect(host.textContent).not.toContain('测试提示'); // 延迟窗口未到
+    expect(document.body.textContent).not.toContain('测试提示'); // 延迟窗口未到
     await act(async () => {
       vi.advanceTimersByTime(450);
     });
-    expect(host.textContent).toContain('测试提示');
+    // Tooltip portal 挂 body，不在触发子树内
+    const tip = document.body.querySelector('[data-spinth-tooltip]');
+    expect(tip).not.toBeNull();
+    expect(tip!.textContent).toContain('测试提示');
   });
 });
 

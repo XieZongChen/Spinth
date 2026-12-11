@@ -91,6 +91,36 @@
     color: var(--spinth-text-1);
   }
 
+  /* 全站细窄滚动条：标准属性 + WebKit 双轨，颜色走主题令牌 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--spinth-scrollbar-thumb) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--spinth-scrollbar-thumb);
+    border-radius: 9999px;
+    border: 1.5px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--spinth-scrollbar-thumb-hover);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
   /* 键盘可达：焦点环用火花紫，全局统一 */
   :focus-visible {
     outline: 2px solid var(--spinth-accent);
