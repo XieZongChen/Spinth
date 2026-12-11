@@ -36,7 +36,13 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.eraserService = new EraserService(sdk.viewport!, sdk.engine!, sdk.vmEngine!, sdk.history!);
   sdk.eraserService.initialize();
   sdk.eraserService.radiusPx$.subscribe((v) => sdk.syncToolOption('eraser', 'size', String(v)));
-  sdk.stickyService = new StickyService(sdk.viewport!, sdk.engine!, sdk.history!, sdk.selector!);
+  sdk.stickyService = new StickyService(
+    sdk.viewport!,
+    sdk.engine!,
+    sdk.history!,
+    sdk.selector!,
+    (id) => sdk.textService?.enterEdit(id),
+  );
   sdk.stickyService.initialize();
   // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md 拖拽创建）：便签与形状同基类
   // DragCreateServiceBase——开关探针同款接线（组装时序：interaction 步骤 9
@@ -130,6 +136,17 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
       eraserSize: (delta) => sdk.eraserService?.adjustRadius(delta),
       mindAddChild: () => sdk.treeService?.addChild() ?? false,
       mindAddSibling: () => sdk.treeService?.addSibling() ?? false,
+      enterEditSelection: () => {
+        if (sdk.viewport?.cursorMode$.value !== 'cursor') return false;
+        if (sdk.editingService?.editingWidgetId) return false;
+        const ids = sdk.selector?.selected$.value ?? [];
+        if (ids.length !== 1) return false;
+        const id = ids[0]!;
+        const type = sdk.vmEngine?.getVmById(id)?.type;
+        if (type !== 'TEXT' && type !== 'STICKY' && type !== 'SHAPE') return false;
+        sdk.textService?.enterEdit(id);
+        return true;
+      },
       mindNavigate: (key) => sdk.treeService?.navigate(key) ?? false,
       treeToggleCollapse: () => sdk.treeService?.toggleCollapseFocused(),
     },

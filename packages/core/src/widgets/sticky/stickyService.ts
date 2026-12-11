@@ -40,8 +40,17 @@ export class StickyService extends DragCreateServiceBase {
     engine: IDataEngineService,
     history: IHistoryService,
     selector: ISelectorService,
+    private readonly onClickCreatedEdit?: (id: string) => void,
   ) {
     super(viewport, engine, history, selector);
+  }
+
+  /** 单击落点：先回 cursor（避免切模式清掉新选中），再单选，最后直入编辑；
+   *  拖拽创建走基类既有“选中 + 回 cursor、不强弹编辑器”分支，不经过这里 */
+  protected override onClickCreated(id: string): void {
+    this.viewport.setCursorMode('cursor');
+    this.selector.setSelected([id]);
+    this.onClickCreatedEdit?.(id);
   }
 
   protected override meetsDragThreshold(dx: number, dy: number): boolean {

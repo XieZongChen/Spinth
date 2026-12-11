@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { Point } from 'pixi.js';
-import type { CursorMode, IPointerEventInfo, IPointerHandlers } from '../../../types';
+import type {
+  CursorMode,
+  IDataEngineService,
+  IHistoryService,
+  IPointerEventInfo,
+  IPointerHandlers,
+  ISelectorService,
+  IViewportService,
+} from '../../../types';
 import type { IRect } from '../../../common/geometry';
 import { DragCreateServiceBase } from '../../../widgets/base/dragCreateServiceBase';
 import { ShapeService } from '../../../widgets/shape/shapeService';
@@ -23,6 +31,14 @@ type Handler = (e: { world: Point }) => void;
  * 这里全部覆写并把调用序记进 calls，与 history.stopCapturing 的相对顺序可断言。
  */
 class GatedService extends DragCreateServiceBase {
+  constructor(
+    viewport: IViewportService,
+    engine: IDataEngineService,
+    history: IHistoryService,
+    selector: ISelectorService,
+  ) {
+    super(viewport, engine, history, selector);
+  }
   readonly calls: string[] = [];
   allowPress = false;
   click: IRect | null = { x: 5, y: 100, width: 10, height: 80 };
@@ -147,8 +163,8 @@ describe('拖拽创建基类：单击与拖拽画图的分界（10 屏幕 px）'
   });
 });
 
-describe('拖拽创建基类：便签（两轴各 ≥ 24 屏幕 px 门控，单击语义与 shape 一致）', () => {
-  it('便签带滑移单击：单轴未达 24px 不建草稿，按单击落默认 180×180、以按下点为中心', () => {
+describe('拖拽创建基类：便签（两轴各 ≥ 24 屏幕 px 门控）', () => {
+  it('便签带滑移单击：单轴未达 24px 不建草稿，按单击落 180×180 并选中回 cursor', () => {
     const h = makeHarness(1, StickyService);
     h.handlers.onPointerDown!(at(300, 200));
     h.handlers.onPointerMove!(at(320, 205)); // dx 20 / dy 5：两轴未同时达 24
@@ -157,8 +173,8 @@ describe('拖拽创建基类：便签（两轴各 ≥ 24 屏幕 px 门控，单�
     expect(h.added).toHaveLength(1);
     // 以按下点 (300,200) 为中心——松手点居中会是 (230,115)
     expect(h.added[0]).toMatchObject({ x: 210, y: 110, width: 180, height: 180 });
-    expect(h.selector.setSelected).not.toHaveBeenCalled();
-    expect(h.viewport.setCursorMode).not.toHaveBeenCalled();
+    expect(h.selector.setSelected).toHaveBeenCalledWith([h.added[0]!.id]);
+    expect(h.viewport.setCursorMode).toHaveBeenCalledWith('cursor');
   });
 
   it('便签门控锁：40×10 不建草稿（须两轴同时达到），24×24 建草稿', () => {

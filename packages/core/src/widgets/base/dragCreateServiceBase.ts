@@ -33,7 +33,7 @@ export abstract class DragCreateServiceBase extends Disposable {
     protected readonly viewport: IViewportService,
     protected readonly engine: IDataEngineService,
     private readonly history: IHistoryService,
-    private readonly selector: ISelectorService,
+    protected readonly selector: ISelectorService,
   ) {
     super();
   }
@@ -126,10 +126,12 @@ export abstract class DragCreateServiceBase extends Disposable {
     if (this.start && !this.editingId) {
       const rect = this.clickRect();
       if (rect) {
-        this.afterCreate(this.createWidget(rect.x, rect.y, rect.width, rect.height));
+        const id = this.createWidget(rect.x, rect.y, rect.width, rect.height);
+        this.afterCreate(id);
         // 撤销项切分（②）：单击创建此前无 stopCapturing——与 500ms
         // 内的下一操作（如随手拖动新件）并成一个 undo 项，「建件+拖动」一起消失
         this.history.stopCapturing();
+        this.onClickCreated(id);
       }
     }
     if (this.editingId) {
@@ -192,4 +194,7 @@ export abstract class DragCreateServiceBase extends Disposable {
   /** 落库后、stopCapturing 之前的收尾钩子（单击与拖拽两条路径都调）。缺省空；
    *  需要随创建同一步撤销的派生写入放这里（激活条：重路由宿主生命线上的消息） */
   protected afterCreate(_id: string): void {}
+
+  /** 单击落件后的受控钩子（拖拽创建不调）：缺省零行为；便签据此选中并直入编辑。 */
+  protected onClickCreated(_id: string): void {}
 }

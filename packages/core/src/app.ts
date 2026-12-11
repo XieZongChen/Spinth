@@ -26,6 +26,7 @@ import { LifelineService } from './widgets/sequence/lifelineService';
 import { SequenceService } from './widgets/sequence/sequenceService';
 import { TextService } from './widgets/text/textService';
 import { EditingService } from './platform/textEngine/editingService';
+import { SelectorDblClick } from './platform/selector/selectorDblClick';
 import { LineService } from './widgets/line/lineService';
 import { PenService } from './widgets/pen/penService';
 import { EraserService } from './widgets/eraser/eraserService';
@@ -108,6 +109,8 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   vmEngine: IVmEngineService | null = null;
   history: IHistoryService | null = null;
   selector: ISelectorService | null = null;
+  /** SHAPE/STICKY/TEXT 双击进编辑（window capture 协作者，交互装配阶段构造） */
+  selectorDblClick: SelectorDblClick | null = null;
   /** 悬停轮廓（未选中图元；交互装配阶段构造） */
   hover: HoverController | null = null;
   shapeService: ShapeService | null = null;

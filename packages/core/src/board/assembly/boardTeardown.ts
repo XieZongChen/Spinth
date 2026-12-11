@@ -43,6 +43,8 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.contextMenu?.dispose();
   host.edgeScroll?.dispose(); // 滚屏 rAF 先于其上报方 selector 停止
   host.hover?.dispose(); // 悬停观察者先于 selector/viewport 释放
+  host.selectorDblClick?.dispose(); // window dblclick 监听先于 selector 释放
+  host.selectorDblClick = null;
   host.duplicate?.dispose(); // 选区订阅先于 selector 释放
   host.selector?.dispose();
   host.history?.dispose();

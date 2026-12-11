@@ -150,6 +150,8 @@ export type IActionBarHost = Pick<
 
 /** 销毁：服务字段 + 生命周期标志（顺序在 boardTeardown 内实现） */
 export interface IBoardTeardownHost extends IBoardServices {
+  /** SHAPE/STICKY/TEXT 双击协作者（组合根构造，teardown 释放 window 监听） */
+  selectorDblClick: { dispose(): void } | null;
   registry: ServiceRegistry;
   initialized: boolean;
   disposed: boolean;

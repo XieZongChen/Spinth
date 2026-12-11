@@ -41,6 +41,8 @@ export interface IShortcutHandlers {
   mindAddChild(): boolean;
   /** 脑图 Enter 建同级节点；返回 false 语义同上 */
   mindAddSibling(): boolean;
+  /** 单选 TEXT/STICKY/SHAPE 按 Enter 进编辑；返回 false = 未消费，放行原生 Enter */
+  enterEditSelection(): boolean;
   /** 脑图方向键焦点导航；返回 true = 已被脑图消费（跳过 1px 微移） */
   mindNavigate(key: string): boolean;
   /** 折叠/展开焦点子树（docs/04-widgets-and-diagrams/tree-diagrams.md Cmd/Ctrl+.；无焦点 no-op） */
@@ -129,7 +131,7 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'edit.ungroup2', keys: 'ctrl+shift+g', description: '解组（Ctrl，Linux/Windows）' },
   // 脑图节点（docs/04-widgets-and-diagrams/tree-diagrams.md，选中 MIND_MAP 时生效）
   { id: 'mind.addChild', keys: 'tab', description: '建子节点' },
-  { id: 'mind.addSibling', keys: 'enter', description: '建同级节点' },
+  { id: 'mind.addSibling', keys: 'enter', description: '建同级节点 / 进入编辑' },
   { id: 'tree.toggleCollapse', keys: 'cmd+.', description: '折叠/展开焦点子树' },
   {
     id: 'tree.toggleCollapse2',

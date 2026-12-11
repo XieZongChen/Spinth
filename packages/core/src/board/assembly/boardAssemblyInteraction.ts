@@ -1,6 +1,7 @@
 import { HistoryService } from '../../platform/history/historyService';
 import { isTreeWidgetType } from '../../types';
 import { SelectorService } from '../../platform/selector/selectorService';
+import { SelectorDblClick } from '../../platform/selector/selectorDblClick';
 import { RectEditorService } from '../../platform/rectEditor/rectEditorService';
 import { GridSnapService } from '../../platform/viewport/gridSnapService';
 import { RefLineService } from '../../platform/refLine/refLineService';
@@ -152,18 +153,22 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.editingService!,
   );
   sdk.textService.initialize();
+  sdk.selectorDblClick = new SelectorDblClick(
+    sdk.viewport!,
+    sdk.vmEngine!,
+    sdk.selector!,
+    sdk.rectEditor!,
+    sdk.editingService!,
+    sdk.textService,
+  );
   sdk.textService.defaultFontSize$.subscribe((v) =>
     sdk.syncToolOption('text', 'fontSize', String(v)),
   );
-  // 单击已选中的 TEXT/STICKY/SHAPE = 进入编辑（STICKY 共用 TEXT 编辑器——Vm 层
-  // 三态协议早有约定、组合根漏接 STICKY 分支曾致便签双击无反应，补；
-  // SHAPE 同通道接入  docs/03-render-and-interaction/text-and-editing.md）。
-  // LINE **不走单击激活**（用户拍板：双击连线才进文字编辑——
-  // lineService.onLineDblClick 承接；线身单击是段滑移/胶囊手势，selector
-  // 兜底激活分支曾把单击转发进编辑，这里删除该转发）
+  // 单击已选中：TEXT/STICKY/SHAPE 不再进编辑（双击/Enter 入口见
+  // selectorDblClick + keyboard）；保留 SYMBOL 与容器/分栏/生命线/树族既有激活语义。
+  // LINE **不走单击激活**（双击连线才进文字编辑——lineService.onLineDblClick）。
   sdk.selector.onActivate = (id, type, world) => {
-    if (type === 'TEXT' || type === 'STICKY' || type === 'SHAPE' || type === 'SYMBOL')
-      sdk.textService?.enterEdit(id);
+    if (type === 'SYMBOL') sdk.textService?.enterEdit(id);
     // 容器：再点一次已选中（点标题带）→ 进标题 plain 编辑
     //（docs/04-widgets-and-diagrams/containers-and-frames.md——不走 TYPES_WHERE('editable') 富文本通道）
     else if (type === 'FRAME') sdk.frame?.enterTitleEdit(id, world);

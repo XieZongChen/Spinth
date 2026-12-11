@@ -223,7 +223,11 @@ export class KeyboardService extends Disposable {
           bind(def.keys, () => this.handlers.mindAddChild());
           break;
         case 'mind.addSibling':
-          bind(def.keys, () => this.handlers.mindAddSibling());
+          // 脑图焦点优先；无焦点时单选图形/便签/文本进入编辑；两者都未消费则放行原生 Enter
+          bind(
+            def.keys,
+            () => this.handlers.mindAddSibling() || this.handlers.enterEditSelection(),
+          );
           break;
         case 'tree.toggleCollapse':
         case 'tree.toggleCollapse2':
