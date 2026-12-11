@@ -35,12 +35,12 @@ export function EmptyCanvasTemplates() {
   return (
     <div
       data-spinth-empty-hint=""
-      className="pointer-events-none absolute inset-0 z-[5] flex items-end justify-center p-4 pb-6"
+      className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center p-4"
     >
       <div className="flex max-h-[calc(100dvh-9rem)] max-w-[calc(100vw-2rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl bg-surface/80 px-4 py-3 text-center backdrop-blur-sm">
         <div aria-hidden className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-ink-2">空画布</p>
-          <p className="text-xs text-ink-3">R 拖出矩形 · S 便签 · M 脑图 · L 连线 · P 画笔</p>
+          <p className="text-xs text-ink-3">R 拖出图形 · S 便签 · M 脑图 · L 连线 · P 画笔</p>
         </div>
         <div
           className={`grid grid-cols-2 gap-1.5 transition-opacity sm:grid-cols-3 ${interactive ? 'pointer-events-auto' : 'opacity-60'}`}
@@ -49,7 +49,6 @@ export function EmptyCanvasTemplates() {
             <button
               key={t.id}
               type="button"
-              tabIndex={-1}
               data-spinth-template={t.id}
               disabled={busy !== null}
               onClick={() => void apply(t.id)}

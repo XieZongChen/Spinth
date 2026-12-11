@@ -126,7 +126,7 @@ export function App() {
               onClick={() => setBoardsOpen(true)}
               className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink"
             >
-              <Icon name="library" size={16} strokeWidth={2} />
+              <Icon name="boards" size={16} strokeWidth={2} />
             </button>
           </Tooltip>
           <ProjectMenu open={projectMenuOpen} onOpenChange={setProjectMenuOpen} />
@@ -186,12 +186,12 @@ export function App() {
           />
         )}
         {tab.role === 'follower' && <ReadOnlyNotice />}
+        <Toolbar />
         {!loading && editable && modelCount === 0 && (
           <Suspense fallback={null}>
             <EmptyCanvasTemplates />
           </Suspense>
         )}
-        <Toolbar />
         <HistoryControl />
         <ZoomControl />
         <ContextMenu />
@@ -219,16 +219,18 @@ export function App() {
           )
         )}
       </main>
-      <Suspense fallback={null}>
-        <BoardsDrawer
-          open={boardsOpen}
-          currentDocId={docId}
-          editable={writable}
-          onClose={closeBoards}
-          onReleaseCurrentBoard={releaseCurrentBoard}
-          onResumeCurrentBoard={() => setBoardSuspended(false)}
-        />
-      </Suspense>
+      {boardsOpen && (
+        <Suspense fallback={null}>
+          <BoardsDrawer
+            open
+            currentDocId={docId}
+            editable={editable}
+            onClose={closeBoards}
+            onReleaseCurrentBoard={releaseCurrentBoard}
+            onResumeCurrentBoard={() => setBoardSuspended(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

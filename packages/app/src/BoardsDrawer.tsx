@@ -46,6 +46,12 @@ export function BoardsDrawer({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const renameIdRef = useRef(renameId);
+  renameIdRef.current = renameId;
+  const confirmIdRef = useRef(confirmId);
+  confirmIdRef.current = confirmId;
 
   useEffect(() => {
     if (!open) return;
@@ -75,15 +81,22 @@ export function BoardsDrawer({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose(true);
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (renameIdRef.current !== null) {
+        setRenameId(null);
+        return;
       }
+      if (confirmIdRef.current !== null) {
+        setConfirmId(null);
+        return;
+      }
+      onCloseRef.current(true);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   const filtered = boards.filter(
@@ -204,7 +217,6 @@ export function BoardsDrawer({
                       onKeyDown={(e) => {
                         e.stopPropagation();
                         if (e.key === 'Enter') commitRename(b);
-                        else if (e.key === 'Escape') setRenameId(null);
                       }}
                       className="h-7 w-28 rounded border border-edge bg-surface px-1 text-xs"
                     />

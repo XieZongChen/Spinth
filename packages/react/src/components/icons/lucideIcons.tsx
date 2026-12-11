@@ -109,6 +109,7 @@ export const LUCIDE_ICONS: Record<LucideIconName, LucideIcon> = {
   'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
   library: Library,
+  boards: Folder,
   search: Search,
   help: CircleQuestionMark,
   grid: Grid3x3,
