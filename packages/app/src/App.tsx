@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Announcer,
   Board,
@@ -23,6 +23,14 @@ import { StorageStatusButton } from './StorageStatusButton';
 import { ReadOnlyNotice } from './ReadOnlyNotice';
 import { useTabRole } from './tabSession';
 import { publicAsset } from './siteBase';
+import { touchBoard } from './boardRegistry';
+
+const BoardsDrawer = lazy(() =>
+  import('./BoardsDrawer').then((m) => ({ default: m.BoardsDrawer })),
+);
+const EmptyCanvasTemplates = lazy(() =>
+  import('./EmptyCanvasTemplates').then((m) => ({ default: m.EmptyCanvasTemplates })),
+);
 
 /** 品牌图标（packages/app/public/spinth-mark.png）——悬浮岛/加载态共用；
  *  mark 已裁掉原图透明留白；favicon 用同源 32px 派生图（index.html） */
@@ -45,6 +53,9 @@ export function App() {
   const [theme, setTheme] = useState<Theme>('light');
   // 项目菜单受控（docs/02-data-and-storage/data-engine.md D7）：存储面板「打开项目菜单」与左上岛按钮共用一个开合源
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  const [boardsOpen, setBoardsOpen] = useState(false);
+  const [boardSuspended, setBoardSuspended] = useState(false);
+  const boardsBtnRef = useRef<HTMLButtonElement>(null);
   const docState = useSpinthStore((s) => s.docState);
   const initError = useSpinthStore((s) => s.initError);
   const editable = useSpinthStore((s) => s.editable);
@@ -72,6 +83,23 @@ export function App() {
 
   const handleBoardReady = () => setBoardReady(true);
 
+  useEffect(() => {
+    touchBoard(docId);
+  }, [docId]);
+
+  /** 当前画布删除前释放 Board：等 React 卸载 cleanup 关闭 IDB 连接（双 rAF 覆盖提交帧）。 */
+  const releaseCurrentBoard = async (): Promise<void> => {
+    setBoardSuspended(true);
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+  };
+
+  const closeBoards = (focusTrigger: boolean): void => {
+    setBoardsOpen(false);
+    if (focusTrigger) requestAnimationFrame(() => boardsBtnRef.current?.focus());
+  };
+
   return (
     <div
       className="h-dvh w-screen overflow-hidden bg-canvas text-ink"
@@ -90,6 +118,17 @@ export function App() {
           </span>
           <span className="h-4 w-px shrink-0 bg-edge" aria-hidden />
           <CanvasTitle docId={docId} editable={writable} />
+          <Tooltip label="我的画布">
+            <button
+              ref={boardsBtnRef}
+              type="button"
+              aria-label="我的画布"
+              onClick={() => setBoardsOpen(true)}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink"
+            >
+              <Icon name="library" size={16} strokeWidth={2} />
+            </button>
+          </Tooltip>
           <ProjectMenu open={projectMenuOpen} onOpenChange={setProjectMenuOpen} />
         </div>
 
@@ -134,7 +173,7 @@ export function App() {
 
       <main className="relative h-dvh w-screen overflow-hidden" aria-label="画布区域">
         {/* 角色未定（pending）不挂画布——loading 覆盖层在场 */}
-        {tab.role !== 'pending' && (
+        {tab.role !== 'pending' && !boardSuspended && (
           <Board
             config={{
               docId,
@@ -148,18 +187,9 @@ export function App() {
         )}
         {tab.role === 'follower' && <ReadOnlyNotice />}
         {!loading && editable && modelCount === 0 && (
-          <div
-            className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center"
-            aria-hidden
-          >
-            <div
-              data-spinth-empty-hint=""
-              className="flex max-w-[calc(100vw-32px)] flex-col items-center gap-2 rounded-2xl bg-surface/80 px-6 py-4 text-center backdrop-blur-sm"
-            >
-              <p className="text-sm font-semibold text-ink-2">空画布</p>
-              <p className="text-xs text-ink-3">R 拖出矩形 · S 便签 · M 脑图 · L 连线 · P 画笔</p>
-            </div>
-          </div>
+          <Suspense fallback={null}>
+            <EmptyCanvasTemplates />
+          </Suspense>
         )}
         <Toolbar />
         <HistoryControl />
@@ -189,6 +219,16 @@ export function App() {
           )
         )}
       </main>
+      <Suspense fallback={null}>
+        <BoardsDrawer
+          open={boardsOpen}
+          currentDocId={docId}
+          editable={writable}
+          onClose={closeBoards}
+          onReleaseCurrentBoard={releaseCurrentBoard}
+          onResumeCurrentBoard={() => setBoardSuspended(false)}
+        />
+      </Suspense>
     </div>
   );
 }

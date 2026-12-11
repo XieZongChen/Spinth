@@ -36,6 +36,8 @@ export {
 export { useRovingFocus, type IUseRovingFocusOptions } from './a11y/useRovingFocus';
 // 宿主浮层标记（§13.5-1）：App 注入 config.isUiModalOpen，面板根节点打标记
 export { UI_MODAL_ATTR, isHostUiModalOpen } from './a11y/uiModal';
+export { deletePersistedDoc, listPersistedDocIds } from '@spinth/core';
+export type { TemplateId } from '@spinth/core';
 // 宿主铬件标记（§13.5-10）：焦点落在标记子树内时快捷键闸门静默（经 core 转发单源）
 export { UI_CHROME_ATTR } from '@spinth/core';
 export { Board } from './components/Board';
@@ -46,7 +48,7 @@ export { ZoomControl } from './components/ZoomControl';
 export { ContextMenu } from './components/ContextMenu';
 export { ActionBar } from './components/ActionBarLazy';
 export { TreeAddButtons } from './components/TreeAddButtons';
-export { ToolGhost } from './components/ToolGhost';
+export { ToolGhost } from './components/ToolGhostLazy';
 export { OfflineBar } from './components/OfflineBar';
 export { ErrorBoundary } from './components/ErrorBoundary';
 export { ErrorState, type IErrorStateProps } from './components/ErrorState';

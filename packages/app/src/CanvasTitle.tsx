@@ -1,28 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-
-const KEY_PREFIX = 'spinth:title:';
-
-function readTitle(docId: string): string {
-  try {
-    return localStorage.getItem(KEY_PREFIX + docId) || docId;
-  } catch {
-    return docId;
-  }
-}
-
-function writeTitle(docId: string, title: string): void {
-  try {
-    if (title === docId) localStorage.removeItem(KEY_PREFIX + docId);
-    else localStorage.setItem(KEY_PREFIX + docId, title);
-  } catch {
-    // 隐私模式/配额满：标题仍在本会话内生效，刷新回落 docId
-  }
-}
+import { BOARDS_CHANGED_EVENT, readBoardTitle, renameBoard } from './boardRegistry';
 
 /** 行内可编辑画布标题（docs/05-ui-and-platform/ui-layer.md）：默认显示 docId，
  *  自定义标题按文档写 localStorage；空串保存回落 docId。只读态纯文本。 */
 export function CanvasTitle({ docId, editable }: { docId: string; editable: boolean }) {
-  const [title, setTitle] = useState(() => readTitle(docId));
+  const [title, setTitle] = useState(() => readBoardTitle(docId));
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -31,7 +13,10 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
   const refocusButtonRef = useRef(false);
 
   useEffect(() => {
-    setTitle(readTitle(docId));
+    setTitle(readBoardTitle(docId));
+    const sync = (): void => setTitle(readBoardTitle(docId));
+    window.addEventListener(BOARDS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(BOARDS_CHANGED_EVENT, sync);
   }, [docId]);
 
   useEffect(() => {
@@ -53,8 +38,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
 
   const save = (): void => {
     const next = draft.trim() || docId;
-    setTitle(next);
-    writeTitle(docId, next);
+    setTitle(renameBoard(docId, next).title);
     setEditing(false);
   };
 
