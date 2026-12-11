@@ -246,9 +246,7 @@ export class BoardCommands {
     this.ctx.engine.transact(() => {
       for (const data of widgets) {
         this.ctx.engine!.add(data);
-        if (data.type === 'LINE' && data.lineType === 'ELBOWED') {
-          this.ctx.lineService?.rerouteLine(data.id);
-        }
+        if (data.type === 'LINE') this.ctx.lineService?.refreshLine(data.id);
       }
     }, null);
     // 锚定线 reroute 的微任务写与本事务并入同一撤销项；等微任务队列跑完再关窗

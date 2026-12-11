@@ -48,4 +48,74 @@ describe('6 类专业图模板', () => {
       }
     });
   }
+
+  it('sequence：激活条绑定生命线并居中，消息锚定轴端口', () => {
+    const widgets = buildTemplateWidgets('sequence', z);
+    const lifelines = widgets.filter((w) => w.type === 'LIFELINE') as unknown as Array<{
+      id: string;
+      x: number;
+      width: number;
+    }>;
+    const byId = new Map(lifelines.map((l) => [l.id, l]));
+    const activations = widgets.filter((w) => w.type === 'ACTIVATION') as unknown as Array<{
+      lifelineId?: string;
+      x: number;
+    }>;
+    expect(activations.length).toBe(2);
+    for (const a of activations) {
+      const line = byId.get(a.lifelineId ?? '');
+      expect(line).toBeDefined();
+      expect(a.x).toBeCloseTo(line!.x + line!.width / 2 - 7, 5);
+    }
+    const messages = widgets.filter((w) => w.type === 'LINE') as unknown as Array<{
+      startNodeId?: string;
+      endNodeId?: string;
+      startPort?: number;
+      endPort?: number;
+      lineType: string;
+    }>;
+    expect(messages.length).toBe(4);
+    for (const m of messages) {
+      expect(byId.has(m.startNodeId ?? '')).toBe(true);
+      expect(byId.has(m.endNodeId ?? '')).toBe(true);
+      expect(m.startPort).toBeGreaterThanOrEqual(0);
+      expect(m.startPort).toBeLessThanOrEqual(1);
+      expect(m.endPort).toBeGreaterThanOrEqual(0);
+      expect(m.endPort).toBeLessThanOrEqual(1);
+      expect(m.lineType).toBe('STRAIGHT');
+    }
+  });
+
+  it('uml-er：entity 单栏多行、class 双栏', () => {
+    const widgets = buildTemplateWidgets('uml-er', z) as unknown as Array<{
+      type: string;
+      variant?: string;
+      sections?: string[];
+    }>;
+    const entities = widgets.filter((w) => w.type === 'COMPARTMENT' && w.variant === 'entity');
+    const classes = widgets.filter((w) => w.type === 'COMPARTMENT' && w.variant === 'class');
+    expect(entities).toHaveLength(2);
+    expect(classes).toHaveLength(1);
+    for (const e of entities) {
+      expect(e.sections).toHaveLength(1);
+      expect(e.sections![0]).toContain('\n');
+    }
+    expect(classes[0]!.sections).toHaveLength(2);
+  });
+
+  it('bpmn：节点分布跨越双泳道', () => {
+    const widgets = buildTemplateWidgets('bpmn', z) as unknown as Array<{
+      id: string;
+      type: string;
+      parentId?: string;
+      y: number;
+      height: number;
+    }>;
+    const pool = widgets.find((w) => w.type === 'FRAME')!;
+    const children = widgets.filter((w) => w.type !== 'FRAME' && w.type !== 'LINE');
+    expect(children.every((w) => w.parentId === pool.id)).toBe(true);
+    const centers = children.map((w) => w.y + w.height / 2);
+    expect(centers.some((y) => y < 300)).toBe(true);
+    expect(centers.some((y) => y > 300)).toBe(true);
+  });
 });
