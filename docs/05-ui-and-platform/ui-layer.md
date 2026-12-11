@@ -16,7 +16,7 @@
 - **`ActionBar` 定位（`actionBarLayout.ts`）**：选区上方居中 + 左右视口夹取 + 顶部不足时向下翻转（按 `max(实测栏高, 40)` 判定，响应 `resize` 重算）。
 - **`ContextMenu` 定位（`menuPlacement.ts`）**：首帧按估算尺寸同步定位夹取，挂载后在 `useLayoutEffect` 实测不同才重定位，按打开签名隔离实测缓存。
 - **宿主浮层与铬件快捷键契约**：
-  - 模态浮层（项目菜单、存储面板）根节点打 `data-spinth-ui-modal`（`UI_MODAL_ATTR`），由 `isHostUiModalOpen` 注入 core 快捷键闸门，打开期间静默画布快捷键；
+  - 模态浮层（项目菜单、存储面板、缩放预设菜单、快捷键速查）根节点打 `data-spinth-ui-modal`（`UI_MODAL_ATTR`），由 `isHostUiModalOpen` 注入 core 快捷键闸门，打开期间静默画布快捷键；
   - 常驻可聚焦铬件（如 BPMN 校验面板）打 `data-spinth-ui`（`UI_CHROME_ATTR`），焦点落入其子树时按焦点作用域静默画布快捷键。
 
 ## 3. 组件体系与交互设计
@@ -37,7 +37,7 @@
 | `ZoomControl`                                                                       | 右下角缩放岛（`−` / 百分比预设菜单 / `＋` / `?`）；菜单含 50/100/200、适应屏幕与网格吸附，打开时挂 `UI_MODAL_ATTR`                                                                                               |
 | `Icon`                                                                              | 语义名图标注册表（`lucideIcons` + `svgIcons` + `bpmnIcons`）；禁止业务组件直接 import 图标库                                                                                                                     |
 | `Announcer`                                                                         | 全局唯一 `role="status"` polite live region（200ms 防抖播报加载完成/选中变化/工具切换/保存失败/只读切换）                                                                                                        |
-| `Tooltip` / `ErrorState` / `ErrorBoundary` / `OfflineBar` / `ToolGhost` / `DotGrid` | 通用悬停提示（400ms、focus 可达）、共享 `role="alert"` 错误态（标题自动聚焦、详情可滚）、协同断网提示条（单机不可达）、指针幽灵与点阵背景                                                                        |
+| `Tooltip` / `ErrorState` / `ErrorBoundary` / `OfflineBar` / `ToolGhost` / `DotGrid` | 通用悬停提示（portal 挂 body + fixed 自动翻转/视口夹取，400ms、focus 可达，不撑滚动容器）、共享 `role="alert"` 错误态（标题自动聚焦、详情可滚）、协同断网提示条（单机不可达）、指针幽灵与点阵背景                |
 
 ### 3.2 ActionBar Popover 单源互斥协议
 
@@ -56,6 +56,7 @@
 
 ## 4. 主题令牌与宿主契约
 
-- **唯一色源**：`packages/app/src/styles/tokens.css` 以 CSS 变量定义 canvas/surface/edge/ink/accent/danger/warning/工具色/阴影，`index.css` 通过 `@theme inline` 映射 Tailwind 类，`data-theme` 切换即整站换肤。
+- **唯一色源**：`packages/app/src/styles/tokens.css` 以 CSS 变量定义 canvas/surface/edge/ink/accent/danger/warning/工具色/阴影/滚动条，`index.css` 通过 `@theme inline` 映射 Tailwind 类，`data-theme` 切换即整站换肤。
+- **细窄滚动条**：`--spinth-scrollbar-thumb` / `--spinth-scrollbar-thumb-hover` 提供浅/深双主题半透明滑块色；`index.css` 的 `@layer base` 对 `*` 同时声明标准 `scrollbar-width/color` 与 6px WebKit 滚动条，覆盖所有滚动容器。
 - **宿主五项契约**：使用 `@spinth/react` 的宿主必须提供语义令牌、工具类映射、动效类、字体（Nunito Variable `@fontsource`，本地打包，CJK 回退系统字）以及 Tailwind `@source '../../react/src'` 源扫描。
 - **窄窗口防溢出保护**：左上岛标题与顶部两岛均 `min-w-0 + truncate` 并夹取视口；工具坞在视口较窄时允许内部横向滚动（页面级零横滚）；图表库抽屉、二级菜单、项目菜单、存储面板、右键菜单与 ActionBar 均带视口边缘夹取与最大高度内部滚动，确保桌面分屏与 200% 浏览器缩放下交互完整。
