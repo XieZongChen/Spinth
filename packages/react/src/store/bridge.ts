@@ -83,6 +83,10 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     sdk.gridSnap$.subscribe((v) => store.setState({ gridSnap: v })),
     // html 编辑态格式条（非 html 会话 null；不触发 schema 重算）
     sdk.richFormatState$.subscribe((v) => store.setState({ richFormatState: v })),
+    sdk.hasStyleBrush$.subscribe(() => {
+      invalidateSchema();
+      syncSchema();
+    }),
     sdk.widgetsChanged$.subscribe(() => {
       invalidateSchema();
       syncSchema();

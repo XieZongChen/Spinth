@@ -61,6 +61,9 @@ import {
   toScreenPoint as toScreenPointImpl,
 } from './board/api/boardQueries';
 import { disposeBoard } from './board/assembly/boardTeardown';
+import { BoardStyleBrush } from './board/api/boardStyleBrush';
+import { collectMinimapItems } from './platform/minimap/minimapItems';
+import { toggleLockSelection } from './platform/selector/lockOps';
 import {
   exportProject as exportProjectImpl,
   importProject as importProjectImpl,
@@ -153,6 +156,9 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   culling: CullingService | null = null;
   awareness: AwarenessService | null = null;
   awarenessVm: AwarenessVm | null = null;
+  /** 格式刷内存态（BoardStyleBrush；null = 未组装） */
+  styleBrush: BoardStyleBrush | null = null;
+  private readonly styleBrushFallback = new BehaviorSubject(false);
   network: NetworkService | null = null;
   /** 图片资产层（资产服务）：组合根建、vm/service 注入共享 */
   assetStore: AssetStore | null = null;
@@ -258,6 +264,37 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
 
   getTreeAddButtons(): ITreeAddButtonsState | null {
     return getTreeAddButtonsImpl(this);
+  }
+
+  /** 小地图快照（只读；不写 Yjs、不泄漏 VM/Model） */
+  getMinimapItems(): readonly import('./types').IMinimapItem[] {
+    return collectMinimapItems(this.vmEngine, this.engine);
+  }
+
+  /** 小地图漫游（只读允许） */
+  panToWorld(x: number, y: number): void {
+    this.viewport?.panToWorld(x, y);
+  }
+
+  /** 锁/解锁当前选中（全锁→解锁；否则锁全部未锁） */
+  toggleLockSelected(): void {
+    if (!this.viewport?.editable$.value) return;
+    const ids = this.selector?.selected$.value ?? [];
+    if (ids.length === 0) return;
+    this.editingService?.exitActive();
+    toggleLockSelection(this.engine, this.history, ids);
+  }
+
+  get hasStyleBrush$(): BehaviorSubject<boolean> {
+    return this.styleBrush?.hasStyleBrush$ ?? this.styleBrushFallback;
+  }
+
+  copyStyleFromSelected(): boolean {
+    return this.styleBrush?.copyStyleFromSelected() ?? false;
+  }
+
+  pasteStyleToSelected(): boolean {
+    return this.styleBrush?.pasteStyleToSelected() ?? false;
   }
 
   override toggleTreeCollapse(): void {

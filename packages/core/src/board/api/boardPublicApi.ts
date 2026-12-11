@@ -39,7 +39,8 @@ export const BOARD_PUBLIC_MEMBERS = [
   'mindFocusChanged$',
   'gridSnap$',
   'richFormatState$',
-  // 查询（6）
+  'hasStyleBrush$',
+  // 查询（8）
   'modelCount',
   'getSelectionBounds',
   'defaultShapeType',
@@ -47,7 +48,8 @@ export const BOARD_PUBLIC_MEMBERS = [
   'getMindAddButtons',
   'getTreeAddButtons',
   'getActionBarSchema',
-  // 命令（41）
+  'getMinimapItems',
+  // 命令（45）
   'setTheme',
   'setCursorMode',
   'setDefaultShapeType',
@@ -94,6 +96,10 @@ export const BOARD_PUBLIC_MEMBERS = [
   'refreshStorageStatus',
   'requestStoragePersist',
   'pruneDanglingLines',
+  'panToWorld',
+  'toggleLockSelected',
+  'copyStyleFromSelected',
+  'pasteStyleToSelected',
 ] as const satisfies readonly (keyof BoardSDK)[];
 
 export type BoardPublicMember = (typeof BOARD_PUBLIC_MEMBERS)[number];
@@ -152,7 +158,8 @@ export type BoardInternalMember =
   | 'syncToolOption'
   | 'disposed'
   | 'cullingForgetSub'
-  | 'gridSnapPersistSub';
+  | 'gridSnapPersistSub'
+  | 'styleBrush';
 
 export type BoardPublicApi = Readonly<Pick<BoardSDK, BoardPublicMember>>;
 

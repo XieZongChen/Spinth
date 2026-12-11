@@ -10,6 +10,7 @@ import { Tooltip } from './Tooltip';
 const ShortcutHelpModal = lazy(() =>
   import('./ShortcutHelpModal').then((m) => ({ default: m.ShortcutHelpModal })),
 );
+const Minimap = lazy(() => import('./Minimap').then((m) => ({ default: m.Minimap })));
 
 /** 右下缩放岛（docs/05-ui-and-platform/ui-layer.md）：− / 百分比预设菜单 / + / ? 快捷键速查。
  *  菜单挂 UI_MODAL_ATTR（打开即阻断画布热键），百分比按钮只负责展开，不再直接 fit。 */
@@ -19,6 +20,7 @@ export function ZoomControl() {
   const percent = Math.round(pageScale * 100);
   const [menuOpen, setMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [minimapOpen, setMinimapOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const percentRef = useRef<HTMLButtonElement>(null);
@@ -75,6 +77,19 @@ export function ZoomControl() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [helpOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key.toLowerCase() !== 'm' || !e.shiftKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableTarget(e.target)) return;
+      if (isHostUiModalOpen()) return;
+      e.preventDefault();
+      setMinimapOpen((v) => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const act = (fn: () => void): void => {
     fn();
@@ -190,7 +205,29 @@ export function ZoomControl() {
               {gridSnap ? '开' : '关'}
             </span>
           </button>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={minimapOpen}
+            data-roving-item=""
+            tabIndex={-1}
+            onClick={() => act(() => setMinimapOpen((v) => !v))}
+            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-hover"
+          >
+            <Icon name="map" size={15} />
+            <span className="flex-1">小地图</span>
+            <span aria-hidden className="text-2xs font-bold text-ink-3">
+              {minimapOpen ? '开' : '关'}
+            </span>
+            <kbd className="text-3xs font-bold text-ink-3">Shift+M</kbd>
+          </button>
         </div>
+      )}
+
+      {minimapOpen && (
+        <Suspense fallback={null}>
+          <Minimap />
+        </Suspense>
       )}
 
       {helpOpen && (

@@ -18,6 +18,7 @@ import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import { ViewportService } from '../../platform/viewport/viewportService';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import { HoverController } from '../../platform/selection/hoverController';
 import type { BoardSDK } from '../../app';
 import type { IBoardConfig } from '../api/boardConfig';
@@ -168,6 +169,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // selectorDblClick + keyboard）；保留 SYMBOL 与容器/分栏/生命线/树族既有激活语义。
   // LINE **不走单击激活**（双击连线才进文字编辑——lineService.onLineDblClick）。
   sdk.selector.onActivate = (id, type, world) => {
+    if (isWidgetLocked(sdk.engine, id)) return;
     if (type === 'SYMBOL') sdk.textService?.enterEdit(id);
     // 容器：再点一次已选中（点标题带）→ 进标题 plain 编辑
     //（docs/04-widgets-and-diagrams/containers-and-frames.md——不走 TYPES_WHERE('editable') 富文本通道）

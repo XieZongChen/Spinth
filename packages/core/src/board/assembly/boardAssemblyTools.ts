@@ -1,6 +1,8 @@
 import { Rectangle } from 'pixi.js';
 import { KeyboardService } from '../../platform/keyboard/keyboardService';
 import { ClipboardService } from '../../platform/clipboard/clipboardService';
+import { BoardStyleBrush } from '../api/boardStyleBrush';
+import { allLockedInSelection } from '../../platform/selector/lockOps';
 import { DuplicateService } from '../../platform/clipboard/duplicateService';
 import { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
 import { NetworkService } from '../../platform/network/networkService';
@@ -27,6 +29,7 @@ import type { BoardSDK } from '../../app';
  * 原位置 300–440）。contextMenu 先于 keyboard；mind 先于 awareness。
  */
 export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
+  sdk.styleBrush = new BoardStyleBrush(sdk.engine!, sdk.selector!, sdk.viewport!, sdk.history!);
   sdk.penService = new PenService(sdk.viewport!, sdk.engine!, sdk.history!);
   sdk.penService.defaultColor$.subscribe((v) => sdk.syncToolOption('pen', 'color', v));
   sdk.penService.defaultStrokeWidth$.subscribe((v) =>
@@ -76,6 +79,8 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
       }),
     // 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）
     () => sdk.frame?.canDetachSelection() ?? false,
+    () => allLockedInSelection(sdk.engine, sdk.selector?.selected$.value ?? []),
+    () => sdk.styleBrush?.hasStyleBrush ?? false,
   );
   sdk.contextMenu.initialize();
   // 物理断网守卫（docs/01-architecture/collaboration-boundary.md 两态拆分：editBlocked 与 wsState 无关）。
@@ -105,6 +110,9 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
       duplicateSelected: () => {
         sdk.duplicateSelected();
       },
+      toggleLock: () => sdk.toggleLockSelected(),
+      copyStyle: () => sdk.copyStyleFromSelected(),
+      pasteStyle: () => sdk.pasteStyleToSelected(),
       clearSelection: () => {
         // 加载窗口：Esc 的唯一语义是退出待 attach 的会话（空文本策略照常）
         if (sdk.editingService?.richAttachPending) {

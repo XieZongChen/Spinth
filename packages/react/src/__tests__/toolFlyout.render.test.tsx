@@ -15,6 +15,13 @@ import { ToolFlyout, type IToolFlyoutGroup } from '../components/ToolFlyout';
 import { Toolbar } from '../components/Toolbar';
 import { useSpinthStore } from '../store/spinthStore';
 
+async function settleToolbar(): Promise<void> {
+  await act(async () => {
+    await import('../components/ToolFlyout');
+    await Promise.resolve();
+  });
+}
+
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const GROUP: IToolFlyoutGroup = {
@@ -76,7 +83,7 @@ describe('ToolFlyout 定位（锚点闩锁回归）', () => {
     vi.restoreAllMocks();
   });
 
-  it('延迟锚点：前两次 null → rAF 补帧后落位（不再被首测失败闩死）', () => {
+  it('延迟锚点：前两次 null → rAF 补帧后落位（不再被首测失败闩死）', async () => {
     let calls = 0;
     render(
       <ToolFlyout
@@ -98,11 +105,13 @@ describe('ToolFlyout 定位（锚点闩锁回归）', () => {
     expect(f.style.left).not.toBe('-9999px');
   });
 
-  it('Toolbar 激活即落位（无 StrictMode；锚点经 layout effect 受控提供）', () => {
+  it('Toolbar 激活即落位（无 StrictMode；锚点经 layout effect 受控提供）', async () => {
     const base = useSpinthStore.getState();
     render(<Toolbar />);
+    await settleToolbar();
     expect(flyout()).toBeNull(); // cursor 模式无面板
     act(() => useSpinthStore.setState({ cursorMode: 'pen' }));
+    await settleToolbar();
     const f = flyout()!;
     // 旧代码：首提交 ToolFlyout effect 先于按钮 ref 挂载 → pos 闩 null →
     // 等 Toolbar 无关重渲染（如 canUndo 翻转）才可见
@@ -111,7 +120,7 @@ describe('ToolFlyout 定位（锚点闩锁回归）', () => {
     expect(flyout()).toBeNull(); // 切走自动卸载（纯派生可见性不变）
   });
 
-  it('窗口 resize 锚点移动 → 面板同帧跟随', () => {
+  it('窗口 resize 锚点移动 → 面板同帧跟随', async () => {
     let rect = makeRect(200, 300);
     render(<ToolFlyout anchorRect={() => rect} groups={[GROUP]} />);
     const f = flyout()!;
@@ -121,7 +130,7 @@ describe('ToolFlyout 定位（锚点闩锁回归）', () => {
     expect(f.style.left).toBe('420px');
   });
 
-  it('同值 resize 不反复重渲染（setPos 同值短路）', () => {
+  it('同值 resize 不反复重渲染（setPos 同值短路）', async () => {
     const rect = makeRect(200, 300);
     let commits = 0;
     render(

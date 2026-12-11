@@ -70,6 +70,13 @@ export class ViewportZoom {
     });
   }
 
+  /** 小地图漫游：取消在飞动画，立即把视口中心移到世界坐标（只读允许）。 */
+  panToWorld(x: number, y: number): void {
+    this.host.viewport.plugins.remove('animate');
+    this.host.viewport.moveCenter(new Point(x, y));
+    this.host.onMoved();
+  }
+
   zoomIn(): void {
     this.setPageScale(this.host.viewport.scale.x * ZOOM_STEP);
   }

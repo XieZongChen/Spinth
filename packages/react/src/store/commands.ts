@@ -9,7 +9,15 @@ import type {
   IProjectImportResult,
   RichMarkKind,
   TemplateId,
+  IMinimapItem,
 } from '@spinth/core';
+
+interface IBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 /**
  * 命令模块（docs/05-ui-and-platform/ui-layer.md）：纯转发 `createBoard()` 公共投影的命令方法，不产生
@@ -81,6 +89,34 @@ export const spinthCommands = {
   /** Cmd+D 智能等距复写：返回新副本 id（右键菜单用） */
   duplicateSelected(): string[] {
     return board?.duplicateSelected() ?? [];
+  },
+  toggleLockSelected(): void {
+    board?.toggleLockSelected();
+  },
+  copyStyleFromSelected(): boolean {
+    return board?.copyStyleFromSelected() ?? false;
+  },
+  pasteStyleToSelected(): boolean {
+    return board?.pasteStyleToSelected() ?? false;
+  },
+  getMinimapItems(): readonly IMinimapItem[] {
+    return board?.getMinimapItems() ?? [];
+  },
+  getViewportBounds(): IBounds | null {
+    return board?.vpBounds$.value ?? null;
+  },
+  panToWorld(x: number, y: number): void {
+    board?.panToWorld(x, y);
+  },
+  /** Minimap 的命令式订阅：不经 React state，rAF 合批由组件负责。 */
+  subscribeMinimap(listener: () => void): () => void {
+    if (!board) return () => {};
+    const a = board.widgetsChanged$.subscribe(listener);
+    const b = board.vpBounds$.subscribe(listener);
+    return () => {
+      a.unsubscribe();
+      b.unsubscribe();
+    };
   },
   /** 粘贴到当前视口中心（右键菜单用；带坐标粘贴走 SDK pasteAt） */
   pasteAtCenter(): void {

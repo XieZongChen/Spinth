@@ -7,6 +7,13 @@ import { Toolbar } from '../components/Toolbar';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 
+async function settleToolbar(): Promise<void> {
+  await act(async () => {
+    await import('../components/ToolFlyout');
+    await Promise.resolve();
+  });
+}
+
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLElement;
@@ -43,8 +50,9 @@ describe('工具坞「BPMN」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('专业模式仍走图标库 Flyout：四组共 16 项、开始事件点亮', () => {
+  it('专业模式仍走图标库 Flyout：四组共 16 项、开始事件点亮', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     expect(buttons()).toHaveLength(8);
     act(() =>
       useSpinthStore.setState({
@@ -52,6 +60,7 @@ describe('工具坞「BPMN」入口', () => {
         defaultToolOptions: { bpmn: { kind: 'start-event' } },
       }),
     );
+    await settleToolbar();
     expect(document.querySelector('[data-spinth-library-toggle]')).not.toBeNull();
     const all = items();
     expect(all).toHaveLength(16);
@@ -60,9 +69,10 @@ describe('工具坞「BPMN」入口', () => {
     expect(document.querySelectorAll('[data-spinth-tool-flyout] > [aria-hidden]').length).toBe(3);
   });
 
-  it('只读禁用图表库；任务种类与校验动作写入工具默认参数', () => {
+  it('只读禁用图表库；任务种类与校验动作写入工具默认参数', async () => {
     useSpinthStore.setState({ editable: false });
     render(<Toolbar />);
+    await settleToolbar();
     const library = document.querySelector<HTMLButtonElement>('[data-spinth-library-toggle]');
     expect(library!.disabled).toBe(true);
 

@@ -18,9 +18,7 @@ import {
 } from '@spinth/react';
 import { initTheme, toggleTheme, THEME_CHANGE_EVENT, type Theme } from './theme';
 import { CanvasTitle } from './CanvasTitle';
-import { ProjectMenu } from './ProjectMenu';
-import { StorageStatusButton } from './StorageStatusButton';
-import { ReadOnlyNotice } from './ReadOnlyNotice';
+
 import { useTabRole } from './tabSession';
 import { publicAsset } from './siteBase';
 import { touchBoard } from './boardRegistry';
@@ -30,6 +28,13 @@ const BoardsDrawer = lazy(() =>
 );
 const EmptyCanvasTemplates = lazy(() =>
   import('./EmptyCanvasTemplates').then((m) => ({ default: m.EmptyCanvasTemplates })),
+);
+const StorageStatusButton = lazy(() =>
+  import('./StorageStatusButton').then((m) => ({ default: m.StorageStatusButton })),
+);
+const ProjectMenu = lazy(() => import('./ProjectMenu').then((m) => ({ default: m.ProjectMenu })));
+const ReadOnlyNotice = lazy(() =>
+  import('./ReadOnlyNotice').then((m) => ({ default: m.ReadOnlyNotice })),
 );
 
 /** 品牌图标（packages/app/public/spinth-mark.png）——悬浮岛/加载态共用；
@@ -129,7 +134,9 @@ export function App() {
               <Icon name="boards" size={16} strokeWidth={2} />
             </button>
           </Tooltip>
-          <ProjectMenu open={projectMenuOpen} onOpenChange={setProjectMenuOpen} />
+          <Suspense fallback={null}>
+            <ProjectMenu open={projectMenuOpen} onOpenChange={setProjectMenuOpen} />
+          </Suspense>
         </div>
 
         <div
@@ -154,7 +161,11 @@ export function App() {
               只读
             </span>
           )}
-          {!loading && <StorageStatusButton onOpenProjectMenu={() => setProjectMenuOpen(true)} />}
+          {!loading && (
+            <Suspense fallback={null}>
+              <StorageStatusButton onOpenProjectMenu={() => setProjectMenuOpen(true)} />
+            </Suspense>
+          )}
           <Tooltip label={theme === 'light' ? '切换到深色' : '切换到浅色'}>
             <button
               type="button"
@@ -185,7 +196,11 @@ export function App() {
             theme={theme}
           />
         )}
-        {tab.role === 'follower' && <ReadOnlyNotice />}
+        {tab.role === 'follower' && (
+          <Suspense fallback={null}>
+            <ReadOnlyNotice />
+          </Suspense>
+        )}
         <Toolbar />
         {!loading && editable && modelCount === 0 && (
           <Suspense fallback={null}>

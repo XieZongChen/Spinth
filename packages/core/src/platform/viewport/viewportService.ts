@@ -17,10 +17,7 @@ declare module 'pixi.js' {
   }
 }
 
-/**
- * 视口服务（docs/03-render-and-interaction/render-engine.md-§7）：pixi-viewport 封装、分层、zOrder 物理排序、
- * 全局指针分发（工具状态机）、视口状态流。
- */
+/** 视口服务（docs/03-render-and-interaction/render-engine.md-§7）：pixi-viewport 封装、分层、指针分发、视口状态流。 */
 export class ViewportService extends Disposable implements IViewportService {
   private boardApp!: BoardApplication;
   private viewport!: Viewport;
@@ -366,6 +363,10 @@ export class ViewportService extends Disposable implements IViewportService {
 
   zoomOut(): void {
     this.zoom.zoomOut();
+  }
+
+  panToWorld(x: number, y: number): void {
+    this.zoom.panToWorld(x, y);
   }
 
   zoomToFit(padding = 100): void {

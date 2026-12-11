@@ -1,0 +1,120 @@
+import { useEffect, useRef } from 'react';
+import type { IMinimapItem } from '@spinth/core';
+import { spinthCommands } from '../store/commands';
+import {
+  computeMinimapTransform,
+  minimapToWorld,
+  viewportMinimapRect,
+  worldToMinimap,
+  type IMinimapTransform,
+} from './minimapMath';
+
+/** 可折叠小地图（docs/05-ui-and-platform/ui-layer.md）：2D canvas 缩略块 + 视口框；
+ *  命令式订阅 + rAF 合批，不进入 React 渲染循环；点击/拖拽只调 panToWorld（零 Yjs 写）。 */
+export function Minimap() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const transformRef = useRef<IMinimapTransform | null>(null);
+  const draggingRef = useRef(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let frame = 0;
+    let disposed = false;
+    const draw = (): void => {
+      frame = 0;
+      if (disposed) return;
+      const css = canvas.getBoundingClientRect();
+      if (css.width <= 0 || css.height <= 0) return;
+      const dpr = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1;
+      const width = Math.round(css.width * dpr);
+      const height = Math.round(css.height * dpr);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, css.width, css.height);
+      const items: readonly IMinimapItem[] = spinthCommands.getMinimapItems();
+      const vp = spinthCommands.getViewportBounds();
+      if (!vp) return;
+      const t = computeMinimapTransform(items, vp, css.width, css.height);
+      transformRef.current = t;
+      for (const item of items) {
+        const p = worldToMinimap(item.x, item.y, t);
+        ctx.fillStyle = item.color;
+        ctx.globalAlpha = 0.75;
+        ctx.fillRect(
+          Math.round(p.x),
+          Math.round(p.y),
+          Math.max(1, Math.round(item.width * t.scale)),
+          Math.max(1, Math.round(item.height * t.scale)),
+        );
+      }
+      ctx.globalAlpha = 1;
+      const vr = viewportMinimapRect(vp, t);
+      ctx.strokeStyle = '#2878ff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(vr.x, vr.y, Math.max(2, vr.width), Math.max(2, vr.height));
+    };
+    const schedule = (): void => {
+      if (frame === 0) frame = requestAnimationFrame(draw);
+    };
+    schedule();
+    const unsub = spinthCommands.subscribeMinimap(schedule);
+    return () => {
+      disposed = true;
+      if (frame !== 0) cancelAnimationFrame(frame);
+      unsub();
+    };
+  }, []);
+
+  const worldAt = (e: React.PointerEvent<HTMLCanvasElement>): { x: number; y: number } | null => {
+    const t = transformRef.current;
+    const canvas = canvasRef.current;
+    if (!t || !canvas) return null;
+    const r = canvas.getBoundingClientRect();
+    return minimapToWorld(
+      ((e.clientX - r.left) / r.width) * r.width,
+      ((e.clientY - r.top) / r.height) * r.height,
+      t,
+    );
+  };
+
+  const pan = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+    const p = worldAt(e);
+    if (p) spinthCommands.panToWorld(p.x, p.y);
+  };
+
+  return (
+    <div
+      data-spinth-minimap=""
+      data-spinth-ui=""
+      className="absolute bottom-full right-0 z-10 mb-2 h-28 w-44 overflow-hidden rounded-xl border border-edge bg-surface/95 shadow-pop"
+    >
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="小地图"
+        className="h-full w-full touch-none"
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pan(e);
+        }}
+        onPointerMove={(e) => {
+          if (draggingRef.current) pan(e);
+        }}
+        onPointerUp={(e) => {
+          draggingRef.current = false;
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
+      />
+    </div>
+  );
+}

@@ -42,6 +42,7 @@ function visibleShortcuts(): IShortcutDef[] {
 const UI_SHORTCUTS: IShortcutDef[] = [
   { id: 'ui.library', keys: 'd', description: '图表库' },
   { id: 'ui.help', keys: '?', description: '快捷键速查' },
+  { id: 'ui.minimap', keys: 'Shift+M', description: '小地图' },
 ];
 
 interface Group {

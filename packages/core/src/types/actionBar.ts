@@ -52,6 +52,8 @@ export interface IActionBarSchema {
   /** 单选时的控件类型；多选为 '*'（仅通用动作） */
   type: string;
   items: IActionBarItem[];
+  /** 全锁精简态：只渲染 items（隐藏导出/删除等固定尾部） */
+  lockedOnly?: boolean;
 }
 
 /** 脑图焦点节点 +/- 按钮定位源（docs/05-ui-and-platform/ui-layer.md；bounds = canvas 局部坐标，同 ActionBar 语义） */

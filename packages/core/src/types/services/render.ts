@@ -106,6 +106,8 @@ export interface IViewportService {
   zoomIn(): void;
   zoomOut(): void;
   zoomToFit(padding?: number): void;
+  /** 小地图漫游：立即把视口中心移到世界坐标（只读允许，与抓手平移同语义） */
+  panToWorld(x: number, y: number): void;
 }
 
 export interface IVmEngineService {

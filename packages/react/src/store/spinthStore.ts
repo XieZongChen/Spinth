@@ -50,6 +50,8 @@ export interface SpinthUiState {
     canPaste: boolean;
     canPrune: boolean;
     canDetach: boolean;
+    allLocked: boolean;
+    hasStyleBrush: boolean;
   };
   /** 选中浮动操作栏（docs/05-ui-and-platform/ui-layer.md）：schema + 屏幕坐标外接矩形；拖拽中 bounds 置 null 隐藏 */
   actionBar: {
@@ -95,6 +97,8 @@ export const useSpinthStore = create<SpinthUiState>(() => ({
     canPaste: false,
     canPrune: false,
     canDetach: false,
+    allLocked: false,
+    hasStyleBrush: false,
   },
   actionBar: { schema: null, bounds: null },
   treeAddButtons: null,

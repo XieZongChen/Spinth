@@ -19,6 +19,10 @@ export interface IContextMenuState {
   /** 「移出容器」可用（docs/04-widgets-and-diagrams/containers-and-frames.md）：选中集存在 parentId；
    *  只读分支恒 false（detachSelection 命令层另有 editable$ 守卫） */
   canDetach: boolean;
+  /** 选区全部锁定（菜单第一项切「解锁」） */
+  allLocked: boolean;
+  /** 格式刷缓冲有内容（元素菜单「粘贴样式」可用） */
+  hasStyleBrush: boolean;
 }
 
 /**
@@ -34,6 +38,8 @@ export class ContextMenuService extends Disposable {
     canPaste: false,
     canPrune: false,
     canDetach: false,
+    allLocked: false,
+    hasStyleBrush: false,
   });
 
   constructor(
@@ -52,6 +58,8 @@ export class ContextMenuService extends Disposable {
     /** 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）：组合根注入
      *  frame.canDetachSelection；缺省 false = 恒禁用（桩环境零行为差） */
     private canDetachSelection: () => boolean = () => false,
+    private isAllLocked: () => boolean = () => false,
+    private hasStyleBrush: () => boolean = () => false,
   ) {
     super();
   }
@@ -79,6 +87,8 @@ export class ContextMenuService extends Disposable {
           canPaste: false,
           canPrune: false, // 写命令菜单项禁用（命令层另有一层守卫）
           canDetach: false,
+          allLocked: false,
+          hasStyleBrush: false,
         });
         return;
       }
@@ -109,6 +119,8 @@ export class ContextMenuService extends Disposable {
         canPaste: this.hasClipboard(),
         canPrune: this.countDangling() > 0,
         canDetach: this.canDetachSelection(),
+        allLocked: this.isAllLocked(),
+        hasStyleBrush: this.hasStyleBrush(),
       });
     };
     const onClose = (e: PointerEvent): void => {
@@ -168,6 +180,8 @@ export class ContextMenuService extends Disposable {
         canPaste: false,
         canPrune: false,
         canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
       });
       return;
     }
@@ -190,6 +204,8 @@ export class ContextMenuService extends Disposable {
           canPaste: this.hasClipboard(),
           canPrune: false, // 元素菜单不出清理项（画布级命令）
           canDetach: this.canDetachSelection(),
+          allLocked: this.isAllLocked(),
+          hasStyleBrush: this.hasStyleBrush(),
         });
         return;
       }
@@ -203,6 +219,8 @@ export class ContextMenuService extends Disposable {
       canPaste: this.hasClipboard(),
       canPrune: this.countDangling() > 0,
       canDetach: false, // 画布菜单无选中集，不出移出项
+      allLocked: false,
+      hasStyleBrush: false,
     });
   }
 

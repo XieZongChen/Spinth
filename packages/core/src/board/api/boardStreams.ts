@@ -163,6 +163,8 @@ export class BoardOutputs {
       canPaste: false,
       canPrune: false,
       canDetach: false,
+      allLocked: false,
+      hasStyleBrush: false,
     });
     return this.ctxMenuFallback;
   }

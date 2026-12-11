@@ -13,6 +13,13 @@ import { ToolGhost } from '../components/ToolGhost';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 
+async function settleToolbar(): Promise<void> {
+  await act(async () => {
+    await import('../components/ToolFlyout');
+    await Promise.resolve();
+  });
+}
+
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLElement;
@@ -47,8 +54,9 @@ describe('工具坞「时序图」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('主坞保留 8 个核心工具 + 图表库入口；专业模式 Flyout 仍由 D 岛承载', () => {
+  it('主坞保留 8 个核心工具 + 图表库入口；专业模式 Flyout 仍由 D 岛承载', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     const tools = toolButtons();
     expect(tools).toHaveLength(8);
     expect(document.querySelector('[data-spinth-library-toggle]')).not.toBeNull();
@@ -57,14 +65,16 @@ describe('工具坞「时序图」入口', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('快捷键/程序化进入 sequence 后出图元组二级菜单', () => {
+  it('快捷键/程序化进入 sequence 后出图元组二级菜单', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
         defaultToolOptions: { sequence: { kind: 'lifeline' } },
       }),
     );
+    await settleToolbar();
     const items = [
       ...document.querySelectorAll<HTMLElement>('[data-spinth-tool-flyout] [role="menuitemradio"]'),
     ];
@@ -91,8 +101,9 @@ describe('工具坞「时序图」入口', () => {
     expect(setOpt).toHaveBeenCalledWith('sequence', 'kind', 'activation');
   });
 
-  it('三组共用一个当前值：记忆为消息种类时只有消息组的一项点亮，图元组与片段组不亮', () => {
+  it('三组共用一个当前值：记忆为消息种类时只有消息组的一项点亮，图元组与片段组不亮', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
@@ -110,8 +121,9 @@ describe('工具坞「时序图」入口', () => {
     expect(document.querySelectorAll('[data-spinth-tool-flyout] > [aria-hidden]').length).toBe(2);
   });
 
-  it('记忆为片段种类时片段组的关键字项点亮', () => {
+  it('记忆为片段种类时片段组的关键字项点亮', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
@@ -124,9 +136,10 @@ describe('工具坞「时序图」入口', () => {
     expect(lit).toEqual(['loop']);
   });
 
-  it('点分隔线 / 片段项 → setDefaultToolOption(sequence, kind, 对应 id)；片段项以关键字文字呈现', () => {
+  it('点分隔线 / 片段项 → setDefaultToolOption(sequence, kind, 对应 id)；片段项以关键字文字呈现', async () => {
     const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption');
     render(<Toolbar />);
+    await settleToolbar();
     act(() => useSpinthStore.setState({ cursorMode: 'sequence' }));
     const byName = (n: string) =>
       [
@@ -145,8 +158,9 @@ describe('工具坞「时序图」入口', () => {
     }
   });
 
-  it('记忆为激活条时图元组的「激活条」点亮', () => {
+  it('记忆为激活条时图元组的「激活条」点亮', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
@@ -159,9 +173,10 @@ describe('工具坞「时序图」入口', () => {
     expect(lit).toEqual(['激活条']);
   });
 
-  it('点消息项 → setDefaultToolOption(sequence, kind, 消息种类 id)', () => {
+  it('点消息项 → setDefaultToolOption(sequence, kind, 消息种类 id)', async () => {
     const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption');
     render(<Toolbar />);
+    await settleToolbar();
     act(() => useSpinthStore.setState({ cursorMode: 'sequence' }));
     const byName = (n: string) =>
       [
@@ -175,8 +190,9 @@ describe('工具坞「时序图」入口', () => {
     expect(setOpt).toHaveBeenCalledWith('sequence', 'kind', 'message-async');
   });
 
-  it('二级菜单未拿到种类记忆时按缺省点亮（聚合表无 sequence 条目）', () => {
+  it('二级菜单未拿到种类记忆时按缺省点亮（聚合表无 sequence 条目）', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     act(() => useSpinthStore.setState({ cursorMode: 'sequence', defaultToolOptions: {} }));
     const item = document.querySelector<HTMLElement>(
       '[data-spinth-tool-flyout] [role="menuitemradio"]',
@@ -184,9 +200,10 @@ describe('工具坞「时序图」入口', () => {
     expect(item?.getAttribute('aria-label')).toBe('生命线');
   });
 
-  it('只读态禁用图表库（写工具同款；选择/抓手仍可用）', () => {
+  it('只读态禁用图表库（写工具同款；选择/抓手仍可用）', async () => {
     act(() => useSpinthStore.setState({ editable: false }));
     render(<Toolbar />);
+    await settleToolbar();
     const tools = toolButtons();
     const byName = (n: string) => tools.find((b) => b.getAttribute('aria-label')?.startsWith(n))!;
     expect(
@@ -196,7 +213,7 @@ describe('工具坞「时序图」入口', () => {
     expect(byName('抓手').disabled).toBe(false);
   });
 
-  it('幽灵示意：sequence 模式渲染静态「时序图」图标（两条虚线轴 + 消息箭头）', () => {
+  it('幽灵示意：sequence 模式渲染静态「时序图」图标（两条虚线轴 + 消息箭头）', async () => {
     render(<ToolGhost />);
     expect(document.querySelector('[data-spinth-tool-ghost]')).toBeNull(); // cursor 无幽灵
     act(() => useSpinthStore.setState({ cursorMode: 'sequence' }));

@@ -9,7 +9,7 @@ import { act } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ContextMenu } from '../components/ContextMenu';
+import { ContextMenuPanel } from '../components/ContextMenuPanel';
 import { Toolbar } from '../components/Toolbar';
 import { bindBoard, unbindBoard } from '../store/commands';
 import { useSpinthStore, type SpinthUiState } from '../store/spinthStore';
@@ -51,6 +51,19 @@ const MENU_ITEMS = () =>
     host.querySelectorAll<HTMLButtonElement>('[data-spinth-context-menu] [role="menuitem"]'),
   );
 
+function TestMenu() {
+  const s = useSpinthStore.getState();
+  return (
+    <ContextMenuPanel
+      options={s.contextMenu}
+      gridSnap={s.gridSnap}
+      modelCount={s.modelCount}
+      editable={s.editable}
+      selectedCount={s.selectedCount}
+    />
+  );
+}
+
 describe('ContextMenu 键盘协议', () => {
   it('打开即聚焦首个非禁用项；仅一个 tabIndex=0 停靠', () => {
     const base = useSpinthStore.getState();
@@ -63,9 +76,11 @@ describe('ContextMenu 键盘协议', () => {
         canPaste: false,
         canPrune: false,
         canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
       },
     });
-    render(<ContextMenu />);
+    render(<TestMenu />);
     const items = MENU_ITEMS();
     expect(items.length).toBeGreaterThan(0);
     // canPaste=false：首项「复制」非禁用 → 聚焦
@@ -85,17 +100,19 @@ describe('ContextMenu 键盘协议', () => {
         canPaste: false,
         canPrune: false,
         canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
       },
     });
-    render(<ContextMenu />);
+    render(<TestMenu />);
     const items = MENU_ITEMS();
     // 元素菜单序：复制 剪切 创建副本 粘贴(dis) | 置顶 置底 移出容器(dis) | 删除
     items[1]!.focus(); // 剪切
     pressKey(items[1]!, 'ArrowDown');
     expect(document.activeElement).toBe(items[2]); // 创建副本
     pressKey(items[2]!, 'ArrowDown');
-    expect(document.activeElement).toBe(items[4]); // 跳过禁用的粘贴 → 置顶
-    pressKey(items[4]!, 'End');
+    expect(document.activeElement).toBe(items[3]); // 锁定（格式刷禁用项跳过）
+    pressKey(items[3]!, 'End');
     expect(document.activeElement).toBe(items[items.length - 1]); // 删除
     pressKey(items[items.length - 1]!, 'Home');
     expect(document.activeElement).toBe(items[0]);
@@ -117,9 +134,11 @@ describe('ContextMenu 键盘协议', () => {
         canPaste: false,
         canPrune: false,
         canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
       },
     });
-    render(<ContextMenu />);
+    render(<TestMenu />);
     pressKey(host.querySelector('[data-spinth-context-menu]')!, 'Escape');
     expect(useSpinthStore.getState().contextMenu.show).toBe(false);
     setState({ contextMenu: base.contextMenu });
@@ -140,9 +159,11 @@ describe('ContextMenu 键盘协议', () => {
         canPaste: false,
         canPrune: false,
         canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
       },
     });
-    render(<ContextMenu />);
+    render(<TestMenu />);
     pressKey(host.querySelector('[data-spinth-context-menu]')!, 'Tab');
     expect(useSpinthStore.getState().contextMenu.show).toBe(false);
     setState({ contextMenu: base.contextMenu });

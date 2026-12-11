@@ -55,6 +55,7 @@ import type { ImageTextureCache } from '../../widgets/image/imageTextureCache';
 import type { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import type { GridSnapService } from '../../platform/viewport/gridSnapService';
 import type { HoverController } from '../../platform/selection/hoverController';
+import type { BoardStyleBrush } from './boardStyleBrush';
 
 /** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */
 export interface IBoardServices {
@@ -112,6 +113,8 @@ export interface IBoardServices {
   spatial: SpatialIndex | null;
   awareness: AwarenessService | null;
   awarenessVm: AwarenessVm | null;
+  /** 格式刷内存态（不是文档服务） */
+  styleBrush: BoardStyleBrush | null;
 }
 
 /** 命令层宿主：服务字段 + 门面查询（导出 PNG 要复用选区包围盒语义） */
@@ -145,7 +148,7 @@ export type IBoardQueryHost = Pick<
 /** ActionBar schema 宿主（多选分支读 group，单选分支读 vmEngine/engine） */
 export type IActionBarHost = Pick<
   IBoardServices,
-  'selector' | 'vmEngine' | 'engine' | 'group' | 'treeService'
+  'selector' | 'vmEngine' | 'engine' | 'group' | 'treeService' | 'styleBrush'
 >;
 
 /** 销毁：服务字段 + 生命周期标志（顺序在 boardTeardown 内实现） */

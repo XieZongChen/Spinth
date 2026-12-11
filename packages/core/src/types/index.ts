@@ -10,6 +10,7 @@ export type {
 } from './base';
 export type { CursorMode, DocState, WsState } from './services';
 export type { TemplateId } from './template';
+export type { IMinimapItem } from './minimap';
 export type {
   IPointerHandlers,
   IPointerEventInfo,

@@ -7,6 +7,13 @@ import { Toolbar } from '../components/Toolbar';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 
+async function settleToolbar(): Promise<void> {
+  await act(async () => {
+    await import('../components/ToolFlyout');
+    await Promise.resolve();
+  });
+}
+
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLElement;
@@ -38,8 +45,9 @@ describe('工具坞「类图 / ER」入口', () => {
     useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
   });
 
-  it('专业模式三组共 14 项，默认 class 点亮', () => {
+  it('专业模式三组共 14 项，默认 class 点亮', async () => {
     render(<Toolbar />);
+    await settleToolbar();
     expect(buttons()).toHaveLength(8);
     act(() =>
       useSpinthStore.setState({
@@ -47,6 +55,7 @@ describe('工具坞「类图 / ER」入口', () => {
         defaultToolOptions: { uml: { kind: 'class' } },
       }),
     );
+    await settleToolbar();
     const items = [
       ...document.querySelectorAll<HTMLElement>('[data-spinth-tool-flyout] [role="menuitemradio"]'),
     ];
@@ -56,9 +65,10 @@ describe('工具坞「类图 / ER」入口', () => {
     expect(document.querySelectorAll('[data-spinth-tool-flyout] > [aria-hidden]').length).toBe(2);
   });
 
-  it('只读禁用图表库；三组选项写入工具默认参数', () => {
+  it('只读禁用图表库；三组选项写入工具默认参数', async () => {
     useSpinthStore.setState({ editable: false });
     render(<Toolbar />);
+    await settleToolbar();
     expect(
       document.querySelector<HTMLButtonElement>('[data-spinth-library-toggle]')!.disabled,
     ).toBe(true);

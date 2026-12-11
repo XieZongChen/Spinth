@@ -69,6 +69,13 @@ const ALIGN_ACTIONS: Record<string, () => void> = {
   'dist-v': (): void => spinthCommands.distributeSelection('v'),
   group: (): void => spinthCommands.groupSelection(),
   ungroup: (): void => spinthCommands.ungroupSelection(),
+  toggleLock: (): void => spinthCommands.toggleLockSelected(),
+  copyStyle: (): void => {
+    spinthCommands.copyStyleFromSelected();
+  },
+  pasteStyle: (): void => {
+    spinthCommands.pasteStyleToSelected();
+  },
 };
 
 /** 纯动作按钮（kind 'action'）：点击即执行、无状态无面板；disabled 出禁用态（tooltip 仍可达——wrapper span 承接 hover） */
@@ -240,7 +247,7 @@ export function ActionBar() {
       }}
     >
       {renderSchema(schema, openPopoverId, setOpenPopoverId)}
-      {richFormatState && (
+      {!schema.lockedOnly && richFormatState && (
         <>
           <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
           <Suspense fallback={null}>
@@ -248,29 +255,33 @@ export function ActionBar() {
           </Suspense>
         </>
       )}
-      {(schema.items.length > 0 || richFormatState !== null) && (
+      {!schema.lockedOnly && (schema.items.length > 0 || richFormatState !== null) && (
         <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
       )}
-      <Tooltip label="导出 PNG">
-        <button
-          type="button"
-          aria-label="导出 PNG"
-          onClick={() => spinthCommands.exportPNG('selection')}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-surface-hover hover:text-ink"
-        >
-          <Icon name="image-down" size={15} strokeWidth={2} />
-        </button>
-      </Tooltip>
-      <Tooltip label="删除">
-        <button
-          type="button"
-          aria-label="删除"
-          onClick={() => spinthCommands.removeSelected()}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-danger-soft hover:text-danger-ink"
-        >
-          <Icon name="trash" size={15} strokeWidth={2} />
-        </button>
-      </Tooltip>
+      {!schema.lockedOnly && (
+        <>
+          <Tooltip label="导出 PNG">
+            <button
+              type="button"
+              aria-label="导出 PNG"
+              onClick={() => spinthCommands.exportPNG('selection')}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-surface-hover hover:text-ink"
+            >
+              <Icon name="image-down" size={15} strokeWidth={2} />
+            </button>
+          </Tooltip>
+          <Tooltip label="删除">
+            <button
+              type="button"
+              aria-label="删除"
+              onClick={() => spinthCommands.removeSelected()}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-danger-soft hover:text-danger-ink"
+            >
+              <Icon name="trash" size={15} strokeWidth={2} />
+            </button>
+          </Tooltip>
+        </>
+      )}
     </div>
   );
 }

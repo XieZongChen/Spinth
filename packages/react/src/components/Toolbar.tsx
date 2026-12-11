@@ -5,7 +5,7 @@ import { useRovingFocus } from '../a11y/useRovingFocus';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 import { Icon, type IconName } from './Icon';
-import { ToolFlyout } from './ToolFlyout';
+const ToolFlyout = lazy(() => import('./ToolFlyout').then((m) => ({ default: m.ToolFlyout })));
 import { Tooltip } from './Tooltip';
 import {
   SHAPE_TYPE_OPTIONS,
@@ -162,18 +162,20 @@ export function Toolbar() {
   const renderFlyout = (def: ToolDef | undefined) => {
     if (!def || !(def.subMenuGroups || def.buildSubMenuGroups)) return null;
     return (
-      <ToolFlyout
-        anchorRect={() => anchorEl?.getBoundingClientRect() ?? null}
-        groups={
-          def.buildSubMenuGroups?.() ??
-          (def.subMenuGroups ?? []).map((g) => ({
-            options: g.options,
-            current: toolOptions[def.mode]?.[g.key] ?? '',
-            activeClass: TONE_ACTIVE[def.tone],
-            onPick: (id: string) => spinthCommands.setDefaultToolOption(def.mode, g.key, id),
-          }))
-        }
-      />
+      <Suspense fallback={null}>
+        <ToolFlyout
+          anchorRect={() => anchorEl?.getBoundingClientRect() ?? null}
+          groups={
+            def.buildSubMenuGroups?.() ??
+            (def.subMenuGroups ?? []).map((g) => ({
+              options: g.options,
+              current: toolOptions[def.mode]?.[g.key] ?? '',
+              activeClass: TONE_ACTIVE[def.tone],
+              onPick: (id: string) => spinthCommands.setDefaultToolOption(def.mode, g.key, id),
+            }))
+          }
+        />
+      </Suspense>
     );
   };
 

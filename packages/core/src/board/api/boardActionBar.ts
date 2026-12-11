@@ -31,6 +31,7 @@ import { lineActionBarItems } from '../../widgets/line/lineActionBar';
 import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
 import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
 import { buildMultiSelectItems } from './multiSelectActionBar';
+import { decorateEfficiencyItems } from './efficiencyActionBar';
 
 /**
  * ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md，参考视频对齐）：单选按
@@ -41,7 +42,7 @@ import { buildMultiSelectItems } from './multiSelectActionBar';
  * 由 @spinth/react 统一承载**。collapsedParticipantCount 只在多选分支调用
  * （与原实现调用时机一致：单选分支不计算参与集）。
  */
-export function buildActionBarSchema(
+function buildBaseActionBarSchema(
   host: IActionBarHost,
   collapsedParticipantCount: () => number,
 ): IActionBarSchema | null {
@@ -308,4 +309,14 @@ export function buildActionBarSchema(
     default:
       return { type: vm.type, items: [] };
   }
+}
+
+/** 公共入口：基础 schema + 锁定/格式刷效率动作（全锁只留解锁）。 */
+export function buildActionBarSchema(
+  host: IActionBarHost,
+  collapsedParticipantCount: () => number,
+): IActionBarSchema | null {
+  const ids = host.selector?.selected$.value ?? [];
+  const schema = buildBaseActionBarSchema(host, collapsedParticipantCount);
+  return schema ? decorateEfficiencyItems(schema, ids, host) : null;
 }
