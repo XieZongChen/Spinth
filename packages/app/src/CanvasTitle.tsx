@@ -28,6 +28,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
   const buttonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelledRef = useRef(false);
+  const refocusButtonRef = useRef(false);
 
   useEffect(() => {
     setTitle(readTitle(docId));
@@ -41,6 +42,12 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
     if (editing) {
       inputRef.current?.focus();
       inputRef.current?.select();
+      return;
+    }
+    // 按钮在编辑期未挂载：等退出编辑提交后再回焦。
+    if (refocusButtonRef.current) {
+      refocusButtonRef.current = false;
+      buttonRef.current?.focus();
     }
   }, [editing]);
 
@@ -54,14 +61,15 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
   const start = (): void => {
     if (!editable) return;
     cancelledRef.current = false;
+    refocusButtonRef.current = false;
     setDraft(title === docId ? '' : title);
     setEditing(true);
   };
 
   const cancel = (): void => {
     cancelledRef.current = true;
+    refocusButtonRef.current = true;
     setEditing(false);
-    buttonRef.current?.focus();
   };
 
   if (!editable) {
@@ -95,8 +103,8 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
+          refocusButtonRef.current = true;
           save();
-          buttonRef.current?.focus();
         } else if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();

@@ -47,6 +47,39 @@ test('全屏画布与行内画布标题持久化', async ({ page }) => {
   await expect(page.locator('header button[aria-label="编辑画布标题"]')).toHaveText('设计评审');
 });
 
+test('Tooltip Portal：底坞上方、顶部岛下方且不撑滚动条', async ({ page }) => {
+  await openBoard(page, 'e2e-shell-tip-' + Date.now());
+  const dock = page.locator('[data-spinth-toolbar]');
+  const dockBtn = dock.getByRole('button', { name: '选择 (V)' });
+  await dockBtn.hover();
+  const tip = page.locator('[data-spinth-tooltip]');
+  await expect(tip).toBeVisible();
+  const dBox = (await dock.boundingBox())!;
+  const tBox = (await tip.boundingBox())!;
+  expect(tBox.y + tBox.height).toBeLessThanOrEqual(dBox.y);
+  expect(tBox.x).toBeGreaterThanOrEqual(0);
+  expect(tBox.y).toBeGreaterThanOrEqual(0);
+  expect(tBox.x + tBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const scroll = await dock.evaluate((el) => ({
+    sh: el.scrollHeight,
+    ch: el.clientHeight,
+    sw: el.scrollWidth,
+    cw: el.clientWidth,
+  }));
+  expect(scroll.sh).toBeLessThanOrEqual(scroll.ch + 1);
+  expect(scroll.sw).toBeLessThanOrEqual(scroll.cw + 1);
+
+  const theme = page.locator('header button[aria-label^="切换到"]');
+  await theme.hover();
+  const topTip = page.locator('[data-spinth-tooltip]');
+  await expect(topTip).toBeVisible();
+  const bBox = (await theme.boundingBox())!;
+  const topBox = (await topTip.boundingBox())!;
+  expect(topBox.y).toBeGreaterThanOrEqual(bBox.y + bBox.height);
+  expect(topBox.y).toBeGreaterThanOrEqual(0);
+  expect(topBox.x + topBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
 test('D / 图表库搜索 → BPMN 网关并可创建', async ({ page }) => {
   await openBoard(page, 'e2e-shell-library-' + Date.now());
   await page.locator('#stage-container').click();
@@ -66,6 +99,31 @@ test('D / 图表库搜索 → BPMN 网关并可创建', async ({ page }) => {
 
   await page.mouse.click(760, 320);
   await expect.poll(async () => (await debugState(page)).modelCount).toBeGreaterThan(0);
+});
+
+test('图表库不抢搜索焦点；Esc 分层关闭', async ({ page }) => {
+  await openBoard(page, 'e2e-shell-library-focus-' + Date.now());
+  await page.locator('#stage-container').click();
+  await page.keyboard.press('d');
+  const panel = page.locator('#spinth-diagram-library');
+  await expect(panel).toBeVisible();
+  const search = panel.locator('input[aria-label="搜索图元"]');
+  await panel.getByRole('button', { name: '排他网关' }).click();
+  await page.mouse.click(760, 320);
+  await expect.poll(async () => (await debugState(page)).modelCount).toBeGreaterThan(0);
+  expect(await search.evaluate((el) => el === document.activeElement)).toBe(false);
+  await page.keyboard.press('r');
+  expect((await debugState(page)).cursorMode).toBe('shape');
+
+  await panel.getByRole('button', { name: '排他网关' }).click();
+  await page.keyboard.press('Shift+Slash');
+  const modal = page.locator('[data-spinth-shortcut-modal]');
+  await expect(modal).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
 });
 
 test('缩放预设菜单 200% / 100% / 网格吸附', async ({ page }) => {

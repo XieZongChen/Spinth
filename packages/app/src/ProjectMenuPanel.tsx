@@ -106,7 +106,7 @@ export function ProjectMenuPanel({
     const onDown = (e: PointerEvent): void => {
       const target = e.target as Element | null;
       if (!panelRef.current?.contains(target) && !target?.closest('[data-spinth-project-menu]')) {
-        onClose();
+        onOpenChange(false);
       }
     };
     window.addEventListener('pointerdown', onDown);

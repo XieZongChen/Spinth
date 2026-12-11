@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isHostUiModalOpen } from '../a11y/uiModal';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 import { Icon } from './Icon';
@@ -14,22 +15,30 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const cursorMode = useSpinthStore((s) => s.cursorMode);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const groups = useMemo(() => filterDiagramLibrary(query), [query]);
 
+  // 只在从关到开时聚焦一次：父级重渲染换内联 onClose 不抢回输入框。
+  useEffect(() => {
+    if (open) searchRef.current?.focus();
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
-    searchRef.current?.focus();
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'Escape') return;
+      // 上层模态/右键菜单优先；本次 Esc 不 prevent/stop，交给上层独占关闭
+      if (isHostUiModalOpen() || document.querySelector('[data-spinth-context-menu]')) return;
       e.preventDefault();
       e.stopPropagation();
-      onClose();
+      onCloseRef.current();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

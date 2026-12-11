@@ -41,6 +41,7 @@ describe('CanvasTitle 行内编辑', () => {
     });
     expect(localStorage.getItem('spinth:title:doc-1')).toBe('我的画布');
     expect(host.textContent).toContain('我的画布');
+    expect(document.activeElement).toBe(host.querySelector('button'));
 
     act(() => host.querySelector<HTMLButtonElement>('button')!.click());
     const el2 = input();
@@ -70,6 +71,7 @@ describe('CanvasTitle 行内编辑', () => {
     });
     expect(host.querySelector('input')).toBeNull();
     expect(host.textContent).toContain('doc-2');
+    expect(document.activeElement).toBe(host.querySelector('button'));
 
     act(() => root.render(<CanvasTitle docId="doc-2" editable={false} />));
     expect(host.querySelector('button')).toBeNull();

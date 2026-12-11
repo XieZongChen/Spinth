@@ -4,7 +4,7 @@ import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
 
 /** 左下角撤销/重做岛（docs/05-ui-and-platform/ui-layer.md）：与工具坞同族悬浮胶囊。
- *  只读/历史为空时禁用；快捷键与主坞删除入口不在本批回归范围内。 */
+ *  只读或历史为空时禁用；快捷键与删除入口见对应组件。 */
 export function HistoryControl() {
   const editable = useSpinthStore((s) => s.editable);
   const canUndo = useSpinthStore((s) => s.canUndo);

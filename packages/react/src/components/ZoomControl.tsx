@@ -61,6 +61,7 @@ export function ZoomControl() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== '?') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableTarget(e.target)) return;
       if (helpOpen) {
         e.preventDefault();

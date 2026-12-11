@@ -494,7 +494,7 @@ test('ActionBar popover 互斥：连点两个触发钮同屏至多一面板', as
 test('线型切回折线：同边自环 直线 → 折线 仍是 U 形环（跨度 80、非零面积）', async ({ page }) => {
   await page.goto(`/?doc=e2e-linetype-selfloop-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 500, 400); // 世界 (440,316,120,80)：顶边 y=316
+  await createRect(page, 500, 400); // 世界 (440,360,120,80)：顶边 y=360
   await page.getByRole('button', { name: /连线/ }).click();
   // 顶边内侧拖回顶边（同节点同边、单点 0.5）→ U 形自环：跨度 80（460..540）
   await page.mouse.move(500, 362);
@@ -509,7 +509,7 @@ test('线型切回折线：同边自环 直线 → 折线 仍是 U 形环（跨�
   // 回 cursor → 点环顶段中点选中 → 切直线（切型不改 points，只换渲染方式）
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
-  await clickWorld(page, 500, 286);
+  await clickWorld(page, 500, 330);
   await barPick(page, '线型', '直线');
   await page.waitForTimeout(250);
   expect((await lineDoc(page)).lineType).toBe('STRAIGHT');

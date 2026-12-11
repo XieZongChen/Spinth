@@ -134,6 +134,7 @@ export function Toolbar() {
     // D 是壳层快捷键：焦点在搜索框时由 isEditableTarget 挡住；面板关闭后回焦触发钮。
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'd' && e.key !== 'D') return;
+      if (!editable) return;
       if (e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
       if (isHostUiModalOpen()) return;
       e.preventDefault();
@@ -146,7 +147,12 @@ export function Toolbar() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [libraryOpen]);
+  }, [libraryOpen, editable]);
+
+  // 运行时降级只读：已打开的图表库必须立即收起，避免留下写工具入口。
+  useEffect(() => {
+    if (!editable) setLibraryOpen(false);
+  }, [editable]);
 
   const pickLibrary = (): void => {
     if (!editable) return;

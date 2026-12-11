@@ -63,6 +63,10 @@ function groupsOf(all: IShortcutDef[]): Group[] {
       mind.push(d);
     else edit.push(d);
   }
+  view.push(
+    { id: 'ui.pan.space', keys: 'Space', description: '按住 Space 拖拽平移画布' },
+    { id: 'ui.pan.middle', keys: '中键', description: '中键拖拽平移画布' },
+  );
   return [
     { title: '工具切换', items: tools },
     { title: '编辑与选区', items: edit },
