@@ -45,6 +45,12 @@ export interface IRectEditorRotateHost {
   /** 旋转预览逐帧钩子发射（组合根接 lineService.previewFollow——锚定线实时
    *  跟随）；落库钩子夹在 commitRotate 的事务内，由宿主自己发 */
   emitRotatePreview(): void;
+  /** 实时角度胶囊（纯 PIXI，预览零落库） */
+  showAngleBadge(
+    rect: { x: number; y: number; width: number; height: number },
+    theta: number,
+  ): void;
+  hideAngleBadge(): void;
 }
 
 /**
@@ -98,8 +104,9 @@ export class RectEditorRotate {
     if (e.shiftKey) theta = snapAngle(theta); // Shift 15° 步进（docs/03-render-and-interaction/selection-and-transform.md）
     st.lastTheta = theta;
     vm.applyRotatePreview(theta);
-    // 编辑框/选区框跟随（旋转框）+ 锚定线实时跟随
+    // 编辑框/选区框跟随（旋转框）+ 角度胶囊 + 锚定线实时跟随
     this.host.followRotatePreview(vm);
+    this.host.showAngleBadge(vm.getHostGeom().rect, theta);
     this.host.emitRotatePreview();
     markRender();
   };
@@ -114,6 +121,7 @@ export class RectEditorRotate {
     this.host.endWindowListeners(this.onMove, this.onUp);
     const vm = this.vmEngine.getVmById(st.vmId);
     if (vm) this.host.commitRotate(st.vmId, vm, st.lastTheta);
+    this.host.hideAngleBadge();
     this.state = null;
     this.history.stopCapturing();
     this.host.reposition();
@@ -130,6 +138,7 @@ export class RectEditorRotate {
     this.host.endWindowListeners(this.onMove, this.onUp);
     const vm = this.vmEngine.getVmById(st.vmId);
     if (vm) vm.applyRotatePreview(st.startTheta);
+    this.host.hideAngleBadge();
     this.state = null;
     // 锚定线重路由（与 onMove 同款通知）：不上报则线停在预览角度
     this.host.emitRotatePreview();

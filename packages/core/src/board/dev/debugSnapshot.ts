@@ -42,6 +42,7 @@ export interface IDebugSnapshotDeps {
     __editorFrame?: IRect | null;
     __rotateHandle?: { x: number; y: number; visible: boolean } | null;
     __sizeBadge?: { text: string; x: number; y: number } | null;
+    __angleBadge?: { text: string; x: number; y: number } | null;
   } | null;
   widgetChildrenCount: number;
   renderCount: number;
@@ -116,6 +117,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     editorFrame: d.rectEditor?.__editorFrame ?? null,
     rotateHandle: d.rectEditor?.__rotateHandle ?? null,
     sizeBadge: d.rectEditor?.__sizeBadge ?? null,
+    angleBadge: d.rectEditor?.__angleBadge ?? null,
     textRender: d.textRender?.stats ?? { registered: 0, snapshot: 0, text: 0 },
     culledCount: d.culling?.culledCount ?? 0,
     selectedIds: [...(d.selector?.selected$.value ?? [])],

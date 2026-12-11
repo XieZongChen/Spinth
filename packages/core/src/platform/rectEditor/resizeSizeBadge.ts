@@ -4,6 +4,7 @@ import { markRender } from '../../common/render';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import { SELECTION_COLOR } from '../../common/selectionStyle';
 import { rotatedRectCorners } from './rotateMath';
+import { formatAngle } from './rotateZones';
 
 /** 缩放尺寸胶囊只读状态（anchor 为胶囊顶边中点世界坐标；隐藏时 null） */
 export interface IResizeSizeBadgeState {
@@ -29,6 +30,7 @@ export class ResizeSizeBadge {
   private textUnavailable = false;
   private label = '';
   private anchor = { x: 0, y: 0 };
+  private angleVisible = false;
 
   constructor(parent: Container) {
     this.root.eventMode = 'none';
@@ -38,13 +40,29 @@ export class ResizeSizeBadge {
   }
 
   get state(): IResizeSizeBadgeState | null {
-    if (!this.root.visible) return null;
+    if (!this.root.visible || this.angleVisible) return null;
+    return { text: this.label, x: this.anchor.x, y: this.anchor.y };
+  }
+
+  get angleState(): IResizeSizeBadgeState | null {
+    if (!this.root.visible || !this.angleVisible) return null;
     return { text: this.label, x: this.anchor.x, y: this.anchor.y };
   }
 
   show(rect: IRect, scale: number, rotation = 0): void {
+    this.angleVisible = false;
+    this.present(`${Math.round(rect.width)} × ${Math.round(rect.height)}`, rect, scale, rotation);
+  }
+
+  /** 旋转拖拽实时角度（与尺寸胶囊互斥）。 */
+  showAngle(rect: IRect, scale: number, theta: number): void {
+    this.angleVisible = true;
+    this.present(formatAngle(theta), rect, scale, theta);
+  }
+
+  private present(label: string, rect: IRect, scale: number, rotation = 0): void {
     const s = scale || 1;
-    this.label = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+    this.label = label;
     this.anchor = anchorOf(rect, rotation, s);
     const font = FONT_SCREEN / s;
     this.ensureText();

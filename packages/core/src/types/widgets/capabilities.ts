@@ -45,7 +45,7 @@ export const WIDGET_REGISTRY = {
     family: 'widget',
     schema: ShapeSchema,
     capabilities: {
-      rotatable: false, // 入口暂隐藏（见上方 rotatable 注释）
+      rotatable: true,
       groupable: true,
       resizable: true,
       movable: true,
@@ -60,7 +60,7 @@ export const WIDGET_REGISTRY = {
     family: 'widget',
     schema: TextSchema,
     capabilities: {
-      rotatable: false, // 入口暂隐藏（见上方 rotatable 注释）
+      rotatable: true,
       groupable: true,
       resizable: true,
       movable: true,
@@ -106,7 +106,7 @@ export const WIDGET_REGISTRY = {
     family: 'widget',
     schema: StickySchema,
     capabilities: {
-      rotatable: false, // 入口暂隐藏（见上方 rotatable 注释）
+      rotatable: true,
       groupable: true,
       resizable: true,
       movable: true,
@@ -153,7 +153,7 @@ export const WIDGET_REGISTRY = {
     family: 'widget',
     schema: ImageSchema,
     capabilities: {
-      rotatable: false, // 入口暂隐藏（见上方 rotatable 注释）
+      rotatable: true,
       groupable: true,
       resizable: true,
       movable: true,

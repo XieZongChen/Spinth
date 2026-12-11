@@ -5,6 +5,12 @@ import type { HandleDir } from './resizeMath';
 import { rotatePointAround, rotatedRectCorners } from './rotateMath';
 import { ResizeSizeBadge, type IResizeSizeBadgeState } from './resizeSizeBadge';
 import {
+  ROTATE_CURSOR,
+  ROTATE_ZONE_HIT_RADIUS,
+  rotateZoneCenters,
+  type RotateCorner,
+} from './rotateZones';
+import {
   HANDLE_FILL,
   HANDLE_HIT_RADIUS,
   HANDLE_HOVER_RADIUS,
@@ -23,6 +29,7 @@ const HANDLE_BORDER = SELECTION_COLOR;
 
 /** 四角可见抓手的方向集（边中点抓手不做——边上 hover 热区即可拉伸，视觉更干净） */
 const CORNERS: HandleDir[] = ['nw', 'ne', 'se', 'sw'];
+const ROTATE_CORNERS: RotateCorner[] = ['nw', 'ne', 'se', 'sw'];
 /** 四边不可见热区方向集 */
 const EDGES: HandleDir[] = ['n', 'e', 's', 'w'];
 /** 边缘热区厚度（屏幕像素）：hover 出 ns/ew-resize 光标，按下走对应边缩放 */
@@ -32,30 +39,7 @@ const EDGE_HOT_SIZE = 10;
  *  可拖（热区各伸入件内 t/2）——16px 高的激活条按固定 10 算中段只剩 6px、缩放
  *  ≤ 0.625× 时为 0（拖条身只会拖成缩放）。边长 ≥ 18px 的件逐值不变 */
 const EDGE_HOT_MIN_BODY = 8;
-/** 旋转柄：nw 角外斜向 45° 悬浮距离（屏幕像素，docs/03-render-and-interaction/selection-and-transform.md——
- *  自 n 边中点迁移：与四向连接点 24px 外移位冲突） */
-export const ROTATE_HANDLE_OFFSET = 20;
-/** 旋转柄圆点半径（屏幕像素） */
-const ROTATE_DOT_RADIUS = 5;
-
-/** 旋转光标（用户反馈）：系统无原生旋转指针——SVG cursor 自绘
- *  环形箭头（lucide rotate-cw 路径，热点 24×24 中心），grab 兜底。双层描边
- *  （白底 4.4 + 深灰 2.4）——暗色主题下纯深灰看不清（用户实测反馈），白外圈
- *  保证任意底色可见（选中语言白心蓝边同思路） */
-const ROTATE_CURSOR = (() => {
-  const arc = 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8';
-  const arrow = 'M21 3v5h-5';
-  const path = (d: string, stroke: string, w: number): string =>
-    `<path d="${d}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
-    path(arc, '#ffffff', 4.4) +
-    path(arrow, '#ffffff', 4.4) +
-    path(arc, '#1f2937', 2.4) +
-    path(arrow, '#1f2937', 2.4) +
-    '</svg>';
-  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}") 12 12, grab`;
-})();
+/** 四角外侧旋转热区（无可见圆点；中心/命中半径在 rotateZones 单源）。 */
 
 const HANDLE_POSITIONS: Record<HandleDir, (r: IRect) => { x: number; y: number }> = {
   nw: (r) => ({ x: r.x, y: r.y }),
@@ -75,9 +59,12 @@ export class RectEditorVm {
   private border = new Graphics();
   private handles = new Map<HandleDir, Graphics>();
   private edgeZones = new Map<HandleDir, Graphics>();
-  private rotateDot = new Graphics();
+  private rotateZones = new Map<RotateCorner, Graphics>();
   private hoveredDir: HandleDir | null = null;
   private readonly badge: ResizeSizeBadge;
+  private readonly angleBadge: ResizeSizeBadge;
+  private canRotate = false;
+  private cornersOnly = false;
 
   onHandleDown:
     ((dir: HandleDir, worldX: number, worldY: number, pointerId?: number) => void) | null = null;
@@ -101,6 +88,22 @@ export class RectEditorVm {
         this.onHandleDown?.(dir, p.x, p.y, e.pointerId);
       });
     };
+    // 旋转热区先加入（层级最下），四角手柄最后加入——pixi 命中从最上层开始，
+    // 角缩放柄永远优先于角外侧旋转区。
+    for (const dir of ROTATE_CORNERS) {
+      const g = new Graphics();
+      g.eventMode = 'static';
+      g.cursor = ROTATE_CURSOR;
+      g.on('pointerdown', (e) => {
+        if (e.button != null && e.button !== 0) return;
+        e.stopPropagation();
+        this.captureGesturePointer(e);
+        const p = this.root.toLocal(e.global);
+        this.onRotateDown?.(p.x, p.y, e.pointerId);
+      });
+      this.rotateZones.set(dir, g);
+      this.root.addChild(g);
+    }
     // 热区先加入（层级在下），四角手柄后加入——pixi 命中测试从最上层子元素开始，
     // 角部小方块优先于边缘热区，光标/手势不会在角落被边抢走
     for (const dir of EDGES) {
@@ -129,19 +132,8 @@ export class RectEditorVm {
       this.handles.set(dir, h);
       this.root.addChild(h);
     }
-    // 旋转柄最上层（docs/03-render-and-interaction/selection-and-transform.md）：左上角外斜向悬浮圆点（无连线——对角方向
-    // 连线会穿过 nw 缩放手柄，用户拍板）
-    this.rotateDot.eventMode = 'static';
-    this.rotateDot.cursor = ROTATE_CURSOR;
-    this.rotateDot.on('pointerdown', (e) => {
-      if (e.button != null && e.button !== 0) return;
-      e.stopPropagation();
-      this.captureGesturePointer(e);
-      const p = this.root.toLocal(e.global);
-      this.onRotateDown?.(p.x, p.y, e.pointerId);
-    });
-    this.root.addChild(this.rotateDot);
     this.badge = new ResizeSizeBadge(this.root);
+    this.angleBadge = new ResizeSizeBadge(this.root);
     parent.addChild(this.root);
   }
 
@@ -184,24 +176,31 @@ export class RectEditorVm {
       });
   }
 
-  /** dev 调试：旋转柄世界坐标（E2E 定位用）+ 可见性（入口隐藏时 visible=false——
-   *  坐标照算，柄不渲染、不命中，docs/03-render-and-interaction/selection-and-transform.md） */
+  /** dev 调试：nw 角外侧旋转热区中心 + 能力位可见性（E2E 定位用）。 */
   get debugRotateHandle(): { x: number; y: number; visible: boolean } | null {
     if (!this.rect) return null;
-    const p = this.rotateHandlePos(this.rect, this.rotation, this.scale);
-    return { x: p.x, y: p.y, visible: this.rotateDot.visible };
+    const p = rotateZoneCenters(this.rect, this.rotation, this.scale).nw;
+    return { x: p.x, y: p.y, visible: this.canRotate };
   }
 
   /** rect = 视觉局部矩形（getHostGeom 语义）；rotation = 绕中心角（docs/03-render-and-interaction/selection-and-transform.md）；
    *  canRotate = 能力位闸门（LINE/PEN/MIND_MAP 不出旋转柄）；verticalOnly = 只沿
    *  纵轴缩放的件（IBaseWidgetVm.resizeAxis 探针）不出左右边热区——这两条对它毫无
    *  作用，却会盖满恒宽 10 的激活条条身，使已选中的条抓不住、拖不动 */
-  show(rect: IRect, vpScale: number, rotation = 0, canRotate = true, verticalOnly = false): void {
+  show(
+    rect: IRect,
+    vpScale: number,
+    rotation = 0,
+    canRotate = true,
+    verticalOnly = false,
+    cornersOnly = false,
+  ): void {
     this.rect = rect;
     this.scale = vpScale;
     this.rotation = rotation;
     this.verticalOnly = verticalOnly;
-    this.rotateDot.visible = canRotate;
+    this.canRotate = canRotate;
+    this.cornersOnly = cornersOnly;
     this.root.visible = true;
     this.redraw();
   }
@@ -211,8 +210,23 @@ export class RectEditorVm {
     this.rotation = 0;
     this.hoveredDir = null;
     this.badge.hide();
+    this.angleBadge.hide();
     this.root.visible = false;
     markRender();
+  }
+
+  /** 旋转手势实时角度胶囊；up/cancel 隐藏。 */
+  showAngle(rect: IRect, scale: number, theta: number): void {
+    this.angleBadge.showAngle(rect, scale, theta);
+  }
+
+  hideAngle(): void {
+    this.angleBadge.hide();
+  }
+
+  /** dev 调试：角度胶囊状态（非旋转拖拽期 null）。 */
+  get debugAngleBadge(): IResizeSizeBadgeState | null {
+    return this.angleBadge.angleState;
   }
 
   /** 缩放期尺寸胶囊：Service 在 startResize / move 调用，up/cancel/hide 隐藏 */
@@ -227,22 +241,6 @@ export class RectEditorVm {
   /** dev 调试：尺寸胶囊状态（隐藏时 null） */
   get debugSizeBadge(): IResizeSizeBadgeState | null {
     return this.badge.state;
-  }
-
-  /** 旋转柄位置：nw 角外斜向 45°（用户拍板——原 n 边中点正上方与
-   *  四向连接点外移 24px 圆心差 4px 完全重叠，柄被盖死+命中互抢）；θ≠0 时
-   *  nw 角与对角方向随旋转（仍在「旋转后的左上角」外法向） */
-  private rotateHandlePos(r: IRect, theta: number, s: number): { x: number; y: number } {
-    const center = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    const nw =
-      theta === 0 ? { x: r.x, y: r.y } : rotatePointAround({ x: r.x, y: r.y }, center, theta);
-    const diag = Math.SQRT1_2;
-    const dir =
-      theta === 0
-        ? { x: -diag, y: -diag }
-        : rotatePointAround({ x: -diag, y: -diag }, { x: 0, y: 0 }, theta);
-    const off = ROTATE_HANDLE_OFFSET / s;
-    return { x: nw.x + dir.x * off, y: nw.y + dir.y * off };
   }
 
   private redraw(): void {
@@ -279,7 +277,8 @@ export class RectEditorVm {
     const te = hot(r.width * s);
     for (const [dir, z] of this.edgeZones) {
       z.hitArea = null;
-      if (!axisAligned || (this.verticalOnly && (dir === 'e' || dir === 'w'))) continue;
+      if (this.cornersOnly || !axisAligned) continue;
+      if (this.verticalOnly && (dir === 'e' || dir === 'w')) continue;
       if (dir === 'n' && tn > 0) {
         z.hitArea = new Rectangle(r.x, r.y - tn / 2, r.width, tn);
       } else if (dir === 's' && tn > 0) {
@@ -291,21 +290,13 @@ export class RectEditorVm {
       }
     }
 
-    if (!this.rotateDot.visible) {
-      markRender();
-      return;
+    // 四角外侧不可见旋转热区：角缩放柄在上层，缩放命中永远优先。
+    const zones = rotateZoneCenters(r, th, s);
+    const zr = ROTATE_ZONE_HIT_RADIUS / s;
+    for (const [dir, z] of this.rotateZones) {
+      const c = zones[dir];
+      z.hitArea = this.canRotate ? new Circle(c.x, c.y, zr) : null;
     }
-    // 旋转柄：nw 角外斜向悬浮圆点（无连线，屏幕恒定尺寸/距离；同款轻投影）
-    const rp = this.rotateHandlePos(r, th, s);
-    const rs = ROTATE_DOT_RADIUS / s;
-    this.rotateDot.clear();
-    this.rotateDot
-      .circle(rp.x, rp.y + HANDLE_SHADOW_OFFSET_Y / s, rs + HANDLE_SHADOW_EXTRA / s)
-      .fill({ color: HANDLE_SHADOW_COLOR, alpha: HANDLE_SHADOW_ALPHA });
-    this.rotateDot
-      .circle(rp.x, rp.y, rs)
-      .fill({ color: HANDLE_COLOR })
-      .stroke({ width: HANDLE_STROKE_WIDTH / s, color: HANDLE_BORDER });
     markRender();
   }
 
