@@ -4,11 +4,11 @@
 
 Canvas 无法原生承载 IME、选区与光标编辑，而 DOM 编辑器无法独立随无限画布平滑渲染。spinth 采用**三态双内核架构**：非编辑态使用 PIXI 两级纹理/文本树渲染，编辑态在统一 DOM 浮层挂载双内核（TipTap 富文本 / 裸 `textarea` 纯文本），两者逐像素对齐。
 
-| 模式      | DOM 编辑器               | PIXI 渲染            | 用途                                          |
-| --------- | ------------------------ | -------------------- | --------------------------------------------- |
-| `preview` | 未挂载                   | 可见（两级渲染）     | 默认浏览与选中态                              |
-| `select`  | 预留态（透明、不接指针） | 可见                 | 规格预留                                      |
-| `edit`    | 可见可编辑               | 隐藏对应文本防止重影 | 激活文字编辑（单击已选中图元或双击连线/分栏） |
+| 模式      | DOM 编辑器               | PIXI 渲染            | 用途                                                                                              |
+| --------- | ------------------------ | -------------------- | ------------------------------------------------------------------------------------------------- |
+| `preview` | 未挂载                   | 可见（两级渲染）     | 默认浏览与选中态                                                                                  |
+| `select`  | 预留态（透明、不接指针） | 可见                 | 规格预留                                                                                          |
+| `edit`    | 可见可编辑               | 隐藏对应文本防止重影 | 激活文字编辑（SHAPE/STICKY/TEXT 双击或单选按 Enter；连线/分栏/生命线/树节点按既有双击或再点语义） |
 
 ## 2. 内容模型、测量引擎与两级渲染
 
@@ -57,6 +57,7 @@ export interface IEditSessionDescriptor {
 ```
 
 - **单会话强互斥**：全局同时至多存在一个编辑会话；新 `begin()` 抢占旧会话或 `exitActive()` 时严格按序执行：`clearTimeout → flush 尾字 → emptyTextPolicy → onExit → 内核 detach`。
+- **编辑入口**：SHAPE/STICKY/TEXT 统一双击画布或单选按 Enter 进编辑；单击已选中不再弹框。便签单击放置后立即回 cursor、选中并进入编辑，拖拽创建便签仍只选中不弹编辑器（emptyTextPolicy 维持 keep）。
 - **节流与即时量框**：内容提交经 `34ms` 节流写 Model；`onFrameChange` 同步上报实时几何框（供 `LINE` 首帧镂空与侧别编辑框二次重取 `getRect` 精确定位）；`TEXT` / `SHAPE` / `COMPARTMENT` 提交后按 `measureDoc` 自动撑高（`autoHeight`，漂移 `> 0.5px` 才写回，手动拉高后关闭）。
 - **内联格式态与选区保活**：html 会话经 `richFormatState$` 发射 `{ widgetId, bold, italic, underline, strike, bulletList }`，ActionBar 格式组消费并以 `toggleRichMark` 写回；格式按钮 `pointerdown/mousedown preventDefault`，编辑器点外退出监听放过整条 `[data-spinth-action-bar]`，点按钮不丢 TipTap 选区。
 - **PIXI marks 保真**：`htmlDoc` 解析 `S/DEL/STRIKE` → span.strike；`measure` 透传且不参与宽度；`docDisplay` 以 `STRIKE_Y_RATIO=0.52` 手绘删除线。顶层 `UL/OL` 的每个直接 `LI` 首段插入 `• ` / `n. ` 前缀，编辑态 DOM 同步恢复 `#spinth-text-layer` 的列表样式。
