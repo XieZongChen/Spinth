@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField, RotationField } from './common';
+import { GroupIdField, LockedField, ParentIdField, RotationField } from './common';
 
 export const ImageSchema = z.object({
   id: z.string(),
@@ -11,5 +11,6 @@ export const ImageSchema = z.object({
   ...RotationField,
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type ImageData = z.infer<typeof ImageSchema>;

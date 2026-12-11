@@ -92,6 +92,8 @@ export function insertSnapshots(
         line.endNodeId =
           src.endNodeId && idMap.has(src.endNodeId) ? idMap.get(src.endNodeId)! : null;
       }
+      // 副本永远可编辑：锁定只是源件状态，不得随复制/复写/Alt+拖传播。
+      delete (moved as { locked?: boolean }).locked;
       if (data.type === 'ACTIVATION') {
         const bar = moved as unknown as { lifelineId?: string };
         const srcHost = (data as { lifelineId?: string }).lifelineId;

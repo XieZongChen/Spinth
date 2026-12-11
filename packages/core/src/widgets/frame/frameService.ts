@@ -1,5 +1,6 @@
 import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
 import { genId } from '../../utils/id';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import { isTreeWidgetType } from '../../types';
 import type {
   FrameData,
@@ -354,6 +355,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
   /** 标题编辑入口（§4.10：单击已选中容器经 onActivate 分派至此；只读早退在
    *  协作者内）。world 命中泳道表头时进该道编辑。editor 未组装时静默 no-op */
   enterTitleEdit(id: string, world?: { x: number; y: number }): boolean {
+    if (isWidgetLocked(this.engine, id)) return false;
     return this.titleEditor?.enterTitleEdit(id, world) ?? false;
   }
 

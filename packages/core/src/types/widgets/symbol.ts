@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField } from './common';
+import { GroupIdField, LockedField, ParentIdField } from './common';
 
 /** 符号控件（docs/04-widgets-and-diagrams/symbols-and-network.md）：矢量图标 + 外置单行标签（标签计入
  *  bbox，几何走独立 rect 同 SHAPE 扁平化路径）。symbol 不用 enum——旧客户端
@@ -17,5 +17,6 @@ export const SymbolSchema = z.object({
   color: z.string().optional(),
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type SymbolData = z.infer<typeof SymbolSchema>;

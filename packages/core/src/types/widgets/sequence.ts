@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField } from './common';
+import { GroupIdField, LockedField } from './common';
 
 /** 生命线（docs/04-widgets-and-diagrams/sequence-diagram.md）：UML 时序图的参与者——头框（居中单行
  *  标签）+ 竖直虚线轴。几何 x/y/width/height 是整条（头 + 轴）的 bbox，轴在水平
@@ -16,6 +16,7 @@ export const LifelineSchema = z.object({
    *  `updateSelectedStyle({ head })`：同一事务内重写消息端口并重判激活条绑定 */
   head: z.enum(['box', 'actor']).optional(),
   ...GroupIdField,
+  ...LockedField,
 });
 export type LifelineData = z.infer<typeof LifelineSchema>;
 
@@ -30,5 +31,6 @@ export const ActivationSchema = z.object({
    *  LIFELINE；孤儿值读取侧按未绑定处理、不改写数据（S4） */
   lifelineId: z.string().optional(),
   ...GroupIdField,
+  ...LockedField,
 });
 export type ActivationData = z.infer<typeof ActivationSchema>;

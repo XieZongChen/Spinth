@@ -16,6 +16,7 @@ import {
 } from './cloneWidgets';
 import { parsePastePayload, serializeToHtml, type IWidgetSnapshot } from './clipboardData';
 import { isEditableTarget } from '../keyboard/shortcuts';
+import { filterUnlockedIds } from '../selector/lockOps';
 
 /**
  * 剪贴板服务（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：document 级 copy/cut/paste 原生事件通道（无需权限）。
@@ -84,7 +85,10 @@ export class ClipboardService extends Disposable {
     // 控件整个 removeByIds（键盘层 hotkeys.filter 早有同款闸门，document 级
     // 剪贴板通道漏配即本缺口）
     if (isEditableTarget(e.target)) return;
-    const ids = this.expandForCopy(this.selector.selected$.value);
+    const source = isCut
+      ? filterUnlockedIds(this.engine, this.selector.selected$.value)
+      : this.selector.selected$.value;
+    const ids = this.expandForCopy(source);
     if (ids.length === 0) return;
     e.preventDefault();
     const snapshots = collectSnapshots(this.kernelHost(), ids);
@@ -183,7 +187,10 @@ export class ClipboardService extends Disposable {
   async copySelected(isCut = false): Promise<void> {
     if (this.isEditInputPending()) return;
     if (!this.viewport.editable$.value) return;
-    const ids = this.expandForCopy(this.selector.selected$.value);
+    const source = isCut
+      ? filterUnlockedIds(this.engine, this.selector.selected$.value)
+      : this.selector.selected$.value;
+    const ids = this.expandForCopy(source);
     if (ids.length === 0) return;
     const snapshots = collectSnapshots(this.kernelHost(), ids);
     this.buffer = snapshots;

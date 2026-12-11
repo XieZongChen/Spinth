@@ -39,6 +39,8 @@ export interface IMarqueeContext {
   vmEngine: Pick<IVmEngineService, 'getVmByRect' | 'getVmById'>;
   /** 选中集写入（过程即结果——拖框每帧 setSelected） */
   setSelected(ids: string[]): void;
+  /** 锁定过滤（锁定底板/容器后框选子件不受影响） */
+  isLocked?: (id: string) => boolean;
   /** 脑图节点级框选委托（组合根晚绑定，惰性读取） */
   treeDragDelegate(): ITreeDragDelegate | null;
   /** 框选蓝框视觉 */
@@ -104,6 +106,8 @@ export class MarqueeSession {
       // 组先（整组全入）、容器后（全含才入选 + 子剔除 + 不拆组）
       hitIds = this.frameFilter(hitIds, rect);
     }
+    // 框选永不选中锁定件；放在组/容器之后，避免展开把锁定成员带回来。
+    if (this.ctx.isLocked) hitIds = hitIds.filter((id) => !this.ctx.isLocked!(id));
     // setSelected 是 O(全部 vm) + 重订阅（specs §2.3-④）：滚屏稳态命中集不变，
     // 逐帧照调 = 与输入无关的固定 fan-out——与上次写入序列相同则跳过。
     // getVmByRect 已按 zOrder 稳定排序，序列比较即集合等价

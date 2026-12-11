@@ -12,6 +12,8 @@ import {
  *  返回 null = 该矩形下没有轮廓，SelectionVm 回落 bbox 圆角框 */
 export type SelectionOutlineProject = (rect: IRect) => IPoint[] | null;
 
+const LOCKED_COLOR = 0x64748b;
+
 /** 多选/混合选区外框（docs/03-render-and-interaction/selection-and-transform.md）：可随拖拽平移（纯视觉）。
  *  视觉语言见 selectionStyle.ts（全元素统一：恒定线宽 + 圆角 + 微填充）。
  *  单选件给出轮廓时（docs/04-widgets-and-diagrams/sequence-diagram.md）蒙层画该多边形而不是 bbox 圆角框——
@@ -20,6 +22,7 @@ export class SelectionVm {
   readonly graphics = new Graphics();
   private current: IRect | null = null;
   private outlineState: { points: IPoint[]; project: SelectionOutlineProject } | null = null;
+  private locked = false;
 
   constructor(
     parent: { addChild(c: Graphics): void },
@@ -38,6 +41,15 @@ export class SelectionVm {
   /** 当前轮廓点列（圆角框态为 null） */
   get outline(): readonly IPoint[] | null {
     return this.outlineState?.points ?? null;
+  }
+
+  /** 全选锁定：中性灰框 + 右上角锁徽标（PIXI Graphics，屏幕恒定 /scale）。 */
+  setLocked(locked: boolean): void {
+    if (this.locked === locked) return;
+    this.locked = locked;
+    if (!this.graphics.visible) return;
+    if (this.outlineState) this.drawOutline(this.outlineState.points);
+    else if (this.current) this.drawRect(this.current);
   }
 
   showBounds(rects: IRect[]): void {
@@ -91,6 +103,7 @@ export class SelectionVm {
   hide(): void {
     this.current = null;
     this.outlineState = null;
+    this.locked = false;
     this.graphics.visible = false;
     markRender();
   }
@@ -102,7 +115,11 @@ export class SelectionVm {
     if (SELECTION_FILL_ALPHA > 0) {
       this.graphics.fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA });
     }
-    this.graphics.stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
+    this.graphics.stroke({
+      width: SELECTION_LINE_WIDTH / s,
+      color: this.locked ? LOCKED_COLOR : SELECTION_COLOR,
+    });
+    if (this.locked) this.drawLockBadge(r, s);
     markRender();
   }
 
@@ -115,8 +132,26 @@ export class SelectionVm {
     if (SELECTION_FILL_ALPHA > 0) {
       this.graphics.fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA });
     }
-    this.graphics.stroke({ width: SELECTION_LINE_WIDTH / s, color: SELECTION_COLOR });
+    this.graphics.stroke({
+      width: SELECTION_LINE_WIDTH / s,
+      color: this.locked ? LOCKED_COLOR : SELECTION_COLOR,
+    });
+    if (this.locked && this.current) this.drawLockBadge(this.current, s);
     markRender();
+  }
+
+  /** 锁徽标：右上角屏幕恒定小锁（纯 Graphics；不新增图层）。 */
+  private drawLockBadge(r: IRect, s: number): void {
+    const size = 11 / s;
+    const x = r.x + r.width - size;
+    const y = r.y - size - 3 / s;
+    this.graphics.roundRect(x, y, size, size * 0.78, 2 / s).fill({ color: LOCKED_COLOR });
+    this.graphics
+      .moveTo(x + size * 0.22, y)
+      .lineTo(x + size * 0.22, y - size * 0.25)
+      .arc(x + size * 0.5, y - size * 0.25, size * 0.28, Math.PI, 0, false)
+      .lineTo(x + size * 0.78, y)
+      .stroke({ width: 1.4 / s, color: LOCKED_COLOR });
   }
 }
 

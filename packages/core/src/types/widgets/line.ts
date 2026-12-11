@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField, TypoFields } from './common';
+import { GroupIdField, LockedField, ParentIdField, TypoFields } from './common';
 
 export const LineTypeSchema = z.enum(['STRAIGHT', 'ELBOWED', 'CURVE']);
 export type LineType = z.infer<typeof LineTypeSchema>;
@@ -69,5 +69,6 @@ export const LineSchema = z.object({
   textColor: TypoFields.textColor,
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type LineData = z.infer<typeof LineSchema>;

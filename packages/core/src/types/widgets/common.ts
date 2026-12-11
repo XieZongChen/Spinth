@@ -22,6 +22,12 @@ export const RotationField = {
   rotation: z.number().optional(),
 } as const;
 
+/** 元素锁定标记（optional 无 default——旧文档零迁移，缺省即未锁定）：
+ *  锁定后禁拖/缩/旋/删/改样式/编辑/擦除，框选与全选跳过；单击仍可选以解锁。 */
+export const LockedField = {
+  locked: z.boolean().optional(),
+} as const;
+
 /** 编组标记（docs/03-render-and-interaction/selection-and-transform.md 成员 groupId 标记制，拍板）：optional 无
  *  default——老文档零迁移，字段不存在即无组。仅自由六类引入（LINE 的锚定态
  *  排除是 groupOps 运行时判定）；MIND_MAP 不编组 */

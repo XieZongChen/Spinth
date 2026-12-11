@@ -30,6 +30,8 @@ import { SelectorClonePreview } from './selectorClonePreview';
 import { planSelectionDown } from './selectorSelectionPlan';
 import type { RefLineService } from '../refLine/refLineService';
 import type { GroupService } from './groupService';
+import { isWidgetLocked } from './lockOps';
+import { removeSelectedWithLock } from './selectorRemoveOps';
 
 /**
  * 选中服务（docs/03-render-and-interaction/selection-and-transform.md）：cursor 模式的点选/框选/拖拽。
@@ -119,6 +121,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       setSelected: (ids) => this.setSelected(ids),
       treeDragDelegate: () => this.treeDragDelegate,
       selectorVm: this.selectorVm,
+      isLocked: (id) => isWidgetLocked(this.engine, id),
     };
     this.addDisposable(this.selected$.subscribe(() => this.syncSelectionVm()));
 
@@ -184,14 +187,9 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
 
   removeSelected(): void {
-    const ids = this.selected$.value;
-    if (ids.length === 0) return;
-    // 容器连子删（docs/04-widgets-and-diagrams/containers-and-frames.md）：单事务一步 undo；被删容器的
-    // 子元素不在选区——expandForCascade 展开后整批 removeByIds
-    const frames = this.getFrames();
-    const all = frames ? frames.expandForCascade(ids) : ids;
-    this.engine.removeByIds(all);
-    this.setSelected([]);
+    removeSelectedWithLock(this.engine, this.getFrames(), this.selected$.value, (ids) =>
+      this.setSelected(ids),
+    );
   }
 
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */
@@ -221,7 +219,12 @@ export class SelectorService extends Disposable implements ISelectorService {
     // 脑图节点级拖拽优先于整图拖拽（docs/04-widgets-and-diagrams/tree-diagrams.md）：按下在非根节点 → MindService
     // 接管本次指针序列；根节点/未命中节点落回下方通用路径（整图拖拽/框选）。
     // 判定体拆至 selectorTreeGate（审查 400 行拆分，逻辑逐字搬移）
-    if (top && isTreeWidgetType(top.type) && this.treeDragDelegate) {
+    if (
+      top &&
+      isTreeWidgetType(top.type) &&
+      this.treeDragDelegate &&
+      !isWidgetLocked(this.engine, top.id)
+    ) {
       const gate = treePointerDown(
         this.treeDragDelegate,
         top,
@@ -384,6 +387,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       getVmById: (id) => this.vmEngine.getVmById(id),
       getFocusFrame: () => this.treeDragDelegate?.getFocusFrame?.(),
       dragMoved: !!this.dragState?.moved,
+      isLocked: (id) => isWidgetLocked(this.engine, id),
     });
   }
 

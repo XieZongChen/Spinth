@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LockedField } from './common';
 
 /** 组织架构图（docs/04-widgets-and-diagrams/tree-diagrams.md）：与 MIND_MAP 同骨架
  *  的 kind 实例——树数据/编辑/撤销/持久化复用，布局/连线/导航/落点/样式按
@@ -10,6 +11,7 @@ export const OrgChartSchema = z.object({
   /** 根节点 JSON 树（创建时输入；树结构由 TreeNodeModel 构建期校验，schema 放行） */
   root: z.unknown().optional(),
   orientation: z.enum(['top-down']).optional(),
+  ...LockedField,
 });
 export type OrgChartData = z.infer<typeof OrgChartSchema>;
 
@@ -24,5 +26,6 @@ export const MindMapSchema = z.object({
    *  left=上、right=下），切换 orientation 不重写任何节点；旧客户端忽略
    *  本字段按左右渲染（降级不损坏） */
   orientation: z.enum(['horizontal', 'vertical']).optional(),
+  ...LockedField,
 });
 export type MindMapData = z.infer<typeof MindMapSchema>;

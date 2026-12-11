@@ -2,6 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { TYPES_WHERE } from '../../types';
 import { Disposable } from '../../base/disposable';
 import { genId } from '../../utils/id';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
   IDataEngineService,
   IEditingService,
@@ -120,6 +121,7 @@ export class TextService extends Disposable {
     const vm = this.vmEngine.getVmById(id);
     const model = this.engine.getModelById(id);
     if (!vm || !model || !TextService.EDITABLE_TYPES.has(vm.type)) return;
+    if (isWidgetLocked(this.engine, id)) return;
     this.beginSession(id);
   }
 

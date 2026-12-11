@@ -1,5 +1,6 @@
 import { Disposable } from '../../base/disposable';
 import { genId } from '../../utils/id';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
   CompartmentData,
   IDataEngineService,
@@ -74,6 +75,7 @@ export class CompartmentService extends Disposable {
 
   /** 再点已选中（双击第二拍）：按局部命中栏开 plain 编辑 */
   enterEditAt(id: string, world: { x: number; y: number }): boolean {
+    if (isWidgetLocked(this.engine, id)) return false;
     if (!this.viewport.editable$.value) return false;
     const data = this.data(id);
     const vm = this.vmEngine.getVmById(id) as CompartmentVm | undefined;

@@ -85,6 +85,12 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     expect(WIDGET_REGISTRY.MIND_MAP.capabilities.groupable).toBe(false);
     expect(WIDGET_REGISTRY.LINE.capabilities.resizable).toBe(false);
     expect(WIDGET_REGISTRY.PEN.capabilities.resizable).toBe(true);
+    for (const t of ['SHAPE', 'TEXT', 'STICKY', 'IMAGE'] as const) {
+      expect(WIDGET_REGISTRY[t].capabilities.rotatable).toBe(true);
+    }
+    for (const entry of Object.values(WIDGET_REGISTRY)) {
+      expect(entry.schema.shape.locked).toBeDefined();
+    }
     // FRAME（docs/04-widgets-and-diagrams/containers-and-frames.md）：不旋转、不编组、标题不走富文本通道、
     // 参考线可吸附（泳道对齐刚需）
     expect(WIDGET_REGISTRY.FRAME.capabilities).toMatchObject({

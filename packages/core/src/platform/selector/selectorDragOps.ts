@@ -14,6 +14,7 @@ import type {
 import type { SelectionVm } from '../selection/selectionVm';
 import type { RefLineService } from '../refLine/refLineService';
 import type { ICloneGhost, SelectorClonePreview } from './selectorClonePreview';
+import { filterUnlockedIds } from './lockOps';
 
 export interface DragState {
   startWorld: Point;
@@ -87,6 +88,9 @@ export function createDragState(
   /** Alt 克隆候选（缺省 false：既有拖拽零行为差） */
   opts: { cloneCandidate?: boolean; altClickTarget?: string | null } = {},
 ): DragState | null {
+  ids = filterUnlockedIds(ctx.engine, ids);
+  if (selectedIds) selectedIds = filterUnlockedIds(ctx.engine, selectedIds);
+  if (ids.length === 0) return null;
   const lineOnly = ids.every((id) => ctx.vmEngine.getVmById(id)?.type === 'LINE');
   // 线选区：没有任何可平移件（无轴消息）→ 不建——空操作会话只带来 ActionBar
   // 停隐副作用。可平移 = LineVm.isAxisMessage 探针（服务层不按 type 分支）

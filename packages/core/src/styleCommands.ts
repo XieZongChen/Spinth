@@ -5,11 +5,12 @@
  * 自带 editable 判断（与命令层 assertEditable 语义同源，独立守卫）。
  */
 import type { IBoardCommandHost } from './board/api/boardHost';
+import { filterUnlockedIds } from './platform/selector/lockOps';
 import type { LifelineData } from './types';
 
 /** ActionBar 样式写入：一个事务覆盖全部选中（schema 字段经 zod strip 防越权） */
 export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string, unknown>): void {
-  const ids = ctx.selector?.selected$.value ?? [];
+  const ids = filterUnlockedIds(ctx.engine, ctx.selector?.selected$.value ?? []);
   if (ids.length === 0 || !ctx.viewport?.editable$.value) return;
   // 样式编辑不是连拍动作：智能等距记忆回到默认偏移
   ctx.duplicate?.reset();

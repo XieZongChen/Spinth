@@ -18,6 +18,7 @@ import type { LineVm } from './lineVm';
 import type { IHostGeom, IRect } from '../../common/geometry';
 import type { Point } from 'pixi.js';
 import type { LineHoverOverlay } from './hover/lineHoverOverlay';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type { LineQuickAdd, ILineAnchorData } from './draw/lineQuickAdd';
 import { createLineCollaborators } from './lineCollaborators';
 import type { LineAnchorFollow } from './anchor/lineAnchorFollow';
@@ -319,17 +320,13 @@ export class LineService extends Disposable {
     return this.overlay?.ghostBounds ?? 'empty';
   }
 
-  /**
-   * 连线手势下探（docs/03-render-and-interaction/connectors-and-routing.md，selector.onPointerDown 首行调用）：
-   * 单选连线的端点手柄抓取（拖拽重锚定 / 拖离解绑）——消费返回 true，
-   * selector 跳过本次手势。抓取半径 12 屏幕像素（手柄 8px + 余量）。
-   */
+  /** 连线手势下探：端点手柄抓取（半径 12 屏幕 px），消费 true 让 selector 跳过。 */
   handleGestureDown(world: { x: number; y: number }): boolean {
     if ((this.endpointDragCtl?.active ?? false) || this.drawSession.isDrawing) return false;
     const ids = this.selector.selected$.value;
     if (ids.length !== 1) return false;
     const vm = this.vmEngine.getVmById(ids[0]!);
-    if (!vm) return false;
+    if (!vm || isWidgetLocked(this.engine, vm.id)) return false;
     if (vm.type === 'LINE') {
       const model = this.engine.getModelById(vm.id);
       if (!model) return false;
@@ -384,12 +381,13 @@ export class LineService extends Disposable {
 
   /** 双击已选中的线 → 进入中部文字编辑（onLineDblClick 入口；转发协作者） */
   enterTextEdit(id: string, world?: { x: number; y: number }): void {
-    if (!this.viewport.editable$.value) return;
+    if (!this.viewport.editable$.value || isWidgetLocked(this.engine, id)) return;
     this.textEditor?.enterTextEdit(id, world);
   }
 
   /** 两端标签编辑入口（ActionBar / 双击标签）；true = 已开会话 */
   enterEndLabelEdit(id: string, end: LineEnd): boolean {
+    if (isWidgetLocked(this.engine, id)) return false;
     return this.endLabelEditor?.enterEndLabelEdit(id, end) ?? false;
   }
 

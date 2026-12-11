@@ -7,6 +7,7 @@ import type {
   IVmEngineService,
 } from '../../types';
 import { computeLayerChanges, type LayerOp } from './layerOps';
+import { filterUnlockedIds } from '../selector/lockOps';
 
 /**
  * 图层业务服务（docs/02-data-and-storage/data-engine.md）：zOrder 走 model 更新（Yjs 事务），
@@ -32,7 +33,8 @@ export class LayerService extends Disposable {
       zOrder: vm.root.zOrder ?? '',
       bounds: vm.getBounds(),
     }));
-    const changes = computeLayerChanges(items, this.selector.selected$.value, op);
+    const selected = filterUnlockedIds(this.engine, this.selector.selected$.value);
+    const changes = computeLayerChanges(items, selected, op);
     if (changes.length === 0) return;
     // 容器钳制（docs/04-widgets-and-diagrams/containers-and-frames.md）：「变更后 zOrder 表」= items 算术
     // 叠加 changes（事务外，vm.root 语义不变）；语义 = 容器置顶也置到「子元素

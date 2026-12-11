@@ -35,6 +35,7 @@ export function syncSelectionFrame(args: {
     hide(): void;
     showBounds(b: IRect[]): void;
     showOutline?(points: IPoint[], project: SelectionOutlineProject): void;
+    setLocked?(locked: boolean): void;
   };
   ids: string[];
   getVmById: (
@@ -44,12 +45,14 @@ export function syncSelectionFrame(args: {
     | undefined;
   getFocusFrame: () => IRect | null | undefined;
   dragMoved: boolean;
+  isLocked?: (id: string) => boolean;
 }): void {
-  const { selectionVm, ids, getVmById, getFocusFrame, dragMoved } = args;
+  const { selectionVm, ids, getVmById, getFocusFrame, dragMoved, isLocked } = args;
   if (ids.length === 0 || dragMoved) {
     selectionVm.hide();
     return;
   }
+  const locked = !!isLocked && ids.every((id) => isLocked(id));
   // 脑图焦点节点（根或子节点）：选区框画在**节点本体**上——既有设计点任意
   // MIND_NODE 都是这个视觉（框整棵树是 spinth 早期形态；只给根画框则子节点
   // 看起来「没有选中态」）
@@ -57,6 +60,7 @@ export function syncSelectionFrame(args: {
     const focusFrame = getFocusFrame();
     if (focusFrame) {
       selectionVm.showBounds([focusFrame]);
+      selectionVm.setLocked?.(locked);
       return;
     }
     // 单选连线不画 bbox 框（.6）：points bbox 对 U 形线会补出第四边。
@@ -64,7 +68,12 @@ export function syncSelectionFrame(args: {
     // 走独立 getSelectionBounds。多选含线仍画 union 框（组语义）。
     const only = getVmById(ids[0]!);
     if (only?.type === 'LINE') {
-      selectionVm.hide();
+      if (locked) {
+        selectionVm.showBounds([only.getBounds()]);
+        selectionVm.setLocked?.(true);
+      } else {
+        selectionVm.hide();
+      }
       return;
     }
     // 单选件给出选中轮廓（生命线 = 头区 ∪ 轴带）：蒙层画轮廓而不是整 bbox。按探针
@@ -74,11 +83,13 @@ export function syncSelectionFrame(args: {
     if (outline && outline.length >= 3 && selectionVm.showOutline) {
       const host = only!;
       selectionVm.showOutline(outline, (rect) => host.getSelectionOutline!(rect) ?? null);
+      selectionVm.setLocked?.(locked);
       return;
     }
   }
   const bounds = ids.map((id) => getVmById(id)?.getBounds()).filter((b): b is IRect => !!b);
   selectionVm.showBounds(bounds);
+  selectionVm.setLocked?.(locked);
 }
 
 /** 框选橡皮筋（docs/03-render-and-interaction/selection-and-transform.md）：只在空白处按下拖动时出现 */

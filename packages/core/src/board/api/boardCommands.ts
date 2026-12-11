@@ -14,6 +14,7 @@ import {
 } from '../../alignCommands';
 import { exportPNG as exportPNGImpl } from '../../exportCommand';
 import { danglingLineIds } from '../../widgets/line/linePrune';
+import { filterUnlockedIds } from '../../platform/selector/lockOps';
 
 /**
  * BoardSDK 命令区（app.ts 命令区拆分）：原门面 856-1192 行
@@ -186,7 +187,10 @@ export class BoardCommands {
   /** 全选画布全部存活图元（只读不建选区，防 ActionBar 泄漏进只读画布） */
   selectAll(): void {
     if (!this.assertEditable()) return;
-    const ids = this.ctx.vmEngine?.getAllVms().map((vm) => vm.id) ?? [];
+    const ids = filterUnlockedIds(
+      this.ctx.engine,
+      this.ctx.vmEngine?.getAllVms().map((vm) => vm.id) ?? [],
+    );
     if (ids.length === 0) return;
     this.ctx.selector?.setSelected(ids);
   }
@@ -205,6 +209,8 @@ export class BoardCommands {
   removeSelected(): void {
     if (!this.assertEditable()) return;
     this.resetDuplicate();
+    const selected = this.ctx.selector?.selected$.value ?? [];
+    if (filterUnlockedIds(this.ctx.engine, selected).length === 0) return;
     // 4.9：单选脑图且焦点为子节点 → 删节点（删根/整图仍走通用路径删整图）
     if (this.ctx.treeService?.isNodeFocused()) {
       this.ctx.treeService.deleteFocused();

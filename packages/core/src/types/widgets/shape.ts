@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField, RotationField, TypoFields } from './common';
+import { GroupIdField, LockedField, ParentIdField, RotationField, TypoFields } from './common';
 
 export const ShapeTypeSchema = z.enum([
   'rect',
@@ -61,5 +61,6 @@ export const ShapeSchema = z.object({
   ...RotationField,
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type ShapeData = z.infer<typeof ShapeSchema>;

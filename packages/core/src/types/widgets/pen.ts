@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField } from './common';
+import { GroupIdField, LockedField, ParentIdField } from './common';
 
 export const PenSchema = z.object({
   id: z.string(),
@@ -11,5 +11,6 @@ export const PenSchema = z.object({
   strokeWidth: z.number().default(4), // 笔宽（线宽笔宽→4：默认档入表 2/4/8/12；旧文档显式值不动）
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type PenData = z.infer<typeof PenSchema>;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LockedField } from './common';
 
 /** 容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：标题带 + 背景 + 边框，内部不承载文字；
  *  子元素归属是扁平文档上的 parentId 标记（容器不存 childIds）。optional 无
@@ -27,5 +28,6 @@ export const FrameSchema = z.object({
    *  仅在 headerSide === 'left' 且长度 ≥ 2 时生效——在左侧池标题带右侧增绘次级
    *  泳道表头带与等分水平分隔线；容器仍是单层 parentId 归属，不引入嵌套 */
   lanes: z.array(z.string().max(64)).max(8).optional(),
+  ...LockedField,
 });
 export type FrameData = z.infer<typeof FrameSchema>;

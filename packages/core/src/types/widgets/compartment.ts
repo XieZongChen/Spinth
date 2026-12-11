@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField } from './common';
+import { GroupIdField, LockedField, ParentIdField } from './common';
 
 /** 分栏控件变体（docs/04-widgets-and-diagrams/uml-class-and-er.md）：UML 类框 / ER 实体表 */
 export const CompartmentVariantSchema = z.enum(['class', 'entity']);
@@ -26,5 +26,6 @@ export const CompartmentSchema = z.object({
   autoHeight: z.boolean().optional(),
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type CompartmentData = z.infer<typeof CompartmentSchema>;

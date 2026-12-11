@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GroupIdField, ParentIdField, RotationField, TypoFields } from './common';
+import { GroupIdField, LockedField, ParentIdField, RotationField, TypoFields } from './common';
 
 export const TextSchema = z.object({
   id: z.string(),
@@ -11,6 +11,7 @@ export const TextSchema = z.object({
   ...RotationField,
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type TextData = z.infer<typeof TextSchema>;
 export const StickySchema = z.object({
@@ -25,5 +26,6 @@ export const StickySchema = z.object({
   ...RotationField,
   ...GroupIdField,
   ...ParentIdField,
+  ...LockedField,
 });
 export type StickyData = z.infer<typeof StickySchema>;

@@ -10,6 +10,7 @@ import type {
   IVmEngineService,
 } from '../../types';
 import { EraserCursor } from './eraserCursor';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 
 /** 橡皮半径（屏幕像素，÷ vpScale 换算世界坐标——缩放下手感一致，通用口径）；
  *  方括号 [ ] 步进调整（参考同款，步进 4 见 keyboardService 分发处），
@@ -165,7 +166,11 @@ export class EraserService extends Disposable {
     // 橡皮目标从注册表能力位判定（erasable 单源——新增可擦类型自动纳入）
     const candidates = this.vmEngine
       .getVmsInRect(sweepRect)
-      .filter((vm) => this.engine.getModelById(vm.id)?.capabilities.erasable === true);
+      .filter(
+        (vm) =>
+          this.engine.getModelById(vm.id)?.capabilities.erasable === true &&
+          !isWidgetLocked(this.engine, vm.id),
+      );
     if (candidates.length === 0) return;
 
     const removeIds: string[] = [];

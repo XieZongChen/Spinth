@@ -15,6 +15,7 @@ import {
   type IDelta,
 } from './platform/selector/alignOps';
 import { collapseGroupParticipants, type ICollapsedPart } from './platform/selector/groupOps';
+import { filterUnlockedIds } from './platform/selector/lockOps';
 
 /** 对齐/分布参与项（docs/03-render-and-interaction/selection-and-transform.md）——自 boardCommands.ts 迁入（命令区私有契约）；
  *  linePoints 仅自由线携带（落库分流标记）。localRect/rotation 是 reattach
@@ -47,7 +48,7 @@ export function nudgeSelected(
   _shift: boolean,
 ): void {
   if (!ctx.viewport?.editable$.value) return;
-  const ids = ctx.selector?.selected$.value ?? [];
+  const ids = filterUnlockedIds(ctx.engine, ctx.selector?.selected$.value ?? []);
   if (ids.length === 0) return;
   // 级联查找：容器 ∪ 激活条随行（docs/04-widgets-and-diagrams/sequence-diagram.md）；未合成时回落 frame
   const frames = ctx.cascade ?? ctx.frame;
@@ -124,7 +125,7 @@ export function distributeSelection(ctx: IBoardCommandHost, axis: DistributeAxis
 
 /** 对齐/分布参与集：锚定线剔除（resolver 单源判定，见 resolveAlignParticipant） */
 function collectAlignParticipants(ctx: IBoardCommandHost): IAlignParticipant[] {
-  const ids = ctx.selector?.selected$.value ?? [];
+  const ids = filterUnlockedIds(ctx.engine, ctx.selector?.selected$.value ?? []);
   const parts: IAlignParticipant[] = [];
   for (const id of ids) {
     const p = resolveAlignParticipant(ctx, id);
@@ -142,7 +143,7 @@ export function collectCollapsedParticipants(
   return collapseGroupParticipants(
     collectAlignParticipants(ctx),
     (id) => ctx.group?.groupOf(id) ?? undefined,
-    (g) => ctx.group?.membersOf(g) ?? [],
+    (g) => filterUnlockedIds(ctx.engine, ctx.group?.membersOf(g) ?? []),
   );
 }
 

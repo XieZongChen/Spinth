@@ -1,5 +1,6 @@
 import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
 import { genId } from '../../utils/id';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
   IDataEngineService,
   IEditingService,
@@ -65,6 +66,7 @@ export class LifelineService extends DragCreateServiceBase {
 
   /** 进入标签编辑（单击已选中生命线的激活通道入口；world 给出时须落在头框内） */
   enterLabelEdit(id: string, world?: IPoint): boolean {
+    if (isWidgetLocked(this.engine, id)) return false;
     return this.labelEditor.enterLabelEdit(id, world);
   }
 
