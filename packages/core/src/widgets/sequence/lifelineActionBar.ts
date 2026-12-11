@@ -17,6 +17,7 @@ export function lifelineActionBarItems(data: Record<string, unknown>): IActionBa
   return [
     {
       id: 'head',
+      group: 'form',
       kind: 'popover',
       label: '头部样式',
       // 数据缺省（未写过）= box

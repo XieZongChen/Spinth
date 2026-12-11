@@ -30,6 +30,7 @@ import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { lineActionBarItems } from '../../widgets/line/lineActionBar';
 import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
 import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
+import { buildMultiSelectItems } from './multiSelectActionBar';
 
 /**
  * ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md，参考视频对齐）：单选按
@@ -47,85 +48,10 @@ export function buildActionBarSchema(
   const ids = host.selector?.selected$.value ?? [];
   if (ids.length === 0) return null;
   if (ids.length > 1) {
-    // 多选：几何命令八键（docs/03-render-and-interaction/selection-and-transform.md）+ react 侧通用删除。禁用态按**可移动
-    // 参与数**（与命令参与集同源 resolver——锚定线不计，处置：
-    // 按选中数会让「形状+锚定线」2 选时对齐键可点但 no-op 死点击）；分布键
-    // <3 参与者显示但禁用（参考同款）。参与数按组折叠后计（docs/03-render-and-interaction/selection-and-transform.md）：
-    // 整组 = 1 个参与体
-    const participants = collapsedParticipantCount();
-    const alignDisabled = participants < 2;
-    const distDisabled = participants < 3;
-    // 组切换单钮（docs/03-render-and-interaction/selection-and-transform.md）：恰一整组/兜底态显示「解组」，其余「编组」
-    // （合并/收编/改籍）；schema 随 widgetsChanged$ 重算——编组落库后选区
-    // 不变，按钮自动翻转
-    const g = host.group?.getGroupActionState() ?? { id: 'group' as const, disabled: true };
+    // 多选：对齐与分布收拢 + 公共样式交集；对齐禁用按可移动参与数（锚定线不计）
     return {
       type: '*',
-      items: [
-        {
-          id: 'align-left',
-          kind: 'action',
-          label: '左对齐',
-          icon: 'obj-align-left',
-          disabled: alignDisabled,
-        },
-        {
-          id: 'align-hcenter',
-          kind: 'action',
-          label: '水平居中对齐',
-          icon: 'obj-align-hcenter',
-          disabled: alignDisabled,
-        },
-        {
-          id: 'align-right',
-          kind: 'action',
-          label: '右对齐',
-          icon: 'obj-align-right',
-          disabled: alignDisabled,
-        },
-        {
-          id: 'align-top',
-          kind: 'action',
-          label: '顶对齐',
-          icon: 'obj-align-top',
-          disabled: alignDisabled,
-        },
-        {
-          id: 'align-vcenter',
-          kind: 'action',
-          label: '垂直居中对齐',
-          icon: 'obj-align-vcenter',
-          disabled: alignDisabled,
-        },
-        {
-          id: 'align-bottom',
-          kind: 'action',
-          label: '底对齐',
-          icon: 'obj-align-bottom',
-          disabled: alignDisabled,
-        },
-        {
-          id: 'dist-h',
-          kind: 'action',
-          label: '横向分布',
-          icon: 'obj-dist-h',
-          disabled: distDisabled,
-        },
-        {
-          id: 'dist-v',
-          kind: 'action',
-          label: '纵向分布',
-          icon: 'obj-dist-v',
-          disabled: distDisabled,
-        },
-        {
-          id: g.id,
-          kind: 'action',
-          label: g.id === 'group' ? '编组' : '解组',
-          icon: g.id,
-          disabled: g.disabled,
-        },
-      ],
+      items: buildMultiSelectItems(host, ids, collapsedParticipantCount()),
     };
   }
   const vm = host.vmEngine?.getVmById(ids[0]!);
@@ -139,6 +65,7 @@ export function buildActionBarSchema(
           ? [
               {
                 id: 'badge',
+                group: 'form',
                 kind: 'popover',
                 label: '任务标记',
                 value: String(data.badge),
@@ -154,6 +81,7 @@ export function buildActionBarSchema(
           // 选项与工具坞二级菜单同源（SHAPE_TYPE_OPTIONS 单源）
           {
             id: 'shapeType',
+            group: 'form',
             kind: 'popover',
             label: '图形类型',
             value: String(data.shapeType ?? 'rect'),
@@ -161,6 +89,7 @@ export function buildActionBarSchema(
           },
           {
             id: 'color',
+            group: 'style',
             kind: 'popover',
             label: '填充色',
             // 无填充时 value='none'（触发钮显示「无填充」图标、面板 aria-checked
@@ -177,6 +106,7 @@ export function buildActionBarSchema(
           },
           {
             id: 'borderStyle',
+            group: 'style',
             kind: 'popover',
             label: '边框线型',
             value: String(data.borderStyle ?? 'solid'),
@@ -188,6 +118,7 @@ export function buildActionBarSchema(
           },
           {
             id: 'borderColor',
+            group: 'style',
             kind: 'popover',
             label: '边框色',
             value: String(data.borderColor ?? ''),
@@ -211,6 +142,7 @@ export function buildActionBarSchema(
           },
           {
             id: 'borderWidth',
+            group: 'style',
             kind: 'popover',
             label: '边框宽',
             value: String(data.borderWidth ?? 1),
@@ -245,6 +177,7 @@ export function buildActionBarSchema(
         items: [
           {
             id: 'strokeWidth',
+            group: 'style',
             kind: 'popover',
             label: '笔宽',
             value: String(data.strokeWidth ?? 4),
@@ -252,6 +185,7 @@ export function buildActionBarSchema(
           },
           {
             id: 'color',
+            group: 'style',
             kind: 'popover',
             label: '颜色',
             value: String(data.color ?? ''),
@@ -266,6 +200,7 @@ export function buildActionBarSchema(
         items: [
           {
             id: 'color',
+            group: 'style',
             kind: 'popover',
             label: '便签色',
             value: String(data.color ?? '#fff3b0'),
@@ -294,6 +229,7 @@ export function buildActionBarSchema(
         items: [
           {
             id: 'symbol',
+            group: 'form',
             kind: 'popover',
             label: '符号类型',
             value: String(data.symbol ?? 'net-server'),
@@ -305,6 +241,7 @@ export function buildActionBarSchema(
           },
           {
             id: 'color',
+            group: 'style',
             kind: 'popover',
             label: '颜色',
             value: String(data.color ?? ''),
@@ -326,6 +263,7 @@ export function buildActionBarSchema(
           ? [
               {
                 id: 'treeOrientation',
+                group: 'form',
                 kind: 'popover',
                 label: '排列方向',
                 value: host.treeService?.getFocusedOrientation() ?? 'horizontal',
@@ -337,6 +275,7 @@ export function buildActionBarSchema(
         ? [
             {
               id: 'treeCollapsed',
+              group: 'form',
               kind: 'toggle',
               label: f.collapsed ? '展开子树' : '折叠子树',
               icon: f.collapsed ? 'expand' : 'collapse',
@@ -351,6 +290,7 @@ export function buildActionBarSchema(
             ? [
                 {
                   id: 'lineColor',
+                  group: 'style',
                   kind: 'popover',
                   label: '分支色',
                   value: host.treeService.getFocusedLineColor() ?? '',

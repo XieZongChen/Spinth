@@ -60,28 +60,20 @@ describe('buildActionBarSchema 多选分支', () => {
     );
     expect(schema?.type).toBe('*');
     const items = schema?.items ?? [];
-    expect(items.map((i) => i.id)).toEqual([
-      'align-left',
-      'align-hcenter',
-      'align-right',
-      'align-top',
-      'align-vcenter',
-      'align-bottom',
-      'dist-h',
-      'dist-v',
-      'ungroup',
-    ]);
-    expect(items.slice(0, 6).every((i) => !i.disabled)).toBe(true);
-    expect(items.slice(6, 8).every((i) => i.disabled)).toBe(true);
-    expect(items[8]).toMatchObject({ id: 'ungroup', label: '解组', disabled: false });
+    expect(items.map((i) => i.id)).toEqual(['alignDistribute', 'ungroup']);
+    const align = items[0]!;
+    expect(align.disabled).toBe(false);
+    expect(align.options?.slice(0, 6).every((o) => !o.disabled)).toBe(true);
+    expect(align.options?.slice(6, 8).every((o) => o.disabled)).toBe(true);
+    expect(items[1]).toMatchObject({ id: 'ungroup', label: '解组', disabled: false });
     expect(cb).toHaveBeenCalledTimes(1);
   });
 
   it('3 参与者：分布键可点；group 服务缺省回落禁用编组键', () => {
     const schema = buildActionBarSchema(makeHost({ selected: ['a', 'b', 'c'] }), () => 3);
     const items = schema?.items ?? [];
-    expect(items.slice(6, 8).every((i) => !i.disabled)).toBe(true);
-    expect(items[8]).toMatchObject({ id: 'group', disabled: true });
+    expect(items[0]?.options?.slice(6, 8).every((o) => !o.disabled)).toBe(true);
+    expect(items[1]).toMatchObject({ id: 'group', disabled: true });
   });
 
   it('参与数回调只在多选分支调用（单选不计算参与集）', () => {

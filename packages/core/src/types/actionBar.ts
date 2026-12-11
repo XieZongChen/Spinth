@@ -21,6 +21,8 @@ export interface IActionBarOption {
   /** 选项点击会打开编辑会话（如 LINE 两端标签）：面板关闭但不回焦触发钮——
    *  回焦会 blur 刚建立的 plain 编辑器并立刻提交退出 */
   action?: boolean;
+  /** 选项级禁用（如 2 选时对齐可用、分布禁用） */
+  disabled?: boolean;
 }
 
 export interface IActionBarItem {
@@ -42,6 +44,8 @@ export interface IActionBarItem {
   disabled?: boolean;
   /** 颜色 popover 是否显示自定义取色行（#RRGGBB 校验后写回） */
   allowCustomColor?: boolean;
+  /** 视觉分组：相邻项 group 不同时在 ActionBar 插入竖向分隔线 */
+  group?: 'form' | 'style' | 'text' | 'action';
 }
 
 export interface IActionBarSchema {

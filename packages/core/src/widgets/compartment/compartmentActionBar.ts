@@ -21,6 +21,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
   return [
     {
       id: 'variant',
+      group: 'form' as const,
       kind: 'popover',
       label: '变体',
       value: variant,
@@ -33,6 +34,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
       ? [
           {
             id: 'stereotype',
+            group: 'form' as const,
             kind: 'popover' as const,
             label: '构造型',
             value: typeof data.stereotype === 'string' ? data.stereotype : 'none',
@@ -45,6 +47,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
           },
           {
             id: 'sectionCount',
+            group: 'form' as const,
             kind: 'popover' as const,
             label: '分栏',
             value: String(sectionCount),
@@ -54,6 +57,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
       : []),
     {
       id: 'color',
+      group: 'style' as const,
       kind: 'popover',
       label: '背景色',
       value: String(data.color ?? ''),
@@ -62,6 +66,7 @@ export function compartmentActionBarItems(data: Record<string, unknown>): IActio
     },
     {
       id: 'borderColor',
+      group: 'style' as const,
       kind: 'popover',
       label: '边框色',
       value: String(data.borderColor ?? ''),

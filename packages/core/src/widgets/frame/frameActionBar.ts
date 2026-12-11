@@ -22,6 +22,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
       ? [
           {
             id: 'laneCount',
+            group: 'form',
             kind: 'popover',
             label: '泳道',
             value: String(laneCount),
@@ -37,6 +38,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
   return [
     {
       id: 'color',
+      group: 'style',
       kind: 'popover',
       label: '背景色',
       // 无填充时 value='none'（触发钮显示「无填充」图标、面板 aria-checked
@@ -47,6 +49,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
     },
     {
       id: 'borderColor',
+      group: 'style',
       kind: 'popover',
       label: '边框色',
       value: String(data.borderColor ?? ''),
@@ -57,6 +60,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
     },
     {
       id: 'borderStyle',
+      group: 'style',
       kind: 'popover',
       label: '边框线型',
       value: String(data.borderStyle ?? 'solid'),
@@ -68,6 +72,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
     },
     {
       id: 'borderWidth',
+      group: 'style',
       kind: 'popover',
       label: '边框宽',
       value: String(data.borderWidth ?? 1),
@@ -75,6 +80,7 @@ export function frameActionBarItems(data: Record<string, unknown>): IActionBarIt
     },
     {
       id: 'headerSide',
+      group: 'form',
       kind: 'popover',
       label: '标题位置',
       value: String(data.headerSide ?? 'top'),

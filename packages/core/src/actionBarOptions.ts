@@ -101,6 +101,7 @@ export const typoItems = (
   const items: IActionBarItem[] = [
     {
       id: 'fontSize',
+      group: 'text' as const,
       kind: 'popover',
       label: '字号',
       value: String(data.fontSize ?? def.fontSize),
@@ -110,6 +111,7 @@ export const typoItems = (
       ? [
           {
             id: 'fontFamily',
+            group: 'text' as const,
             kind: 'popover' as const,
             label: '字体',
             value: String(data.fontFamily ?? 'sans'),
@@ -119,6 +121,7 @@ export const typoItems = (
       : []),
     {
       id: 'textColor',
+      group: 'text' as const,
       kind: 'popover',
       label: '文字颜色',
       value: String(data.textColor ?? ''),
@@ -143,6 +146,7 @@ export const typoItems = (
   if (withLineHeight) {
     items.push({
       id: 'lineHeight',
+      group: 'text' as const,
       kind: 'popover',
       label: '行高',
       value: String(data.lineHeight ?? def.lineHeight),
@@ -152,6 +156,7 @@ export const typoItems = (
   if (withAlign) {
     items.push({
       id: 'align',
+      group: 'text' as const,
       kind: 'popover',
       label: '对齐',
       value: String(data.align ?? def.align),

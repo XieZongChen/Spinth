@@ -23,6 +23,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
   return [
     {
       id: 'lineType',
+      group: 'form',
       kind: 'popover',
       label: '线型',
       value: String(data.lineType ?? 'STRAIGHT'),
@@ -30,6 +31,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'strokeWidth',
+      group: 'style',
       kind: 'popover',
       label: '线宽',
       value: String(data.strokeWidth ?? 2),
@@ -37,6 +39,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'dashed',
+      group: 'style',
       kind: 'toggle',
       label: '虚线',
       icon: 'select-all',
@@ -44,6 +47,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'startArrow',
+      group: 'form',
       kind: 'popover',
       label: '起点箭头',
       value: String(data.startArrow ?? 'none'),
@@ -51,6 +55,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'endArrow',
+      group: 'form',
       kind: 'popover',
       label: '终点箭头',
       value: String(data.endArrow ?? 'arrow'),
@@ -58,6 +63,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'color',
+      group: 'style',
       kind: 'popover',
       label: '颜色',
       value: String(data.color ?? ''),
@@ -69,6 +75,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
       // 线上文字位置（docs/04-widgets-and-diagrams/sequence-diagram.md）：「线上」的选项 id `on` 不是合法
       // 枚举值——styleCommands 转写为 textSide: undefined（读回即缺省）
       id: 'textSide',
+      group: 'text',
       kind: 'popover',
       label: '文字与标签',
       value: data.textSide === 'above' || data.textSide === 'below' ? data.textSide : 'on',
