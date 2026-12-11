@@ -40,8 +40,12 @@ function makeHarness(
   const vpBounds$ = new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 });
   const updateSelectionFrame = vi.fn();
   const stopCapturing = vi.fn();
+  let locked = false;
   const engine = {
-    getModelById: () => ({ capabilities: { resizable: true, rotatable: true } }),
+    getModelById: () => ({
+      capabilities: { resizable: true, rotatable: true },
+      toJSON: () => ({ locked }),
+    }),
     transact: (fn: () => void) => fn(),
   };
   const refLine = {
@@ -95,6 +99,9 @@ function makeHarness(
     fireUpId,
     fireCancelId,
     fireLostCaptureId,
+    setLocked: (v: boolean) => {
+      locked = v;
+    },
   };
 }
 
@@ -596,6 +603,18 @@ describe('1.6 resizeRotatedRect：旋转态对侧锚定（resizeMath 纯函数�
     };
     expect(seLocal.x).toBeCloseTo(35, 6); // 半尺寸向量（对中心）——完整推导见上：世界锚定已锁
     expect(seLocal.y).toBeCloseTo(35, 6);
+  });
+
+  it('锁定翻转后 refreshSelection 立即隐藏/恢复手柄', () => {
+    const h = makeHarness();
+    h.selected$.next(['w1']);
+    expect(h.svc.__editorFrame).not.toBeNull();
+    h.setLocked(true);
+    h.svc.refreshSelection();
+    expect(h.svc.__editorFrame).toBeNull();
+    h.setLocked(false);
+    h.svc.refreshSelection();
+    expect(h.svc.__editorFrame).not.toBeNull();
   });
 
   it('θ=0 等价锁：输出与 resizeRect 逐字段全等', () => {

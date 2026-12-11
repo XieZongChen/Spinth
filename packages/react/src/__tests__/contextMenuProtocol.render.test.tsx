@@ -119,6 +119,32 @@ describe('ContextMenu 键盘协议', () => {
     setState({ contextMenu: base.contextMenu });
   });
 
+  it('allLocked：写菜单项禁用，复制样式仍可用', () => {
+    const base = useSpinthStore.getState();
+    setState({
+      selectedCount: 1,
+      contextMenu: {
+        show: true,
+        x: 50,
+        y: 50,
+        onWidget: true,
+        canPaste: true,
+        canPrune: false,
+        canDetach: true,
+        allLocked: true,
+        hasStyleBrush: true,
+      },
+    });
+    render(<TestMenu />);
+    const item = (label: string): HTMLButtonElement =>
+      MENU_ITEMS().find((b) => b.textContent?.includes(label))!;
+    for (const label of ['剪切', '粘贴样式', '置顶', '置底', '移出容器', '删除']) {
+      expect(item(label).disabled, label).toBe(true);
+    }
+    expect(item('复制样式').disabled).toBe(false);
+    setState({ selectedCount: base.selectedCount, contextMenu: base.contextMenu });
+  });
+
   it('Esc 关闭菜单（真实 close 链路翻 store）', () => {
     const base = useSpinthStore.getState();
     bindBoard({
