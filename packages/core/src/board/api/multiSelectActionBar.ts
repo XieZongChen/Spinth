@@ -21,7 +21,7 @@ type WidgetType = string;
 const SHAPE_SET = new Set(['SHAPE', 'FRAME']);
 const TEXT_CAPABLE = new Set(['SHAPE', 'STICKY', 'TEXT', 'LINE']);
 
-const FONT_DEFAULTS: Record<string, string> = { SHAPE: '14', STICKY: '14', TEXT: '14', LINE: '14' };
+const FONT_DEFAULTS: Record<string, string> = { SHAPE: '16', STICKY: '15', TEXT: '16', LINE: '12' };
 
 function sameValue(values: string[]): string {
   if (values.length === 0) return '';
@@ -44,19 +44,35 @@ function fieldValues(
     const data = modelData(host, id);
     if (!data) return [];
     const raw = data[field];
-    out.push(typeof raw === 'string' ? raw : fallback(String(data.type), data));
+    out.push(
+      typeof raw === 'string' || typeof raw === 'number'
+        ? String(raw)
+        : fallback(String(data.type), data),
+    );
   }
   return out;
 }
 
 function colorValues(ids: string[], host: IActionBarHost): string[] {
-  return fieldValues(ids, host, 'color', (type, data) => {
-    if (type === 'STICKY') return '#fff3b0';
-    if (type === 'SHAPE' || type === 'FRAME') {
-      return data.fill === 'none' ? 'none' : '#e8f0fb';
+  const out: string[] = [];
+  for (const id of ids) {
+    const data = modelData(host, id);
+    if (!data) return [];
+    const type = String(data.type);
+    // 无填充优先于残留 color：SHAPE/FRAME 切无填充后 data.color 仍保留旧 hex
+    if ((type === 'SHAPE' || type === 'FRAME') && data.fill === 'none') {
+      out.push('none');
+      continue;
     }
-    return '#1f2937';
-  });
+    if (typeof data.color === 'string') {
+      out.push(data.color);
+      continue;
+    }
+    out.push(
+      type === 'STICKY' ? '#fff3b0' : type === 'SHAPE' || type === 'FRAME' ? '#e8f0fb' : '#1f2937',
+    );
+  }
+  return out;
 }
 
 function colorItem(

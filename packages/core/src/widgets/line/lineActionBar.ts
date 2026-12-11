@@ -47,7 +47,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'startArrow',
-      group: 'form',
+      group: 'style',
       kind: 'popover',
       label: '起点箭头',
       value: String(data.startArrow ?? 'none'),
@@ -55,7 +55,7 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
     },
     {
       id: 'endArrow',
-      group: 'form',
+      group: 'style',
       kind: 'popover',
       label: '终点箭头',
       value: String(data.endArrow ?? 'arrow'),

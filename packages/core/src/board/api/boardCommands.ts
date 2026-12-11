@@ -210,6 +210,13 @@ export class BoardCommands {
       this.ctx.treeService.deleteFocused();
       return;
     }
+    // 编辑态删图元：先 discard 退会话（detach 编辑器 / 清 richFormatState$），
+    // 否则删掉模型后 TipTap 仍挂在画布上成为僵尸编辑器。
+    const ids = this.ctx.selector?.selected$.value ?? [];
+    const editingId = this.ctx.editingService?.editingWidgetId;
+    if (editingId && ids.includes(editingId)) {
+      this.ctx.editingService?.exitActive({ discard: true });
+    }
     this.ctx.selector?.removeSelected();
   }
 

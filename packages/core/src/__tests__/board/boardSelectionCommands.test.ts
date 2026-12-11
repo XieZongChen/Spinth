@@ -13,14 +13,12 @@ function makeSdk(editable = true) {
   const vms: Array<{ id: string }> = [];
   w.viewport = { editable$: new BehaviorSubject(editable) };
   w.vmEngine = { getAllVms: () => vms };
-  w.selector = {
-    setSelected,
-    selected$: new BehaviorSubject<string[]>([]),
-    removeSelected: vi.fn(),
-  };
+  const selected$ = new BehaviorSubject<string[]>([]);
+  const removeSelected = vi.fn();
+  w.selector = { setSelected, selected$, removeSelected };
   w.duplicate = { duplicateSelected, reset };
   w.history = { undo: vi.fn(), redo: vi.fn() };
-  return { sdk, setSelected, duplicateSelected, reset, vms };
+  return { sdk, setSelected, selected$, removeSelected, duplicateSelected, reset, vms };
 }
 
 describe('BoardCommands 全选/复写', () => {
@@ -46,6 +44,27 @@ describe('BoardCommands 全选/复写', () => {
     const h = makeSdk();
     expect(h.sdk.duplicateSelected()).toEqual(['copy-1']);
     expect(h.duplicateSelected).toHaveBeenCalledTimes(1);
+  });
+
+  it('编辑态删除：先 discard 退会话再删选中；非编辑目标不触发', () => {
+    const h = makeSdk();
+    const exitActive = vi.fn();
+    const w = h.sdk as unknown as Record<string, unknown>;
+    w.editingService = { editingWidgetId: 'w1', exitActive };
+    h.selected$.next(['w1']);
+
+    h.sdk.removeSelected();
+
+    expect(exitActive).toHaveBeenCalledWith({ discard: true });
+    expect(exitActive.mock.invocationCallOrder[0]!).toBeLessThan(
+      h.removeSelected.mock.invocationCallOrder[0]!,
+    );
+    expect(h.removeSelected).toHaveBeenCalledTimes(1);
+
+    h.selected$.next(['other']);
+    h.sdk.removeSelected();
+    expect(exitActive).toHaveBeenCalledTimes(1);
+    expect(h.removeSelected).toHaveBeenCalledTimes(2);
   });
 
   it('撤销/删除等非连拍命令重置智能等距记忆', () => {

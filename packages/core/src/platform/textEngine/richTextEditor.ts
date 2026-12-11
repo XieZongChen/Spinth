@@ -289,6 +289,7 @@ export class RichTextEditor extends Disposable {
 
   /** 回到 preview：DOM 隐藏并失焦 */
   detach(): void {
+    this.formatKey = '';
     this.lastRect = null;
     this.lastMode = null;
     this.dom.style.opacity = '0';

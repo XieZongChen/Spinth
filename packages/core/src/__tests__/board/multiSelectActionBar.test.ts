@@ -61,6 +61,57 @@ describe('buildMultiSelectItems（公共样式交集）', () => {
     expect(mixed.find((i) => i.id === 'fontSize')?.value).toBe('14');
   });
 
+  it('数值字段读取：fontSize/borderWidth 真实值，不同值 Mixed 空串', () => {
+    const host = hostOf({
+      a: shape('a', { fontSize: 24 }),
+      b: shape('b', { fontSize: 24 }),
+      c: shape('c', { fontSize: 12 }),
+      d: shape('d', { borderWidth: 4 }),
+      e: shape('e', { borderWidth: 4 }),
+      f: shape('f', { borderWidth: 1 }),
+    });
+    expect(buildMultiSelectItems(host, ['a', 'b'], 2).find((i) => i.id === 'fontSize')?.value).toBe(
+      '24',
+    );
+    expect(buildMultiSelectItems(host, ['a', 'c'], 2).find((i) => i.id === 'fontSize')?.value).toBe(
+      '',
+    );
+    expect(
+      buildMultiSelectItems(host, ['d', 'e'], 2).find((i) => i.id === 'borderWidth')?.value,
+    ).toBe('4');
+    expect(
+      buildMultiSelectItems(host, ['d', 'f'], 2).find((i) => i.id === 'borderWidth')?.value,
+    ).toBe('');
+  });
+
+  it('无填充优先于残留 color：全 none → none，实心+无填充 → Mixed', () => {
+    const host = hostOf({
+      n1: shape('n1', { fill: 'none', color: '#e8f0fb' }),
+      n2: shape('n2', { fill: 'none', color: '#e8f0fb' }),
+      solid: shape('solid'),
+    });
+    expect(buildMultiSelectItems(host, ['n1', 'n2'], 2).find((i) => i.id === 'color')?.value).toBe(
+      'none',
+    );
+    expect(
+      buildMultiSelectItems(host, ['n1', 'solid'], 2).find((i) => i.id === 'color')?.value,
+    ).toBe('');
+  });
+
+  it('缺省字号回落控件真实默认：SHAPE+TEXT 16、SHAPE+STICKY Mixed', () => {
+    const host = hostOf({
+      s: { type: 'SHAPE', color: '#e8f0fb', fill: 'solid' },
+      t: { type: 'TEXT', color: '#1f2937' },
+      st: { type: 'STICKY', color: '#fff3b0' },
+    });
+    expect(buildMultiSelectItems(host, ['s', 't'], 2).find((i) => i.id === 'fontSize')?.value).toBe(
+      '16',
+    );
+    expect(
+      buildMultiSelectItems(host, ['s', 'st'], 2).find((i) => i.id === 'fontSize')?.value,
+    ).toBe('');
+  });
+
   it('Mixed 公共值回空串；2 选分布禁用、1 参与体整项禁用', () => {
     const host = hostOf({ a: sticky('a', '#fff3b0'), b: sticky('b', '#ffd6e7') });
     const items = buildMultiSelectItems(host, ['a', 'b'], 2);
