@@ -73,7 +73,7 @@ export function close(a: number, b: number, tol = 0.1): boolean {
 }
 
 export async function createRect(page: Page, cx: number, cy: number): Promise<void> {
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(cx - 60, cy - 40);
   await page.mouse.down();
   await page.mouse.move(cx + 60, cy + 40, { steps: 3 });
@@ -97,7 +97,22 @@ export async function marquee(
 }
 
 export async function clickBar(page: Page, label: string): Promise<void> {
-  await page.locator(`[data-spinth-action-bar] button[aria-label="${label}"]`).click();
+  const viaPanel = [
+    '左对齐',
+    '水平居中对齐',
+    '右对齐',
+    '顶对齐',
+    '垂直居中对齐',
+    '底对齐',
+    '横向分布',
+    '纵向分布',
+  ];
+  if (viaPanel.includes(label)) {
+    await page.locator('[data-spinth-action-bar] button[aria-label="对齐与分布"]').click();
+    await page.locator(`[data-spinth-popover-panel] button[aria-label="${label}"]`).click();
+  } else {
+    await page.locator(`[data-spinth-action-bar] button[aria-label="${label}"]`).click();
+  }
   await page.waitForTimeout(300); // 事务 + 观察者（锚定线重路由）沉降
 }
 

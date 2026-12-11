@@ -218,7 +218,7 @@ test('键盘可达性：聚焦工具栏按钮时 Enter/Space 激活按钮、Tab 
   expect(await cursorOf()).toBe('cursor');
 
   // 聚焦矩形工具按钮 → Enter 应激活（修复前：enter 绑定脑图同级被 preventDefault 吞）
-  const shapeBtn = page.getByRole('button', { name: /矩形/ });
+  const shapeBtn = page.getByRole('button', { name: '图形 (R)' });
   await shapeBtn.focus();
   await expect(shapeBtn).toBeFocused(); // 图标钮 textContent 空、名来自 tooltip——原生断言，不读 DOM 属性
   await page.keyboard.press('Enter');

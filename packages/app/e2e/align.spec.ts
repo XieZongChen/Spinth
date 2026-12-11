@@ -63,12 +63,13 @@ test('横向分布：相邻间隙相等、两端不动；3 选时分布键可用
   await waitForSynced(page);
   const before = await createAndSelectThree(page);
 
-  // 3 选：分布键可用（恰 2 选才禁用）
+  // 3 选：分布键可用（恰 2 选才禁用）——收在「对齐与分布」面板内
+  const bar = page.locator('[data-spinth-action-bar]');
+  await bar.locator('button[aria-label="对齐与分布"]').click();
   await expect(
-    page.locator('[data-spinth-action-bar] button[aria-label="横向分布"]'),
+    page.locator('[data-spinth-popover-panel] button[aria-label="横向分布"]'),
   ).toBeEnabled();
-
-  await clickBar(page, '横向分布');
+  await page.locator('[data-spinth-popover-panel] button[aria-label="横向分布"]').click();
 
   const rects = shapesOf(await probe(page));
   // 两端不动（首块 x=390 本就最小、末块 920 最大）
@@ -81,8 +82,9 @@ test('横向分布：相邻间隙相等、两端不动；3 选时分布键可用
   expect(close(gap2, 145)).toBe(true);
   expect(close(gap1, gap2, 0.05)).toBe(true);
   // 纵向分布键同理可用（结构断言，不再重复几何用例）
+  await bar.locator('button[aria-label="对齐与分布"]').click();
   await expect(
-    page.locator('[data-spinth-action-bar] button[aria-label="纵向分布"]'),
+    page.locator('[data-spinth-popover-panel] button[aria-label="纵向分布"]'),
   ).toBeEnabled();
 });
 
@@ -111,24 +113,25 @@ test('可用性：2 选时分布两键禁用、对齐六键可用；单选无对
     .locator('button[aria-label]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   expect(labels).toEqual([
-    '左对齐',
-    '水平居中对齐',
-    '右对齐',
-    '顶对齐',
-    '垂直居中对齐',
-    '底对齐',
-    '横向分布',
-    '纵向分布',
+    '对齐与分布',
     '编组',
+    '填充色',
+    '边框线型',
+    '边框色',
+    '边框宽',
+    '字号',
+    '文字色',
     '导出 PNG',
     '删除',
   ]);
   // 组切换单钮（docs/03-render-and-interaction/selection-and-transform.md）：两散件态显示「编组」且可用
   await expect(bar.locator('button[aria-label="编组"]')).toBeEnabled();
-  await expect(bar.locator('button[aria-label="横向分布"]')).toBeDisabled();
-  await expect(bar.locator('button[aria-label="纵向分布"]')).toBeDisabled();
-  await expect(bar.locator('button[aria-label="左对齐"]')).toBeEnabled();
-  await expect(bar.locator('button[aria-label="底对齐"]')).toBeEnabled();
+  await bar.locator('button[aria-label="对齐与分布"]').click();
+  const alignPanel = page.locator('[data-spinth-popover-panel]');
+  await expect(alignPanel.locator('button[aria-label="横向分布"]')).toBeDisabled();
+  await expect(alignPanel.locator('button[aria-label="纵向分布"]')).toBeDisabled();
+  await expect(alignPanel.locator('button[aria-label="左对齐"]')).toBeEnabled();
+  await expect(alignPanel.locator('button[aria-label="底对齐"]')).toBeEnabled();
 });
 
 test('自由线参与：左对齐后线 points 平移到目标（y 不动）', async ({ page }) => {

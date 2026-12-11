@@ -60,12 +60,12 @@ function rectsOf(p: IProbe): RectSnap[] {
 
 /** 建两个错位的矩形并框选（覆盖 R 工具创建即回 cursor 的口径） */
 async function createAndSelectTwoRects(page: Page): Promise<RectSnap[]> {
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(400, 300);
   await page.mouse.down();
   await page.mouse.move(480, 360, { steps: 3 });
   await page.mouse.up();
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(600, 400);
   await page.mouse.down();
   await page.mouse.move(680, 460, { steps: 3 });
@@ -146,7 +146,7 @@ test('剪切：原控件移除 + 粘贴以新 id 恢复', async ({ page }) => {
   const docId = `e2e-clip-cut-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(400, 300);
   await page.mouse.down();
   await page.mouse.move(520, 380, { steps: 3 });
@@ -175,12 +175,12 @@ test('连线引用修正：同批复制的矩形 → 粘贴线指向新 id；批
   const docId = `e2e-clip-line-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(400, 300);
   await page.mouse.down();
   await page.mouse.move(520, 380, { steps: 3 });
   await page.mouse.up();
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(700, 300);
   await page.mouse.down();
   await page.mouse.move(820, 380, { steps: 3 });
@@ -239,7 +239,7 @@ test('右键菜单：元素菜单就地选中、粘贴守卫（无缓冲禁用�
   const docId = `e2e-ctx-menu-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await ready(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(400, 300);
   await page.mouse.down();
   await page.mouse.move(520, 380, { steps: 3 });

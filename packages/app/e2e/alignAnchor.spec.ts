@@ -57,9 +57,7 @@ test('锚定线跟随宿主：对齐后自动重路由，undo 一步形状与线
   const selLine = await probe(page);
   expect(selLine.selectedIds).toHaveLength(2); // {A, 锚定线}
   const bar1 = page.locator('[data-spinth-action-bar]');
-  await expect(bar1.locator('button[aria-label="左对齐"]')).toBeDisabled();
-  await expect(bar1.locator('button[aria-label="底对齐"]')).toBeDisabled();
-  await expect(bar1.locator('button[aria-label="横向分布"]')).toBeDisabled();
+  await expect(bar1.locator('button[aria-label="对齐与分布"]')).toBeDisabled();
 
   // shift 点选 A、B（避开线——线不在选中集，锚定线不参与对齐、由宿主移动带动）。
   // 先点空白清选区：A 在 {A,线} 选中集内，直接普通点 A 会走「单击已选中 → 进编辑」

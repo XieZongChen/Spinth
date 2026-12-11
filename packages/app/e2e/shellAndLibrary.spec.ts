@@ -86,8 +86,19 @@ test('D / 图表库搜索 → BPMN 网关并可创建', async ({ page }) => {
   await page.keyboard.press('d');
   const panel = page.locator('#spinth-diagram-library');
   await expect(panel).toBeVisible();
+  const groups = panel.locator('button[aria-expanded]');
+  await expect(groups).toHaveCount(7);
+  for (const expanded of await groups.evaluateAll((els) =>
+    els.map((el) => el.getAttribute('aria-expanded')),
+  )) {
+    expect(expanded).toBe('false');
+  }
   const search = panel.locator('input[aria-label="搜索图元"]');
   await search.fill('网关');
+  await expect(panel.getByRole('button', { name: /BPMN 2\.0/ })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
   await expect(panel.getByRole('button', { name: '排他网关' })).toBeVisible();
   await expect(panel.getByRole('button', { name: '并行网关' })).toBeVisible();
   await panel.getByRole('button', { name: '排他网关' }).click();
@@ -108,6 +119,7 @@ test('图表库不抢搜索焦点；Esc 分层关闭', async ({ page }) => {
   const panel = page.locator('#spinth-diagram-library');
   await expect(panel).toBeVisible();
   const search = panel.locator('input[aria-label="搜索图元"]');
+  await panel.getByRole('button', { name: /BPMN 2\.0/ }).click();
   await panel.getByRole('button', { name: '排他网关' }).click();
   await page.mouse.click(760, 320);
   await expect.poll(async () => (await debugState(page)).modelCount).toBeGreaterThan(0);

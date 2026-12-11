@@ -92,7 +92,7 @@ export async function lineProbe(page: Page): Promise<ILineProbe> {
 export async function createTwoRects(
   page: Page,
 ): Promise<{ a: { x: number; y: number }; b: { x: number; y: number } }> {
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(400, 300);
   await page.mouse.down();
   await page.mouse.move(520, 380, { steps: 4 });
@@ -107,7 +107,7 @@ export async function createTwoRects(
 
 /** 建一个矩形，返回中心屏幕坐标 */
 export async function createRect(page: Page, cx: number, cy: number): Promise<void> {
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(cx - 60, cy - 40);
   await page.mouse.down();
   await page.mouse.move(cx + 60, cy + 40, { steps: 3 });

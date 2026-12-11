@@ -75,7 +75,7 @@ test('可创建工具统一幽灵：矩形工具激活即跟随（脑图同款 D
   const docId = `e2e-ghost-shape-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(500, 300);
   await page.waitForTimeout(150);
   await expect(page.locator('[data-spinth-tool-ghost="shape"]')).toBeVisible();
@@ -106,7 +106,7 @@ test('画布元素被替换后幽灵自恢复（rect 缓存失检兜底）', asy
   const docId = `e2e-ghost-requery-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(500, 300);
   await page.waitForTimeout(120);
   expect((await ghostPos(page, 'shape')).opacity).toBe('0.6');
@@ -136,7 +136,7 @@ test('幽灵 rect 失效通道①：scroll 捕获重读（transform 缩画布—
   const docId = `e2e-ghost-scroll-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(500, 300);
   await page.waitForTimeout(120);
   expect((await ghostPos(page, 'shape')).opacity).toBe('0.6');
@@ -162,7 +162,7 @@ test('幽灵 rect 失效通道②：ResizeObserver（CSS 改尺寸——无 scro
   const docId = `e2e-ghost-ro-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(500, 300);
   await page.waitForTimeout(120);
   expect((await ghostPos(page, 'shape')).opacity).toBe('0.6');

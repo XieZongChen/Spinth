@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test';
+import { waitForSynced } from './helpers/boardE2e';
+
+/** Batch 5：ActionBar 内联富文本格式条 + 多选公共样式批量写回/一步撤销。 */
+
+test('内联富文本：点格式条不退出编辑，B/I/U/S/列表落 HTML 并保留选区', async ({ page }) => {
+  await page.goto(`/?doc=e2e-rich-${Date.now()}`);
+  await waitForSynced(page);
+  await page.keyboard.press('t');
+  const canvas = page.locator('canvas').first();
+  await canvas.click({ position: { x: 620, y: 320 } });
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await page.keyboard.type('格式测试');
+
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  const rich = page.locator('[data-spinth-rich-controls]');
+  await expect(rich).toBeVisible();
+  await rich.getByRole('button', { name: '加粗' }).click();
+  await expect(editor).toHaveCSS('opacity', '1');
+  await expect(rich.getByRole('button', { name: '加粗' })).toHaveAttribute('aria-pressed', 'true');
+  await rich.getByRole('button', { name: '斜体' }).click();
+  await rich.getByRole('button', { name: '下划线' }).click();
+  await rich.getByRole('button', { name: '删除线' }).click();
+  const html = await editor.innerHTML();
+  expect(html).toContain('<strong>');
+  expect(html).toContain('<em>');
+  expect(html).toContain('<u>');
+  expect(html).toContain('<s>');
+  await rich.getByRole('button', { name: '无序列表' }).click();
+  expect(await editor.innerHTML()).toContain('<ul>');
+
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+});
+
+test('多选 3 便签统一改色 + 一次 undo 全部还原', async ({ page }) => {
+  await page.goto(`/?doc=e2e-multi-style-${Date.now()}`);
+  await waitForSynced(page);
+  const canvas = page.locator('canvas').first();
+  for (const x of [420, 600, 780]) {
+    await page.keyboard.press('s');
+    await canvas.click({ position: { x, y: 300 } });
+  }
+  await page.keyboard.press('v');
+  await page.locator('#stage-container').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  const bar = page.locator('[data-spinth-action-bar]');
+  await expect(bar).toBeVisible();
+  const trigger = bar.getByRole('button', { name: '便签色' });
+  await trigger.click();
+  const panel = page.locator('[data-spinth-popover-panel]');
+  await expect(panel).toBeVisible();
+  const option = panel.locator('button[role="menuitemradio"]').nth(1);
+  const chosen = await option.locator('span').getAttribute('style');
+  await option.click();
+
+  const colors = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as {
+          __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
+        }
+      ).__spinthDebug.__debug.vmStates
+        .filter((v) => v.type === 'STICKY')
+        .map((v) => String(v.color)),
+    );
+  await expect.poll(async () => (await colors()).length).toBe(3);
+  await expect.poll(async () => new Set(await colors()).size).toBe(1);
+  expect(chosen).toBeTruthy();
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => new Set(await colors())).toEqual(new Set(['#fff3b0']));
+});

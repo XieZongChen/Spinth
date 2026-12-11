@@ -103,7 +103,7 @@ function shapeById(p: IProbe, id: string): ShapeSnap {
 }
 
 async function createRect(page: Page, cx: number, cy: number): Promise<ShapeSnap> {
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(cx - 60, cy - 40);
   await page.mouse.down();
   await page.mouse.move(cx + 60, cy + 40, { steps: 3 });

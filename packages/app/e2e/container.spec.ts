@@ -153,7 +153,7 @@ test.beforeEach(async ({ page }) => {
 test('C-2 创建即归属：容器内画形状 → parentId 落库；容器外画不归属', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
   // 容器内画矩形（真实工具路径：草稿建立即触发 adoptOnCreate）
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR); // 世界 150,150
   await page.mouse.down();
   await page.mouse.move(260, 260 + TOP_BAR, { steps: 6 }); // 世界 260,260
@@ -164,7 +164,7 @@ test('C-2 创建即归属：容器内画形状 → parentId 落库；容器外�
   expect(inside!.parentId).toBe(frame.id);
 
   // 容器外画矩形：无 parentId
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(700, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(790, 240 + TOP_BAR, { steps: 5 });
@@ -218,7 +218,7 @@ test('C-3 拖动带子：容器位移 = 子位移；undo 一步全回', async ({
 test('C-4 拖出脱离：完全离开清父；相交不全含保持', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
   // 容器内画子形状（创建即归属）
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -241,7 +241,7 @@ test('C-4 拖出脱离：完全离开清父；相交不全含保持', async ({ p
 
 test('C-5 拖入归属：外部形状完全拖进 → parentId 写入', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(700, 120 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(760, 180 + TOP_BAR, { steps: 4 });
@@ -258,7 +258,7 @@ test('C-5 拖入归属：外部形状完全拖进 → parentId 写入', async ({
 
 test('C-6 删除级联：删容器连子删；undo 一步全回（含 parentId）', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -282,7 +282,7 @@ test('C-6 删除级联：删容器连子删；undo 一步全回（含 parentId�
 
 test('C-7 缩放不缩放子：拖角外扩只改容器 rect，子元素逐值不变', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -322,7 +322,7 @@ test('C-7 缩放不缩放子：拖角外扩只改容器 rect，子元素逐值�
 
 test('C-10 容器在子之下：置顶后点子元素命中子元素 + zOrder 断言', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -407,7 +407,7 @@ async function fireClipboard(page: Page, kind: 'copy' | 'paste', plain?: string)
 
 test('C-8 复制粘贴：带子快照、parentId 桶映射指向新容器；拖新容器原件不动', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -621,7 +621,7 @@ test('C-12 项目文件往返：容器/标题/parentId/headerSide 全部恢复',
       headerSide: 'left',
     },
   ]);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -760,7 +760,7 @@ test('C-14 恢复保真：框外子随容器删除后 undo 仍归属且无幻影
 }) => {
   // ── 场景 A：缩小容器 → 子元素完全在父框外、却仍持有 parentId ──
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -794,7 +794,7 @@ test('C-14 恢复保真：框外子随容器删除后 undo 仍归属且无幻影
   await expect.poll(async () => Math.abs((await framesOf(page))[0]!.x - 100) < 0.01).toBe(true);
 
   // ── 场景 B：先画形状、后画容器（建容器不收养）——形状是顶层件 ──
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(700, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(760, 210 + TOP_BAR, { steps: 4 });
@@ -822,7 +822,7 @@ test('C-15 粘贴保真与落点归属：复制「容器 + 框外子」→ 副�
   page,
 }) => {
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });
@@ -945,7 +945,7 @@ test('C-16 粘贴层级：子先于容器入批（选区序 [子, 容器]）→ 
   // 生成（更高）——白底容器会盖住子。§4.7 钳制必须同时落到文档（model）与
   // 渲染（root.zOrder）：批内写入对刚建 vm 的观察者不可见，只写文档不生效
   const frame = await addFrame(page, 100, 100, 400, 300);
-  await page.getByRole('button', { name: /矩形/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(150, 150 + TOP_BAR);
   await page.mouse.down();
   await page.mouse.move(210, 210 + TOP_BAR, { steps: 4 });

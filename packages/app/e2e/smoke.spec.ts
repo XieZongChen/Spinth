@@ -178,7 +178,7 @@ test('1.22 只读态 UI：updateEditable(false) → 徽标 + 写面禁用 + 运�
   await expect(page.getByRole('button', { name: '撤销 (Cmd+Z)' })).toBeDisabled();
   await expect(page.getByRole('button', { name: '重做 (Shift+Cmd+Z)' })).toBeDisabled();
   await expect(page.getByRole('button', { name: '删除选中 (Delete)' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /矩形/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '图形 (R)' })).toBeDisabled();
   await expect(page.getByRole('button', { name: /选择/ })).toBeEnabled(); // 读类工具不受限
 
   // 降级序列的工具复位（D4 ②）：可写 → 切到写工具（shape）→ 再降级 → 工具落回 cursor
