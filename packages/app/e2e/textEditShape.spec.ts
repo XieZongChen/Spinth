@@ -5,7 +5,7 @@ import { textOf, centerOf } from './helpers/textProbeE2e';
 import { barPick } from './helpers/widgetProbeE2e';
 import { probe, setShapeRotation } from './helpers/rotateE2e';
 
-test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：两击进编辑 → 落库 → 字号档 → 空文本形状保留', async ({
+test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：双击/Enter 进编辑 → 落库 → 字号档 → 空文本形状保留', async ({
   page,
 }) => {
   const docId = `e2e-shape-text-${Date.now()}`;
@@ -27,7 +27,7 @@ test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md
   await page.mouse.up();
   await expect.poll(mc, { timeout: 5_000 }).toBe(1);
 
-  // 两次单击进编辑（第一击选中、第二击 onActivate → textService.enterEdit）。
+  // 单击选中不弹编辑；Enter（或双击）进编辑。
   // 并发负载时敏加固：poll 选中态就绪再第二击（固定 300ms 间隔下首击处理
   // 未落即发第二击 = flaky 根因）+ 拉开间隔避免组成原生 dblclick——STICKY 同款
   const selectedIds = () =>
@@ -40,7 +40,8 @@ test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md
   await page.mouse.click(c.x, c.y);
   await expect.poll(async () => (await selectedIds()).length, { timeout: 5_000 }).toBe(1);
   await page.waitForTimeout(300);
-  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
 
@@ -125,7 +126,8 @@ test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md
     )
     .toBe('rect');
   await page.waitForTimeout(300);
-  await page.mouse.click(c2.x, c2.y);
+  await page.locator('#stage-container').focus();
+  await page.keyboard.press('Enter');
   await expect(editor).toHaveCSS('opacity', '1');
   // 内容就位再全选清空。editor.click() 重聚焦是关键：进编辑发生在 mouse.click
   // 的 up 处理内，浏览器 click 默认动作随后把 focus 抢回 canvas（blur/pointerdown
@@ -172,7 +174,8 @@ test('SHAPE 图形类型四态补全（docs/04-widgets-and-diagrams/widget-syste
   await page.mouse.click(c.x, c.y);
   await expect.poll(async () => (await selectedIds()).length, { timeout: 5_000 }).toBe(1);
   await page.waitForTimeout(300);
-  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
   await page.keyboard.type('图形标题');
@@ -304,7 +307,8 @@ test('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）�
   await page.mouse.click(c.x, c.y);
   await expect.poll(async () => (await selectedIds()).length, { timeout: 5_000 }).toBe(1);
   await page.waitForTimeout(300);
-  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
   const LONG = '一二三四五六七八九十'.repeat(4);
@@ -362,8 +366,8 @@ test('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）�
   await expect.poll(async () => (await shapeState()).height, { timeout: 5_000 }).toBe(110);
   expect((await shapeState()).autoHeight).toBe(false);
 
-  // 再进编辑（resize 后已选中——单击即激活）粘长文：高度保持手动值不撑
-  await page.mouse.click(c.x, c.y);
+  // 再进编辑（resize 后已选中——Enter 进编辑）粘长文：高度保持手动值不撑
+  await page.keyboard.press('Enter');
   await expect(editor).toHaveCSS('opacity', '1');
   await editor.evaluate((el, t) => {
     const dt = new DataTransfer();
@@ -413,7 +417,7 @@ test('1.7 旋转件测高同源：45° SHAPE 两次编辑提交高度稳定（�
   // 45° 旋转件两次提交同一段文字：测高须走局部尺寸同源——若误用 AABB 宽度
   // 测高，每次提交会把高度越撑越大（正反馈膨胀）
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
-  await page.mouse.click(580, 380); // 二次点击进编辑
+  await page.mouse.dblclick(580, 380); // 双击进编辑
   await expect(editor).toHaveCSS('opacity', '1');
   await page.keyboard.insertText('一二三四五六七八九十');
   await page.keyboard.press('Escape');
@@ -421,7 +425,7 @@ test('1.7 旋转件测高同源：45° SHAPE 两次编辑提交高度稳定（�
   const h1 = (await shapeState()).height;
   await page.mouse.click(580, 380);
   await page.waitForTimeout(200);
-  await page.mouse.click(580, 380);
+  await page.keyboard.press('Enter');
   await expect(editor).toHaveCSS('opacity', '1');
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText('一二三四五六七八九十');
@@ -453,7 +457,8 @@ test('SHAPE 编辑器字色随填充自适应（docs/04-widgets-and-diagrams/flo
   const c = await centerOf(page, 'SHAPE');
   await page.mouse.click(c.x, c.y);
   await page.waitForTimeout(300);
-  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
   await expect(editor).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -503,7 +508,8 @@ test('SHAPE 无填充编辑器字色随主题（dark → #ededf2，docs/04-widge
   const c = await centerOf(page, 'SHAPE');
   await page.mouse.click(c.x, c.y);
   await page.waitForTimeout(300);
-  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
   await expect(editor).toHaveCSS('color', 'rgb(237, 237, 242)');

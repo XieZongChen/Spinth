@@ -80,7 +80,7 @@ test('形状工具单击滑移 < 10px：按单击落默认 120×80、以按下�
   expect(s.selectedIds).toEqual([]);
 });
 
-test('便签工具单击滑移（单轴 < 24px）：按单击落默认 180×180、以按下点为中心、工具保持', async ({
+test('便签工具单击滑移（单轴 < 24px）：默认 180×180、回 cursor、选中并直入编辑', async ({
   page,
 }) => {
   await openBoardDoc(page, `e2e-click-slip-sticky-${Date.now()}`);
@@ -95,6 +95,8 @@ test('便签工具单击滑移（单轴 < 24px）：按单击落默认 180×180�
       { x: 410, y: 216, width: 180, height: 180 }, // 中心 = 按下点 (500,306)
     ]);
   const s = await snapshot(page, 'STICKY');
-  expect(s.mode).toBe('sticky');
-  expect(s.selectedIds).toEqual([]);
+  expect(s.mode).toBe('cursor');
+  expect(s.selectedIds).toHaveLength(1);
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
 });

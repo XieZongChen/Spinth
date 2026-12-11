@@ -98,8 +98,37 @@ test('程序化切工具（指针静止）：幽灵立即按指针位置就位�
   });
   const pos = await ghostPos(page, 'shape');
   expect(pos.opacity).toBe('0.6');
-  expect(Math.abs(pos.x - (500 + 14))).toBeLessThanOrEqual(2);
-  expect(Math.abs(pos.y - (300 + 14))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.x - (500 - 60))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.y - (300 - 40))).toBeLessThanOrEqual(2);
+});
+
+test('1:1 幽灵随 pageScale 缩放并触发 28px 短边下限', async ({ page }) => {
+  const docId = `e2e-ghost-scale-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  await page.getByRole('button', { name: '图形 (R)' }).click();
+  await page.mouse.move(500, 300);
+  const ghost = page.locator('[data-spinth-tool-ghost="shape"]');
+  await expect(ghost).toHaveAttribute('data-spinth-ghost-kind', 'outline');
+  const setScale = (v: number) =>
+    page.evaluate((s) => {
+      (
+        window as unknown as {
+          __spinth: { setPageScale: (v: number, f?: unknown, i?: boolean) => void };
+        }
+      ).__spinth.setPageScale(s, undefined, true);
+    }, v);
+  const size = async () => {
+    const b = (await ghost.boundingBox())!;
+    return { width: Math.round(b.width), height: Math.round(b.height) };
+  };
+  await expect.poll(size).toEqual({ width: 120, height: 80 });
+  await setScale(2);
+  await expect.poll(size).toEqual({ width: 240, height: 160 });
+  await setScale(0.5);
+  await expect.poll(size).toEqual({ width: 60, height: 40 });
+  await setScale(0.1);
+  await expect.poll(size).toEqual({ width: 42, height: 28 });
 });
 
 test('画布元素被替换后幽灵自恢复（rect 缓存失检兜底）', async ({ page }) => {
@@ -126,8 +155,8 @@ test('画布元素被替换后幽灵自恢复（rect 缓存失检兜底）', asy
   await page.waitForTimeout(120);
   const pos = await ghostPos(page, 'shape');
   expect(pos.opacity).toBe('0.6');
-  expect(Math.abs(pos.x - (640 + 14))).toBeLessThanOrEqual(2);
-  expect(Math.abs(pos.y - (360 + 14))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.x - (640 - 60))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.y - (360 - 40))).toBeLessThanOrEqual(2);
 });
 
 test('幽灵 rect 失效通道①：scroll 捕获重读（transform 缩画布——不触发 RO/resize）', async ({
@@ -197,6 +226,6 @@ test('幽灵 coalesced 空列表回退 + 指针从未移动时不现身', async 
   });
   const pos = await ghostPos(page, 'shape');
   expect(pos.opacity).toBe('0.6');
-  expect(Math.abs(pos.x - (700 + 14))).toBeLessThanOrEqual(2);
-  expect(Math.abs(pos.y - (400 + 14))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.x - (700 - 60))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.y - (400 - 40))).toBeLessThanOrEqual(2);
 });

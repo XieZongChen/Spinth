@@ -24,7 +24,7 @@ test('SHAPE ActionBar：填充色 + 边框三态落库', async ({ page }) => {
       .first()
       .click();
   };
-  await pick('填充色', '#d1fae5');
+  await pick('填充色', '薄荷绿');
   await expect
     .poll(async () => (await probe(page)).shapes[0]!.color, { timeout: 5000 })
     .toBe('#d1fae5');

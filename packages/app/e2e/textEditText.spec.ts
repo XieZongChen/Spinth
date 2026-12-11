@@ -22,9 +22,11 @@ test('TEXT：工具创建即进编辑 → 输入 Esc 退出落库 → 重进编�
     .poll(async () => await textOf(page, 'TEXT'), { timeout: 5_000 })
     .toContain('spinth 文字');
 
-  // 重进（单击已选中）：内容一致
+  // 单击已选中不弹编辑；Enter 重进，内容一致
   const c = await centerOf(page, 'TEXT');
   await page.mouse.click(c.x, c.y);
+  await expect(editor).toHaveCount(0);
+  await page.keyboard.press('Enter');
   await expect(editor).toHaveCSS('opacity', '1');
   await expect(editor).toContainText('spinth 文字');
 });
@@ -57,7 +59,7 @@ test('TEXT：空文本点外退出 = 删除控件（docs/03-render-and-interacti
     .toBe(0);
 });
 
-test('STICKY：单击已选中进编辑 → 输入点外退出落库', async ({ page }) => {
+test('STICKY：单击放置直入编辑 → 输入点外退出落库', async ({ page }) => {
   const docId = `e2e-sticky-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
@@ -77,13 +79,7 @@ test('STICKY：单击已选中进编辑 → 输入点外退出落库', async ({ 
     )
     .toBe(1);
 
-  // sticky 工具创建后不回 cursor（支持连击创建）——先回选择态；两次单击进编辑
-  // （第一击选中、第二击已选中 → onActivate；间隔拉开避免组成原生 dblclick）
-  await page.keyboard.press('v');
-  const c = await centerOf(page, 'STICKY');
-  await page.mouse.click(c.x, c.y);
-  await page.waitForTimeout(300);
-  await page.mouse.click(c.x, c.y);
+  // 单击放置即回 cursor、选中并直接进编辑
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
 
@@ -99,7 +95,7 @@ test('STICKY 输入→全删→退出：删除不丢失、内容不复活（行�
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
 
-  // 拖建便签 → 单击已选中进编辑
+  // 拖建便签 → Enter 进编辑
   await page.keyboard.press('s');
   const canvas = page.locator('canvas').first();
   await canvas.hover({ position: { x: 500, y: 300 } });
@@ -118,8 +114,7 @@ test('STICKY 输入→全删→退出：删除不丢失、内容不复活（行�
     )
     .toBe(1);
   await page.keyboard.press('v');
-  const c = await centerOf(page, 'STICKY');
-  await page.mouse.click(c.x, c.y);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
 
@@ -177,10 +172,9 @@ test('STICKY 编辑框全盖 + 空内容退出保留（keep）', async ({ page }
   expect(size.w).toBeGreaterThan(40);
   expect(size.h).toBeGreaterThan(40);
 
-  // 创建即选中（拖建回 cursor+选中）→ 单击已选中进编辑（onActivate）
+  // 创建即选中（拖建回 cursor+选中）→ Enter 进编辑
   await page.keyboard.press('v');
-  const c = await centerOf(page, 'STICKY');
-  await page.mouse.click(c.x, c.y);
+  await page.keyboard.press('Enter');
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
   // 同值空 update 不再触发测高（scheduleCommit 过滤）——便签保持用户拖的高度

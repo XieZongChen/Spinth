@@ -52,7 +52,7 @@ test('常驻二级菜单：工具坞点击激活 → 切默认型 → 建件随�
     )
     .toBe('ellipse');
   await expect(flyout.locator('button[aria-checked="true"]')).toHaveAttribute('aria-label', '椭圆');
-  await expect(shapeBtn()).toHaveAccessibleName('椭圆 (R)');
+  await expect(shapeBtn()).toHaveAccessibleName('图形 (R)');
   await expect(flyout).toBeVisible(); // 常驻：点选不收起
 
   // 3. 拖建：新件 shapeType = ellipse（默认型生效）；创建完成回 cursor → 面板随之隐藏
@@ -223,12 +223,9 @@ test('sticky 常驻二级菜单：默认底色切换 + 新便签随色', async (
       ),
     )
     .toBe('#c9e3f7');
-  await page.mouse.click(500, 350); // 单击建便签（sticky 单击 = 默认尺寸创建）
+  await page.mouse.click(500, 350); // 单击建便签（sticky 单击 = 180×180）
   await expect.poll(stickyOf).toBe('#c9e3f7');
-  // 单击创建不回 cursor（基类仅拖拽分支选中新件回 cursor）→ 面板保持；
-  // Escape 取消工具 → 派生隐藏
-  await expect(flyout).toBeVisible();
-  await page.keyboard.press('Escape');
+  // 单击放置即回 cursor/选中/直入编辑，二级菜单随工具退出隐藏
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -239,6 +236,11 @@ test('sticky 常驻二级菜单：默认底色切换 + 新便签随色', async (
     )
     .toBe('cursor');
   await expect(flyout).toBeHidden();
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCSS(
+    'opacity',
+    '1',
+  );
+  await page.keyboard.press('Escape');
 });
 
 test('text 常驻二级菜单：默认字号切换 + 新文本随档（text 型选项）', async ({ page }) => {
@@ -380,7 +382,7 @@ test('形状 20 型：新型切换 + 带字建件内接 + undo（扩展批守卫
   // 2. 选中 → 带字内接（上三角下半中心箱）+ 切「数据库」按型重排 + undo 逐态
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   const c = await centerOf(page, 'SHAPE');
-  await page.mouse.click(c.x, c.y); // 创建即选中回 cursor——单击已选中进编辑
+  await page.mouse.dblclick(c.x, c.y); // 创建即选中回 cursor——双击进编辑
   await expect(editor).toHaveCSS('opacity', '1');
   await page.keyboard.type('数据');
   await page.keyboard.press('Escape');

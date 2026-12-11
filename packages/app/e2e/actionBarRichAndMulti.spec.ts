@@ -92,9 +92,12 @@ test('多选 3 便签统一改色 + 一次 undo 全部还原', async ({ page }) 
   await page.goto(`/?doc=e2e-multi-style-${Date.now()}`);
   await waitForSynced(page);
   const canvas = page.locator('canvas').first();
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   for (const x of [420, 600, 780]) {
     await page.keyboard.press('s');
     await canvas.click({ position: { x, y: 300 } });
+    await expect(editor).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Escape');
   }
   await page.keyboard.press('v');
   await page.locator('#stage-container').click();
