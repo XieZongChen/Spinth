@@ -102,19 +102,26 @@ function makeService() {
     ctrlKey: false,
     raw: { x, y },
   });
-  return { handlers, updates, removed, evt };
+  return { svc, handlers, updates, removed, evt };
 }
 
 describe('LineService 节流 up-flush（docs/03-render-and-interaction/connectors-and-routing.md 边界）', () => {
+  const disposables: LineService[] = [];
+  const createService = () => {
+    const res = makeService();
+    disposables.push(res.svc);
+    return res;
+  };
   beforeEach(() => {
     vi.useFakeTimers();
   });
   afterEach(() => {
+    while (disposables.length > 0) disposables.pop()!.dispose();
     vi.useRealTimers();
   });
 
   it('快速拉线（down→move→up 同一节流窗口内）：终帧 flush 生效，线不被误删', () => {
-    const { handlers, updates, removed, evt } = makeService();
+    const { handlers, updates, removed, evt } = createService();
     handlers.onPointerDown?.(evt(100, 100));
     handlers.onPointerMove?.(evt(400, 300));
     // 不推进 fake timer——up 发生在 34ms 节流窗口内（pendingMove 未应用）
@@ -124,7 +131,7 @@ describe('LineService 节流 up-flush（docs/03-render-and-interaction/connector
   });
 
   it('快速甩尾：up 前最后一次 move 必达（终点不截断）', () => {
-    const { handlers, updates, evt } = makeService();
+    const { handlers, updates, evt } = createService();
     handlers.onPointerDown?.(evt(0, 0));
     handlers.onPointerMove?.(evt(100, 0));
     vi.advanceTimersByTime(40); // 第一帧 trailing 已应用
@@ -136,7 +143,7 @@ describe('LineService 节流 up-flush（docs/03-render-and-interaction/connector
   });
 
   it('down→up 无 move：仍按未拖出删除（既有语义不回退）', () => {
-    const { handlers, removed, evt } = makeService();
+    const { handlers, removed, evt } = createService();
     handlers.onPointerDown?.(evt(50, 50));
     handlers.onPointerUp?.(evt(50, 50));
     expect(removed.length).toBe(1);

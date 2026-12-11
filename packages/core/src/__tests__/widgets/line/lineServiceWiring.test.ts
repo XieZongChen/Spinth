@@ -81,6 +81,7 @@ describe('LineService 装配：drawHandlers 与协作者释放顺序', () => {
     ]) {
       expect(typeof registered?.[key], key).toBe('function');
     }
+    svc.dispose();
   });
 
   it('dispose 按登记序释放协作者：quickAdd → anchorFollow → endpointDragCtl → segTextSlide', () => {

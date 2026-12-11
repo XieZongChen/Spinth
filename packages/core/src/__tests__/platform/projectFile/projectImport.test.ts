@@ -50,9 +50,11 @@ describe('importProject', () => {
       assetCount: 2,
     });
     const deps = makeDeps();
-    // 先把构建期写入的资产清出库，验证导入确实写入
-    for (const ref of built.assetRefs) await deps.assetStore.delete(ref.id);
-    expect(await deps.assetStore.listIds()).toHaveLength(0);
+    // 先把构建期写入的资产清出库，验证导入确实写入（只断言本批 ref 已清除，不假设共享库为空）
+    for (const ref of built.assetRefs) {
+      await deps.assetStore.delete(ref.id);
+      expect(await deps.assetStore.get(ref.id)).toBeNull();
+    }
 
     const result = await importProject(deps, built.blob);
     expect(result.sourceDocId).toBe('src-doc-1');

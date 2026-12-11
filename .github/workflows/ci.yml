@@ -84,9 +84,11 @@ jobs:
         run: node scripts/check-doc-refs.mjs
 
       # 单测与 coverage 合并为一次全量运行（根 vitest.config 全部 projects，含 app-dom）：
-      # 阈值随实测上调（实测 -1.5 向下取一位），低于即红，防覆盖率回退
+      # 阈值随实测上调（实测 -1.5 向下取一位），低于即红，防覆盖率回退。
+      # 文件乱序拦截顺序依赖（docs/06-engineering/testing-and-visual.md §2）：红时取日志头部
+      # seed，本地 `pnpm test --sequence.shuffle.files --sequence.seed=<seed>` 复现
       - name: 单测 + coverage 门禁
-        run: pnpm test:coverage
+        run: pnpm test:coverage --sequence.shuffle.files
 
       # 生产构建门禁（7.2）：tsc 之外的打包链错误
       - name: build
