@@ -85,6 +85,7 @@ interface IDataEngineService {
 - **生命周期冲刷**：`pagehide`、`visibilitychange(hidden)` 与 `dispose()` 触发 best-effort flush。
 - **只读保护**：`writeEnabled === false` 时丢弃新文档 update、跳过 compaction 与旧库迁移写，但允许冲刷此前已进入写缓冲的增量，避免状态滞留（详见 [multi-tab-and-readonly.md](multi-tab-and-readonly.md)）。
 - **无文档级 LRU 淘汰**：单机模式下本地数据库是唯一数据副本，严禁自动删除用户历史文档库。
+- **本地画布管理**：origin 级工具 `listPersistedDocIds()` / `deletePersistedDoc(docId)`（不进 BoardPublicApi）。删除当前文档前须卸载 Board 释放本标签 IDB 连接；其他标签占用时 `onblocked` 明确失败。`localStorage` 的 `spinth.boards.v1` 保存 `{ docId, title, createdAt, updatedAt }`，标题继续镜像旧键 `spinth:title:<docId>`；打开抽屉时与 IndexedDB 枚举对账：补录旧库、清理非当前死记录，`indexedDB.databases()` 不可用时安全回退本地列表。
 
 ## 5. 存储状态与配额可见化（StorageStatusService）
 
