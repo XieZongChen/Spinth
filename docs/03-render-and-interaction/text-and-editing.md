@@ -58,6 +58,8 @@ export interface IEditSessionDescriptor {
 
 - **单会话强互斥**：全局同时至多存在一个编辑会话；新 `begin()` 抢占旧会话或 `exitActive()` 时严格按序执行：`clearTimeout → flush 尾字 → emptyTextPolicy → onExit → 内核 detach`。
 - **节流与即时量框**：内容提交经 `34ms` 节流写 Model；`onFrameChange` 同步上报实时几何框（供 `LINE` 首帧镂空与侧别编辑框二次重取 `getRect` 精确定位）；`TEXT` / `SHAPE` / `COMPARTMENT` 提交后按 `measureDoc` 自动撑高（`autoHeight`，漂移 `> 0.5px` 才写回，手动拉高后关闭）。
+- **内联格式态与选区保活**：html 会话经 `richFormatState$` 发射 `{ widgetId, bold, italic, underline, strike, bulletList }`，ActionBar 格式组消费并以 `toggleRichMark` 写回；格式按钮 `pointerdown/mousedown preventDefault`，编辑器点外退出监听放过整条 `[data-spinth-action-bar]`，点按钮不丢 TipTap 选区。
+- **PIXI marks 保真**：`htmlDoc` 解析 `S/DEL/STRIKE` → span.strike；`measure` 透传且不参与宽度；`docDisplay` 以 `STRIKE_Y_RATIO=0.52` 手绘删除线。顶层 `UL/OL` 的每个直接 `LI` 首段插入 `• ` / `n. ` 前缀，编辑态 DOM 同步恢复 `#spinth-text-layer` 的列表样式。
 
 ### 3.2 双内核与控件覆盖矩阵
 
