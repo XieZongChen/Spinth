@@ -3,7 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
 import { Disposable } from '../../base/disposable';
-import type { IViewportService } from '../../types';
+import type { IRichFormatState, IViewportService, RichMarkKind } from '../../types';
 import { defaultTextColor } from './theme';
 import { CANVAS_FONT_SANS } from '../../common/font';
 
@@ -66,6 +66,8 @@ export interface IRichTextEditorCallbacks {
   onRedo(): void;
   /** Esc / 点击外部退出编辑 */
   onExit(): void;
+  /** html 编辑态格式变化（同值由编辑器短路） */
+  onFormatChange?(state: Omit<IRichFormatState, 'widgetId'>): void;
 }
 
 export class RichTextEditor extends Disposable {
@@ -105,6 +107,8 @@ export class RichTextEditor extends Disposable {
         attributes: { style: 'outline:none;' },
       },
       onUpdate: ({ editor: ed }) => this.callbacks.onUpdate(ed.getHTML()),
+      onSelectionUpdate: () => this.emitFormatChange(),
+      onTransaction: () => this.emitFormatChange(),
     });
 
     this.addDisposable(
@@ -115,6 +119,9 @@ export class RichTextEditor extends Disposable {
     // 点击编辑器外部 = 退出编辑（docs/03-render-and-interaction/text-and-editing.md 三态契约；捕获阶段先于画布交互）
     const onDocPointerDown = (e: PointerEvent): void => {
       if (this.lastMode !== 'edit') return;
+      // ActionBar 的格式按钮不退出编辑：按钮自身 preventDefault 保选区，
+      // 但 pointerdown 捕获相先于 click，这里必须放过整条 ActionBar。
+      if (e.target instanceof Element && e.target.closest('[data-spinth-action-bar]')) return;
       if (e.target instanceof Node && this.dom.contains(e.target)) return;
       this.callbacks.onExit();
     };
@@ -298,6 +305,52 @@ export class RichTextEditor extends Disposable {
 
   getHTML(): string {
     return this.editor.getHTML();
+  }
+
+  /** 五维格式态（widgetId 由 EditingService 附着） */
+  getFormatState(): Omit<IRichFormatState, 'widgetId'> {
+    return {
+      bold: this.editor.isActive('bold'),
+      italic: this.editor.isActive('italic'),
+      underline: this.editor.isActive('underline'),
+      strike: this.editor.isActive('strike'),
+      bulletList: this.editor.isActive('bulletList'),
+    };
+  }
+
+  /** 当前选区切换一种格式；chain().focus() 保持编辑焦点 */
+  toggleMark(mark: RichMarkKind): void {
+    // scrollIntoView 在 jsdom 无 Range 几何；编辑框恒在可视区，无需让 PM 滚动
+    const chain = this.editor.chain().focus(undefined, { scrollIntoView: false });
+    switch (mark) {
+      case 'bold':
+        chain.toggleBold().run();
+        break;
+      case 'italic':
+        chain.toggleItalic().run();
+        break;
+      case 'underline':
+        chain.toggleUnderline().run();
+        break;
+      case 'strike':
+        chain.toggleStrike().run();
+        break;
+      case 'bulletList':
+        chain.toggleBulletList().run();
+        break;
+    }
+    this.emitFormatChange();
+  }
+
+  private formatKey = '';
+
+  private emitFormatChange(): void {
+    if (!this.callbacks.onFormatChange) return;
+    const state = this.getFormatState();
+    const key = Object.values(state).join('|');
+    if (key === this.formatKey) return;
+    this.formatKey = key;
+    this.callbacks.onFormatChange(state);
   }
 
   /**

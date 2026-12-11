@@ -74,6 +74,26 @@ describe('htmlToDoc（marks 解析）', () => {
     ]);
   });
 
+  it('strike mark：<s>/<del> 带 strike，嵌套 marks 互不覆盖', () => {
+    expect(htmlToDoc('<p><s>删除</s><del>删二</del></p>')[0]!.spans).toEqual([
+      { text: '删除', strike: true },
+      { text: '删二', strike: true },
+    ]);
+    expect(htmlToDoc('<p><strong><s><u>叠加</u></s></strong></p>')[0]!.spans).toEqual([
+      { text: '叠加', bold: true, underline: true, strike: true },
+    ]);
+  });
+
+  it('无序/有序列表：每个直接 LI 首段插入圆点或序号', () => {
+    const doc = htmlToDoc(
+      '<ul><li><p>项一</p></li><li><p>项二</p></li></ul><ol><li><p>一</p></li></ol>',
+    );
+    expect(doc[0]!.spans[0]).toEqual({ text: '• ' });
+    expect(doc[0]!.spans[1]!.text).toBe('项一');
+    expect(doc[1]!.spans[0]).toEqual({ text: '• ' });
+    expect(doc[2]!.spans[0]).toEqual({ text: '1. ' });
+  });
+
   it('<br> 延续：斜体上下文跨硬换行保持', () => {
     const doc = htmlToDoc('<p>a<em>b<br>c</em></p>');
     expect(doc).toHaveLength(2);

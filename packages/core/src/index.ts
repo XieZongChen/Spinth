@@ -45,6 +45,8 @@ export type {
   IActionBarOption,
   ActionBarItemKind,
   IMindAddButtonsState,
+  IRichFormatState,
+  RichMarkKind,
 } from './types';
 
 // 项目文件契约（docs/02-data-and-storage/project-file.md——app 壳消费结果/错误类型，schema/常量供测试）

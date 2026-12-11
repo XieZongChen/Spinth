@@ -1,4 +1,4 @@
-import type { ShapeType, LineType, CursorMode } from '../../types';
+import type { ShapeType, LineType, CursorMode, RichMarkKind } from '../../types';
 import { isTreeWidgetType } from '../../types';
 import type { TreeOrientation } from '../../types/tree';
 import { setTextTheme } from '../../platform/textEngine/theme';
@@ -225,6 +225,12 @@ export class BoardCommands {
   mindAddSibling(): void {
     if (!this.assertEditable()) return;
     this.ctx.treeService?.addSibling();
+  }
+
+  /** html 编辑会话切换内联格式；plain/无会话 no-op（只读命令守卫双保险） */
+  toggleRichMark(mark: RichMarkKind): void {
+    if (!this.assertEditable()) return;
+    this.ctx.editingService?.toggleRichMark(mark);
   }
 
   /** 删焦点节点（根 = 删整图） */

@@ -66,6 +66,19 @@ export interface IEditSessionDescriptor {
   plainCursor?: 'end' | 'selectAll' | { replaceWith: string };
 }
 
+/** 内联富文本可切换格式（docs/03-render-and-interaction/text-and-editing.md） */
+export type RichMarkKind = 'bold' | 'italic' | 'underline' | 'strike' | 'bulletList';
+
+/** html 编辑态五维格式态；非 html 会话恒 null（BoardOutputs.richFormatState$） */
+export interface IRichFormatState {
+  widgetId: string;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strike: boolean;
+  bulletList: boolean;
+}
+
 /** 统一编辑会话服务（docs/03-render-and-interaction/text-and-editing.md）：跨控件编辑互斥 + 会话生命周期/节流单源 */
 export interface IEditingService {
   /** 进入（或切换到）一个编辑会话：已有活动会话先干净退出（flush → 空文本策略 →

@@ -17,7 +17,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   // 生命周期
   'initialize',
   'dispose',
-  // 输出流（20）
+  // 输出流（21）
   'widgetsChanged$',
   'cursorMode$',
   'defaultShapeType$',
@@ -38,6 +38,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   'mindGhostSuppressed$',
   'mindFocusChanged$',
   'gridSnap$',
+  'richFormatState$',
   // 查询（6）
   'modelCount',
   'getSelectionBounds',
@@ -46,7 +47,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   'getMindAddButtons',
   'getTreeAddButtons',
   'getActionBarSchema',
-  // 命令（39）
+  // 命令（40）
   'setTheme',
   'setCursorMode',
   'setDefaultShapeType',
@@ -84,6 +85,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   'closeContextMenu',
   'openContextMenuFromKeyboard',
   'updateSelectedStyle',
+  'toggleRichMark',
   'exportPNG',
   'exportProject',
   'importProject',

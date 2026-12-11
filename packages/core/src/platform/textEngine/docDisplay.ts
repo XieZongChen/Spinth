@@ -35,6 +35,8 @@ const RESOLUTION_DRIFT = 0.1;
  *  y ≈ 基线下方（行内比例，Nunito 类字体基线 ≈ 0.8×fontSize，再留空隙）；
  *  线宽随字号钳制。首版定值，快照/截图过目后可调 */
 const UNDERLINE_Y_RATIO = 0.9;
+/** 删除线穿过字面中部（≈ 字高中线，略高于基线） */
+const STRIKE_Y_RATIO = 0.52;
 const underlineThickness = (fontSize: number): number => Math.min(2, Math.max(1, fontSize / 14));
 
 /** DocView → 真实文本渲染树（高清级与快照生成共用，保证两级像素对齐） */
@@ -71,6 +73,17 @@ export function buildTextTree(
           g.rect(
             span.rect.x,
             span.rect.y + style.fontSize * UNDERLINE_Y_RATIO,
+            span.rect.width,
+            underlineThickness(style.fontSize),
+          ).fill(fill);
+          root.addChild(g);
+        }
+        if (span.strike) {
+          // 删除线同款手绘；PIXI 8 TextStyle 无 strike 能力
+          const g = new Graphics();
+          g.rect(
+            span.rect.x,
+            span.rect.y + style.fontSize * STRIKE_Y_RATIO,
             span.rect.width,
             underlineThickness(style.fontSize),
           ).fill(fill);

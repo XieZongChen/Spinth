@@ -1,6 +1,6 @@
 /**
- * BoardSDK 门面基类（docs/01-architecture/overview.md Step 5 行数兜底 rung 2）：17 条输出流
- * getter 与 31 条命令委托上移至此——全部是纯委托（只经 commands / outputs
+ * BoardSDK 门面基类（docs/01-architecture/overview.md Step 5 行数兜底 rung 2）：18 条输出流
+ * getter 与 32 条命令委托上移至此——全部是纯委托（只经 commands / outputs
  * 两个注入点），零自持状态。BoardSDK extends 本类并注入两个字段；运行时
  * 形状不变（继承成员仍在实例原型链上，`in sdk` 与 Pick<BoardSDK, K> 不受
  * 影响）。
@@ -11,7 +11,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import type { IRect } from '../../common/geometry';
 import type { AlignMode, DistributeAxis } from '../../platform/selector/alignOps';
-import type { CursorMode, ShapeType } from '../../types';
+import type { CursorMode, RichMarkKind, ShapeType } from '../../types';
 import type { TreeOrientation } from '../../types/tree';
 import type { IContextMenuState } from '../../platform/contextMenu/contextMenuService';
 import type { BoardCommands } from './boardCommands';
@@ -81,6 +81,11 @@ export abstract class BoardFacade {
 
   get canRedo$() {
     return this.outputs.canRedo$;
+  }
+
+  /** html 编辑态五维格式（非 html 会话 null） */
+  get richFormatState$(): BehaviorSubject<import('../../types').IRichFormatState | null> {
+    return this.outputs.richFormatState$;
   }
 
   get contextMenuOptions$(): BehaviorSubject<IContextMenuState> {
@@ -183,6 +188,11 @@ export abstract class BoardFacade {
 
   mindDeleteFocused(): void {
     return this.commands.mindDeleteFocused();
+  }
+
+  /** 当前 html 编辑会话切换格式（plain/无会话 no-op） */
+  toggleRichMark(mark: RichMarkKind): void {
+    return this.commands.toggleRichMark(mark);
   }
 
   toggleTreeCollapse(): void {

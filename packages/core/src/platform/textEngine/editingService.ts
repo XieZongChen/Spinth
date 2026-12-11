@@ -1,4 +1,4 @@
-import { Subject, skip } from 'rxjs';
+import { BehaviorSubject, Subject, skip } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import type {
   IDataEngineService,
@@ -7,6 +7,8 @@ import type {
   IHistoryService,
   ISelectorService,
   IViewportService,
+  IRichFormatState,
+  RichMarkKind,
 } from '../../types';
 import type { RichTextEditor, IEditorAttachStyle } from './richTextEditor';
 import {
@@ -52,6 +54,8 @@ export class EditingService extends Disposable implements IEditingService {
   /** 待装载期点外退出监听（只在编辑器不存在时存在） */
   private pendingPointerHandler: ((e: PointerEvent) => void) | null = null;
   readonly session$ = new Subject<void>();
+  /** html 编辑态格式态；非 html 会话恒 null（BoardOutputs.richFormatState$） */
+  readonly richFormatState$ = new BehaviorSubject<IRichFormatState | null>(null);
 
   constructor(
     private readonly viewport: IViewportService,
@@ -94,6 +98,10 @@ export class EditingService extends Disposable implements IEditingService {
         onRedo: () => this.kernelUndo('redo'),
         // Esc / 点外 = 请求退出会话——flush 顺序归本服务，内核不再自持 editingId
         onExit: () => this.exitActive(),
+        onFormatChange: (state) => {
+          if (this.session?.kernel !== 'html') return;
+          this.richFormatState$.next({ widgetId: this.session.widgetId, ...state });
+        },
       });
       this.addDisposable(this.richEditor);
     }
@@ -198,6 +206,13 @@ export class EditingService extends Disposable implements IEditingService {
     editor.attachAndRemember(d.getRect(), d.getContent(), 'edit', d.style as IEditorAttachStyle);
     d.onFrameChange?.(editor.layoutSize);
     editor.move(d.getRect());
+    this.richFormatState$.next({ widgetId: d.widgetId, ...editor.getFormatState() });
+  }
+
+  /** 当前 html 编辑会话切换格式；plain/无会话 no-op */
+  toggleRichMark(mark: RichMarkKind): void {
+    if (this.session?.kernel !== 'html' || !this.richEditor) return;
+    this.richEditor.toggleMark(mark);
   }
 
   exitActive(opts?: { discard?: boolean }): void {
@@ -231,6 +246,7 @@ export class EditingService extends Disposable implements IEditingService {
     }
     this.session = null;
     this.sessionGen++;
+    this.richFormatState$.next(null);
     s.onExit?.(isEmpty, { discarded: discard });
     // 不在此 stopCapturing（子项，落地即撤）：SHAPE 撑高等
     // 编辑提交的锚定线重路由是**微任务相**写入（渲染后广播才 reattach），靠

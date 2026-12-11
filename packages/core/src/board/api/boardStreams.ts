@@ -1,5 +1,5 @@
 /**
- * BoardSDK 输出流区（docs/01-architecture/overview.md）：17 条输出流 + 组装前兜底的
+ * BoardSDK 输出流区（docs/01-architecture/overview.md）：18 条输出流 + 组装前兜底的
  * 唯一持有者。getter 体自 app.ts 逐字迁入——兜底实例的惰性创建、返回同一
  * 实例、组装后返回真实流，语义与迁移前逐字一致。
  *
@@ -9,7 +9,7 @@
  */
 import { BehaviorSubject, Subject } from 'rxjs';
 import type { IRect } from '../../common/geometry';
-import type { CursorMode, ShapeType } from '../../types';
+import type { CursorMode, IRichFormatState, ShapeType } from '../../types';
 import type { IContextMenuState } from '../../platform/contextMenu/contextMenuService';
 import type { IStorageStatus } from '../../types/storage';
 import { INITIAL_STORAGE_STATUS } from '../../types/storage';
@@ -36,6 +36,7 @@ export class BoardOutputs {
     selected: null as BehaviorSubject<string[]> | null,
     canUndo: null as BehaviorSubject<boolean> | null,
     canRedo: null as BehaviorSubject<boolean> | null,
+    richFormat: null as BehaviorSubject<IRichFormatState | null> | null,
   };
 
   get cursorMode$(): BehaviorSubject<CursorMode> {
@@ -131,6 +132,14 @@ export class BoardOutputs {
     return (
       this.host.history?.canRedo$ ??
       (this.fallbacks.canRedo ??= new BehaviorSubject<boolean>(false))
+    );
+  }
+
+  /** html 编辑态五维格式；非 html 会话 null */
+  get richFormatState$(): BehaviorSubject<IRichFormatState | null> {
+    return (
+      this.host.editingService?.richFormatState$ ??
+      (this.fallbacks.richFormat ??= new BehaviorSubject<IRichFormatState | null>(null))
     );
   }
 

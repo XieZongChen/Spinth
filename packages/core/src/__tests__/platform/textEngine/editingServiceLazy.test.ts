@@ -35,6 +35,9 @@ class FakeEditor {
   getHTML() {
     return '<p>hello</p>';
   }
+  getFormatState() {
+    return { bold: false, italic: false, underline: false, strike: false, bulletList: false };
+  }
   /** 真 RichTextEditor 继承 Disposable——服务 dispose 时经 dispose() 回收 */
   dispose() {
     calls.push('editor-dispose');

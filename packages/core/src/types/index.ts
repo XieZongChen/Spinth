@@ -25,6 +25,8 @@ export type {
   IPlainEditorStyle,
   IEditSessionDescriptor,
   IEditingService,
+  IRichFormatState,
+  RichMarkKind,
 } from './services';
 export {
   ShapeTypeSchema,

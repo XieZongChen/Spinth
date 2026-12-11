@@ -53,6 +53,25 @@ describe('EditingService 统一编辑会话（docs/03-render-and-interaction/tex
     await richTextEditorLoader.load();
   });
 
+  it('richFormatState$：html 挂载发射五态、toggle 更新、退出复位 null', () => {
+    const { svc, desc } = makeHarness();
+    svc.begin(desc());
+    const initial = svc.richFormatState$.value;
+    expect(initial).toMatchObject({
+      widgetId: 'w1',
+      bold: false,
+      italic: false,
+      underline: false,
+      strike: false,
+      bulletList: false,
+    });
+    svc.toggleRichMark('bold');
+    expect(svc.richFormatState$.value?.bold).toBe(true);
+    svc.exitActive();
+    expect(svc.richFormatState$.value).toBeNull();
+    svc.dispose();
+  });
+
   it('内核已就绪：begin 同步 attach（不待微任务，docs/03-render-and-interaction/text-and-editing.md 快路径回归锁）', () => {
     expect(richTextEditorLoader.loaded).not.toBeNull();
     const { svc, desc } = makeHarness();

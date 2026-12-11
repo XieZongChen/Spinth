@@ -133,6 +133,7 @@ export type IBoardStreamHost = Pick<
   | 'storageStatus'
   | 'shapeService'
   | 'gridSnap'
+  | 'editingService'
 >;
 
 /** 拉取式查询宿主（getSelectionBounds/toScreenPoint/getMindAddButtons） */

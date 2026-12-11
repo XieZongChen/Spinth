@@ -34,6 +34,57 @@ afterEach(() => {
   document.getElementById('spinth-text-layer')?.remove();
 });
 
+describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
+  it('ActionBar 内 pointerdown 不退出编辑', async () => {
+    const cb = fakeCallbacks();
+    const ed = new RichTextEditor(fakeViewport(), cb);
+    ed.attachAndRemember({ x: 10, y: 10, width: 200, height: 40 }, '<p>hi</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+    });
+    await vi.waitFor(() => expect(ed.editor.isEditable).toBe(true));
+    const bar = document.createElement('div');
+    bar.setAttribute('data-spinth-action-bar', '');
+    document.body.appendChild(bar);
+    pointerDownOn(bar);
+    expect(cb.onExit).not.toHaveBeenCalled();
+    bar.remove();
+    ed.dispose();
+  });
+
+  it('toggleMark 产出 u/s/ul，getFormatState 同步五态并广播', async () => {
+    const onFormatChange = vi.fn();
+    const ed = new RichTextEditor(fakeViewport(), { ...fakeCallbacks(), onFormatChange });
+    ed.attachAndRemember({ x: 0, y: 0, width: 200, height: 40 }, '<p>hello</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+    });
+    await vi.waitFor(() => expect(ed.editor.isEditable).toBe(true));
+    ed.editor.commands.selectAll();
+    ed.toggleMark('bold');
+    ed.toggleMark('italic');
+    ed.toggleMark('underline');
+    ed.toggleMark('strike');
+    expect(ed.getHTML()).toContain('<strong>');
+    expect(ed.getHTML()).toContain('<em>');
+    expect(ed.getHTML()).toContain('<u>');
+    expect(ed.getHTML()).toContain('<s>');
+    expect(ed.getFormatState()).toMatchObject({
+      bold: true,
+      italic: true,
+      underline: true,
+      strike: true,
+    });
+    expect(onFormatChange).toHaveBeenCalled();
+    ed.editor.commands.selectAll();
+    ed.toggleMark('bulletList');
+    expect(ed.getHTML()).toContain('<ul>');
+    ed.dispose();
+  });
+});
+
 describe('RichTextEditor 点外退出（onExit 布线）', () => {
   it('edit 态：点击编辑器外部触发 onExit，点击编辑器内部不触发', async () => {
     const cb = fakeCallbacks();

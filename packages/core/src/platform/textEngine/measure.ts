@@ -25,6 +25,8 @@ export interface ISpanInput {
   italic?: boolean;
   /** 行内下划线覆盖（marks：不影响度量，仅渲染手绘消费） */
   underline?: boolean;
+  /** 行内删除线覆盖（marks：不影响度量，仅渲染手绘消费） */
+  strike?: boolean;
   /** 行内颜色覆盖（marks：不影响度量，仅渲染消费） */
   color?: string;
 }
@@ -50,6 +52,7 @@ export interface ISpanView {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  strike: boolean;
   /** 行内颜色覆盖（marks：缺省回落 doc 级 color） */
   color?: string;
   rect: { x: number; y: number; width: number; height: number };
@@ -177,6 +180,7 @@ interface IStyledGlyph {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  strike: boolean;
   color?: string;
 }
 
@@ -189,6 +193,7 @@ function flattenSpans(spans: ISpanInput[]): IStyledGlyph[] {
         bold: s.bold ?? false,
         italic: s.italic ?? false,
         underline: s.underline ?? false,
+        strike: s.strike ?? false,
         color: s.color,
       });
     }
@@ -298,6 +303,7 @@ function mergeRowSpans(
       row[i]!.bold === row[j]!.bold &&
       row[i]!.italic === row[j]!.italic &&
       row[i]!.underline === row[j]!.underline &&
+      row[i]!.strike === row[j]!.strike &&
       row[i]!.color === row[j]!.color
     ) {
       i++;
@@ -312,6 +318,7 @@ function mergeRowSpans(
       bold: row[j]!.bold,
       italic: row[j]!.italic,
       underline: row[j]!.underline,
+      strike: row[j]!.strike,
       color: row[j]!.color,
       rect: { x, y: 0, width, height: lineH },
     });

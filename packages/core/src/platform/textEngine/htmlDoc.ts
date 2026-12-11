@@ -19,6 +19,7 @@ interface IMarkCtx {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  strike: boolean;
   color?: string;
 }
 
@@ -40,6 +41,7 @@ function splitParagraph(p: Node): IParagraphInput[] {
         if (ctx.bold) span.bold = true;
         if (ctx.italic) span.italic = true;
         if (ctx.underline) span.underline = true;
+        if (ctx.strike) span.strike = true;
         if (ctx.color) span.color = ctx.color;
         spans.push(span);
       }
@@ -51,12 +53,34 @@ function splitParagraph(p: Node): IParagraphInput[] {
     if (el.tagName === 'STRONG' || el.tagName === 'B') next.bold = true;
     if (el.tagName === 'EM' || el.tagName === 'I') next.italic = true;
     if (el.tagName === 'U') next.underline = true;
+    if (el.tagName === 'S' || el.tagName === 'DEL' || el.tagName === 'STRIKE') next.strike = true;
     if (el.style && el.style.color) next.color = el.style.color;
     for (const child of Array.from(el.childNodes)) walk(child, next);
   };
-  walk(p, { bold: false, italic: false, underline: false });
+  walk(p, { bold: false, italic: false, underline: false, strike: false });
   paras.push({ spans }); // 尾段
   return paras;
+}
+
+function addListPrefix(paras: IParagraphInput[], prefix: string): void {
+  const first = paras[0];
+  if (!first) return;
+  const color = first.spans[0]?.color;
+  first.spans.unshift(color ? { text: prefix, color } : { text: prefix });
+}
+
+function listToParas(list: Element, ordered: boolean): IParagraphInput[] {
+  const out: IParagraphInput[] = [];
+  let index = 0;
+  for (const li of Array.from(list.children)) {
+    if (li.tagName !== 'LI') continue;
+    index++;
+    const ps = Array.from(li.children).filter((el) => el.tagName === 'P');
+    const paras = ps.length > 0 ? ps.flatMap((p) => splitParagraph(p)) : splitParagraph(li);
+    addListPrefix(paras, ordered ? `${index}. ` : '• ');
+    out.push(...paras);
+  }
+  return out;
 }
 
 export function htmlToDoc(html: string): IParagraphInput[] {
@@ -72,12 +96,22 @@ export function htmlToDoc(html: string): IParagraphInput[] {
     out = [{ spans: [{ text: html }] }]; // 无 DOM 环境（测试垫片）降级整段
   } else {
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const paras = Array.from(doc.body.querySelectorAll('p'));
-    out =
-      paras.length === 0
-        ? // 非 TipTap 结构（裸文本/遗留数据）：整体当一段
-          [{ spans: [{ text: doc.body.textContent ?? '' }] }]
-        : paras.flatMap((p) => splitParagraph(p));
+    out = [];
+    for (const el of Array.from(doc.body.children)) {
+      if (el.tagName === 'P') out.push(...splitParagraph(el));
+      else if (el.tagName === 'UL') out.push(...listToParas(el, false));
+      else if (el.tagName === 'OL') out.push(...listToParas(el, true));
+      else {
+        // 非 TipTap 包裹块：保留既有 p 提取/文本兜底
+        const ps = Array.from(el.querySelectorAll('p'));
+        if (ps.length > 0) out.push(...ps.flatMap((p) => splitParagraph(p)));
+        else if (el.textContent) out.push({ spans: [{ text: el.textContent }] });
+      }
+    }
+    if (out.length === 0) {
+      // 非 TipTap 结构（裸文本/遗留数据）：整体当一段
+      out = [{ spans: [{ text: doc.body.textContent ?? '' }] }];
+    }
   }
   docCache.set(html, out);
   if (docCache.size > DOC_CACHE_MAX) {
