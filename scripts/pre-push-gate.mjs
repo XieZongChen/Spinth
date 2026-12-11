@@ -4,7 +4,10 @@
  * pre-push 门禁分发器：
  * - 若本次推送的全部改动均为 Markdown 文档（*.md），仅跑文档快检
  *   （hygiene + doc-refs + prettier），跳过 lint / typecheck / 单测 / 构建；
- * - 若包含任意非文档改动（或新建远端分支无法确定基线），回退执行完整 `pnpm verify`。
+ * - 若包含非文档改动，把改动文件交给 `scripts/verify.mjs --incremental`：相关单测（vitest related）+
+ *   缓存化 lint/typecheck + 按需构建；依赖/配置/门禁脚本改动由 change-scope 回退全量；
+ * - 新建远端分支无法确定基线时，回退完整 `pnpm verify`。
+ * 全量、乱序与覆盖率门禁由 CI 兜底（docs/06-engineering/testing-and-visual.md §3）。
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -117,7 +120,9 @@ function main() {
     return;
   }
 
-  const code = runCommand('pnpm', ['verify']);
+  const code = Array.isArray(files)
+    ? runCommand(process.execPath, ['scripts/verify.mjs', '--incremental', '--', ...files])
+    : runCommand('pnpm', ['verify']);
   if (code !== 0) process.exit(code);
 }
 

@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node ../../scripts/check-debug-bundle.mjs dist && node ../../scripts/check-bundle-budget.mjs dist",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile ../../.cache/tsc/app.tsbuildinfo"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.0",

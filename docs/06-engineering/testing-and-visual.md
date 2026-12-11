@@ -23,14 +23,20 @@
 - **共享 worker 与文件级收尾**：`packages/core` 单测以 `pool: 'threads'` + `isolate: false` + `fileParallelism: false` 在单个复用 worker 内顺序跑（pixi/zod/yjs 只求值一次，且避免多 worker 在 node/jsdom 环境间反复重建）；`src/__tests__/helpers/fileTeardown.ts` 作为 setupFile 在每个文件结束时还原 `vi.stubGlobal` / spy / 环境变量 / 假计时器。不用 `unstubGlobals` / `restoreMocks` 配置项——它们逐用例还原，会抹掉文件顶层或 `beforeAll` 建立的桩。`react`、`react-dom` 与 `app-dom` 保持逐文件隔离。
 - **顺序无关**：测试不得依赖文件执行顺序或其他文件残留的模块状态；CI 以 `--sequence.shuffle.files` 乱序执行，失败时按输出头部的 seed 用 `--sequence.seed=<seed>` 本地复现。
 
-## 3. CI 分层门禁（`.github/workflows/ci.yml`）
+## 3. 本地增量门禁与 CI 分层门禁
 
-| Job               | 触发时机       | 执行内容                                                                                                                                                                                                                       |
-| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gate`            | 每次 push / PR | 静态护栏（hygiene / 视觉基线齐全 / 字号单位 / 强转棘轮 / 许可与声明 / 符号生成 / prettier / doc-refs）+ lint + typecheck + 单测 + coverage + build + Pages 子路径校验 + fast E2E（`--grep-invert "@timing\|@bench\|@visual"`） |
-| `timing`          | nightly / 手动 | `--workers=1` 运行 `@timing` 与 `@bench` 性能/时敏套件                                                                                                                                                                         |
-| `multitab-stress` | nightly / 手动 | 多标签接管用例 `--repeat-each=20 --retries=0` 压测                                                                                                                                                                             |
-| `visual`          | nightly / 手动 | Linux 容器化视觉基线校验；支持手动 `visual_update` 分支生成可审计 artifact                                                                                                                                                     |
+本地与 CI 按「本地增量快反馈 + CI 全量乱序兜底」分工：
+
+- **本地 `pre-push`（`scripts/pre-push-gate.mjs`）**：纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`）；常规改动交 `scripts/verify.mjs --incremental`，按 `scripts/lib/change-scope.mjs` 收窄——单测走 `vitest related` 沿模块依赖图选择、lint/typecheck/prettier 命中 `.cache/` 本地缓存、纯测试/文档改动跳过生产构建。改动 `package.json` / lockfile / `vitest|vite|tsconfig|eslint|prettier` 配置 / 门禁脚本 / `fileTeardown.ts`、删除源码文件、改动超过 60 文件或推送新分支无基线时自动回退全量。
+- **手动命令**：`pnpm verify` 跑全量（与 CI 单测同口径，含 `app-dom`）；`pnpm verify:fast` 对相对上游分支的已提交与未提交改动跑增量门禁。
+- **CI（`.github/workflows/ci.yml`）**：每次 push / PR 跑全量门禁，单测与 coverage 合并为一次 `pnpm test:coverage --sequence.shuffle.files`。
+
+| Job               | 触发时机       | 执行内容                                                                                                                                                                                                                                  |
+| ----------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gate`            | 每次 push / PR | 静态护栏（hygiene / 视觉基线齐全 / 字号单位 / 强转棘轮 / 许可与声明 / 符号生成 / prettier / doc-refs）+ lint + typecheck + 单测与 coverage（乱序全量）+ build + Pages 子路径校验 + fast E2E（`--grep-invert "@timing\|@bench\|@visual"`） |
+| `timing`          | nightly / 手动 | `--workers=1` 运行 `@timing` 与 `@bench` 性能/时敏套件                                                                                                                                                                                    |
+| `multitab-stress` | nightly / 手动 | 多标签接管用例 `--repeat-each=20 --retries=0` 压测                                                                                                                                                                                        |
+| `visual`          | nightly / 手动 | Linux 容器化视觉基线校验；支持手动 `visual_update` 分支生成可审计 artifact                                                                                                                                                                |
 
 ## 4. 双平台视觉基线架构（darwin + linux）
 

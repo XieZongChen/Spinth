@@ -35,12 +35,13 @@ pnpm lint
 pnpm typecheck
 pnpm hygiene
 pnpm verify
+pnpm verify:fast
 pnpm verify:log
 ```
 
-代码提交前必须全绿：`pnpm verify`（静态快检 + lint + prettier + typecheck + `pnpm test`（根 vitest 全部 projects）+ build）。
+代码提交前必须全绿：`pnpm verify`（全量：静态快检 + lint + prettier + typecheck + `pnpm test`（根 vitest 全部 projects）+ build），日常快速自检可用 `pnpm verify:fast`（相对上游分支的增量门禁）。
 跑门禁用 `pnpm verify:log`（或 `set -o pipefail`）——裸 `pnpm verify | tail` 会用 tail 的
-退出码掩盖红测试；`pre-push` 钩子自动识别纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`，跳过测试与构建），其余改动跑完整 `pnpm verify`。
+退出码掩盖红测试；`pre-push` 钩子按改动范围分发：纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`），常规代码改动走增量门禁（`vitest related` 相关单测 + 缓存化 lint/typecheck + 按需构建），依赖/配置/门禁改动或新分支回退全量；全量乱序单测与覆盖率阈值由 CI 兜底。
 Node >= 24，pnpm 11.28.5。
 
 ## 八条铁律
@@ -76,7 +77,7 @@ Node >= 24，pnpm 11.28.5。
 - `specs/` 仅存放**进行中**的大型需求提案（`specs/<功能名>.md`）；功能完成后将持久设计沉淀入 `docs/` 并删除该临时提案，不长期留存过程废话。
 - `specs/` **不豁免隐私与来源要求**：本机路径、用户名、邮箱、密钥由通用规则拦截；其他项目名称等来源信息由本机 `.hygiene.local.json` 的拒绝词拦截（名称不入库）。
 - 代理计划、评审草稿与 `HANDOFF*` / `*handoff*` 不入库：只保留在本机，写本机 `.git/info/exclude`，由 `pnpm hygiene` 拦截。
-- `pnpm install` 会安装 `pre-commit`（staged 卫生）与 `pre-push`（纯文档快检 / 其余全量 `pnpm verify`）钩子；已有自定义钩子不会被覆盖。
+- `pnpm install` 会安装 `pre-commit`（staged 卫生）与 `pre-push`（纯文档快检 / 常规改动增量门禁 / 配置改动或新分支全量）钩子；已有自定义钩子不会被覆盖。
 
 ## docs 索引
 
