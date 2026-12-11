@@ -83,12 +83,9 @@ jobs:
       - name: 文档锚点检查
         run: node scripts/check-doc-refs.mjs
 
-      - name: 单测（core / react）
-        run: pnpm -r test
-
-      # coverage 回退门禁：阈值随实测上调（vitest.config，实测 -1.5 向下取一位）——
-      # 低于即红，防覆盖率回退
-      - name: coverage 门禁
+      # 单测与 coverage 合并为一次全量运行（根 vitest.config 全部 projects，含 app-dom）：
+      # 阈值随实测上调（实测 -1.5 向下取一位），低于即红，防覆盖率回退
+      - name: 单测 + coverage 门禁
         run: pnpm test:coverage
 
       # 生产构建门禁（7.2）：tsc 之外的打包链错误

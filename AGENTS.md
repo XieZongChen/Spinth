@@ -38,7 +38,7 @@ pnpm verify
 pnpm verify:log
 ```
 
-代码提交前必须全绿：`pnpm verify`（静态快检 + lint + prettier + typecheck + `pnpm -r test` + build）。
+代码提交前必须全绿：`pnpm verify`（静态快检 + lint + prettier + typecheck + `pnpm test`（根 vitest 全部 projects）+ build）。
 跑门禁用 `pnpm verify:log`（或 `set -o pipefail`）——裸 `pnpm verify | tail` 会用 tail 的
 退出码掩盖红测试；`pre-push` 钩子自动识别纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`，跳过测试与构建），其余改动跑完整 `pnpm verify`。
 Node >= 24，pnpm 11.28.5。

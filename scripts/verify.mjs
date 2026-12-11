@@ -43,7 +43,8 @@ const stages = [
     tasks: [
       { name: 'lint', cmd: 'pnpm', args: ['lint'] },
       { name: 'typecheck', cmd: 'pnpm', args: ['typecheck'] },
-      { name: 'tests', cmd: 'pnpm', args: ['-r', 'test'] },
+      // 根 vitest 一次跑全部 projects（含 app-dom）；`pnpm -r test` 会漏掉无 test 脚本的 app 包
+      { name: 'tests', cmd: 'pnpm', args: ['test'] },
     ],
   },
   {
