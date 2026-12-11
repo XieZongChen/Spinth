@@ -35,6 +35,19 @@ export async function listPersistedDocIds(): Promise<string[] | null> {
   }
 }
 
+/** 删除一份持久化文档库（本地画布管理器；调用方须先释放当前标签的 DB 连接）。 */
+export async function deletePersistedDoc(docId: string): Promise<void> {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(docId)) {
+    throw new Error(`非法 docId：${docId}`);
+  }
+  await new Promise<void>((resolve, reject) => {
+    const req = indexedDB.deleteDatabase(DOC_DB_PREFIX + docId);
+    req.onsuccess = (): void => resolve();
+    req.onerror = (): void => reject(req.error ?? new Error('删除文档库失败'));
+    req.onblocked = (): void => reject(new Error('文档库仍被其他标签占用，请关闭其他标签后重试'));
+  });
+}
+
 /**
  * 只读扫描一份**未打开**文档的盘上资产引用集（资产 GC 的 mark 侧）：
  * 读 updates 全集 → 临时 Y.Doc 重建（apply 幂等，compact 后的单快照同样成立）

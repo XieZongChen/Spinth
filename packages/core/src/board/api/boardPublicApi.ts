@@ -47,7 +47,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   'getMindAddButtons',
   'getTreeAddButtons',
   'getActionBarSchema',
-  // 命令（40）
+  // 命令（41）
   'setTheme',
   'setCursorMode',
   'setDefaultShapeType',
@@ -86,6 +86,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   'openContextMenuFromKeyboard',
   'updateSelectedStyle',
   'toggleRichMark',
+  'applyTemplate',
   'exportPNG',
   'exportProject',
   'importProject',

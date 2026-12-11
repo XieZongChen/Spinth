@@ -47,6 +47,7 @@ export type {
   IMindAddButtonsState,
   IRichFormatState,
   RichMarkKind,
+  TemplateId,
 } from './types';
 
 // 项目文件契约（docs/02-data-and-storage/project-file.md——app 壳消费结果/错误类型，schema/常量供测试）
@@ -181,3 +182,6 @@ export { BOARD_PUBLIC_MEMBERS } from './board/api/boardPublicApi';
 // 产品身份常量单一源在 version.ts（docs/02-data-and-storage/project-file.md：项目文件模块需要版本号，
 // 从 index.ts import 会成环）——此处仅 re-export，公共面不变
 export { SPINTH_NAME, SPINTH_VERSION, CURRENT_PHASE, type Phase } from './version';
+
+// 本地画布管理器（origin 级工具，不进 BoardPublicApi）：枚举/删除持久化文档库
+export { listPersistedDocIds, deletePersistedDoc } from './platform/dataEngine/dbMaintenance';

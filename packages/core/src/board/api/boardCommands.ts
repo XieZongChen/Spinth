@@ -1,4 +1,4 @@
-import type { ShapeType, LineType, CursorMode, RichMarkKind } from '../../types';
+import type { ShapeType, LineType, CursorMode, RichMarkKind, TemplateId } from '../../types';
 import { isTreeWidgetType } from '../../types';
 import type { TreeOrientation } from '../../types/tree';
 import { setTextTheme } from '../../platform/textEngine/theme';
@@ -232,6 +232,30 @@ export class BoardCommands {
   mindAddSibling(): void {
     if (!this.assertEditable()) return;
     this.ctx.treeService?.addSibling();
+  }
+
+  /** 空画布一键专业图模板：数据工厂动态加载，单事务落库，一步撤销。 */
+  async applyTemplate(id: TemplateId): Promise<void> {
+    if (!this.assertEditable()) return;
+    this.resetDuplicate();
+    this.ctx.editingService?.exitActive();
+    this.ctx.history?.stopCapturing();
+    const { buildTemplateWidgets } = await import('../templates');
+    if (!this.assertEditable() || !this.ctx.engine) return;
+    const widgets = buildTemplateWidgets(id, () => this.ctx.engine!.genInitialOrder());
+    this.ctx.engine.transact(() => {
+      for (const data of widgets) {
+        this.ctx.engine!.add(data);
+        if (data.type === 'LINE' && data.lineType === 'ELBOWED') {
+          this.ctx.lineService?.rerouteLine(data.id);
+        }
+      }
+    }, null);
+    // 锚定线 reroute 的微任务写与本事务并入同一撤销项；等微任务队列跑完再关窗
+    queueMicrotask(() => this.ctx.history?.stopCapturing());
+    const fit = (): void => this.ctx.viewport?.zoomToFit();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
+    else queueMicrotask(fit);
   }
 
   /** html 编辑会话切换内联格式；plain/无会话 no-op（只读命令守卫双保险） */

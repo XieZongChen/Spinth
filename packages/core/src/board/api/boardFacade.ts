@@ -11,7 +11,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import type { IRect } from '../../common/geometry';
 import type { AlignMode, DistributeAxis } from '../../platform/selector/alignOps';
-import type { CursorMode, RichMarkKind, ShapeType } from '../../types';
+import type { CursorMode, RichMarkKind, ShapeType, TemplateId } from '../../types';
 import type { TreeOrientation } from '../../types/tree';
 import type { IContextMenuState } from '../../platform/contextMenu/contextMenuService';
 import type { BoardCommands } from './boardCommands';
@@ -193,6 +193,11 @@ export abstract class BoardFacade {
   /** 当前 html 编辑会话切换格式（plain/无会话 no-op） */
   toggleRichMark(mark: RichMarkKind): void {
     return this.commands.toggleRichMark(mark);
+  }
+
+  /** 空画布一键专业图模板（懒加载数据、单事务、一步撤销） */
+  async applyTemplate(id: TemplateId): Promise<void> {
+    return this.commands.applyTemplate(id);
   }
 
   toggleTreeCollapse(): void {

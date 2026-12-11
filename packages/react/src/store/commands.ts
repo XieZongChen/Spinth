@@ -8,6 +8,7 @@ import type {
   IProjectImportOptions,
   IProjectImportResult,
   RichMarkKind,
+  TemplateId,
 } from '@spinth/core';
 
 /**
@@ -114,6 +115,9 @@ export const spinthCommands = {
   },
   toggleRichMark(mark: RichMarkKind): void {
     board?.toggleRichMark(mark);
+  },
+  applyTemplate(id: TemplateId): Promise<void> {
+    return board?.applyTemplate(id) ?? Promise.resolve();
   },
   // ---- 多选几何命令（ActionBar 多选八键，docs/03-render-and-interaction/selection-and-transform.md） ----
   /** 对齐六向（以参与集最小包围盒为基准；锚定线不参与） */

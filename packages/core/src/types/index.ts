@@ -9,6 +9,7 @@ export type {
   ResizeDir,
 } from './base';
 export type { CursorMode, DocState, WsState } from './services';
+export type { TemplateId } from './template';
 export type {
   IPointerHandlers,
   IPointerEventInfo,
