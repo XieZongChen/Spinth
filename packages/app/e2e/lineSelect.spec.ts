@@ -475,13 +475,13 @@ test('唯一段近形带分界：中点可拖（拆五点正交）、带内无�
   // 两形状水平对齐 → 连线为唯一段直线（160 长，中点距两端各 80）。
   // 首版「锚定相邻段全禁」曾把唯一段整条禁掉（用户实测 140px 垂直连线中点
   // 不可拖感知异常，拍板改为距锚定端 30 屏显 px 的近形带）
-  await page.getByRole('button', { name: /矩形|形状/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(200 + c.left, 300 + c.top);
   await page.mouse.down();
   await page.mouse.move(320 + c.left, 380 + c.top, { steps: 4 });
   await page.mouse.up();
   await page.waitForTimeout(250);
-  await page.getByRole('button', { name: /矩形|形状/ }).click();
+  await page.getByRole('button', { name: '图形 (R)' }).click();
   await page.mouse.move(480 + c.left, 300 + c.top);
   await page.mouse.down();
   await page.mouse.move(600 + c.left, 380 + c.top, { steps: 4 });

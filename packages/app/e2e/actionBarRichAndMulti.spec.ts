@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
+import { textOf } from './helpers/textProbeE2e';
 
 /** Batch 5：ActionBar 内联富文本格式条 + 多选公共样式批量写回/一步撤销。 */
 
@@ -11,12 +12,15 @@ test('内联富文本：点格式条不退出编辑，B/I/U/S/列表落 HTML 并
   await canvas.click({ position: { x: 620, y: 320 } });
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
+  await editor.focus();
   await page.keyboard.type('格式测试');
-
-  await editor.click();
-  await page.keyboard.press('ControlOrMeta+a');
+  await editor.press('ControlOrMeta+a');
   const rich = page.locator('[data-spinth-rich-controls]');
   await expect(rich).toBeVisible();
+  const bar = page.locator('[data-spinth-action-bar]');
+  const barBox = (await bar.boundingBox())!;
+  expect(barBox.x).toBeGreaterThanOrEqual(0);
+  expect(barBox.x + barBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await rich.getByRole('button', { name: '加粗' }).click();
   await expect(editor).toHaveCSS('opacity', '1');
   await expect(rich.getByRole('button', { name: '加粗' })).toHaveAttribute('aria-pressed', 'true');
@@ -33,6 +37,55 @@ test('内联富文本：点格式条不退出编辑，B/I/U/S/列表落 HTML 并
 
   await page.keyboard.press('Escape');
   await expect(editor).toHaveCount(0);
+  const persisted = () => textOf(page, 'TEXT');
+  await expect
+    .poll(async () => (await persisted()) ?? '', { timeout: 5_000 })
+    .toContain('<strong>');
+  const savedHtml = (await persisted()) ?? '';
+  expect(savedHtml).toContain('<strong>');
+  expect(savedHtml).toContain('<em>');
+  expect(savedHtml).toContain('<u>');
+  expect(savedHtml).toContain('<s>');
+  expect(savedHtml).toContain('<ul>');
+
+  // 列表是最后一笔，等防抖持久化落盘再 reload，避免只恢复早先 marks
+  await page.waitForTimeout(500);
+  await page.waitForFunction(
+    () =>
+      (
+        window as unknown as { __spinth: { persistState$: { getValue(): string } } }
+      ).__spinth.persistState$.getValue() === 'saved',
+    undefined,
+    { timeout: 10_000 },
+  );
+  await page.reload();
+  await waitForSynced(page);
+  await expect.poll(async () => (await persisted()) ?? '', { timeout: 5_000 }).toContain('<ul>');
+});
+
+test('编辑态点 ActionBar 删除：图元、编辑器与格式条全部清场', async ({ page }) => {
+  await page.goto(`/?doc=e2e-rich-delete-${Date.now()}`);
+  await waitForSynced(page);
+  await page.keyboard.press('t');
+  const canvas = page.locator('canvas').first();
+  await canvas.click({ position: { x: 620, y: 320 } });
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await page.keyboard.type('待删除');
+  await page.locator('[data-spinth-action-bar] button[aria-label="删除"]').click();
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __spinthDebug: { __debug: { modelCount: number } } })
+              .__spinthDebug.__debug.modelCount,
+        ),
+      { timeout: 5_000 },
+    )
+    .toBe(0);
+  await expect(editor).toHaveCount(0);
+  await expect(page.locator('[data-spinth-rich-controls]')).toHaveCount(0);
 });
 
 test('多选 3 便签统一改色 + 一次 undo 全部还原', async ({ page }) => {
@@ -67,7 +120,9 @@ test('多选 3 便签统一改色 + 一次 undo 全部还原', async ({ page }) 
         .map((v) => String(v.color)),
     );
   await expect.poll(async () => (await colors()).length).toBe(3);
-  await expect.poll(async () => new Set(await colors()).size).toBe(1);
+  const afterColors = await colors();
+  expect(new Set(afterColors).size).toBe(1);
+  expect(afterColors[0]).not.toBe('#fff3b0');
   expect(chosen).toBeTruthy();
 
   await page.keyboard.press('ControlOrMeta+z');
