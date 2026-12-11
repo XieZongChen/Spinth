@@ -24,14 +24,14 @@ const chromeTarget = (hit: boolean) =>
  */
 
 describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
-  it('每条 cmd 系键位都有 ctrl 系孪生（14 对），反向无孤儿 ctrl 项', () => {
+  it('每条 cmd 系键位都有 ctrl 系孪生（17 对），反向无孤儿 ctrl 项', () => {
     const keys = new Set(DEFAULT_SHORTCUTS.map((d) => d.keys));
     const cmdEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('cmd+'));
     const ctrlEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('ctrl+'));
     // 14 对 = 缩放 3 + 撤销重做 2 + 层级 4 + 编组解组 2 + 树折叠 1 + 全选 1 + 复写 1
     // （docs/04-widgets-and-diagrams/tree-diagrams.md；docs/03-render-and-interaction/selection-and-transform.md）
-    expect(cmdEntries).toHaveLength(14);
-    expect(ctrlEntries).toHaveLength(14);
+    expect(cmdEntries).toHaveLength(17);
+    expect(ctrlEntries).toHaveLength(17);
     for (const d of cmdEntries) {
       expect(keys.has(d.keys.replace('cmd+', 'ctrl+'))).toBe(true);
     }
@@ -71,10 +71,12 @@ describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
 
   // esc 的只读豁免不在注册表 allowInReadonly 字段——bind 层硬编码第三参
   // （keyboardService bind 'esc' 传 true），本断言只覆盖注册表白名单面
-  it('视图类（断网白名单）恰为 cmd/ctrl 缩放 6 键 + f', () => {
+  it('视图类（断网白名单）恰为缩放 6 键 + f + 格式刷复制 2 键', () => {
     const readonlyIds = DEFAULT_SHORTCUTS.filter((d) => d.allowInReadonly).map((d) => d.id);
     expect(readonlyIds.sort()).toEqual(
       [
+        'edit.copyStyle',
+        'edit.copyStyle2',
         'view.zoom100',
         'view.zoom1002',
         'view.zoomFit',

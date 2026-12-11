@@ -2,9 +2,8 @@ import type { Page } from '@playwright/test';
 import {} from '@playwright/test';
 
 /**
- * 旋转 E2E（docs/03-render-and-interaction/selection-and-transform.md）：旋转手柄入口暂时隐藏（docs/03-render-and-interaction/selection-and-transform.md）期间，旋转态
- * 用 `setShapeRotation` 数据注入建立（模拟已旋转的旧文档），守护渲染/命中/缩放/
- * 连线锚定等数据链路；手柄手势用例暂跳过、恢复入口时启用。
+ * 旋转 E2E：旋转态用 `setShapeRotation` 数据注入建立（模拟已旋转的旧文档），
+ * 守护渲染/命中/缩放/连线锚定等数据链路；角外侧热区坐标走 rotateHandle 探针。
  * 断言走数据探针（vmStates.rotation）+ rotateHandle 探针（坐标 + visible）。
  */
 
@@ -112,8 +111,24 @@ export async function rotateHandleProbe(
   );
 }
 
+/** 旋转实时角度胶囊（null = 非旋转拖拽期） */
+export async function angleBadgeProbe(
+  page: Page,
+): Promise<{ text: string; x: number; y: number } | null> {
+  return page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          __spinthDebug: {
+            __debug: { angleBadge: { text: string; x: number; y: number } | null };
+          };
+        }
+      ).__spinthDebug.__debug.angleBadge,
+  );
+}
+
 /** 数据注入：直写 SHAPE 的 rotation（真实 update 管线——连线 reattach 等响应照常
- *  触发）。入口隐藏期间用它建立旋转态，等价「已旋转的旧文档」 */
+ *  触发）。 */
 export async function setShapeRotation(page: Page, id: string, rad: number): Promise<void> {
   await page.evaluate(
     ([wid, r]) => {

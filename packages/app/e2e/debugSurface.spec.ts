@@ -4,12 +4,12 @@ import { debugOf } from './helpers/debugE2e';
 
 /**
  * 运行时公共面 / 调试面 E2E（docs/01-architecture/overview.md）：
- * `window.__spinth` 是 createBoard() 的冻结投影（76 成员 allowlist），
+ * `window.__spinth` 是 createBoard() 的冻结投影（82 成员 allowlist），
  * `window.__spinthDebug.__debug` 是 DEV 调试入口；内部字段在公开面
  * 不可枚举、不可读，写入抛 TypeError。
  */
 
-test('公共面：76 成员、冻结、内部字段不可见不可写', async ({ page }) => {
+test('公共面：82 成员、冻结、内部字段不可见不可写', async ({ page }) => {
   await openBoardDoc(page, `e2e-debug-surface-${Date.now()}`);
   const pub = await page.evaluate(() => {
     const w = window as unknown as { __spinth?: Record<string, unknown> };
@@ -35,7 +35,7 @@ test('公共面：76 成员、冻结、内部字段不可见不可写', async ({
     };
   });
   expect(pub).not.toBeNull();
-  expect(pub!.keyCount).toBe(76); // 树形图族 +3 + 全选/复写 2 + 富文本 2 + 模板命令 1（docs/01-architecture/overview.md）
+  expect(pub!.keyCount).toBe(82); // 树形图族 +3 + 全选/复写 2 + 富文本 2 + 模板 1 + Batch8 六项
   expect(pub!.frozen).toBe(true);
   expect(pub!.viewport).toBeUndefined();
   expect(pub!.viewportIn).toBe(false);

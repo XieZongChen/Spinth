@@ -1,5 +1,4 @@
-/** 旋转 E2E（docs/03-render-and-interaction/selection-and-transform.md）：入口隐藏锁 / 旋转态命中 / 旋转态 resize；
- *  手柄手势用例（拖柄落库、Shift 步进）在入口隐藏期间跳过（docs/03-render-and-interaction/selection-and-transform.md） */
+/** 旋转 E2E：角外侧旋转热区 / 实时角度胶囊 / 旋转态命中 / 旋转态 resize。 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import {
@@ -7,45 +6,47 @@ import {
   worldToScreen,
   rotateHandleProbe,
   rotateHandleScreen,
+  angleBadgeProbe,
   setShapeRotation,
   dragCreateRect,
 } from './helpers/rotateE2e';
 
-/** 入口隐藏期间跳过的手柄手势用例——恢复入口时删除此 skip（docs/03-render-and-interaction/selection-and-transform.md） */
-const ROTATE_ENTRY_HIDDEN =
-  '旋转手柄入口暂时隐藏（docs/03-render-and-interaction/selection-and-transform.md）';
-
-test('入口隐藏锁：选中矩形不出旋转柄，在柄位拖拽不产生旋转', async ({ page }) => {
-  await page.goto(`/?doc=e2e-rotate-hidden-${Date.now()}`);
+test('角外侧旋转热区：悬停光标、拖动实时角度胶囊、松手隐藏', async ({ page }) => {
+  await page.goto(`/?doc=e2e-rotate-zone-${Date.now()}`);
   await waitForSynced(page);
 
   await dragCreateRect(page, 300, 200);
   await expect.poll(async () => (await probe(page)).count).toBe(1);
   const s0 = (await probe(page)).shapes[0]!;
-
   const center = await worldToScreen(page, s0.x + s0.width / 2, s0.y + s0.height / 2);
   await page.mouse.click(center.x, center.y);
   await expect.poll(async () => (await probe(page)).selected.length).toBe(1);
 
-  // 编辑框照常（缩放手柄在），旋转柄不可见
   const h = await rotateHandleProbe(page);
   expect(h).not.toBeNull();
-  expect(h!.visible).toBe(false);
-
-  // 原柄位（nw 角外斜 20px，坐标照算）按下拖「+90°」：柄不命中，不产生 rotation
+  expect(h!.visible).toBe(true);
+  expect(Math.hypot(h!.x - s0.x, h!.y - s0.y)).toBeCloseTo(16, 0);
   const handle = await worldToScreen(page, h!.x, h!.y);
-  const sv = { x: handle.x - center.x, y: handle.y - center.y };
   await page.mouse.move(handle.x, handle.y);
+  await expect
+    .poll(() => page.evaluate(() => document.querySelector('canvas')!.style.cursor), {
+      timeout: 3000,
+    })
+    .toContain('url("data:image/svg+xml');
+  const sv = { x: handle.x - center.x, y: handle.y - center.y };
   await page.mouse.down();
-  await page.mouse.move(Math.round(center.x - sv.y), Math.round(center.y + sv.x), { steps: 6 });
-  await page.waitForTimeout(60);
+  await page.mouse.move(Math.round(center.x - sv.y), Math.round(center.y + sv.x), {
+    steps: 6,
+  });
+  await expect.poll(async () => (await angleBadgeProbe(page))?.text, { timeout: 3000 }).toBe('90°');
   await page.mouse.up();
-  await page.waitForTimeout(150);
-  expect((await probe(page)).shapes[0]!.rotation).toBeUndefined();
+  await expect.poll(async () => await angleBadgeProbe(page)).toBeNull();
+  await expect
+    .poll(async () => (await probe(page)).shapes[0]!.rotation)
+    .toBeCloseTo(Math.PI / 2, 2);
 });
 
-test('拖旋转柄 90°：rotation 落库（rad）+ undo 一步回未旋转', async ({ page }) => {
-  test.skip(true, ROTATE_ENTRY_HIDDEN);
+test('拖旋转热区 90°：rotation 落库（rad）+ undo 一步回未旋转', async ({ page }) => {
   await page.goto(`/?doc=e2e-rotate-basic-${Date.now()}`);
   await waitForSynced(page);
 
@@ -60,9 +61,7 @@ test('拖旋转柄 90°：rotation 落库（rad）+ undo 一步回未旋转', as
   const handle = await rotateHandleScreen(page);
   // 柄位数据断言（视觉快照清选中后不含柄，柄位靠数学锁）：≈ nw 角外斜 20px
   const hWorld = await rotateHandleProbe(page);
-  const diag = Math.SQRT1_2;
-  expect(hWorld!.x).toBeCloseTo(s0.x - diag * 20, 0);
-  expect(hWorld!.y).toBeCloseTo(s0.y - diag * 20, 0);
+  expect(Math.hypot(hWorld!.x - s0.x, hWorld!.y - s0.y)).toBeCloseTo(16, 0);
   const sv = { x: handle.x - center.x, y: handle.y - center.y };
   const end90 = {
     x: center.x + sv.x * Math.cos(Math.PI / 2) - sv.y * Math.sin(Math.PI / 2),
@@ -91,7 +90,6 @@ test('拖旋转柄 90°：rotation 落库（rad）+ undo 一步回未旋转', as
 });
 
 test('Shift 步进：~20° 拖拽量化落库 15°（π/12）', async ({ page }) => {
-  test.skip(true, ROTATE_ENTRY_HIDDEN);
   await page.goto(`/?doc=e2e-rotate-step-${Date.now()}`);
   await waitForSynced(page);
 

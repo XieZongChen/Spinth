@@ -59,6 +59,8 @@ describe('ContextMenuService.openFromKeyboard（docs/05-ui-and-platform/typograp
       canPaste: false,
       canPrune: false,
       canDetach: false,
+      allLocked: false,
+      hasStyleBrush: false,
     });
     svc.dispose();
   });
@@ -83,6 +85,8 @@ describe('ContextMenuService.openFromKeyboard（docs/05-ui-and-platform/typograp
       canPaste: true,
       canPrune: false,
       canDetach: false,
+      allLocked: false,
+      hasStyleBrush: false,
     });
     svc.dispose();
   });

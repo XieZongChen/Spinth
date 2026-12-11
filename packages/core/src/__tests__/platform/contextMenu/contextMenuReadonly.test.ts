@@ -47,6 +47,8 @@ describe('ContextMenuService 只读语义', () => {
       canPaste: false,
       canPrune: false,
       canDetach: false,
+      allLocked: false,
+      hasStyleBrush: false,
     });
     svc.dispose();
   });
@@ -63,6 +65,8 @@ describe('ContextMenuService 只读语义', () => {
       canPaste: true,
       canPrune: false,
       canDetach: false,
+      allLocked: false,
+      hasStyleBrush: false,
     });
     svc.dispose();
   });
