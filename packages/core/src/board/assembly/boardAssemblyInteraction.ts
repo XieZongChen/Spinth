@@ -99,6 +99,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.refLine!,
   );
   sdk.rectEditor.initialize();
+  // 锁定/解锁/undo 不改变选区：widgetsChanged$ 驱动手柄与旋转热区实时重算。
+  sdk.widgetsChanged$.subscribe(() => sdk.rectEditor?.refreshSelection());
   sdk.layer = new LayerService(
     sdk.engine!,
     sdk.vmEngine!,
@@ -272,8 +274,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.lineService?.followQuickDots();
     // 激活条缩放 = 其生命线的条边让位在变：消息实时预览跟随（探针门控——其他件的
     // 缩放期连线行为不变，docs/03-render-and-interaction/connectors-and-routing.md 的「缩放期无连线跟随」挂账照旧）
-    const only = sdk.selector!.selected$.value[0];
-    if (only && sdk.vmEngine?.getVmById(only)?.anchorFollowHosts) {
+    const ids = sdk.selector!.selected$.value;
+    if (ids.length >= 2 || (ids[0] && sdk.vmEngine?.getVmById(ids[0])?.anchorFollowHosts)) {
       sdk.lineService?.previewFollow();
     }
   });

@@ -23,6 +23,7 @@ interface Gesture {
   groupStart: IRect;
   members: Member[];
   last: IRect;
+  moved: boolean;
 }
 
 export interface IMultiResizeHost {
@@ -83,7 +84,7 @@ export class MultiResizeSession {
     for (const m of this.members) {
       const vm = this.host.vmEngine.getVmById(m.id);
       if (!vm) return;
-      m.start = vm.getLocalRect();
+      m.start = vm.getHostGeom().rect;
       m.last = m.start;
     }
     this.show();
@@ -91,29 +92,27 @@ export class MultiResizeSession {
 
   begin(dir: CornerDir, worldX: number, worldY: number, pointerId?: number): boolean {
     if (!this.members || this.gesture) return false;
-    const starts = this.members.map((m) => ({ ...m, last: { ...m.start } }));
+    const starts = this.members.map((m) => {
+      const vm = this.host.vmEngine.getVmById(m.id);
+      const start = vm?.getLocalRect() ?? m.start;
+      return { ...m, start, last: { ...start } };
+    });
     const groupStart = unionRects(starts.map((m) => m.start));
     if (!groupStart) return false;
     this.members = starts;
-    this.gesture = {
-      dir,
-      pointerId,
-      groupStart,
-      members: starts,
-      last: computeMultiResize(groupStart, starts, dir, { x: worldX, y: worldY }).groupRect,
-    };
+    this.gesture = { dir, pointerId, groupStart, members: starts, last: groupStart, moved: false };
     this.host.selector.suppressClickActivation = true;
     this.host.vm.showSizeBadge(this.gesture.last, this.host.viewport.vpScale$.value, 0);
     this.arm();
     return true;
   }
 
-  private show(): void {
+  private show(syncSelection = false): void {
     if (!this.members) return;
     const group = unionRects(this.members.map((m) => m.start));
     if (!group) return;
     this.host.vm.show(group, this.host.viewport.vpScale$.value, 0, false, false, true);
-    this.host.selector.updateSelectionFrame(group);
+    if (syncSelection) this.host.selector.updateSelectionFrame(group);
   }
 
   private onMove = (e: PointerEvent): void => {
@@ -125,6 +124,7 @@ export class MultiResizeSession {
   private apply(world: { x: number; y: number }, st: Gesture): void {
     const next = computeMultiResize(st.groupStart, st.members, st.dir, world);
     st.last = next.groupRect;
+    st.moved = true;
     for (const member of next.members) {
       const vm = this.host.vmEngine.getVmById(member.id);
       const start = st.members.find((m) => m.id === member.id)?.start;
@@ -147,19 +147,21 @@ export class MultiResizeSession {
     this.end();
     this.host.selector.suppressClickActivation = false;
     this.host.vm.hideSizeBadge();
-    this.host.engine.transact(() => {
-      for (const m of st.members) {
-        const vm = this.host.vmEngine.getVmById(m.id);
-        if (!vm) continue;
-        vm.commitResize(m.start, m.last);
-        this.host.onResizeCommitted?.(m.id, m.last, m.start);
-      }
-    });
-    this.host.history.stopCapturing();
-    if (this.members) {
-      for (const m of this.members) {
-        const done = st.members.find((it) => it.id === m.id);
-        if (done) m.start = done.last;
+    if (st.moved) {
+      this.host.engine.transact(() => {
+        for (const m of st.members) {
+          const vm = this.host.vmEngine.getVmById(m.id);
+          if (!vm) continue;
+          vm.commitResize(m.start, m.last);
+          this.host.onResizeCommitted?.(m.id, m.last, m.start);
+        }
+      });
+      this.host.history.stopCapturing();
+      if (this.members) {
+        for (const m of this.members) {
+          const done = st.members.find((it) => it.id === m.id);
+          if (done) m.start = done.last;
+        }
       }
     }
     this.gesture = null;
@@ -176,6 +178,7 @@ export class MultiResizeSession {
       this.host.vmEngine.getVmById(m.id)?.applyResizePreview(m.start, m.start);
     }
     this.host.resizeMove$.next();
+    this.host.selector.updateSelectionFrame(st.groupStart);
     this.gesture = null;
     this.show();
     markRender();

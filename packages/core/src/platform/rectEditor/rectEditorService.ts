@@ -26,15 +26,11 @@ export class RectEditorService extends Disposable {
   private vm!: RectEditorVm;
   private targetId: string | null = null;
   private resize: ResizeState | null = null;
-  /** 旋转手势状态机（docs/03-render-and-interaction/selection-and-transform.md；rectEditorRotate）——服务只留入口转发与取消收口 */
   private readonly rotate: RectEditorRotate;
-  /** 多选联合等比缩放（多选时接管 RectEditorVm；单选仍走 resize） */
   private multi!: MultiResizeSession;
 
-  /** 缩放手势逐帧通知（视觉预览已就位后发射）：连接点等覆盖层跟随用，
-   *  与 selector.dragMove$ 同模式——缩放期 onStateChanged$ 不发射 */
+  /** 缩放手势逐帧通知（连接点等覆盖层跟随） */
   readonly resizeMove$ = new Subject<void>();
-  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
   gridSnapOn: () => boolean = () => false;
 
   /** θ=0 缩放的吸附/量化（数学层经它回调；组装在 resizeMath，依赖延迟取） */
@@ -43,19 +39,13 @@ export class RectEditorService extends Disposable {
     () => this.gridSnapOn(),
   );
 
-  /** 缩放松手落库后、stopCapturing 前的钩子（组合根接锚定线急刻重路由——并入
-   *  同一撤销项，docs/03-render-and-interaction/selection-and-transform.md；next = commitResize 落库的目标矩形，正是微任务相
-   *  reattach 将算出的 bounds——同源无换算；start = commitResize 收到的起点矩形，
-   *  docs/04-widgets-and-diagrams/sequence-diagram.md 加长保高度按前后几何重算端口）。与
-   *  selector.onDragCommitted 同模式 */
+  /** 缩放松手落库后、stopCapturing 前的锚定线重路由钩子（与落库同撤销项） */
   onResizeCommitted: ((vmId: string, next: IRect, start: IRect) => void) | null = null;
 
-  /** 旋转预览逐帧钩子（组合根接 lineService.previewFollow——锚定线实时跟随，
-   *  用户拍板；与 resizeMove$ 同模式） */
+  /** 旋转预览逐帧钩子（锚定线实时跟随） */
   onRotatePreview: (() => void) | null = null;
 
-  /** 旋转松手落库后、stopCapturing 前的钩子（组合根接锚定线急切重路由——
-   *  并入同一撤销项，onResizeCommitted 同模式；docs/03-render-and-interaction/selection-and-transform.md 第四条通道） */
+  /** 旋转松手落库后、stopCapturing 前的锚定线重路由钩子 */
   onRotateCommitted: ((vmId: string, theta: number) => void) | null = null;
 
   constructor(
@@ -70,8 +60,7 @@ export class RectEditorService extends Disposable {
     this.rotate = new RectEditorRotate(this.rotateHost(), viewport, vmEngine, history);
   }
 
-  /** 旋转手势的宿主适配：指针判定 / window 监听与缩放手势同一套；钩子经闭包
-   *  读字段——组合根在构造之后才赋值，必须读到调用时的最新值 */
+  /** 旋转手势宿主适配（窗口监听/指针判定与缩放同一套） */
   private rotateHost(): IRectEditorRotateHost {
     return {
       isGesturePointer: (e, st, up) => isResizeGesturePointer(e, st, up),
@@ -113,8 +102,10 @@ export class RectEditorService extends Disposable {
       onResizeCommitted: (id, next, start) => this.onResizeCommitted?.(id, next, start),
     });
     this.vm.onHandleDown = (dir, wx, wy, pointerId) => this.startResize(dir, wx, wy, pointerId);
-    this.vm.onRotateDown = (wx, wy, pointerId) =>
+    this.vm.onRotateDown = (wx, wy, pointerId) => {
+      if (this.targetId && isWidgetLocked(this.engine, this.targetId)) return;
       this.rotate.begin(this.targetId, wx, wy, pointerId);
+    };
 
     this.addDisposable(
       this.selector.selected$.subscribe((ids) => this.onSelectionChanged(ids)),
@@ -162,6 +153,12 @@ export class RectEditorService extends Disposable {
     return this.resize !== null || !!this.multi?.isResizing;
   }
 
+  /** 锁定/解锁/undo 后面临的选中态刷新：不改变选区，只重算手柄/旋转热区。 */
+  refreshSelection(): void {
+    if (this.isResizing || this.rotate.gesturePointer) return;
+    this.onSelectionChanged(this.selector.selected$.value);
+  }
+
   private onSelectionChanged(ids: string[]): void {
     this.targetSub?.unsubscribe();
     this.targetSub = null;
@@ -207,6 +204,10 @@ export class RectEditorService extends Disposable {
       return;
     }
     if (!this.targetId) return;
+    if (isWidgetLocked(this.engine, this.targetId)) {
+      this.vm.hide();
+      return;
+    }
     const vm = this.vmEngine.getVmById(this.targetId);
     if (!vm) {
       this.vm.hide();
@@ -227,7 +228,7 @@ export class RectEditorService extends Disposable {
 
   private startResize(dir: HandleDir, worldX: number, worldY: number, pointerId?: number): void {
     if (dir.length === 2 && this.multi.begin(dir as never, worldX, worldY, pointerId)) return;
-    if (!this.targetId) return;
+    if (!this.targetId || isWidgetLocked(this.engine, this.targetId)) return;
     const vm = this.vmEngine.getVmById(this.targetId);
     if (!vm) return;
     const startBounds = vm.getLocalRect();
