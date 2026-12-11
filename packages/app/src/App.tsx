@@ -17,7 +17,6 @@ import {
   useSpinthStore,
 } from '@spinth/react';
 import { initTheme, toggleTheme, THEME_CHANGE_EVENT, type Theme } from './theme';
-import { CanvasTitle } from './CanvasTitle';
 
 import { useTabRole } from './tabSession';
 import { publicAsset } from './siteBase';
@@ -36,6 +35,7 @@ const ProjectMenu = lazy(() => import('./ProjectMenu').then((m) => ({ default: m
 const ReadOnlyNotice = lazy(() =>
   import('./ReadOnlyNotice').then((m) => ({ default: m.ReadOnlyNotice })),
 );
+const CanvasTitle = lazy(() => import('./CanvasTitle').then((m) => ({ default: m.CanvasTitle })));
 
 /** 品牌图标（packages/app/public/spinth-mark.png）——悬浮岛/加载态共用；
  *  mark 已裁掉原图透明留白；favicon 用同源 32px 派生图（index.html） */
@@ -122,7 +122,15 @@ export function App() {
             spinth
           </span>
           <span className="h-4 w-px shrink-0 bg-edge" aria-hidden />
-          <CanvasTitle docId={docId} editable={writable} />
+          <Suspense
+            fallback={
+              <span className="max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3">
+                {docId}
+              </span>
+            }
+          >
+            <CanvasTitle docId={docId} editable={writable} />
+          </Suspense>
           <Tooltip label="我的画布">
             <button
               ref={boardsBtnRef}

@@ -164,7 +164,7 @@ export function ZoomControl() {
           {...{ [UI_MODAL_ATTR]: '' }}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="absolute bottom-full right-0 mb-2 w-48 rounded-xl border border-edge bg-surface p-1.5 text-ink shadow-pop"
+          className="absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border border-edge bg-surface p-1.5 text-ink shadow-pop"
         >
           <MenuItem
             label="放大"

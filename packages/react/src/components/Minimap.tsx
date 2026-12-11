@@ -74,11 +74,8 @@ export function Minimap() {
     const canvas = canvasRef.current;
     if (!t || !canvas) return null;
     const r = canvas.getBoundingClientRect();
-    return minimapToWorld(
-      ((e.clientX - r.left) / r.width) * r.width,
-      ((e.clientY - r.top) / r.height) * r.height,
-      t,
-    );
+    if (r.width <= 0 || r.height <= 0) return null;
+    return minimapToWorld(e.clientX - r.left, e.clientY - r.top, t);
   };
 
   const pan = (e: React.PointerEvent<HTMLCanvasElement>): void => {

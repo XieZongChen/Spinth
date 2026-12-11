@@ -123,6 +123,7 @@ export function ContextMenuPanel({
       label: '剪切',
       icon: 'cut',
       hint: '⌘X',
+      disabled: options.allLocked,
       action: () => void spinthCommands.cutSelected().then(close),
     },
     {
@@ -147,7 +148,7 @@ export function ContextMenuPanel({
       label: '复制样式',
       icon: 'paintbrush',
       hint: '⌥⌘C',
-      disabled: selectedCount !== 1 || options.allLocked,
+      disabled: selectedCount !== 1,
       action: () => {
         spinthCommands.copyStyleFromSelected();
         close();
@@ -157,7 +158,7 @@ export function ContextMenuPanel({
       label: '粘贴样式',
       icon: 'paintbrush',
       hint: '⌥⌘V',
-      disabled: !options.hasStyleBrush,
+      disabled: !options.hasStyleBrush || options.allLocked,
       action: () => {
         spinthCommands.pasteStyleToSelected();
         close();
@@ -178,6 +179,7 @@ export function ContextMenuPanel({
       label: '置顶',
       icon: 'bring-front',
       hint: '⌘⌥]',
+      disabled: options.allLocked,
       action: () => {
         spinthCommands.bringToFront();
         close();
@@ -187,6 +189,7 @@ export function ContextMenuPanel({
       label: '置底',
       icon: 'send-back',
       hint: '⌘⌥[',
+      disabled: options.allLocked,
       action: () => {
         spinthCommands.sendToBack();
         close();
@@ -197,7 +200,7 @@ export function ContextMenuPanel({
       // 通道分流 FrameService.detachSelection——I5 唯一写入口）；无归属禁用
       label: '移出容器',
       icon: 'frame',
-      disabled: !options.canDetach,
+      disabled: !options.canDetach || options.allLocked,
       action: () => {
         spinthCommands.updateSelectedStyle({ parentId: undefined });
         close();
@@ -209,6 +212,7 @@ export function ContextMenuPanel({
       icon: 'trash',
       hint: 'Del',
       danger: true,
+      disabled: options.allLocked,
       action: () => {
         spinthCommands.removeSelected();
         close();
