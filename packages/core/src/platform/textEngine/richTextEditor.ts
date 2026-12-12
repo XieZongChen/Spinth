@@ -92,7 +92,7 @@ export class RichTextEditor extends Disposable {
     // position:absolute + transform-origin:0 0：left/top 与 scale 定位生效的前提——
     // 静态定位下 left/top 被忽略，编辑器恒在屏幕左上角（像素对齐实测）
     this.dom.style.cssText =
-      'position:absolute;transform-origin:0 0;outline:none;white-space:pre-wrap;word-break:break-word;min-width:1px;min-height:1em;cursor:text;';
+      'position:absolute;transform-origin:0 0;outline:none;white-space:pre-wrap;word-break:break-word;box-sizing:border-box;min-width:1px;min-height:1em;cursor:text;';
     this.dom.addEventListener('keydown', (e) => this.onKeyDown(e));
     container.appendChild(this.dom);
 
@@ -188,13 +188,16 @@ export class RichTextEditor extends Disposable {
       this.dom.style.minWidth = '60px';
       this.dom.style.maxWidth = '240px';
     } else {
-      this.dom.style.width = `${worldRect.width * scale}px`;
+      // transform 已含 scale(vpScale)：width/height 用世界坐标尺寸，视觉宽 =
+      // worldWidth × scale。乘第二次会让编辑框按 scale² 放大/缩小（0.5x 缩一半
+      // 再缩一半、2x 放大四倍），与画布控件完全脱节。
+      this.dom.style.width = `${worldRect.width}px`;
       this.dom.style.minWidth = '1px';
       this.dom.style.maxWidth = 'none';
     }
-    // 高度双向重置（宽度同款纪律）：fixed 显式定高（STICKY 全盖），缺省内容撑
+    // 高度双向重置（宽度同款纪律）：fixed 显式定世界高（STICKY 全盖），缺省内容撑
     if (style.heightMode === 'fixed') {
-      this.dom.style.height = `${worldRect.height * scale}px`;
+      this.dom.style.height = `${worldRect.height}px`;
     } else {
       this.dom.style.height = '';
     }

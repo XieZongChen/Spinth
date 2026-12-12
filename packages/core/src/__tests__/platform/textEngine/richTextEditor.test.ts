@@ -6,9 +6,9 @@ import { RichTextEditor } from '../../../platform/textEngine/richTextEditor';
 import type { IViewportService } from '../../../types';
 import { CANVAS_FONT_MONO } from '../../../common/font';
 
-function fakeViewport(): IViewportService {
+function fakeViewport(scale = 1): IViewportService {
   return {
-    vpScale$: new BehaviorSubject(1),
+    vpScale$: new BehaviorSubject(scale),
     vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
     toScreen: (p: { x: number; y: number }) => ({ x: p.x, y: p.y }),
     worldToClient: (p: { x: number; y: number }) => ({ x: p.x, y: p.y }),
@@ -173,4 +173,25 @@ describe('RichTextEditor 点外退出（onExit 布线）', () => {
     pointerDownOn(document.body);
     expect(cb.onExit).not.toHaveBeenCalled();
   });
+});
+describe('画布缩放下的世界尺寸（transform 承载 scale，width/height 不二次乘）', () => {
+  it.each([0.5, 1, 2])(
+    'vpScale=%s：style.width/height 等于世界宽高，box-sizing=border-box',
+    async (s) => {
+      const cb = fakeCallbacks();
+      const ed = new RichTextEditor(fakeViewport(s), cb);
+      ed.attachAndRemember({ x: 10, y: 20, width: 200, height: 40 }, '<p>x</p>', 'edit', {
+        fontSize: 16,
+        color: '#333333',
+        lineHeight: 1.5,
+        heightMode: 'fixed',
+      });
+      const dom = editorDom();
+      expect(dom.style.width).toBe('200px');
+      expect(dom.style.height).toBe('40px');
+      expect(dom.style.boxSizing).toBe('border-box');
+      expect(dom.style.transform).toContain(`scale(${s})`);
+      ed.dispose();
+    },
+  );
 });

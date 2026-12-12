@@ -121,15 +121,24 @@
     background: transparent;
   }
 
-  /* Tailwind Preflight 清空列表样式；编辑态 DOM 必须与 PIXI 列表前缀一致可读 */
+  /* Tailwind Preflight 清空列表样式；编辑态 DOM 必须与 PIXI 行内 '• '/'n. '
+     前缀一致：inside 让 ::marker 跟随段落 text-align（居中/右对齐不撕裂），
+     零左缩进 + li>p 零段距收敛与画布前缀的间距。不用 display:inline 改块级
+     选区语义（ProseMirror 回车/退格/折行保持原生行为）。 */
   #spinth-text-layer ul {
     list-style-type: disc;
-    padding-left: 1.25em;
+    list-style-position: inside;
+    padding-left: 0;
   }
 
   #spinth-text-layer ol {
     list-style-type: decimal;
-    padding-left: 1.25em;
+    list-style-position: inside;
+    padding-left: 0;
+  }
+
+  #spinth-text-layer li > p {
+    margin: 0;
   }
 
   /* 键盘可达：焦点环用火花紫，全局统一 */

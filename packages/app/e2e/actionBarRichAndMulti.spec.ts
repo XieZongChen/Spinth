@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
-import { textOf } from './helpers/textProbeE2e';
+import { centerOf, textOf } from './helpers/textProbeE2e';
 
 /** Batch 5：ActionBar 内联富文本格式条 + 多选公共样式批量写回/一步撤销。 */
 
@@ -34,6 +34,19 @@ test('内联富文本：点格式条不退出编辑，B/I/U/S/列表落 HTML 并
   expect(html).toContain('<s>');
   await rich.getByRole('button', { name: '无序列表' }).click();
   expect(await editor.innerHTML()).toContain('<ul>');
+  // 编辑态列表与 PIXI 行内 '• ' 前缀对齐：inside + 零左缩进 + 零段距
+  const listEdit = await page.locator('#spinth-text-layer ul').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const p = el.querySelector('li > p');
+    return {
+      position: cs.listStylePosition,
+      paddingLeft: cs.paddingLeft,
+      pMargin: p ? getComputedStyle(p).marginTop : 'missing',
+    };
+  });
+  expect(listEdit.position).toBe('inside');
+  expect(listEdit.paddingLeft).toBe('0px');
+  expect(listEdit.pMargin).toBe('0px');
 
   await page.keyboard.press('Escape');
   await expect(editor).toHaveCount(0);
@@ -130,4 +143,40 @@ test('多选 3 便签统一改色 + 一次 undo 全部还原', async ({ page }) 
 
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => new Set(await colors())).toEqual(new Set(['#fff3b0']));
+});
+test('居中图形内的无序列表：编辑态 marker 随 text-align、与 PIXI 前缀对齐', async ({ page }) => {
+  await page.goto(`/?doc=e2e-rich-shape-list-${Date.now()}`);
+  await waitForSynced(page);
+  await page.keyboard.press('r');
+  await page.mouse.move(560, 300);
+  await page.mouse.down();
+  await page.mouse.move(700, 380, { steps: 4 });
+  await page.mouse.up();
+  const c = await centerOf(page, 'SHAPE');
+  await page.mouse.click(c.x, c.y);
+  await page.waitForTimeout(250);
+  await page.keyboard.press('Enter');
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await page.keyboard.type('居中列表');
+  await editor.press('ControlOrMeta+a');
+  await page
+    .locator('[data-spinth-rich-controls]')
+    .getByRole('button', { name: '无序列表' })
+    .click();
+  const listEdit = await page.locator('#spinth-text-layer ul').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const p = el.querySelector('li > p');
+    return {
+      position: cs.listStylePosition,
+      paddingLeft: cs.paddingLeft,
+      align: getComputedStyle(el).textAlign,
+      pMargin: p ? getComputedStyle(p).marginTop : 'missing',
+    };
+  });
+  expect(listEdit.position).toBe('inside');
+  expect(listEdit.paddingLeft).toBe('0px');
+  expect(listEdit.align).toBe('center');
+  expect(listEdit.pMargin).toBe('0px');
+  await page.keyboard.press('Escape');
 });

@@ -32,7 +32,7 @@ Canvas 无法原生承载 IME、选区与光标编辑，而 DOM 编辑器无法�
 
 ## 3. DOM–画布对齐与统一编辑会话（`EditingService`）
 
-DOM 编辑层挂载在全局唯一 `#spinth-text-layer`（`fixed` 定位，位于画布之上、UI 浮层之下），通过 `viewport.worldToClient(rect)` 定位并以 `transform: scale(vpScale)` 缩放，订阅 `vpScale$ / vpBounds$` 自动重放同步。编辑器内不维护独立 undo 历史，`Cmd/Ctrl+Z` 统一转发至 Yjs UndoManager。
+DOM 编辑层挂载在全局唯一 `#spinth-text-layer`（`fixed` 定位，位于画布之上、UI 浮层之下），通过 `viewport.worldToClient(rect)` 定位并以 `transform: scale(vpScale)` 缩放，订阅 `vpScale$ / vpBounds$` 自动重放同步。DOM 的 `width/height` 使用**世界坐标尺寸**（`box-sizing: border-box`），缩放只由 `transform` 承担——视觉尺寸恒为世界尺寸 × `vpScale`，与画布控件逐像素对齐。编辑器内不维护独立 undo 历史，`Cmd/Ctrl+Z` 统一转发至 Yjs UndoManager。
 
 ### 3.1 Descriptor 协议与全局互斥
 
@@ -60,7 +60,7 @@ export interface IEditSessionDescriptor {
 - **编辑入口**：SHAPE/STICKY/TEXT 统一双击画布或单选按 Enter 进编辑；单击已选中不再弹框。便签单击放置后立即回 cursor、选中并进入编辑，编辑态首帧仍先绘制底板再清文字；拖拽创建便签仍只选中不弹编辑器（emptyTextPolicy 维持 keep）。树图工具按下创建后只选中整图并聚焦根节点，同一次松手不自动打开节点编辑器（再次单击或键入进入）。
 - **节流与即时量框**：内容提交经 `34ms` 节流写 Model；`onFrameChange` 同步上报实时几何框（供 `LINE` 首帧镂空与侧别编辑框二次重取 `getRect` 精确定位）；`TEXT` / `SHAPE` / `COMPARTMENT` 提交后按 `measureDoc` 自动撑高（`autoHeight`，漂移 `> 0.5px` 才写回，手动拉高后关闭）；`STICKY` 只撑不缩（空文本/删字不改高，内容超出当前高才增高）。提交后编辑器框重取 `getRect` 跟随新几何。
 - **内联格式态与选区保活**：html 会话经 `richFormatState$` 发射 `{ widgetId, bold, italic, underline, strike, bulletList }`，ActionBar 格式组消费并以 `toggleRichMark` 写回；格式按钮 `pointerdown/mousedown preventDefault`，编辑器点外退出监听放过整条 `[data-spinth-action-bar]`，点按钮不丢 TipTap 选区。
-- **PIXI marks 保真**：`htmlDoc` 解析 `S/DEL/STRIKE` → span.strike；`measure` 透传且不参与宽度；`docDisplay` 以 `STRIKE_Y_RATIO=0.52` 手绘删除线。顶层 `UL/OL` 的每个直接 `LI` 首段插入 `• ` / `n. ` 前缀，编辑态 DOM 同步恢复 `#spinth-text-layer` 的列表样式。
+- **PIXI marks 保真**：`htmlDoc` 解析 `S/DEL/STRIKE` → span.strike；`measure` 透传且不参与宽度；`docDisplay` 以 `STRIKE_Y_RATIO=0.52` 手绘删除线。顶层 `UL/OL` 的每个直接 `LI` 首段插入 `• ` / `n. ` 前缀；编辑态 DOM 列表使用 `list-style-position: inside`、零左缩进与 `li > p` 零段距——`::marker` 随段落 `text-align` 移动，左/中/右对齐都与画布行内前缀保持同一节奏。
 
 ### 3.2 双内核与控件覆盖矩阵
 

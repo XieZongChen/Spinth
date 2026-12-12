@@ -130,3 +130,50 @@ test('便签工具单击滑移（单轴 < 24px）：默认 180×180、回 cursor
   await page.waitForTimeout(350);
   expect((await stickyState()).h).toBeGreaterThan(180);
 });
+test('便签编辑框在 200% / 50% 画布缩放下与控件屏幕矩形对齐（≤3px）', async ({ page }) => {
+  await openBoardDoc(page, `e2e-sticky-zoom-${Date.now()}`);
+  await page.keyboard.press('s');
+  await page.mouse.click(500, 306);
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
+
+  for (const scale of [2, 0.5]) {
+    await page.evaluate((v) => {
+      (
+        window as unknown as {
+          __spinth: { setPageScale: (v: number, f?: unknown, i?: boolean) => void };
+        }
+      ).__spinth.setPageScale(v, undefined, true);
+    }, scale);
+    await page.waitForTimeout(300);
+    const rects = await page.evaluate(() => {
+      const pub = (
+        window as unknown as {
+          __spinth: {
+            toScreenPoint(p: { x: number; y: number }): { x: number; y: number };
+          };
+        }
+      ).__spinth;
+      const st = (
+        window as unknown as {
+          __spinthDebug: { __debug: { vmStates: Array<Record<string, number>> } };
+        }
+      ).__spinthDebug.__debug.vmStates.find((v) => String(v.type) === 'STICKY')!;
+      const tl = pub.toScreenPoint({ x: st.x, y: st.y });
+      const br = pub.toScreenPoint({ x: st.x + st.width, y: st.y + st.height });
+      return { tl, br };
+    });
+    const box = (await editor.evaluate((el) =>
+      el.parentElement!.getBoundingClientRect().toJSON(),
+    )) as {
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    };
+    expect(Math.abs(box.left - rects.tl.x)).toBeLessThanOrEqual(3);
+    expect(Math.abs(box.top - rects.tl.y)).toBeLessThanOrEqual(3);
+    expect(Math.abs(box.width - (rects.br.x - rects.tl.x))).toBeLessThanOrEqual(3);
+    expect(Math.abs(box.height - (rects.br.y - rects.tl.y))).toBeLessThanOrEqual(3);
+  }
+});
