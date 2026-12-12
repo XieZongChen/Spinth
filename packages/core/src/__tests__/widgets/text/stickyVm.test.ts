@@ -105,3 +105,23 @@ describe('stickyVm 纯平移快速路径（docs/03-render-and-interaction/perfor
     expect(docOf(vm)).not.toBe(doc2);
   });
 });
+describe('编辑首帧底板保活（docs/03-render-and-interaction/text-and-editing.md）', () => {
+  it('创建即进编辑：首帧仍画底板；编辑期改色重绘但文字保持隐藏；纯文字更新不重画', () => {
+    const clear = vi.spyOn(Graphics.prototype, 'clear');
+    const vm = new StickyVm(null);
+    vm.setState({ ...state });
+    vm.setTextEditing(true);
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(1); // 首帧底板已画（此前编辑早退 → 只有蓝框）
+    expect(docOf(vm)).toBeUndefined();
+    vm.setState({ color: '#c8ecd0' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2); // 编辑期改色仍重绘底板
+    expect(docOf(vm)).toBeUndefined();
+    vm.setState({ text: '<p>编辑期文字</p>' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2); // 纯文字更新零 Graphics 重画
+    expect(docOf(vm)).toBeUndefined();
+    clear.mockRestore();
+  });
+});

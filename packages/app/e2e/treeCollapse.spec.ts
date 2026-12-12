@@ -9,14 +9,13 @@ async function buildChain(page: import('@playwright/test').Page, docId: string):
   await waitForSynced(page);
   await page.keyboard.press('m');
   await page.mouse.click(500, 300);
-  await page.waitForTimeout(250); // 根编辑器自动打开
-  // 编辑态连 Tab：根 → A → A1 → A2（4 节点链）
+  await page.waitForTimeout(250);
+  // 选中态连 Tab：根 → A → A1 → A2（4 节点链；创建不自动开编辑器）
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(100);
   }
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(250); // 保留选区/焦点：后续 probe 依赖焦点图
 }
 
 /** 画布左上角屏幕偏移（worldRect 是世界坐标——初始视口 1:1 无平移，

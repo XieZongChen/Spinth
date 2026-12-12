@@ -34,7 +34,11 @@ export function makeService() {
     transact: (fn: () => void) => fn(),
   };
   const vmEngine = { getVmById: () => null, getVmByPoint: () => [] };
-  const selector = { selected$: { value: [] }, setSelected: () => {} };
+  const selector = {
+    selected$: { value: [] },
+    setSelected: () => {},
+    suppressNextClickActivation: () => {},
+  };
   const history = { stopCapturing: () => {}, undo: () => {}, redo: () => {} };
   return new TreeService(
     viewport as never,
@@ -113,7 +117,13 @@ export function makeTreeService(specTree: IMindNodeSpec) {
     getVmById: (id: string) => (id === 'mm-1' ? vmStub : undefined),
     getVmByPoint: () => [],
   };
-  const selector = { selected$: new BehaviorSubject<string[]>(['mm-1']), setSelected: () => {} };
+  /** 一次性单击抑制调用记录（树工具建图回归） */
+  const suppressCalls: number[] = [];
+  const selector = {
+    selected$: new BehaviorSubject<string[]>(['mm-1']),
+    setSelected: () => {},
+    suppressNextClickActivation: () => suppressCalls.push(1),
+  };
   const history = { stopCapturing: () => {} };
   const svc = new TreeService(
     viewport as never,
@@ -128,7 +138,18 @@ export function makeTreeService(specTree: IMindNodeSpec) {
       history as never,
     ) as never,
   );
-  return { svc, model, viewport, addedToLayer, nodeRect, pans, handlers, adds, vmEngine };
+  return {
+    svc,
+    model,
+    viewport,
+    addedToLayer,
+    nodeRect,
+    pans,
+    handlers,
+    adds,
+    vmEngine,
+    suppressCalls,
+  };
 }
 
 export function spec(

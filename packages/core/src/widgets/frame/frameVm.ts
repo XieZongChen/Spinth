@@ -62,6 +62,8 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
   /** 渲染时主题版本（SYMBOL 同款守卫）：缺省标题色随带底/主题，setTheme 的
    *  refreshAll 走 render(state,state)，无守卫会被快速路径吞掉 */
   private renderedThemeVer = 0;
+  /** 底板是否已按当前样式/几何键绘制（编辑首帧保活 + 纯文字更新不重画 Graphics 的探针） */
+  private bgRendered = false;
 
   /** vpScale 注入（widgetRuntime 工厂经 Tokens.ViewportService 解析；缺省 1） */
   constructor(private readonly getScale: () => number = () => 1) {
@@ -110,12 +112,19 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
   }
 
   override render(prev: FrameData & IRect, next: FrameData & IRect): void {
-    // 编辑期早退：编辑器 DOM 独占标题视觉，落库触发的重绘全免（SYMBOL 同款红线：
-    // 短路只能放 render 内，setState/onStateChanged$ 广播链不受影响）
-    if (this._titleEditing || this._editingLane !== null) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
+    const themeVer = textThemeVersion();
+    const sameBg =
+      this.bgRendered &&
+      prev.color === next.color &&
+      prev.fill === next.fill &&
+      prev.borderColor === next.borderColor &&
+      prev.borderWidth === next.borderWidth &&
+      prev.borderStyle === next.borderStyle &&
+      prev.headerSide === next.headerSide &&
+      frameLanesEqual(prev.lanes, next.lanes) &&
+      prev.width === next.width &&
+      prev.height === next.height &&
+      this.renderedThemeVer === themeVer;
     const hasTitle = (next.title ?? '').length > 0;
     // 泳道文字节点齐备性：某道编辑中销毁过，退出 refresh 必须走全量重建
     const laneTextsReady =
@@ -123,28 +132,41 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       !next.lanes ||
       next.lanes.length < 2 ||
       next.lanes.every((t, i) => t.length === 0 || Boolean(this.laneTexts[i]));
-    // 纯平移快速路径：样式键全未变只改 root 变换；有标题时要求 titleText 存在
-    // （编辑退出销毁后强制全量重建）
-    if (
-      prev.title === next.title &&
-      prev.color === next.color &&
-      prev.fill === next.fill &&
-      prev.borderColor === next.borderColor &&
-      prev.borderWidth === next.borderWidth &&
-      prev.borderStyle === next.borderStyle &&
-      prev.headerSide === next.headerSide &&
-      prev.titleColor === next.titleColor &&
-      frameLanesEqual(prev.lanes, next.lanes) &&
-      prev.width === next.width &&
-      prev.height === next.height &&
-      this.renderedThemeVer === textThemeVersion() &&
-      (!hasTitle || this.titleText !== null) &&
-      laneTextsReady
-    ) {
+    // 编辑期不是整体早退：背景/边框/分隔线仍按样式键重绘（改色/改泳道即时生效），
+    // 只跳过标题/泳道文字（DOM 编辑器独占视觉）。此前整体早退会让首帧/改样式冻结。
+    if (this._titleEditing || this._editingLane !== null) {
+      if (!sameBg) {
+        this.drawFrameGraphics(next);
+        this.bgRendered = true;
+        this.renderedThemeVer = themeVer;
+        this.root.scale.set(1);
+      }
       this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
       return;
     }
-    this.renderedThemeVer = textThemeVersion();
+    const sameText =
+      prev.title === next.title &&
+      prev.titleColor === next.titleColor &&
+      this.renderedThemeVer === themeVer;
+    // 纯平移/纯文字快速路径：样式键全未变只改 root 变换；有标题时要求 titleText 存在
+    if (sameBg && sameText && (!hasTitle || this.titleText !== null) && laneTextsReady) {
+      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
+      return;
+    }
+    if (!sameBg) {
+      this.drawFrameGraphics(next);
+      this.bgRendered = true;
+      this.renderedThemeVer = themeVer;
+    }
+    this.rebuildTexts(next);
+    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
+    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
+    // 不碰 scale——「快速路径不碰 scale」是既定语义）
+    this.root.scale.set(1);
+  }
+
+  /** 背景/边框/分隔线（纯 Graphics）：样式键变化时重绘，与标题文字解耦 */
+  private drawFrameGraphics(next: FrameData & IRect): void {
     const side = next.headerSide ?? 'top';
     const borderWidth = next.borderWidth ?? 1;
     // 边框色缺省随明暗主题（§2.1：浅 slate-300 / 暗 slate-600；坏值兜底防 NaN 色）
@@ -171,8 +193,13 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       drawFrameSeparator(this.g, side, w, h, strokeColor, radius);
       drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, radius);
     }
+  }
 
-    // 标题：单行左对齐、带内垂直居中，超出可用宽截断（退化尺寸不画不抛错）
+  /** 标题/泳道文字全量重建：单行左对齐、带内垂直居中，超出可用宽截断 */
+  private rebuildTexts(next: FrameData & IRect): void {
+    const side = next.headerSide ?? 'top';
+    const layout = frameLaneLayout(next.width, next.height, side, next.lanes);
+    const hasTitle = (next.title ?? '').length > 0;
     this.destroyTitle();
     this.destroyLaneTexts();
     const hasLaneTitle = !!layout && layout.laneRects.some((l) => l.title.length > 0);
@@ -208,11 +235,6 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
         }
       }
     }
-
-    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义）
-    this.root.scale.set(1);
   }
 
   /** 多泳道分隔线：池/泳道两列右边线 + 各道间水平线（不出容器边界） */

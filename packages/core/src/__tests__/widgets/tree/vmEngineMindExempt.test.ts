@@ -61,7 +61,11 @@ function makeEngine(vms: IBaseWidgetVm[]) {
   return { engine, created$, spatial };
 }
 
-function makeModel(id: string, type: string): IBaseModel<IWidgetData> {
+function makeModel(
+  id: string,
+  type: string,
+  extra: Record<string, unknown> = {},
+): IBaseModel<IWidgetData> {
   const yData = new Y.Map<unknown>();
   const doc = new Y.Doc();
   doc.getMap('mm').set('x', yData); // 挂进 doc：游离 Y.Map 的 transact 会被丢弃
@@ -72,7 +76,7 @@ function makeModel(id: string, type: string): IBaseModel<IWidgetData> {
   return {
     id,
     yData,
-    toJSON: () => ({ id, type, zOrder: 'a0' }),
+    toJSON: () => ({ id, type, zOrder: 'a0', ...extra }),
   } as unknown as IBaseModel<IWidgetData>;
 }
 
@@ -109,6 +113,21 @@ describe('VmEngine：MIND_MAP 查询豁免空间索引（docs/03-render-and-inte
 
     const hits = engine.getVmByPoint(new Point(700, 450));
     expect(hits.map((v) => v.id)).toEqual([]);
+  });
+
+  it('新建件首帧空间索引用模型初始几何（不等 vm.getBounds 的占位 0 几何）', () => {
+    const vm = makeVm({ id: 'sh-new', type: 'SHAPE', hit: () => false });
+    (vm as unknown as { getBounds: () => unknown }).getBounds = () => ({
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    });
+    const { engine, created$, spatial } = makeEngine([vm]);
+    created$.next(makeModel('sh-new', 'SHAPE', { x: 500, y: 400, width: 60, height: 40 }));
+    const ids = spatial.queryIds({ x: 500, y: 400, width: 60, height: 40 });
+    expect(ids.has('sh-new')).toBe(true);
+    void engine;
   });
 
   it('卸载期逐 VM dispose：每个 vm.dispose 被调、映射清空（SDK teardown 收口）', () => {

@@ -70,6 +70,10 @@ export class TreeToolController extends Disposable {
       return;
     }
     this.createTreeMap(e.world.x, e.world.y, type);
+    // 建图已把 cursor 切回选择模式：同一次手势的 pointerup 会命中「再点已选中」
+    // 激活通道，立即开出节点编辑器（组织架构尤其像是误进紫色气泡）。抑制这一次
+    // 松手；下一次点击仍按“再点已选中 → 编辑”正常进入。
+    this.selector.suppressNextClickActivation();
   }
 
   /** mind 模式指针移动：只做「悬停已有脑图」抑制判定（幽灵视觉/位置由 react 层

@@ -18,13 +18,14 @@ export function drawFrameBorder(
   g: Graphics,
   w: number,
   h: number,
-  style: 'solid' | 'dashed' | 'none',
+  style: 'solid' | 'dashed' | 'none' | undefined,
   width: number,
   color: number,
   radius: number,
 ): void {
   if (style === 'none') return;
-  if (style === 'solid') {
+  // 缺省与 FrameSchema 默认值一致 = solid（旧文档/调试 add 缺键不走虚线）
+  if (style !== 'dashed') {
     g.roundRect(0, 0, w, h, radius).stroke({ width, color });
     return;
   }

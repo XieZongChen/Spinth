@@ -94,7 +94,11 @@ export function makeService(
     getVmById: (id: string) => (id === 'mm-1' ? vm : null),
     getVmByPoint: () => [],
   };
-  const selector = { selected$: new BehaviorSubject<string[]>(['mm-1']), setSelected: () => {} };
+  const selector = {
+    selected$: new BehaviorSubject<string[]>(['mm-1']),
+    setSelected: () => {},
+    suppressNextClickActivation: () => {},
+  };
   const history = { stopCapturing: () => {} };
   const svc = new TreeService(
     viewport as never,

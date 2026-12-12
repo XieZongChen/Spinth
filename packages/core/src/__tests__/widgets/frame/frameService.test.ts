@@ -99,7 +99,7 @@ function makeEnv(widgets: StubWidget[], opts: { editable?: boolean; selected?: s
 }
 
 describe('FrameService 创建工具（§4.1）', () => {
-  it('createWidget：写 {type:FRAME, zOrder, color, rect}，缺省样式走 schema', () => {
+  it('createWidget：写 {type:FRAME, zOrder, color, borderStyle, rect}（engine.add 不补 schema 缺省）', () => {
     const added: Array<Record<string, unknown>> = [];
     const engine = {
       add: (w: Record<string, unknown>) => {
@@ -123,6 +123,7 @@ describe('FrameService 创建工具（§4.1）', () => {
       type: 'FRAME',
       zOrder: 'a0',
       color: '#ffffff',
+      borderStyle: 'solid',
       x: 100,
       y: 50,
       width: 320,

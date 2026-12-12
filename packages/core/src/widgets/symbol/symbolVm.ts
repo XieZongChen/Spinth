@@ -79,6 +79,8 @@ export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
   /** 渲染时主题版本（SHAPE 同款守卫）：无显式 color 时图标与标签随主题，
    *  setTheme 的 refreshAll 走 render(state,state)，无守卫会被快速路径吞掉 */
   private renderedThemeVer = 0;
+  /** 底板是否已按当前图形/几何键绘制（编辑首帧保活 + 纯标签更新不重画 Graphics 的探针） */
+  private bgRendered = false;
 
   /** 纹理服务经 ServiceRegistry 注入（标签与 TEXT 控件共享两级渲染） */
   constructor(private readonly textRender: ITextRenderService | null = null) {
@@ -112,86 +114,98 @@ export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
   }
 
   override render(prev: SymbolData & IRect, next: SymbolData & IRect): void {
-    // 编辑期早退：编辑器 DOM 独占标签视觉，34ms 落库触发的重绘全免；
-    // setState/onStateChanged$ 广播链不受影响（SHAPE 同款红线）
-    if (this._textEditing) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
-    const hasLabel = (next.label ?? '').length > 0;
-    // 纯平移快速路径：图形/标签/主题全未变只改 root 变换；hasLabel 时要求
-    // labelDisplay 存在（编辑退出销毁后强制全量重建）
-    if (
+    const themeVer = textThemeVersion();
+    const sameBg =
+      this.bgRendered &&
       prev.symbol === next.symbol &&
-      prev.label === next.label &&
       prev.color === next.color &&
       prev.width === next.width &&
       prev.height === next.height &&
-      this.renderedThemeVer === textThemeVersion() &&
-      (!hasLabel || this.labelDisplay !== null)
-    ) {
+      this.renderedThemeVer === themeVer;
+    const sameText =
+      (prev.label ?? '') === (next.label ?? '') && this.renderedThemeVer === themeVer;
+    const hasLabel = (next.label ?? '').length > 0;
+    // 编辑期不是整体早退：图标/占位/颜色仍按样式键重绘，只跳过标签（DOM 独占视觉）
+    if (this._textEditing) {
+      if (!sameBg) {
+        this.drawGraphics(next);
+        this.bgRendered = true;
+        this.renderedThemeVer = themeVer;
+        this.root.scale.set(1);
+      }
+      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
+      return;
+    }
+    // 纯平移/纯标签快速路径：图形与标签键全未变才只挪 root
+    if (sameBg && sameText && (!hasLabel || this.labelDisplay !== null)) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
       this.textRender?.markDirty();
       return;
     }
-    this.renderedThemeVer = textThemeVersion();
-    const color = resolveSymbolColor(next);
-    const tintNum = hexToNum(color);
-
-    // 图形区：高 ≤ 32（h−24−8 ≤ 0）不画图标仅标签（§3.3）；未知 kind 落占位
-    const glyph = symbolGlyphRect(next.width, next.height);
-    this.glyphLayer.visible = false;
-    this.placeholderLayer.visible = false;
-    if (glyph.height > 0.5 && glyph.width > 0.5) {
-      const ctx = getGlyphContext(next.symbol);
-      if (ctx) {
-        if (this.renderedKind !== next.symbol) {
-          this.glyphLayer.context = ctx;
-          this.renderedKind = next.symbol;
-        }
-        const fit = containFitGlyph(glyph);
-        this.glyphLayer.scale.set(fit.scale);
-        this.glyphLayer.position.set(fit.x, fit.y);
-        this.glyphLayer.tint = tintNum;
-        this.glyphLayer.visible = true;
-      } else {
-        this.drawPlaceholder(glyph, color);
-        this.placeholderLayer.visible = true;
-      }
+    if (!sameBg) {
+      this.drawGraphics(next);
+      this.bgRendered = true;
+      this.renderedThemeVer = themeVer;
     }
-
-    // 标签：单行截断（§5.4）+ 段落居中 + 带内垂直居中；带被压扁（h < 24）不画
-    this.labelDisplay?.destroy();
-    this.labelDisplay = null;
-    const band = symbolLabelRect(next.width, next.height);
-    if (hasLabel && band.height >= SYMBOL_LABEL_BAND - 0.01) {
-      const style: ITextStyleProps = {
-        fontFamily: CANVAS_FONT_SANS,
-        fontSize: SYMBOL_LABEL_FONT_SIZE,
-        lineHeight: SYMBOL_LABEL_LINE_HEIGHT / SYMBOL_LABEL_FONT_SIZE,
-        color,
-      };
-      const availW = Math.max(next.width - SYMBOL_LABEL_PADDING_X * 2, 1);
-      const measurer = createCanvasMeasurer();
-      const visible = truncateLabelToWidth(next.label ?? '', availW, style, measurer);
-      const view: IDocView = measureDoc(
-        { paragraphs: [{ spans: [{ text: visible }], align: 'center' }], maxWidth: availW, style },
-        { measurer },
-      );
-      this.labelDisplay = new DocDisplay(view, style, this.textRender);
-      // 水平：从左内边距起（measure 的 align center 已把行烘焙进 [0, availW]，
-      // 起点 = padding 才与 bbox 中轴对齐）；垂直：带内居中
-      this.labelDisplay.position.set(
-        SYMBOL_LABEL_PADDING_X,
-        band.y + Math.max((band.height - view.height) / 2, 0),
-      );
-      this.root.addChild(this.labelDisplay);
-    }
-
+    this.rebuildLabel(next);
     this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
     // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
     // 不碰 scale——「快速路径不碰 scale」是既定语义）
     this.root.scale.set(1);
+  }
+
+  /** 图形区：高 ≤ 32（h−24−8 ≤ 0）不画图标仅标签（§3.3）；未知 kind 落占位 */
+  private drawGraphics(next: SymbolData & IRect): void {
+    const color = resolveSymbolColor(next);
+    const tintNum = hexToNum(color);
+    const glyph = symbolGlyphRect(next.width, next.height);
+    this.glyphLayer.visible = false;
+    this.placeholderLayer.visible = false;
+    if (glyph.height <= 0.5 || glyph.width <= 0.5) return;
+    const ctx = getGlyphContext(next.symbol);
+    if (ctx) {
+      if (this.renderedKind !== next.symbol) {
+        this.glyphLayer.context = ctx;
+        this.renderedKind = next.symbol;
+      }
+      const fit = containFitGlyph(glyph);
+      this.glyphLayer.scale.set(fit.scale);
+      this.glyphLayer.position.set(fit.x, fit.y);
+      this.glyphLayer.tint = tintNum;
+      this.glyphLayer.visible = true;
+    } else {
+      this.drawPlaceholder(glyph, color);
+      this.placeholderLayer.visible = true;
+    }
+  }
+
+  /** 标签：单行截断（§5.4）+ 段落居中 + 带内垂直居中；带被压扁（h < 24）不画 */
+  private rebuildLabel(next: SymbolData & IRect): void {
+    this.labelDisplay?.destroy();
+    this.labelDisplay = null;
+    const band = symbolLabelRect(next.width, next.height);
+    if ((next.label ?? '').length === 0 || band.height < SYMBOL_LABEL_BAND - 0.01) return;
+    const style: ITextStyleProps = {
+      fontFamily: CANVAS_FONT_SANS,
+      fontSize: SYMBOL_LABEL_FONT_SIZE,
+      lineHeight: SYMBOL_LABEL_LINE_HEIGHT / SYMBOL_LABEL_FONT_SIZE,
+      color: resolveSymbolColor(next),
+    };
+    const availW = Math.max(next.width - SYMBOL_LABEL_PADDING_X * 2, 1);
+    const measurer = createCanvasMeasurer();
+    const visible = truncateLabelToWidth(next.label ?? '', availW, style, measurer);
+    const view: IDocView = measureDoc(
+      { paragraphs: [{ spans: [{ text: visible }], align: 'center' }], maxWidth: availW, style },
+      { measurer },
+    );
+    this.labelDisplay = new DocDisplay(view, style, this.textRender);
+    // 水平：从左内边距起（measure 的 align center 已把行烘焙进 [0, availW]，
+    // 起点 = padding 才与 bbox 中轴对齐）；垂直：带内居中
+    this.labelDisplay.position.set(
+      SYMBOL_LABEL_PADDING_X,
+      band.y + Math.max((band.height - view.height) / 2, 0),
+    );
+    this.root.addChild(this.labelDisplay);
   }
 
   /** 未知 kind 占位（§4.7）：图形区内虚线框 + 中心问号，标签照常显示 */

@@ -36,7 +36,7 @@ export function commitTextEdit(
     model.update({ label: clampSymbolLabel(plain) } as never);
     return;
   }
-  if (vm.type !== 'SHAPE') {
+  if (vm.type !== 'SHAPE' && vm.type !== 'STICKY') {
     const m = measureDoc(
       {
         // marks 渲染（docs/03-render-and-interaction/text-and-editing.md 刀 3）：测高与渲染同源输入（bold 参与宽度）
@@ -60,6 +60,37 @@ export function commitTextEdit(
     if (Math.abs(b.height - newHeight) > 0.5) {
       model.updateRect({ height: newHeight });
     }
+    return;
+  }
+  // STICKY（docs/03-render-and-interaction/text-and-editing.md）：只撑不缩——空文本/删字
+  // 不缩回（单击创建的 180 或用户拉高的高度不被短文本压扁），内容超出当前高度才增高。
+  // text+height 同事务，避免远端/并发事务把一次提交裂成两个 undo 步。
+  if (vm.type === 'STICKY') {
+    if (!htmlToPlainText(html).trim()) {
+      model.update({ text: html } as never);
+      return;
+    }
+    const b = vm.getLocalRect();
+    const m = measureDoc(
+      {
+        paragraphs: htmlToDoc(html),
+        maxWidth: Math.max(b.width - st.padding * 2, 1),
+        style: {
+          fontFamily: st.fontFamily,
+          fontSize: st.fontSize,
+          lineHeight: st.lineHeight,
+          color: st.color,
+        },
+      },
+      { measurer: createCanvasMeasurer() },
+    );
+    const targetH = Math.max(m.height + st.padding * 2, b.height);
+    deps.engine.transact(() => {
+      model.update({ text: html } as never);
+      if (targetH - b.height > 0.5) {
+        model.updateRect({ height: targetH });
+      }
+    });
     return;
   }
   // SHAPE（docs/03-render-and-interaction/text-and-editing.md autoHeight）：空文本归一空串（与 LINE 同语义）；关着的

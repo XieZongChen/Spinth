@@ -20,7 +20,6 @@ import {
   TEXT_FONT_SIZE_STEPS,
 } from './textVm';
 import { insetRectOf } from '../shape/shapeVm';
-import { STICKY_CORNER_RADIUS } from '../sticky/stickyVm';
 import { SYMBOL_LABEL_PADDING_X, symbolLabelRect } from '../symbol/symbolGeometry';
 import type { ShapeType } from '../../types';
 import { createCanvasMeasurer, measureDoc } from '../../platform/textEngine/measure';
@@ -155,6 +154,9 @@ export class TextService extends Disposable {
       color: st.color,
       fontFamily: st.fontFamily,
     };
+    // 进入编辑前先落一帧（同步应用微任务合批）：创建后立即进编辑的场景
+    // 让底板/几何先就位，onEnter 只负责清文字（docs/03-render-and-interaction/text-and-editing.md）
+    vm.flushUpdate();
     this.editing.begin({
       widgetId: id,
       kernel: 'html',
@@ -221,16 +223,13 @@ export class TextService extends Disposable {
         // 旋转跟随（docs/03-render-and-interaction/selection-and-transform.md）：编辑框随控件 θ（SHAPE center 锚定下中心即
         // 旋转中心，rotate 由 transform 承载）
         rotation: vm.getRotation() || undefined,
-        // STICKY 全盖编辑框：定高 + 蓝描边（选中语言同源）+ 独立 padding（文字
-        // 内缩 14 与画布渲染同位；getRect 已不内缩）
+        // STICKY 全盖编辑框：定高 + 独立 padding（文字内缩 16 与画布渲染同位；
+        // getRect 已不内缩）。不再画 #2878ff 描边：选区蓝框统一由 SelectionVm
+        // 承载，编辑框再描一层会双层蓝框且 border 挤占 1.5px 造成文字位移。
         ...(vm.type === 'STICKY'
           ? {
               heightMode: 'fixed' as const,
-              frame: {
-                borderColor: '#2878ff',
-                radius: STICKY_CORNER_RADIUS,
-                padding: `${st.padding}px`,
-              },
+              padding: `${st.padding}px`,
             }
           : {}),
       },

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Graphics } from 'pixi.js';
 import { SymbolVm } from '../../../widgets/symbol/symbolVm';
 
@@ -84,5 +84,26 @@ describe('setTextEditing 编辑期节能早退（§7.1，SHAPE 同模式）', ()
     vm.setTextEditing(false);
     expect(labelOf(vm)).toBeDefined();
     expect(labelOf(vm)!.visible).toBe(true);
+  });
+});
+describe('编辑首帧底板保活（docs/04-widgets-and-diagrams/symbols-and-network.md）', () => {
+  it('创建即进编辑：首帧仍画图标；改色重绘但标签隐藏；纯标签更新不重画', () => {
+    const clear = vi.spyOn(Graphics.prototype, 'clear');
+    const vm = new SymbolVm(null);
+    // 未知 kind 走占位层（唯一会 clear 的符号绘制路径），便于观测 Graphics 重画
+    vm.setState({ ...state, symbol: 'net-future-gateway' });
+    vm.setTextEditing(true);
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(labelOf(vm)).toBeUndefined();
+    vm.setState({ color: '#2563eb' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(labelOf(vm)).toBeUndefined();
+    vm.setState({ label: '编辑期标签' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(labelOf(vm)).toBeUndefined();
+    clear.mockRestore();
   });
 });

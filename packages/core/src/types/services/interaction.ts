@@ -58,4 +58,8 @@ export interface ISelectorService {
    *  或消费——blur 与异指针的 down/up/move 都不是手势终止，泄掉会让手势的
    *  up 误进编辑。 */
   suppressClickActivation: boolean;
+  /** 一次性抑制下一次 pointerup 的单击激活（树工具按下建图后，同一手势的抬起
+   *  不得立即开节点编辑器）。与 suppressClickActivation 的手势生命周期分离：
+   *  本标记由 selector 在 onPointerUp 消费、onPointerCancel 清除。 */
+  suppressNextClickActivation(): void;
 }

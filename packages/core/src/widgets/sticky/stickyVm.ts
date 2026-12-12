@@ -93,6 +93,8 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
   private _textEditing = false;
   /** 渲染时主题版本（textVm 同模式）：明暗切换走 render(state,state)，无守卫会被快速路径吞掉 */
   private renderedThemeVer = -1;
+  /** 底板是否已按当前图形/几何键绘制（编辑首帧保活 + 纯文字更新不重画 Graphics 的探针） */
+  private bgRendered = false;
 
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;
@@ -130,40 +132,60 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
     this.root.addChild(this.bg);
   }
 
-  override render(_prev: StickyData & IRect, next: StickyData & IRect): void {
-    // 编辑期早退（节能隐藏，TEXT/SHAPE 同模式）：34ms 落库触发的重绘全免；
-    // setState/onStateChanged$ 广播链不受影响（短路只能放 render 内）
+  override render(prev: StickyData & IRect, next: StickyData & IRect): void {
+    const themeVer = textThemeVersion();
+    const sameBg =
+      this.bgRendered &&
+      prev.width === next.width &&
+      prev.height === next.height &&
+      prev.color === next.color &&
+      this.renderedThemeVer === themeVer;
+    const sameText =
+      (prev.text || '') === (next.text || '') &&
+      prev.fontSize === next.fontSize &&
+      prev.textColor === next.textColor &&
+      prev.align === next.align &&
+      prev.lineHeight === next.lineHeight &&
+      prev.fontFamily === next.fontFamily &&
+      this.renderedThemeVer === themeVer;
+    // 编辑期不是整体早退：底板按图形/几何键独立重绘（改色、撑高即时生效），
+    // 只跳过文字节点（DOM 编辑器独占视觉）。此前整体早退会让创建首帧也跳过底板。
     if (this._textEditing) {
+      if (!sameBg) {
+        this.drawBackground(next);
+        this.bgRendered = true;
+        this.renderedThemeVer = themeVer;
+        this.root.scale.set(1);
+      }
       this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
       return;
     }
-    // 纯平移快速路径（textVm 同模式，本笔补齐——此前便签连拖动都全量重画）：
-    // bg/文字渲染输入全未变 = 只挪 root；位置变化影响纹理档位（拖出屏降级）
-    // 仍需 markDirty 重评
-    if (
-      this.docDisplay &&
-      (_prev.text || '') === (next.text || '') &&
-      this.renderedThemeVer === textThemeVersion() &&
-      _prev.width === next.width &&
-      _prev.height === next.height &&
-      _prev.color === next.color &&
-      _prev.fontSize === next.fontSize &&
-      _prev.textColor === next.textColor &&
-      _prev.align === next.align &&
-      _prev.lineHeight === next.lineHeight &&
-      _prev.fontFamily === next.fontFamily
-    ) {
+    // 纯平移/纯文字快速路径：Geometry + 文字键全未变才不重建；文字变化也不
+    // 重画 Graphics（节能不变量与 SHAPE/TEXT 同口径）
+    if (sameBg && this.docDisplay && sameText) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
       this.textRender?.markDirty();
       return;
     }
-    this.renderedThemeVer = textThemeVersion();
+    if (!sameBg) {
+      this.drawBackground(next);
+      this.bgRendered = true;
+      this.renderedThemeVer = themeVer;
+    }
+    this.rebuildText(next);
+    this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
+    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
+    // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
+    this.root.scale.set(1);
+  }
+
+  /** 便签底板（底影 + 本体 + 明暗细边）：纯 Graphics，不扩 getBounds/hitTest */
+  private drawBackground(next: StickyData & IRect): void {
     const fill = resolveStickyColor(next.color);
     const dark = currentTextTheme() === 'dark';
     const w = next.width;
     const h = next.height;
     const r = STICKY_CORNER_RADIUS;
-    // 双层柔和底影（纯 Graphics；阴影不扩 getBounds/hitTest）
     this.bg.clear();
     this.bg.roundRect(0, 4, w, h, r).fill({
       color: 0x0f172a,
@@ -181,7 +203,10 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
           ? { width: 1, color: 0xffffff, alpha: 0.14 }
           : { width: 1, color: darkenHex(fill, 0.14), alpha: 0.14 },
       );
+  }
 
+  /** 文字节点全量重建（bg 保留，doc 替换） */
+  private rebuildText(next: StickyData & IRect): void {
     const textStyle = resolveStickyTextStyle(next);
     const view: IDocView = measureDoc(
       {
@@ -195,17 +220,11 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
     );
     this.docDisplay?.destroy();
     this.docDisplay = new DocDisplay(view, textStyle, this.textRender);
-    // 便签重绘频繁：直接替换 child（bg 保留，doc 替换）
     for (const c of [...this.root.children]) {
       if (c !== this.bg) c.destroy();
     }
     this.docDisplay.position.set(STICKY_PADDING, STICKY_PADDING);
     this.root.addChild(this.docDisplay);
-
-    this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
-    this.root.scale.set(1);
   }
 
   hitTestPoint(p: Point): boolean {

@@ -134,6 +134,9 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
       type: 'FRAME',
       zOrder,
       color: FRAME_DEFAULT_COLOR,
+      // schema default 只在 parse 路径补；engine.add 直写 Yjs 不会自动补键，
+      // 缺省会落到 drawFrameBorder 的旧虚线兜底——显式写实线（preset 可覆盖）
+      borderStyle: 'solid',
       x,
       y,
       width,

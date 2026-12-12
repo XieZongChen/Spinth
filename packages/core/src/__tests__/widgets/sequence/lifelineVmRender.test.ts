@@ -383,3 +383,23 @@ describe('几何（rect 型语义，旋转恒 0）', () => {
     expect(() => vm.dispose()).not.toThrow();
   });
 });
+describe('编辑首帧底板保活（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
+  it('创建即进编辑：首帧仍画头框/轴；改头型重绘但标签隐藏；纯标签更新不重画', () => {
+    const clear = vi.spyOn(Graphics.prototype, 'clear');
+    const vm = new LifelineVm();
+    vm.setState({ ...state });
+    vm.setLabelEditing(true);
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(labelOf(vm)).toBeUndefined();
+    vm.setState({ head: 'actor' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(labelOf(vm)).toBeUndefined();
+    vm.setState({ label: '编辑期标签' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(labelOf(vm)).toBeUndefined();
+    clear.mockRestore();
+  });
+});

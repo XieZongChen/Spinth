@@ -164,9 +164,7 @@ test('MIND_MAP 宿主根增高：锚定线跟随（微任务相）与文字编�
   await page.mouse.down();
   await page.mouse.up();
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
-  // 根几何在此时取（焦点脑图探针——MIND_MAP 的 vmStates 宽高是布局派生占位 0，
+  // 根几何在此时取（创建后保持选中/聚焦根——MIND_MAP 的 vmStates 宽高是布局派生占位 0，
   // 不可用于断言；点击建图后焦点必然在本图）
   const root0 = (await probe(page)).mindNodes.find((n) => n.text === '中心主题');
   expect(root0).toBeDefined();

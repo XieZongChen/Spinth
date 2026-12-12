@@ -11,18 +11,19 @@ async function canvasOrigin(page: import('@playwright/test').Page) {
   });
 }
 
-/** 建根图（脑图工具点空白）并退出编辑 */
+/** 建根图（脑图工具点空白；创建只选中/聚焦根，不自动开编辑器） */
 async function createMap(page: import('@playwright/test').Page) {
   await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
 }
 
 /** 选中根（建图锚点固定 (500,300)，根中心 ≈ (560,320)）并把排列切到上下 */
 async function switchToVertical(page: import('@playwright/test').Page) {
   const o = await canvasOrigin(page);
+  // 创建/连建后仍选中整图：先 Escape 清选区，再点根才是纯选中（不是再点进编辑）
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
   await page.mouse.click(o.left + 560, o.top + 320);
   await page.waitForTimeout(250);
   await page.getByRole('button', { name: '排列方向' }).click();
@@ -41,6 +42,9 @@ test('V-1 切竖向：分支上下分布、同侧子树横向堆叠、父在子�
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(150);
+    // Tab 建子后焦点在新子；Escape 清选区再点根，避免“再点已选中”直接进编辑
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
     await page.mouse.click(o0.left + 560, o0.top + 320);
     await page.waitForTimeout(150);
   }

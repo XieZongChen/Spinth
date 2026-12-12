@@ -8,9 +8,31 @@ test('脑图节点编辑器与画布节点逐像素对齐（页面坐标 = 画�
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
 
-  // 建图后自动进入根节点编辑（既有设计 addMindMap → select → pointerup 激活）
+  // 新建树图只选中整图并聚焦根（不自动开节点编辑器）；再点一次根进入编辑
   await page.keyboard.press('m');
   await page.mouse.click(420, 320);
+  await page.waitForTimeout(250);
+  await expect(page.locator('body > textarea')).toHaveCount(0);
+  const rootC = await page.evaluate(() => {
+    const d = (
+      window as unknown as {
+        __spinthDebug: {
+          __debug: {
+            mindNodes: Array<{
+              worldRect: { x: number; y: number; width: number; height: number };
+            }>;
+          };
+        };
+      }
+    ).__spinthDebug.__debug;
+    const c = document.querySelector('canvas')!.getBoundingClientRect();
+    const n = d.mindNodes[0]!;
+    return {
+      x: c.left + n.worldRect.x + n.worldRect.width / 2,
+      y: c.top + n.worldRect.y + n.worldRect.height / 2,
+    };
+  });
+  await page.mouse.click(rootC.x, rootC.y);
   await page.waitForTimeout(250);
 
   const geo = await page.evaluate(() => {
@@ -45,7 +67,7 @@ test('子节点：点一次出蓝框（框在本体）、再点一次进编辑�
   await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(200);
-  await page.keyboard.press('Escape');
+  // 创建后仍选中/聚焦根，直接 Tab 建子（旧流程的 Escape 是关闭自动打开的编辑器）
   await page.keyboard.press('Tab'); // 建子节点
   await page.waitForTimeout(250);
   const geo = await page.evaluate(() => {
@@ -106,10 +128,8 @@ test('按下瞬间选中框即落点击节点（编辑器 blur 不抢焦点回�
   await page.waitForTimeout(300);
   await page.keyboard.press('Tab');
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
 
-  // 先点根（建图后编辑器场景下根可能仍在编辑态——正是触发路径）
+  // 探针依赖当前选中图；读完再清选区，避免「点根 = 再点已选中 → 进编辑」
   const geo = await page.evaluate(() => {
     const d = (window as unknown as { __spinthDebug: { __debug: Probe } }).__spinthDebug.__debug;
     const c = document.querySelector('canvas')!.getBoundingClientRect();
@@ -127,10 +147,14 @@ test('按下瞬间选中框即落点击节点（编辑器 blur 不抢焦点回�
       childRect: child.worldRect,
     };
   });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  // 复现原路径：先选中根、再点一次进根编辑，随后 pointerdown 子节点触发 blur
   await page.mouse.click(geo.rootC.x, geo.rootC.y);
   await page.waitForTimeout(200);
-  await page.keyboard.press('Escape'); // 确保任何编辑器退出路径都被走过
-  await page.waitForTimeout(150);
+  await page.mouse.click(geo.rootC.x, geo.rootC.y);
+  await page.waitForTimeout(250);
+  await expect(page.locator('body > textarea')).toHaveCount(1);
 
   await page.mouse.move(geo.childC.x, geo.childC.y);
   await page.mouse.down();

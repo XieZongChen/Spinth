@@ -52,3 +52,17 @@ describe('TreeService 幽灵抑制流（幽灵 DOM 化：core 只发语义）', 
     svc.dispose();
   });
 });
+describe('树工具建图抑制同手势误激活（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
+  it('空白按下建图后调用一次一次性单击抑制；命中已有树不调用', () => {
+    const h = makeTreeService(spec('根'));
+    h.svc.initialize();
+    h.handlers.onPointerDown!({ world: { x: 320, y: 180 } });
+    expect(h.suppressCalls).toHaveLength(1);
+
+    const vme = h.vmEngine as unknown as { getVmByPoint: () => unknown[] };
+    vme.getVmByPoint = () => [{ id: 'mm-1', type: 'MIND_MAP', hitNode: () => null }];
+    h.handlers.onPointerDown!({ world: { x: 40, y: 40 } });
+    expect(h.suppressCalls).toHaveLength(1); // 命中已有树只选中，不设抑制
+    h.svc.dispose();
+  });
+});

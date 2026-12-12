@@ -515,8 +515,8 @@ test('视觉快照 @visual：流程图样本（S1 白底黑框 + 回边 + 线上
 async function buildMindSample(page: Page, vertical: boolean): Promise<void> {
   await page.keyboard.press('m');
   await page.mouse.click(500, 300);
-  await page.waitForTimeout(250); // 根编辑器自动打开
-  // 编辑器内连 Tab：根→A→A1（右侧/下侧链 3 层）
+  await page.waitForTimeout(250);
+  // 创建只选中整图；选中态连 Tab：根→A→A1（右侧/下侧链 3 层）
   for (let i = 0; i < 2; i++) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(100);
@@ -786,9 +786,9 @@ test('视觉快照 @visual：组织架构样本（层级对齐 + 正交总线 + 
   await ready(page);
   await page.keyboard.press('o');
   await page.mouse.click(500, 300);
-  await page.waitForTimeout(300); // 根编辑器自动打开
+  await page.waitForTimeout(300);
 
-  // 三部门：编辑器内 Escape → 根焦点下 AddButtons child 槽连点（跟焦点，
+  // 三部门：选中态 Tab → 根焦点下 AddButtons child 槽连点（跟焦点，
   // 每次点「当前焦点」的下槽 = 逐层下钻会成链——改为点 sibling 槽成兄弟）
   await page.keyboard.press('Tab'); // 部门 A（焦点 A）
   await page.waitForTimeout(150);
@@ -878,6 +878,9 @@ test('视觉快照 @visual：容器三泳道样本（左表头 + 任务 + 跨行
     widgets.push({
       type: 'FRAME',
       color: '#ffffff',
+      // 样本刻意用虚线：默认新建 FRAME 已是实线（FrameSchema 缺省），
+      // 这里保留既有虚线视觉基线并覆盖虚线绘制路径。
+      borderStyle: 'dashed',
       title: r.name,
       headerSide: 'left',
       x: 100,

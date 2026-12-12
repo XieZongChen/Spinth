@@ -63,6 +63,8 @@ export class SelectorService extends Disposable implements ISelectorService {
    *  手势终止单源清除）；本类只读判定——blur/多指/pointercancel 都不是手势
    *  终止，泄掉即松手误进编辑（edit 早退保留预览 scale，框与图形脱节）。 */
   suppressClickActivation = false;
+  /** 一次性抑制下一次松手激活（树工具建图用；selector 自消费、cancel 清除，不复用手势位） */
+  private nextClickSuppressed = false;
   private selectorVm!: SelectorVm;
   private selectionVm!: SelectionVm;
   /** Alt+拖拽克隆虚影（交互层视觉代理；原件不动） */
@@ -210,7 +212,6 @@ export class SelectorService extends Disposable implements ISelectorService {
   get previewIds(): readonly string[] {
     return this.dragState?.ids ?? [];
   }
-
   private onPointerDown(e: IPointerEventInfo): void {
     // 连线手势优先（docs/03-render-and-interaction/connectors-and-routing.md）：单选连线的端点手柄抓取
     if (this.lineGestureHook?.(e.world)) return;
@@ -294,7 +295,12 @@ export class SelectorService extends Disposable implements ISelectorService {
     }
   }
 
+  /** 抑制下一次 pointerup 的单击激活（树工具按下建图后调用） */
+  suppressNextClickActivation(): void {
+    this.nextClickSuppressed = true;
+  }
   private onPointerCancel(): void {
+    this.nextClickSuppressed = false;
     this.edgeScroll?.stop();
     if (this.dragState) {
       cancelDrag(this.dragCtx, this.dragState); // 预览回弹 + 参考线收起；清空归本类
@@ -313,15 +319,15 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
 
   private onPointerUp(e: IPointerEventInfo): void {
-    // 手势抑制只读不消费：手势的 window up 稍后到达才由 rectEditor 清除
-    const suppressClick = this.suppressClickActivation;
+    // 手势抑制只读不消费（rectEditor 清）；一次性抑制（树工具建图）在此消费
+    const once = this.nextClickSuppressed;
+    this.nextClickSuppressed = false;
+    const suppressClick = this.suppressClickActivation || once;
     this.edgeScroll?.stop();
     if (this.treeDragging && this.treeDragDelegate) {
       const result = this.treeDragDelegate.dragEnd(e.world);
       this.treeDragging = false;
-      // 未拖动（单击）= 与通用路径同款激活语义：**再点已选中的脑图节点 → 进编辑**。
-      // 此前这里直接 return：点子节点永远走不到下面的激活分支，只有根（startDrag
-      // 对根返回 false、走通用路径）能进编辑（用户实测：子节点无法进入编辑态）
+      // 未拖动（单击）= 与通用路径同款激活语义：**再点已选中的脑图节点 → 进编辑**
       if (
         result === 'click' &&
         this.singleClickActivate &&
@@ -337,7 +343,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     }
     if (this.dragState) {
       const d = this.dragState;
-      // 未拖动 = Alt 延迟拆组或单击激活；拖动 = 普通落库或 Alt 克隆（克隆钩子写库）
+      // 未拖动 = Alt 延迟拆组或单击激活；拖动 = 普通落库/Alt 克隆
       const finish = finishDragGesture(this.dragCtx, d, e.altKey);
       this.dragState = null;
       this.getRefLine().hideMatches();
@@ -359,9 +365,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     }
     this.maybeActivateOnClick(e, suppressClick);
   }
-
-  /** 单击已选中件的编辑激活（拖拽未起分支与常规收尾同判定——抽出消双份）：
-   *  shift 加选/手势抑制/非单选不激活；命中点在选中集内才触发 onActivate */
+  /** 单击已选中件的编辑激活（拖拽未起分支与常规收尾同判定）：shift/手势抑制/非单选不激活 */
   private maybeActivateOnClick(e: IPointerEventInfo, suppressClick: boolean): void {
     if (!this.singleClickActivate || e.shiftKey || suppressClick) return;
     if (this.selected$.value.length !== 1) return;
@@ -370,7 +374,6 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.onActivate?.(top.id, top.type, e.world);
     }
   }
-
   /** 编辑激活回调（单击已选中元素时触发；BoardSDK 注入 textService/lineService 编辑入口） */
   onActivate: ((id: string, type: string, world?: { x: number; y: number }) => void) | null = null;
   /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/03-render-and-interaction/selection-and-transform.md） */
@@ -378,7 +381,6 @@ export class SelectorService extends Disposable implements ISelectorService {
   /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset；selector 不直接写库） */
   onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
   private singleClickActivate = true;
-
   private syncSelectionVm(): void {
     // 同步逻辑拆至 syncSelectionFrame（审查 400 行拆分，语义逐字搬移）
     syncSelectionFrame({
@@ -390,9 +392,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       isLocked: (id) => isWidgetLocked(this.engine, id),
     });
   }
-
-  /** 公开重画入口：脑图焦点变化（Tab 建子/方向键导航）不改 selected$，由组合根
-   *  接 focusChanged$ 驱动——焦点框是节点唯一选中视觉，必须跟随 */
+  /** 公开重画入口：脑图焦点变化（Tab 建子/方向键导航）不改 selected$，由组合根 */
   refreshSelectionFrame(): void {
     this.syncSelectionVm();
   }

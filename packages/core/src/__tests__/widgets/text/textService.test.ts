@@ -43,6 +43,7 @@ function makeHarness() {
   };
   const added: Array<Record<string, unknown>> = [];
   const selector = { selected$: new BehaviorSubject<string[]>([]), setSelected: vi.fn() };
+  const transact = vi.fn((fn: () => void) => fn());
   const svc = new TextService(
     {
       registerGlobalEventListener: () => {},
@@ -53,14 +54,14 @@ function makeHarness() {
       getModelById: (id: string) => (id === 'w1' ? model : undefined),
       add: (w: Record<string, unknown>) => added.push(w),
       genInitialOrder: () => 'a0',
-      transact: (fn: () => void) => fn(),
+      transact,
     } as never,
     { getVmById: (id: string) => (id === 'w1' ? vm : undefined) } as never,
     selector as never,
     { stopCapturing: vi.fn() } as never,
     editing,
   );
-  return { svc, model, vm, descriptors, exits, styleWatchHandlers, added, selector };
+  return { svc, model, vm, descriptors, exits, styleWatchHandlers, added, selector, transact };
 }
 
 describe('textService descriptor 工厂（docs/03-render-and-interaction/text-and-editing.md）', () => {
@@ -276,5 +277,49 @@ describe('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md�
     h2.svc.reflowHeight('w1');
     expect(h2.model.update).not.toHaveBeenCalled();
     expect(h2.model.updateRect).not.toHaveBeenCalled();
+  });
+});
+
+describe('STICKY 只撑不缩（docs/03-render-and-interaction/text-and-editing.md）', () => {
+  function stickyHarness() {
+    const h = makeHarness();
+    (h.vm as unknown as { type: string }).type = 'STICKY';
+    return h;
+  }
+
+  it('短文本：不写高（180 高便签不被单行内容压扁），text 落库', () => {
+    const h = stickyHarness();
+    h.svc.enterEdit('w1');
+    h.descriptors[0]!.onCommit('<p>短</p>');
+    expect(h.model.update).toHaveBeenCalledWith({ text: '<p>短</p>' });
+    expect(h.model.updateRect).not.toHaveBeenCalled();
+  });
+
+  it('长文本：content 高超过当前高才增高，且 text+height 同一事务', () => {
+    const h = stickyHarness();
+    h.svc.enterEdit('w1');
+    const long = '<p>' + '一'.repeat(60) + '</p>';
+    h.descriptors[0]!.onCommit(long);
+    expect(h.model.update).toHaveBeenCalledWith({ text: long });
+    // 208px 可用宽 ≈ 21 字/行 → 3 行（3 × 15 × 1.45 = 65.25）+ padding 32 = 97.25 > 60
+    expect(h.model.updateRect).toHaveBeenCalledWith({ height: 97.25 });
+    expect(h.transact).toHaveBeenCalledTimes(1);
+  });
+
+  it('空文本：只落 text，不改高（删字不缩回）', () => {
+    const h = stickyHarness();
+    h.svc.enterEdit('w1');
+    h.descriptors[0]!.onCommit('<p></p>');
+    expect(h.model.update).toHaveBeenCalledWith({ text: '<p></p>' });
+    expect(h.model.updateRect).not.toHaveBeenCalled();
+  });
+
+  it('reflowHeight：改字号/行高只重测，不缩便签', () => {
+    const h = stickyHarness();
+    const data = { text: '<p>短</p>', fontSize: 12, lineHeight: 1.2 };
+    (h.model.toJSON as ReturnType<typeof vi.fn>).mockReturnValue(data);
+    h.svc.reflowHeight('w1');
+    expect(h.model.update).toHaveBeenCalledWith({ text: '<p>短</p>' });
+    expect(h.model.updateRect).not.toHaveBeenCalled();
   });
 });

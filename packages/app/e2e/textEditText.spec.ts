@@ -189,8 +189,8 @@ test('STICKY 编辑框全盖 + 空内容退出保留（keep）', async ({ page }
   });
   expect(hAfterEnter).toBe(size.h);
 
-  // 编辑框（含蓝描边框容器）盖满整张便签：全盖样式（height/padding/border）在
-  // fixed 外层容器上（contenteditable 是内层）——量父容器 rect
+  // 编辑框盖满整张便签：全盖样式（height/padding；蓝框由 SelectionVm 承载，
+  // 编辑框不再自描边）在 fixed 外层容器上（contenteditable 是内层）——量父容器 rect
   const box = await editor.evaluate((el) => {
     const r = el.parentElement!.getBoundingClientRect();
     return { width: r.width, height: r.height };

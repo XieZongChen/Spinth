@@ -47,6 +47,8 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
   /** 渲染时主题版本（轴色随主题）：setTheme 的 refreshAll 走 render(state,state)，
    *  无守卫会被快速路径吞掉 */
   private renderedThemeVer = 0;
+  /** 底板是否已按当前头型/几何键绘制（编辑首帧保活 + 纯标签更新不重画 Graphics 的探针） */
+  private bgRendered = false;
 
   /** vpScale 注入（widgetRuntime 工厂经 Tokens.ViewportService 解析；缺省 1）；
    *  sequence = 激活条只读查询（锚点让位用，VM 不持服务引用；未注入 = 无条） */
@@ -80,27 +82,46 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
   }
 
   override render(prev: LifelineData & IRect, next: LifelineData & IRect): void {
-    // 编辑期早退：编辑器 DOM 独占标签视觉，落库触发的重绘全免（短路只能放 render
-    // 内，setState/onStateChanged$ 广播链不受影响）
-    if (this._labelEditing) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
-    const hasLabel = (next.label ?? '').length > 0;
-    // 纯平移快速路径：重绘键（label / head / width / height / 主题版本）全未变只改
-    // root 变换；有标签时要求 labelText 存在（编辑退出销毁后强制全量重建）
-    if (
-      prev.label === next.label &&
+    const themeVer = textThemeVersion();
+    const sameBg =
+      this.bgRendered &&
       prev.head === next.head &&
       prev.width === next.width &&
       prev.height === next.height &&
-      this.renderedThemeVer === textThemeVersion() &&
-      (!hasLabel || this.labelText !== null)
-    ) {
+      this.renderedThemeVer === themeVer;
+    const sameText =
+      (prev.label ?? '') === (next.label ?? '') && this.renderedThemeVer === themeVer;
+    const hasLabel = (next.label ?? '').length > 0;
+    // 编辑期不是整体早退：头框/小人/轴仍按样式键重绘（改头型/改几何即时生效），
+    // 只跳过标签（DOM 编辑器独占视觉）。首帧底板保活的根因修复。
+    if (this._labelEditing) {
+      if (!sameBg) {
+        this.drawGraphics(next);
+        this.bgRendered = true;
+        this.renderedThemeVer = themeVer;
+        this.root.scale.set(1);
+      }
       this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
       return;
     }
-    this.renderedThemeVer = textThemeVersion();
+    // 纯平移/纯标签快速路径：重绘键全未变只改 root 变换
+    if (sameBg && sameText && (!hasLabel || this.labelText !== null)) {
+      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
+      return;
+    }
+    if (!sameBg) {
+      this.drawGraphics(next);
+      this.bgRendered = true;
+      this.renderedThemeVer = themeVer;
+    }
+    this.rebuildLabel(next);
+    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
+    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（「快速路径不碰 scale」）
+    this.root.scale.set(1);
+  }
+
+  /** 头区 + 轴（纯 Graphics）：头型/几何/主题变化时重绘 */
+  private drawGraphics(next: LifelineData & IRect): void {
     this.g.clear();
     // 头区：box = 整条宽 × 头区高的头框（高度不足头区高时就是整个 bbox）；actor = 小人
     // （不画框，头区透明，线色 = 主题墨色与轴同源）；零尺寸不画
@@ -136,26 +157,25 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
         .lineTo(next.width / 2, y1 - next.y)
         .stroke();
     }
-    // 标签：单行居中，超出可用宽截断加省略号（退化尺寸不画不抛错）
+  }
+
+  /** 标签：单行居中，超出可用宽截断加省略号（退化尺寸不画不抛错） */
+  private rebuildLabel(next: LifelineData & IRect): void {
     this.destroyLabel();
     const visible = truncateLifelineLabel(next.label ?? '', next.width, next.head);
-    if (visible) {
-      const area = lifelineLabelRect(next.width, next.head);
-      this.labelText = new Text({
-        text: visible,
-        style: {
-          fontFamily: CANVAS_FONT_SANS,
-          fontSize: LIFELINE_LABEL_FONT_SIZE,
-          fill: hexToNum(lifelineLabelColor(next.head)),
-        },
-      });
-      this.labelText.anchor.set(0.5);
-      this.labelText.position.set(area.x + area.width / 2, area.y + area.height / 2);
-      this.root.addChild(this.labelText);
-    }
-    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（「快速路径不碰 scale」）
-    this.root.scale.set(1);
+    if (!visible) return;
+    const area = lifelineLabelRect(next.width, next.head);
+    this.labelText = new Text({
+      text: visible,
+      style: {
+        fontFamily: CANVAS_FONT_SANS,
+        fontSize: LIFELINE_LABEL_FONT_SIZE,
+        fill: hexToNum(lifelineLabelColor(next.head)),
+      },
+    });
+    this.labelText.anchor.set(0.5);
+    this.labelText.position.set(area.x + area.width / 2, area.y + area.height / 2);
+    this.root.addChild(this.labelText);
   }
 
   private destroyLabel(): void {

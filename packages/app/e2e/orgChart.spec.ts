@@ -12,19 +12,18 @@ async function canvasOrigin(page: import('@playwright/test').Page) {
   });
 }
 
-/** 建 org 图 + Tab 连建两层（根 → A → A1） */
+/** 建 org 图 + 选中态 Tab 连建两层（根 → A → A1；创建不自动开编辑器） */
 async function buildOrg(page: import('@playwright/test').Page, docId: string): Promise<void> {
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
   await page.keyboard.press('o');
   await page.mouse.click(500, 300);
-  await page.waitForTimeout(300); // 根编辑器自动打开
+  await page.waitForTimeout(300);
   await page.keyboard.press('Tab');
   await page.waitForTimeout(150);
   await page.keyboard.press('Tab');
   await page.waitForTimeout(200);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(250);
+  // 保留选区/焦点：探针与后续「点根进编辑」依赖整图选中
 }
 
 test('OC-1 层级对齐：子层 y 严格相等、子在父正下方（单链同 x 中线）', async ({ page }) => {
@@ -193,4 +192,33 @@ test('OC-4 项目文件往返：org 树导出 .spinth.zip 再导入保持（kind
   expect(a).toBeDefined();
   expect(a!.collapsed).toBe(true); // 折叠态随文档
   expect(p.mindNodes.filter((n) => n.visible)).toHaveLength(2);
+});
+test('OC-0 单击创建不自动进节点编辑；再点根可进编辑', async ({ page }) => {
+  const docId = `e2e-org-noauto-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  await page.keyboard.press('o');
+  await page.mouse.click(500, 300);
+  await page.waitForTimeout(300);
+
+  // 新建只选中整图 + 聚焦根，不自动开编辑器（旧流程会落进紫色脑图气泡）
+  await expect(page.locator('body > textarea')).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as unknown as { __spinthDebug: { __debug: { editingWidgetId: string | null } } })
+          .__spinthDebug.__debug.editingWidgetId,
+    ),
+  ).toBeNull();
+
+  const p = await probe(page);
+  const root = p.mindNodes[0]!;
+  const o = await canvasOrigin(page);
+  await page.mouse.click(
+    o.left + root.worldRect.x + root.worldRect.width / 2,
+    o.top + root.worldRect.y + root.worldRect.height / 2,
+  );
+  await page.waitForTimeout(250);
+  await expect(page.locator('body > textarea')).toHaveCount(1);
+  // 编辑态样式（白卡 presentation）由批次 3 / TreeNodeEditor 样式用例覆盖
 });

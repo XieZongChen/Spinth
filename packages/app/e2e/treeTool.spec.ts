@@ -12,7 +12,7 @@ test('TT-1 默认脑图：树形图入口建 MIND_MAP（既有 /脑图/ 选择�
   await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(400);
-  await page.keyboard.press('Escape');
+  // 创建后保持选中/聚焦根（不自动开编辑器）——直接读探针，不要 Escape 清选区
   await page.waitForTimeout(200);
   const p = await probe(page);
   expect(p.mindFocus?.kind).toBe('MIND_MAP');
@@ -34,7 +34,7 @@ test('TT-2 类型二级菜单：切组织架构保持激活 → 建出 ORG_CHART
   );
   await page.mouse.click(500, 300);
   await page.waitForTimeout(400);
-  await page.keyboard.press('Escape');
+  // 创建后保持选中/聚焦根（不自动开编辑器）——直接读探针，不要 Escape 清选区
   await page.waitForTimeout(200);
   const p = await probe(page);
   expect(p.mindFocus?.kind).toBe('ORG_CHART');
@@ -50,10 +50,8 @@ test('TT-3 O 直达：创建 ORG_CHART 后回 cursor', async ({ page }) => {
   await page.waitForTimeout(200);
   await expect(page.getByRole('menuitemradio', { name: '组织架构' })).toBeVisible();
   await page.mouse.click(500, 300);
-  await page.waitForTimeout(400);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(200);
-  // 创建后回 cursor（树工具一次性创建）
+  await page.waitForTimeout(600);
+  // 创建后回 cursor（树工具一次性创建）；保持选中/聚焦根供探针读取
   expect((await probe(page)).mindFocus?.kind).toBe('ORG_CHART');
 });
 

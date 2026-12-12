@@ -1,7 +1,6 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
-import { hexToNum } from '../../common/color';
 import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
@@ -18,15 +17,11 @@ import {
 } from '../../platform/rectEditor/rotateMath';
 // 纯几何单源抽离至 shapeGeometry（-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
-import { drawShapeDetails, drawShapePath } from './shapePath';
-import { defaultTextColorForFill, resolveShapeStyle } from './shapeStyle';
-import { drawShapeBadge } from './shapeBadge';
+import { drawShapeGraphics } from './shapeGraphics';
+import { defaultTextColorForFill } from './shapeStyle';
 export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
 // 字色解析单源移至 shapeStyle（shapeBadge / 编辑器同源）；re-export 保旧 import 路径
 export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR } from './shapeStyle';
-
-/** 虚线规格：8px 实线 + 8px 间隔（既有设计视觉规格） */
-const DASH = 8;
 
 /** 图形内文字（视觉规格：水平+垂直居中、不随形状缩放——resize 只重排换行） */
 export const SHAPE_TEXT_FONT_SIZE = 16;
@@ -71,6 +66,8 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
   /** 渲染时主题版本（textVm 同款守卫）：无填充字色随主题——setTheme 的
    *  refreshAll 走 render(state,state)，无此守卫会被纯平移快速路径吞掉 */
   private renderedThemeVer = 0;
+  /** 底板是否已按当前图形/几何键绘制（编辑首帧保活 + 纯文字更新不重画 Graphics 的探针） */
+  private bgRendered = false;
 
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;
@@ -114,139 +111,87 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
   }
 
   override render(prev: ShapeData & IRect, next: ShapeData & IRect): void {
-    // 编辑期早退（节能隐藏）：编辑器 DOM 独占视觉，34ms 落库触发的重绘全免。
-    // setState/onStateChanged$ 广播链不受影响（红线：短路只能放 render 内，
-    // 放 setState 层会断 autoHeight/选区框广播）
-    if (this._textEditing) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-      return;
-    }
-    // 纯平移快速路径（textVm/stickyVm 同模式，本笔补齐）：两档守卫——有文字比
-    // 全键（图形+text+排版）；无文字（docDisplay null 且 next 亦无字——漏判
-    // next 有字 = 丢字）只比图形键，Graphics 零重画。rotation 不进守卫：
-    // applyRootTransform 顺带写变换（pixi 矢量旋转无需重画图形）
-    const sameShapeKeys =
+    const themeVer = textThemeVersion();
+    // 图形/底板键：样式、几何与角标（resolveShapeStyle 与 drawShapeBadge 的全部
+    // 输入）+ 主题版本（无填充角标回退字色随主题）
+    const sameBg =
+      this.bgRendered &&
       prev.shapeType === next.shapeType &&
       prev.color === next.color &&
       prev.borderStyle === next.borderStyle &&
-      // 样式三键（docs/04-widgets-and-diagrams/flowchart.md）：漏加会让改边框色/宽/填充态
-      // 走快速路径不重画（resolveShapeStyle 的全部输入键）
       prev.borderColor === next.borderColor &&
       prev.borderWidth === next.borderWidth &&
       prev.fill === next.fill &&
-      // 角标（docs/04-widgets-and-diagrams/bpmn.md）：漏加会让切换人工/服务/子流程走快速路径不重画
       prev.badge === next.badge &&
-      prev.fontFamily === next.fontFamily &&
       prev.width === next.width &&
-      prev.height === next.height;
+      prev.height === next.height &&
+      this.renderedThemeVer === themeVer;
+    const sameText =
+      (prev.text || '') === (next.text || '') &&
+      prev.fontSize === next.fontSize &&
+      prev.textColor === next.textColor &&
+      prev.align === next.align &&
+      prev.lineHeight === next.lineHeight &&
+      prev.fontFamily === next.fontFamily &&
+      this.renderedThemeVer === themeVer;
     const hasText = htmlToPlainText(next.text ?? '').trim().length > 0;
-    // 无边框角标颜色回退主题字色：主题版本变化必须走全量（否则暗色下滞留旧色）
-    const badgeThemeStale =
-      next.badge !== undefined &&
-      next.borderStyle === 'none' &&
-      this.renderedThemeVer !== textThemeVersion();
-    if (
-      !badgeThemeStale &&
-      sameShapeKeys &&
-      (!hasText ||
-        (this.docDisplay !== null &&
-          // 主题版本守卫（textVm 同模式）：无填充字色随主题，主题切换强制重建
-          this.renderedThemeVer === textThemeVersion() &&
-          (prev.text || '') === (next.text || '') &&
-          prev.fontSize === next.fontSize &&
-          prev.textColor === next.textColor &&
-          prev.align === next.align &&
-          prev.lineHeight === next.lineHeight))
-    ) {
+    // 编辑期不是整体早退：图形/角标仍按样式键重绘（改色、改图形类型、撑高即时
+    // 生效），只跳过文字节点（DOM 编辑器独占视觉）。首帧底板保活的根因修复。
+    if (this._textEditing) {
+      if (!sameBg) {
+        drawShapeGraphics(this.shapeGraphics, next);
+        this.bgRendered = true;
+        this.renderedThemeVer = themeVer;
+        this.root.scale.set(1);
+      }
+      this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
+      return;
+    }
+    // 纯平移/纯文字快速路径：图形键与文字键全未变才只挪 root；文字变化也不重画 Graphics
+    if (sameBg && sameText && (!hasText || this.docDisplay !== null)) {
       this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
       this.textRender?.markDirty();
       return;
     }
-    this.renderedThemeVer = textThemeVersion();
-    const g = this.shapeGraphics;
-    g.clear();
-    // 样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：缺省 = 派生边框色/宽 1/
-    // 恒填充——老文档渲染逐字节不变
-    const style = resolveShapeStyle(next);
-
-    drawShapePath(g, next.shapeType, next.width, next.height);
-
-    if (next.borderStyle === 'dashed') {
-      // v8 Graphics 无原生虚线：先（可选）填充，再用点划线段描边；细节线
-      // （内弧/双竖线）虚线边框同样绘制（G-10——此前只在 solid 分支画）
-      if (style.fill) g.fill({ color: style.fillColor });
-      g.setStrokeStyle({ width: style.strokeWidth, color: style.strokeColor, cap: 'round' });
-      drawDashedStroke(g, next, DASH);
-      drawShapeDetails(
-        g,
-        next.shapeType,
-        next.width,
-        next.height,
-        style.strokeColor,
-        style.strokeWidth,
-      );
-    } else {
-      if (style.fill) g.fill({ color: style.fillColor });
-      if (next.borderStyle !== 'none') {
-        g.stroke({ width: style.strokeWidth, color: style.strokeColor });
-        // 细节线（内弧/双竖线）——与外框同规格单独描边（shapePath 单源）
-        drawShapeDetails(
-          g,
-          next.shapeType,
-          next.width,
-          next.height,
-          style.strokeColor,
-          style.strokeWidth,
-        );
-      }
+    if (!sameBg) {
+      drawShapeGraphics(this.shapeGraphics, next);
+      this.bgRendered = true;
+      this.renderedThemeVer = themeVer;
     }
-
-    // 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：边框色单源；无边框回退自适应字色
-    if (next.badge) {
-      const badgeColor =
-        next.borderStyle !== 'none'
-          ? style.strokeColor
-          : hexToNum(defaultTextColorForFill(next.fill, next.color));
-      drawShapeBadge(g, next.badge, next.width, next.height, badgeColor);
-    }
-
-    // 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：内接矩形内换行、水平（段落 align 默认 center）+
-    // 垂直居中；溢出裁剪（overflow hidden——autoHeight 首版不做，挂账）。
-    // 挂载模式同 stickyVm：shapeGraphics 常驻保留，doc 每帧销毁重建
-    const inset = insetRectOf(next.shapeType, next.width, next.height);
-    // ?? '' 兜底：zod default 只在 parse 路径填充，绕过 parse 的旧文档 text 键缺失
-    const text = next.text ?? '';
-    if (htmlToPlainText(text).trim().length > 0) {
-      const textStyle = resolveShapeTextStyle(next);
-      const view: IDocView = measureDoc(
-        {
-          paragraphs: htmlToDoc(text).map((p) => ({ ...p, align: next.align ?? 'center' })),
-          maxWidth: inset.width,
-          overflow: 'hidden',
-          style: textStyle,
-        },
-        { measurer: createCanvasMeasurer() },
-      );
-      this.docDisplay?.destroy();
-      this.docDisplay = new DocDisplay(view, textStyle, this.textRender);
-      // 垂直居中（水平由段落 align 承担，DocDisplay x 从内接矩形左缘起）
-      this.docDisplay.position.set(
-        inset.x,
-        inset.y + Math.max((inset.height - view.height) / 2, 0),
-      );
-      for (const c of [...this.root.children]) {
-        if (c !== this.shapeGraphics) c.destroy();
-      }
-      this.root.addChild(this.docDisplay);
-    } else if (this.docDisplay) {
-      this.docDisplay?.destroy();
+    if (hasText) this.rebuildText(next);
+    else if (this.docDisplay) {
+      this.docDisplay.destroy();
       this.docDisplay = null;
     }
-
     this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
     // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
     // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
     this.root.scale.set(1);
+  }
+
+  /** 图形内文字全量重建：内接矩形内换行、水平（段落 align 默认 center）+ 垂直居中；
+   *  溢出裁剪。shapeGraphics 常驻保留，doc 销毁重建。 */
+  private rebuildText(next: ShapeData & IRect): void {
+    const inset = insetRectOf(next.shapeType, next.width, next.height);
+    // ?? '' 兜底：zod default 只在 parse 路径填充，绕过 parse 的旧文档 text 键缺失
+    const text = next.text ?? '';
+    const textStyle = resolveShapeTextStyle(next);
+    const view: IDocView = measureDoc(
+      {
+        paragraphs: htmlToDoc(text).map((p) => ({ ...p, align: next.align ?? 'center' })),
+        maxWidth: inset.width,
+        overflow: 'hidden',
+        style: textStyle,
+      },
+      { measurer: createCanvasMeasurer() },
+    );
+    this.docDisplay?.destroy();
+    this.docDisplay = new DocDisplay(view, textStyle, this.textRender);
+    this.docDisplay.position.set(inset.x, inset.y + Math.max((inset.height - view.height) / 2, 0));
+    for (const c of [...this.root.children]) {
+      if (c !== this.shapeGraphics) c.destroy();
+    }
+    this.root.addChild(this.docDisplay);
   }
 
   hitTestPoint(p: Point): boolean {
@@ -335,29 +280,6 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
       Math.abs(nextRect.height - startRect.height) > 0.5
     ) {
       this.model?.update({ autoHeight: false } as never);
-    }
-  }
-}
-
-/** 沿形状轮廓画虚线（矩形近似：按外框四边） */
-function drawDashedStroke(g: Graphics, s: ShapeData & IRect, dash: number): void {
-  const w = s.width;
-  const h = s.height;
-  const edges: Array<[number, number, number, number]> = [
-    [0, 0, w, 0],
-    [w, 0, w, h],
-    [w, h, 0, h],
-    [0, h, 0, 0],
-  ];
-  for (const [x1, y1, x2, y2] of edges) {
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const n = Math.max(1, Math.floor(len / dash));
-    for (let i = 0; i < n; i += 2) {
-      const t1 = i / n;
-      const t2 = Math.min((i + 1) / n, 1);
-      g.moveTo(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1);
-      g.lineTo(x1 + (x2 - x1) * t2, y1 + (y2 - y1) * t2);
-      g.stroke();
     }
   }
 }

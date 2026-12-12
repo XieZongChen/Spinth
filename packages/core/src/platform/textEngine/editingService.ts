@@ -297,6 +297,12 @@ export class EditingService extends Disposable implements IEditingService {
     this.pendingUpdate = null;
     if (html === null || !this.session) return;
     this.session.onCommit(html);
+    // 提交可能撑高控件（STICKY 只撑不缩 / TEXT、SHAPE autoHeight）：编辑器框
+    // 必须跟随新几何，不能停在旧高度（STICKY 全盖框尤甚）。getRect 可重复求值，
+    // 矩形没变时 editor.move 内部短路。
+    if (this.session.kernel === 'html' && this.richEditor) {
+      this.richEditor.move(this.session.getRect());
+    }
   }
 
   /** 编辑中撤销/重做：① 先 flush pending——

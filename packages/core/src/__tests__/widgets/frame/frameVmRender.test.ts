@@ -223,3 +223,23 @@ describe('resolveFrameTitleColor（§5.4 双态护栏单源）', () => {
     expect(resolveFrameTitleColor({ fill: 'none', color: '#ffffff' })).toBe('#333333'); // light 主题
   });
 });
+describe('编辑首帧底板保活（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
+  it('创建即进编辑：首帧仍画容器；改高重绘但标题隐藏；纯标题更新不重画', () => {
+    const clear = vi.spyOn(Graphics.prototype, 'clear');
+    const vm = new FrameVm();
+    vm.setState({ ...state });
+    vm.setTitleEditing(true);
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(titleOf(vm)).toBeUndefined();
+    vm.setState({ height: 260 });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(titleOf(vm)).toBeUndefined();
+    vm.setState({ title: '编辑期标题' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(titleOf(vm)).toBeUndefined();
+    clear.mockRestore();
+  });
+});

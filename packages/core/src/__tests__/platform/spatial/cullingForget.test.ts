@@ -21,3 +21,31 @@ describe('CullingService.forget', () => {
     svc.dispose();
   });
 });
+describe('CullingService.apply 脏标记（renderable 翻转必须标脏）', () => {
+  it('翻转 renderable 标脏一次；无翻转不重复标脏', async () => {
+    const { getRenderId } = await import('../../../common/render');
+    const { BehaviorSubject } = await import('rxjs');
+    let visible = new Set<string>();
+    const vm = { id: 'w1', type: 'SHAPE', root: { renderable: true } };
+    const viewport = {
+      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
+    };
+    const svc = new CullingService(
+      viewport as never,
+      { getAllVms: () => [vm] } as never,
+      { queryIds: () => visible } as never,
+      [],
+    );
+    svc.initialize(); // 首次 apply：视口外 → 翻转 false，并标脏
+    expect(vm.root.renderable).toBe(false);
+    const afterInit = getRenderId();
+    visible = new Set(['w1']);
+    svc.apply();
+    expect(vm.root.renderable).toBe(true);
+    expect(getRenderId()).toBeGreaterThan(afterInit);
+    const afterFlip = getRenderId();
+    svc.apply(); // 稳态零翻转 → 不再标脏
+    expect(getRenderId()).toBe(afterFlip);
+    svc.dispose();
+  });
+});

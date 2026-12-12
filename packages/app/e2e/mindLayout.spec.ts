@@ -18,7 +18,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：Tab 连建 10 层布局收
     await page.keyboard.press('Tab');
     await page.waitForTimeout(100);
   }
-  await page.keyboard.press('Escape');
+  // 新建只选中整图；保留选区供 mindNodes 探针（选中态 Tab 连建后不 Escape）
   await page.waitForTimeout(250);
 
   const snap = (): Promise<Array<{ cx: number; x: number; y: number }>> =>
@@ -65,9 +65,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：长文本 360px 上限自�
   await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
-  await page.keyboard.press('Tab'); // 建右子（短根下的初始位置；可能带开编辑器）
+  await page.keyboard.press('Tab'); // 建右子（创建后仍选中/聚焦根，不自动开编辑器）
   await page.waitForTimeout(250);
 
   const rects = (): Promise<{
@@ -83,8 +81,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：长文本 360px 上限自�
     });
   const before = await rects();
 
-  // 点根一次：关掉可能开着的子编辑器（textarea blur）+ 选中根；再点一次进编辑。
-  // 注意不能 Escape 代替——选中态（非编辑态）按 Escape 会清焦点
+  // 创建 + Tab 后仍选中整图；点根一次即进编辑（不再有需要关闭的子编辑器）
   const c = await page.evaluate(() => {
     const d = (window as unknown as { __spinthDebug: { __debug: Probe } }).__spinthDebug.__debug;
     const canvas = document.querySelector('canvas')!.getBoundingClientRect();
@@ -92,8 +89,6 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：长文本 360px 上限自�
     const root = d.mindNodes.find((n) => n !== child)!;
     return { x: root.worldRect.x + 20 + canvas.left, y: root.worldRect.y + 15 + canvas.top };
   });
-  await page.mouse.click(c.x, c.y);
-  await page.waitForTimeout(250);
   await page.mouse.click(c.x, c.y);
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.querySelectorAll('body > textarea').length)).toBe(1);
@@ -122,9 +117,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：拖节点到空白处成�
   await page.keyboard.press('m');
   await page.mouse.click(500, 300);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
-  await page.keyboard.press('Tab'); // 建右子（可能带开编辑器）
+  await page.keyboard.press('Tab'); // 建右子（创建后仍选中/聚焦根）
   await page.waitForTimeout(250);
 
   const geo = await page.evaluate(() => {
@@ -138,11 +131,7 @@ test('docs/04-widgets-and-diagrams/tree-diagrams.md：拖节点到空白处成�
     });
     return { rootC: center(root.worldRect), childC: center(child.worldRect) };
   });
-  // 若子编辑器开着，先点根关掉（textarea 挡指针，直接拖会被它吃掉 pointerdown）；
-  // 不能用 Escape——选中态（非编辑态）按 Escape 会清焦点
-  await page.mouse.click(geo.rootC.x, geo.rootC.y);
-  await page.waitForTimeout(250);
-
+  // 创建后没有自动打开的编辑器，直接拖子节点。
   // 拖子节点到右下空白（沿途无节点，DropArea 不命中 → 成新图）
   await page.mouse.move(geo.childC.x, geo.childC.y);
   await page.mouse.down();

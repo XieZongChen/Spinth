@@ -99,4 +99,34 @@ test('便签工具单击滑移（单轴 < 24px）：默认 180×180、回 cursor
   expect(s.selectedIds).toHaveLength(1);
   const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
   await expect(editor).toHaveCSS('opacity', '1');
+
+  // 首帧底板：编辑态抢在首次 render 前也必须画出黄色便签（此前只有选区蓝框）
+  const stickyState = () =>
+    page.evaluate(() => {
+      const st = (
+        window as unknown as {
+          __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
+        }
+      ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'STICKY')!;
+      return { h: Number(st.height), bgRendered: st.bgRendered === true };
+    });
+  expect((await stickyState()).bgRendered).toBe(true);
+  expect((await stickyState()).h).toBe(180);
+
+  // 输入 1 个字符：只撑不缩，180 不被压成单行高
+  await page.keyboard.insertText('A');
+  await page.waitForTimeout(450);
+  expect((await stickyState()).h).toBe(180);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  expect((await stickyState()).h).toBe(180);
+
+  // 重进编辑输入超长文本：只增高（选中态 Enter 进编辑，避免点击落在缩放手柄/锚点上）
+  await page.keyboard.press('Enter');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await page.keyboard.insertText('便签长文'.repeat(50));
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(350);
+  expect((await stickyState()).h).toBeGreaterThan(180);
 });

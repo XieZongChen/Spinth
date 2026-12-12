@@ -41,7 +41,7 @@
 
 ## 3. 首屏 JS 预算与产物门禁
 
-- **预算上限**：`scripts/bundle-budget.json` 守护 `dist/index.html` 入口脚本与全部 `modulepreload` chunk 的 `gzip` 体积之和（当前上限 `483,840 B` / `472.5 KiB`），由 `scripts/check-bundle-budget.mjs` 在构建门禁中执行。
+- **预算上限**：`scripts/bundle-budget.json` 守护 `dist/index.html` 入口脚本与全部 `modulepreload` chunk 的 `gzip` 体积之和（当前上限 `485,376 B` / `474 KiB`），由 `scripts/check-bundle-budget.mjs` 在构建门禁中执行。
 - **演进纪律**：默认只允许下调预算；仅明确的功能增量允许人工上调并同步说明，禁止因依赖膨胀或无意义静态耦合放宽预算。
 
 ## 4. 有意保留的取舍与关注项

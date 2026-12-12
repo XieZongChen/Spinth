@@ -206,6 +206,9 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
       ...(JSON.parse(JSON.stringify(vm.state)) as Record<string, unknown>),
       // 真渲染探针（P0 修复配套）：IMAGE 的 sprite 已建（占位=false）
       hasSprite: (vm as unknown as { hasSprite?: boolean }).hasSprite ?? null,
+      // 首帧底板探针（STICKY/SHAPE/SYMBOL/FRAME/LIFELINE）：编辑态提前进入时
+      // 底板是否已完成绘制（E2E 断言“新建只显示蓝框”回归）
+      bgRendered: (vm as unknown as { bgRendered?: boolean }).bgRendered ?? null,
       // 加载会话探针（docs/02-data-and-storage/assets.md）：IMAGE 的 src/状态/重试次数/纹理标识
       imageLoad: (vm as unknown as { loadDebug?: unknown }).loadDebug ?? null,
     })),

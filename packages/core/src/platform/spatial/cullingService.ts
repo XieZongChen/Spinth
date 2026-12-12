@@ -1,4 +1,5 @@
 import { Disposable } from '../../base/disposable';
+import { markRender } from '../../common/render';
 import { rectsIntersect } from '../../common/geometry';
 import { isTreeWidgetType } from '../../types';
 import type { IViewportService, IVmEngineService } from '../../types';
@@ -74,6 +75,7 @@ export class CullingService extends Disposable {
     };
     const visibleIds = this.index.queryIds(expanded);
     const previewIds = new Set(this.getPreviewIds());
+    let flipped = false;
     for (const vm of this.vmEngine.getAllVms()) {
       if (isTreeWidgetType(vm.type)) continue;
       let shouldHide = !visibleIds.has(vm.id);
@@ -87,8 +89,12 @@ export class CullingService extends Disposable {
         vm.root.renderable = !shouldHide;
         if (shouldHide) this.culled.add(vm.id);
         else this.culled.delete(vm.id);
+        flipped = true;
       }
     }
+    // renderable 翻转只改渲染提交标志，不产生状态广播——不标脏则按需渲染
+    // 循环不会重绘，控件要等下一次无关视觉变化才出现/消失。
+    if (flipped) markRender();
   }
 
   get culledCount(): number {

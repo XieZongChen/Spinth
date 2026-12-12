@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Graphics } from 'pixi.js';
 import { anchorOf } from '../../../widgets/line/route/lineMath';
 import { setTextTheme } from '../../../platform/textEngine/theme';
@@ -282,5 +282,25 @@ describe('任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）', (
     } finally {
       setTextTheme('light');
     }
+  });
+});
+describe('编辑首帧底板保活（docs/03-render-and-interaction/text-and-editing.md）', () => {
+  it('创建即进编辑：首帧仍画图形；改边框重绘但文字隐藏；纯文字更新不重画', () => {
+    const clear = vi.spyOn(Graphics.prototype, 'clear');
+    const vm = new ShapeVm(null);
+    vm.setState({ ...state });
+    vm.setTextEditing(true);
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(docOf(vm)).toBeUndefined();
+    vm.setState({ borderColor: '#000000' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(docOf(vm)).toBeUndefined();
+    vm.setState({ text: '<p>编辑期文字</p>' });
+    vm.flushUpdate();
+    expect(clear).toHaveBeenCalledTimes(2);
+    expect(docOf(vm)).toBeUndefined();
+    clear.mockRestore();
   });
 });

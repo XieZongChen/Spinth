@@ -249,9 +249,9 @@ test('E-5 脑图节点拖到边缘：视口滚动中松手成新图，落点贴�
   await page.waitForTimeout(120);
   await page.mouse.click(box0.x + 610, box0.y + 290); // 选中根（焦点）
   await page.waitForTimeout(150);
-  await page.keyboard.press('Tab'); // 建右子并进入编辑
+  await page.keyboard.press('Tab'); // 建右子（创建不自动开编辑器，焦点落新子）
   await page.waitForTimeout(200);
-  await page.keyboard.press('Escape'); // 保留默认文本退出
+  // 保留选区/焦点供 mindNodes 探针与后续拖拽；不要 Escape（会清空焦点图）
   await page.waitForTimeout(150);
 
   const nodes = await mindNodes(page);

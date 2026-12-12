@@ -63,7 +63,27 @@ export class VmEngineService extends Disposable implements IVmEngineService {
       this.vmMapping.set(data.id, vm);
       if (isTreeWidgetType(vm.type)) this.treeVmIds.add(data.id);
       this.viewport.addWidget(vm.root, data.zOrder);
-      this.spatial.update(vm.id, vm.getBounds());
+      // 首帧尚未渲染（setState 微任务未跑）时 vm.getBounds 还是构造占位几何，
+      // 会把新建件登记到 (0,0,0,0) —— 远端平移后先被 culling 误剔。矩形型控件
+      // 直接读模型权威几何；points 型等首帧状态广播后由 GEOMETRY_KEYS 自愈。
+      const geo = data as unknown as {
+        x?: unknown;
+        y?: unknown;
+        width?: unknown;
+        height?: unknown;
+      };
+      const rect =
+        typeof geo.x === 'number' &&
+        Number.isFinite(geo.x) &&
+        typeof geo.y === 'number' &&
+        Number.isFinite(geo.y) &&
+        typeof geo.width === 'number' &&
+        Number.isFinite(geo.width) &&
+        typeof geo.height === 'number' &&
+        Number.isFinite(geo.height)
+          ? { x: geo.x, y: geo.y, width: geo.width, height: geo.height }
+          : vm.getBounds();
+      this.spatial.update(vm.id, rect);
       // zOrder 数据变化（图层操作/远端）→ 重排序；几何变化 → 索引更新
       // （onStateChanged$ 在渲染完成后广播——getBounds 已是新帧）
       this.addDisposable(

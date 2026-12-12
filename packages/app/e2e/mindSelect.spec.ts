@@ -122,8 +122,6 @@ test('4.9 点根 = 整图选中：框在根本体、整体拖动、Delete 删整
   await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
   await page.keyboard.press('Tab'); // 建一个右子，用于断言「整体」移动
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape'); // 取消选中——否则点根 = 「再点已选中 → 进编辑」
@@ -170,8 +168,6 @@ test('4.9 子节点 Delete：删节点、焦点转同侧后兄弟（既有设计
   await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
   await page.keyboard.press('Tab'); // 子1（「子节点 1」）
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape'); // 取消选中（焦点清，探针暂不可用）
@@ -220,8 +216,6 @@ test('4.9 Tab/Enter 作用于选中子节点：建子 / 建同级（焦点与选
   await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
   await page.keyboard.press('Tab'); // 子1（默认文案恒「子节点 1」，文本不可作身份）
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape'); // 取消选中
@@ -276,8 +270,6 @@ test('4.9 ActionBar 按节点出操作：删除按钮只删焦点节点', async 
   await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
   await page.keyboard.press('Tab'); // 子1
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape'); // 取消选中
@@ -314,8 +306,6 @@ test('4.9 框选：命中子节点 = 节点级选中、框中根本体 = 整图'
   await page.keyboard.press('m');
   await page.mouse.click(600, 320);
   await page.waitForTimeout(250);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
   await page.keyboard.press('Tab'); // 右子
   await page.waitForTimeout(250);
   await page.keyboard.press('Escape'); // 取消选中

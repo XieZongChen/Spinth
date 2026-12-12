@@ -735,3 +735,16 @@ describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/seque
     expect(dy).toBe(58);
   });
 });
+describe('selectorService 一次性单击抑制（树工具建图）', () => {
+  it('suppressNextClickActivation：只抑制紧随的一次松手，第二次恢复', () => {
+    const h = createHarness();
+    h.selector.setSelected(['w1']);
+    const activate = vi.fn();
+    h.selector.onActivate = activate;
+    h.selector.suppressNextClickActivation();
+    h.handlers.onPointerUp?.(h.evt(125, 125));
+    expect(activate).not.toHaveBeenCalled();
+    h.handlers.onPointerUp?.(h.evt(125, 125));
+    expect(activate).toHaveBeenCalledTimes(1);
+  });
+});
