@@ -55,7 +55,7 @@ async function openFlyoutTooltip(page: Page): Promise<Locator> {
   return tip;
 }
 
-/** 同 a11yKeyboard.drawShape：拖拽建件后保持选中（元素菜单最长，8 项） */
+/** 同 a11yKeyboard.drawShape：拖拽建件后保持选中（元素菜单最长，11 项） */
 async function drawShape(page: Page): Promise<void> {
   await page.keyboard.press('r');
   await page.mouse.move(400, 250);
@@ -204,11 +204,12 @@ test('T5 200% 键盘打开：Shift+F10 不滚屏、焦点在菜单、Esc 归还 
   await expect(stage).toBeFocused();
 });
 
-test('T6 200% 元素菜单：8 项菜单 432×604、行不重叠、在视口内', async ({ page }) => {
+test('T6 200% 元素菜单：11 项菜单 432×808、行不重叠、在视口内', async ({ page }) => {
   await openBoard(page, `e2e-ts6-${Date.now()}`);
   await setRootFontSize(page, 32);
-  // 选中态 → Shift+F10 开元素菜单（最长菜单：8 项 + 2 分隔——「创建副本」与「移出容器」，
-  // docs/03-render-and-interaction/clipboard-and-shortcuts.md / containers-and-frames.md）
+  // 选中态 → Shift+F10 开元素菜单（最长菜单：11 项 + 2 分隔；含复制/剪切/创建副本/
+  // 锁定/格式刷/粘贴/层级/移出容器/删除，docs/03-render-and-interaction/clipboard-and-shortcuts.md
+  // / containers-and-frames.md）
   await drawShape(page);
   await page.locator('#stage-container').focus();
   await page.keyboard.press('Shift+F10');
@@ -216,11 +217,11 @@ test('T6 200% 元素菜单：8 项菜单 432×604、行不重叠、在视口内'
   await expect(menu).toBeVisible();
   await expect(menu).toHaveAttribute('aria-label', '元素操作');
   const items = menu.locator('[role="menuitem"]');
-  await expect(items).toHaveCount(8);
+  await expect(items).toHaveCount(11);
   const box = await boxWithin(menu, VP, 8);
   expect(box.width, `元素菜单宽应为 13.5rem=432（实际 ${box.width}）`).toBeCloseTo(432, 0);
-  // 8×68（min-h 2.125rem）+ 2×17（my-1 + 1px）+ 24（py-1.5）+ 2（边框）
-  expect(box.height, `元素菜单高应为 604（实际 ${box.height}）`).toBeCloseTo(604, 0);
+  // 11×68（min-h 2.125rem）+ 2×17（my-1 + 1px）+ 24（py-1.5）+ 2（边框）
+  expect(box.height, `元素菜单高应为 808（实际 ${box.height}）`).toBeCloseTo(808, 0);
   await assertRowsDisjoint(items);
   const rowH = await items.first().evaluate((el) => el.getBoundingClientRect().height);
   expect(rowH, `行高应为 68（实际 ${rowH}）`).toBeCloseTo(68, 0);

@@ -98,9 +98,11 @@ describe('LifelineLabelEditor（§3.7）', () => {
       lineHeightPx: number;
       color: string;
       background: string;
+      fontWeight: string;
       textAlign: string;
       maxWidth: number;
     };
+    expect(style.fontWeight).toBe('400'); // 对齐画布 PIXI 'normal'
     expect(style.fontSize).toBe(14);
     expect(style.lineHeightPx).toBe(LIFELINE_LABEL_LINE_HEIGHT);
     expect(style.color).toBe(LIFELINE_HEAD_BORDER); // 渲染同色

@@ -61,6 +61,9 @@ export class TreeNodeVm extends Container {
         fontSize: p.title.fontSize,
         fontWeight: p.title.fontWeight as never,
         fill: hexToNum(p.title.fill),
+        // 显式行高 = 字号：与 TreeNodeEditor 的 lineHeightPx 同源，多行节点
+        // 进出编辑不上下跳（PIXI 缺省 lineHeight 也是 fontSize，显式锁死）
+        lineHeight: p.title.fontSize,
         wordWrap: true,
         wordWrapWidth: Math.max(p.wrapWidth, 40),
         breakWords: true,
@@ -72,11 +75,19 @@ export class TreeNodeVm extends Container {
 
   private readonly styleSource: ITreeStyle;
 
-  private get presentation() {
+  /** 节点呈现（只读）：TreeNodeEditor 消费同一对象，编辑态与画布样式单源 */
+  get presentation(): ReturnType<ITreeStyle['presentation']> {
     return this.styleSource.presentation(
       { text: '', lineColor: this.model.getLineColor(MIND_COLORS.lineFallback) },
       this.depth,
     );
+  }
+
+  /** 编辑态隐藏底层文字（DOM 编辑器独占视觉），退出恢复 */
+  setTextEditing(editing: boolean): void {
+    if (this.textLabel.visible === !editing) return;
+    this.textLabel.visible = !editing;
+    markRender();
   }
 
   get fontSize(): number {

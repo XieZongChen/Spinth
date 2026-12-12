@@ -56,6 +56,8 @@ export interface IEditorAttachStyle {
   heightMode?: 'fixed' | 'content';
   /** 独立内边距（无 frame 时生效——STICKY 全盖框的文字内缩） */
   padding?: string;
+  /** 单行语义（SYMBOL）：Enter 提交退出，不产出多段 */
+  singleLine?: boolean;
 }
 
 export interface IRichTextEditorCallbacks {
@@ -141,6 +143,19 @@ export class RichTextEditor extends Disposable {
       return;
     }
     if (e.key === 'Escape') {
+      e.preventDefault();
+      this.callbacks.onExit();
+      return;
+    }
+    // 单行控件（SYMBOL）：Enter 提交退出（提交/flush 顺序归 EditingService），
+    // 避免编辑态打出多行、退出后被单行渲染压扁。IME 合成中的 Enter 不抢。
+    if (
+      e.key === 'Enter' &&
+      !e.shiftKey &&
+      !e.isComposing &&
+      this.lastMode === 'edit' &&
+      this.lastStyle.singleLine
+    ) {
       e.preventDefault();
       this.callbacks.onExit();
     }

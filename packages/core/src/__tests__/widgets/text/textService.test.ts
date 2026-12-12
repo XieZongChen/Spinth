@@ -1,6 +1,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TextService } from '../../../widgets/text/textService';
+import { insetRectOf } from '../../../widgets/shape/shapeGeometry';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 
 /**
@@ -321,5 +322,38 @@ describe('STICKY 只撑不缩（docs/03-render-and-interaction/text-and-editing.
     h.svc.reflowHeight('w1');
     expect(h.model.update).toHaveBeenCalledWith({ text: '<p>短</p>' });
     expect(h.model.updateRect).not.toHaveBeenCalled();
+  });
+});
+describe('SHAPE 编辑框锚点 = insetRectOf 中心（非对称图形不跳位）', () => {
+  it('triangle-up：x/y 取内接矩形中心（旧实现取 bbox 中心会向下跳）', () => {
+    const h = makeHarness();
+    (h.vm as unknown as { type: string }).type = 'SHAPE';
+    (h.model.toJSON as ReturnType<typeof vi.fn>).mockReturnValue({
+      text: '',
+      shapeType: 'triangle-up',
+    });
+    h.svc.enterEdit('w1');
+    const inset = insetRectOf('triangle-up', 240, 60);
+    expect(h.descriptors[0]!.getRect()).toMatchObject({
+      x: inset.x + inset.width / 2,
+      y: inset.y + inset.height / 2,
+    });
+    // 上三角内接箱在下半中心：y = 30 + 15 = 45（bbox 中心 30）
+    expect(h.descriptors[0]!.getRect().y).toBe(45);
+  });
+});
+
+describe('textService styleWatch：align 变化实时重放', () => {
+  it('外部切居中 → 同 target 重 begin，style.textAlign 跟随', () => {
+    const h = makeHarness();
+    h.svc.enterEdit('w1');
+    expect(h.descriptors).toHaveLength(1);
+    (h.model.toJSON as ReturnType<typeof vi.fn>).mockReturnValue({
+      text: '<p>hello</p>',
+      align: 'center',
+    });
+    h.styleWatchHandlers.forEach((fn) => fn());
+    expect(h.descriptors).toHaveLength(2);
+    expect(h.descriptors[1]!.style).toMatchObject({ textAlign: 'center' });
   });
 });

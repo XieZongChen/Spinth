@@ -81,7 +81,9 @@ export class CompartmentEditor extends Disposable {
         textAlign: isHeader ? 'center' : 'left',
         paddingX: isHeader ? 0 : 8,
         paddingY: isHeader ? 0 : 4,
-        maxWidth: Math.max(0, data.width - (isHeader ? 16 : 16)),
+        // PlainTextKernel 已 box-sizing:border-box 且 paddingX=8：width 已是整栏
+        // 宽，maxWidth 再 -16 会与 padding 双重扣减、内容区被压成 width-32。
+        maxWidth: Math.max(0, data.width),
       },
       plainCursor: 'end',
       onCommit: (text) => {

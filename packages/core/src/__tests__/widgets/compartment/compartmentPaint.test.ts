@@ -109,3 +109,14 @@ describe('drawCompartmentFrame 绘制顺序（审查修正）', () => {
     expect(calls.indexOf('stroke')).toBeLessThan(calls.lastIndexOf('rect'));
   });
 });
+describe('表头编辑保留构造型（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
+  it('editingPart=header：«interface» 仍渲染，只隐藏被编辑器接管的 header', () => {
+    const layer = new Container();
+    const withStereo = { ...data, stereotype: 'interface' };
+    const layout = layoutCompartment(withStereo, 200, 132);
+    renderCompartmentText(layer, withStereo, layout, 'header', 132);
+    const texts = layer.children.filter((c): c is Text => c instanceof Text).map((t) => t.text);
+    expect(texts.some((t) => t.includes('«interface»'))).toBe(true);
+    expect(texts.includes('User')).toBe(false);
+  });
+});

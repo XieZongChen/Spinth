@@ -81,10 +81,19 @@ describe('FrameTitleEditor（§4.10）', () => {
     expect(d.getContent()).toBe('审批');
     // 标题文字区（世界）：top 带内 PAD 10 + 垂直居中 (28-18)/2 = 5 → y = 50+5
     expect(d.getRect()).toEqual({ x: 110, y: 55, width: 300, height: 18 });
-    const style = d.style as { fontSize: number; lineHeightPx: number; color: string };
+    const style = d.style as {
+      fontSize: number;
+      lineHeightPx: number;
+      color: string;
+      background: string;
+      fontWeight: string;
+    };
     expect(style.fontSize).toBe(13);
     expect(style.lineHeightPx).toBe(FRAME_TITLE_LINE_HEIGHT);
     expect(style.color).toBe('#333333'); // 白带自适应深字
+    // 底层标题已隐藏：透明底透出 PIXI 标题带；字重对齐 PIXI 'normal'
+    expect(style.background).toBe('transparent');
+    expect(style.fontWeight).toBe('400');
     expect(h.vmCalls).toEqual(['enter']); // onEnter 清画布标题（编辑器独占）
     expect(h.editor.editingWidgetId).toBe('f1');
   });

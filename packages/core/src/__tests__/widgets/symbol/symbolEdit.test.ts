@@ -82,6 +82,9 @@ describe('textService descriptor（SYMBOL）', () => {
     expect(d.emptyTextPolicy).toBe('keep');
     // style 是内核联合类型（html|plain），anchor 只在 html 侧——窄化读
     expect((d.style as { anchor?: string }).anchor).toBe('center');
+    // 纯文本渲染控件：不提供富文本格式组；单行 Enter 提交
+    expect(d.allowRichFormat).toBe(false);
+    expect((d.style as { singleLine?: boolean }).singleLine).toBe(true);
     // 96×128 at (0,0)：带中心 y = 128 - 12 = 116；宽 = 96 - 8 = 88
     expect(d.getRect()).toEqual({ x: 48, y: 116, width: 88, height: 0 });
   });

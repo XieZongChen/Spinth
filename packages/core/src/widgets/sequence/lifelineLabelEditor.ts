@@ -91,6 +91,8 @@ export class LifelineLabelEditor extends Disposable {
         // 矩形头：编辑器 = 头框白底；actor 头：画布上的标签没有底，编辑器透明
         // （暗色主题下白底块会突兀地压在小人下方）
         background: data.head === 'actor' ? 'transparent' : LIFELINE_HEAD_COLOR,
+        // 对齐画布 PIXI.Text 的 'normal' 字重
+        fontWeight: '400',
         // 画布标签居中：编辑器同向，提交不跳位
         textAlign: 'center',
         paddingX: 0, // 文字区已含内边距（getRect 从 PAD 起），编辑器不再叠

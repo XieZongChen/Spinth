@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   computeLineTextKnockout,
+  createLineTextNode,
   KNOCKOUT_PADDING,
   textAnchorOf,
 } from '../../../widgets/line/text/lineVmText';
@@ -300,6 +301,11 @@ describe('LineTextEditor.getRect（编辑框跟随侧别）', () => {
     [100, 0],
   ];
 
+  it('LINE 中部文字不提供富文本格式组（画布按纯文本渲染）', () => {
+    const h = makeEditor({ points, text: '登录', textRatio: 0.5 });
+    expect(h.descriptor().allowRichFormat).toBe(false);
+  });
+
   it('缺省：编辑框中心 = 路径点（现状）', () => {
     const h = makeEditor({ points, text: '登录', textRatio: 0.5 });
     expect(h.descriptor().getRect()).toEqual({ x: 50, y: 0, width: 0, height: 0 });
@@ -325,5 +331,14 @@ describe('LineTextEditor.getRect（编辑框跟随侧别）', () => {
     });
     h.descriptor().onFrameChange?.({ width: 200, height: 40 });
     expect(h.descriptor().getRect()?.y).toBe(-24);
+  });
+});
+describe('LINE 画布文字折行（与编辑框同宽）', () => {
+  it('createLineTextNode：wordWrap 220 / breakWords（= 编辑框 maxWidth 240 − padding 10×2）', () => {
+    const node = createLineTextNode();
+    expect(node.style.wordWrap).toBe(true);
+    expect(node.style.wordWrapWidth).toBe(220);
+    expect(node.style.breakWords).toBe(true);
+    node.destroy();
   });
 });

@@ -122,6 +122,8 @@ test('S-3 双击进编辑：未输入 Esc 保持空标签，回车落库出现�
   // 双击进编辑 → 未输入 Esc（Esc = 保存退出的 flush 语义下空入空出，docs/03-render-and-interaction/text-and-editing.md）
   await page.mouse.dblclick(300, 280 + TOP_BAR);
   await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toBeVisible();
+  // 纯文本渲染控件：编辑态不挂富文本格式组
+  await expect(page.locator('[data-spinth-rich-controls]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toBeHidden();
   expect((await symbols(page))[0]!.label).toBe('');

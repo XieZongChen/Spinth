@@ -63,6 +63,7 @@ export class TextService extends Disposable {
     lineHeight: number;
     color: string;
     fontFamily: string;
+    align: 'left' | 'center' | 'right' | undefined;
   } | null = null;
 
   constructor(
@@ -153,6 +154,7 @@ export class TextService extends Disposable {
       lineHeight: st.lineHeight,
       color: st.color,
       fontFamily: st.fontFamily,
+      align: st.align,
     };
     // 进入编辑前先落一帧（同步应用微任务合批）：创建后立即进编辑的场景
     // 让底板/几何先就位，onEnter 只负责清文字（docs/03-render-and-interaction/text-and-editing.md）
@@ -160,6 +162,8 @@ export class TextService extends Disposable {
     this.editing.begin({
       widgetId: id,
       kernel: 'html',
+      // SYMBOL 落库/渲染都是单行纯文本：不提供富文本格式能力
+      allowRichFormat: vm.type !== 'SYMBOL',
       getRect: () => {
         vm.flushUpdate(); // 同步读几何前先应用合批（创建后立即进入编辑的场景）
         // 局部矩形（docs/03-render-and-interaction/selection-and-transform.md：getBounds 已改世界 AABB——编辑框/inset 是
@@ -172,9 +176,11 @@ export class TextService extends Disposable {
         // 换行 maxWidth 同源）。TEXT/STICKY = bounds 内缩 padding（topleft）
         if (isShape) {
           const inset = insetRectOf(shapeType, b.width, b.height);
+          // 中心锚定取内接矩形中心（不是 bbox 中心）：triangle-up / eng-folder /
+          // document 等非对称图形的可用文字区偏下/偏上，对称图形则与旧值相等。
           return {
-            x: b.x + b.width / 2,
-            y: b.y + b.height / 2,
+            x: b.x + inset.x + inset.width / 2,
+            y: b.y + inset.y + inset.height / 2,
             width: Math.max(inset.width, st.minWidth),
             height: 0,
           };
@@ -223,6 +229,8 @@ export class TextService extends Disposable {
         // 旋转跟随（docs/03-render-and-interaction/selection-and-transform.md）：编辑框随控件 θ（SHAPE center 锚定下中心即
         // 旋转中心，rotate 由 transform 承载）
         rotation: vm.getRotation() || undefined,
+        // SYMBOL 单行语义：Enter 提交退出，不产出多段（渲染只取单行纯文本）
+        ...(vm.type === 'SYMBOL' ? { singleLine: true } : {}),
         // STICKY 全盖编辑框：定高 + 独立 padding（文字内缩 16 与画布渲染同位；
         // getRect 已不内缩）。不再画 #2878ff 描边：选区蓝框统一由 SelectionVm
         // 承载，编辑框再描一层会双层蓝框且 border 挤占 1.5px 造成文字位移。
@@ -288,7 +296,8 @@ export class TextService extends Disposable {
         this.lastSessionStyle.fontSize === st.fontSize &&
         this.lastSessionStyle.lineHeight === st.lineHeight &&
         this.lastSessionStyle.color === st.color &&
-        this.lastSessionStyle.fontFamily === st.fontFamily
+        this.lastSessionStyle.fontFamily === st.fontFamily &&
+        this.lastSessionStyle.align === st.align
       ) {
         return;
       }

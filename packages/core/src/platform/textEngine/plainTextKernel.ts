@@ -85,7 +85,6 @@ export class PlainTextKernel extends Disposable {
     s.textAlign = style.textAlign ?? 'left';
     s.background = style.background;
     s.color = style.color;
-    s.borderRadius = `${style.borderRadius ?? 0}px`;
     ta.addEventListener('pointerdown', (e) => e.stopPropagation()); // 事件不透画布
     const onKey = (e: KeyboardEvent): void => {
       if (this.session?.onPlainKeyDown?.(e)) return; // 控件语义键位（Tab/Enter/Cmd±）
@@ -152,6 +151,17 @@ export class PlainTextKernel extends Disposable {
     s.lineHeight = `${style.lineHeightPx * scale}px`;
     s.padding = `${style.paddingY * scale}px ${style.paddingX * scale}px`;
     s.maxWidth = style.maxWidth !== undefined ? `${style.maxWidth * scale}px` : '';
+    // 圆角与描边随视口缩放（textarea 固定定位、字号/内边距已 ×scale）。描边用
+    // outline + 负 offset：视觉上跨在盒边（与 PIXI stroke 居中一致），且不像
+    // border 那样在 box-sizing:border-box 下挤占内容宽导致编辑期提前折行。
+    s.borderRadius = `${(style.borderRadius ?? 0) * scale}px`;
+    if (style.borderWidth) {
+      s.outline = `${style.borderWidth * scale}px solid ${style.borderColor ?? 'transparent'}`;
+      s.outlineOffset = `${(-style.borderWidth * scale) / 2}px`;
+    } else {
+      s.outline = 'none';
+      s.outlineOffset = '';
+    }
   }
 
   private scheduleWrite(): void {

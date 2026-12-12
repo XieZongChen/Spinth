@@ -8,6 +8,7 @@ import {
   type IMindNodeSpec,
 } from '../../widgets/tree/model/treeMapModel';
 import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { mindPresentation } from '../../widgets/tree/kinds/mind/style';
 
 /** mindService 系单测共享 fixture（docs/01-architecture/conventions.md）：
  *  桩顺序与原 mindService.test.ts 逐字一致——不得在 module 顶层执行 Pixi 构造 */
@@ -80,7 +81,12 @@ export function makeTreeService(specTree: IMindNodeSpec) {
     id: 'mm-1',
     root: { x: 100, y: 50 },
     getNodeRect: () => ({ ...nodeRect }),
-    getNodeVm: () => ({ depth: 1, fontSize: 18 }),
+    getNodeVm: () => ({
+      depth: 1,
+      fontSize: 18,
+      presentation: mindPresentation({ text: '' }, 1),
+      setTextEditing: () => {},
+    }),
     hitNode: () => null,
     setFocusedNode: () => {},
   };

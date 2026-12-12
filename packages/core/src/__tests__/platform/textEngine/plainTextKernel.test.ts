@@ -18,11 +18,11 @@ const style: IPlainEditorStyle = {
   paddingY: 4,
 };
 
-function makeKernel() {
+function makeKernel(scale = 1) {
   const exitRequests: Array<{ discard?: boolean } | undefined> = [];
   const kernel = new PlainTextKernel(
     {
-      vpScale$: new BehaviorSubject(1),
+      vpScale$: new BehaviorSubject(scale),
       vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
       worldToClient: (p: { x: number; y: number }) => ({ ...p }),
     } as never,
@@ -129,5 +129,31 @@ describe('PlainTextKernel（docs/03-render-and-interaction/text-and-editing.md t
     ta.dispatchEvent(new FocusEvent('blur', { bubbles: false }));
     expect(exitRequests).toEqual([undefined]);
     kernel.end(false);
+  });
+});
+describe('PlainTextKernel 描边/圆角随视口缩放（树节点卡片编辑态）', () => {
+  it('vpScale=2：borderRadius 与 outline 宽翻倍、负 offset 居中；无 border 时 outline none', () => {
+    const { kernel } = makeKernel(2);
+    kernel.begin(
+      descriptor({
+        style: {
+          ...style,
+          borderRadius: 8,
+          borderColor: '#cbd5e1',
+          borderWidth: 1.5,
+        },
+      }),
+    );
+    const ta = (kernel as unknown as { ta: HTMLTextAreaElement | null }).ta!;
+    expect(ta.style.borderRadius).toBe('16px');
+    expect(ta.style.outline).toBe('3px solid #cbd5e1');
+    expect(ta.style.outlineOffset).toBe('-1.5px');
+    kernel.end(false);
+
+    const plain = makeKernel(2);
+    plain.kernel.begin(descriptor({ nodeKey: 'n2' }));
+    const ta2 = (plain.kernel as unknown as { ta: HTMLTextAreaElement | null }).ta!;
+    expect(ta2.style.outline).toBe('none');
+    plain.kernel.end(false);
   });
 });

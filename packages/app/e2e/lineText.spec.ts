@@ -69,6 +69,8 @@ test('线上文字沿路径滑移——拖动改 textRatio 落库、undo 回退�
       ),
     ),
   ).toBe(true);
+  // LINE 画布按纯文本渲染：编辑态不挂富文本格式组
+  await expect(page.locator('[data-spinth-rich-controls]')).toHaveCount(0);
   // 编辑态选框视觉规格（参考复刻）：透明底 + 功能蓝描边 + 文字居中
   const frame = await page.evaluate(() => {
     const d = Array.from(document.querySelectorAll('#spinth-text-layer > div')).find(

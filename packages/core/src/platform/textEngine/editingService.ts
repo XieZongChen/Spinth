@@ -99,7 +99,7 @@ export class EditingService extends Disposable implements IEditingService {
         // Esc / 点外 = 请求退出会话——flush 顺序归本服务，内核不再自持 editingId
         onExit: () => this.exitActive(),
         onFormatChange: (state) => {
-          if (this.session?.kernel !== 'html') return;
+          if (this.session?.kernel !== 'html' || this.session.allowRichFormat === false) return;
           this.richFormatState$.next({ widgetId: this.session.widgetId, ...state });
         },
       });
@@ -145,6 +145,8 @@ export class EditingService extends Disposable implements IEditingService {
     }
     this.session = descriptor;
     this.sessionGen++;
+    // 纯文本渲染控件（SYMBOL/LINE）没有可切换格式：保持 null，ActionBar 不挂格式组
+    if (descriptor.allowRichFormat === false) this.richFormatState$.next(null);
     descriptor.onEnter?.();
     if (descriptor.kernel === 'html') {
       const Ctor = this.richLoader.loaded;
@@ -206,12 +208,20 @@ export class EditingService extends Disposable implements IEditingService {
     editor.attachAndRemember(d.getRect(), d.getContent(), 'edit', d.style as IEditorAttachStyle);
     d.onFrameChange?.(editor.layoutSize);
     editor.move(d.getRect());
-    this.richFormatState$.next({ widgetId: d.widgetId, ...editor.getFormatState() });
+    this.richFormatState$.next(
+      d.allowRichFormat === false ? null : { widgetId: d.widgetId, ...editor.getFormatState() },
+    );
   }
 
-  /** 当前 html 编辑会话切换格式；plain/无会话 no-op */
+  /** 当前 html 编辑会话切换格式；plain/无会话/纯文本控件 no-op */
   toggleRichMark(mark: RichMarkKind): void {
-    if (this.session?.kernel !== 'html' || !this.richEditor) return;
+    if (
+      this.session?.kernel !== 'html' ||
+      this.session.allowRichFormat === false ||
+      !this.richEditor
+    ) {
+      return;
+    }
     this.richEditor.toggleMark(mark);
   }
 

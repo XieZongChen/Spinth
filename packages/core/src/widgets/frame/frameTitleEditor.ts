@@ -197,8 +197,11 @@ export class FrameTitleEditor extends Disposable {
       fontSize: FRAME_TITLE_FONT,
       lineHeightPx: FRAME_TITLE_LINE_HEIGHT,
       color: resolveFrameTitleColor(d),
-      background: d.fill === 'none' ? 'transparent' : d.color,
-      fontWeight: '500',
+      // 底层标题已隐藏：透明底直接透出 PIXI 标题带与 0x0f172a@0.025 微灰 tint，
+      // 不再用容器色补一块亮色矩形
+      background: 'transparent',
+      // 对齐画布 PIXI.Text 的 'normal' 字重（标题视觉规格不是 500）
+      fontWeight: '400',
       paddingX: 0,
       paddingY: 0,
       maxWidth: rect.width,

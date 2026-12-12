@@ -156,18 +156,20 @@ export function renderCompartmentText(
     fontWeight: '600',
     fill: hexToNum(colors.headerText),
   };
+  // 构造型与 header 分行渲染：表头编辑只覆盖 headerTextRect（其上方构造型区
+  // 不重叠），因此编辑表头时保留 «interface»，只隐藏被编辑器接管的 header。
+  if (layout.stereotypeRect) {
+    addText(
+      layer,
+      '«' + (data.stereotype ?? '').trim() + '»',
+      width / 2,
+      layout.stereotypeRect.y + layout.stereotypeRect.height / 2,
+      mutedStyle,
+      0.5,
+      0.5,
+    );
+  }
   if (editingPart !== 'header') {
-    if (layout.stereotypeRect) {
-      addText(
-        layer,
-        '«' + (data.stereotype ?? '').trim() + '»',
-        width / 2,
-        layout.stereotypeRect.y + layout.stereotypeRect.height / 2,
-        mutedStyle,
-        0.5,
-        0.5,
-      );
-    }
     addText(
       layer,
       data.header,

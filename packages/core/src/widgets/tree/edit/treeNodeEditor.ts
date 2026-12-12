@@ -10,7 +10,6 @@ import type {
 import type { TreeMapVm } from './../vm/treeMapVm';
 import type { TreeMapModel } from './../model/treeMapModel';
 import { findMindNode } from './../model/treeMapModel';
-import { MIND_NODE_STYLE, MIND_COLORS, MIND_ROOT_STYLE } from './../vm/treeNodeVm';
 
 /**
  * 脑图节点文本编辑协作者（docs/04-widgets-and-diagrams/tree-diagrams.md，自 treeService 拆出的协作者；
@@ -81,7 +80,8 @@ export class TreeNodeEditor extends Disposable {
     const nodeVm = vm?.getNodeVm(nodeId) ?? null;
     if (!vm || !node || !rect || !nodeVm) return;
 
-    const isRoot = nodeVm.depth === 0;
+    // 编辑态消费与画布同一 presentation（字号/字重/字色/底色/描边/圆角/内边距）
+    const p = nodeVm.presentation;
     // 本会话闭包状态（树落库判重 / undo 边界）
     let committed = false;
     this.editing.begin({
@@ -96,15 +96,17 @@ export class TreeNodeEditor extends Disposable {
       },
       getContent: () => node.toJSON().text,
       style: {
-        fontSize: nodeVm.fontSize,
-        // 行高对齐 pixi Text：像素值 = fontSize（倍数行高编辑瞬间重影）
-        lineHeightPx: nodeVm.fontSize,
-        color: isRoot ? MIND_COLORS.rootText : MIND_COLORS.nodeText,
-        background: isRoot ? MIND_COLORS.rootFill : MIND_COLORS.nodeFill,
-        fontWeight: String(nodeVm.depth <= 1 ? 700 : 500),
-        borderRadius: MIND_ROOT_STYLE.radius,
-        paddingX: isRoot ? MIND_ROOT_STYLE.padX : MIND_NODE_STYLE.padX,
-        paddingY: isRoot ? MIND_ROOT_STYLE.padY : MIND_NODE_STYLE.padY,
+        fontSize: p.title.fontSize,
+        // 行高对齐 pixi Text：像素值 = fontSize（TreeNodeVm 显式同源）
+        lineHeightPx: p.title.fontSize,
+        color: p.title.fill,
+        background: p.fill,
+        fontWeight: p.title.fontWeight,
+        borderRadius: p.radius,
+        borderColor: p.stroke.color,
+        borderWidth: p.stroke.width,
+        paddingX: p.padding.x,
+        paddingY: p.padding.y,
       } satisfies IPlainEditorStyle,
       plainCursor:
         opts.replaceWith !== undefined
@@ -123,9 +125,15 @@ export class TreeNodeEditor extends Disposable {
         }
       },
       emptyTextPolicy: 'keep',
-      onEnter: () => this.host.focusEditedNode(nodeId),
+      onEnter: () => {
+        nodeVm.setTextEditing(true);
+        this.host.focusEditedNode(nodeId);
+      },
       onExit: (_isEmpty, meta) => {
         this.myEditing = null;
+        (this.vmEngine.getVmById(mapId) as TreeMapVm | undefined)
+          ?.getNodeVm(nodeId)
+          ?.setTextEditing(false);
         if (!meta.discarded) {
           if (committed) this.history.stopCapturing();
           this.host.restoreFocusAfterEdit(nodeId);

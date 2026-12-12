@@ -83,6 +83,8 @@ export class LineTextEditor extends Disposable {
     this.editing.begin({
       widgetId: id,
       kernel: 'html',
+      // 画布按纯文本渲染（htmlToPlainText），不提供富文本格式能力
+      allowRichFormat: false,
       // 编辑态选框（参考复刻，用户拍板透明底）：透明底 + 功能蓝描边
       // 圆角框，中心对准文字锚点（与 pixi Text anchor 0.5 同心，垂直零偏差），
       // 宽度随内容自适应；pixi 侧文字隐藏（镂空断线保持）——文字只留 DOM 一份。

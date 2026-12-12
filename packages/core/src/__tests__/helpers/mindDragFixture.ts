@@ -9,6 +9,7 @@ import {
   type IMindNodeSpec,
 } from '../../widgets/tree/model/treeMapModel';
 import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { mindPresentation } from '../../widgets/tree/kinds/mind/style';
 import { mindViewportStub } from './mindViewportStub';
 
 /** mindDrag 系单测共享 fixture（docs/01-architecture/conventions.md）：
@@ -23,7 +24,12 @@ interface FixedRectVm {
   /** 每节点独立 rect（让热区可控），未注册返回 null */
   rects: Map<string, { x: number; y: number; width: number; height: number }>;
   getNodeRect(id: string): { x: number; y: number; width: number; height: number } | null;
-  getNodeVm(id: string): { depth: number; fontSize: number } | null;
+  getNodeVm(id: string): {
+    depth: number;
+    fontSize: number;
+    presentation: ReturnType<typeof mindPresentation>;
+    setTextEditing: () => void;
+  } | null;
   setFocusedNode(id: string | null): void;
   setNodeAlpha(id: string, alpha: number): void;
   hitNode(p: { x: number; y: number }): { model: { id: string } } | null;
@@ -57,7 +63,14 @@ export function makeService(
       return rects.get(id) ?? (opts.fallbackRect ? { ...opts.fallbackRect } : null);
     },
     getNodeVm: (id: string) =>
-      rects.has(id) || opts.fallbackRect ? { depth: 1, fontSize: 18 } : null,
+      rects.has(id) || opts.fallbackRect
+        ? {
+            depth: 1,
+            fontSize: 18,
+            presentation: mindPresentation({ text: '' }, 1),
+            setTextEditing: () => {},
+          }
+        : null,
     setFocusedNode: () => {},
     setNodeAlpha: (id: string, alpha: number) => alphaCalls.push({ id, alpha }),
     // 命中：按 rects 表判定（enterNodeEditAt 用；world = local，桩 root 在原点）

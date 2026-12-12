@@ -72,6 +72,20 @@ describe('EditingService 统一编辑会话（docs/03-render-and-interaction/tex
     svc.dispose();
   });
 
+  it('allowRichFormat=false（SYMBOL/LINE）：不发射格式态，toggle 也无效', () => {
+    const { svc, desc } = makeHarness();
+    svc.begin(desc({ allowRichFormat: false }));
+    expect(svc.richFormatState$.value).toBeNull();
+    svc.toggleRichMark('bold');
+    expect(svc.richFormatState$.value).toBeNull();
+    svc.exitActive();
+    // 对照：普通 html 会话仍发射
+    svc.begin(desc({ widgetId: 'w2' }));
+    expect(svc.richFormatState$.value?.widgetId).toBe('w2');
+    svc.exitActive();
+    svc.dispose();
+  });
+
   it('内核已就绪：begin 同步 attach（不待微任务，docs/03-render-and-interaction/text-and-editing.md 快路径回归锁）', () => {
     expect(richTextEditorLoader.loaded).not.toBeNull();
     const { svc, desc } = makeHarness();

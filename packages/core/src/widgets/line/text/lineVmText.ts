@@ -31,6 +31,11 @@ export function createLineTextNode(): Text {
       lineHeight: LINE_TEXT_FONT_SIZE * LINE_TEXT_LINE_HEIGHT,
       fill: hexToNum(defaultLineTextColor()),
       align: 'center',
+      // 折行与编辑框同宽：maxWidth 240 − 左右 padding 10×2 = 220。此前画布
+      // 单行渲染、退出编辑突然拉成超长单行，与编辑态折行割裂。
+      wordWrap: true,
+      wordWrapWidth: 220,
+      breakWords: true,
     },
   });
   node.anchor.set(0.5);

@@ -219,6 +219,23 @@ test('OC-0 单击创建不自动进节点编辑；再点根可进编辑', async 
     o.top + root.worldRect.y + root.worldRect.height / 2,
   );
   await page.waitForTimeout(250);
-  await expect(page.locator('body > textarea')).toHaveCount(1);
-  // 编辑态样式（白卡 presentation）由批次 3 / TreeNodeEditor 样式用例覆盖
+  const ta = page.locator('body > textarea');
+  await expect(ta).toHaveCount(1);
+  const style = await ta.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      background: cs.backgroundColor,
+      color: cs.color,
+      fontWeight: cs.fontWeight,
+      borderRadius: cs.borderTopLeftRadius,
+      fontSize: cs.fontSize,
+    };
+  });
+  // 编辑态消费 orgPresentation：白卡 #ffffff / 深字 #1f2937 / 600 / 圆角 6 / 14px
+  expect(style.background).toBe('rgb(255, 255, 255)');
+  expect(style.color).toBe('rgb(31, 41, 55)');
+  expect(style.fontWeight).toBe('600');
+  expect(style.borderRadius).toBe('6px');
+  expect(style.fontSize).toBe('14px');
+  await page.keyboard.press('Escape');
 });

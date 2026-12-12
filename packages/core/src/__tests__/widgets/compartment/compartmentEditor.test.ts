@@ -147,11 +147,22 @@ describe('CompartmentEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md�
     h.editor.enterPartEdit('c1', 'header');
     h.editor.enterPartEdit('c1', 1);
     expect(h.descriptors.map((d) => d.nodeKey)).toEqual(['header', 'section:1']);
-    const headerStyle = h.descriptors[0]!.style as { fontSize: number; lineHeightPx: number };
-    const sectionStyle = h.descriptors[1]!.style as { fontSize: number; lineHeightPx: number };
+    const headerStyle = h.descriptors[0]!.style as {
+      fontSize: number;
+      lineHeightPx: number;
+      maxWidth: number;
+    };
+    const sectionStyle = h.descriptors[1]!.style as {
+      fontSize: number;
+      lineHeightPx: number;
+      maxWidth: number;
+    };
     expect(headerStyle.fontSize).toBe(13);
     expect(headerStyle.lineHeightPx).toBe(HEADER_TEXT_H);
     expect(sectionStyle.fontSize).toBe(12);
     expect(sectionStyle.lineHeightPx).toBe(SECTION_LINE_H);
+    // 整栏宽（border-box 已含 padding，不再 -16 双扣）
+    expect(headerStyle.maxWidth).toBe(200);
+    expect(sectionStyle.maxWidth).toBe(200);
   });
 });

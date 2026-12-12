@@ -85,6 +85,40 @@ describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
   });
 });
 
+describe('单行控件（SYMBOL）：Enter 提交退出', () => {
+  it('singleLine：Enter 调 onExit；Shift+Enter 不调；普通控件 Enter 不调', async () => {
+    const cb = fakeCallbacks();
+    const ed = new RichTextEditor(fakeViewport(), cb);
+    ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+      singleLine: true,
+    });
+    await vi.waitFor(() => expect(ed.editor.isEditable).toBe(true));
+    editorDom().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(cb.onExit).toHaveBeenCalledTimes(1);
+    cb.onExit.mockClear();
+    editorDom().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true }),
+    );
+    expect(cb.onExit).not.toHaveBeenCalled();
+    ed.dispose();
+
+    const cb2 = fakeCallbacks();
+    const ed2 = new RichTextEditor(fakeViewport(), cb2);
+    ed2.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+    });
+    await vi.waitFor(() => expect(ed2.editor.isEditable).toBe(true));
+    editorDom().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(cb2.onExit).not.toHaveBeenCalled();
+    ed2.dispose();
+  });
+});
+
 describe('RichTextEditor 点外退出（onExit 布线）', () => {
   it('edit 态：点击编辑器外部触发 onExit，点击编辑器内部不触发', async () => {
     const cb = fakeCallbacks();

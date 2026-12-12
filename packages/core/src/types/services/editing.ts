@@ -19,6 +19,9 @@ export interface IPlainEditorStyle {
   background: string;
   fontWeight?: string;
   borderRadius?: number;
+  /** 描边色 / 世界 px 宽（树节点卡片描边；内核 ×scale，outline 绘制不吃内容宽） */
+  borderColor?: string;
+  borderWidth?: number;
   /** 文字对齐（编辑器与画布渲染同向，html 内核 textAlign 的 plain 对应项）；
    *  缺省靠左（FRAME 标题 / 脑图节点）；居中渲染的单行标签声明 center */
   textAlign?: 'left' | 'center' | 'right';
@@ -64,6 +67,9 @@ export interface IEditSessionDescriptor {
   onPlainKeyDown?(e: KeyboardEvent): boolean;
   /** plain 内核初始光标语义（mind 三态选区：落尾 / 全选 / 键入替换） */
   plainCursor?: 'end' | 'selectAll' | { replaceWith: string };
+  /** 是否提供富文本格式能力（缺省 true）。纯文本渲染控件（SYMBOL / LINE）设 false：
+   *  EditingService 不发射 richFormatState$，ActionBar 不展示 B/I/U/S/列表格式组 */
+  allowRichFormat?: boolean;
 }
 
 /** 内联富文本可切换格式（docs/03-render-and-interaction/text-and-editing.md） */
