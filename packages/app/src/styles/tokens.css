@@ -84,6 +84,16 @@
   /* 悬浮投影（铬件浮在画布上的凭据） */
   --spinth-shadow-dock: 0 6px 24px rgba(24, 22, 44, 0.1), 0 1px 3px rgba(24, 22, 44, 0.06);
   --spinth-shadow-pop: 0 12px 32px rgba(24, 22, 44, 0.14), 0 2px 6px rgba(24, 22, 44, 0.08);
+
+  /* 毛玻璃浮层与弹出菜单（浅色低 alpha + 饱和度补偿，底部图标剪影可辨认） */
+  --spinth-surface-glass: rgba(255, 255, 255, 0.74);
+  --spinth-surface-glass-hover: rgba(29, 29, 36, 0.06);
+  --spinth-border-glass: rgba(29, 29, 36, 0.09);
+  --spinth-glass-rim: rgba(255, 255, 255, 0.78);
+  --spinth-shadow-glass:
+    0 12px 32px rgba(24, 22, 44, 0.12), 0 2px 6px rgba(24, 22, 44, 0.07),
+    inset 0 1px 0 var(--spinth-glass-rim);
+  --spinth-glass-filter: blur(14px) saturate(1.55);
 }
 
 /* 暗色主题：同一组语义槽位，画布如深夜工作台，火花更亮 */
@@ -146,4 +156,36 @@
 
   --spinth-shadow-dock: 0 6px 24px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
   --spinth-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+
+  /* 暗色玻璃：hover alpha 收敛到 0.05——0.08 时 text-3 4.45 / danger-ink 4.16
+     低于 4.5（docs/05-ui-and-platform/typography-and-a11y.md） */
+  --spinth-surface-glass: rgba(38, 38, 47, 0.8);
+  --spinth-surface-glass-hover: rgba(255, 255, 255, 0.05);
+  --spinth-border-glass: rgba(255, 255, 255, 0.1);
+  --spinth-glass-rim: rgba(255, 255, 255, 0.07);
+  --spinth-shadow-glass:
+    0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 var(--spinth-glass-rim);
+  --spinth-glass-filter: blur(14px) saturate(1.4);
+}
+
+/* 无 backdrop-filter 或用户要求减少透明时降级为不透明实底（覆盖双主题） */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-theme='dark'] {
+    --spinth-surface-glass: var(--spinth-surface);
+    --spinth-surface-glass-hover: var(--spinth-surface-hover);
+    --spinth-border-glass: var(--spinth-border);
+    --spinth-glass-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme='dark'] {
+    --spinth-surface-glass: var(--spinth-surface);
+    --spinth-surface-glass-hover: var(--spinth-surface-hover);
+    --spinth-border-glass: var(--spinth-border);
+    --spinth-glass-filter: none;
+  }
 }

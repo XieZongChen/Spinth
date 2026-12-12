@@ -66,7 +66,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
       id="spinth-diagram-library"
       data-spinth-diagram-library=""
       aria-label="图表库"
-      className="fixed bottom-20 left-3 top-16 z-20 flex w-[16.25rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-edge bg-surface/95 text-ink shadow-pop backdrop-blur-sm"
+      className="spinth-glass fixed bottom-20 left-3 top-16 z-20 flex w-[16.25rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border text-ink"
     >
       <div className="border-b border-edge p-2.5">
         <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
                   setQuery('');
                   searchRef.current?.focus();
                 }}
-                className="absolute right-1 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-surface-hover hover:text-ink"
+                className="absolute right-1 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-surface-glass-hover hover:text-ink"
               >
                 <Icon name="close" size={13} />
               </button>
@@ -103,7 +103,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
             type="button"
             aria-label="关闭图表库"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-hover hover:text-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-glass-hover hover:text-ink"
           >
             <Icon name="close" size={16} />
           </button>
@@ -157,7 +157,7 @@ function LibraryGroup({
         type="button"
         aria-expanded={expanded}
         onClick={onToggle}
-        className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-bold text-ink-2 hover:bg-surface-hover hover:text-ink"
+        className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-bold text-ink-2 hover:bg-surface-glass-hover hover:text-ink"
       >
         <Icon name={group.icon} size={14} />
         <span className="flex-1">{group.label}</span>
@@ -182,7 +182,7 @@ function LibraryGroup({
                 className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-center transition-colors ${
                   isActive
                     ? 'border-accent-fill bg-accent-soft text-ink'
-                    : 'border-transparent text-ink-2 hover:border-edge hover:bg-surface-hover hover:text-ink'
+                    : 'border-transparent text-ink-2 hover:border-edge hover:bg-surface-glass-hover hover:text-ink'
                 }`}
               >
                 {item.icon ? (

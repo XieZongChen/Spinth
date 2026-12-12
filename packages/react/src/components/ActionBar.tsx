@@ -224,7 +224,7 @@ export function ActionBar() {
     <div
       ref={barRef}
       data-spinth-action-bar=""
-      className="pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border border-edge bg-surface px-2 py-1 shadow-dock"
+      className="spinth-glass-host pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border px-2 py-1"
       style={{ left, top }}
       onPointerDown={(e) => {
         // 防画布 pointerdown 语义（原样）。bar 内点击被此遮蔽、到不了各控件

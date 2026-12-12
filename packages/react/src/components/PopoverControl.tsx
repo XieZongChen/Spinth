@@ -128,8 +128,8 @@ export function PopoverControl({
           onClick={() => onOpenChange(!open)}
           className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
             open
-              ? 'bg-surface-hover text-ink'
-              : 'text-ink-2 hover:bg-surface-hover/60 hover:text-ink'
+              ? 'bg-surface-glass-hover text-ink'
+              : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
           }`}
         >
           {currentSwatch ? (
@@ -161,7 +161,7 @@ export function PopoverControl({
           data-spinth-popover-panel=""
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="absolute left-1/2 top-full z-50 mt-2 flex w-max max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-xl border border-edge bg-surface px-2 py-1.5 shadow-pop -translate-x-1/2"
+          className="spinth-glass absolute left-1/2 top-full z-50 mt-2 flex w-max max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2"
           style={panelLeft === null ? undefined : { left: panelLeft }}
         >
           {item.options?.map((opt) => {
@@ -187,8 +187,8 @@ export function PopoverControl({
                   }}
                   className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
                     active
-                      ? 'bg-surface-hover text-ink'
-                      : 'text-ink-2 hover:bg-surface-hover/60 hover:text-ink'
+                      ? 'bg-surface-glass-hover text-ink'
+                      : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
                   }`}
                 >
                   {opt.swatch ? (

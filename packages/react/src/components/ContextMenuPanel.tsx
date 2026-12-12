@@ -323,7 +323,7 @@ export function ContextMenuPanel({
       style={style}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className="max-h-[calc(100dvh-16px)] w-[13.5rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-edge bg-surface py-1.5 shadow-pop"
+      className="spinth-glass max-h-[calc(100dvh-16px)] w-[13.5rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border py-1.5"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {items.map((item, i) =>
@@ -341,7 +341,7 @@ export function ContextMenuPanel({
             className={`group flex min-h-[2.125rem] w-full items-center gap-2.5 px-2.5 text-md font-semibold transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
               item.danger
                 ? 'text-danger-ink hover:bg-danger-soft'
-                : 'text-ink-2 hover:bg-surface-hover hover:text-ink'
+                : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
             }`}
           >
             <span

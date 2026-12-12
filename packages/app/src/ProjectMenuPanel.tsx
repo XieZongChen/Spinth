@@ -176,7 +176,7 @@ export function ProjectMenuPanel({
   };
 
   const itemClass =
-    'flex min-h-[2.125rem] w-full items-center gap-2.5 rounded-lg px-2.5 text-md font-semibold text-ink transition-colors duration-100 hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50';
+    'flex min-h-[2.125rem] w-full items-center gap-2.5 rounded-lg px-2.5 text-md font-semibold text-ink transition-colors duration-100 hover:bg-surface-glass-hover disabled:cursor-not-allowed disabled:opacity-50';
 
   return (
     <div className="relative">
@@ -193,7 +193,7 @@ export function ProjectMenuPanel({
           {...{ [UI_MODAL_ATTR]: '' }}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="z-30 rounded-xl border border-edge bg-surface px-2 py-1.5 shadow-pop"
+          className="spinth-glass z-30 rounded-xl border px-2 py-1.5"
           style={panelStyle ?? undefined}
         >
           <div className="flex flex-col gap-0.5">
@@ -321,7 +321,7 @@ export function ProjectMenuPanel({
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="mt-1.5 ml-2 rounded-md px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-surface-hover"
+                className="mt-1.5 ml-2 rounded-md px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-surface-glass-hover"
               >
                 稍后
               </button>

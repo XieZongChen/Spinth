@@ -29,6 +29,8 @@
 - **三级弱文本**：`text-3` 按最暗实际底面（`surface-hover`）定值（浅 `#67677a` / 深 `#9c9ca9`）。
 - **工具主题色**：拆分为本体色（画布色点、幽灵预览）与 `tool-*-ink`（`soft` 激活底上的文字与图标前景，统一按 `>= 4.5:1` 定值，涵盖纯文本选项如字号与线宽数字）。
 - **真机计算样式护栏**：`e2e/a11y.spec.ts` 从浏览器实时 `getComputedStyle` 提取双主题 21 组令牌配对与激活元素对比度断言，测试内不硬编码色值。
+- **玻璃面合成对比度**：半透明 `surface-glass` 先按 source-over 合成到真实底色（`surface-glass` over `canvas`；`surface-glass-hover` over `surface-glass` over `canvas`）再计算。`text-1 / text-2 / text-3 / danger-ink` 在浅/深两主题的 glass 与 hover 四个面上均 `>= 4.5:1`；实测浅色 16.52/6.38/5.45/6.48 与 14.69/5.67/4.85/5.76，深色 13.22/6.41/5.68/5.31 与 11.40/5.53/4.90/4.58。
+- **通透度护栏**：`a11y.spec.ts` 断言玻璃面 `backdrop-filter` 含 `blur(`/`saturate(`，浅色背景 alpha 0.68–0.80、深色 0.74–0.86，并通过 CSSOM 校验 `prefers-reduced-transparency` 与 `@supports not (backdrop-filter)` 降级规则存在。
 
 ## 4. 键盘导航协议、焦点管理与屏读语义
 

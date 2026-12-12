@@ -63,6 +63,10 @@
 
   --shadow-dock: var(--spinth-shadow-dock);
   --shadow-pop: var(--spinth-shadow-pop);
+  --shadow-glass: var(--spinth-shadow-glass);
+  --color-surface-glass: var(--spinth-surface-glass);
+  --color-surface-glass-hover: var(--spinth-surface-glass-hover);
+  --color-edge-glass: var(--spinth-border-glass);
 
   /* Nunito 圆润字身承载友好气质；CJK 回退系统字（中文无 webfont，体积考虑） */
   --font-ui:
@@ -157,6 +161,44 @@
   :focus-visible {
     outline: 2px solid var(--spinth-accent);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * 毛玻璃分层（docs/05-ui-and-platform/ui-layer.md）：
+ * - .spinth-glass 用于叶子菜单/抽屉，自身不再挂子毛玻璃菜单；
+ * - .spinth-glass-host 用于内部直接挂 Popover/ProjectMenu/StoragePanel 的宿主条。
+ *   宿主元素本身禁止 backdrop-filter / isolation：否则会成为 Backdrop Root
+ *   与 position:fixed 包含块，子面板无法模糊画布且视口坐标偏移。玻璃底板由
+ *   ::before 承载，宿主只提供局部层叠上下文（utilities 层的 absolute/z-10 可覆盖）。
+ */
+@layer components {
+  .spinth-glass {
+    background-color: var(--spinth-surface-glass);
+    border-color: var(--spinth-border-glass);
+    box-shadow: var(--spinth-shadow-glass);
+    backdrop-filter: var(--spinth-glass-filter);
+    -webkit-backdrop-filter: var(--spinth-glass-filter);
+  }
+
+  .spinth-glass-host {
+    position: relative;
+    z-index: 0;
+    border-color: var(--spinth-border-glass);
+    box-shadow: var(--spinth-shadow-dock);
+  }
+
+  .spinth-glass-host::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--spinth-surface-glass);
+    box-shadow: inset 0 1px 0 var(--spinth-glass-rim);
+    backdrop-filter: var(--spinth-glass-filter);
+    -webkit-backdrop-filter: var(--spinth-glass-filter);
+    pointer-events: none;
   }
 }
 

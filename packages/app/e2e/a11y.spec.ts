@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { contrastRatio } from './helpers/a11yE2e';
+import {
+  compositeOver,
+  contrastRatio,
+  contrastRatioOnBackdrop,
+  contrastRatioRgb,
+  parseColor,
+  parseColorAlpha,
+} from './helpers/a11yE2e';
 
 /**
  * 对比度护栏（spec §5.3）：WCAG 2.2 AA。
@@ -157,6 +164,39 @@ async function assertTokenPairs(page: Page, theme: '浅色' | '深色'): Promise
   }
 }
 
+const GLASS_FG = ['--spinth-text-1', '--spinth-text-2', '--spinth-text-3', '--spinth-danger-ink'];
+
+/** 双主题玻璃面：glass over canvas、hover over glass over canvas；前景色仍走严格 parseColor */
+async function assertGlassTokenPairs(page: Page, theme: '浅色' | '深色'): Promise<void> {
+  const values = await page.evaluate(
+    (names) => {
+      const cs = getComputedStyle(document.documentElement);
+      const out: Record<string, string> = {};
+      for (const n of names) out[n] = cs.getPropertyValue(n).trim();
+      return out;
+    },
+    ['--spinth-canvas', '--spinth-surface-glass', '--spinth-surface-glass-hover', ...GLASS_FG],
+  );
+  const canvas = parseColor(values['--spinth-canvas']!);
+  const glassOnCanvas = compositeOver(parseColorAlpha(values['--spinth-surface-glass']!), canvas);
+  const hoverOnGlass = compositeOver(
+    parseColorAlpha(values['--spinth-surface-glass-hover']!),
+    glassOnCanvas,
+  );
+  for (const token of GLASS_FG) {
+    const fg = parseColor(values[token]!);
+    const onGlass = contrastRatioRgb(fg, glassOnCanvas);
+    const onHover = contrastRatioRgb(fg, hoverOnGlass);
+    expect(onGlass, `[${theme}] ${token} on glass = ${onGlass}，需 ≥4.5`).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(
+      onHover,
+      `[${theme}] ${token} on glass-hover = ${onHover}，需 ≥4.5`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+}
+
 interface ElementPair {
   label: string;
   /** 前景元素 selector（取其计算 color） */
@@ -165,6 +205,8 @@ interface ElementPair {
   bgSelector?: string;
   /** 可选：多元素命中时按包含文本过滤（querySelector 无:has-text，需遍历） */
   text?: string;
+  /** 可选：半透明背景的显式真实底色（CSS 变量名）；提供时走 source-over 合成 */
+  backdrop?: string;
   min: number;
 }
 
@@ -174,8 +216,8 @@ async function assertElementPairs(
   pairs: ElementPair[],
 ): Promise<void> {
   for (const pair of pairs) {
-    const { fg, bg } = await page.evaluate(
-      ({ selector, bgSelector, text }) => {
+    const { fg, bg, backdrop } = await page.evaluate(
+      ({ selector, bgSelector, text, backdrop }) => {
         let el: Element | null;
         if (text) {
           el =
@@ -188,11 +230,23 @@ async function assertElementPairs(
         if (!el) throw new Error(`元素不存在：${selector}${text ? `（含文本「${text}」）` : ''}`);
         const bgEl = bgSelector ? document.querySelector(bgSelector) : el;
         if (!bgEl) throw new Error(`背景元素不存在：${bgSelector}`);
-        return { fg: getComputedStyle(el).color, bg: getComputedStyle(bgEl).backgroundColor };
+        return {
+          fg: getComputedStyle(el).color,
+          bg: getComputedStyle(bgEl).backgroundColor,
+          backdrop: backdrop
+            ? getComputedStyle(document.documentElement).getPropertyValue(backdrop).trim()
+            : null,
+        };
       },
-      { selector: pair.selector, bgSelector: pair.bgSelector, text: pair.text },
+      {
+        selector: pair.selector,
+        bgSelector: pair.bgSelector,
+        text: pair.text,
+        backdrop: pair.backdrop,
+      },
     );
-    const ratio = contrastRatio(fg, bg);
+    const ratio =
+      pair.backdrop && backdrop ? contrastRatioOnBackdrop(fg, bg, backdrop) : contrastRatio(fg, bg);
     expect(
       ratio,
       `[${theme}] ${pair.label}（${pair.selector}）：${fg} on ${bg} = ${ratio}，需 ≥${pair.min}`,
@@ -206,6 +260,7 @@ test.describe('令牌对比度矩阵', () => {
       await openBoard(page, `e2e-a11y-token-${theme}-${Date.now()}`);
       await setTheme(page, theme);
       await assertTokenPairs(page, theme === 'light' ? '浅色' : '深色');
+      await assertGlassTokenPairs(page, theme === 'light' ? '浅色' : '深色');
     });
   }
 });
@@ -268,14 +323,119 @@ test.describe('实际元素对比度（真实 DOM 计算样式）', () => {
           min: 4.5,
         },
         {
-          label: '右键菜单删除项 text-danger-ink / surface',
+          label: '右键菜单删除项 text-danger-ink / glass',
           selector: '[data-spinth-context-menu] button',
           text: '删除',
           bgSelector: '[data-spinth-context-menu]',
+          backdrop: '--spinth-canvas',
           min: 4.5,
         },
       ]);
       await page.keyboard.press('Escape');
+    });
+  }
+});
+
+test.describe('菜单毛玻璃通透度（双主题）', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${theme}：alpha/backdrop-filter/宿主伪元素与降级规则`, async ({ page }) => {
+      await openBoard(page, `e2e-a11y-glass-${theme}-${Date.now()}`);
+      await setTheme(page, theme);
+      const label = theme === 'light' ? '浅色' : '深色';
+      const alphaMin = theme === 'light' ? 0.68 : 0.74;
+      const alphaMax = theme === 'light' ? 0.8 : 0.86;
+
+      // 建形状 → 右键菜单（叶子玻璃）
+      await page.keyboard.press('r');
+      const canvas = page.locator('canvas').first();
+      await canvas.hover({ position: { x: 500, y: 300 } });
+      await page.mouse.down();
+      await page.mouse.move(600, 380, { steps: 4 });
+      await page.mouse.up();
+      await page.waitForTimeout(200);
+      await page.mouse.click(550, 362, { button: 'right' });
+      const menu = page.locator('[data-spinth-context-menu]');
+      await expect(menu).toBeVisible();
+      const menuStyle = await menu.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { bg: cs.backgroundColor, filter: cs.backdropFilter };
+      });
+      expect(menuStyle.filter).toContain('blur(');
+      expect(menuStyle.filter).toContain('saturate(');
+      const menuAlpha = parseColorAlpha(menuStyle.bg).a;
+      expect(menuAlpha, `[${label}] 右键菜单 alpha=${menuAlpha}`).toBeGreaterThanOrEqual(alphaMin);
+      expect(menuAlpha, `[${label}] 右键菜单 alpha=${menuAlpha}`).toBeLessThanOrEqual(alphaMax);
+      await page.keyboard.press('Escape');
+
+      // ActionBar 宿主：玻璃在 ::before；宿主保持 absolute，Popover 面板自身也是玻璃
+      const bar = page.locator('[data-spinth-action-bar]');
+      await expect(bar).toBeVisible();
+      const barStyle = await bar.evaluate((el) => {
+        const before = getComputedStyle(el, '::before');
+        return {
+          position: getComputedStyle(el).position,
+          filter: before.backdropFilter,
+          bg: before.backgroundColor,
+        };
+      });
+      expect(barStyle.position).toBe('absolute');
+      expect(barStyle.filter).toContain('blur(');
+      expect(barStyle.filter).toContain('saturate(');
+      const barAlpha = parseColorAlpha(barStyle.bg).a;
+      expect(barAlpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(barAlpha).toBeLessThanOrEqual(alphaMax);
+
+      await bar.locator('[data-spinth-popover] button[aria-haspopup="menu"]').first().click();
+      const popover = page.locator('[data-spinth-popover-panel]');
+      await expect(popover).toBeVisible();
+      const popStyle = await popover.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { bg: cs.backgroundColor, filter: cs.backdropFilter };
+      });
+      expect(popStyle.filter).toContain('blur(');
+      expect(popStyle.filter).toContain('saturate(');
+      const popAlpha = parseColorAlpha(popStyle.bg).a;
+      expect(popAlpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(popAlpha).toBeLessThanOrEqual(alphaMax);
+      await page.keyboard.press('Escape');
+
+      // 图表库抽屉（叶子玻璃）
+      await page.locator('#stage-container').focus();
+      await page.keyboard.press('d');
+      const library = page.locator('#spinth-diagram-library');
+      await expect(library).toBeVisible();
+      const libStyle = await library.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { bg: cs.backgroundColor, filter: cs.backdropFilter };
+      });
+      expect(libStyle.filter).toContain('blur(');
+      expect(libStyle.filter).toContain('saturate(');
+      const libAlpha = parseColorAlpha(libStyle.bg).a;
+      expect(libAlpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(libAlpha).toBeLessThanOrEqual(alphaMax);
+
+      const hasRules = await page.evaluate(() => {
+        const scan = (rules: CSSRuleList): boolean =>
+          Array.from(rules).some((r) => {
+            const condition = (r as CSSMediaRule).conditionText ?? '';
+            if (
+              condition.includes('prefers-reduced-transparency') ||
+              condition.includes('backdrop-filter')
+            ) {
+              return true;
+            }
+            const nested = (r as CSSGroupingRule).cssRules;
+            return nested ? scan(nested) : false;
+          });
+        return [...document.styleSheets].some((sheet) => {
+          try {
+            return scan(sheet.cssRules);
+          } catch {
+            return false;
+          }
+        });
+      });
+      expect(hasRules, 'prefers-reduced-transparency / @supports 降级规则应存在').toBe(true);
     });
   }
 });

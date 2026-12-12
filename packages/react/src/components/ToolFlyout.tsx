@@ -117,7 +117,7 @@ export function ToolFlyout({
           ? `repeat(${Math.ceil((groups[0]?.options.length ?? 0) / 2)}, max-content)`
           : undefined,
       }}
-      className={`flyout-in z-20 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-edge bg-surface p-1.5 shadow-dock ${
+      className={`spinth-glass flyout-in z-20 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border p-1.5 ${
         twoRow ? 'grid justify-center' : 'flex flex-wrap items-center justify-center'
       }`}
     >
@@ -129,7 +129,7 @@ export function ToolFlyout({
               const checked = o.id === grp.current;
               // 选中态按选项型分流（PopoverControl 三分支先例）：icon/text 点亮工具主题色背景；
               // swatch 不吃 tone 背景（会污染色点观感）——改为色点 ring 描边（ring-current 走文字色）
-              const checkedClass = o.swatch ? 'bg-surface-hover text-ink' : grp.activeClass;
+              const checkedClass = o.swatch ? 'bg-surface-glass-hover text-ink' : grp.activeClass;
               return (
                 <Tooltip key={o.id} label={o.label}>
                   <button
@@ -141,7 +141,9 @@ export function ToolFlyout({
                     tabIndex={-1}
                     onClick={() => grp.onPick(o.id)}
                     className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-100 ${
-                      checked ? checkedClass : 'text-ink-2 hover:bg-surface-hover hover:text-ink'
+                      checked
+                        ? checkedClass
+                        : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
                     }`}
                   >
                     {o.swatch ? (

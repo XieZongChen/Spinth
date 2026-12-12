@@ -61,7 +61,7 @@ export function StoragePanel(props: StoragePanelProps) {
       tabIndex={-1}
       data-spinth-storage-panel=""
       {...{ [UI_MODAL_ATTR]: '' }}
-      className="z-30 rounded-xl border border-edge bg-surface px-3 py-2.5 text-left shadow-pop outline-none"
+      className="spinth-glass z-30 rounded-xl border px-3 py-2.5 text-left outline-none"
       style={props.style ?? undefined}
     >
       <div className="flex items-center justify-between gap-2">
@@ -71,7 +71,7 @@ export function StoragePanel(props: StoragePanelProps) {
         <button
           type="button"
           onClick={props.onClose}
-          className="rounded-md px-2 py-0.5 text-xs font-semibold text-ink-2 transition-colors duration-100 hover:bg-surface-hover hover:text-ink"
+          className="rounded-md px-2 py-0.5 text-xs font-semibold text-ink-2 transition-colors duration-100 hover:bg-surface-glass-hover hover:text-ink"
         >
           关闭
         </button>
@@ -189,7 +189,7 @@ export function StoragePanel(props: StoragePanelProps) {
           type="button"
           data-spinth-storage-backup=""
           onClick={props.onOpenProjectMenu}
-          className="mt-1.5 rounded-md px-3 py-1 text-xs font-semibold text-ink-2 transition-colors duration-100 hover:bg-surface-hover hover:text-ink"
+          className="mt-1.5 rounded-md px-3 py-1 text-xs font-semibold text-ink-2 transition-colors duration-100 hover:bg-surface-glass-hover hover:text-ink"
         >
           打开项目菜单
         </button>

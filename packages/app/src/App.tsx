@@ -115,7 +115,7 @@ export function App() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3">
         <div
           data-spinth-island="top-left"
-          className="pointer-events-auto flex min-w-0 max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl border border-edge bg-surface/95 px-2.5 py-1.5 shadow-dock backdrop-blur-sm"
+          className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl border px-2.5 py-1.5"
         >
           <BrandMark className="h-6 w-auto shrink-0" />
           <span data-spinth-brand="" className="shrink-0 text-brand font-extrabold tracking-tight">
@@ -149,7 +149,7 @@ export function App() {
 
         <div
           data-spinth-island="top-right"
-          className="pointer-events-auto flex min-w-0 items-center gap-1 rounded-2xl border border-edge bg-surface/95 px-2 py-1.5 shadow-dock backdrop-blur-sm"
+          className="spinth-glass-host pointer-events-auto flex min-w-0 items-center gap-1 rounded-2xl border px-2 py-1.5"
         >
           {!editable && (
             <span

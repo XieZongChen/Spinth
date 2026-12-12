@@ -19,6 +19,15 @@
   - 模态浮层（项目菜单、存储面板、缩放预设菜单、快捷键速查）根节点打 `data-spinth-ui-modal`（`UI_MODAL_ATTR`），由 `isHostUiModalOpen` 注入 core 快捷键闸门，打开期间静默画布快捷键；
   - 常驻可聚焦铬件（如 BPMN 校验面板）打 `data-spinth-ui`（`UI_CHROME_ATTR`），焦点落入其子树时按焦点作用域静默画布快捷键。
 
+### 2.1 毛玻璃浮层分层
+
+毛玻璃颜色、边框、阴影、内高光与 filter 全部收敛在 `styles/tokens.css`（`--spinth-surface-glass` / `--spinth-surface-glass-hover` / `--spinth-border-glass` / `--spinth-shadow-glass` / `--spinth-glass-rim` / `--spinth-glass-filter`），经 `@theme inline` 暴露为 `surface-glass` 语义类。
+
+- **叶子菜单**（右键菜单、项目菜单、缩放预设、工具二级菜单、Popover、存储面板、图表库、BPMN 校验、只读提示）用 `.spinth-glass`：背景/边框色/阴影 + `backdrop-filter` 一体，自身不再嵌套子毛玻璃菜单。
+- **含子弹出菜单的宿主条**（顶部左右岛、`ActionBar`）用 `.spinth-glass-host`：玻璃底板由 `::before`（`inset:0`、`z-index:-1`、`border-radius:inherit`）承载；宿主元素本身不写 `backdrop-filter` 与 `isolation`，否则会成为 Backdrop Root 与 `position:fixed` 包含块，导致子 `ProjectMenuPanel` / `StoragePanel` 的视口坐标偏移且无法模糊画布。宿主只提供局部 `position:relative; z-index:0`，`absolute/z-10` 等 utilities 仍可覆盖。
+- **保持实底**：底部工具坞/历史/缩放主胶囊、快捷键速查与画布抽屉模态、小地图、画布标题输入、搜索框、`kbd` 与 `docId` 胶囊继续用 `bg-surface` 系，不参与玻璃。
+- **降级**：`@supports not (...backdrop-filter...)` 与 `prefers-reduced-transparency: reduce` 下玻璃变量回退为 `surface / surface-hover / border` 且 filter 置 none。
+
 ## 3. 组件体系与交互设计
 
 ### 3.1 核心画布 UI 组件（`@spinth/react`）

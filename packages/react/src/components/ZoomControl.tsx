@@ -164,7 +164,7 @@ export function ZoomControl() {
           {...{ [UI_MODAL_ATTR]: '' }}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border border-edge bg-surface p-1.5 text-ink shadow-pop"
+          className="spinth-glass absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border p-1.5 text-ink"
         >
           <MenuItem
             label="放大"
@@ -197,7 +197,7 @@ export function ZoomControl() {
             data-roving-item=""
             tabIndex={-1}
             onClick={() => act(() => spinthCommands.setGridSnap(!gridSnap))}
-            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-hover"
+            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
           >
             <Icon name="grid" size={15} />
             <span className="flex-1">网格吸附</span>
@@ -212,7 +212,7 @@ export function ZoomControl() {
             data-roving-item=""
             tabIndex={-1}
             onClick={() => act(() => setMinimapOpen((v) => !v))}
-            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-hover"
+            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
           >
             <Icon name="map" size={15} />
             <span className="flex-1">小地图</span>
@@ -255,7 +255,7 @@ function MenuItem({
       data-roving-item=""
       tabIndex={-1}
       onClick={onClick}
-      className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-hover"
+      className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
     >
       <span className="flex-1">{label}</span>
       {shortcut && <kbd className="text-3xs font-bold text-ink-3">{shortcut}</kbd>}
