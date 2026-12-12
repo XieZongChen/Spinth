@@ -105,10 +105,10 @@ Node >= 24，pnpm 11.28.5。
 
 单机基线与七类常见图能力已全部交付完成（版本 `1.0.x`，线上 `https://xiezongchen.github.io/Spinth/`）：
 
-- **画布与渲染**：PIXI 8 无限画布、视口、空间索引、culling、分层、按需渲染、PNG 导出（[render-engine.md](docs/03-render-and-interaction/render-engine.md)、[performance.md](docs/03-render-and-interaction/performance.md)）。
-- **基础控件与交互**：`SHAPE / TEXT / STICKY / LINE / PEN / IMAGE / ERASER`；多选、编组、对齐/分布、参考线粘滞与等间距链、边缘/框选自动滚屏、富文本与双内核统一编辑会话；旋转手柄入口当前隐藏、数据能力保留（[selection-and-transform.md](docs/03-render-and-interaction/selection-and-transform.md)、[text-and-editing.md](docs/03-render-and-interaction/text-and-editing.md)）。
+- **画布与渲染**：PIXI 8 无限画布、视口、空间索引、culling、分层、按需渲染、PNG 导出、浅/深双主题柔和语义色板、可折叠 2D 小地图（[render-engine.md](docs/03-render-and-interaction/render-engine.md)、[performance.md](docs/03-render-and-interaction/performance.md)）。
+- **基础控件与交互**：`SHAPE / TEXT / STICKY / LINE / PEN / IMAGE / ERASER`；四角悬浮岛壳层、精简底坞与可搜索专业图表库抽屉；中键/空格平移、未选中悬停轮廓、`Alt+拖拽` 克隆、`Cmd+D` 智能复写、缩放实时尺寸胶囊、多选/编组/对齐分布/联合等比缩放、四角外侧旋转热区与实时角度胶囊、参考线粘滞与等间距链、边缘/框选自动滚屏、元素锁定、跨类型格式刷、1:1 工具轮廓幽灵预览、双击/`Enter` 双内核统一编辑会话、ActionBar 富文本格式条与多选批量改样式（[selection-and-transform.md](docs/03-render-and-interaction/selection-and-transform.md)、[text-and-editing.md](docs/03-render-and-interaction/text-and-editing.md)、[ui-layer.md](docs/05-ui-and-platform/ui-layer.md)）。
 - **七类常见图**：标准流程图、树形图族（`MIND_MAP` / `ORG_CHART`）、网络拓扑（`SYMBOL`）、容器/多泳道（`FRAME`）、UML 时序图（`LIFELINE` / `ACTIVATION`）、UML 类图与 ER 图（`COMPARTMENT`）、BPMN 2.0 核心子集（[widget-system.md](docs/04-widgets-and-diagrams/widget-system.md) 及同目录专篇）。
-- **数据与平台**：Yjs + IndexedDB 持久化 / undo / compaction、内容寻址本地资产与纹理保活、`.spinth.zip` 项目导出/导入、多标签单写者与只读跟随、存储状态面板、运行时公共面冻结投影（`createBoard()`）。
-- **可访问性、性能与质量**：rem 字号护栏、WCAG AA 语义色对比度与 roving 键盘协议、桌面 200% 缩放布局、darwin/linux 双平台视觉基线、TipTap 富文本懒加载与首屏 JS 预算。
+- **数据与平台**：Yjs + IndexedDB 持久化 / undo / compaction、内容寻址本地资产与纹理保活、`.spinth.zip` 项目导出/导入、本地画布管理抽屉（`BoardsDrawer`）与空画布 6 类一键专业图模板、多标签单写者与只读跟随、存储状态面板、运行时公共面冻结投影（`createBoard()`）。
+- **可访问性、性能与质量**：rem 字号护栏、WCAG AA 语义色对比度与 roving 键盘协议、桌面 200% 缩放布局、darwin/linux 双平台视觉基线、TipTap/图表库/小地图/模板数据按需懒加载与首屏 JS 预算。
 
 协同按 [collaboration-boundary.md](docs/01-architecture/collaboration-boundary.md) 后置，不进入默认启动路径；遗留挂账项见 [roadmap.md](docs/01-architecture/roadmap.md) §4 与 [typography-and-a11y.md](docs/05-ui-and-platform/typography-and-a11y.md) §5。
