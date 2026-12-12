@@ -72,12 +72,14 @@ import {
   Waypoints,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { LucideIconName } from './iconNames';
 
-/** lucide 直映表（59 个）：语义名 → lucide 组件，一一对应、不改名。换图标集只改
- *  这里与 svgIcons.tsx；键集 = LucideIconName（与 SvgIconName 恰好划分 IconName，
- *  iconNames.ts 交叉校验），Icon.tsx 合并两表即得完备的 Record<IconName, …>。 */
-export const LUCIDE_ICONS: Record<LucideIconName, LucideIcon> = {
+/** 直映表里组件的值类型（与 SvgIconCmp 同 props 面）——合并处用它，不必碰图标库 */
+export type LucideIconCmp = LucideIcon;
+
+/** lucide 直映表：语义名 → lucide 组件，一一对应、不改名。换图标集只改这里与
+ *  svgIcons.tsx；键集由本表推导（LucideIconName），Icon.tsx 合并三表即得完备的
+ *  Record<IconName, …>。 */
+export const LUCIDE_ICONS = {
   select: MousePointer2,
   hand: Hand,
   shape: Square,
@@ -154,7 +156,4 @@ export const LUCIDE_ICONS: Record<LucideIconName, LucideIcon> = {
   'rich-underline': Underline,
   'rich-strike': Strikethrough,
   'rich-list': List,
-};
-
-/** 直映表里组件的值类型（与 SvgIconCmp 同 props 面）——合并处用它，不必碰图标库 */
-export type LucideIconCmp = (typeof LUCIDE_ICONS)[LucideIconName];
+} as const satisfies Record<string, LucideIconCmp>;

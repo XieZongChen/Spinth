@@ -11,9 +11,9 @@ export type { IconName } from './icons/iconNames';
  * - 尺寸/线宽/无障碍语义一处约定（工具图标一律装饰性，aria-hidden）
  * - lucide 无贴切对应的（线型/箭头/边框类）用内联 SVG 自绘（icons/svgIcons.tsx），
  *   造型与 core lineMath 绘制语义一致
- * 注册表拆成 lucide 直映（icons/lucideIcons.tsx）与自绘（icons/svgIcons.tsx）两张
- * 表，键集分别是 IconName 的两个子集（iconNames.ts 断言二者恰好划分），这里合并——
- * Record<IconName, …> 的完备性因此由类型检查保证；本文件不碰图标库。
+ * 注册表拆成 lucide 直映（icons/lucideIcons.tsx）、自绘（icons/svgIcons.tsx）与 BPMN
+ * （icons/bpmnIcons.tsx）三张表；iconNames.ts 从三表推导 IconName 并断言键集两两
+ * 不重叠，这里合并——Record<IconName, …> 的完备性因此由类型检查保证；本文件不碰图标库。
  */
 
 const ICONS: Record<IconName, LucideIconCmp | SvgIconCmp> = {

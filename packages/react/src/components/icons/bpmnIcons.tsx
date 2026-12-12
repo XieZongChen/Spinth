@@ -1,9 +1,8 @@
 import { svgIcon, type SvgIconCmp } from './svgIcons';
-import type { BpmnIconName } from './iconNames';
 
-/** BPMN 工具与任务/池自绘图标（docs/04-widgets-and-diagrams/bpmn.md）：单独成表，保持
- *  svgIcons.tsx 在 400 行红线内；Icon.tsx 与 SVG_ICONS 合并。 */
-export const BPMN_ICONS: Record<BpmnIconName, SvgIconCmp> = {
+/** BPMN 工具与任务/池自绘图标（docs/04-widgets-and-diagrams/bpmn.md）：单独成表，
+ *  避免 svgIcons.tsx 继续膨胀；Icon.tsx 与 SVG_ICONS 合并。 */
+export const BPMN_ICONS = {
   // 事件圆 → 任务框 → 结束圆的最小流程示意
   bpmn: svgIcon(
     <>
@@ -48,4 +47,4 @@ export const BPMN_ICONS: Record<BpmnIconName, SvgIconCmp> = {
       <path d="M9 4 V20 M9 12 H21" />
     </>,
   ),
-};
+} as const satisfies Record<string, SvgIconCmp>;

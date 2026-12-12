@@ -1,5 +1,4 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { SvgIconName } from './iconNames';
 
 /** 自绘 SVG 图标组件（与 LucideIcon 同 props 面，aria/focusable 内部固定） */
 export type SvgIconCmp = (props: {
@@ -35,7 +34,7 @@ export const svgIcon = (draw: ReactNode): SvgIconCmp =>
 /** 自绘图标表（70 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
  *  时序图件 / 符号控件——造型与 core lineMath 绘制语义一致。与 lucide 表合并成
  *  完整注册表的是 Icon.tsx。 */
-export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
+export const SVG_ICONS = {
   // 时序图（docs/04-widgets-and-diagrams/sequence-diagram.md）：两个参与者头框 + 竖直虚线轴 + 一条
   // 消息箭头——静态示意，与画布生命线（头框 + 虚线轴）同语义
   sequence: svgIcon(
@@ -357,4 +356,4 @@ export const SVG_ICONS: Record<SvgIconName, SvgIconCmp> = {
   'eraser-size-16': svgIcon(<circle cx="12" cy="12" r="4.5" />),
   'eraser-size-24': svgIcon(<circle cx="12" cy="12" r="6" />),
   'eraser-size-40': svgIcon(<circle cx="12" cy="12" r="8" />),
-};
+} as const satisfies Record<string, SvgIconCmp>;

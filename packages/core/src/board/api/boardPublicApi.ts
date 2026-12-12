@@ -12,6 +12,7 @@
  * 定义到冻结投影上，内部字段不可枚举、不可读、不可调用。
  */
 import type { BoardSDK } from '../../app';
+import type { IBoardTeardownHost } from './boardHost';
 
 export const BOARD_PUBLIC_MEMBERS = [
   // 生命周期
@@ -106,61 +107,7 @@ export type BoardPublicMember = (typeof BOARD_PUBLIC_MEMBERS)[number];
 
 /** 非公共成员：服务字段、组装/调试/兜底、仅组合根使用的方法 */
 export type BoardInternalMember =
-  | 'registry'
-  | 'commands'
-  | 'viewport'
-  | 'edgeScroll'
-  | 'engine'
-  | 'vmEngine'
-  | 'history'
-  | 'gridSnap'
-  | 'selector'
-  | 'selectorDblClick'
-  | 'hover'
-  | 'shapeService'
-  | 'symbolService'
-  | 'frame'
-  | 'compartment'
-  | 'uml'
-  | 'bpmn'
-  | 'sequence'
-  | 'lifeline'
-  | 'cascade'
-  | 'rectEditor'
-  | 'refLine'
-  | 'layer'
-  | 'group'
-  | 'textService'
-  | 'editingService'
-  | 'cancelRichEditorPrefetch'
-  | 'lineService'
-  | 'penService'
-  | 'eraserService'
-  | 'stickyService'
-  | 'imageService'
-  | 'assetStore'
-  | 'imageTextures'
-  | 'lastAssetMaintenance'
-  | 'treeService'
-  | 'contextMenu'
-  | 'keyboard'
-  | 'clipboard'
-  | 'duplicate'
-  | 'textRender'
-  | 'spatial'
-  | 'culling'
-  | 'awareness'
-  | 'awarenessVm'
-  | 'network'
-  | 'projectFile'
-  | 'storageStatus'
-  | 'initialized'
-  | 'syncToolOption'
-  | 'disposed'
-  | 'cullingForgetSub'
-  | 'gridSnapPersistSub'
-  | 'viewportPersist'
-  | 'styleBrush';
+  keyof IBoardTeardownHost | 'commands' | 'lastAssetMaintenance' | 'syncToolOption';
 
 export type BoardPublicApi = Readonly<Pick<BoardSDK, BoardPublicMember>>;
 

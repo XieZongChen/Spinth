@@ -1,6 +1,6 @@
 import hotkeys from 'hotkeys-js';
 import { Disposable } from '../../base/disposable';
-import type { IViewportService } from '../../types';
+import type { CursorMode, IViewportService } from '../../types';
 import {
   DEFAULT_SHORTCUTS,
   isEditableTarget,
@@ -14,6 +14,25 @@ import {
 /** 微移步长：1px / shift 10px（docs/03-render-and-interaction/clipboard-and-shortcuts.md） */
 const NUDGE_STEP = 1;
 const NUDGE_STEP_LARGE = 10;
+
+/** 15 个 tool.<mode> 快捷键直接映射 setCursorMode；eraser 宽窄档是独立命令 */
+const TOOL_MODES: ReadonlySet<CursorMode> = new Set<CursorMode>([
+  'cursor',
+  'hand',
+  'shape',
+  'symbol',
+  'text',
+  'line',
+  'pen',
+  'eraser',
+  'sticky',
+  'mind',
+  'org',
+  'frame',
+  'sequence',
+  'uml',
+  'bpmn',
+]);
 
 /**
  * 快捷键服务（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：声明式注册表 + hotkeys-js 绑定 + filter 全局闸门。
@@ -98,168 +117,65 @@ export class KeyboardService extends Disposable {
       });
     };
 
+    const table = this.buildHandlers();
     for (const def of this.defs) {
-      switch (def.id) {
-        case 'tool.cursor':
-          bind(def.keys, () => this.handlers.setCursorMode('cursor'));
-          break;
-        case 'tool.hand':
-          bind(def.keys, () => this.handlers.setCursorMode('hand'));
-          break;
-        case 'tool.shape':
-          bind(def.keys, () => this.handlers.setCursorMode('shape'));
-          break;
-        case 'tool.symbol':
-          bind(def.keys, () => this.handlers.setCursorMode('symbol'));
-          break;
-        case 'tool.text':
-          bind(def.keys, () => this.handlers.setCursorMode('text'));
-          break;
-        case 'tool.line':
-          bind(def.keys, () => this.handlers.setCursorMode('line'));
-          break;
-        case 'tool.pen':
-          bind(def.keys, () => this.handlers.setCursorMode('pen'));
-          break;
-        case 'tool.eraser':
-          bind(def.keys, () => this.handlers.setCursorMode('eraser'));
-          break;
-        case 'tool.eraser.widen':
-          bind(def.keys, () => this.handlers.eraserSize(4));
-          break;
-        case 'tool.eraser.narrow':
-          bind(def.keys, () => this.handlers.eraserSize(-4));
-          break;
-        case 'tool.sticky':
-          bind(def.keys, () => this.handlers.setCursorMode('sticky'));
-          break;
-        case 'tool.mind':
-          bind(def.keys, () => this.handlers.setCursorMode('mind'));
-          break;
-        case 'tool.org':
-          bind(def.keys, () => this.handlers.setCursorMode('org'));
-          break;
-        case 'tool.frame':
-          bind(def.keys, () => this.handlers.setCursorMode('frame'));
-          break;
-        case 'tool.sequence':
-          bind(def.keys, () => this.handlers.setCursorMode('sequence'));
-          break;
-        case 'tool.uml':
-          bind(def.keys, () => this.handlers.setCursorMode('uml'));
-          break;
-        case 'tool.bpmn':
-          bind(def.keys, () => this.handlers.setCursorMode('bpmn'));
-          break;
-        case 'view.zoomIn':
-        case 'view.zoomIn2':
-          bind(def.keys, () => this.handlers.zoomIn(), def.allowInReadonly);
-          break;
-        case 'view.zoomOut':
-        case 'view.zoomOut2':
-          bind(def.keys, () => this.handlers.zoomOut(), def.allowInReadonly);
-          break;
-        case 'view.zoom100':
-        case 'view.zoom1002':
-          bind(def.keys, () => this.handlers.zoomTo100(), def.allowInReadonly);
-          break;
-        case 'view.zoomFit':
-          bind(def.keys, () => this.handlers.zoomToFit(), def.allowInReadonly);
-          break;
-        case 'edit.undo':
-        case 'edit.undo2':
-          bind(def.keys, () => this.handlers.undo());
-          break;
-        case 'edit.redo':
-        case 'edit.redo2':
-          bind(def.keys, () => this.handlers.redo());
-          break;
-        case 'edit.delete':
-          bind(def.keys, () => this.handlers.removeSelected());
-          break;
-        case 'edit.selectAll':
-        case 'edit.selectAll2':
-          bind(def.keys, () => this.handlers.selectAll());
-          break;
-        case 'edit.duplicate':
-        case 'edit.duplicate2':
-          bind(def.keys, () => this.handlers.duplicateSelected());
-          break;
-        case 'edit.toggleLock':
-        case 'edit.toggleLock2':
-          bind(def.keys, () => this.handlers.toggleLock());
-          break;
-        case 'edit.copyStyle':
-        case 'edit.copyStyle2':
-          bind(def.keys, () => this.handlers.copyStyle(), def.allowInReadonly);
-          break;
-        case 'edit.pasteStyle':
-        case 'edit.pasteStyle2':
-          bind(def.keys, () => this.handlers.pasteStyle());
-          break;
-        case 'edit.escape':
-          bind(def.keys, () => this.handlers.clearSelection(), true); // 只读可退出/取消
-          break;
-        case 'layer.forward':
-        case 'layer.forward2':
-          bind(def.keys, () => this.handlers.bringForward());
-          break;
-        case 'layer.backward':
-        case 'layer.backward2':
-          bind(def.keys, () => this.handlers.sendBackward());
-          break;
-        case 'layer.front':
-        case 'layer.front2':
-          bind(def.keys, () => this.handlers.bringToFront());
-          break;
-        case 'layer.back':
-        case 'layer.back2':
-          bind(def.keys, () => this.handlers.sendToBack());
-          break;
-        case 'edit.group':
-        case 'edit.group2':
-          bind(def.keys, () => this.handlers.groupSelection());
-          break;
-        case 'edit.ungroup':
-        case 'edit.ungroup2':
-          bind(def.keys, () => this.handlers.ungroupSelection());
-          break;
-        case 'mind.addChild':
-          bind(def.keys, () => this.handlers.mindAddChild());
-          break;
-        case 'mind.addSibling':
-          // 脑图焦点优先；无焦点时单选图形/便签/文本进入编辑；两者都未消费则放行原生 Enter
-          bind(
-            def.keys,
-            () => this.handlers.mindAddSibling() || this.handlers.enterEditSelection(),
-          );
-          break;
-        case 'tree.toggleCollapse':
-        case 'tree.toggleCollapse2':
-          bind(def.keys, () => this.handlers.treeToggleCollapse());
-          break;
-        case 'move.up':
-        case 'move.down':
-        case 'move.left':
-        case 'move.right':
-          bind(def.keys, (e) => {
-            // 脑图焦点存在时方向键 = 节点导航（docs/04-widgets-and-diagrams/tree-diagrams.md）：由脑图消费掉，
-            // 不做 1px 微移——既有设计在脑图选中态下方向键同样是焦点导航
-            if (this.handlers.mindNavigate(e.key)) return;
-            const step = e.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP;
-            const [dx, dy] =
-              def.id === 'move.up'
-                ? [0, -step]
-                : def.id === 'move.down'
-                  ? [0, step]
-                  : def.id === 'move.left'
-                    ? [-step, 0]
-                    : [step, 0];
-            this.handlers.nudge(dx, dy, e.shiftKey);
-          });
-          break;
+      const baseId = def.id.endsWith('2') ? def.id.slice(0, -1) : def.id;
+      const toolMode = baseId.startsWith('tool.') ? baseId.slice('tool.'.length) : null;
+      if (toolMode && TOOL_MODES.has(toolMode as CursorMode)) {
+        const mode = toolMode as CursorMode;
+        bind(def.keys, () => this.handlers.setCursorMode(mode), def.allowInReadonly);
+        continue;
       }
+      const handler = table[baseId];
+      if (!handler) continue;
+      // esc 的只读豁免不在注册表字段里（历史行为：bind 层硬编码 true）
+      bind(def.keys, handler, def.id === 'edit.escape' ? true : def.allowInReadonly);
     }
+  }
+
+  /** id → 命令；*2 双注册由 bindAll 去掉尾 2 后共享同一处理函数 */
+  private buildHandlers(): Record<string, (e: KeyboardEvent) => void | boolean> {
+    const h = this.handlers;
+    return {
+      'tool.eraser.widen': () => h.eraserSize(4),
+      'tool.eraser.narrow': () => h.eraserSize(-4),
+      'view.zoomIn': () => h.zoomIn(),
+      'view.zoomOut': () => h.zoomOut(),
+      'view.zoom100': () => h.zoomTo100(),
+      'view.zoomFit': () => h.zoomToFit(),
+      'edit.undo': () => h.undo(),
+      'edit.redo': () => h.redo(),
+      'edit.delete': () => h.removeSelected(),
+      'edit.selectAll': () => h.selectAll(),
+      'edit.duplicate': () => h.duplicateSelected(),
+      'edit.toggleLock': () => h.toggleLock(),
+      'edit.copyStyle': () => h.copyStyle(),
+      'edit.pasteStyle': () => h.pasteStyle(),
+      'edit.escape': () => h.clearSelection(),
+      'layer.forward': () => h.bringForward(),
+      'layer.backward': () => h.sendBackward(),
+      'layer.front': () => h.bringToFront(),
+      'layer.back': () => h.sendToBack(),
+      'edit.group': () => h.groupSelection(),
+      'edit.ungroup': () => h.ungroupSelection(),
+      'mind.addChild': () => h.mindAddChild(),
+      // 脑图焦点优先；无焦点时单选图形/便签/文本进入编辑；两者都未消费则放行原生 Enter
+      'mind.addSibling': () => h.mindAddSibling() || h.enterEditSelection(),
+      'tree.toggleCollapse': () => h.treeToggleCollapse(),
+      'move.up': (e) => this.nudge(e, 0, -1),
+      'move.down': (e) => this.nudge(e, 0, 1),
+      'move.left': (e) => this.nudge(e, -1, 0),
+      'move.right': (e) => this.nudge(e, 1, 0),
+    };
+  }
+
+  /** 方向键微移：脑图焦点优先消费；shift 放大步长 */
+  private nudge(e: KeyboardEvent, dx: number, dy: number): void {
+    // 脑图焦点存在时方向键 = 节点导航（docs/04-widgets-and-diagrams/tree-diagrams.md）：由脑图消费掉，
+    // 不做 1px 微移——既有设计在脑图选中态下方向键同样是焦点导航
+    if (this.handlers.mindNavigate(e.key)) return;
+    const step = e.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP;
+    this.handlers.nudge(dx * step, dy * step, e.shiftKey);
   }
 
   override dispose(): void {

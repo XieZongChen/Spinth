@@ -27,11 +27,6 @@ export type WidgetFamily = 'widget' | 'tree';
 
 /** 各类型能力位单源（docs/02-data-and-storage/data-engine.md 八元，扩 editable/referenceable/
  *  erasable 三元）——此前七 Model 各自手写重复且无互查；语义注释：
- *  - rotatable：旋转手柄入口闸门（rectEditorService 唯一消费点）。rect 四类
- *    （SHAPE/TEXT/STICKY/IMAGE）支持 rotation 数据，但入口**暂时隐藏**
- *    （用户拍板：手感未达预期）——四类当前置 false；rotation 字段、渲染、
- *    命中、缩放、连线锚定全保留，恢复 = 四类改回 true（docs/03-render-and-interaction/selection-and-transform.md、
- *    docs/03-render-and-interaction/selection-and-transform.md）。LINE/PEN/MIND_MAP 不旋转
  *  - groupable：自由六类；MIND_MAP 节点级选中走焦点体系（docs/03-render-and-interaction/selection-and-transform.md）
  *  - resizable：LINE 无（端点手势管形状）；PEN 走 points 重映射非 root.scale
  *  - keepRatio：仅 IMAGE——手柄缩放按住 Shift 时按起点宽高比锁定（普通拖拽自由
@@ -40,221 +35,108 @@ export type WidgetFamily = 'widget' | 'tree';
  *    线上文字走独立 textEditor 通道不在统一会话）
  *  - referenceable：参考线参照物四类（docs/03-render-and-interaction/snapping-and-refline.md）
  *  - erasable：分段橡皮仅对 PEN 笔迹 */
+const BASE_CAPS: IWidgetCapabilities = {
+  rotatable: false,
+  groupable: true,
+  resizable: true,
+  movable: true,
+  selectable: true,
+  keepRatio: false,
+  editable: false,
+  referenceable: true,
+  erasable: false,
+};
+
+/** 在基线上只声明偏离项；返回值仍是完整九元，消费方无感 */
+const caps = (overrides: Partial<IWidgetCapabilities> = {}): IWidgetCapabilities => ({
+  ...BASE_CAPS,
+  ...overrides,
+});
+
 export const WIDGET_REGISTRY = {
   SHAPE: {
     family: 'widget',
     schema: ShapeSchema,
-    capabilities: {
-      rotatable: true,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: true,
-      referenceable: true,
-      erasable: false,
-    },
+    capabilities: caps({ rotatable: true, editable: true }),
   },
   TEXT: {
     family: 'widget',
     schema: TextSchema,
-    capabilities: {
-      rotatable: true,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: true,
-      referenceable: true,
-      erasable: false,
-    },
+    capabilities: caps({ rotatable: true, editable: true }),
   },
   LINE: {
     family: 'widget',
     schema: LineSchema,
     // 类型级可组；锚定态由 groupOps 运行时判定（docs/03-render-and-interaction/selection-and-transform.md 建组校验）
-    capabilities: {
-      rotatable: false,
-      groupable: true,
-      resizable: false,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: false,
-      referenceable: false,
-      erasable: false,
-    },
+    capabilities: caps({ resizable: false, referenceable: false }),
   },
   PEN: {
     family: 'widget',
     schema: PenSchema,
-    capabilities: {
-      rotatable: false,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: false,
-      referenceable: false,
-      erasable: true,
-    },
+    capabilities: caps({ referenceable: false, erasable: true }),
   },
   STICKY: {
     family: 'widget',
     schema: StickySchema,
-    capabilities: {
-      rotatable: true,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: true,
-      referenceable: true,
-      erasable: false,
-    },
+    capabilities: caps({ rotatable: true, editable: true }),
   },
   MIND_MAP: {
     family: 'tree',
     schema: MindMapSchema,
     // 节点级选中走焦点体系，编组语义未定义（docs/03-render-and-interaction/selection-and-transform.md）
-    capabilities: {
-      rotatable: false,
-      groupable: false,
-      resizable: false,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: false,
-      referenceable: false,
-      erasable: false,
-    },
+    capabilities: caps({ groupable: false, resizable: false, referenceable: false }),
   },
   ORG_CHART: {
     family: 'tree',
     schema: OrgChartSchema,
     // 与 MIND_MAP 同（specs §9.1）：节点级选中走焦点体系
-    capabilities: {
-      rotatable: false,
-      groupable: false,
-      resizable: false,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: false,
-      referenceable: false,
-      erasable: false,
-    },
+    capabilities: caps({ groupable: false, resizable: false, referenceable: false }),
   },
   IMAGE: {
     family: 'widget',
     schema: ImageSchema,
-    capabilities: {
-      rotatable: true,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: true,
-      editable: false,
-      referenceable: true,
-      erasable: false,
-    },
+    capabilities: caps({ rotatable: true, keepRatio: true }),
   },
   SYMBOL: {
     family: 'widget',
     schema: SymbolSchema,
-    capabilities: {
-      // 不旋转（docs/04-widgets-and-diagrams/symbols-and-network.md/D6：标签带恒高，旋转几何不做）
-      rotatable: false,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      // contain 适配不改宽高比，但 bbox 仍是矩形缩放（keepRatio 只约束手柄缩放）
-      keepRatio: false,
-      // 标签走统一编辑会话（docs/03-render-and-interaction/text-and-editing.md，TYPES_WHERE('editable') 自动纳入）
-      editable: true,
-      referenceable: true,
-      erasable: false,
-    },
+    // 不旋转（docs/04-widgets-and-diagrams/symbols-and-network.md/D6：标签带恒高，旋转几何不做）；
+    // contain 适配不改宽高比，但 bbox 仍是矩形缩放（keepRatio 只约束手柄缩放）
+    capabilities: caps({ editable: true }),
   },
   FRAME: {
     family: 'widget',
     schema: FrameSchema,
-    capabilities: {
-      // 不旋转（docs/04-widgets-and-diagrams/containers-and-frames.md：旋转变换与子元素坐标无解）
-      rotatable: false,
-      // 容器与组互斥（§4.13：几何归属 vs 选择聚合，两套语义不混用）
-      groupable: false,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      // 标题走自有 plain 内核会话（§4.10，同 LINE 线上文字先例——不走
-      // TYPES_WHERE('editable') 的富文本通道，那条通道写 text 字段）
-      editable: false,
-      // 参考线可吸附容器边（泳道对齐刚需，§2.6）
-      referenceable: true,
-      erasable: false,
-    },
+    // 不旋转（docs/04-widgets-and-diagrams/containers-and-frames.md：旋转变换与子元素坐标无解）；
+    // 容器与组互斥（§4.13：几何归属 vs 选择聚合，两套语义不混用）；
+    // 标题走自有 plain 内核会话（§4.10，同 LINE 线上文字先例——不走
+    // TYPES_WHERE('editable') 的富文本通道，那条通道写 text 字段）；
+    // 参考线可吸附容器边（泳道对齐刚需，§2.6）
+    capabilities: caps({ groupable: false }),
   },
   LIFELINE: {
     family: 'widget',
     schema: LifelineSchema,
-    capabilities: {
-      // 不旋转（docs/04-widgets-and-diagrams/sequence-diagram.md：轴恒竖直，消息 / 激活条都按轴定位）
-      rotatable: false,
-      groupable: true,
-      // 宽度以轴对称、下限 60×120：经 constrainResize 探针在缩放数学末位整形（§3.5）
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      // 标签走自有 plain 内核会话（§3.7，FRAME 标题先例——不走富文本通道）
-      editable: false,
-      // 参考线可吸附（头框顶对齐、轴 = bbox 中心线，docs/03-render-and-interaction/snapping-and-refline.md）
-      referenceable: true,
-      erasable: false,
-    },
+    // 不旋转（docs/04-widgets-and-diagrams/sequence-diagram.md：轴恒竖直，消息 / 激活条都按轴定位）；
+    // 宽度以轴对称、下限 60×120：经 constrainResize 探针在缩放数学末位整形（§3.5）；
+    // 标签走自有 plain 内核会话（§3.7，FRAME 标题先例——不走富文本通道）；
+    // 参考线可吸附（头框顶对齐、轴 = bbox 中心线，docs/03-render-and-interaction/snapping-and-refline.md）
+    capabilities: caps(),
   },
   ACTIVATION: {
     family: 'widget',
     schema: ActivationSchema,
-    capabilities: {
-      // 不旋转（docs/04-widgets-and-diagrams/sequence-diagram.md：条恒贴竖直轴）
-      rotatable: false,
-      groupable: true,
-      // 只改高度、宽恒定：经 constrainResize 探针锁宽（§3.5）
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      editable: false,
-      // 参考线可吸附：条的垂直中心线吸到生命线的中心参考线，沿轴拖天然保持贴合
-      referenceable: true,
-      erasable: false,
-    },
+    // 不旋转（docs/04-widgets-and-diagrams/sequence-diagram.md：条恒贴竖直轴）；
+    // 只改高度、宽恒定：经 constrainResize 探针锁宽（§3.5）；
+    // 参考线可吸附：条的垂直中心线吸到生命线的中心参考线，沿轴拖天然保持贴合
+    capabilities: caps(),
   },
   COMPARTMENT: {
     family: 'widget',
     schema: CompartmentSchema,
-    capabilities: {
-      // 不旋转（矩形分栏；旋转会让栏内文字/编辑框几何无解）
-      rotatable: false,
-      groupable: true,
-      resizable: true,
-      movable: true,
-      selectable: true,
-      keepRatio: false,
-      // 逐栏走自有 plain 会话（docs/04-widgets-and-diagrams/uml-class-and-er.md），不走富文本 editable 通道
-      editable: false,
-      referenceable: true,
-      erasable: false,
-    },
+    // 不旋转（矩形分栏；旋转会让栏内文字/编辑框几何无解）；
+    // 逐栏走自有 plain 会话（docs/04-widgets-and-diagrams/uml-class-and-er.md），不走富文本 editable 通道
+    capabilities: caps(),
   },
 } as const satisfies Record<
   string,

@@ -14,6 +14,7 @@
  */
 import { token, type ServiceRegistry, type Token } from './platform/registry/serviceRegistry';
 import type { IBaseModel, IBaseWidgetVm, ISequenceLookup } from './types';
+import type { DataProcessor } from './platform/dataEngine/dataProcessor';
 import { Tokens } from './tokens';
 import { WIDGET_REGISTRY } from './types/widget';
 import { ShapeModel } from './widgets/shape/shapeModel';
@@ -41,106 +42,64 @@ import { CompartmentVm } from './widgets/compartment/compartmentVm';
 import { MindMapModel, OrgChartModel } from './widgets/tree/model/treeMapModel';
 import { MindMapVm, OrgChartVm } from './widgets/tree/vm/treeMapVm';
 
+interface IWidgetRuntimeEntry {
+  modelToken: Token<IBaseModel>;
+  vmToken: Token<IBaseWidgetVm>;
+  createModel: (r: ServiceRegistry) => IBaseModel;
+  createVm: (r: ServiceRegistry) => IBaseWidgetVm;
+}
+
+/** 13 组工件的公共装配：Model 统一吃 DataProcessor，Vm 由调用点决定依赖 */
+function widgetEntry(
+  name: string,
+  ModelCtor: new (processor: DataProcessor) => IBaseModel,
+  createVm: (r: ServiceRegistry) => IBaseWidgetVm,
+): IWidgetRuntimeEntry {
+  return {
+    modelToken: token<IBaseModel>(`${name}Model`),
+    vmToken: token<IBaseWidgetVm>(`${name}Vm`),
+    createModel: (r) => new ModelCtor(r.resolve(Tokens.DataProcessor)),
+    createVm,
+  };
+}
+
 export const WIDGET_RUNTIME = {
-  SHAPE: {
-    modelToken: token<IBaseModel>('ShapeModel'),
-    vmToken: token<IBaseWidgetVm>('ShapeVm'),
-    createModel: (r: ServiceRegistry) => new ShapeModel(r.resolve(Tokens.DataProcessor)),
-    createVm: (r: ServiceRegistry) => new ShapeVm(r.resolve(Tokens.TextRender)),
-  },
-  TEXT: {
-    modelToken: token<IBaseModel>('TextModel'),
-    vmToken: token<IBaseWidgetVm>('TextVm'),
-    createModel: (r: ServiceRegistry) => new TextModel(r.resolve(Tokens.DataProcessor)),
-    createVm: (r: ServiceRegistry) => new TextVm(r.resolve(Tokens.TextRender)),
-  },
-  LINE: {
-    modelToken: token<IBaseModel>('LineModel'),
-    vmToken: token<IBaseWidgetVm>('LineVm'),
-    createModel: (r: ServiceRegistry) => new LineModel(r.resolve(Tokens.DataProcessor)),
+  SHAPE: widgetEntry('Shape', ShapeModel, (r) => new ShapeVm(r.resolve(Tokens.TextRender))),
+  TEXT: widgetEntry('Text', TextModel, (r) => new TextVm(r.resolve(Tokens.TextRender))),
+  LINE: widgetEntry(
+    'Line',
+    LineModel,
     // 轴消息判定要查轴（docs/04-widgets-and-diagrams/sequence-diagram.md）：查询晚绑定（同生命线工厂）
-    createVm: (r: ServiceRegistry) =>
-      new LineVm({ axisOf: (id) => sequenceLookup(r)?.axisOf(id) ?? null }),
-  },
-  PEN: {
-    modelToken: token<IBaseModel>('PenModel'),
-    vmToken: token<IBaseWidgetVm>('PenVm'),
-    createModel: (r: ServiceRegistry) => new PenModel(r.resolve(Tokens.DataProcessor)),
-    createVm: () => new PenVm(),
-  },
-  STICKY: {
-    modelToken: token<IBaseModel>('StickyModel'),
-    vmToken: token<IBaseWidgetVm>('StickyVm'),
-    createModel: (r: ServiceRegistry) => new StickyModel(r.resolve(Tokens.DataProcessor)),
-    createVm: (r: ServiceRegistry) => new StickyVm(r.resolve(Tokens.TextRender)),
-  },
-  IMAGE: {
-    modelToken: token<IBaseModel>('ImageModel'),
-    vmToken: token<IBaseWidgetVm>('ImageVm'),
-    createModel: (r: ServiceRegistry) => new ImageModel(r.resolve(Tokens.DataProcessor)),
-    createVm: () => new ImageVm(),
-  },
-  SYMBOL: {
-    modelToken: token<IBaseModel>('SymbolModel'),
-    vmToken: token<IBaseWidgetVm>('SymbolVm'),
-    createModel: (r: ServiceRegistry) => new SymbolModel(r.resolve(Tokens.DataProcessor)),
-    createVm: (r: ServiceRegistry) => new SymbolVm(r.resolve(Tokens.TextRender)),
-  },
-  FRAME: {
-    modelToken: token<IBaseModel>('FrameModel'),
-    vmToken: token<IBaseWidgetVm>('FrameVm'),
-    createModel: (r: ServiceRegistry) => new FrameModel(r.resolve(Tokens.DataProcessor)),
+    (r) => new LineVm({ axisOf: (id) => sequenceLookup(r)?.axisOf(id) ?? null }),
+  ),
+  PEN: widgetEntry('Pen', PenModel, () => new PenVm()),
+  STICKY: widgetEntry('Sticky', StickyModel, (r) => new StickyVm(r.resolve(Tokens.TextRender))),
+  IMAGE: widgetEntry('Image', ImageModel, () => new ImageVm()),
+  SYMBOL: widgetEntry('Symbol', SymbolModel, (r) => new SymbolVm(r.resolve(Tokens.TextRender))),
+  FRAME: widgetEntry(
+    'Frame',
+    FrameModel,
     // 命中环宽按屏幕 px 折算需要 vpScale（docs/04-widgets-and-diagrams/containers-and-frames.md）——
     // Tokens.ViewportService 在 boardAssemblyCore 注册 singleton
-    createVm: (r: ServiceRegistry) =>
-      new FrameVm(() => r.resolve(Tokens.ViewportService).vpScale$.value),
-  },
-  LIFELINE: {
-    modelToken: token<IBaseModel>('LifelineModel'),
-    vmToken: token<IBaseWidgetVm>('LifelineVm'),
-    createModel: (r: ServiceRegistry) => new LifelineModel(r.resolve(Tokens.DataProcessor)),
+    (r) => new FrameVm(() => r.resolve(Tokens.ViewportService).vpScale$.value),
+  ),
+  LIFELINE: widgetEntry(
+    'Lifeline',
+    LifelineModel,
     // 轴带命中半宽按屏幕 px 折算需要 vpScale（FRAME 命中环同款）
     // 轴锚点让位要查绑定激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：查询晚绑定——
     //  Tokens.SequenceLookup 在 SequenceService 构造后才注册，求值时才 resolve
-    createVm: (r: ServiceRegistry) =>
+    (r) =>
       new LifelineVm(() => r.resolve(Tokens.ViewportService).vpScale$.value, {
         barsOf: (id) => sequenceLookup(r)?.barsOf(id) ?? [],
       }),
-  },
-  ACTIVATION: {
-    modelToken: token<IBaseModel>('ActivationModel'),
-    vmToken: token<IBaseWidgetVm>('ActivationVm'),
-    createModel: (r: ServiceRegistry) => new ActivationModel(r.resolve(Tokens.DataProcessor)),
-    // 激活条不持服务引用：绑定读自身模型，条边让位由宿主（生命线）那一侧查 barsOf
-    createVm: () => new ActivationVm(),
-  },
-  COMPARTMENT: {
-    modelToken: token<IBaseModel>('CompartmentModel'),
-    vmToken: token<IBaseWidgetVm>('CompartmentVm'),
-    createModel: (r: ServiceRegistry) => new CompartmentModel(r.resolve(Tokens.DataProcessor)),
-    createVm: () => new CompartmentVm(),
-  },
-  MIND_MAP: {
-    modelToken: token<IBaseModel>('MindMapModel'),
-    vmToken: token<IBaseWidgetVm>('MindMapVm'),
-    createModel: (r: ServiceRegistry) => new MindMapModel(r.resolve(Tokens.DataProcessor)),
-    createVm: () => new MindMapVm(),
-  },
-  ORG_CHART: {
-    modelToken: token<IBaseModel>('OrgChartModel'),
-    vmToken: token<IBaseWidgetVm>('OrgChartVm'),
-    createModel: (r: ServiceRegistry) => new OrgChartModel(r.resolve(Tokens.DataProcessor)),
-    createVm: () => new OrgChartVm(),
-  },
-} as const satisfies Record<
-  keyof typeof WIDGET_REGISTRY,
-  {
-    modelToken: Token<IBaseModel>;
-    vmToken: Token<IBaseWidgetVm>;
-    createModel: (r: ServiceRegistry) => IBaseModel;
-    createVm: (r: ServiceRegistry) => IBaseWidgetVm;
-  }
->;
+  ),
+  // 激活条不持服务引用：绑定读自身模型，条边让位由宿主（生命线）那一侧查 barsOf
+  ACTIVATION: widgetEntry('Activation', ActivationModel, () => new ActivationVm()),
+  COMPARTMENT: widgetEntry('Compartment', CompartmentModel, () => new CompartmentVm()),
+  MIND_MAP: widgetEntry('MindMap', MindMapModel, () => new MindMapVm()),
+  ORG_CHART: widgetEntry('OrgChart', OrgChartModel, () => new OrgChartVm()),
+} as const satisfies Record<keyof typeof WIDGET_REGISTRY, IWidgetRuntimeEntry>;
 
 /** 时序图查询的晚绑定解析（docs/04-widgets-and-diagrams/sequence-diagram.md）：Tokens.SequenceLookup
  *  在 SequenceService 构造后才注册，工厂只在求值时 resolve；token 未注册（无时序图

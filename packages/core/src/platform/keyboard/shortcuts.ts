@@ -58,6 +58,26 @@ export interface IShortcutHandlers {
   ungroupSelection(): void;
 }
 
+/** cmd 系快捷键的双注册工厂：hotkeys-js 的 cmd = metaKey 专指，Linux/Windows
+ *  必须显式注册 ctrl 孪生（见各条目注释）。 */
+function mod(
+  id: string,
+  key: string,
+  description: string,
+  allowInReadonly = false,
+): [IShortcutDef, IShortcutDef] {
+  const readonly = allowInReadonly ? { allowInReadonly: true } : {};
+  return [
+    { id, keys: `cmd+${key}`, description, ...readonly },
+    {
+      id: `${id}2`,
+      keys: `ctrl+${key}`,
+      description: `${description}（Ctrl，Linux/Windows）`,
+      ...readonly,
+    },
+  ];
+}
+
 export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   // 工具
   { id: 'tool.cursor', keys: 'v', description: '选择工具' },
@@ -81,87 +101,36 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   // 类图 / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：U for UML
   { id: 'tool.uml', keys: 'u', description: '类图 / ER 工具' },
   { id: 'tool.bpmn', keys: 'b', description: 'BPMN 工具' },
-  // 视图
-  { id: 'view.zoomIn', keys: 'cmd+=', description: '放大', allowInReadonly: true },
-  {
-    id: 'view.zoomIn2',
-    keys: 'ctrl+=',
-    description: '放大（Ctrl，Linux/Windows）',
-    allowInReadonly: true,
-  },
-  { id: 'view.zoomOut', keys: 'cmd+-', description: '缩小', allowInReadonly: true },
-  {
-    id: 'view.zoomOut2',
-    keys: 'ctrl+-',
-    description: '缩小（Ctrl，Linux/Windows）',
-    allowInReadonly: true,
-  },
-  { id: 'view.zoom100', keys: 'cmd+0', description: '缩放 100%', allowInReadonly: true },
-  {
-    id: 'view.zoom1002',
-    keys: 'ctrl+0',
-    description: '缩放 100%（Ctrl，Linux/Windows）',
-    allowInReadonly: true,
-  },
+  // 视图（cmd 系双注册 ctrl——hotkeys-js 的 cmd = metaKey 专指，无 mod 平台
+  // 自适应键名；单注册 cmd 在 Linux/Windows 真实用户按平台标准 Ctrl 键不触发）
+  ...mod('view.zoomIn', '=', '放大', true),
+  ...mod('view.zoomOut', '-', '缩小', true),
+  ...mod('view.zoom100', '0', '缩放 100%', true),
   { id: 'view.zoomFit', keys: 'f', description: '适应屏幕', allowInReadonly: true },
-  // 历史（cmd 系双注册 ctrl——hotkeys-js 的 cmd = metaKey 专指，无 mod 平台
-  // 自适应键名（3.13.15 映射表核实），单注册 cmd 在 Linux/Windows 真实用户
-  // 按平台标准 Ctrl+Z 不触发；发现，zoomIn2 双注册先例铺开）
-  { id: 'edit.undo', keys: 'cmd+z', description: '撤销' },
-  { id: 'edit.undo2', keys: 'ctrl+z', description: '撤销（Ctrl，Linux/Windows）' },
-  { id: 'edit.redo', keys: 'cmd+shift+z', description: '重做' },
-  { id: 'edit.redo2', keys: 'ctrl+shift+z', description: '重做（Ctrl，Linux/Windows）' },
+  // 历史
+  ...mod('edit.undo', 'z', '撤销'),
+  ...mod('edit.redo', 'shift+z', '重做'),
   // 编辑
   { id: 'edit.delete', keys: 'delete,backspace', description: '删除选中' },
-  // 全选 / 复写（hotkeys 的 cmd = metaKey 专指，Linux/Windows 需 ctrl 双注册）
-  { id: 'edit.selectAll', keys: 'cmd+a', description: '全选' },
-  { id: 'edit.selectAll2', keys: 'ctrl+a', description: '全选（Ctrl，Linux/Windows）' },
-  { id: 'edit.duplicate', keys: 'cmd+d', description: '创建副本' },
-  { id: 'edit.duplicate2', keys: 'ctrl+d', description: '创建副本（Ctrl，Linux/Windows）' },
-  { id: 'edit.toggleLock', keys: 'cmd+shift+l', description: '锁定 / 解锁' },
-  {
-    id: 'edit.toggleLock2',
-    keys: 'ctrl+shift+l',
-    description: '锁定 / 解锁（Ctrl，Linux/Windows）',
-  },
-  { id: 'edit.copyStyle', keys: 'cmd+alt+c', description: '复制样式', allowInReadonly: true },
-  {
-    id: 'edit.copyStyle2',
-    keys: 'ctrl+alt+c',
-    description: '复制样式（Ctrl，Linux/Windows）',
-    allowInReadonly: true,
-  },
-  { id: 'edit.pasteStyle', keys: 'cmd+alt+v', description: '粘贴样式' },
-  {
-    id: 'edit.pasteStyle2',
-    keys: 'ctrl+alt+v',
-    description: '粘贴样式（Ctrl，Linux/Windows）',
-  },
+  ...mod('edit.selectAll', 'a', '全选'),
+  ...mod('edit.duplicate', 'd', '创建副本'),
+  ...mod('edit.toggleLock', 'shift+l', '锁定 / 解锁'),
+  ...mod('edit.copyStyle', 'alt+c', '复制样式', true),
+  ...mod('edit.pasteStyle', 'alt+v', '粘贴样式'),
   { id: 'edit.escape', keys: 'esc', description: '退出/取消' },
   // 层级（同上双注册；macOS Chrome 会拦截 cmd+]/[ 为历史导航——E2E 走 SDK 命令）
-  { id: 'layer.forward', keys: 'cmd+]', description: '上移一层' },
-  { id: 'layer.forward2', keys: 'ctrl+]', description: '上移一层（Ctrl，Linux/Windows）' },
-  { id: 'layer.backward', keys: 'cmd+[', description: '下移一层' },
-  { id: 'layer.backward2', keys: 'ctrl+[', description: '下移一层（Ctrl，Linux/Windows）' },
-  { id: 'layer.front', keys: 'cmd+alt+]', description: '置顶' },
-  { id: 'layer.front2', keys: 'ctrl+alt+]', description: '置顶（Ctrl，Linux/Windows）' },
-  { id: 'layer.back', keys: 'cmd+alt+[', description: '置底' },
-  { id: 'layer.back2', keys: 'ctrl+alt+[', description: '置底（Ctrl，Linux/Windows）' },
+  ...mod('layer.forward', ']', '上移一层'),
+  ...mod('layer.backward', '[', '下移一层'),
+  ...mod('layer.front', 'alt+]', '置顶'),
+  ...mod('layer.back', 'alt+[', '置底'),
   // 编组（docs/03-render-and-interaction/selection-and-transform.md，双注册同上；浏览器 cmd+g = 查找下一个——bind 内
   // preventDefault 拦截默认行为，参考同款）
-  { id: 'edit.group', keys: 'cmd+g', description: '编组' },
-  { id: 'edit.group2', keys: 'ctrl+g', description: '编组（Ctrl，Linux/Windows）' },
-  { id: 'edit.ungroup', keys: 'cmd+shift+g', description: '解组' },
-  { id: 'edit.ungroup2', keys: 'ctrl+shift+g', description: '解组（Ctrl，Linux/Windows）' },
+  ...mod('edit.group', 'g', '编组'),
+  ...mod('edit.ungroup', 'shift+g', '解组'),
   // 脑图节点（docs/04-widgets-and-diagrams/tree-diagrams.md，选中 MIND_MAP 时生效）
   { id: 'mind.addChild', keys: 'tab', description: '建子节点' },
   { id: 'mind.addSibling', keys: 'enter', description: '建同级节点 / 进入编辑' },
-  { id: 'tree.toggleCollapse', keys: 'cmd+.', description: '折叠/展开焦点子树' },
-  {
-    id: 'tree.toggleCollapse2',
-    keys: 'ctrl+.',
-    description: '折叠/展开焦点子树（Ctrl，Linux/Windows）',
-  },
+  ...mod('tree.toggleCollapse', '.', '折叠/展开焦点子树'),
   // 微移（八向组合由 hotkeys-js 逗号分隔逐个绑定）
   // 脑图焦点存在时方向键先走 mind.navigate（键盘层在 handler 内分流，docs/04-widgets-and-diagrams/tree-diagrams.md）
   { id: 'move.up', keys: 'up', description: '上移 1px' },
