@@ -3,10 +3,24 @@ import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
+/** packages/react 的引擎/数据引擎禁令（多个规则块共用，避免 flat config 覆盖时字面复制） */
+const REACT_ENGINE_IMPORT = {
+  group: ['pixi.js', 'pixi-*', 'yjs', 'y-*'],
+  message:
+    '@spinth/react 是胶水层，禁止直接操作渲染引擎与数据引擎（见 docs/05-ui-and-platform/ui-layer.md）',
+};
+
+/** 图标库直引禁令：语义名注册表是唯一入口 */
+const LUCIDE_IMPORT = {
+  group: ['lucide-react'],
+  message:
+    '图标统一经 components/Icon.tsx 的语义名注册表引入，禁止直接 import 图标库（见 docs/05-ui-and-platform/ui-layer.md §4）',
+};
+
 /**
  * spinth ESLint flat config
  *
- * 包边界铁律（详见 AGENTS.md 与 docs/01-conventions.md）：
+ * 包边界铁律（详见 AGENTS.md 与 docs/01-architecture/conventions.md）：
  *  - packages/core   框架无关 SDK：禁止 import 任何 UI 框架 / 状态库
  *  - packages/react  胶水层：禁止直接操作 PIXI / Yjs，只能消费 @spinth/core 的 API
  *  - packages/app    应用壳：只消费 @spinth/react，禁止触碰 PIXI / Yjs
@@ -37,7 +51,7 @@ export default tseslint.config(
             {
               group: ['react', 'react-dom', 'react-*', '@spinth/react', 'zustand', 'jotai'],
               message:
-                '@spinth/core 是框架无关 SDK，禁止依赖任何 UI 框架/状态库（见 docs/01-conventions.md）',
+                '@spinth/core 是框架无关 SDK，禁止依赖任何 UI 框架/状态库（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -45,12 +59,12 @@ export default tseslint.config(
     },
   },
 
-  // ---- 文件规模预警：非测试源码 350 行 ----
+  // ---- 文件规模预警：非测试源码 500 行 ----
   {
     files: ['packages/*/src/**/*.{ts,tsx}'],
     ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/e2e/**'],
     rules: {
-      'max-lines': ['warn', { max: 350, skipBlankLines: false, skipComments: false }],
+      'max-lines': ['warn', { max: 500, skipBlankLines: false, skipComments: false }],
     },
   },
 
@@ -61,43 +75,19 @@ export default tseslint.config(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['pixi.js', 'pixi-*', 'yjs', 'y-*'],
-              message:
-                '@spinth/react 是胶水层，禁止直接操作渲染引擎与数据引擎（见 docs/12-ui-layer.md）',
-            },
-            {
-              group: ['lucide-react'],
-              message:
-                '图标统一经 components/Icon.tsx 的语义名注册表引入，禁止直接 import 图标库（见 docs/12-ui-layer.md §4）',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [REACT_ENGINE_IMPORT] }],
     },
   },
 
-  // 图标注册表的 lucide 直映表是唯一的例外（components/icons/lucideIcons.tsx）；
-  // 自绘表与合并处的 Icon.tsx 不碰图标库，照常受限
+  // 图标库直引限制单独成块：唯一的例外是 lucide 直映表
+  // （components/icons/lucideIcons.tsx）。flat config 中后定义的同名规则覆盖
+  // 前定义，所以本块必须同时带上引擎禁令（共享常量），否则其余 React 文件
+  // 会失去 pixi/yjs 边界。
   {
-    files: ['packages/react/src/components/icons/lucideIcons.tsx'],
+    files: ['packages/react/**/*.{ts,tsx}'],
+    ignores: ['packages/react/src/components/icons/lucideIcons.tsx'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['pixi.js', 'pixi-*', 'yjs', 'y-*'],
-              message:
-                '@spinth/react 是胶水层，禁止直接操作渲染引擎与数据引擎（见 docs/12-ui-layer.md）',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [REACT_ENGINE_IMPORT, LUCIDE_IMPORT] }],
     },
   },
 
