@@ -159,6 +159,7 @@ export type BoardInternalMember =
   | 'disposed'
   | 'cullingForgetSub'
   | 'gridSnapPersistSub'
+  | 'viewportPersist'
   | 'styleBrush';
 
 export type BoardPublicApi = Readonly<Pick<BoardSDK, BoardPublicMember>>;

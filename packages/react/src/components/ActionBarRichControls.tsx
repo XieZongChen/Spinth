@@ -31,7 +31,7 @@ export function ActionBarRichControls({ state }: { state: IRichFormatState }) {
               className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 ${
                 active
                   ? 'bg-accent-soft text-accent-strong'
-                  : 'text-ink-2 hover:bg-surface-hover/60 hover:text-ink'
+                  : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
               }`}
             >
               <Icon name={m.icon} size={15} strokeWidth={2} />

@@ -61,5 +61,7 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.compartment?.dispose(); // 分栏控件（末尾追加，不改既有行序）
   host.bpmn?.dispose(); // BPMN 工具（包装 UML 探针，必须先于 uml 摘链）
   host.uml?.dispose(); // UML / ER 工具（末尾追加，不改既有行序）
+  host.viewportPersist?.dispose(); // 视口持久化尾帧刷盘与退订（末尾追加，不改既有行序）
+  host.viewportPersist = null;
   host.initialized = false;
 }

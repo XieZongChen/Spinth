@@ -7,6 +7,7 @@ import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';
 import { scheduleMaintenance } from './boardMaintenanceSchedule';
 import { scheduleRichEditorPrefetchFor } from '../../platform/textEngine/richTextEditorLoader';
+import { attachViewportPersistence } from '../../platform/viewport/viewportPersist';
 
 /**
  * BoardSDK 组装体（app.ts 组装体拆分）：原 initialize()
@@ -42,6 +43,15 @@ export async function composeBoard(
   throwIfAborted();
   // 8. renderer 就位：纹理服务接入快照生成（此前降级 Text 的 DocDisplay 此处重评）
   sdk.textRender!.attachRenderer(sdk.viewport!.renderer!);
+
+  // 8.5 视口恢复 / 首次非空画布居中（先于 culling.initialize：首帧直接按最终视口裁剪）
+  sdk.viewportPersist = attachViewportPersistence({
+    docId: config.docId,
+    viewport: sdk.viewport!,
+    engine: sdk.engine!,
+    vmEngine: sdk.vmEngine!,
+    storage: typeof localStorage !== 'undefined' ? localStorage : null,
+  });
 
   // 9. 交互服务（culling 先于恢复事件消费；lineService.initialize 后接 resizeMove）
   assembleInteraction(sdk, config);

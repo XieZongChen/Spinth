@@ -339,4 +339,6 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   cullingForgetSub: { unsubscribe(): void } | null = null;
   /** @internal 组装/命令层（组装区）共享字段（gridSnap 持久化订阅） */
   gridSnapPersistSub: { unsubscribe(): void } | null = null;
+  /** @internal 组装/命令层（组装区）共享字段（视口按文档持久化订阅） */
+  viewportPersist: { dispose(): void } | null = null;
 }

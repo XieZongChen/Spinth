@@ -101,6 +101,7 @@ export function removeBoardMeta(docId: string): void {
   writeBoards(readRaw().filter((b) => b.docId !== docId));
   try {
     localStorage.removeItem(LEGACY_TITLE_PREFIX + docId);
+    localStorage.removeItem('spinth:vp:' + docId);
   } catch {
     // no-op
   }

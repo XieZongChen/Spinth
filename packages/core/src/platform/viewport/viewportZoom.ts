@@ -10,8 +10,8 @@ export interface IViewportZoomHost {
   readonly viewport: Viewport;
   readonly widgetLayer: Container;
   getRendererSize(): { width: number; height: number };
-  /** 立即路径的手动同步（非立即路径经 viewport 'moved' 事件走 service 统一同步） */
-  onMoved(): void;
+  /** 立即路径的手动同步；sync=true 立即刷新 vpScale$/vpBounds$（启动恢复供 culling 同帧读取） */
+  onMoved(sync?: boolean): void;
 }
 
 /** 视口相机缩放（docs/03-render-and-interaction/render-engine.md）：setPageScale 两条路径（animate / immediate 精确
@@ -70,6 +70,15 @@ export class ViewportZoom {
     });
   }
 
+  /** 立即恢复视口中心与缩放（跳过动画、同步刷新状态流，供刷新/切换画布恢复视口用） */
+  setView(centerX: number, centerY: number, scale: number): void {
+    const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+    this.host.viewport.plugins.remove('animate');
+    this.host.viewport.scale.set(clamped);
+    this.host.viewport.moveCenter(new Point(centerX, centerY));
+    this.host.onMoved(true);
+  }
+
   /** 小地图漫游：取消在飞动画，立即把视口中心移到世界坐标（只读允许）。 */
   panToWorld(x: number, y: number): void {
     this.host.viewport.plugins.remove('animate');
@@ -85,21 +94,45 @@ export class ViewportZoom {
     this.setPageScale(this.host.viewport.scale.x / ZOOM_STEP);
   }
 
-  zoomToFit(padding = 100): void {
+  zoomToFit(padding = 100, immediate = false): void {
     if (this.host.widgetLayer.children.length === 0) {
-      this.setPageScale(1);
+      this.setPageScale(1, undefined, immediate);
       return;
     }
     const b = this.host.widgetLayer.getLocalBounds();
+    if (
+      !Number.isFinite(b.x) ||
+      !Number.isFinite(b.y) ||
+      !Number.isFinite(b.width) ||
+      !Number.isFinite(b.height) ||
+      (b.width <= 0 && b.height <= 0)
+    ) {
+      this.setPageScale(1, undefined, immediate);
+      return;
+    }
     const size = this.host.getRendererSize();
-    const scale = Math.min(
-      Math.max((size.width - padding * 2) / b.width, (size.height - padding * 2) / b.height),
-      1,
-    );
+    const availW = Math.max(1, size.width - padding * 2);
+    const availH = Math.max(1, size.height - padding * 2);
+    // 宽高取小确保两轴都不出画布（旧实现误用 Math.max 导致宽/高图被裁切）
+    const fitX = b.width > 0 ? availW / b.width : 1;
+    const fitY = b.height > 0 ? availH / b.height : 1;
+    const scale = Math.max(MIN_SCALE, Math.min(fitX, fitY, 1));
+    const center = new Point(b.x + b.width / 2, b.y + b.height / 2);
+    if (immediate) {
+      this.host.viewport.plugins.remove('animate');
+      this.host.viewport.scale.set(scale);
+      this.host.viewport.moveCenter(center);
+      this.host.onMoved(true);
+      return;
+    }
     this.host.viewport.animate({
       time: 200,
       scale,
-      position: new Point(b.x + b.width / 2, b.y + b.height / 2),
+      position: center,
+      callbackOnComplete: () => {
+        this.host.viewport.scale.set(scale);
+        this.host.onMoved();
+      },
     });
   }
 }

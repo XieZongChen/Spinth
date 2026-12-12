@@ -82,7 +82,7 @@ export function CustomColorRow({
         type="button"
         aria-label="确认颜色"
         onClick={() => commit(draft)}
-        className="h-7 rounded-md px-2 text-xs font-medium text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink"
+        className="h-7 rounded-md px-2 text-xs font-medium text-ink-2 transition-colors hover:bg-surface-glass-hover hover:text-ink"
       >
         确定
       </button>

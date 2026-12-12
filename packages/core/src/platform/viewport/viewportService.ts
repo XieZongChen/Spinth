@@ -77,6 +77,8 @@ export class ViewportService extends Disposable implements IViewportService {
     const app = this.boardApp.app;
 
     this.viewport = new Viewport({
+      screenWidth: container.clientWidth,
+      screenHeight: container.clientHeight,
       events: app.renderer.events,
       passiveWheel: false,
     });
@@ -108,13 +110,12 @@ export class ViewportService extends Disposable implements IViewportService {
     this.zoom = new ViewportZoom({
       viewport: this.viewport,
       widgetLayer: this.widgetLayer,
-      getRendererSize: () => ({
-        width: app.renderer.width,
-        height: app.renderer.height,
-      }),
-      onMoved: () => {
+      // 使用 CSS 逻辑尺寸（app.screen），避免 Retina 高 DPR 下 renderer 物理像素把 zoomToFit 算大两倍
+      getRendererSize: () => ({ width: app.screen.width, height: app.screen.height }),
+      onMoved: (sync) => {
         markRender();
-        this.scheduleVpSync();
+        if (sync) this.syncViewportState();
+        else this.scheduleVpSync();
       },
     });
     this.addDisposable(this.pointerInput);
@@ -356,21 +357,20 @@ export class ViewportService extends Disposable implements IViewportService {
   setPageScale(scale: number, focus?: { x: number; y: number }, immediate = false): void {
     this.zoom.setPageScale(scale, focus, immediate);
   }
-
   zoomIn(): void {
     this.zoom.zoomIn();
   }
-
   zoomOut(): void {
     this.zoom.zoomOut();
   }
-
   panToWorld(x: number, y: number): void {
     this.zoom.panToWorld(x, y);
   }
-
-  zoomToFit(padding = 100): void {
-    this.zoom.zoomToFit(padding);
+  zoomToFit(padding = 100, immediate = false): void {
+    this.zoom.zoomToFit(padding, immediate);
+  }
+  setView(centerX: number, centerY: number, scale: number): void {
+    this.zoom.setView(centerX, centerY, scale);
   }
 
   // ---------- resize / destroy ----------
