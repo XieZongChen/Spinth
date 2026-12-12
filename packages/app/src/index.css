@@ -122,19 +122,31 @@
   }
 
   /* Tailwind Preflight 清空列表样式；编辑态 DOM 必须与 PIXI 行内 '• '/'n. '
-     前缀一致：inside 让 ::marker 跟随段落 text-align（居中/右对齐不撕裂），
-     零左缩进 + li>p 零段距收敛与画布前缀的间距。不用 display:inline 改块级
-     选区语义（ProseMirror 回车/退格/折行保持原生行为）。 */
-  #spinth-text-layer ul {
-    list-style-type: disc;
-    list-style-position: inside;
+     前缀一致。不用原生 ::marker：ProseMirror 的 <p> 是块级元素，inside 会把
+     marker 放进 <p> 前的独立匿名行盒，符号与文字折成两行。改为在首段生成
+     行内 ::before 前缀，<p> 保持 display:block，符号与首行同一行盒并随
+     text-align 对齐；只有 LI 首段带前缀，与 htmlDoc.listToParas 同口径。 */
+  #spinth-text-layer ul,
+  #spinth-text-layer ol {
+    list-style: none;
     padding-left: 0;
+    margin: 0;
   }
 
   #spinth-text-layer ol {
-    list-style-type: decimal;
-    list-style-position: inside;
-    padding-left: 0;
+    counter-reset: spinth-ol;
+  }
+
+  #spinth-text-layer ol > li {
+    counter-increment: spinth-ol;
+  }
+
+  #spinth-text-layer ul > li > p:first-child::before {
+    content: '• ';
+  }
+
+  #spinth-text-layer ol > li > p:first-child::before {
+    content: counter(spinth-ol) '. ';
   }
 
   #spinth-text-layer li > p {

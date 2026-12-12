@@ -38,7 +38,7 @@ export interface IEditorAttachStyle {
   fontFamily?: string;
   /** 定位锚点：topleft（默认）= worldRect 左上；center = 元素中心对准 worldRect.x/y（LINE 文字） */
   anchor?: 'topleft' | 'center';
-  /** 宽度：fixed（默认）= worldRect.width×scale；content = max-content 随内容长宽（min 60/max 240 钳定） */
+  /** 宽度：fixed（默认）= worldRect.width 世界尺寸（scale 只由 transform 承担）；content = max-content 随内容长宽（min 60/max 240 钳定） */
   widthMode?: 'fixed' | 'content';
   /** 段落对齐（跟随渲染的 per-实例 align；'right' 随 SHAPE 接入补齐——
    *  TypoFields/ALIGN_OPTIONS 本就有三态，类型此前窄了） */
@@ -107,6 +107,9 @@ export class RichTextEditor extends Disposable {
       editable: false,
       editorProps: {
         attributes: { style: 'outline:none;' },
+        // 单行拦截至 ProseMirror 子节点：父容器冒泡阶段晚于 PM 拆段，Enter/
+        // Shift+Enter 会先产出第二个 <p> 或 <br> 再退出
+        handleKeyDown: (_view, event) => this.handleProseMirrorKeyDown(event),
       },
       onUpdate: ({ editor: ed }) => this.callbacks.onUpdate(ed.getHTML()),
       onSelectionUpdate: () => this.emitFormatChange(),
@@ -145,20 +148,23 @@ export class RichTextEditor extends Disposable {
     if (e.key === 'Escape') {
       e.preventDefault();
       this.callbacks.onExit();
-      return;
     }
-    // 单行控件（SYMBOL）：Enter 提交退出（提交/flush 顺序归 EditingService），
-    // 避免编辑态打出多行、退出后被单行渲染压扁。IME 合成中的 Enter 不抢。
+  }
+
+  /** 单行控件在 ProseMirror 处理前拦截 Enter/Shift+Enter；提交顺序归 EditingService，IME 不抢 */
+  private handleProseMirrorKeyDown(e: KeyboardEvent): boolean {
     if (
-      e.key === 'Enter' &&
-      !e.shiftKey &&
-      !e.isComposing &&
-      this.lastMode === 'edit' &&
-      this.lastStyle.singleLine
+      e.key !== 'Enter' ||
+      e.isComposing ||
+      this.lastMode !== 'edit' ||
+      !this.lastStyle.singleLine
     ) {
-      e.preventDefault();
-      this.callbacks.onExit();
+      return false;
     }
+    e.preventDefault();
+    e.stopPropagation();
+    this.callbacks.onExit();
+    return true;
   }
 
   /** 进入 select/edit 态：定位到控件世界矩形（CSS transform 复刻视口矩阵）。
@@ -243,7 +249,9 @@ export class RichTextEditor extends Disposable {
       this.editor.commands.setContent(html, { emitUpdate: false });
     }
     this.editor.setEditable(mode === 'edit');
-    if (mode === 'edit') {
+    // 只有首次挂载 / 显式重放内容才落焦点；move()/syncTransform() 的纯几何
+    // 重定位不得抢光标（LINE cursor:'end' 曾因此每次输入/缩放都跳回文末）
+    if (mode === 'edit' && opts?.contentReplay !== false) {
       this.editor.commands.focus(style.cursor === 'end' ? 'end' : undefined);
     }
   }

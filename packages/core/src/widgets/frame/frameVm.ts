@@ -121,7 +121,8 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       prev.borderWidth === next.borderWidth &&
       prev.borderStyle === next.borderStyle &&
       prev.headerSide === next.headerSide &&
-      frameLanesEqual(prev.lanes, next.lanes) &&
+      // 背景分割线只依赖泳道数量；标题逐字变化只重建文字（sameText），不重画 Graphics
+      (prev.lanes?.length ?? 0) === (next.lanes?.length ?? 0) &&
       prev.width === next.width &&
       prev.height === next.height &&
       this.renderedThemeVer === themeVer;
@@ -147,6 +148,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
     const sameText =
       prev.title === next.title &&
       prev.titleColor === next.titleColor &&
+      frameLanesEqual(prev.lanes, next.lanes) &&
       this.renderedThemeVer === themeVer;
     // 纯平移/纯文字快速路径：样式键全未变只改 root 变换；有标题时要求 titleText 存在
     if (sameBg && sameText && (!hasTitle || this.titleText !== null) && laneTextsReady) {

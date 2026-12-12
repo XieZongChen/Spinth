@@ -59,23 +59,24 @@ export interface IEditSessionDescriptor {
 
 - **单会话强互斥**：全局同时至多存在一个编辑会话；新 `begin()` 抢占旧会话或 `exitActive()` 时严格按序执行：`clearTimeout → flush 尾字 → emptyTextPolicy → onExit → 内核 detach`。
 - **编辑入口**：SHAPE/STICKY/TEXT 统一双击画布或单选按 Enter 进编辑；单击已选中不再弹框。便签单击放置后立即回 cursor、选中并进入编辑，编辑态首帧仍先绘制底板再清文字；拖拽创建便签仍只选中不弹编辑器（emptyTextPolicy 维持 keep）。树图工具按下创建后只选中整图并聚焦根节点，同一次松手不自动打开节点编辑器（再次单击或键入进入）。
+- **几何重放保选区**：`move()` 与视口缩放/平移触发的 `syncTransform()` 只重放几何/样式（`contentReplay:false`），不回灌内容、不执行 `focus('end')`，编辑中的选区/光标保持原位。
 - **节流与即时量框**：内容提交经 `34ms` 节流写 Model；`onFrameChange` 同步上报实时几何框（供 `LINE` 首帧镂空与侧别编辑框二次重取 `getRect` 精确定位）；`TEXT` / `SHAPE` / `COMPARTMENT` 提交后按 `measureDoc` 自动撑高（`autoHeight`，漂移 `> 0.5px` 才写回，手动拉高后关闭）；`STICKY` 只撑不缩（空文本/删字不改高，内容超出当前高才增高）。提交后编辑器框重取 `getRect` 跟随新几何。
 - **内联格式态与选区保活**：html 会话经 `richFormatState$` 发射 `{ widgetId, bold, italic, underline, strike, bulletList }`，ActionBar 格式组消费并以 `toggleRichMark` 写回；格式按钮 `pointerdown/mousedown preventDefault`，编辑器点外退出监听放过整条 `[data-spinth-action-bar]`，点按钮不丢 TipTap 选区。`allowRichFormat: false` 的纯文本渲染控件（SYMBOL / LINE）不发射格式态，格式组不出现。
-- **PIXI marks 保真**：`htmlDoc` 解析 `S/DEL/STRIKE` → span.strike；`measure` 透传且不参与宽度；`docDisplay` 以 `STRIKE_Y_RATIO=0.52` 手绘删除线。顶层 `UL/OL` 的每个直接 `LI` 首段插入 `• ` / `n. ` 前缀；编辑态 DOM 列表使用 `list-style-position: inside`、零左缩进与 `li > p` 零段距——`::marker` 随段落 `text-align` 移动，左/中/右对齐都与画布行内前缀保持同一节奏。
+- **PIXI marks 保真**：`htmlDoc` 解析 `S/DEL/STRIKE` → span.strike；`measure` 透传且不参与宽度；`docDisplay` 以 `STRIKE_Y_RATIO=0.52` 手绘删除线。顶层 `UL/OL` 的每个直接 `LI` 首段插入 `• ` / `n. ` 前缀；编辑态 DOM 列表用 `list-style: none` + `li > p:first-child::before` 生成同款前缀（`<p>` 保持 `display:block`），符号与首行同一行盒并随 `text-align` 对齐，`li > p` 零段距；只有 LI 首段带前缀，与 PIXI 解析同口径。
 
 ### 3.2 双内核与控件覆盖矩阵
 
-| 控件                               | 编排接入点               | 内核                | 键位、空文本与定位特征                                                                                                 |
-| ---------------------------------- | ------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `TEXT` / `STICKY`                  | `textService.ts`         | `html`（TipTap）    | `Enter` 换行、`Esc` 退出；`TEXT` 空删控件，`STICKY` 空保留；`TEXT` 双向 `autoHeight`，`STICKY` 只撑不缩                |
-| `SHAPE`                            | `textService.ts`         | `html`（TipTap）    | 形状内接矩形定位；空保留；默认居中；`autoHeight` 仅撑不缩                                                              |
-| `SYMBOL`                           | `textService.ts`         | `html`（TipTap）    | 标签带中心定位；单行 Enter 提交、提交转纯文本 `label`（≤64 字素）；空保留；无富文本格式组                              |
-| `LINE` 中部文字                    | `lineTextEditor.ts`      | `html`（TipTap）    | `textRatio` + `textSide` 锚定；`max-content`（60–240）；实时量框驱动镂空；空保留；画布/编辑框统一 220px 折行、无格式组 |
-| `LINE` 两端标签                    | `lineEndLabelEditor.ts`  | `plain`（textarea） | `nodeKey: 'startLabel' / 'endLabel'`；`Enter` 恒提交；空清字段                                                         |
-| 树节点（`MIND_MAP` / `ORG_CHART`） | `treeNodeEditor.ts`      | `plain`（textarea） | `nodeKey = nodeId`；`Enter` 提交、`Shift+Enter` 换行、`Tab` 建子；提交触发树重排                                       |
-| `FRAME` / 多泳道标题               | `frameTitleEditor.ts`    | `plain`（textarea） | `nodeKey: 'title' / 'lane:i'`；标题带实时定位；单行 `Enter` 恒提交；空保留                                             |
-| `LIFELINE` 标签                    | `lifelineLabelEditor.ts` | `plain`（textarea） | 头框标签带居中定位；单行 `Enter` 恒提交；空保留；actor 透明底                                                          |
-| `COMPARTMENT` 逐栏                 | `compartmentEditor.ts`   | `plain`（textarea） | `nodeKey: 'header' / 'section:i'`；header 单行 `Enter` 提交，section 多行 `Cmd/Ctrl+Enter` 提交；空保留                |
+| 控件                               | 编排接入点               | 内核                | 键位、空文本与定位特征                                                                                                                          |
+| ---------------------------------- | ------------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TEXT` / `STICKY`                  | `textService.ts`         | `html`（TipTap）    | `Enter` 换行、`Esc` 退出；`TEXT` 空删控件，`STICKY` 空保留；`TEXT` 双向 `autoHeight`，`STICKY` 只撑不缩                                         |
+| `SHAPE`                            | `textService.ts`         | `html`（TipTap）    | 形状内接矩形定位；空保留；默认居中；`autoHeight` 仅撑不缩                                                                                       |
+| `SYMBOL`                           | `textService.ts`         | `html`（TipTap）    | 标签带中心定位；`singleLine` 在 ProseMirror `handleKeyDown` 拦截 Enter/Shift+Enter 后提交；转纯文本 `label`（≤64 字素）；空保留；无富文本格式组 |
+| `LINE` 中部文字                    | `lineTextEditor.ts`      | `html`（TipTap）    | `textRatio` + `textSide` 锚定；`max-content`（60–240）；实时量框驱动镂空；空保留；画布/编辑框统一 220px 折行、无格式组                          |
+| `LINE` 两端标签                    | `lineEndLabelEditor.ts`  | `plain`（textarea） | `nodeKey: 'startLabel' / 'endLabel'`；`Enter` 恒提交；空清字段                                                                                  |
+| 树节点（`MIND_MAP` / `ORG_CHART`） | `treeNodeEditor.ts`      | `plain`（textarea） | `nodeKey = nodeId`；`Enter` 提交、`Shift+Enter` 换行、`Tab` 建子；提交触发树重排                                                                |
+| `FRAME` / 多泳道标题               | `frameTitleEditor.ts`    | `plain`（textarea） | `nodeKey: 'title' / 'lane:i'`；标题带实时定位；单行 `Enter` 恒提交；空保留                                                                      |
+| `LIFELINE` 标签                    | `lifelineLabelEditor.ts` | `plain`（textarea） | 头框标签带居中定位；单行 `Enter` 恒提交；空保留；actor 透明底                                                                                   |
+| `COMPARTMENT` 逐栏                 | `compartmentEditor.ts`   | `plain`（textarea） | `nodeKey: 'header' / 'section:i'`；header 单行 `Enter` 提交，section 多行 `Cmd/Ctrl+Enter` 提交；空保留                                         |
 
 ### 3.3 `html` 内核懒加载与输入闸门
 

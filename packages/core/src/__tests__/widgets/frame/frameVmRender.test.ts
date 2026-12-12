@@ -243,3 +243,22 @@ describe('编辑首帧底板保活（docs/04-widgets-and-diagrams/containers-and
     clear.mockRestore();
   });
 });
+describe('泳道标题逐字编辑不重画背景（sameBg 只比数量）', () => {
+  it('同数量泳道改标题：Graphics 零 clear，Text 内容更新', () => {
+    const clear = vi.spyOn(Graphics.prototype, 'clear');
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'left', lanes: ['销售', '财务'] });
+    vm.flushUpdate();
+    const before = clear.mock.calls.length;
+    vm.setState({ lanes: ['销售A', '财务'] });
+    vm.flushUpdate();
+    expect(clear.mock.calls.length).toBe(before);
+    expect(textsOf(vm).map((t) => t.text)).toContain('销售A');
+
+    // 数量变化仍重画背景
+    vm.setState({ lanes: ['销售A', '财务', '法务'] });
+    vm.flushUpdate();
+    expect(clear.mock.calls.length).toBeGreaterThan(before);
+    clear.mockRestore();
+  });
+});

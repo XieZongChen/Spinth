@@ -30,6 +30,13 @@ function editorDom(): HTMLElement {
   return dom;
 }
 
+/** ProseMirror 内容节点（真实 keydown 目标；父容器冒泡会晚于 PM 拆段） */
+function proseMirror(): HTMLElement {
+  const el = editorDom().querySelector<HTMLElement>('.ProseMirror');
+  if (!el) throw new Error('prosemirror not mounted');
+  return el;
+}
+
 afterEach(() => {
   document.getElementById('spinth-text-layer')?.remove();
 });
@@ -85,37 +92,79 @@ describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
   });
 });
 
-describe('单行控件（SYMBOL）：Enter 提交退出', () => {
-  it('singleLine：Enter 调 onExit；Shift+Enter 不调；普通控件 Enter 不调', async () => {
+describe('单行控件（SYMBOL）：ProseMirror 层拦截 Enter / Shift+Enter', () => {
+  it('Enter 与 Shift+Enter 均提交退出，HTML 保持单段且 onUpdate 无脏内容', async () => {
     const cb = fakeCallbacks();
     const ed = new RichTextEditor(fakeViewport(), cb);
-    ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'edit', {
+    ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>hello</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
       lineHeight: 1.5,
       singleLine: true,
     });
     await vi.waitFor(() => expect(ed.editor.isEditable).toBe(true));
-    editorDom().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    proseMirror().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(cb.onExit).toHaveBeenCalledTimes(1);
+    expect(ed.getHTML()).toBe('<p>hello</p>');
+    expect(ed.getHTML()).not.toContain('<br');
+    expect(ed.getHTML()).not.toContain('</p><p>');
+
     cb.onExit.mockClear();
-    editorDom().dispatchEvent(
+    proseMirror().dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true }),
     );
-    expect(cb.onExit).not.toHaveBeenCalled();
+    expect(cb.onExit).toHaveBeenCalledTimes(1);
+    expect(ed.getHTML()).toBe('<p>hello</p>');
+    for (const call of cb.onUpdate.mock.calls) {
+      expect(String(call[0])).not.toMatch(/<br|<\/p><p>/);
+    }
     ed.dispose();
 
     const cb2 = fakeCallbacks();
     const ed2 = new RichTextEditor(fakeViewport(), cb2);
-    ed2.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'edit', {
+    ed2.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>hello</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
       lineHeight: 1.5,
     });
     await vi.waitFor(() => expect(ed2.editor.isEditable).toBe(true));
-    editorDom().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    proseMirror().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(cb2.onExit).not.toHaveBeenCalled();
     ed2.dispose();
+  });
+});
+
+describe('几何重定位保留选区（move/syncTransform 不回灌内容）', () => {
+  it('cursor:end 初始落末尾；move/vpScale 重放后选区仍在中间', async () => {
+    const cb = fakeCallbacks();
+    const vp = fakeViewport();
+    const ed = new RichTextEditor(vp, cb);
+    ed.attachAndRemember({ x: 0, y: 0, width: 200, height: 40 }, '<p>hello world</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+      cursor: 'end',
+    });
+    await vi.waitFor(() => expect(ed.editor.isEditable).toBe(true));
+    expect(ed.editor.state.selection.from).toBe(12); // text 11 字 + 段首位置 1
+
+    ed.editor.commands.setTextSelection(3);
+    ed.move({ x: 10, y: 0, width: 200, height: 40 });
+    expect(ed.editor.state.selection.from).toBe(3);
+
+    (vp.vpScale$ as unknown as { next(v: number): void }).next(2);
+    expect(ed.editor.state.selection.from).toBe(3);
+
+    // 显式内容重放仍按 cursor 语义落末尾
+    ed.attachAndRemember({ x: 10, y: 0, width: 200, height: 40 }, '<p>hello world</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+      cursor: 'end',
+    });
+    expect(ed.editor.state.selection.from).toBe(12);
+    ed.dispose();
   });
 });
 

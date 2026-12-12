@@ -67,6 +67,8 @@ export class TreeToolController extends Disposable {
       this.host.setFocusedNode(hitNode?.model.id ?? model?.root.id ?? null);
       this.selector.setSelected([hitMind.id]);
       this.viewport.setCursorMode('cursor');
+      // 同一手势的 pointerup 不得把刚选中的节点立即切入编辑（与空白建图同源抑制）
+      this.selector.suppressNextClickActivation();
       return;
     }
     this.createTreeMap(e.world.x, e.world.y, type);

@@ -1,6 +1,34 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { centerOf, textOf } from './helpers/textProbeE2e';
+
+/** 列表项几何：li 与首段 p 必须同一行盒（::before 前缀，而不是独立 marker 行） */
+async function listGeometry(page: Page, listSelector: string, index = 0) {
+  return page
+    .locator(`${listSelector} > li`)
+    .nth(index)
+    .evaluate((li) => {
+      const p = li.querySelector(':scope > p') as HTMLElement | null;
+      const lr = li.getBoundingClientRect();
+      const pr = p?.getBoundingClientRect() ?? lr;
+      return {
+        liTop: lr.top,
+        liHeight: lr.height,
+        pTop: pr.top,
+        pHeight: pr.height,
+        listStyle: getComputedStyle(li.parentElement!).listStyleType,
+        pMargin: p ? getComputedStyle(p).marginTop : 'missing',
+        before: p ? getComputedStyle(p, '::before').content : 'missing',
+      };
+    });
+}
+
+function expectSameLine(g: Awaited<ReturnType<typeof listGeometry>>): void {
+  expect(Math.abs(g.pTop - g.liTop)).toBeLessThanOrEqual(2);
+  expect(g.liHeight).toBeLessThanOrEqual(g.pHeight + 2);
+  expect(g.listStyle).toBe('none');
+  expect(g.pMargin).toBe('0px');
+}
 
 /** Batch 5：ActionBar 内联富文本格式条 + 多选公共样式批量写回/一步撤销。 */
 
@@ -34,19 +62,10 @@ test('内联富文本：点格式条不退出编辑，B/I/U/S/列表落 HTML 并
   expect(html).toContain('<s>');
   await rich.getByRole('button', { name: '无序列表' }).click();
   expect(await editor.innerHTML()).toContain('<ul>');
-  // 编辑态列表与 PIXI 行内 '• ' 前缀对齐：inside + 零左缩进 + 零段距
-  const listEdit = await page.locator('#spinth-text-layer ul').evaluate((el) => {
-    const cs = getComputedStyle(el);
-    const p = el.querySelector('li > p');
-    return {
-      position: cs.listStylePosition,
-      paddingLeft: cs.paddingLeft,
-      pMargin: p ? getComputedStyle(p).marginTop : 'missing',
-    };
-  });
-  expect(listEdit.position).toBe('inside');
-  expect(listEdit.paddingLeft).toBe('0px');
-  expect(listEdit.pMargin).toBe('0px');
+  // 编辑态列表与 PIXI 行内 '• ' 前缀对齐：::before 与首行同一行盒
+  const bulletGeom = await listGeometry(page, '#spinth-text-layer ul');
+  expectSameLine(bulletGeom);
+  expect(bulletGeom.before).toContain('•');
 
   await page.keyboard.press('Escape');
   await expect(editor).toHaveCount(0);
@@ -164,19 +183,77 @@ test('居中图形内的无序列表：编辑态 marker 随 text-align、与 PIX
     .locator('[data-spinth-rich-controls]')
     .getByRole('button', { name: '无序列表' })
     .click();
-  const listEdit = await page.locator('#spinth-text-layer ul').evaluate((el) => {
-    const cs = getComputedStyle(el);
-    const p = el.querySelector('li > p');
-    return {
-      position: cs.listStylePosition,
-      paddingLeft: cs.paddingLeft,
-      align: getComputedStyle(el).textAlign,
-      pMargin: p ? getComputedStyle(p).marginTop : 'missing',
-    };
+  const centeredGeom = await listGeometry(page, '#spinth-text-layer ul');
+  expectSameLine(centeredGeom);
+  expect(centeredGeom.before).toContain('•');
+  const align = await page
+    .locator('#spinth-text-layer ul')
+    .evaluate((el) => getComputedStyle(el).textAlign);
+  expect(align).toBe('center');
+  await page.keyboard.press('Escape');
+});
+test('列表编辑：Enter 建第二项、Home/Backspace 合并或退出，行盒保持不退化为两行', async ({
+  page,
+}) => {
+  await page.goto(`/?doc=e2e-list-keys-${Date.now()}`);
+  await waitForSynced(page);
+  await page.keyboard.press('t');
+  const canvas = page.locator('canvas').first();
+  await canvas.click({ position: { x: 620, y: 320 } });
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await page.keyboard.type('A');
+  await editor.press('ControlOrMeta+a');
+  await page
+    .locator('[data-spinth-rich-controls]')
+    .getByRole('button', { name: '无序列表' })
+    .click();
+  await expect(page.locator('#spinth-text-layer ul > li')).toHaveCount(1);
+
+  // 列表转换后选区可能落在列表后的空段；上移进入列表项再回车建第二项
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('B');
+  await expect(page.locator('#spinth-text-layer ul > li')).toHaveCount(2);
+  for (const i of [0, 1]) expectSameLine(await listGeometry(page, '#spinth-text-layer ul', i));
+
+  await editor.press('Home');
+  await editor.press('Backspace');
+  await page.waitForTimeout(150);
+  const after = await page.locator('#spinth-text-layer .ProseMirror').evaluate((el) => ({
+    liCount: el.querySelectorAll('ul > li').length,
+    text: el.textContent ?? '',
+  }));
+  expect(after.liCount).toBeLessThanOrEqual(1);
+  expect(after.text).toContain('A');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await page.keyboard.type('C');
+  expect(await editor.textContent()).toContain('C');
+  await page.keyboard.press('Escape');
+});
+
+test('有序列表：粘贴 <ol> 后编号前缀与首行同一行盒', async ({ page }) => {
+  await page.goto(`/?doc=e2e-ol-list-${Date.now()}`);
+  await waitForSynced(page);
+  await page.keyboard.press('t');
+  const canvas = page.locator('canvas').first();
+  await canvas.click({ position: { x: 620, y: 320 } });
+  const editor = page.locator('#spinth-text-layer [contenteditable="true"]');
+  await expect(editor).toHaveCSS('opacity', '1');
+  await editor.press('ControlOrMeta+a');
+  await editor.evaluate((el) => {
+    const dt = new DataTransfer();
+    dt.setData('text/html', '<ol><li><p>甲</p></li><li><p>乙</p></li></ol>');
+    el.dispatchEvent(
+      new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }),
+    );
   });
-  expect(listEdit.position).toBe('inside');
-  expect(listEdit.paddingLeft).toBe('0px');
-  expect(listEdit.align).toBe('center');
-  expect(listEdit.pMargin).toBe('0px');
+  await expect(page.locator('#spinth-text-layer ol > li')).toHaveCount(2);
+  for (const i of [0, 1]) {
+    const g = await listGeometry(page, '#spinth-text-layer ol', i);
+    expectSameLine(g);
+    expect(g.before === 'none' ? '' : g.before).toMatch(/1\.|2\.|counter/);
+  }
   await page.keyboard.press('Escape');
 });
