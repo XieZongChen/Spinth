@@ -53,7 +53,7 @@
 ### 3.3 应用壳组件与启动链路（`@spinth/app`）
 
 - **单编辑页路由**：URL 参数 `?doc=<docId>`（缺省生成 8 位随机 id 并稳定于 `sessionStorage`）。
-- **四角悬浮岛**：`<header>` 为 `pointer-events-none` 的 fixed 语义地标，两座岛自身 `pointer-events-auto`，中间空白透传画布。左上岛 = 品牌标 + `spinth` 字标 + 行内可编辑 `CanvasTitle`（localStorage `spinth:title:<docId>`，默认回显 docId）+ `ProjectMenu`；右上岛 = 只读徽标（仅只读）+ `StorageStatusButton` + 主题切换。左下 `HistoryControl`，底部中央 `Toolbar`，右下 `ZoomControl`。
+- **四角悬浮岛**：`<header>` 为 `pointer-events-none` 的 fixed 语义地标，两座岛自身 `pointer-events-auto`，中间空白透传画布。左上岛 = 品牌标 + `spinth` 字标 + 行内可编辑 `CanvasTitle`（localStorage `spinth.boards.v1` 并镜像 `spinth:title:<docId>`，默认回显 docId）+ 「我的画布」抽屉入口（`BoardsDrawer`）+ `ProjectMenu`；右上岛 = 只读徽标（仅只读）+ `StorageStatusButton` + 主题切换。左下 `HistoryControl`，底部中央 `Toolbar`，右下 `ZoomControl`（含按需懒加载的 `Minimap` 与 `ShortcutHelpModal`）。
 - **ProjectMenu 聚合**：新建画布、复制本文档链接、导出/导入 `.spinth.zip`、导出画布 PNG、网格吸附；面板按需 `React.lazy`，左对齐触发钮并夹取视口。
 - **启动链路**：`index.html` 静态首帧 + 内联防闪烁 `data-theme` 预置 → `TabSessionService` 判定写者角色 → 挂载 `Board` 与加载覆盖层 → `docState === 'synced'` 后展示画布与空画布快捷引导（只读态隐藏），同时 idle 预取富文本内核与（仅可写标签）资产维护链；初始化失败统一落入共享 `ErrorState`。
 

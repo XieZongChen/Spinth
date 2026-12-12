@@ -18,10 +18,10 @@
 
 | 控件类型      | family | 旋转 | 编组 | 缩放            | 富文本编辑通道       | 参考线 | 橡皮 | 专题设计                                                                            |
 | ------------- | ------ | ---- | ---- | --------------- | -------------------- | ------ | ---- | ----------------------------------------------------------------------------------- |
-| `SHAPE`       | widget | —†   | ✓    | ✓               | ✓                    | ✓      | —    | 本篇 §4.1、[flowchart.md](flowchart.md)                                             |
-| `TEXT`        | widget | —†   | ✓    | ✓               | ✓                    | ✓      | —    | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)             |
-| `STICKY`      | widget | —†   | ✓    | ✓               | ✓                    | ✓      | —    | 本篇 §4.2                                                                           |
-| `IMAGE`       | widget | —†   | ✓    | ✓（Shift 锁比） | —                    | ✓      | —    | [assets.md](../02-data-and-storage/assets.md)                                       |
+| `SHAPE`       | widget | ✓    | ✓    | ✓               | ✓                    | ✓      | —    | 本篇 §4.1、[flowchart.md](flowchart.md)                                             |
+| `TEXT`        | widget | ✓    | ✓    | ✓               | ✓                    | ✓      | —    | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)             |
+| `STICKY`      | widget | ✓    | ✓    | ✓               | ✓                    | ✓      | —    | 本篇 §4.2                                                                           |
+| `IMAGE`       | widget | ✓    | ✓    | ✓（Shift 锁比） | —                    | ✓      | —    | [assets.md](../02-data-and-storage/assets.md)                                       |
 | `PEN`         | widget | —    | ✓    | ✓               | —                    | —      | ✓    | 本篇 §4.3                                                                           |
 | `LINE`        | widget | —    | ✓*   | —               | —（自有 html/plain） | —      | —    | [connectors-and-routing.md](../03-render-and-interaction/connectors-and-routing.md) |
 | `SYMBOL`      | widget | —    | ✓    | ✓               | ✓（纯文本落库）      | ✓      | —    | [symbols-and-network.md](symbols-and-network.md)                                    |
@@ -34,7 +34,7 @@
 
 说明：
 
-- `†`：`SHAPE / TEXT / STICKY / IMAGE` 保留完整 `rotation` 数据与渲染/命中/缩放/锚定能力，因旋转手柄入口当前隐藏，`rotatable` 暂置 `false`（详见 [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)）。
+- `SHAPE / TEXT / STICKY / IMAGE` 均开启 `rotatable: true`，由四角外侧旋转热区与实时角度胶囊承载旋转交互（详见 [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)）；全部 13 类控件均支持 optional `locked` 字段。
 - `*`：`LINE` 类型级可编组，锚定态在运行时由 `groupOps` 排除。
 - `ERASER` 为纯工具型特例，无 Model/Vm，不入控件注册表。
 
