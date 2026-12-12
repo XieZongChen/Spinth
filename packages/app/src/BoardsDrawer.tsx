@@ -151,7 +151,7 @@ export function BoardsDrawer({
         aria-label="我的画布"
         {...{ [UI_MODAL_ATTR]: '' }}
         data-spinth-boards-drawer=""
-        className="flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-edge bg-surface shadow-pop"
+        className="spinth-glass flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border"
       >
         <header className="flex items-center gap-2 border-b border-edge px-3 py-2">
           <h2 className="flex-1 text-sm font-bold text-ink">我的画布</h2>
@@ -159,7 +159,7 @@ export function BoardsDrawer({
             type="button"
             aria-label="关闭我的画布"
             onClick={() => onClose(true)}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 hover:bg-surface-hover hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 hover:bg-surface-glass-hover hover:text-ink"
           >
             ×
           </button>
@@ -189,7 +189,7 @@ export function BoardsDrawer({
             return (
               <li
                 key={b.docId}
-                className={`mb-1 rounded-lg border px-2 py-2 ${current ? 'border-accent/50 bg-accent-soft/40' : 'border-transparent hover:bg-surface-hover'}`}
+                className={`mb-1 rounded-lg border px-2 py-2 ${current ? 'border-accent/50 bg-accent-soft/40' : 'border-transparent hover:bg-surface-glass-hover'}`}
               >
                 <div className="flex items-center gap-2">
                   <button
@@ -225,7 +225,7 @@ export function BoardsDrawer({
                       type="button"
                       disabled={locked || busy}
                       onClick={() => startRename(b)}
-                      className="rounded px-1.5 py-0.5 text-3xs text-ink-2 hover:bg-surface-hover disabled:opacity-40"
+                      className="rounded px-1.5 py-0.5 text-3xs text-ink-2 hover:bg-surface-glass-hover disabled:opacity-40"
                     >
                       重命名
                     </button>

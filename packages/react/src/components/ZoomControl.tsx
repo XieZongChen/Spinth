@@ -102,14 +102,14 @@ export function ZoomControl() {
       role="group"
       aria-label="缩放"
       data-spinth-zoom=""
-      className="absolute bottom-5 right-5 z-10 flex items-center gap-0.5 rounded-full border border-edge bg-surface p-1 text-ink-2 shadow-dock"
+      className="spinth-glass-host absolute bottom-5 right-5 z-10 flex items-center gap-0.5 rounded-full border p-1 text-ink-2"
     >
       <Tooltip label="缩小" shortcut="Cmd+-">
         <button
           type="button"
           aria-label="缩小"
           onClick={() => spinthCommands.zoomOut()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-hover hover:text-ink"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
         >
           <Icon name="zoom-out" size={16} strokeWidth={2.2} />
         </button>
@@ -122,7 +122,7 @@ export function ZoomControl() {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? 'spinth-zoom-menu' : undefined}
         onClick={() => setMenuOpen((v) => !v)}
-        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition-colors duration-150 hover:bg-surface-hover hover:text-ink"
+        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
       >
         {percent}%
       </button>
@@ -131,7 +131,7 @@ export function ZoomControl() {
           type="button"
           aria-label="放大"
           onClick={() => spinthCommands.zoomIn()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-hover hover:text-ink"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
         >
           <Icon name="zoom-in" size={16} strokeWidth={2.2} />
         </button>
@@ -148,7 +148,7 @@ export function ZoomControl() {
             setMenuOpen(false);
             setHelpOpen((v) => !v);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-hover hover:text-ink"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
         >
           <Icon name="help" size={16} strokeWidth={2} />
         </button>

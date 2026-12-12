@@ -177,8 +177,8 @@
     background-color: var(--spinth-surface-glass);
     border-color: var(--spinth-border-glass);
     box-shadow: var(--spinth-shadow-glass);
-    backdrop-filter: var(--spinth-glass-filter);
     -webkit-backdrop-filter: var(--spinth-glass-filter);
+    backdrop-filter: var(--spinth-glass-filter);
   }
 
   .spinth-glass-host {
@@ -196,8 +196,8 @@
     border-radius: inherit;
     background-color: var(--spinth-surface-glass);
     box-shadow: inset 0 1px 0 var(--spinth-glass-rim);
-    backdrop-filter: var(--spinth-glass-filter);
     -webkit-backdrop-filter: var(--spinth-glass-filter);
+    backdrop-filter: var(--spinth-glass-filter);
     pointer-events: none;
   }
 }

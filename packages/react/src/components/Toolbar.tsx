@@ -188,7 +188,7 @@ export function Toolbar() {
         ref={dockRef}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
-        className="absolute bottom-5 left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border border-edge bg-surface p-1.5 shadow-dock"
+        className="spinth-glass absolute bottom-5 left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border p-1.5"
       >
         {tools.map((t, i) => {
           const active = cursorMode === t.mode;
@@ -214,7 +214,7 @@ export function Toolbar() {
                   className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
                     active
                       ? TONE_ACTIVE[t.tone]
-                      : 'text-ink-2 hover:bg-surface-hover hover:text-ink'
+                      : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
                   }`}
                 >
                   <Icon name={t.icon} size={19} />
@@ -247,7 +247,7 @@ export function Toolbar() {
               className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
                 libraryOpen || proDef
                   ? TONE_ACTIVE[proDef?.tone ?? 'shape']
-                  : 'text-ink-2 hover:bg-surface-hover hover:text-ink'
+                  : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
               }`}
             >
               <Icon name={proDef?.icon ?? 'library'} size={19} />

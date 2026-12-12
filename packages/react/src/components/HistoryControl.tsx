@@ -15,7 +15,7 @@ export function HistoryControl() {
       role="group"
       aria-label="历史操作"
       data-spinth-history=""
-      className="absolute bottom-5 left-5 z-10 flex items-center gap-0.5 rounded-full border border-edge bg-surface p-1 text-ink-2 shadow-dock"
+      className="spinth-glass absolute bottom-5 left-5 z-10 flex items-center gap-0.5 rounded-full border p-1 text-ink-2"
     >
       <Tooltip label="撤销" shortcut="Cmd+Z">
         <button
@@ -23,7 +23,7 @@ export function HistoryControl() {
           aria-label="撤销 (Cmd+Z)"
           disabled={!editable || !canUndo}
           onClick={() => spinthCommands.undo()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-hover hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink disabled:pointer-events-none disabled:opacity-40"
         >
           <Icon name="undo" size={16} strokeWidth={2} />
         </button>
@@ -34,7 +34,7 @@ export function HistoryControl() {
           aria-label="重做 (Shift+Cmd+Z)"
           disabled={!editable || !canRedo}
           onClick={() => spinthCommands.redo()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-hover hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink disabled:pointer-events-none disabled:opacity-40"
         >
           <Icon name="redo" size={16} strokeWidth={2} />
         </button>

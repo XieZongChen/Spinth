@@ -37,7 +37,7 @@ export function EmptyCanvasTemplates() {
       data-spinth-empty-hint=""
       className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center p-4"
     >
-      <div className="flex max-h-[calc(100dvh-9rem)] max-w-[calc(100vw-2rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl bg-surface/80 px-4 py-3 text-center backdrop-blur-sm">
+      <div className="spinth-glass flex max-h-[calc(100dvh-9rem)] max-w-[calc(100vw-2rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl border px-4 py-3 text-center">
         <div aria-hidden className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-ink-2">空画布</p>
           <p className="text-xs text-ink-3">R 拖出图形 · S 便签 · M 脑图 · L 连线 · P 画笔</p>

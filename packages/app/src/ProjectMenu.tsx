@@ -45,7 +45,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
             }
             onOpenChange(true);
           }}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 hover:bg-surface-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Icon name="more" size={16} strokeWidth={2} />
         </button>

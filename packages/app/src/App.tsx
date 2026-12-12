@@ -137,7 +137,7 @@ export function App() {
               type="button"
               aria-label="我的画布"
               onClick={() => setBoardsOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-glass-hover hover:text-ink"
             >
               <Icon name="boards" size={16} strokeWidth={2} />
             </button>
@@ -182,7 +182,7 @@ export function App() {
                 const next = toggleTheme(theme);
                 setTheme(next);
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 hover:bg-surface-hover hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
             >
               <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} strokeWidth={2} />
             </button>

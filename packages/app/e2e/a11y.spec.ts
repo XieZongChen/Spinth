@@ -133,6 +133,12 @@ async function openBoard(page: Page, docId: string): Promise<void> {
   await disableTransitions(page);
 }
 
+/** 从 computed backdrop-filter 提取 blur 像素半径（无则 0） */
+function blurPx(filter: string): number {
+  const m = /blur\(([\d.]+)px\)/.exec(filter);
+  return m ? Number(m[1]) : 0;
+}
+
 async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
   await page.evaluate((t) => {
     document.documentElement.dataset.theme = t;
@@ -281,9 +287,10 @@ test.describe('实际元素对比度（真实 DOM 计算样式）', () => {
           min: 4.5,
         },
         {
-          label: '工具坞未激活按钮 text-ink-2 / surface',
+          label: '工具坞未激活按钮 text-ink-2 / glass',
           selector: '[role="toolbar"] button[aria-pressed="false"]',
           bgSelector: '[role="toolbar"]',
+          backdrop: '--spinth-canvas',
           min: 4.5,
         },
       ]);
@@ -342,8 +349,8 @@ test.describe('菜单毛玻璃通透度（双主题）', () => {
       await openBoard(page, `e2e-a11y-glass-${theme}-${Date.now()}`);
       await setTheme(page, theme);
       const label = theme === 'light' ? '浅色' : '深色';
-      const alphaMin = theme === 'light' ? 0.68 : 0.74;
-      const alphaMax = theme === 'light' ? 0.8 : 0.86;
+      const alphaMin = theme === 'light' ? 0.74 : 0.76;
+      const alphaMax = theme === 'light' ? 0.84 : 0.86;
 
       // 建形状 → 右键菜单（叶子玻璃）
       await page.keyboard.press('r');
@@ -362,10 +369,26 @@ test.describe('菜单毛玻璃通透度（双主题）', () => {
       });
       expect(menuStyle.filter).toContain('blur(');
       expect(menuStyle.filter).toContain('saturate(');
+      expect(blurPx(menuStyle.filter)).toBeGreaterThanOrEqual(20);
       const menuAlpha = parseColorAlpha(menuStyle.bg).a;
       expect(menuAlpha, `[${label}] 右键菜单 alpha=${menuAlpha}`).toBeGreaterThanOrEqual(alphaMin);
       expect(menuAlpha, `[${label}] 右键菜单 alpha=${menuAlpha}`).toBeLessThanOrEqual(alphaMax);
       await page.keyboard.press('Escape');
+
+      // 底部工具坞：叶子玻璃，保持 absolute 定位
+      const toolbar = page.locator('[data-spinth-toolbar]');
+      await expect(toolbar).toBeVisible();
+      const toolbarStyle = await toolbar.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { bg: cs.backgroundColor, filter: cs.backdropFilter, position: cs.position };
+      });
+      expect(toolbarStyle.position).toBe('absolute');
+      expect(toolbarStyle.filter).toContain('blur(');
+      expect(toolbarStyle.filter).toContain('saturate(');
+      expect(blurPx(toolbarStyle.filter)).toBeGreaterThanOrEqual(20);
+      const toolbarAlpha = parseColorAlpha(toolbarStyle.bg).a;
+      expect(toolbarAlpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(toolbarAlpha).toBeLessThanOrEqual(alphaMax);
 
       // ActionBar 宿主：玻璃在 ::before；宿主保持 absolute，Popover 面板自身也是玻璃
       const bar = page.locator('[data-spinth-action-bar]');
@@ -381,6 +404,7 @@ test.describe('菜单毛玻璃通透度（双主题）', () => {
       expect(barStyle.position).toBe('absolute');
       expect(barStyle.filter).toContain('blur(');
       expect(barStyle.filter).toContain('saturate(');
+      expect(blurPx(barStyle.filter)).toBeGreaterThanOrEqual(20);
       const barAlpha = parseColorAlpha(barStyle.bg).a;
       expect(barAlpha).toBeGreaterThanOrEqual(alphaMin);
       expect(barAlpha).toBeLessThanOrEqual(alphaMax);
@@ -394,6 +418,7 @@ test.describe('菜单毛玻璃通透度（双主题）', () => {
       });
       expect(popStyle.filter).toContain('blur(');
       expect(popStyle.filter).toContain('saturate(');
+      expect(blurPx(popStyle.filter)).toBeGreaterThanOrEqual(20);
       const popAlpha = parseColorAlpha(popStyle.bg).a;
       expect(popAlpha).toBeGreaterThanOrEqual(alphaMin);
       expect(popAlpha).toBeLessThanOrEqual(alphaMax);
@@ -410,32 +435,70 @@ test.describe('菜单毛玻璃通透度（双主题）', () => {
       });
       expect(libStyle.filter).toContain('blur(');
       expect(libStyle.filter).toContain('saturate(');
+      expect(blurPx(libStyle.filter)).toBeGreaterThanOrEqual(20);
       const libAlpha = parseColorAlpha(libStyle.bg).a;
       expect(libAlpha).toBeGreaterThanOrEqual(alphaMin);
       expect(libAlpha).toBeLessThanOrEqual(alphaMax);
+      await page.keyboard.press('Escape');
+
+      // 缩放主胶囊：宿主伪元素玻璃 + 内部弹出菜单自身玻璃
+      const zoom = page.locator('[data-spinth-zoom]');
+      const zoomHost = await zoom.evaluate((el) => {
+        const before = getComputedStyle(el, '::before');
+        return {
+          position: getComputedStyle(el).position,
+          filter: before.backdropFilter,
+          bg: before.backgroundColor,
+        };
+      });
+      expect(zoomHost.position).toBe('absolute');
+      expect(zoomHost.filter).toContain('blur(');
+      expect(zoomHost.filter).toContain('saturate(');
+      expect(blurPx(zoomHost.filter)).toBeGreaterThanOrEqual(20);
+      const zoomAlpha = parseColorAlpha(zoomHost.bg).a;
+      expect(zoomAlpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(zoomAlpha).toBeLessThanOrEqual(alphaMax);
+
+      await zoom.getByRole('button', { name: /缩放预设/ }).click();
+      const zoomMenu = page.locator('#spinth-zoom-menu');
+      await expect(zoomMenu).toBeVisible();
+      const zoomMenuStyle = await zoomMenu.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { bg: cs.backgroundColor, filter: cs.backdropFilter, position: cs.position };
+      });
+      expect(zoomMenuStyle.position).toBe('absolute');
+      expect(zoomMenuStyle.filter).toContain('blur(');
+      expect(zoomMenuStyle.filter).toContain('saturate(');
+      expect(blurPx(zoomMenuStyle.filter)).toBeGreaterThanOrEqual(20);
+      const zoomMenuAlpha = parseColorAlpha(zoomMenuStyle.bg).a;
+      expect(zoomMenuAlpha).toBeGreaterThanOrEqual(alphaMin);
+      expect(zoomMenuAlpha).toBeLessThanOrEqual(alphaMax);
+      await page.keyboard.press('Escape');
 
       const hasRules = await page.evaluate(() => {
-        const scan = (rules: CSSRuleList): boolean =>
-          Array.from(rules).some((r) => {
+        const found = { reduced: false, supports: false };
+        const scan = (rules: CSSRuleList): void => {
+          for (const r of Array.from(rules)) {
             const condition = (r as CSSMediaRule).conditionText ?? '';
-            if (
-              condition.includes('prefers-reduced-transparency') ||
-              condition.includes('backdrop-filter')
-            ) {
-              return true;
+            if (condition.includes('prefers-reduced-transparency')) found.reduced = true;
+            if (r instanceof CSSSupportsRule && condition.includes('backdrop-filter')) {
+              found.supports = true;
             }
             const nested = (r as CSSGroupingRule).cssRules;
-            return nested ? scan(nested) : false;
-          });
-        return [...document.styleSheets].some((sheet) => {
-          try {
-            return scan(sheet.cssRules);
-          } catch {
-            return false;
+            if (nested) scan(nested);
           }
-        });
+        };
+        for (const sheet of document.styleSheets) {
+          try {
+            scan(sheet.cssRules);
+          } catch {
+            /* 跨域样式表跳过 */
+          }
+        }
+        return found;
       });
-      expect(hasRules, 'prefers-reduced-transparency / @supports 降级规则应存在').toBe(true);
+      expect(hasRules.reduced, 'prefers-reduced-transparency 降级规则应存在').toBe(true);
+      expect(hasRules.supports, '@supports backdrop-filter 降级规则应存在').toBe(true);
     });
   }
 });
