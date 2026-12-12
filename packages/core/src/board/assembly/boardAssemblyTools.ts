@@ -6,8 +6,6 @@ import { allLockedInSelection } from '../../platform/selector/lockOps';
 import { DuplicateService } from '../../platform/clipboard/duplicateService';
 import { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
 import { NetworkService } from '../../platform/network/networkService';
-import { AwarenessService } from '../../platform/awareness/awarenessService';
-import { AwarenessVm } from '../../platform/awareness/awarenessVm';
 import { PenService } from '../../widgets/pen/penService';
 import { EraserService } from '../../widgets/eraser/eraserService';
 import { StickyService } from '../../widgets/sticky/stickyService';
@@ -284,30 +282,38 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.bpmn.kind$.subscribe((v) => sdk.syncToolOption('bpmn', 'kind', v));
   sdk.bpmn.validation$.subscribe((v) => sdk.syncToolOption('bpmn', 'validation', v));
 
-  // awareness（docs/01-architecture/collaboration-boundary.md）：仅协同模式（wsProvider 存在）；本地模式零开销
+  // awareness（docs/01-architecture/collaboration-boundary.md）：仅协同模式（wsProvider 存在）；本地模式零开销。
+  // 动态 import 让协同模块不进入单机主 bundle；解析完成前 dispose 则放弃挂载。
   const wsProvider = sdk.engine!.wsProvider;
   if (wsProvider) {
-    sdk.awareness = new AwarenessService(
-      wsProvider.awareness,
-      sdk.viewport!,
-      sdk.selector!,
-      config.userName ?? '匿名',
-    );
-    sdk.awarenessVm = new AwarenessVm(
-      sdk.viewport!.optionLayer,
-      sdk.viewport!.renderer!,
-      sdk.awareness,
-      sdk.viewport!,
-      (id) => {
-        const vm = sdk.vmEngine?.getVmById(id);
-        const b = vm?.getBounds();
-        return b ? new Rectangle(b.x, b.y, b.width, b.height) : null;
-      },
-    );
-    // 4.9 节点级选中上报：图 id 在 selectedWidgetIds（既有），节点 id 单独字段
-    // （focusChanged$ 随 TreeService dispose complete，订阅随之终结）
-    sdk.treeService!.focusChanged$.subscribe(() => {
-      sdk.awareness!.setMindNodeId(sdk.treeService?.focusedNodeId ?? null);
+    void Promise.all([
+      import('../../platform/awareness/awarenessService'),
+      import('../../platform/awareness/awarenessVm'),
+    ]).then(([{ AwarenessService }, { AwarenessVm }]) => {
+      if (sdk.disposed) return;
+      const awareness = new AwarenessService(
+        wsProvider.awareness,
+        sdk.viewport!,
+        sdk.selector!,
+        config.userName ?? '匿名',
+      );
+      sdk.awareness = awareness;
+      sdk.awarenessVm = new AwarenessVm(
+        sdk.viewport!.optionLayer,
+        sdk.viewport!.renderer!,
+        awareness,
+        sdk.viewport!,
+        (id) => {
+          const vm = sdk.vmEngine?.getVmById(id);
+          const b = vm?.getBounds();
+          return b ? new Rectangle(b.x, b.y, b.width, b.height) : null;
+        },
+      );
+      // 4.9 节点级选中上报：图 id 在 selectedWidgetIds（既有），节点 id 单独字段
+      // （focusChanged$ 随 TreeService dispose complete，订阅随之终结）
+      sdk.treeService!.focusChanged$.subscribe(() => {
+        awareness.setMindNodeId(sdk.treeService?.focusedNodeId ?? null);
+      });
     });
   }
 }

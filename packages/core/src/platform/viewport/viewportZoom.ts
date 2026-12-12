@@ -32,15 +32,23 @@ export class ViewportZoom {
     // ③ immediate 分支改 moveCenter：animate({ position }) 的 position 是
     //    moveCenter 的世界中心目标（AnimatePlugin 源码语义），而
     //    viewport.position 是平移量——同数异义，cmd+0 曾半屏级跳动。
-    // 不能省略 position：pixi-viewport AnimatePlugin 在 keepCenter=true 时不 emit
-    // 'moved'，vpScale$/vpBounds$ 将永远滞后（setPageScale(1) 后 HUD 显示与 LOD
-    // 联动全部失真，浏览器实测）。
     const f = focus ?? viewport.center;
     const ratio = viewport.scale.x / clamped;
     const target = new Point(
       f.x + (viewport.center.x - f.x) * ratio,
       f.y + (viewport.center.y - f.y) * ratio,
     );
+    this.applyView(clamped, target, immediate, false);
+  }
+
+  /** 相机变换唯一出口：立即精确路径 / 200ms 收敛动画；syncOnImmediate 供启动恢复同帧读取 */
+  private applyView(
+    scale: number,
+    center: Point,
+    immediate: boolean,
+    syncOnImmediate: boolean,
+  ): void {
+    const viewport = this.host.viewport;
     if (immediate) {
       // 立即精确路径（zoom100 专用）：AnimatePlugin 是收敛式插值（每帧
       // scale += (target-scale)*ease），慢环境帧少时停在离目标 1.6%~2.9% 的
@@ -50,22 +58,24 @@ export class ViewportZoom {
       // 本路径绕过了它——残留 Animate 每帧仍按其目标继续插值，把刚设的
       // scale 拉走（CI 实证：cmd+= 动画在飞时 cmd+0，最终停在 1.18）。
       viewport.plugins.remove('animate');
-      viewport.scale.set(clamped);
-      viewport.moveCenter(target);
-      // 渲染标记与 vp 同步统一经 host.onMoved（service 侧 markRender + scheduleVpSync）
-      this.host.onMoved();
+      viewport.scale.set(scale);
+      viewport.moveCenter(center);
+      this.host.onMoved(syncOnImmediate);
       return;
     }
+    // 不能省略 position：pixi-viewport AnimatePlugin 在 keepCenter=true 时不
+    // emit 'moved'，vpScale$/vpBounds$ 将永远滞后（setPageScale(1) 后 HUD 显示与
+    // LOD 联动全部失真，浏览器实测）。
     viewport.animate({
       time: 200,
-      scale: clamped,
-      position: target,
+      scale,
+      position: center,
       // Animate 的 scale 是**收敛式插值**（每帧按 ease 逼近目标），收尾留
       // 1.6%~3% 残差（CI 实测 1.3934 vs 目标 1.44）。缩放次数、HUD 与 LOD 都按
       // 精确倍数解读——残差会让「按三次放大」拿不到 1.728。收尾一次性对齐目标值；
       // 中心由 Animate.complete() 的 moveCenter(position) 负责，这里只补 scale。
       callbackOnComplete: () => {
-        viewport.scale.set(clamped);
+        viewport.scale.set(scale);
         this.host.onMoved();
       },
     });
@@ -74,10 +84,7 @@ export class ViewportZoom {
   /** 立即恢复视口中心与缩放（跳过动画、同步刷新状态流，供刷新/切换画布恢复视口用） */
   setView(centerX: number, centerY: number, scale: number): void {
     const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
-    this.host.viewport.plugins.remove('animate');
-    this.host.viewport.scale.set(clamped);
-    this.host.viewport.moveCenter(new Point(centerX, centerY));
-    this.host.onMoved(true);
+    this.applyView(clamped, new Point(centerX, centerY), true, true);
   }
 
   /** 小地图漫游：取消在飞动画，立即把视口中心移到世界坐标（只读允许）。 */
@@ -123,21 +130,6 @@ export class ViewportZoom {
     const fitY = b.height > 0 ? availH / b.height : 1;
     const scale = Math.max(MIN_SCALE, Math.min(fitX, fitY, 1));
     const center = new Point(b.x + b.width / 2, b.y + b.height / 2);
-    if (immediate) {
-      this.host.viewport.plugins.remove('animate');
-      this.host.viewport.scale.set(scale);
-      this.host.viewport.moveCenter(center);
-      this.host.onMoved(true);
-      return;
-    }
-    this.host.viewport.animate({
-      time: 200,
-      scale,
-      position: center,
-      callbackOnComplete: () => {
-        this.host.viewport.scale.set(scale);
-        this.host.onMoved();
-      },
-    });
+    this.applyView(scale, center, immediate, true);
   }
 }

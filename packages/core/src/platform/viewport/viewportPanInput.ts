@@ -109,10 +109,7 @@ export class ViewportPanInput extends Disposable {
     e.preventDefault();
     if (this.space) return;
     this.space = true;
-    this.override = this.leftDown ? 'grabbing' : 'grab';
-    this.syncRoutingPaused();
-    this.host.refreshDragPlugin();
-    this.host.refreshCursor();
+    this.syncHost(true);
   }
 
   private onKeyUp(e: KeyboardEvent): void {
@@ -123,10 +120,7 @@ export class ViewportPanInput extends Disposable {
       return;
     }
     this.space = false;
-    this.override = this.middle || this.leftDown ? 'grabbing' : null;
-    this.syncRoutingPaused();
-    this.host.refreshDragPlugin();
-    this.host.refreshCursor();
+    this.syncHost(true);
   }
 
   private onCanvasPointerDown(e: PointerEvent): void {
@@ -134,23 +128,20 @@ export class ViewportPanInput extends Disposable {
       e.preventDefault();
       if (this.middle) return;
       this.middle = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
-      this.override = 'grabbing';
-      // 中键按下即暂停左键工具路由；setRoutingPaused(true) 会同步收起 Hover
-      this.syncRoutingPaused();
       try {
         this.host.canvas.setPointerCapture?.(e.pointerId);
       } catch {
         // 指针捕获不可用（jsdom/旧浏览器）时 window 监听仍能续拖
       }
-      this.host.refreshCursor();
+      // 中键按下即暂停左键工具路由；setRoutingPaused(true) 会同步收起 Hover
+      this.syncHost(false);
       return;
     }
     if (e.button !== 0) return;
     const mode = this.host.cursorMode$.value;
     if (mode !== 'hand' && !this.space) return;
     this.leftDown = true;
-    this.override = 'grabbing';
-    this.host.refreshCursor();
+    this.syncHost(false);
   }
 
   private onWindowPointerMove(e: PointerEvent): void {
@@ -173,14 +164,10 @@ export class ViewportPanInput extends Disposable {
       if (this.spacePendingRelease) {
         this.space = false;
         this.spacePendingRelease = false;
-        this.override = this.middle ? 'grabbing' : null;
-        this.syncRoutingPaused();
-        this.host.refreshDragPlugin();
-        this.host.refreshCursor();
+        this.syncHost(true);
         return;
       }
-      this.override = this.space ? 'grab' : null;
-      this.host.refreshCursor();
+      this.syncHost(false);
     }
   }
 
@@ -193,8 +180,22 @@ export class ViewportPanInput extends Disposable {
     } catch {
       // 捕获未建立（或已失效）时释放无副作用
     }
-    this.override = this.leftDown ? 'grabbing' : this.space ? 'grab' : null;
+    this.syncHost(false);
+  }
+
+  /** 统一派生平移覆盖光标 + 路由/拖拽插件/光标副作用 */
+  private syncHost(refreshDrag: boolean): void {
+    this.override = this.middle
+      ? 'grabbing'
+      : this.space
+        ? this.leftDown
+          ? 'grabbing'
+          : 'grab'
+        : this.leftDown
+          ? 'grabbing'
+          : null;
     this.syncRoutingPaused();
+    if (refreshDrag) this.host.refreshDragPlugin();
     this.host.refreshCursor();
   }
 
@@ -208,9 +209,6 @@ export class ViewportPanInput extends Disposable {
     this.spacePendingRelease = false;
     this.middle = null;
     this.leftDown = false;
-    this.override = null;
-    this.syncRoutingPaused();
-    this.host.refreshDragPlugin();
-    this.host.refreshCursor();
+    this.syncHost(true);
   }
 }

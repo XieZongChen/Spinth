@@ -332,12 +332,7 @@ export class ViewportService extends Disposable implements IViewportService {
 
   /** 光标单源：平移覆盖（grab/grabbing）优先，否则由当前模式决定 */
   private refreshCursor(): void {
-    const canvas = this.boardApp?.app?.canvas;
-    if (!canvas) return;
-    canvas.style.cursor =
-      this.panInput?.cursorOverride ??
-      ViewportService.CURSOR_STYLES[this.cursorMode$.value] ??
-      'default';
+    this.setHoverCursor(null);
   }
 
   /** 悬停态临时光标（连线手柄等 eventMode:none 对象，pixi 不接管 cursor）：
