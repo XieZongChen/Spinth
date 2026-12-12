@@ -134,9 +134,6 @@ export function ToolGhost() {
 
   const def = GHOST_TOOLS[cursorMode];
   const shapeType = toolOptions['shape']?.type ?? 'rect';
-  const shapeIcon = (SHAPE_TYPE_OPTIONS.find((o) => o.id === shapeType)?.icon ??
-    'shape') as IconName;
-  const icon = cursorMode === 'shape' ? shapeIcon : def?.icon;
   const hidden = (cursorMode === 'mind' || cursorMode === 'org') && suppressed;
   const isOutline = OUTLINE_MODES.has(cursorMode);
 
@@ -247,7 +244,7 @@ export function ToolGhost() {
         <div
           className={`flex h-8 w-8 items-center justify-center rounded-lg border border-edge bg-surface/70 ${def.tone}`}
         >
-          <Icon name={icon ?? def.icon} size={17} strokeWidth={2} />
+          <Icon name={def.icon} size={17} strokeWidth={2} />
         </div>
       )}
     </div>

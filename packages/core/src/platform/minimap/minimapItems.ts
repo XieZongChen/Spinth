@@ -3,8 +3,9 @@ import type { IDataEngineService, IMinimapItem, IVmEngineService } from '../../t
 const NEUTRAL = '#94a3b8';
 
 function colorOf(type: string, data: Record<string, unknown>): string {
-  if (typeof data.color === 'string' && data.color.startsWith('#')) return data.color;
+  // 空心形状在缩略图上不写主色，避免被误读成实心块
   if (type === 'SHAPE' && typeof data.fill === 'string' && data.fill === 'none') return NEUTRAL;
+  if (typeof data.color === 'string' && data.color.startsWith('#')) return data.color;
   return NEUTRAL;
 }
 

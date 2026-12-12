@@ -1,5 +1,5 @@
 import type * as Y from 'yjs';
-import { RECT_KEYS, createYRect, yRectSet, type IYRectEntry } from './yRect';
+import { RECT_KEYS, createYRect, type IYRectEntry } from './yRect';
 import type { IRect } from '../../common/geometry';
 
 /**
@@ -45,7 +45,7 @@ export class DataProcessor {
     });
   }
 
-  /** 更新扁平字段（几何走 updateRect） */
+  /** 更新扁平字段（几何键跳过） */
   update(patch: Record<string, unknown>, yData: Y.Map<unknown>): void {
     this.yDoc.transact(() => {
       for (const [k, v] of Object.entries(patch)) {
@@ -55,10 +55,6 @@ export class DataProcessor {
         }
       }
     });
-  }
-
-  updateRect(patch: Partial<IRect>, yRect: Y.Array<IYRectEntry>): void {
-    yRectSet(this.yDoc, yRect, patch);
   }
 
   /** yData.toJSON() → 摊平 rect 为 x/y/width/height（供 Model.toJSON 投影） */

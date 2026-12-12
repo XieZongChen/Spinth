@@ -73,7 +73,6 @@ function makeCtx(
     dragMove$: new Subject<void>(),
     getRefLine: () => refLine,
     onDragCommitted: () => {},
-    syncSelectionVm: () => {},
     gridSnapOn: () => gridOn,
   };
   return { ctx, refLine };

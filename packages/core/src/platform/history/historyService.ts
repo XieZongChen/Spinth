@@ -1,13 +1,7 @@
 import * as Y from 'yjs';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import type { IDataEngineService, IHistoryService } from '../../types';
-
-/** undo/redo 恢复的 widget（上层恢复 UI 用，如重新选中） */
-export interface IRestoredWidget {
-  id: string;
-  type: string;
-}
 
 /** 撤销栈深度告警阈值（步）：超过即 console.warn 提示刷新可释放内存 */
 const UNDO_STACK_WARN_DEPTH = 1000;
@@ -29,13 +23,9 @@ const UNDO_STACK_WARN_INTERVAL = 500;
  */
 export class HistoryService extends Disposable implements IHistoryService {
   private um: Y.UndoManager | null = null;
-  /** 污染事务标记：下一个 stack-item-added 若由它触发则截断 */
-  private poisonedDepth = 0;
 
   readonly canUndo$ = new BehaviorSubject(false);
   readonly canRedo$ = new BehaviorSubject(false);
-  /** undo/redo 涉及恢复的 widget */
-  readonly restoredWidgets$ = new Subject<IRestoredWidget[]>();
 
   constructor(private engine: IDataEngineService) {
     super();
@@ -104,48 +94,17 @@ export class HistoryService extends Disposable implements IHistoryService {
     }
   }
 
-  /** undo/redo 前后 widgets 差集（恢复 = 之前不在、之后出现）。
-   *  比 StackItem.insertions（不可迭代的 ID 二进制集合）简单且语义精确。 */
-  private collectRestored(before: Set<string>): IRestoredWidget[] {
-    const restored: IRestoredWidget[] = [];
-    for (const m of this.engine.yWidgets.toArray() as Y.Map<unknown>[]) {
-      const id = m.get('id');
-      const type = m.get('type');
-      if (typeof id === 'string' && typeof type === 'string' && !before.has(id)) {
-        restored.push({ id, type });
-      }
-    }
-    return restored;
-  }
-
-  private widgetIds(): Set<string> {
-    const ids = new Set<string>();
-    for (const m of this.engine.yWidgets.toArray() as Y.Map<unknown>[]) {
-      const id = m.get('id');
-      if (typeof id === 'string') ids.add(id);
-    }
-    return ids;
-  }
-
   private syncFlags(): void {
     this.canUndo$.next((this.um?.undoStack.length ?? 0) > 0);
     this.canRedo$.next((this.um?.redoStack.length ?? 0) > 0);
   }
 
   undo(): void {
-    if (!this.um) return;
-    const before = this.widgetIds();
-    this.um.undo();
-    const restored = this.collectRestored(before);
-    if (restored.length > 0) this.restoredWidgets$.next(restored);
+    this.um?.undo();
   }
 
   redo(): void {
-    if (!this.um) return;
-    const before = this.widgetIds();
-    this.um.redo();
-    const restored = this.collectRestored(before);
-    if (restored.length > 0) this.restoredWidgets$.next(restored);
+    this.um?.redo();
   }
 
   stopCapturing(): void {

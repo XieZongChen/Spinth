@@ -58,7 +58,6 @@ export class DbProvider extends Disposable {
    *  传输语义 = 盘上增量列表 → 全量快照（compactWorker.computeSnapshot 纯函数同款） */
   private snapshotCompute:
     ((updates: Array<Uint8Array | ArrayBuffer>) => Promise<Uint8Array>) | null = null;
-  private compactWorkerUsed = false;
   /** 只读标签（docs/02-data-and-storage/multi-tab-and-readonly.md）：拒绝一切文档写入——update 丢弃、flush/compaction/
    *  legacy 迁移写跳过；persistState$ 保持 saved（没有真实未落盘发生） */
   private readOnly = false;
@@ -274,7 +273,6 @@ export class DbProvider extends Disposable {
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const updates = await this.readAllUpdates();
       const snapshot = await compute(updates); // 失败上抛 → 退同步
-      this.compactWorkerUsed = true;
       const ok = await this.writeSnapshotIfUnchanged(updates, snapshot);
       if (ok) {
         this.pendingCount = 1;

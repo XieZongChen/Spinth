@@ -14,14 +14,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
-const WORKSPACE_ROOT_PKG = path.join(REPO_ROOT, 'package.json');
 
 /** 随产物分发的 workspace 包；@spinth/app 只做静态站点，不发 npm 但同样进 bundle。 */
 const WORKSPACE_PACKAGE_DIRS = ['packages/core', 'packages/react', 'packages/app'];
 
 const LICENSE_FILE = /^(licen[cs]e|copying|copyright|unlicense)(\.(md|txt|markdown|rst))?$/i;
 
-export function readJson(file) {
+function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
@@ -63,7 +62,7 @@ function resolveDependencyDir(fromDir, name) {
   return null;
 }
 
-export function normalizeSpdx(pkg) {
+function normalizeSpdx(pkg) {
   const raw = pkg.license ?? pkg.licenses ?? null;
   if (typeof raw === 'string') return raw.trim();
   if (Array.isArray(raw)) {
@@ -97,7 +96,7 @@ function readLicenseText(dir) {
   return readFileSync(path.join(dir, candidates[0]), 'utf8').replace(/\r\n/g, '\n').trim();
 }
 
-export function extractCopyright(text) {
+function extractCopyright(text) {
   if (!text) return [];
   // 只认带年份的署名行：MIT/OFL 正文里 "COPYRIGHT HOLDERS BE LIABLE"、
   // "Copyright Holder." 这类条款句也以 copyright 开头，混进来会污染清单。
@@ -206,12 +205,6 @@ export function collectInstalledPackages() {
   return found;
 }
 
-export function runtimeKey(pkg) {
-  return `${pkg.name}@${pkg.version}`;
-}
-
-const ROOT_META = readJson(WORKSPACE_ROOT_PKG);
-
 /** 生成 THIRD_PARTY_NOTICES.md 的内容（不含时间戳，保证 --check 可复现）。 */
 export function renderNotices() {
   const packages = collectRuntimeClosure();
@@ -292,5 +285,3 @@ function pickCanonicalText(list) {
   }
   return best;
 }
-
-export { ROOT_META };

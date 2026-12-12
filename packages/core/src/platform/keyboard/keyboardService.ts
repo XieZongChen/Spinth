@@ -68,13 +68,6 @@ export class KeyboardService extends Disposable {
     this.addDisposable(() => hotkeys.unbind());
   }
 
-  /** 程序化全量重绑（替换 defs 重挂；无用户改键 UI——docs/03-render-and-interaction/clipboard-and-shortcuts.md 口径） */
-  setShortcuts(defs: IShortcutDef[]): void {
-    this.defs = defs;
-    hotkeys.unbind();
-    this.bindAll();
-  }
-
   private bindAll(): void {
     const bind = (
       keys: string,

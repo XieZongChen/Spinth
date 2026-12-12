@@ -1,13 +1,5 @@
 import { token } from './platform/registry/serviceRegistry';
-import type {
-  IDataEngineService,
-  IEditingService,
-  IHistoryService,
-  ISelectorService,
-  ISequenceLookup,
-  IViewportService,
-  IVmEngineService,
-} from './types';
+import type { ISequenceLookup, IViewportService } from './types';
 import type { DataProcessor } from './platform/dataEngine/dataProcessor';
 import type { ITextRenderService } from './platform/textEngine/docDisplay';
 
@@ -16,12 +8,7 @@ import type { ITextRenderService } from './platform/textEngine/docDisplay';
  *  （docs/01-architecture/overview.md Step 7 三表合一）。 */
 export const Tokens = {
   ViewportService: token<IViewportService>('ViewportService'),
-  DataEngineService: token<IDataEngineService>('DataEngineService'),
-  VmEngineService: token<IVmEngineService>('VmEngineService'),
-  SelectorService: token<ISelectorService>('SelectorService'),
-  HistoryService: token<IHistoryService>('HistoryService'),
   TextRender: token<ITextRenderService>('TextRender'),
-  EditingService: token<IEditingService>('EditingService'),
 
   DataProcessor: token<DataProcessor>('DataProcessor'),
   /** 时序图 VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：组合根晚绑定注册门面，

@@ -212,8 +212,4 @@ export class ClipboardService extends Disposable {
       this.history.stopCapturing();
     }
   }
-
-  override dispose(): void {
-    super.dispose();
-  }
 }

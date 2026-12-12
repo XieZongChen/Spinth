@@ -55,7 +55,6 @@ export interface ISelectorDragContext {
   readonly dragMove$: Subject<void>;
   getRefLine(): RefLineService;
   onDragCommitted(ids: string[], dx: number, dy: number): void;
-  syncSelectionVm(): void;
   /** 网格吸附开关读取（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap 服务） */
   gridSnapOn(): boolean;
   /** 容器归属钩子（docs/04-widgets-and-diagrams/containers-and-frames.md/I6）：**在 commitDrag 的 transact

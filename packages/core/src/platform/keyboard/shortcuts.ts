@@ -1,8 +1,8 @@
 import type { CursorMode } from '../../types';
 
 /**
- * 声明式快捷键注册表（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：定义与实现分离；setShortcuts 支持程序化
- * 全量重绑（无用户改键 UI——docs/03-render-and-interaction/clipboard-and-shortcuts.md 口径）。
+ * 声明式快捷键注册表（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：定义与实现分离
+ *（无用户改键 UI，见同文档口径）。
  * keys 语法为 hotkeys-js 格式；description 面向未来的快捷键面板。
  */
 export interface IShortcutDef {

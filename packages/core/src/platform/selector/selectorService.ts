@@ -111,7 +111,6 @@ export class SelectorService extends Disposable implements ISelectorService {
       dragMove$: this.dragMove$,
       gridSnapOn: () => this.gridSnapOn(),
       getRefLine: () => this.getRefLine(),
-      syncSelectionVm: () => this.syncSelectionVm(),
       clonePreview: this.clonePreview,
       onCloneDragCommitted: (ids, dx, dy) => this.onCloneDragCommitted?.(ids, dx, dy),
       onDragCommitted: (ids, dx, dy) => this.onDragCommitted?.(ids, dx, dy),
@@ -330,7 +329,6 @@ export class SelectorService extends Disposable implements ISelectorService {
       // 未拖动（单击）= 与通用路径同款激活语义：**再点已选中的脑图节点 → 进编辑**
       if (
         result === 'click' &&
-        this.singleClickActivate &&
         !e.shiftKey &&
         !suppressClick && // 手势抑制同拦（与 dragState/final 分支统一；防御性——脑图无手柄）
         this.treeDragWasSelected
@@ -367,7 +365,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
   /** 单击已选中件的编辑激活（拖拽未起分支与常规收尾同判定）：shift/手势抑制/非单选不激活 */
   private maybeActivateOnClick(e: IPointerEventInfo, suppressClick: boolean): void {
-    if (!this.singleClickActivate || e.shiftKey || suppressClick) return;
+    if (e.shiftKey || suppressClick) return;
     if (this.selected$.value.length !== 1) return;
     const top = this.vmEngine.getVmByPoint(e.world)[0];
     if (top && this.selected$.value.includes(top.id)) {
@@ -380,7 +378,6 @@ export class SelectorService extends Disposable implements ISelectorService {
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
   /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset；selector 不直接写库） */
   onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
-  private singleClickActivate = true;
   private syncSelectionVm(): void {
     // 同步逻辑拆至 syncSelectionFrame（审查 400 行拆分，语义逐字搬移）
     syncSelectionFrame({

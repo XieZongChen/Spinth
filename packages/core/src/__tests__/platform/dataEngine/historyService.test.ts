@@ -1,10 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import type { IRestoredWidget } from '../../../platform/history/historyService';
 
 /**
- * undo 防护三路验证 + restoredWidgets$（docs/01-architecture/collaboration-boundary.md，决策：
+ * undo 防护三路验证（docs/01-architecture/collaboration-boundary.md，决策：
  * spinth 架构下假 op 被 origin 纪律 / remote 事务过滤 / 写前 diff 三层静态消解）。
  */
 
@@ -47,39 +46,6 @@ describe('HistoryService undo 防护（docs/01-architecture/collaboration-bounda
     svc.um.destroy();
     doc1.destroy();
     doc2.destroy();
-  });
-
-  it('restoredWidgets$：undo 删除时收集被恢复的 widget', async () => {
-    const doc = new Y.Doc();
-    const widgets = doc.getArray('widgets');
-    const um = new Y.UndoManager(widgets);
-    const restored: IRestoredWidget[][] = [];
-    // 与 HistoryService 相同的快照差集逻辑
-    const snapshotIds = (): Set<string> =>
-      new Set((widgets.toArray() as Y.Map<unknown>[]).map((m) => String(m.get('id'))));
-
-    // 创建 → 删除 → undo（恢复）
-    doc.transact(() =>
-      widgets.push([
-        new Y.Map([
-          ['id', 'w-undo'],
-          ['type', 'SHAPE'],
-        ]),
-      ]),
-    );
-    um.stopCapturing(); // 创建与删除是两个撤销单元（captureTimeout 默认 500ms 会合并）
-    doc.transact(() => widgets.delete(0, 1));
-    const before = snapshotIds();
-    um.undo();
-    const out: IRestoredWidget[] = (widgets.toArray() as Y.Map<unknown>[])
-      .filter((m) => !before.has(String(m.get('id'))))
-      .map((m) => ({ id: String(m.get('id')), type: String(m.get('type')) }));
-    restored.push(out);
-
-    expect(restored.length).toBeGreaterThan(0);
-    expect(restored[0]).toContainEqual({ id: 'w-undo', type: 'SHAPE' });
-    um.destroy();
-    doc.destroy();
   });
 });
 

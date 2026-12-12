@@ -84,15 +84,7 @@ export class AwarenessService extends Disposable {
     // 本地 server 的 awareness 快照已到达并触发过 'change'）——只等事件会
     // 漏掉全部已在线 peer，「后加入端初始 peers 为空」（docs/01-architecture/collaboration-boundary.md 已知遗留，
     //  定位：根因在客户端订阅时序而非 server 下发）。过滤自身与
-    // 无 userId 的状态（与服务端快照过滤同口径）
-    const seeded = new Map<number, IAwarenessState>();
-    for (const [id, st] of this.awareness.getStates()) {
-      if (id === this.awareness.clientID) continue;
-      const state = st as IAwarenessState | null;
-      if (state && state.userId) seeded.set(id, { ...state });
-    }
-    this.peers$.next(seeded);
-    // 种子快照：组合根在 engine.initialize（ws 连接发起）+ PIXI 异步初始化之后
+    // 无 userId 的状态（与服务端快照过滤同口径）。组合根在 engine.initialize（ws 连接发起）+ PIXI 异步初始化之后
     // 才构造本服务——server 的初始快照常在订阅挂上前到达（change 已错过）。
     // 全量遍历 getStates() 填充（曾误用空 diff 调 onChange 等于没种，实测）。
     this.seedFromStates();

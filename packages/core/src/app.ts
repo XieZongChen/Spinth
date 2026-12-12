@@ -38,8 +38,8 @@ import { ProjectFileService } from './platform/projectFile/projectFileService';
 import { StorageStatusService } from './platform/storage/storageStatusService';
 import { TreeService } from './widgets/tree/service/treeService';
 import { ContextMenuService } from './platform/contextMenu/contextMenuService';
-import { AwarenessService } from './platform/awareness/awarenessService';
-import { AwarenessVm } from './platform/awareness/awarenessVm';
+import type { AwarenessService } from './platform/awareness/awarenessService';
+import type { AwarenessVm } from './platform/awareness/awarenessVm';
 import { NetworkService } from './platform/network/networkService';
 import { TextRenderService } from './platform/textEngine/textRenderService';
 import { SpatialIndex } from './platform/spatial/spatialIndex';
@@ -79,7 +79,6 @@ import type {
   IVmEngineService,
   IFrameLookup,
 } from './types';
-import type { TreeOrientation } from './types/tree';
 
 /**
  * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
@@ -295,14 +294,6 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
 
   pasteStyleToSelected(): boolean {
     return this.styleBrush?.pasteStyleToSelected() ?? false;
-  }
-
-  override toggleTreeCollapse(): void {
-    this.commands.toggleTreeCollapse();
-  }
-
-  override setTreeOrientation(o: TreeOrientation): void {
-    this.commands.setTreeOrientation(o);
   }
 
   /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts

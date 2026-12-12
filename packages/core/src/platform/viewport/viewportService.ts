@@ -395,7 +395,6 @@ export class ViewportService extends Disposable implements IViewportService {
   override dispose(): void {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
-    this.panInput?.dispose();
     this.boardApp?.dispose();
     super.dispose();
   }

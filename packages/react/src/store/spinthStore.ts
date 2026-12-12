@@ -36,7 +36,6 @@ export interface SpinthUiState {
   pageScale: number;
   /** 可视世界坐标矩形（vpBounds$ 镜像；DotGrid 定位用） */
   vpBounds: { x: number; y: number; width: number; height: number } | null;
-  isOnline: boolean;
   editable: boolean;
 
   selectedCount: number;
@@ -84,7 +83,6 @@ export const useSpinthStore = create<SpinthUiState>(() => ({
   treeKind: 'mind',
   pageScale: 1,
   vpBounds: null,
-  isOnline: true,
   editable: true,
   selectedCount: 0,
   canUndo: false,
