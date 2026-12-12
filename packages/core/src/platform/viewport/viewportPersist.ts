@@ -1,5 +1,6 @@
 import { skip, type Subscription } from 'rxjs';
 import type { IDataEngineService, IViewportService, IVmEngineService } from '../../types';
+import { findLargestContentBounds, hasVisibleContent } from './viewportContentFocus';
 import { MAX_SCALE, MIN_SCALE } from './viewportZoom';
 
 export const VIEWPORT_STORAGE_PREFIX = 'spinth:vp:';
@@ -95,7 +96,7 @@ export interface IAttachViewportPersistOptions {
   docId: string;
   viewport: Pick<
     IViewportService,
-    'vpBounds$' | 'vpScale$' | 'getPageBounds' | 'setView' | 'zoomToFit'
+    'vpBounds$' | 'vpScale$' | 'getPageBounds' | 'setView' | 'fitBounds' | 'zoomToFit'
   >;
   engine: Pick<IDataEngineService, 'onModelCreated$' | 'onModelRemoved$'>;
   vmEngine: Pick<IVmEngineService, 'getAllVms'>;
@@ -173,19 +174,30 @@ export function attachViewportPersistence(opts: IAttachViewportPersistOptions): 
     }, SAVE_DEBOUNCE_MS);
   };
 
-  // 1. 启动恢复：先刷完恢复件首帧渲染再算包围盒，避免 zoomToFit 读到空 bounds
+  // 1. 启动恢复：先刷完恢复件首帧渲染再算包围盒，避免读到空 bounds；
+  //    若恢复后的视口内没有任何画布内容（或尚无记录），自动定位并居中最大内容簇。
   const initialVms = vmEngine.getAllVms();
   const initialCount = initialVms.length;
   if (initialCount > 0) {
     for (const vm of initialVms) vm.flushUpdate();
+    const rects = initialVms.map((vm) => vm.getBounds());
+    const focusLargestOrFit = (): void => {
+      const target = findLargestContentBounds(rects);
+      if (target) viewport.fitBounds(target, 100, true);
+      else viewport.zoomToFit(100, true);
+      const centered = captureCurrentView();
+      if (centered) writeSavedViewport(storage, docId, centered);
+    };
     const saved = readSavedViewport(storage, docId);
     if (saved) {
       viewport.setView(saved.cx, saved.cy, saved.scale);
-      lastView = saved;
+      if (rects.length > 0 && !hasVisibleContent(rects, viewport.getPageBounds())) {
+        focusLargestOrFit();
+      } else {
+        lastView = saved;
+      }
     } else {
-      viewport.zoomToFit(100, true);
-      const centered = captureCurrentView();
-      if (centered) writeSavedViewport(storage, docId, centered);
+      focusLargestOrFit();
     }
   } else {
     clearSavedViewport(storage, docId);

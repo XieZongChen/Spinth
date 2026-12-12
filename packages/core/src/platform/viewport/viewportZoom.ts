@@ -1,5 +1,6 @@
 import { Container, Point } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
+import type { IRect } from '../../common/geometry';
 
 export const MIN_SCALE = 0.05;
 export const MAX_SCALE = 4;
@@ -99,7 +100,11 @@ export class ViewportZoom {
       this.setPageScale(1, undefined, immediate);
       return;
     }
-    const b = this.host.widgetLayer.getLocalBounds();
+    this.fitBounds(this.host.widgetLayer.getLocalBounds(), padding, immediate);
+  }
+
+  /** 自适应居中指定世界包围盒（宽高取小，钳制至 [MIN_SCALE, 1]） */
+  fitBounds(b: IRect, padding = 100, immediate = false): void {
     if (
       !Number.isFinite(b.x) ||
       !Number.isFinite(b.y) ||

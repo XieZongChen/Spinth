@@ -369,6 +369,9 @@ export class ViewportService extends Disposable implements IViewportService {
   zoomToFit(padding = 100, immediate = false): void {
     this.zoom.zoomToFit(padding, immediate);
   }
+  fitBounds(bounds: IRect, padding = 100, immediate = false): void {
+    this.zoom.fitBounds(bounds, padding, immediate);
+  }
   setView(centerX: number, centerY: number, scale: number): void {
     this.zoom.setView(centerX, centerY, scale);
   }

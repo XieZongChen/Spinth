@@ -25,19 +25,26 @@ function makeStorage(): IViewportStorage & { map: Map<string, string> } {
   };
 }
 
-function makeHarness(initialModels: number) {
+function makeHarness(initialModels: number | IRect[]) {
   const vpBounds$ = new BehaviorSubject<IRect>({ x: 0, y: 0, width: 1440, height: 900 });
   const vpScale$ = new BehaviorSubject<number>(1);
   const onModelCreated$ = new Subject<IBaseModel<IWidgetData>>();
   const onModelRemoved$ = new Subject<string[]>();
   const flushUpdate = vi.fn();
-  let modelCount = initialModels;
+  const defaultRect: IRect = { x: 400, y: 200, width: 180, height: 140 };
+  let rects: IRect[] = Array.isArray(initialModels)
+    ? [...initialModels]
+    : Array.from({ length: initialModels }, () => ({ ...defaultRect }));
 
   const setView = vi.fn((cx: number, cy: number, scale: number) => {
     const w = 1440 / scale;
     const h = 900 / scale;
     vpScale$.next(scale);
     vpBounds$.next({ x: cx - w / 2, y: cy - h / 2, width: w, height: h });
+  });
+
+  const fitBounds = vi.fn((b: IRect, _padding = 100, _immediate = false) => {
+    setView(b.x + b.width / 2, b.y + b.height / 2, 1);
   });
 
   const zoomToFit = vi.fn((_padding = 100, _immediate = false) => {
@@ -49,6 +56,7 @@ function makeHarness(initialModels: number) {
     vpScale$,
     getPageBounds: () => vpBounds$.value,
     setView,
+    fitBounds,
     zoomToFit,
   };
   const engine = {
@@ -57,7 +65,13 @@ function makeHarness(initialModels: number) {
   };
   const vmEngine = {
     getAllVms: () =>
-      Array.from({ length: modelCount }, () => ({ flushUpdate }) as unknown as IBaseWidgetVm),
+      rects.map(
+        (r) =>
+          ({
+            flushUpdate,
+            getBounds: () => r,
+          }) as unknown as IBaseWidgetVm,
+      ),
   };
 
   let pageHideListener: (() => void) | null = null;
@@ -77,9 +91,10 @@ function makeHarness(initialModels: number) {
     win,
     flushUpdate,
     setView,
+    fitBounds,
     zoomToFit,
     setModelCount(n: number) {
-      modelCount = n;
+      rects = Array.from({ length: n }, () => ({ ...defaultRect }));
     },
     triggerPageHide() {
       pageHideListener?.();
@@ -92,7 +107,7 @@ afterEach(() => {
 });
 
 describe('viewportPersist 启动恢复与运行期持久化', () => {
-  it('非空画布无保存记录时立即 zoomToFit 居中并落盘，先刷 VM 首帧', () => {
+  it('非空画布无保存记录时立即居中最大内容簇并落盘，先刷 VM 首帧', () => {
     const storage = makeStorage();
     const h = makeHarness(3);
     const sub = attachViewportPersistence({
@@ -105,12 +120,16 @@ describe('viewportPersist 启动恢复与运行期持久化', () => {
     });
 
     expect(h.flushUpdate).toHaveBeenCalledTimes(3);
-    expect(h.zoomToFit).toHaveBeenCalledWith(100, true);
+    expect(h.fitBounds).toHaveBeenCalledWith(
+      { x: 400, y: 200, width: 180, height: 140 },
+      100,
+      true,
+    );
     expect(readSavedViewport(storage, 'doc-center')).toEqual({ cx: 490, cy: 270, scale: 1 });
     sub.dispose();
   });
 
-  it('非空画布存在合法记录时直接恢复中心与缩放，不触发 zoomToFit', () => {
+  it('非空画布存在合法记录且视口内有内容时直接恢复中心与缩放，不触发自动居中', () => {
     const storage = makeStorage();
     writeSavedViewport(storage, 'doc-saved', { cx: 610, cy: 320, scale: 1.5 });
     const h = makeHarness(2);
@@ -123,8 +142,31 @@ describe('viewportPersist 启动恢复与运行期持久化', () => {
       win: h.win,
     });
 
+    expect(h.fitBounds).not.toHaveBeenCalled();
     expect(h.zoomToFit).not.toHaveBeenCalled();
     expect(h.setView).toHaveBeenCalledWith(610, 320, 1.5);
+    sub.dispose();
+  });
+
+  it('刷新恢复后视口里没有任何内容时，自动定位并居中面积最大的画布内容', () => {
+    const storage = makeStorage();
+    // 上次停在空旷区 (9000, 9000)
+    writeSavedViewport(storage, 'doc-void', { cx: 9000, cy: 9000, scale: 1 });
+    const small = { x: 100, y: 100, width: 120, height: 80 };
+    const large = { x: 2000, y: 1500, width: 600, height: 400 };
+    const h = makeHarness([small, large]);
+    const sub = attachViewportPersistence({
+      docId: 'doc-void',
+      viewport: h.viewport,
+      engine: h.engine,
+      vmEngine: h.vmEngine,
+      storage,
+      win: h.win,
+    });
+
+    expect(h.setView).toHaveBeenCalledWith(9000, 9000, 1);
+    expect(h.fitBounds).toHaveBeenCalledWith(large, 100, true);
+    expect(readSavedViewport(storage, 'doc-void')).toEqual({ cx: 2300, cy: 1700, scale: 1 });
     sub.dispose();
   });
 
@@ -195,7 +237,11 @@ describe('viewportPersist 启动恢复与运行期持久化', () => {
       storage,
       win: h.win,
     });
-    expect(h.zoomToFit).toHaveBeenCalledWith(100, true);
+    expect(h.fitBounds).toHaveBeenCalledWith(
+      { x: 400, y: 200, width: 180, height: 140 },
+      100,
+      true,
+    );
     sub.dispose();
   });
 });

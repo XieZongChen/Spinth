@@ -107,6 +107,8 @@ export interface IViewportService {
   zoomOut(): void;
   /** 自适应居中全部内容；immediate=true 跳过 200ms 动画并同步刷新状态流（启动首帧居中用） */
   zoomToFit(padding?: number, immediate?: boolean): void;
+  /** 自适应居中指定世界包围盒（刷新后视口空置时定位到最大内容簇用） */
+  fitBounds(bounds: IRect, padding?: number, immediate?: boolean): void;
   /** 立即把视口中心与缩放设置到指定世界坐标/倍率并同步刷新状态流（刷新恢复视口用） */
   setView(centerX: number, centerY: number, scale: number): void;
   /** 小地图漫游：立即把视口中心移到世界坐标（只读允许，与抓手平移同语义） */

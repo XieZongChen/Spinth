@@ -164,11 +164,24 @@ test('刷新画布保持内容居中（恢复视口 + 无记录首次打开自�
   expect(afterReload.dx).toBeLessThan(60);
   expect(afterReload.dy).toBeLessThan(60);
 
-  // 2. 清除本地视口记录再刷新（模拟存量旧画布 / 导入新画布首次打开）：自动 zoomToFit 居中
+  // 2. 清除本地视口记录再刷新（模拟存量旧画布 / 导入新画布首次打开）：自动居中
   await page.evaluate((docId) => localStorage.removeItem('spinth:vp:' + docId), id);
   await page.reload();
   await waitForSynced(page);
   const afterFallback = await contentCenterDelta();
   expect(afterFallback.dx).toBeLessThan(60);
   expect(afterFallback.dy).toBeLessThan(60);
+
+  // 3. 把视口拖到远离全部内容的空白区 (9000, 9000) 后刷新：发现视口里没东西，自动定位到最大内容并居中
+  await page.evaluate(() => {
+    (
+      window as unknown as { __spinth: { panToWorld(x: number, y: number): void } }
+    ).__spinth.panToWorld(9000, 9000);
+  });
+  await page.waitForTimeout(250);
+  await page.reload();
+  await waitForSynced(page);
+  const afterVoidReload = await contentCenterDelta();
+  expect(afterVoidReload.dx).toBeLessThan(60);
+  expect(afterVoidReload.dy).toBeLessThan(60);
 });
