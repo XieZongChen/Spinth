@@ -4,10 +4,7 @@
  * 仓库卫生检查（AGENTS: 文档迭代与仓库卫生）。
  *
  * 入口只负责编排；规则与扫描器在 scripts/lib/hygiene/：
- * - fileRules：路径/隐私/文档历史规则
- * - rules/commentRanges：日期与测试标题规则、注释范围
- * - dateRule/testTitleRule：两个扫描器
- * - localRules：.hygiene.local.json
+ * - scanners：路径/隐私/文档历史规则、注释范围、三个扫描器、本地规则
  * - selfTest：每次运行先自检
  *
  * 用法：node scripts/check-hygiene.mjs [--staged]
@@ -18,16 +15,17 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  commentRanges,
+  countCommentProcessTraces,
+  countTestTitleTraces,
+  countTraceDates,
   deniedPaths,
   docsRules,
   FILE_EXEMPTIONS,
   genericRules,
   isCacheScratch,
-} from './lib/hygiene/fileRules.mjs';
-import { countTraceDates } from './lib/hygiene/dateRule.mjs';
-import { countTestTitleTraces } from './lib/hygiene/testTitleRule.mjs';
-import { countCommentProcessTraces } from './lib/hygiene/processRule.mjs';
-import { loadLocalRules } from './lib/hygiene/localRules.mjs';
+  loadLocalRules,
+} from './lib/hygiene/scanners.mjs';
 import { runSelfTest } from './lib/hygiene/selfTest.mjs';
 
 const ROOT = process.cwd();
@@ -115,9 +113,12 @@ function main() {
     }
     const text = readText(file);
     if (text === null) continue;
-    for (const hit of countTraceDates(file, text)) traceFindings.push({ file, ...hit });
+    // 每个文件只算一次注释范围（日期扫描与过程扫描共用）
+    const ranges = commentRanges(file, text);
+    for (const hit of countTraceDates(file, text, ranges)) traceFindings.push({ file, ...hit });
     for (const hit of countTestTitleTraces(file, text)) titleFindings.push({ file, ...hit });
-    for (const hit of countCommentProcessTraces(file, text)) processFindings.push({ file, ...hit });
+    for (const hit of countCommentProcessTraces(file, text, ranges))
+      processFindings.push({ file, ...hit });
     const isDoc = file.startsWith('docs/') || file === 'AGENTS.md';
     const scopedRules = localScopedRules
       .filter((s) => file.startsWith(s.prefix))

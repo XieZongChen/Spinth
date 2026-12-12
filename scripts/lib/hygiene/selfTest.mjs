@@ -1,8 +1,10 @@
 /* global process, console */
-import { countTraceDates } from './dateRule.mjs';
-import { countTestTitleTraces } from './testTitleRule.mjs';
-import { countCommentProcessTraces } from './processRule.mjs';
-import { isCacheScratch } from './fileRules.mjs';
+import {
+  countCommentProcessTraces,
+  countTestTitleTraces,
+  countTraceDates,
+  isCacheScratch,
+} from './scanners.mjs';
 
 /** 每次运行先自检：正/负夹具，防止规则被静默改坏 */
 export function runSelfTest() {

@@ -3,6 +3,8 @@
  * 只读镜像（spinthStore）+ 命令（spinthCommands）+ DOM UI 组件。
  */
 
+import { lazyUi } from './components/lazyUi';
+
 export { useSpinthStore, type SpinthUiState } from './store/spinthStore';
 export { spinthCommands, bindBoard, unbindBoard } from './store/commands';
 export { connectBoard } from './store/bridge';
@@ -42,14 +44,24 @@ export type { TemplateId } from '@spinth/core';
 export { UI_CHROME_ATTR } from '@spinth/core';
 export { Board } from './components/Board';
 export { Toolbar } from './components/Toolbar';
-export { HistoryControl } from './components/HistoryControlLazy';
+export const HistoryControl = lazyUi(() =>
+  import('./components/HistoryControl').then((m) => ({ default: m.HistoryControl })),
+);
 export { ToolFlyout } from './components/ToolFlyout';
 export { ZoomControl } from './components/ZoomControl';
 export { ContextMenu } from './components/ContextMenu';
-export { ActionBar } from './components/ActionBarLazy';
-export { TreeAddButtons } from './components/TreeAddButtonsLazy';
-export { ToolGhost } from './components/ToolGhostLazy';
-export { OfflineBar } from './components/OfflineBarLazy';
+export const ActionBar = lazyUi(() =>
+  import('./components/ActionBar').then((m) => ({ default: m.ActionBar })),
+);
+export const TreeAddButtons = lazyUi(() =>
+  import('./components/TreeAddButtons').then((m) => ({ default: m.TreeAddButtons })),
+);
+export const ToolGhost = lazyUi(() =>
+  import('./components/ToolGhost').then((m) => ({ default: m.ToolGhost })),
+);
+export const OfflineBar = lazyUi(() =>
+  import('./components/OfflineBar').then((m) => ({ default: m.OfflineBar })),
+);
 export { ErrorBoundary } from './components/ErrorBoundary';
 export { ErrorState, type IErrorStateProps } from './components/ErrorState';
 export { Announcer } from './components/Announcer';
