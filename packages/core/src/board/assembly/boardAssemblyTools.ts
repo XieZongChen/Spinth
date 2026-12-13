@@ -226,6 +226,15 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     frame: sdk.frame,
   });
   sdk.sequence.initialize();
+  // 并行生命线浮层（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9）：编辑/缩放/拖拽期隐显，
+  // 手势插在容器泳道浮层之后、连线（激活条/端点）与容器命中之前
+  sdk.sequence.lifelineOverlayBusyProbe = () =>
+    Boolean(sdk.lifeline?.editingLabelId || sdk.rectEditor?.isResizing || sdk.selector?.isDragging);
+  sdk.rectEditor?.resizeMove$.subscribe(() => sdk.sequence?.refreshLifelineOverlay());
+  sdk.editingService?.session$.subscribe(() => sdk.sequence?.refreshLifelineOverlay());
+  const innerLineGestureHook = sdk.selector!.lineGestureHook ?? (() => false);
+  sdk.selector!.lineGestureHook = (world) =>
+    (sdk.sequence?.handleLifelineGestureDown(world) ?? false) || innerLineGestureHook(world);
   // 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子。selector /
   // layer（交互装配）/ clipboard（上方）的惰性 getter 与命令宿主的 cascade 都在调用时
   // 才读它——这里合成晚于它们的构造，但早于任何用户操作

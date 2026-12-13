@@ -41,6 +41,16 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     ctx.treeService?.setOrientation(ids[0]!, patch.treeOrientation);
     return;
   }
+  // 时序图快捷动作（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9/§3.10）：ActionBar 动作项 id
+  // 复用 updateSelectedStyle 通道，分流到 SequenceService（reroute-auto / parentId 同款先例）
+  if (patch.addParallelLifeline === true || patch.createReturnMessage === true) {
+    const id = ids[0];
+    if (ids.length === 1 && id) {
+      if (patch.addParallelLifeline === true) ctx.sequence?.addParallelLifeline(id);
+      else ctx.sequence?.createReturnMessage(id);
+    }
+    return;
+  }
   // 容器归属清父（docs/04-widgets-and-diagrams/containers-and-frames.md）：右键「移出容器」经通用样式
   // 通道分流到 FrameService——I5 归属写唯一入口（同 treeCollapsed 分流先例）
   if ('parentId' in patch && patch.parentId === undefined) {

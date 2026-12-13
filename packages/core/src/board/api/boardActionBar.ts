@@ -28,6 +28,7 @@ import {
 import { darkenHex, numToHex } from '../../common/color';
 import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { lineActionBarItems } from '../../widgets/line/lineActionBar';
+import { axisMessageKind } from '../../widgets/line/anchor/lineAxisMessage';
 import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
 import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
 import { buildMultiSelectItems } from './multiSelectActionBar';
@@ -166,10 +167,21 @@ function buildBaseActionBarSchema(
       // 生命线：头部样式一项（docs/04-widgets-and-diagrams/sequence-diagram.md）——items 在
       // widgets/sequence/lifelineActionBar
       return { type: vm.type, items: lifelineActionBarItems(data) };
-    case 'LINE':
-      // 连线样式项——items 拆至 widgets/line/lineActionBar（时序图：
-      // boardActionBar 已 382 行，文字位置项与生命线头部样式项同批加入）
-      return { type: vm.type, items: lineActionBarItems(data) };
+    case 'LINE': {
+      // 连线样式项——items 拆至 widgets/line/lineActionBar（时序图：文字位置项与生命线
+      // 头部样式项同批加入）。水平消息判定用 vmEngine 的轴查询现算（不新增 host 依赖）：
+      // 只有「两端锚在两个不同轴宿主、非 pinned 的直线」才出「生成返回消息」
+      const axisMessage = axisMessageKind(
+        {
+          lineType: String(data.lineType ?? 'STRAIGHT'),
+          pinned: data.pinned === true,
+          startNodeId: typeof data.startNodeId === 'string' ? data.startNodeId : null,
+          endNodeId: typeof data.endNodeId === 'string' ? data.endNodeId : null,
+        },
+        (id) => host.vmEngine?.getVmById(id)?.getAxisAnchor?.() ?? null,
+      );
+      return { type: vm.type, items: lineActionBarItems(data, { axisMessage }) };
+    }
     case 'COMPARTMENT':
       return { type: vm.type, items: compartmentActionBarItems(data) };
     case 'PEN':

@@ -80,7 +80,10 @@ const ALIGN_ACTIONS: Record<string, () => void> = {
 
 /** 纯动作按钮（kind 'action'）：点击即执行、无状态无面板；disabled 出禁用态（tooltip 仍可达——wrapper span 承接 hover） */
 function ActionControl({ item }: { item: IActionBarSchema['items'][number] }) {
-  const run = ALIGN_ACTIONS[item.id];
+  // 对齐族走本地命令表；其余语义动作（如时序图「添加并行生命线」「生成返回消息」）
+  // 统一经 updateSelectedStyle 通道由 core styleCommands 分流
+  const run =
+    ALIGN_ACTIONS[item.id] ?? (() => spinthCommands.updateSelectedStyle({ [item.id]: true }));
   return (
     <Tooltip label={item.label}>
       <button

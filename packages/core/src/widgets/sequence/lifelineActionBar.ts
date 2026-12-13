@@ -24,5 +24,14 @@ export function lifelineActionBarItems(data: Record<string, unknown>): IActionBa
       value: data.head === 'actor' ? 'actor' : 'box',
       options: LIFELINE_HEAD_OPTIONS,
     },
+    {
+      // 动作项（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9）：id 经 styleCommands 分流到
+      // SequenceService，不走通用样式写
+      id: 'addParallelLifeline',
+      group: 'action',
+      kind: 'action',
+      label: '添加并行生命线',
+      icon: 'add',
+    },
   ];
 }

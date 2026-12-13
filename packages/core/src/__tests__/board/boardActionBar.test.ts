@@ -11,6 +11,8 @@ import { buildActionBarSchema } from '../../board/api/boardActionBar';
 function makeHost(opts: {
   selected: string[];
   vm?: { id: string; type: string } | null;
+  /** 额外 VM（轴查询等跨件判定用：id → vm） */
+  vms?: Record<string, { id: string; type: string; getAxisAnchor?: () => unknown }>;
   data?: Record<string, unknown>;
   groupState?: { id: 'group' | 'ungroup'; disabled: boolean };
   mindNodeFocused?: boolean;
@@ -22,7 +24,9 @@ function makeHost(opts: {
   const vm = opts.vm ?? null;
   return {
     selector: { selected$: new BehaviorSubject<string[]>(opts.selected) },
-    vmEngine: { getVmById: (id: string) => (vm && id === vm.id ? vm : undefined) },
+    vmEngine: {
+      getVmById: (id: string) => opts.vms?.[id] ?? (vm && id === vm.id ? vm : undefined),
+    },
     engine: {
       getModelById: (id: string) =>
         vm && id === vm.id ? { toJSON: () => opts.data ?? {} } : undefined,
@@ -348,13 +352,13 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(entity?.items.map((i) => i.id)).toEqual(['variant', 'color', 'borderColor']);
   });
 
-  it('LIFELINE：「头部样式」一项（矩形 / 小人），缺省值 box、当前值如实；ACTIVATION 仍是空栏', () => {
+  it('LIFELINE：「头部样式」+「添加并行生命线」动作项；ACTIVATION 仍是空栏', () => {
     const s = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'LIFELINE' }, data: { label: '用户' } }),
       () => 0,
     );
     expect(s?.type).toBe('LIFELINE');
-    expect(s?.items).toHaveLength(1);
+    expect(s?.items).toHaveLength(2);
     expect(s?.items[0]).toMatchObject({
       id: 'head',
       kind: 'popover',
@@ -365,6 +369,12 @@ describe('buildActionBarSchema 单选分支', () => {
       ['box', '矩形'],
       ['actor', '小人'],
     ]);
+    // 一键并行生命线（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9）
+    expect(s?.items[1]).toMatchObject({
+      id: 'addParallelLifeline',
+      kind: 'action',
+      label: '添加并行生命线',
+    });
     const actor = buildActionBarSchema(
       makeHost({
         selected: ['w1'],
@@ -379,6 +389,54 @@ describe('buildActionBarSchema 单选分支', () => {
       () => 0,
     );
     expect(bar?.items).toEqual([]);
+  });
+
+  it('LINE 水平消息：出「生成返回消息」动作项；虚线返回 / 折线不出', () => {
+    const axis = { x: 160, top: 136, bottom: 620 };
+    const vms = {
+      L1: { id: 'L1', type: 'LINE' },
+      a: { id: 'a', type: 'LIFELINE', getAxisAnchor: () => axis },
+      b: { id: 'b', type: 'LIFELINE', getAxisAnchor: () => ({ ...axis, x: 460 }) },
+    };
+    const horizontal = buildActionBarSchema(
+      makeHost({
+        selected: ['L1'],
+        vm: { id: 'L1', type: 'LINE' },
+        vms,
+        data: { lineType: 'STRAIGHT', startNodeId: 'a', endNodeId: 'b', pinned: false },
+      }),
+      () => 0,
+    );
+    const action = horizontal?.items.find((i) => i.id === 'createReturnMessage');
+    expect(action).toMatchObject({ kind: 'action', label: '生成返回消息' });
+    // 虚线返回消息不再提供（避免返回的返回）
+    const dashed = buildActionBarSchema(
+      makeHost({
+        selected: ['L1'],
+        vm: { id: 'L1', type: 'LINE' },
+        vms,
+        data: {
+          lineType: 'STRAIGHT',
+          startNodeId: 'a',
+          endNodeId: 'b',
+          pinned: false,
+          dashed: true,
+        },
+      }),
+      () => 0,
+    );
+    expect(dashed?.items.some((i) => i.id === 'createReturnMessage')).toBe(false);
+    // 折线 / pinned 直线不是水平消息
+    const elbow = buildActionBarSchema(
+      makeHost({
+        selected: ['L1'],
+        vm: { id: 'L1', type: 'LINE' },
+        vms,
+        data: { lineType: 'ELBOWED', startNodeId: 'a', endNodeId: 'b' },
+      }),
+      () => 0,
+    );
+    expect(elbow?.items.some((i) => i.id === 'createReturnMessage')).toBe(false);
   });
 
   it('PEN：笔宽 + 颜色两项；STICKY：便签色 + 全套排版；TEXT：仅排版四项', () => {

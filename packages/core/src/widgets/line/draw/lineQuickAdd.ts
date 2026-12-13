@@ -278,8 +278,6 @@ export class LineQuickAdd extends Disposable {
       points: plan.route.map((p) => [r2(p.x), r2(p.y)] as [number, number]),
       endNodeId: node.id,
       endJoin: plan.endJoin,
-      // 智能流型（新件继承源 parentId ⇒ 恒同池 = 顺序流；显式写回保证与落定一致）
-      ...(this.smartFlowPatch(s.nodeId, node.id) ?? {}),
     } as never);
     this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
     queueMicrotask(() => this.history.stopCapturing()); // 延后一拍——见 connect 分支注释
@@ -305,21 +303,18 @@ export class LineQuickAdd extends Disposable {
     this.sessionId = null;
     this.session.endSession();
     this.quickAddConnectedShape(id);
-    this.revealSelection();
+    // 视口边缘跟随：新选中件（新件或连线）越界时最小屏幕位移
+    const landed = this.selector.selected$.value;
+    const bounds = landed.length === 1 ? this.vmEngine.getVmById(landed[0]!)?.getBounds() : null;
+    if (bounds) {
+      const delta = revealPanDelta(
+        bounds,
+        (p) => this.viewport.toScreen(p),
+        this.viewport.getClientSize(),
+      );
+      if (delta.dx || delta.dy) this.viewport.panBy(delta.dx, delta.dy);
+    }
     return true;
-  }
-
-  /** 落定后把新选中件带入视口（键盘连续生长时的边缘跟随；已可见则零平移） */
-  private revealSelection(): void {
-    const sel = this.selector.selected$.value;
-    const bounds = sel.length === 1 ? this.vmEngine.getVmById(sel[0]!)?.getBounds() : null;
-    if (!bounds) return;
-    const delta = revealPanDelta(
-      bounds,
-      (p) => this.viewport.toScreen(p),
-      this.viewport.getClientSize(),
-    );
-    if (delta.dx || delta.dy) this.viewport.panBy(delta.dx, delta.dy);
   }
 
   /** BPMN 智能流型补丁（同池顺序流 / 跨池消息流；非 BPMN 场景 null） */

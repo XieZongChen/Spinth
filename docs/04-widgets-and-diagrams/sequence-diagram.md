@@ -60,3 +60,19 @@ UML 时序图采用**图元套件架构**（不建封闭式语义布局控件）
 - 工具坞提供单一入口「**时序图 (Q)**」（`CursorMode: 'sequence'`），`SequenceService` 为唯一指针注册者，二级菜单按三组组织：**图元**（生命线 / 激活条 / 分隔线）、**消息**（同步 / 异步 / 返回）、**片段**（`alt / opt / loop / par`）。
 - 激活条创建须按下在生命线轴段内（距轴底不足 `16px` 不建），拖拽定高、单击默认向下 `80px`（不量化网格）。
 - 切离 `'sequence'` 模式或切换非片段种类时，按自身预设引用安全清空 `FrameService.createPreset`，不污染容器、UML 或 BPMN 工具。
+
+### 3.9 并行生命线快捷创建
+
+单选未锁生命线时，画布内浮层在头框右侧 `12` 屏幕 px 处显示圆形 `+`（半径 `10` 屏幕 px；`optionLayer` 上 `eventMode:'none'` 图形，指针经 selector 手势 hook 转发，与容器泳道浮层同范式）；ActionBar 同步提供「添加并行生命线」动作项。
+
+创建规则：新生命线 `y / width / height / head` 与源完全一致（等高同头），`x` 默认 `源 x + max(宽 + 60, 180)`，与右侧纵向重叠的生命线逐个让到「其右缘 + 180」保证零重叠；`label: 'Participant'`。单事务 + `stopCapturing`，创建后选中并自动进入头部 `plain` 标签编辑（直接打字、Enter 提交）。
+
+浮层模块按需动态加载（首次进入时序图工具或首次选中生命线时 `import`），不计入首屏 JS 预算；加载失败时降级为「只有 ActionBar 动作」。
+
+### 3.10 返回消息一键生成
+
+选中水平消息（`axisMessageKind === 'horizontal'`：`STRAIGHT`、非 `pinned`、两端锚定在不同轴宿主）且非虚线时，ActionBar 提供「生成返回消息」动作项。
+
+反向创建一条虚线消息：`startNodeId = 源.endNodeId`、`endNodeId = 源.startNodeId`，`dashed: true`、`startArrow: 'none'`、`endArrow: 'arrow'`、`lineType: 'STRAIGHT'`、`textSide: 'above'`，`startPort / endPort` 取 4 位小数，两端点经 `nodeAnchorPoint` 单源（激活条让位同源）。
+
+高度 `yRet = min(y0 + 36, min(两端轴底) - 4)`；剩余空间不足 `20px` 时，同一事务内把不足端生命线高度 `+48`，经 `rewirePortsAfterResize` 按旧锚点高度重写既有消息端口并重路由——既有消息的世界高度不漂移；整体单事务 + `stopCapturing` + 选中新消息。

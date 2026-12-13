@@ -90,3 +90,45 @@ export function constrainActivationResize(start: IRect, next: IRect, dir: Resize
     height,
   };
 }
+
+// —— 快捷创建（docs/04-widgets-and-diagrams/sequence-diagram.md §3）：并行生命线与返回消息 ——
+
+/** 并行生命线默认右移量 / 最小间距（世界 px） */
+export const PARALLEL_LIFELINE_SHIFT = 180;
+export const PARALLEL_LIFELINE_GAP = 60;
+/** 返回消息相对调用消息的纵向间距（世界 px） */
+export const RETURN_MESSAGE_GAP = 36;
+/** 轴底剩余空间低于此值即判「放不下」并延长生命线（世界 px） */
+export const RETURN_MESSAGE_MIN_SPACE = 20;
+/** 轴底不足时生命线的延长量（世界 px） */
+export const RETURN_MESSAGE_EXTEND = 48;
+
+/**
+ * 并行生命线落点（§3.9）：默认落在源右侧 `max(width + GAP, SHIFT)` 处；与右侧纵带重叠的
+ * 生命线逐个让开（其右缘 + SHIFT），保证零重叠。y / width / height 与源完全一致（等高同头）。
+ */
+export function parallelLifelineRect(src: IRect, others: readonly IRect[]): IRect {
+  const gap = Math.max(src.width + PARALLEL_LIFELINE_GAP, PARALLEL_LIFELINE_SHIFT);
+  let x = src.x + gap;
+  const bandOverlap = (o: IRect): boolean => o.y < src.y + src.height && src.y < o.y + o.height;
+  const rightSide = others
+    .filter((o) => bandOverlap(o) && o.x + o.width > src.x)
+    .sort((a, b) => a.x - b.x);
+  for (const o of rightSide) {
+    if (o.x < x + src.width && x < o.x + o.width) x = o.x + o.width + PARALLEL_LIFELINE_SHIFT;
+  }
+  return { x, y: src.y, width: src.width, height: src.height };
+}
+
+/**
+ * 返回消息落点（§3.10）：默认 `y0 + GAP`，钳到两端轴底之上 4px；剩余空间不足
+ * `MIN_SPACE` 时要求调用方延展生命线（各 +EXTEND）后重算。
+ */
+export function returnMessageLayout(
+  y0: number,
+  axisBottoms: readonly number[],
+): { y: number; extend: boolean } {
+  const minBottom = Math.min(...axisBottoms);
+  const y = Math.min(y0 + RETURN_MESSAGE_GAP, minBottom - 4);
+  return { y, extend: y - y0 < RETURN_MESSAGE_MIN_SPACE };
+}

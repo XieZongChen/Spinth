@@ -37,8 +37,11 @@ function canRestoreAutoRoute(data: Record<string, unknown>): boolean {
   );
 }
 
-export function lineActionBarItems(data: Record<string, unknown>): IActionBarItem[] {
-  return [
+export function lineActionBarItems(
+  data: Record<string, unknown>,
+  opts: { axisMessage?: 'horizontal' | 'self' | null } = {},
+): IActionBarItem[] {
+  const items: IActionBarItem[] = [
     {
       id: 'lineType',
       group: 'form',
@@ -103,4 +106,15 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
       options: LINE_TEXT_OPTIONS,
     },
   ];
+  // 时序图水平消息：一键生成配对返回消息（虚线返回不重复提供；动作 id 经 styleCommands 分流）
+  if (opts.axisMessage === 'horizontal' && !data.dashed) {
+    items.push({
+      id: 'createReturnMessage',
+      group: 'action',
+      kind: 'action',
+      label: '生成返回消息',
+      icon: 'connector',
+    });
+  }
+  return items;
 }

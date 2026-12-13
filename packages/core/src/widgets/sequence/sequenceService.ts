@@ -4,20 +4,39 @@ import type {
   IAxisAnchor,
   IDataEngineService,
   IHistoryService,
-  ISequenceLookup,
   ISelectorService,
+  ISequenceLookup,
   IViewportService,
   IVmEngineService,
   LifelineData,
 } from '../../types';
-import { isAxisHost } from '../line/anchor/lineAxisAnchor';
-import { rewiredPorts } from '../line/anchor/lineAxisResize';
+import { genId } from '../../utils/id';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
+import {
+  isAxisHost,
+  axisAnchorWithInset,
+  axisPortFor,
+  normalizeMessageJoins,
+} from '../line/anchor/lineAxisAnchor';
+import { rewirePortsAfterResize, rewiredPorts } from '../line/anchor/lineAxisResize';
 import { collectLineDatas } from '../line/route/lineSelfLoopSpan';
+import { axisMessageKind } from '../line/anchor/lineAxisMessage';
+import { r2 } from '../line/route/lineMath';
+import { nodeAnchorPoint } from '../line/route/lineGeometry';
 import type { LineService } from '../line/lineService';
 import type { LifelineService } from './lifelineService';
 import { ActivationService } from './activationService';
-import { lifelineAxis } from './lifelineGeometry';
-import { activationBind, ACTIVATION_WIDTH, resolveActivationHost } from './sequenceOps';
+import { lifelineAxis, lifelineAxisOf, type LifelineHead } from './lifelineGeometry';
+import {
+  activationBind,
+  ACTIVATION_WIDTH,
+  parallelLifelineRect,
+  resolveActivationHost,
+  returnMessageLayout,
+  RETURN_MESSAGE_EXTEND,
+  RETURN_MESSAGE_GAP,
+} from './sequenceOps';
+import { LifelineQuickOverlay } from './lifelineQuickOverlay';
 import {
   MultiKindToolServiceBase,
   type MultiKindFrameHost,
@@ -51,7 +70,15 @@ export class SequenceService
 {
   private readonly activation: ActivationService | null = null;
   private readonly engine: IDataEngineService | null = null;
+  private readonly history: IHistoryService | null = null;
+  private readonly selection: ISelectorService | null = null;
   private readonly sequenceLine: ISequenceLine | null;
+  /** 并行生命线快捷柄（单选未锁 LIFELINE 时出现；按需动态加载） */
+  private lifelineOverlay: LifelineQuickOverlay | null = null;
+  private overlayLoading = false;
+  private overlayCancelled = false;
+  /** 浮层忙态探针（组合根注入：标签编辑 / 缩放 / 拖拽中隐藏） */
+  lifelineOverlayBusyProbe: () => boolean = () => false;
 
   constructor(
     viewport: IViewportService,
@@ -67,6 +94,8 @@ export class SequenceService
       : null;
     if (this.activation) this.addDisposable(this.activation);
     this.engine = tools?.engine ?? null;
+    this.history = tools?.history ?? null;
+    this.selection = tools?.selector ?? null;
     this.attachDrawPolicyProbe(
       () => () =>
         this.viewport.cursorMode$.value === 'sequence'
@@ -74,6 +103,71 @@ export class SequenceService
           : undefined,
     );
     this.syncTarget();
+  }
+
+  override initialize(): void {
+    super.initialize();
+    // 浮层按需加载（docs/03-render-and-interaction/performance.md §2）：只在进入时序图工具时
+    // 动态 import，首屏不计入预算；桩环境无 optionLayer → 永不加载
+    this.addDisposable(
+      this.viewport.cursorMode$.subscribe((mode) => {
+        if (mode === 'sequence') this.ensureLifelineOverlay();
+      }),
+    );
+    // 单选生命线（任意模式，含刷新恢复的文档）也触发按需加载
+    const selection = this.selection;
+    if (selection) {
+      this.addDisposable(
+        selection.selected$.subscribe((ids) => {
+          if (
+            ids.length === 1 &&
+            this.engine?.getModelById(ids[0]!)?.toJSON().type === 'LIFELINE'
+          ) {
+            this.ensureLifelineOverlay();
+          }
+        }),
+      );
+    }
+  }
+
+  /** 懒加载并装配并行生命线浮层（幂等；首次进入时序图工具 / 首次刷新时触发） */
+  private ensureLifelineOverlay(): void {
+    if (this.lifelineOverlay || this.overlayLoading) return;
+    const engine = this.engine;
+    const selection = this.selection;
+    if (!engine || !selection || !this.viewport.optionLayer) return;
+    this.overlayLoading = true;
+    this.addDisposable(() => {
+      this.overlayCancelled = true;
+    });
+    void import('./lifelineQuickOverlay')
+      .then(({ LifelineQuickOverlay }) => {
+        if (this.overlayCancelled || !this.viewport.optionLayer) return;
+        const overlay = new LifelineQuickOverlay(this.viewport, engine, this.vmEngine, selection, {
+          isBusy: () => this.lifelineOverlayBusyProbe(),
+          addParallelLifeline: (id) => this.addParallelLifeline(id),
+        });
+        overlay.initialize();
+        this.addDisposable(overlay);
+        this.lifelineOverlay = overlay;
+        overlay.refresh();
+      })
+      .catch(() => {
+        // 加载失败 = 无浮层（ActionBar 动作仍可用）
+        this.overlayLoading = false;
+      });
+  }
+
+  /** 浮层手势入口（组合根 selector hook 转发；未加载时静默放行） */
+  handleLifelineGestureDown(world: { x: number; y: number }): boolean {
+    this.ensureLifelineOverlay();
+    return this.lifelineOverlay?.handleGestureDown(world) ?? false;
+  }
+
+  /** 浮层即时刷新（缩放开始 / 编辑会话进出） */
+  refreshLifelineOverlay(): void {
+    this.ensureLifelineOverlay();
+    this.lifelineOverlay?.refresh();
   }
 
   protected override isKind(value: string): value is SequenceKind {
@@ -184,6 +278,164 @@ export class SequenceService
     }
     this.sequenceLine?.reattach(id, { rect, rotation: 0 });
     this.reconcileActivations(this.expandActivations([id]), this.modelRectOf);
+  }
+
+  // ---- 快捷创建（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9 / §3.10） ----
+
+  /** 在源生命线右侧创建等高同头的并行生命线，并自动进头部标签编辑 */
+  addParallelLifeline(srcId: string): void {
+    const engine = this.engine;
+    const history = this.history;
+    const selection = this.selection;
+    if (!engine || !history || !selection) return;
+    if (!this.viewport.editable$.value) return;
+    if (isWidgetLocked(engine, srcId)) return;
+    const src = engine.getModelById(srcId)?.toJSON();
+    if (!src || src.type !== 'LIFELINE') return;
+    const others: IRect[] = [];
+    for (const vm of this.vmEngine.getAllVms()) {
+      if (vm.type !== 'LIFELINE' || vm.id === srcId) continue;
+      const d = engine.getModelById(vm.id)?.toJSON();
+      if (!d || d.type !== 'LIFELINE') continue;
+      others.push({ x: d.x, y: d.y, width: d.width, height: d.height });
+    }
+    const rect = parallelLifelineRect(
+      { x: src.x, y: src.y, width: src.width, height: src.height },
+      others,
+    );
+    const id = genId();
+    engine.transact(() =>
+      engine.add({
+        id,
+        type: 'LIFELINE',
+        zOrder: engine.genInitialOrder(),
+        label: 'Participant',
+        ...(src.head !== undefined ? { head: src.head } : {}),
+        ...rect,
+      } as never),
+    );
+    history.stopCapturing();
+    selection.setSelected([id]);
+    // 直接进头部标签编辑（vm 同步建好；极端时序下补一拍重试）
+    if (!this.lifeline.enterLabelEdit(id)) queueMicrotask(() => this.lifeline.enterLabelEdit(id));
+  }
+
+  /** 由选中的水平消息一键生成反向返回消息（虚线、+36px；轴底不足自动延长生命线） */
+  createReturnMessage(lineId: string): void {
+    const engine = this.engine;
+    const history = this.history;
+    const selection = this.selection;
+    if (!engine || !history || !selection) return;
+    if (!this.viewport.editable$.value) return;
+    if (isWidgetLocked(engine, lineId)) return;
+    const json = engine.getModelById(lineId)?.toJSON();
+    if (!json || json.type !== 'LINE') return;
+    if (axisMessageKind(json, (id) => this.axisOf(id)) !== 'horizontal') return;
+    if (json.dashed) return;
+    const startId = json.startNodeId;
+    const endId = json.endNodeId;
+    if (!startId || !endId) return;
+    const first = json.points[0];
+    const startAxis = this.axisOf(startId);
+    const endAxis = this.axisOf(endId);
+    if (!first || !startAxis || !endAxis) return;
+    const y0 = first[1];
+    const newId = genId();
+    engine.transact(() => {
+      // ① 轴底不足：延长不足端生命线并保住既有消息高度（端口重写 + 重路由）
+      if (returnMessageLayout(y0, [startAxis.bottom, endAxis.bottom]).extend) {
+        this.extendLifelineForReturn(startId, y0);
+        this.extendLifelineForReturn(endId, y0);
+      }
+      const startGeom = this.lifelineGeomOf(startId);
+      const endGeom = this.lifelineGeomOf(endId);
+      if (!startGeom || !endGeom) return;
+      const startAxisNow = lifelineAxisOf(startGeom.rect, startGeom.head);
+      const endAxisNow = lifelineAxisOf(endGeom.rect, endGeom.head);
+      // ② 反向两点：起点 = 源消息终点轴、终点 = 源消息起点轴
+      const y = Math.min(
+        y0 + RETURN_MESSAGE_GAP,
+        Math.min(startAxisNow.bottom, endAxisNow.bottom) - 4,
+      );
+      const startPort = axisPortFor(endAxisNow, y);
+      const endPort = axisPortFor(startAxisNow, y);
+      const [startJoin, endJoin] = normalizeMessageJoins(
+        { x: endAxisNow.x, y },
+        { x: startAxisNow.x, y },
+      );
+      const p0 =
+        nodeAnchorPoint(
+          this.vmEngine,
+          endId,
+          { rect: endGeom.rect, rotation: 0 },
+          startJoin,
+          startPort,
+        ) ?? axisAnchorWithInset(endAxisNow, startJoin, startPort, 0);
+      const p1 =
+        nodeAnchorPoint(
+          this.vmEngine,
+          startId,
+          { rect: startGeom.rect, rotation: 0 },
+          endJoin,
+          endPort,
+        ) ?? axisAnchorWithInset(startAxisNow, endJoin, endPort, 0);
+      engine.add({
+        id: newId,
+        type: 'LINE',
+        zOrder: engine.genInitialOrder(),
+        points: [
+          [r2(p0.x), r2(p0.y)],
+          [r2(p1.x), r2(p1.y)],
+        ],
+        startNodeId: endId,
+        endNodeId: startId,
+        startJoin,
+        endJoin,
+        startPort,
+        endPort,
+        lineType: 'STRAIGHT',
+        dashed: true,
+        startArrow: 'none',
+        endArrow: 'arrow',
+        textSide: 'above',
+        color: json.color,
+        strokeWidth: json.strokeWidth,
+      } as never);
+      // ③ 延长后的宿主重路由（既有消息保持原高度，同值零写）
+      if (startGeom) this.sequenceLine?.reattach(startId, { rect: startGeom.rect, rotation: 0 });
+      if (endGeom) this.sequenceLine?.reattach(endId, { rect: endGeom.rect, rotation: 0 });
+    });
+    history.stopCapturing();
+    selection.setSelected([newId]);
+  }
+
+  /** 生命线矩形 + 头型（模型快照） */
+  private lifelineGeomOf(id: string): { rect: IRect; head?: LifelineHead } | null {
+    const data = this.engine?.getModelById(id)?.toJSON();
+    if (!data || data.type !== 'LIFELINE') return null;
+    return {
+      rect: { x: data.x, y: data.y, width: data.width, height: data.height },
+      head: data.head,
+    };
+  }
+
+  /** 轴底不足以容纳返回消息时，延长单条生命线（+48）并按旧锚点高度重写既有消息端口 */
+  private extendLifelineForReturn(id: string, y0: number): void {
+    const engine = this.engine;
+    if (!engine) return;
+    const geom = this.lifelineGeomOf(id);
+    if (!geom) return;
+    const axis = lifelineAxis(geom.rect, geom.head);
+    if (!axis || axis.bottom - y0 >= RETURN_MESSAGE_GAP + 4) return;
+    const next: IRect = { ...geom.rect, height: geom.rect.height + RETURN_MESSAGE_EXTEND };
+    engine.getModelById(id)?.updateRect({ height: next.height });
+    rewirePortsAfterResize(
+      id,
+      { rect: geom.rect, rotation: 0 },
+      { rect: next, rotation: 0 },
+      { engine, vmEngine: this.vmEngine },
+    );
+    this.sequenceLine?.reattach(id, { rect: next, rotation: 0 });
   }
 
   private readonly modelRectOf = (id: string): IRect => {

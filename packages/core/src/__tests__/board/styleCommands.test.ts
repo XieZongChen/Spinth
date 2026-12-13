@@ -314,3 +314,35 @@ describe('updateSelectedStyle：形状类型切换的收口延后（重路由同
     expect(stopCapturing).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('updateSelectedStyle：时序图快捷动作分流（docs/04-widgets-and-diagrams/sequence-diagram.md §3）', () => {
+  const makeSeqHost = (selected: string[] = ['w1']) => {
+    const calls: string[] = [];
+    const host = {
+      selector: { selected$: { value: selected } },
+      viewport: { editable$: { value: true } },
+      engine: { getModelById: () => undefined, transact: (fn: () => void) => fn() },
+      history: { stopCapturing: vi.fn() },
+      sequence: {
+        addParallelLifeline: (id: string) => calls.push(`parallel:${id}`),
+        createReturnMessage: (id: string) => calls.push(`return:${id}`),
+      },
+    } as unknown as IBoardCommandHost;
+    return { host, calls };
+  };
+
+  it('addParallelLifeline / createReturnMessage 分流到 SequenceService，不写通用 model', () => {
+    const parallel = makeSeqHost();
+    updateSelectedStyle(parallel.host, { addParallelLifeline: true });
+    expect(parallel.calls).toEqual(['parallel:w1']);
+    const ret = makeSeqHost();
+    updateSelectedStyle(ret.host, { createReturnMessage: true });
+    expect(ret.calls).toEqual(['return:w1']);
+  });
+
+  it('多选不触发（动作项仅单选）', () => {
+    const h = makeSeqHost(['w1', 'w2']);
+    updateSelectedStyle(h.host, { createReturnMessage: true });
+    expect(h.calls).toEqual([]);
+  });
+});

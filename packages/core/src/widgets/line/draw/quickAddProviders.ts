@@ -1,5 +1,6 @@
 import type { LineData, ShapeType } from '../../../types';
 import { BPMN_TASK_DEFAULT_SIZE } from '../../bpmn/bpmnOptions';
+import { BPMN_SEQ_FLOW_STYLE, isBpmnWidgetJson } from '../../bpmn/smartFlow';
 import {
   CLASS_DEFAULT_SIZE,
   COMPARTMENT_MIN_H,
@@ -59,12 +60,8 @@ export const BPMN_TASK_PAYLOAD: Record<string, unknown> = {
   borderWidth: 1.5,
   borderStyle: 'solid',
 };
-/** BPMN 顺序流（实线实心三角） */
-export const BPMN_SEQ_FLOW_LINE_STYLE: QuickAddLineStyle = {
-  startArrow: 'none',
-  endArrow: 'solid',
-  dashed: false,
-};
+/** BPMN 顺序流（实线实心三角；与 bpmn smartFlow 单源） */
+export const BPMN_SEQ_FLOW_LINE_STYLE: QuickAddLineStyle = BPMN_SEQ_FLOW_STYLE;
 /** UML 关系 / 普通流程图连线（开放箭头） */
 export const DEFAULT_ARROW_LINE_STYLE: QuickAddLineStyle = {
   startArrow: 'none',
@@ -77,11 +74,9 @@ export const ER_ONE_TO_MANY_LINE_STYLE: QuickAddLineStyle = {
   dashed: false,
 };
 
-/** 显式 BPMN 图元：事件/网关（SYMBOL.symbol）或任务（SHAPE.badge） */
+/** 显式 BPMN 图元：事件/网关（SYMBOL.symbol）或任务（SHAPE.badge）；判定与 smartFlow 单源 */
 export function isBpmnQuickAddSource(src: IQuickAddSource | undefined): boolean {
-  if (!src) return false;
-  const kind = src.type === 'SYMBOL' ? src.symbol : src.type === 'SHAPE' ? src.badge : undefined;
-  return typeof kind === 'string' && kind.startsWith('bpmn-');
+  return isBpmnWidgetJson(src);
 }
 
 function sizeOf(
@@ -143,16 +138,10 @@ export function resolveQuickAddSpec(
   defaultShapeType: ShapeType,
 ): IQuickAddSpec {
   if (!src) {
-    return {
-      payload: {
-        type: 'SHAPE',
-        shapeType: defaultShapeType,
-        color: DEFAULT_SHAPE_FILL,
-        borderStyle: 'solid',
-      },
-      targetSize: { width: 120, height: 80 },
-      lineStyle: DEFAULT_ARROW_LINE_STYLE,
-    };
+    return shapePayload(
+      { shapeType: defaultShapeType, color: DEFAULT_SHAPE_FILL },
+      { width: 120, height: 80 },
+    );
   }
   const sourceSize = sizeOf(src, { width: 120, height: 80 });
   if (isBpmnQuickAddSource(src)) {
@@ -183,15 +172,9 @@ export function resolveQuickAddSpec(
         lineStyle: DEFAULT_ARROW_LINE_STYLE,
       };
     default:
-      return {
-        payload: {
-          type: 'SHAPE',
-          shapeType: defaultShapeType,
-          color: DEFAULT_SHAPE_FILL,
-          borderStyle: 'solid',
-        },
-        targetSize: sizeOf(src, { width: 120, height: 80 }),
-        lineStyle: DEFAULT_ARROW_LINE_STYLE,
-      };
+      return shapePayload(
+        { shapeType: defaultShapeType, color: DEFAULT_SHAPE_FILL },
+        sizeOf(src, { width: 120, height: 80 }),
+      );
   }
 }
