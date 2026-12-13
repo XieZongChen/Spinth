@@ -24,25 +24,25 @@ function makeSdk(editable = true) {
 describe('BoardCommands 全选/复写', () => {
   it('全选：空画布 no-op；有件选中全部 id', () => {
     const h = makeSdk();
-    h.sdk.selectAll();
+    h.sdk.commands.selectAll();
     expect(h.setSelected).not.toHaveBeenCalled();
     h.vms.push({ id: 'a' }, { id: 'b' });
-    h.sdk.selectAll();
+    h.sdk.commands.selectAll();
     expect(h.setSelected).toHaveBeenCalledWith(['a', 'b']);
   });
 
   it('只读：全选不建选区、复写 no-op', () => {
     const h = makeSdk(false);
     h.vms.push({ id: 'a' });
-    h.sdk.selectAll();
+    h.sdk.commands.selectAll();
     expect(h.setSelected).not.toHaveBeenCalled();
-    expect(h.sdk.duplicateSelected()).toEqual([]);
+    expect(h.sdk.commands.duplicateSelected()).toEqual([]);
     expect(h.duplicateSelected).not.toHaveBeenCalled();
   });
 
   it('复写转发并返回副本 id', () => {
     const h = makeSdk();
-    expect(h.sdk.duplicateSelected()).toEqual(['copy-1']);
+    expect(h.sdk.commands.duplicateSelected()).toEqual(['copy-1']);
     expect(h.duplicateSelected).toHaveBeenCalledTimes(1);
   });
 
@@ -53,7 +53,7 @@ describe('BoardCommands 全选/复写', () => {
     w.editingService = { editingWidgetId: 'w1', exitActive };
     h.selected$.next(['w1']);
 
-    h.sdk.removeSelected();
+    h.sdk.commands.removeSelected();
 
     expect(exitActive).toHaveBeenCalledWith({ discard: true });
     expect(exitActive.mock.invocationCallOrder[0]!).toBeLessThan(
@@ -62,16 +62,16 @@ describe('BoardCommands 全选/复写', () => {
     expect(h.removeSelected).toHaveBeenCalledTimes(1);
 
     h.selected$.next(['other']);
-    h.sdk.removeSelected();
+    h.sdk.commands.removeSelected();
     expect(exitActive).toHaveBeenCalledTimes(1);
     expect(h.removeSelected).toHaveBeenCalledTimes(2);
   });
 
   it('撤销/删除等非连拍命令重置智能等距记忆', () => {
     const h = makeSdk();
-    h.sdk.undo();
-    h.sdk.redo();
-    h.sdk.removeSelected();
+    h.sdk.commands.undo();
+    h.sdk.commands.redo();
+    h.sdk.commands.removeSelected();
     expect(h.reset).toHaveBeenCalledTimes(3);
   });
 });

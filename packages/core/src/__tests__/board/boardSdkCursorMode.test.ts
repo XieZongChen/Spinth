@@ -28,13 +28,13 @@ describe('BoardSDK.setCursorMode 选区保持语义', () => {
 
   it('同模式切换（cursor→cursor）不清选区——工具栏重复点击选择工具不再丢选中', () => {
     const { sdk, selector } = makeSdk('cursor');
-    sdk.setCursorMode('cursor');
+    sdk.commands.setCursorMode('cursor');
     expect(selector.setSelected).not.toHaveBeenCalled();
   });
 
   it('换工具切换（cursor→shape）仍清选区——工具语义切换丢弃选中上下文', () => {
     const { sdk, selector } = makeSdk('cursor');
-    sdk.setCursorMode('shape');
+    sdk.commands.setCursorMode('shape');
     expect(selector.setSelected).toHaveBeenCalledWith([]);
   });
 });

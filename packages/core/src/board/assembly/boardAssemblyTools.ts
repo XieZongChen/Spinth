@@ -90,23 +90,17 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.keyboard = new KeyboardService(
     sdk.viewport!,
     {
-      setCursorMode: (mode) => sdk.setCursorMode(mode),
-      zoomIn: () => sdk.zoomIn(),
-      zoomOut: () => sdk.zoomOut(),
-      zoomTo100: () => sdk.setPageScale(1, undefined, true),
-      zoomToFit: () => sdk.zoomToFit(),
-      undo: () => {
-        if (sdk.viewport!.editable$.value) sdk.undo();
-      },
-      redo: () => {
-        if (sdk.viewport!.editable$.value) sdk.redo();
-      },
-      removeSelected: () => {
-        if (sdk.viewport!.editable$.value) sdk.removeSelected();
-      },
-      selectAll: () => sdk.selectAll(),
+      setCursorMode: (mode) => sdk.commands.setCursorMode(mode),
+      zoomIn: () => sdk.commands.zoomIn(),
+      zoomOut: () => sdk.commands.zoomOut(),
+      zoomTo100: () => sdk.commands.setPageScale(1, undefined, true),
+      zoomToFit: () => sdk.commands.zoomToFit(),
+      undo: () => sdk.commands.undo(),
+      redo: () => sdk.commands.redo(),
+      removeSelected: () => sdk.commands.removeSelected(),
+      selectAll: () => sdk.commands.selectAll(),
       duplicateSelected: () => {
-        sdk.duplicateSelected();
+        sdk.commands.duplicateSelected();
       },
       toggleLock: () => sdk.toggleLockSelected(),
       copyStyle: () => sdk.copyStyleFromSelected(),
@@ -118,26 +112,14 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
           return;
         }
         sdk.selector?.setSelected([]);
-        sdk.setCursorMode('cursor');
+        sdk.commands.setCursorMode('cursor');
       },
-      bringForward: () => {
-        if (sdk.viewport!.editable$.value) sdk.bringForward();
-      },
-      sendBackward: () => {
-        if (sdk.viewport!.editable$.value) sdk.sendBackward();
-      },
-      bringToFront: () => {
-        if (sdk.viewport!.editable$.value) sdk.bringToFront();
-      },
-      sendToBack: () => {
-        if (sdk.viewport!.editable$.value) sdk.sendToBack();
-      },
-      groupSelection: () => {
-        if (sdk.viewport!.editable$.value) sdk.groupSelection();
-      },
-      ungroupSelection: () => {
-        if (sdk.viewport!.editable$.value) sdk.ungroupSelection();
-      },
+      bringForward: () => sdk.commands.bringForward(),
+      sendBackward: () => sdk.commands.sendBackward(),
+      bringToFront: () => sdk.commands.bringToFront(),
+      sendToBack: () => sdk.commands.sendToBack(),
+      groupSelection: () => sdk.commands.groupSelection(),
+      ungroupSelection: () => sdk.commands.ungroupSelection(),
       nudge: (dx, dy, shift) => sdk.commands.nudgeSelected(dx, dy, shift),
       eraserSize: (delta) => sdk.eraserService?.adjustRadius(delta),
       mindAddChild: () => sdk.treeService?.addChild() ?? false,

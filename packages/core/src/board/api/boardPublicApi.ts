@@ -12,7 +12,11 @@
  * 定义到冻结投影上，内部字段不可枚举、不可读、不可调用。
  */
 import type { BoardSDK } from '../../app';
+import type { BoardCommands } from './boardCommands';
+import type { BoardOutputs } from './boardStreams';
 import type { IBoardTeardownHost } from './boardHost';
+
+type BoardPublicSource = BoardSDK & BoardOutputs & BoardCommands;
 
 export const BOARD_PUBLIC_MEMBERS = [
   // 生命周期
@@ -101,42 +105,53 @@ export const BOARD_PUBLIC_MEMBERS = [
   'toggleLockSelected',
   'copyStyleFromSelected',
   'pasteStyleToSelected',
-] as const satisfies readonly (keyof BoardSDK)[];
+] as const satisfies readonly (keyof BoardPublicSource)[];
 
 export type BoardPublicMember = (typeof BOARD_PUBLIC_MEMBERS)[number];
 
 /** 非公共成员：服务字段、组装/调试/兜底、仅组合根使用的方法 */
 export type BoardInternalMember =
-  keyof IBoardTeardownHost | 'commands' | 'lastAssetMaintenance' | 'syncToolOption';
+  | keyof IBoardTeardownHost
+  | 'commands'
+  | 'outputs'
+  | 'lastAssetMaintenance'
+  | 'syncToolOption'
+  | 'nudgeSelected'
+  | 'collectCollapsedParticipants';
 
-export type BoardPublicApi = Readonly<Pick<BoardSDK, BoardPublicMember>>;
+export type BoardPublicApi = Readonly<Pick<BoardPublicSource, BoardPublicMember>>;
 
 /**
  * 运行时 allowlist：只把 BOARD_PUBLIC_MEMBERS 定义到投影上（docs/01-architecture/overview.md）。
- * - 方法：首次读取时 bind(source)，缓存函数身份；宿主拿不到未绑定 this。
- * - 流/查询 getter：每次读取都 Reflect.get(source)，保证组装前后切换真实流
- *  （BoardFacade 的流 getter 组装前回退 fallback 流，投影不能在构造时快照）。
+ * - 三源投影：按 [source, source.outputs, source.commands] 查找成员归属，消除中间纯转发基类。
+ * - 方法：首次读取时 bind(owner)，缓存函数身份；宿主拿不到未绑定 this。
+ * - 流/查询 getter：每次读取都 Reflect.get(owner, key)，保证组装前后切换真实流
+ *  （BoardOutputs 的流 getter 组装前回退 fallback 流，投影不能在构造时快照）。
  * - 未知键不进投影；Object.freeze 后不可新增/删除/改写。
- * 参数类型用 BoardPublicApi 而不是 BoardSDK：本文件对 app.ts 保持纯类型依赖，
- * BoardSDK 结构上满足该类型。
  */
-export function projectBoardPublicApi(source: BoardPublicApi): BoardPublicApi {
+export function projectBoardPublicApi(source: BoardSDK | BoardPublicApi): BoardPublicApi {
   const api: Record<string, unknown> = {};
   const bound = new Map<string, (...args: unknown[]) => unknown>();
+  const sources: object[] = [source as object];
+  const composite = source as { outputs?: unknown; commands?: unknown };
+  if (composite.outputs && typeof composite.outputs === 'object') sources.push(composite.outputs);
+  if (composite.commands && typeof composite.commands === 'object')
+    sources.push(composite.commands);
 
   for (const key of BOARD_PUBLIC_MEMBERS) {
-    if (!(key in source)) {
+    const owner = sources.find((s) => key in s);
+    if (!owner) {
       throw new Error(`BOARD_PUBLIC_MEMBER_MISSING: ${key}`);
     }
     Object.defineProperty(api, key, {
       enumerable: true,
       configurable: false,
       get() {
-        const value: unknown = Reflect.get(source as object, key);
+        const value: unknown = Reflect.get(owner, key);
         if (typeof value !== 'function') return value;
         let fn = bound.get(key);
         if (!fn) {
-          fn = value.bind(source) as (...args: unknown[]) => unknown;
+          fn = value.bind(owner) as (...args: unknown[]) => unknown;
           bound.set(key, fn);
         }
         return fn;
@@ -147,13 +162,13 @@ export function projectBoardPublicApi(source: BoardPublicApi): BoardPublicApi {
 }
 
 // —— 编译期分类锁：任一约束不满足，tsc 在别名声明处报错 ——
-// 私有成员（defaultToolOptionsBs/outputs 等）不在 keyof BoardSDK 里，无需分类。
+// 私有成员不在 keyof BoardPublicSource 里，无需分类。
 type AssertNever<T extends never> = T;
 type Classified = BoardPublicMember | BoardInternalMember;
 
 /** 新增了成员但没归类 */
-export type _BoardKeysClassified = AssertNever<Exclude<keyof BoardSDK, Classified>>;
+export type _BoardKeysClassified = AssertNever<Exclude<keyof BoardPublicSource, Classified>>;
 /** 同一成员既公开又内部 */
 export type _BoardKeysDisjoint = AssertNever<Extract<BoardPublicMember, BoardInternalMember>>;
 /** 名单写了不存在的成员（拼写错误） */
-export type _BoardKeysExist = AssertNever<Exclude<Classified, keyof BoardSDK>>;
+export type _BoardKeysExist = AssertNever<Exclude<Classified, keyof BoardPublicSource>>;

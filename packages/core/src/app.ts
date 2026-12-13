@@ -6,7 +6,6 @@ import type { GroupService } from './platform/selector/groupService';
 import type { HoverController } from './platform/selection/hoverController';
 import { BoardCommands } from './board/api/boardCommands';
 import { BoardOutputs } from './board/api/boardStreams';
-import { BoardFacade } from './board/api/boardFacade';
 import { composeBoard } from './board/assembly/boardComposition';
 import { RectEditorService } from './platform/rectEditor/rectEditorService';
 import { RefLineService } from './platform/refLine/refLineService';
@@ -84,24 +83,20 @@ import type {
  * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
  * 入口——宿主经 createBoard() 拿冻结投影（docs/01-architecture/overview.md）。
  * 对外只暴露「rxjs 输出流（读）+ 命令方法（写）」，UI 框架通过胶水层消费。
- * 纯委托（17 条流 getter + 31 条命令）在基类 BoardFacade；实现分区
- * （docs/01-architecture/overview.md）：组装 boardComposition / 命令 boardCommands +
- * alignCommands·exportCommand·styleCommands / 输出流 boardStreams / ActionBar
- * boardActionBar / 查询 boardQueries / 销毁 boardTeardown / 项目门面
- * boardProject（调试适配器 boardDebug 由 DEV 入口 @spinth/core/dev 消费）——
- * 本文件只留字段、生命周期与单行委托。
+ * 输出流与命令实现在 outputs / commands，由 projectBoardPublicApi 三源投影；
+ * 本文件只留字段、生命周期、查询与少量组合根入口。
  */
-export class BoardSDK extends BoardFacade implements IBoardCommandHost {
+export class BoardSDK implements IBoardCommandHost {
   // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
   // 原逐字段重复的 @internal 注释合并为本区块头（docs/01-architecture/overview.md Step 5）。
   // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
   // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
   registry = new ServiceRegistry();
-  /** 命令区实现（命令区）——委托面在 BoardFacade 基类 */
+  /** 命令区实现（由 projectBoardPublicApi 直接投影到公开面） */
   readonly commands = new BoardCommands(this);
-  /** 输出流区实现（docs/01-architecture/overview.md Step 2）——委托面在 BoardFacade 基类；
-   *  构造器只存宿主引用（类字段初始化顺序 = 声明顺序，此刻服务字段尚 null） */
-  protected readonly outputs = new BoardOutputs(this);
+  /** 输出流区实现（由 projectBoardPublicApi 直接投影到公开面；
+   *  构造器只存宿主引用——类字段初始化顺序 = 声明顺序，此刻服务字段尚 null） */
+  readonly outputs = new BoardOutputs(this);
   viewport: IViewportService | null = null;
   /** 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：交互装配阶段构造，selector 上报驱动 */
   edgeScroll: EdgeAutoScrollService | null = null;

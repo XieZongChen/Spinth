@@ -129,7 +129,7 @@ export async function runAssetMaintenance(
         currentDocId: docId,
         currentDocRefs: collectLiveAssetRefs(engine.yWidgets),
         collectCurrentRefs: () => collectLiveAssetRefs(engine.yWidgets), // 删行前重采
-        canUndo: sdk.canUndo$.value, // undo 栈非空整轮跳过（栈内待恢复引用）
+        canUndo: sdk.outputs.canUndo$.value, // undo 栈非空整轮跳过（栈内待恢复引用）
         shouldContinue, // 页面销毁中断：mark 打断零删除、sweep 部分保留
       });
       if (!r.skipped) {

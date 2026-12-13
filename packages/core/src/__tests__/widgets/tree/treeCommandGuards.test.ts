@@ -55,23 +55,23 @@ function harness(opts: { editable: boolean; selected: string[]; treeVmType?: str
 describe('树命令只读与 kind 守卫', () => {
   it('只读态：toggleTreeCollapse/setTreeOrientation 早退，不触 treeService', () => {
     const { sdk, svc } = harness({ editable: false, selected: ['tree-1'] });
-    sdk.toggleTreeCollapse();
-    sdk.setTreeOrientation('vertical');
+    sdk.commands.toggleTreeCollapse();
+    sdk.commands.setTreeOrientation('vertical');
     expect(svc.toggleCollapseFocused).not.toHaveBeenCalled();
     expect(svc.setOrientation).not.toHaveBeenCalled();
   });
 
   it('可编辑 + 树选中：两命令正常下发', () => {
     const { sdk, svc } = harness({ editable: true, selected: ['tree-1'] });
-    sdk.toggleTreeCollapse();
-    sdk.setTreeOrientation('vertical');
+    sdk.commands.toggleTreeCollapse();
+    sdk.commands.setTreeOrientation('vertical');
     expect(svc.toggleCollapseFocused).toHaveBeenCalledTimes(1);
     expect(svc.setOrientation).toHaveBeenCalledWith('tree-1', 'vertical');
   });
 
   it('可编辑 + 非树选中：setTreeOrientation 不下发（kind 守卫）', () => {
     const { sdk, svc } = harness({ editable: true, selected: ['shape-1'] });
-    sdk.setTreeOrientation('vertical');
+    sdk.commands.setTreeOrientation('vertical');
     expect(svc.setOrientation).not.toHaveBeenCalled();
   });
 });

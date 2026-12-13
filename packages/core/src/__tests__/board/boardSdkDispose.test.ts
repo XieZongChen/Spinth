@@ -18,11 +18,11 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     w.selector = { removeSelected };
     w.layer = { apply };
     w.treeService = { isNodeFocused: () => false };
-    sdk.undo();
-    sdk.redo();
-    sdk.removeSelected();
-    sdk.bringToFront();
-    sdk.mindAddChild();
+    sdk.commands.undo();
+    sdk.commands.redo();
+    sdk.commands.removeSelected();
+    sdk.commands.bringToFront();
+    sdk.commands.mindAddChild();
     expect(undo).not.toHaveBeenCalled();
     expect(removeSelected).not.toHaveBeenCalled();
     expect(apply).not.toHaveBeenCalled();

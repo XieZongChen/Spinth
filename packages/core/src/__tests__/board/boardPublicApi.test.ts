@@ -13,10 +13,11 @@ import {
  * 分类完整性（未归类/重叠/幽灵键）由 boardPublicApi.ts 的三条编译锁承担。
  */
 describe('BOARD_PUBLIC_MEMBERS allowlist', () => {
-  it('每一项都在 BoardSDK 实例上（含基类继承成员）', () => {
+  it('每一项都在 BoardSDK 三源（sdk / outputs / commands）之一上', () => {
     const sdk = new BoardSDK();
     for (const m of BOARD_PUBLIC_MEMBERS) {
-      expect(m in sdk, `成员 ${m} 不在 BoardSDK 实例上`).toBe(true);
+      const present = m in sdk || m in sdk.outputs || m in sdk.commands;
+      expect(present, `成员 ${m} 不在 BoardSDK / outputs / commands 上`).toBe(true);
     }
   });
 

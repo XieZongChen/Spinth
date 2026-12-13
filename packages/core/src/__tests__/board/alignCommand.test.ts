@@ -97,7 +97,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
     h.addShape('C', { x: 300, y: 120, width: 50, height: 50 });
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
 
     expect(h.commitDrag.get('A')).not.toHaveBeenCalled(); // 已在目标位——省写
     expect(h.commitDrag.get('B')).toHaveBeenCalledWith(
@@ -125,7 +125,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     const h = harness(['A', 'B']);
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 220, y: 60, width: 30, height: 40 });
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
     expect(h.reattach).toHaveBeenCalledWith('B', {
       rect: { x: 100, y: 60, width: 30, height: 40 },
       rotation: 0,
@@ -138,7 +138,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 180, y: 140, width: 50, height: 50 });
     h.addShape('C', { x: 400, y: 60, width: 50, height: 50 });
-    h.sdk.distributeSelection('h');
+    h.sdk.commands.distributeSelection('h');
 
     expect(h.commitDrag.get('A')).not.toHaveBeenCalled();
     expect(h.commitDrag.get('C')).not.toHaveBeenCalled();
@@ -160,7 +160,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
         [260, 20],
       ],
     });
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
 
     // 锚定线：resolver 返 null——模型零触碰
     expect(h.update.get('anchoredL')).not.toHaveBeenCalled();
@@ -178,19 +178,19 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
   it('参与数不足整体 no-op：单选对齐 / 2 选分布 / 锚定线剔除后仅剩 1 参与者', () => {
     const h1 = harness(['A']);
     h1.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
-    h1.sdk.alignSelection('left');
+    h1.sdk.commands.alignSelection('left');
     expect(h1.transact).not.toHaveBeenCalled();
 
     const h2 = harness(['A', 'B']);
     h2.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h2.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
-    h2.sdk.distributeSelection('h');
+    h2.sdk.commands.distributeSelection('h');
     expect(h2.transact).not.toHaveBeenCalled();
 
     const h3 = harness(['A', 'anchoredL']);
     h3.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h3.addLine('anchoredL', { anchoredTo: 'host' });
-    h3.sdk.alignSelection('left');
+    h3.sdk.commands.alignSelection('left');
     expect(h3.transact).not.toHaveBeenCalled();
   });
 
@@ -204,7 +204,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
       groupOf: (id: string) => (id === 'B' || id === 'C' ? 'G1' : undefined),
       membersOf: (g: string) => (g === 'G1' ? ['B', 'C'] : []),
     };
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
 
     // 参与体 = A 与 G1(union x=200..350)：G1 整体 dx = 100 - 200 = -100，
     // 摊回 B/C 同值——组内相对位置（B→C 间距 100）不变
@@ -232,7 +232,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
       groupOf: (id: string) => (id === 'B' || id === 'C' ? 'G1' : undefined),
       membersOf: (g: string) => (g === 'G1' ? ['B', 'C'] : []),
     };
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
 
     expect(h.commitDrag.get('B')).toHaveBeenCalledWith(
       { x: 200, y: 80, width: 50, height: 50 },
@@ -266,7 +266,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
           },
         })[id],
     };
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
     expect(h.transact).not.toHaveBeenCalled(); // 剔除后仅剩 A——no-op
     expect(ACommit).not.toHaveBeenCalled();
   });
@@ -379,7 +379,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     const reconcileActivations = vi.fn(() => h.order.push('reconcileSeq'));
     w.sequence = { reconcileActivations };
 
-    h.sdk.alignSelection('left'); // L1 左沿 300 → 100
+    h.sdk.commands.alignSelection('left'); // L1 左沿 300 → 100
 
     expect(h.commitDrag.get('L1')).toHaveBeenCalledWith(lifeline, -200, 0);
     expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, -200, 0); // 随宿主同 delta
@@ -500,7 +500,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     w.sequence = { reconcileActivations: vi.fn() };
     const reattach = (w.lineService as { reattach: ReturnType<typeof vi.fn> }).reattach;
 
-    h.sdk.alignSelection('top'); // B1 顶 300 → 100
+    h.sdk.commands.alignSelection('top'); // B1 顶 300 → 100
     expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, 0, -200);
     expect(reattach).toHaveBeenCalledWith('L1', hostGeom);
   });
@@ -509,7 +509,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     const h = harness(['A', 'B']);
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
-    h.sdk.alignSelection('left');
+    h.sdk.commands.alignSelection('left');
     expect(h.commitDrag.get('B')).toHaveBeenCalledTimes(1);
     expect(h.order).toEqual([
       'transact:enter',
