@@ -48,6 +48,8 @@ export interface IShortcutHandlers {
   mindAddSibling(): boolean;
   /** 单选 TEXT/STICKY/SHAPE 按 Enter 进编辑；返回 false = 未消费，放行原生 Enter */
   enterEditSelection(): boolean;
+  /** 键盘四向连续 Quick-Add（Mod+Alt+方向键）；true = 已建线+建/连件 */
+  quickAddInDirection(dir: 'up' | 'down' | 'left' | 'right'): boolean;
   /** 脑图方向键焦点导航；返回 true = 已被脑图消费（跳过 1px 微移） */
   mindNavigate(key: string): boolean;
   /** 折叠/展开焦点子树（docs/04-widgets-and-diagrams/tree-diagrams.md Cmd/Ctrl+.；无焦点 no-op） */
@@ -131,6 +133,12 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   { id: 'mind.addChild', keys: 'tab', description: '建子节点' },
   { id: 'mind.addSibling', keys: 'enter', description: '建同级节点 / 进入编辑' },
   ...mod('tree.toggleCollapse', '.', '折叠/展开焦点子树'),
+  // 键盘连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：单选可 Quick-Add
+  // 控件时按方向从该边生长一个节点；与微移（纯方向键）互不干扰
+  ...mod('edit.growRight', 'alt+right', '向右生长节点（Quick-Add）'),
+  ...mod('edit.growLeft', 'alt+left', '向左生长节点（Quick-Add）'),
+  ...mod('edit.growDown', 'alt+down', '向下生长节点（Quick-Add）'),
+  ...mod('edit.growUp', 'alt+up', '向上生长节点（Quick-Add）'),
   // 微移（八向组合由 hotkeys-js 逗号分隔逐个绑定）
   // 脑图焦点存在时方向键先走 mind.navigate（键盘层在 handler 内分流，docs/04-widgets-and-diagrams/tree-diagrams.md）
   { id: 'move.up', keys: 'up', description: '上移 1px' },

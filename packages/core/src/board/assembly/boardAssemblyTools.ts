@@ -135,6 +135,13 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
         sdk.textService?.enterEdit(id);
         return true;
       },
+      // 键盘四向连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
+      // 仅 cursor 模式、无编辑会话、单选具备 Quick-Add 资格的件时消费
+      quickAddInDirection: (dir) => {
+        if (sdk.viewport?.cursorMode$.value !== 'cursor') return false;
+        if (sdk.editingService?.editingWidgetId) return false;
+        return sdk.lineService?.quickAddInDirection(dir) ?? false;
+      },
       mindNavigate: (key) => sdk.treeService?.navigate(key) ?? false,
       treeToggleCollapse: () => sdk.treeService?.toggleCollapseFocused(),
     },

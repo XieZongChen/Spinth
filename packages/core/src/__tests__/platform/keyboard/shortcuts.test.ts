@@ -28,10 +28,10 @@ describe('DEFAULT_SHORTCUTS cmd/ctrl 双注册结构', () => {
     const keys = new Set(DEFAULT_SHORTCUTS.map((d) => d.keys));
     const cmdEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('cmd+'));
     const ctrlEntries = DEFAULT_SHORTCUTS.filter((d) => d.keys.startsWith('ctrl+'));
-    // 14 对 = 缩放 3 + 撤销重做 2 + 层级 4 + 编组解组 2 + 树折叠 1 + 全选 1 + 复写 1
-    // （docs/04-widgets-and-diagrams/tree-diagrams.md；docs/03-render-and-interaction/selection-and-transform.md）
-    expect(cmdEntries).toHaveLength(17);
-    expect(ctrlEntries).toHaveLength(17);
+    // 21 对 = 缩放 3 + 撤销重做 2 + 层级 4 + 编组解组 2 + 树折叠 1 + 全选 1 + 复写 1
+    // + 键盘四向生长 4（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
+    expect(cmdEntries).toHaveLength(21);
+    expect(ctrlEntries).toHaveLength(21);
     for (const d of cmdEntries) {
       expect(keys.has(d.keys.replace('cmd+', 'ctrl+'))).toBe(true);
     }

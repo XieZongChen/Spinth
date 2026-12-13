@@ -162,6 +162,11 @@ export class KeyboardService extends Disposable {
       // 脑图焦点优先；无焦点时单选图形/便签/文本进入编辑；两者都未消费则放行原生 Enter
       'mind.addSibling': () => h.mindAddSibling() || h.enterEditSelection(),
       'tree.toggleCollapse': () => h.treeToggleCollapse(),
+      // 键盘连续建图：方向键生长（未命中资格时返回 false → 不吞键）
+      'edit.growRight': () => h.quickAddInDirection('right'),
+      'edit.growLeft': () => h.quickAddInDirection('left'),
+      'edit.growDown': () => h.quickAddInDirection('down'),
+      'edit.growUp': () => h.quickAddInDirection('up'),
       'move.up': (e) => this.nudge(e, 0, -1),
       'move.down': (e) => this.nudge(e, 0, 1),
       'move.left': (e) => this.nudge(e, -1, 0),
@@ -171,6 +176,9 @@ export class KeyboardService extends Disposable {
 
   /** 方向键微移：脑图焦点优先消费；shift 放大步长 */
   private nudge(e: KeyboardEvent, dx: number, dy: number): void {
+    // 带 Mod+Alt 的方向键归「键盘生长」组合（hotkeys-js 对未声明修饰键不排斥——
+    // 不挡会同时触发 1px 微移与 Quick-Add）
+    if (e.altKey && (e.metaKey || e.ctrlKey)) return;
     // 脑图焦点存在时方向键 = 节点导航（docs/04-widgets-and-diagrams/tree-diagrams.md）：由脑图消费掉，
     // 不做 1px 微移——既有设计在脑图选中态下方向键同样是焦点导航
     if (this.handlers.mindNavigate(e.key)) return;

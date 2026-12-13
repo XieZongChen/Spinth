@@ -20,7 +20,7 @@ import type { IHostGeom, IRect } from '../../common/geometry';
 import type { Point } from 'pixi.js';
 import type { LineHoverOverlay } from './hover/lineHoverOverlay';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
-import type { LineQuickAdd, ILineAnchorData } from './draw/lineQuickAdd';
+import type { LineQuickAdd, ILineAnchorData, QuickAddDirection } from './draw/lineQuickAdd';
 import { createLineCollaborators } from './lineCollaborators';
 import type { LineAnchorFollow } from './anchor/lineAnchorFollow';
 import type { LineEndpointDrag } from './handles/lineEndpointDrag';
@@ -360,6 +360,12 @@ export class LineService extends Disposable {
     // 删除按钮组件后这是按下建线的唯一入口（此前该路径被上面的 LINE 早退
     // 挡成死代码，按点实际按中的是引力区里的按钮组件，E2E 一直没压到）
     return this.quickAdd?.maybeAnchorGrab(world) ?? false;
+  }
+
+  /** 键盘四向连续建图（Mod+Alt+方向键；docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
+   *  命中资格、草稿线与落定全部复用点击连接点同一管线 */
+  quickAddInDirection(dir: QuickAddDirection): boolean {
+    return this.quickAdd?.quickAddInDirection(dir) ?? false;
   }
 
   /** 节点移动时重算关联线（app.ts 契约；本体在 LineAnchorFollow 协作者）。

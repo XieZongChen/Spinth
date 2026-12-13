@@ -26,6 +26,7 @@ import {
   type JoinDir,
 } from '../route/lineMath';
 import { canQuickAdd } from '../route/lineHitTest';
+import { isWidgetLocked } from '../../../platform/selector/lockOps';
 import { nearestDot } from '../hover/lineHoverMath';
 import { resolveQuickAddSpec, type IQuickAddSpec } from './quickAddProviders';
 import { JOIN_DIRS } from '../route/lineGeometry';
@@ -41,6 +42,42 @@ import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
  * 拉线会话状态（drawingId/startAnchor/节流通道）归属 LineDrawSession——
  * 本协作者只持会话窄面与业务回调，不再经二次 host 包装。
  */
+
+/** 键盘四向（ArrowUp/Down/Left/Right）→ 连接边 */
+export type QuickAddDirection = 'up' | 'down' | 'left' | 'right';
+export const QUICK_ADD_DIRECTION_JOIN: Record<QuickAddDirection, JoinDir> = {
+  up: 'top',
+  down: 'bottom',
+  left: 'left',
+  right: 'right',
+};
+
+/**
+ * 视口边缘跟随的最小屏幕位移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
+ * 目标矩形屏幕包围盒越出 `[margin, size-margin]` 时给出 panBy 位移（正 = 内容视觉右/下移）；
+ * 已完整可见 → {0,0}。分数坐标按包围盒取整到边缘。
+ */
+export function revealPanDelta(
+  rect: IRect,
+  toScreen: (p: { x: number; y: number }) => { x: number; y: number },
+  size: { width: number; height: number },
+  margin = 24,
+): { dx: number; dy: number } {
+  if (size.width <= 0 || size.height <= 0) return { dx: 0, dy: 0 };
+  const tl = toScreen({ x: rect.x, y: rect.y });
+  const br = toScreen({ x: rect.x + rect.width, y: rect.y + rect.height });
+  const left = Math.min(tl.x, br.x);
+  const right = Math.max(tl.x, br.x);
+  const top = Math.min(tl.y, br.y);
+  const bottom = Math.max(tl.y, br.y);
+  let dx = 0;
+  let dy = 0;
+  if (right > size.width - margin) dx = size.width - margin - right;
+  else if (left < margin) dx = margin - left;
+  if (bottom > size.height - margin) dy = size.height - margin - bottom;
+  else if (top < margin) dy = margin - top;
+  return { dx, dy };
+}
 
 const OPPOSITE_JOIN: Record<JoinDir, JoinDir> = {
   top: 'bottom',
@@ -139,31 +176,8 @@ export class LineQuickAdd extends Disposable {
     const target = sel.length === 1 ? (this.vmEngine.getVmById(sel[0]!) ?? null) : null;
     if (!target || target.type === 'LINE' || target.type === 'PEN') return;
     this.connectorDownClient = this.viewport.worldToClient(world); // 统一 client 口径（点击/拖拽位移判定）
-    this.deps.hideOverlays();
-    const id = genId();
-    this.sessionId = id;
-    this.session.beginFromQuickAdd(id, { nodeId: target.id, join, point: anchor });
-    this.engine.add({
-      id,
-      type: 'LINE',
-      zOrder: this.engine.genInitialOrder(),
-      points: [
-        [r2(anchor.x), r2(anchor.y)],
-        [r2(anchor.x), r2(anchor.y)],
-      ],
-      startNodeId: target.id,
-      endNodeId: null,
-      startJoin: join,
-      endJoin: null,
-      color: '#4b5563',
-      strokeWidth: this.deps.getDefaultStrokeWidth(),
-      startArrow: 'none',
-      endArrow: 'arrow',
-      // 多态连线样式（源控件决定：BPMN 顺序流实心三角 / ER 1:N 鸦爪 / 普通开放箭头）
-      ...this.specOf(target.id).lineStyle,
-      // 会话默认线型/线宽（宿主注入——与 line 工具拉线同源）
-      lineType: this.deps.getDefaultLineType(),
-    } as never);
+    const id = this.createDraft(target.id, anchor, join);
+    if (!id) return;
     // 触控/笔被打断（来电/手势导航）时 pointerup 不达——cancel 走 Up 同款
     // 清理与落库，但 moved<4 不触发 quick-add（打断不是点击）
     this.disarmWindow = armWindowPointerGesture({
@@ -172,6 +186,36 @@ export class LineQuickAdd extends Disposable {
       onCancel: this.quickDragCancel,
     });
   };
+
+  /** 建 quick-add 草稿线（指针点击 / 拖拽 / 键盘三入口共用；不 arm 指针手势） */
+  private createDraft(targetId: string, anchor: IPt, join: JoinDir): string | null {
+    this.deps.hideOverlays();
+    const id = genId();
+    this.sessionId = id;
+    this.session.beginFromQuickAdd(id, { nodeId: targetId, join, point: anchor });
+    this.engine.add({
+      id,
+      type: 'LINE',
+      zOrder: this.engine.genInitialOrder(),
+      points: [
+        [r2(anchor.x), r2(anchor.y)],
+        [r2(anchor.x), r2(anchor.y)],
+      ],
+      startNodeId: targetId,
+      endNodeId: null,
+      startJoin: join,
+      endJoin: null,
+      color: '#4b5563',
+      strokeWidth: this.deps.getDefaultStrokeWidth(),
+      startArrow: 'none',
+      endArrow: 'arrow',
+      // 多态连线样式（源控件决定：BPMN 顺序流实心三角 / ER 1:N 鸦爪 / 普通开放箭头）
+      ...this.specOf(targetId).lineStyle,
+      // 会话默认线型/线宽（宿主注入——与 line 工具拉线同源）
+      lineType: this.deps.getDefaultLineType(),
+    } as never);
+    return id;
+  }
 
   private disarmWindow: (() => void) | null = null;
 
@@ -263,6 +307,42 @@ export class LineQuickAdd extends Disposable {
     this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
     queueMicrotask(() => this.history.stopCapturing()); // 延后一拍——见 connect 分支注释
     this.selector.setSelected([node.id]);
+  }
+
+  /**
+   * 键盘四向连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：与点击连接点
+   * 完全同一管线（草稿线 + plan 决策 + 单撤销），额外做视口边缘跟随。失败返回 false。
+   */
+  quickAddInDirection(dir: QuickAddDirection): boolean {
+    const sel = this.selector.selected$.value;
+    if (sel.length !== 1) return false;
+    const vm = this.vmEngine.getVmById(sel[0]!);
+    if (!vm || !canQuickAdd(vm) || vm.getRotation() !== 0) return false;
+    if (isWidgetLocked(this.engine, vm.id)) return false;
+    const geom = vm.getHostGeom();
+    const join = QUICK_ADD_DIRECTION_JOIN[dir];
+    const anchor = outlineAnchorsOf(vm, geom)[ANCHOR_JOINS.indexOf(join)]!;
+    const id = this.createDraft(vm.id, anchor, join);
+    if (!id) return false;
+    // 与点击同序：先收会话（flush + 清 drawingId）再落定
+    this.sessionId = null;
+    this.session.endSession();
+    this.quickAddConnectedShape(id);
+    this.revealSelection();
+    return true;
+  }
+
+  /** 落定后把新选中件带入视口（键盘连续生长时的边缘跟随；已可见则零平移） */
+  private revealSelection(): void {
+    const sel = this.selector.selected$.value;
+    const bounds = sel.length === 1 ? this.vmEngine.getVmById(sel[0]!)?.getBounds() : null;
+    if (!bounds) return;
+    const delta = revealPanDelta(
+      bounds,
+      (p) => this.viewport.toScreen(p),
+      this.viewport.getClientSize(),
+    );
+    if (delta.dx || delta.dy) this.viewport.panBy(delta.dx, delta.dy);
   }
 
   /** 源控件的多态目标 spec（模型缺失时回落默认 SHAPE——单测桩兼容） */
