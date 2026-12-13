@@ -1,4 +1,4 @@
-import type { Texture } from 'pixi.js';
+import { Texture } from 'pixi.js';
 import type { IImageTexturePort, ImageTextureResult } from './imageLoadController';
 import { textureUidOf } from './imageLoadController';
 import {
@@ -185,32 +185,24 @@ export class ImageTextureCache implements IImageTexturePort {
 
   /** data/http：不共享（每次独立条目，lease 归零即销毁），失败分类与缓存路径一致 */
   private async acquireUncached(src: string): Promise<ImageTextureResult> {
-    let source: IImageSourceHandle | null;
+    let built: { source: IImageSourceHandle; texture: Texture } | null;
     try {
-      source = await this.source.open(src);
+      built = await this.openAndBuildTexture(src, () => this.disposed);
     } catch (err) {
+      if (err instanceof MissingAssetError) return { kind: 'missing' };
+      if (err instanceof TextureBuildError) {
+        return { kind: 'error', error: err.reason, retryable: err.retryable };
+      }
       return { kind: 'error', error: err, retryable: false };
     }
-    if (!source) return { kind: 'missing' };
-    if (this.disposed) {
-      source.release(); // open 在途时 dispose 到达——拿到的租约即刻归还
-      return { kind: 'missing' };
-    }
-    let img: HTMLImageElement;
-    try {
-      img = await this.codec.decode(source.url);
-    } catch (err) {
-      source.release();
-      return { kind: 'error', error: err, retryable: true }; // 解码失败：按 src 策略重试
-    }
-    let texture: Texture;
-    try {
-      texture = this.codec.createTexture(img);
-    } catch (err) {
-      source.release();
-      return { kind: 'error', error: err, retryable: false }; // 建纹失败：不自动重试
-    }
-    const entry: ICacheEntry = { key: null, refs: 1, texture, source, destroyed: false };
+    if (!built) return { kind: 'missing' };
+    const entry: ICacheEntry = {
+      key: null,
+      refs: 1,
+      texture: built.texture,
+      source: built.source,
+      destroyed: false,
+    };
     this.transient.add(entry); // 登记：dispose 兜底能回收（无 key 不进 entries）
     if (this.disposed) {
       this.destroyEntry(entry); // 建纹期间 dispose 到达——纹理不得逃逸出销毁链
@@ -219,25 +211,43 @@ export class ImageTextureCache implements IImageTexturePort {
     return { kind: 'ok', lease: this.leaseOf(entry) };
   }
 
+  /** open → decode → createTexture 单源；open 为空 = MissingAsset，失败阶段映射为 TextureBuildError */
+  private async openAndBuildTexture(
+    src: string,
+    cancelled?: () => boolean,
+  ): Promise<{ source: IImageSourceHandle; texture: Texture } | null> {
+    const source = await this.source.open(src);
+    if (!source) throw new MissingAssetError();
+    if (cancelled?.()) {
+      source.release();
+      return null;
+    }
+    let img: HTMLImageElement;
+    try {
+      img = await this.codec.decode(source.url);
+    } catch (err) {
+      source.release();
+      throw new TextureBuildError(true, err); // 解码失败：按 src 策略重试
+    }
+    try {
+      return { source, texture: this.codec.createTexture(img) };
+    } catch (err) {
+      source.release();
+      throw new TextureBuildError(false, err); // 建纹失败：不自动重试
+    }
+  }
+
   private async build(key: string, src: string): Promise<ICacheEntry> {
     try {
-      const source = await this.source.open(src);
-      if (!source) throw new MissingAssetError();
-      let img: HTMLImageElement;
-      try {
-        img = await this.codec.decode(source.url);
-      } catch (err) {
-        source.release();
-        throw new TextureBuildError(true, err); // 解码失败：按 src 策略重试
-      }
-      let texture: Texture;
-      try {
-        texture = this.codec.createTexture(img);
-      } catch (err) {
-        source.release();
-        throw new TextureBuildError(false, err); // 建纹失败：不自动重试
-      }
-      const entry: ICacheEntry = { key, refs: 0, texture, source, destroyed: false };
+      const built = await this.openAndBuildTexture(src);
+      if (!built) throw new MissingAssetError();
+      const entry: ICacheEntry = {
+        key,
+        refs: 0,
+        texture: built.texture,
+        source: built.source,
+        destroyed: false,
+      };
       this.entries.set(key, entry);
       return entry;
     } finally {
@@ -275,6 +285,22 @@ export class ImageTextureCache implements IImageTexturePort {
     entry.source.release();
   }
 }
+
+/** 浏览器解码实现：显式 Image 元素 + decode()（PIXI Assets 管线对无扩展名
+ *  blob: URL 推断不出 parser，docs/02-data-and-storage/assets.md）；跨源 http 图需 CORS 头
+ *  （crossOrigin=anonymous，img-src 已放行）。 */
+export const browserImageCodec: IImageCodec = {
+  async decode(url: string): Promise<HTMLImageElement> {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = url;
+    await img.decode();
+    return img;
+  },
+  createTexture(img: HTMLImageElement): Texture {
+    return Texture.from(img);
+  },
+};
 
 const noop = (): void => {};
 

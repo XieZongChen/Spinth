@@ -23,6 +23,11 @@ export function relativeLuminance(hex: string): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
+/** 深/浅两色中在 bg 上达到 AA（4.5:1）的优先深色，否则浅色 */
+export function contrastTextOn(bg: string, dark = '#333333', light = '#ffffff'): string {
+  return contrastRatio(dark, bg) >= 4.5 ? dark : light;
+}
+
 /** 对比度比值（1~21，两位小数）。向下取整：4.496 不能被进位成 4.50 越过阈值 */
 export function contrastRatio(fg: string, bg: string): number {
   const l1 = relativeLuminance(fg);

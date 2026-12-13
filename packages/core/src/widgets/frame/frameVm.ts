@@ -1,7 +1,7 @@
 import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
-import { hexToNum } from '../../common/color';
+import { hexToNum, isHex6 } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import {
   drawFrameBody,
@@ -9,7 +9,7 @@ import {
   drawFrameHeaderTint,
   drawFrameSeparator,
 } from './framePaint';
-import { contrastRatio } from '../../common/contrast';
+import { contrastTextOn } from '../../common/contrast';
 import {
   currentTextTheme,
   defaultTextColor,
@@ -347,9 +347,6 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
   }
 }
 
-/** 合法着色：#RRGGBB（ActionBar 色板全 6 位 hex；坏值兜底防 hexToNum NaN） */
-const HEX6 = /^#[0-9a-fA-F]{6}$/;
-
 /** 标题缺省色（docs/04-widgets-and-diagrams/containers-and-frames.md 双态护栏）：per-实例 titleColor 优先；
  *  填充实色随带底自适应（深带浅字/浅带深字——SHAPE defaultTextColorForFill
  *  同款判据，因 frameGeometry 保持纯模块不复用 shapeVm 的导出）；无填充对
@@ -359,13 +356,13 @@ export function resolveFrameTitleColor(data: {
   fill?: 'solid' | 'none';
   color: string;
 }): string {
-  if (data.titleColor && HEX6.test(data.titleColor)) return data.titleColor;
+  if (isHex6(data.titleColor)) return data.titleColor;
   if (data.fill === 'none' || !data.color) return defaultTextColor();
-  return contrastRatio(TITLE_DARK, data.color) >= 4.5 ? TITLE_DARK : TITLE_LIGHT;
+  return contrastTextOn(data.color, TITLE_DARK, TITLE_LIGHT);
 }
 
 /** 边框缺省色（明暗自适应；ActionBar 派生色点与渲染共用） */
 export function resolveFrameBorderColor(data: { borderColor?: string }): string {
-  if (data.borderColor && HEX6.test(data.borderColor)) return data.borderColor;
+  if (isHex6(data.borderColor)) return data.borderColor;
   return currentTextTheme() === 'dark' ? FRAME_DEFAULT_BORDER_DARK : FRAME_DEFAULT_BORDER;
 }

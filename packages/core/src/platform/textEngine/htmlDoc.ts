@@ -1,3 +1,4 @@
+import { LruCache } from './lruCache';
 import type { IParagraphInput, ISpanInput } from './measure';
 
 /**
@@ -11,8 +12,7 @@ import type { IParagraphInput, ISpanInput } from './measure';
  * **返回值为共享只读对象**（消费方不得改写，防缓存污染）。
  */
 
-const DOC_CACHE_MAX = 500;
-const docCache = new Map<string, IParagraphInput[]>();
+const docCache = new LruCache<string, IParagraphInput[]>(500);
 
 /** 段内样式上下文（嵌套继承） */
 interface IMarkCtx {
@@ -86,11 +86,7 @@ function listToParas(list: Element, ordered: boolean): IParagraphInput[] {
 export function htmlToDoc(html: string): IParagraphInput[] {
   if (!html) return [{ spans: [] }];
   const hit = docCache.get(html);
-  if (hit) {
-    docCache.delete(html);
-    docCache.set(html, hit); // LRU 提升
-    return hit;
-  }
+  if (hit) return hit;
   let out: IParagraphInput[];
   if (typeof DOMParser === 'undefined') {
     out = [{ spans: [{ text: html }] }]; // 无 DOM 环境（测试垫片）降级整段
@@ -114,9 +110,5 @@ export function htmlToDoc(html: string): IParagraphInput[] {
     }
   }
   docCache.set(html, out);
-  if (docCache.size > DOC_CACHE_MAX) {
-    const oldest = docCache.keys().next();
-    if (!oldest.done) docCache.delete(oldest.value);
-  }
   return out;
 }

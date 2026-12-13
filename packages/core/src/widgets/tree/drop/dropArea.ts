@@ -1,4 +1,4 @@
-import type { IRect } from '../../../common/geometry';
+import { rectContainsPoint, type IRect } from '../../../common/geometry';
 import type { IDropAreaInput, IDropHit, IDropTarget } from './types';
 
 export type { IDropAreaInput, IDropHit, IDropTarget };
@@ -75,12 +75,12 @@ export class DropArea {
 
   /** 命中测试（未命中返回 null = 空白）；主轴坐标 = axis==='x' ? point.x: point.y */
   hitTest(point: { x: number; y: number }): IDropHit | null {
-    if (!contains(this.area, point)) return null;
+    if (!rectContainsPoint(this.area, point)) return null;
 
     const axis = this.input.axis === 'x' ? 'x' : 'y';
     const cross = axis === 'x' ? point.x : point.y;
     // 2) current 带 → before/after（按 current 中线）
-    if (contains(this.current, point)) {
+    if (rectContainsPoint(this.current, point)) {
       const mid =
         axis === 'x'
           ? this.current.x + this.current.width / 2
@@ -123,10 +123,6 @@ export class DropArea {
     const o = this.input.originRect;
     return this.input.axis === 'x' ? rectDistanceX(o, p) : rectDistanceY(o, p);
   }
-}
-
-function contains(r: IRect, p: { x: number; y: number }): boolean {
-  return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
 }
 
 /** 点到矩形的纵向距离（点在矩形 y 范围内为 0；既有设计 distanceBetweenRectAndPoint 同义） */

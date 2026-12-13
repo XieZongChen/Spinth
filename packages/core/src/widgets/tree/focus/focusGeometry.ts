@@ -1,4 +1,4 @@
-import type { IRect } from '../../../common/geometry';
+import { rectsIntersect, type IRect } from '../../../common/geometry';
 import type { TreeMapVm } from '../vm/treeMapVm';
 import type { TreeNodeModel } from '../model/treeNodeModel';
 import type { TreeMapModel } from '../model/treeMapModel';
@@ -86,11 +86,7 @@ export function marqueeFocusTarget(
     const r = vm.getNodeRect(id);
     return r ? { x: vm.root.x + r.x, y: vm.root.y + r.y, width: r.width, height: r.height } : null;
   };
-  const intersects = (r: IRect): boolean =>
-    r.x < rect.x + rect.width &&
-    r.x + r.width > rect.x &&
-    r.y < rect.y + rect.height &&
-    r.y + r.height > rect.y;
+  const intersects = (r: IRect): boolean => rectsIntersect(r, rect);
   const rootRect = worldRect(model.root.id);
   if (rootRect && intersects(rootRect)) return 'root';
   const firstHit = (n: TreeNodeModel): string | null => {

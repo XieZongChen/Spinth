@@ -19,6 +19,52 @@ export interface IHostGeom {
   rotation: number;
 }
 
+// ---------- 旋转原语（无平台依赖；rectEditor/rotateMath 原位 re-export） ----------
+
+/** 点绕中心旋转 θ */
+export function rotatePointAround(p: IPoint, center: IPoint, theta: number): IPoint {
+  const cos = Math.cos(theta);
+  const sin = Math.sin(theta);
+  const dx = p.x - center.x;
+  const dy = p.y - center.y;
+  return { x: center.x + dx * cos - dy * sin, y: center.y + dx * sin + dy * cos };
+}
+
+/** 逆变换：世界点回到未旋转局部系（hitTest 用） */
+export function inverseRotatePoint(p: IPoint, center: IPoint, theta: number): IPoint {
+  return rotatePointAround(p, center, -theta);
+}
+
+/** 旋转矩形的世界 AABB（θ=0 原样返回；外接矩形 = 中心 ± 半投影和） */
+export function rotatedRectBounds(rect: IRect, theta: number): IRect {
+  if (theta === 0) return { ...rect };
+  const cos = Math.abs(Math.cos(theta));
+  const sin = Math.abs(Math.sin(theta));
+  const halfW = (rect.width * cos + rect.height * sin) / 2;
+  const halfH = (rect.width * sin + rect.height * cos) / 2;
+  const cx = rect.x + rect.width / 2;
+  const cy = rect.y + rect.height / 2;
+  return { x: cx - halfW, y: cy - halfH, width: halfW * 2, height: halfH * 2 };
+}
+
+/** 旋转矩形四角（世界坐标，顺时针） */
+export function rotatedRectCorners(rect: IRect, theta: number): [IPoint, IPoint, IPoint, IPoint] {
+  const center = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  const corners: IPoint[] = [
+    { x: rect.x, y: rect.y },
+    { x: rect.x + rect.width, y: rect.y },
+    { x: rect.x + rect.width, y: rect.y + rect.height },
+    { x: rect.x, y: rect.y + rect.height },
+  ];
+  if (theta === 0) return corners as [IPoint, IPoint, IPoint, IPoint];
+  return corners.map((c) => rotatePointAround(c, center, theta)) as [
+    IPoint,
+    IPoint,
+    IPoint,
+    IPoint,
+  ];
+}
+
 // ---------- 锚点沿边几何（docs/04-widgets-and-diagrams/flowchart.md） ----------
 
 /** bbox 四边方向（与 line 域 JoinDir 同一联合；lineMathTypes re-export 单源） */
@@ -45,13 +91,11 @@ export function bboxAnchor(rect: IRect, join: JoinDir, t = 0.5, rotation = 0): I
       a = { x: rect.x + rect.width, y: rect.y + rect.height * t };
   }
   if (rotation === 0) return a;
-  const cx = rect.x + rect.width / 2;
-  const cy = rect.y + rect.height / 2;
-  const cos = Math.cos(rotation);
-  const sin = Math.sin(rotation);
-  const dx = a.x - cx;
-  const dy = a.y - cy;
-  return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+  return rotatePointAround(
+    a,
+    { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
+    rotation,
+  );
 }
 
 export function rectsIntersect(a: IRect, b: IRect): boolean {

@@ -1,3 +1,5 @@
+import { LruCache } from './lruCache';
+
 /**
  * 文本测量引擎（docs/03-render-and-interaction/text-and-editing.md）——纯逻辑、可单测。
  *
@@ -94,9 +96,11 @@ const MEASURE_CACHE_MAX = 2000;
 
 /** 测量缓存池（docs/03-render-and-interaction/performance.md）：Map 插入序 LRU——断行前缀试探同子串重复率高 */
 export class LruMeasureCache {
-  private readonly map = new Map<string, number>();
+  private readonly cache: LruCache<string, number>;
 
-  constructor(private readonly max = MEASURE_CACHE_MAX) {}
+  constructor(max = MEASURE_CACHE_MAX) {
+    this.cache = new LruCache<string, number>(max);
+  }
 
   key(text: string, style: ITextStyleProps): string | null {
     if (text.length > MEASURE_CACHE_TEXT_MAX) return null;
@@ -105,24 +109,15 @@ export class LruMeasureCache {
   }
 
   get(key: string): number | undefined {
-    const v = this.map.get(key);
-    if (v !== undefined) {
-      this.map.delete(key);
-      this.map.set(key, v); // 提升为最近使用
-    }
-    return v;
+    return this.cache.get(key);
   }
 
   set(key: string, width: number): void {
-    this.map.set(key, width);
-    if (this.map.size > this.max) {
-      const oldest = this.map.keys().next();
-      if (!oldest.done) this.map.delete(oldest.value);
-    }
+    this.cache.set(key, width);
   }
 
   get size(): number {
-    return this.map.size;
+    return this.cache.size;
   }
 }
 

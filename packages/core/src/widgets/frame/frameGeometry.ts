@@ -4,7 +4,7 @@
  * （标题带 ∪ 边框环）——全部纯函数，单测直测。
  * 纯模块（无 PIXI）：渲染 Vm / 标题编辑链 / 命中测试共用，不依赖 Vm 层。
  */
-import type { IPoint, IRect } from '../../common/geometry';
+import { rectContainsPoint, type IPoint, type IRect } from '../../common/geometry';
 
 // —— 常量（§3.1；标题带恒定 = 几何可预测，空标题不塌陷） ——
 
@@ -193,10 +193,6 @@ export { truncateWithEllipsis as truncateTitle } from '../../platform/textEngine
 
 // —— 命中区域（§3.3：标题带 ∪ 边框环，内部空白不命中） ——
 
-function rectContains(r: IRect, p: IPoint): boolean {
-  return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
-}
-
 /**
  * 容器命中 = 标题带 ∪ 边框环（不含内部空白）。edgeWorld 由调用方按
  * `clamp(FRAME_HIT_EDGE / vpScale, FRAME_HIT_EDGE, FRAME_HIT_EDGE_MAX)` 现算
@@ -210,7 +206,7 @@ export function frameHitTest(
   edgeWorld: number,
   lanes?: readonly string[],
 ): boolean {
-  if (rectContains(rect, p)) {
+  if (rectContainsPoint(rect, p)) {
     const layout = frameLaneLayout(rect.width, rect.height, side, lanes);
     if (layout) {
       // 多泳道：池标题带 ∪ 泳道表头带（整高）都算抓取把手；body 空白仍穿透
@@ -220,7 +216,7 @@ export function frameHitTest(
         width: layout.poolHeaderRect.width,
         height: layout.poolHeaderRect.height,
       };
-      if (rectContains(poolAt, p)) return true;
+      if (rectContainsPoint(poolAt, p)) return true;
       if (layout.laneHeaderWidth > 0) {
         const laneAt = {
           x: rect.x + layout.laneHeaderX,
@@ -228,7 +224,7 @@ export function frameHitTest(
           width: layout.laneHeaderWidth,
           height: rect.height,
         };
-        if (rectContains(laneAt, p)) return true;
+        if (rectContainsPoint(laneAt, p)) return true;
       }
     } else {
       // 单泳道：标题带（天然抓取把手）；band 是局部系，平移到 rect 原点
@@ -239,7 +235,7 @@ export function frameHitTest(
         width: band.width,
         height: band.height,
       };
-      if (rectContains(bandAt, p)) return true;
+      if (rectContainsPoint(bandAt, p)) return true;
     }
     // 边框环：在 rect 内且不在内缩矩形内；任一边放不下两倍环宽 = 整块算环
     const insetW = rect.width - edgeWorld * 2;
@@ -251,7 +247,7 @@ export function frameHitTest(
       width: insetW,
       height: insetH,
     };
-    return !rectContains(inner, p);
+    return !rectContainsPoint(inner, p);
   }
   return false;
 }

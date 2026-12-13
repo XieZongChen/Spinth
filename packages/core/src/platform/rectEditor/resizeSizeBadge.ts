@@ -3,7 +3,7 @@ import type { IRect } from '../../common/geometry';
 import { markRender } from '../../common/render';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import { SELECTION_COLOR } from '../../common/selectionStyle';
-import { rotatedRectCorners } from './rotateMath';
+import { rotatedRectBounds } from './rotateMath';
 import { formatAngle } from './rotateZones';
 
 /** 缩放尺寸胶囊只读状态（anchor 为胶囊顶边中点世界坐标；隐藏时 null） */
@@ -139,14 +139,9 @@ function anchorOf(rect: IRect, rotation: number, scale: number): { x: number; y:
   if (rotation === 0) {
     return { x: rect.x + rect.width / 2, y: rect.y + rect.height + GAP_SCREEN / scale };
   }
-  const corners = rotatedRectCorners(rect, rotation);
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const p of corners) {
-    minX = Math.min(minX, p.x);
-    maxX = Math.max(maxX, p.x);
-    maxY = Math.max(maxY, p.y);
-  }
-  return { x: (minX + maxX) / 2, y: maxY + GAP_SCREEN / scale };
+  const bounds = rotatedRectBounds(rect, rotation);
+  return {
+    x: bounds.x + bounds.width / 2,
+    y: bounds.y + bounds.height + GAP_SCREEN / scale,
+  };
 }

@@ -2,6 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import type { IActionBarOption } from '../../types';
 import { Disposable } from '../../base/disposable';
 import { colorLabel } from '../../common/colorPalettes';
+import { isHex6 } from '../../common/color';
 import { genId } from '../../utils/id';
 import type {
   IDataEngineService,
@@ -70,7 +71,7 @@ export class PenService extends Disposable {
 
   /** 工具坞二级菜单写通道（hex 校验；非手势无编辑冲突面） */
   setDefaultPenColor(hex: string): void {
-    if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+    if (!isHex6(hex)) return;
     if (hex === this.defaultColor) return;
     this.defaultColor = hex;
     this.defaultColor$.next(hex);

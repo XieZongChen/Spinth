@@ -1,4 +1,13 @@
-import type { IRect, IPoint } from '../../common/geometry';
+import {
+  inverseRotatePoint,
+  rotatedRectBounds,
+  rotatedRectCorners,
+  type IRect,
+  type IPoint,
+} from '../../common/geometry';
+
+export { rotatePointAround } from '../../common/geometry';
+export { inverseRotatePoint, rotatedRectBounds, rotatedRectCorners };
 
 /**
  * 旋转数学（docs/03-render-and-interaction/selection-and-transform.md 旋转首版；resizeMath 同款纪律）：无状态纯函数，
@@ -13,20 +22,6 @@ const TWO_PI = Math.PI * 2;
 export function normalizeAngle(theta: number): number {
   const t = theta % TWO_PI;
   return t < 0 ? t + TWO_PI : t;
-}
-
-/** 点绕中心旋转 θ */
-export function rotatePointAround(p: IPoint, center: IPoint, theta: number): IPoint {
-  const cos = Math.cos(theta);
-  const sin = Math.sin(theta);
-  const dx = p.x - center.x;
-  const dy = p.y - center.y;
-  return { x: center.x + dx * cos - dy * sin, y: center.y + dx * sin + dy * cos };
-}
-
-/** 逆变换：世界点回到未旋转局部系（hitTest 用） */
-export function inverseRotatePoint(p: IPoint, center: IPoint, theta: number): IPoint {
-  return rotatePointAround(p, center, -theta);
 }
 
 /** 点是否在旋转后的矩形内（局部判定 + 边界含） */
@@ -44,18 +39,6 @@ export function pointInRotatedRect(p: IPoint, rect: IRect, theta: number): boole
     local.y >= rect.y &&
     local.y <= rect.y + rect.height
   );
-}
-
-/** 旋转矩形的世界 AABB（θ=0 原样返回；外接矩形 = 中心 ± 半投影和） */
-export function rotatedRectBounds(rect: IRect, theta: number): IRect {
-  if (theta === 0) return { ...rect };
-  const cos = Math.abs(Math.cos(theta));
-  const sin = Math.abs(Math.sin(theta));
-  const halfW = (rect.width * cos + rect.height * sin) / 2;
-  const halfH = (rect.width * sin + rect.height * cos) / 2;
-  const cx = rect.x + rect.width / 2;
-  const cy = rect.y + rect.height / 2;
-  return { x: cx - halfW, y: cy - halfH, width: halfW * 2, height: halfH * 2 };
 }
 
 function projectPoly(poly: IPoint[], ax: number, ay: number): { min: number; max: number } {
@@ -85,24 +68,6 @@ function satIntersect(a: IPoint[], b: IPoint[]): boolean {
     }
   }
   return true;
-}
-
-/** 旋转矩形四角（世界坐标，顺时针） */
-export function rotatedRectCorners(rect: IRect, theta: number): [IPoint, IPoint, IPoint, IPoint] {
-  const center = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  const corners: IPoint[] = [
-    { x: rect.x, y: rect.y },
-    { x: rect.x + rect.width, y: rect.y },
-    { x: rect.x + rect.width, y: rect.y + rect.height },
-    { x: rect.x, y: rect.y + rect.height },
-  ];
-  if (theta === 0) return corners as [IPoint, IPoint, IPoint, IPoint];
-  return corners.map((c) => rotatePointAround(c, center, theta)) as [
-    IPoint,
-    IPoint,
-    IPoint,
-    IPoint,
-  ];
 }
 
 /** 旋转矩形 vs 轴对齐矩形（框选）是否相交——SAT 精判（AABB 粗筛由调用方做） */

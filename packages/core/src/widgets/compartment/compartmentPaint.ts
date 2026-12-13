@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { hexToNum } from '../../common/color';
-import { contrastRatio } from '../../common/contrast';
+import { hexToNum, safeHex6 } from '../../common/color';
+import { contrastTextOn } from '../../common/contrast';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
 import type { CompartmentData } from '../../types';
@@ -22,10 +22,6 @@ import {
 /** COMPARTMENT 的配色/绘制：样式解析（缺省派生、深浅底对比度）单源，
  *  VM 只负责生命周期与编辑态开关。 */
 
-const HEX = /^#[0-9a-fA-F]{6}$/;
-const safe = (value: string | undefined, fallback: string): string =>
-  value && HEX.test(value) ? value : fallback;
-
 export type CompartmentEditingPart = 'header' | number | null;
 
 export interface ICompartmentColors {
@@ -41,27 +37,23 @@ export interface ICompartmentColors {
   badgeFkText: string;
 }
 
-const textOn = (bg: string): string =>
-  contrastRatio('#333333', bg) >= 4.5 ? '#333333' : '#ffffff';
-
 export function resolveCompartmentColors(data: CompartmentData): ICompartmentColors {
-  const fill = safe(data.color, '#ffffff');
-  const border = safe(data.borderColor, COMPARTMENT_BORDER);
-  const headerBg =
-    safe(
-      data.headerBg,
-      data.variant === 'entity'
-        ? currentTextTheme() === 'dark'
-          ? COMPARTMENT_HEADER_BG_DARK
-          : COMPARTMENT_HEADER_BG_LIGHT
-        : fill,
-    ) ?? fill;
-  const bodyText = textOn(fill);
+  const fill = safeHex6(data.color, '#ffffff');
+  const border = safeHex6(data.borderColor, COMPARTMENT_BORDER);
+  const headerBg = safeHex6(
+    data.headerBg,
+    data.variant === 'entity'
+      ? currentTextTheme() === 'dark'
+        ? COMPARTMENT_HEADER_BG_DARK
+        : COMPARTMENT_HEADER_BG_LIGHT
+      : fill,
+  );
+  const bodyText = contrastTextOn(fill);
   return {
     fill,
     border,
     headerBg,
-    headerText: textOn(headerBg),
+    headerText: contrastTextOn(headerBg),
     bodyText,
     muted: bodyText === '#ffffff' ? '#cbd5e1' : '#6b7280',
     badgePkBg: '#fef3c7',

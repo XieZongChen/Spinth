@@ -13,7 +13,42 @@ import {
   queueSemiAxis,
   trapezoidWaist,
 } from './shapeMetrics';
-import { ELLIPSE_SAMPLES, quadChain, roundedOutline } from './shapeOutlineCurves';
+/** 二次贝塞尔采样段数（每条曲线） */
+export const CURVE_SAMPLES = 8;
+/** 椭圆圆周采样段数 */
+export const ELLIPSE_SAMPLES = 32;
+
+export const quadAt = (p0: IPoint, c: IPoint, p1: IPoint, t: number): IPoint => ({
+  x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * c.x + t * t * p1.x,
+  y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * c.y + t * t * p1.y,
+});
+
+export function quadChain(p0: IPoint, c: IPoint, p1: IPoint, n = CURVE_SAMPLES): IPoint[] {
+  const out: IPoint[] = [];
+  for (let i = 0; i <= n; i++) out.push(quadAt(p0, c, p1, i / n));
+  return out;
+}
+
+/** 圆角矩形轮廓（round-rect 与 stadium 共用；每角 4 段弧采样） */
+export function roundedOutline(w: number, h: number, radius: number): IPoint[] {
+  const r = Math.min(radius, w / 2, h / 2);
+  const corner = (cx: number, cy: number, a0: number): IPoint[] => {
+    const pts: IPoint[] = [];
+    for (let i = 0; i <= 4; i++) {
+      const a = a0 + (i / 4) * (Math.PI / 2);
+      pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+    }
+    return pts;
+  };
+  return [
+    { x: r, y: 0 },
+    { x: w - r, y: 0 },
+    ...corner(w - r, r, -Math.PI / 2),
+    ...corner(w - r, h - r, 0),
+    ...corner(r, h - r, Math.PI / 2),
+    ...corner(r, r, Math.PI),
+  ];
+}
 
 /**
  * 20 型闭合轮廓折线数据表（docs/04-widgets-and-diagrams/flowchart.md 拆分）：

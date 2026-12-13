@@ -6,6 +6,7 @@ import { Disposable } from '../../base/disposable';
 import type { IRichFormatState, IViewportService, RichMarkKind } from '../../types';
 import { defaultTextColor } from './theme';
 import { CANVAS_FONT_SANS } from '../../common/font';
+import { rotatePointAround } from '../../common/geometry';
 
 /**
  * 三态文本编辑器（docs/03-render-and-interaction/text-and-editing.md）：preview / select / edit。
@@ -187,11 +188,7 @@ export class RichTextEditor extends Disposable {
         x: worldRect.x + worldRect.width / 2,
         y: worldRect.y + worldRect.height / 2,
       };
-      const cos = Math.cos(theta);
-      const sin = Math.sin(theta);
-      const dx = worldRect.x - center.x;
-      const dy = worldRect.y - center.y;
-      anchorWorld = { x: center.x + dx * cos - dy * sin, y: center.y + dx * sin + dy * cos };
+      anchorWorld = rotatePointAround(worldRect, center, theta);
     }
     const screen = this.viewport.worldToClient(anchorWorld);
     this.dom.style.left = `${screen.x}px`;

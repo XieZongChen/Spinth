@@ -3,15 +3,12 @@
  * Graphics 执行。Vm 只喂「模型树 + 布局位置 + kind」，不写算法。
  */
 import { Graphics } from 'pixi.js';
+import { hexToNum } from '../../../common/color';
 import { TreeNodeModel } from '../model/treeNodeModel';
 import type { ITreeKind } from '../registry';
 import type { ILayoutResult } from '../layout/types';
 import type { IConnectorCmd } from '../connector/types';
 import type { TreeNodeVm } from './treeNodeVm';
-
-function hexToInt(hex: string): number {
-  return parseInt(hex.replace('#', ''), 16);
-}
 
 /** 命令数组 → PIXI Graphics（cubicTo 即 bezierCurveTo；moveTo/lineTo/arc 直通） */
 export function executeConnectorCmds(g: Graphics, cmds: IConnectorCmd[]): void {
@@ -67,7 +64,7 @@ export function drawTreeConnectors(
       const lineColor = kind.supportsLineColor
         ? c.getLineColor(kind.connectorFallback)
         : kind.connectorFallback;
-      const color = hexToInt(lineColor);
+      const color = hexToNum(lineColor);
       const cmds = connector.path({
         parent: { x: p.x, y: p.y, width: vm.nodeWidth, height: vm.nodeHeight },
         child: { x: cp.x, y: cp.y, width: cvm.nodeWidth, height: cvm.nodeHeight },

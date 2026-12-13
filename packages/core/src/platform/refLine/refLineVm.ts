@@ -17,6 +17,38 @@ const BADGE_FONT_SCREEN = 11;
 const BADGE_PAD_SCREEN = 5;
 const BADGE_CAP_SCREEN = 4;
 
+/** 轴线段 + 两端端标：axis 是主线方向，cross 是另一轴坐标 */
+function drawAxisSegmentWithTicks(
+  g: Graphics,
+  axis: 'x' | 'y',
+  cross: number,
+  start: number,
+  end: number,
+  extend: number,
+  halfTick: number,
+  stroke: { width: number; color: number },
+): void {
+  const a = start - extend;
+  const b = end + extend;
+  if (axis === 'y') {
+    g.moveTo(cross, a).lineTo(cross, b).stroke(stroke);
+    g.moveTo(cross - halfTick, a)
+      .lineTo(cross + halfTick, a)
+      .stroke(stroke);
+    g.moveTo(cross - halfTick, b)
+      .lineTo(cross + halfTick, b)
+      .stroke(stroke);
+  } else {
+    g.moveTo(a, cross).lineTo(b, cross).stroke(stroke);
+    g.moveTo(a, cross - halfTick)
+      .lineTo(a, cross + halfTick)
+      .stroke(stroke);
+    g.moveTo(b, cross - halfTick)
+      .lineTo(b, cross + halfTick)
+      .stroke(stroke);
+  }
+}
+
 /**
  * 参考线绘制（docs/03-render-and-interaction/snapping-and-refline.md）：对齐命中线横贯当前视口（红）；等间距徽标 +
  * 间隙桥线（橙）。宽度/字号按缩放反向补偿（屏幕恒定）。root 为 Container——
@@ -50,28 +82,10 @@ export class RefLineVm {
     const g = this.lineG;
     g.clear();
     const stroke = { width: lw, color: LINE_COLOR };
-    for (const seg of vSegments) {
-      const y0 = seg.start - ext;
-      const y1 = seg.end + ext;
-      g.moveTo(seg.pos, y0).lineTo(seg.pos, y1).stroke(stroke);
-      g.moveTo(seg.pos - tick, y0)
-        .lineTo(seg.pos + tick, y0)
-        .stroke(stroke);
-      g.moveTo(seg.pos - tick, y1)
-        .lineTo(seg.pos + tick, y1)
-        .stroke(stroke);
-    }
-    for (const seg of hSegments) {
-      const x0 = seg.start - ext;
-      const x1 = seg.end + ext;
-      g.moveTo(x0, seg.pos).lineTo(x1, seg.pos).stroke(stroke);
-      g.moveTo(x0, seg.pos - tick)
-        .lineTo(x0, seg.pos + tick)
-        .stroke(stroke);
-      g.moveTo(x1, seg.pos - tick)
-        .lineTo(x1, seg.pos + tick)
-        .stroke(stroke);
-    }
+    for (const seg of vSegments)
+      drawAxisSegmentWithTicks(g, 'y', seg.pos, seg.start, seg.end, ext, tick, stroke);
+    for (const seg of hSegments)
+      drawAxisSegmentWithTicks(g, 'x', seg.pos, seg.start, seg.end, ext, tick, stroke);
     this.drawBadges(gaps, scale);
     markRender();
   }
@@ -90,42 +104,13 @@ export class RefLineVm {
     const font = BADGE_FONT_SCREEN / scale;
     const cap = BADGE_CAP_SCREEN / scale;
     const bridge = this.lineG; // 桥线与对齐线同 Graphics（同为矢量描边）
+    const stroke = { width: 1 / scale, color: SPACING_COLOR };
     for (const gap of gaps) {
       const mid = (gap.from + gap.to) / 2;
-      if (gap.axis === 'x') {
-        // 桥线水平横跨间隙 + 两端端帽（垂直短线）
-        bridge
-          .moveTo(gap.from, gap.cross)
-          .lineTo(gap.to, gap.cross)
-          .stroke({ width: 1 / scale, color: SPACING_COLOR });
-        bridge
-          .moveTo(gap.from, gap.cross - cap)
-          .lineTo(gap.from, gap.cross + cap)
-          .stroke({ width: 1 / scale, color: SPACING_COLOR });
-        bridge
-          .moveTo(gap.to, gap.cross - cap)
-          .lineTo(gap.to, gap.cross + cap)
-          .stroke({ width: 1 / scale, color: SPACING_COLOR });
-        this.badgeLayer.addChild(
-          this.mkBadge(`${Math.round(gap.value)}`, mid, gap.cross, font, scale),
-        );
-      } else {
-        bridge
-          .moveTo(gap.cross, gap.from)
-          .lineTo(gap.cross, gap.to)
-          .stroke({ width: 1 / scale, color: SPACING_COLOR });
-        bridge
-          .moveTo(gap.cross - cap, gap.from)
-          .lineTo(gap.cross + cap, gap.from)
-          .stroke({ width: 1 / scale, color: SPACING_COLOR });
-        bridge
-          .moveTo(gap.cross - cap, gap.to)
-          .lineTo(gap.cross + cap, gap.to)
-          .stroke({ width: 1 / scale, color: SPACING_COLOR });
-        this.badgeLayer.addChild(
-          this.mkBadge(`${Math.round(gap.value)}`, gap.cross, mid, font, scale),
-        );
-      }
+      drawAxisSegmentWithTicks(bridge, gap.axis, gap.cross, gap.from, gap.to, 0, cap, stroke);
+      const x = gap.axis === 'x' ? mid : gap.cross;
+      const y = gap.axis === 'x' ? gap.cross : mid;
+      this.badgeLayer.addChild(this.mkBadge(`${Math.round(gap.value)}`, x, y, font, scale));
     }
   }
 

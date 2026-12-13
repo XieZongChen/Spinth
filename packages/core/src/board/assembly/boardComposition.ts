@@ -1,11 +1,19 @@
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../../app';
 import { assembleCore } from './boardAssemblyCore';
-import { attachData } from './boardAssemblyData';
-import { assembleProject } from './boardAssemblyProject';
 import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';
-import { scheduleMaintenance } from './boardMaintenanceSchedule';
+import { createDocFromSnapshot } from '../../platform/dataEngine/dbProvider';
+import {
+  ASSET_MAINTENANCE_DELAY_MS,
+  runAssetMaintenance,
+} from '../../platform/dataEngine/assetMigration';
+import { ProjectFileService } from '../../platform/projectFile/projectFileService';
+import {
+  StorageStatusService,
+  createBrowserStorageManager,
+} from '../../platform/storage/storageStatusService';
+import { SPINTH_VERSION } from '../../version';
 import { scheduleRichEditorPrefetchFor } from '../../platform/textEngine/richTextEditorLoader';
 import { attachViewportPersistence } from '../../platform/viewport/viewportPersist';
 
@@ -72,4 +80,61 @@ export async function composeBoard(
   // 13. 富文本内核 idle 预取（docs/03-render-and-interaction/text-and-editing.md）：与维护链分开调度——维护链可被
   //     assetMaintenance 关掉，预取只看 editable（只读标签不进编辑，不预取）
   sdk.cancelRichEditorPrefetch = scheduleRichEditorPrefetchFor(config);
+}
+
+/** 数据恢复：db attach → onModelCreated$ → vmEngine.addWidget 进 widgetLayer */
+async function attachData(sdk: BoardSDK, config: IBoardConfig): Promise<void> {
+  await sdk.engine!.initialize({
+    docId: config.docId,
+    wsUrl: config.wsUrl,
+    syncProviderFactory: config.syncProviderFactory,
+    userName: config.userName,
+    // 只读标签连磁盘写入一起拒绝（docs/02-data-and-storage/multi-tab-and-readonly.md）——editable 从第一帧起就是终值
+    writeEnabled: config.editable !== false,
+  });
+}
+
+/** 项目文件门面 + 存储状态服务 */
+function assembleProject(sdk: BoardSDK, config: IBoardConfig): void {
+  sdk.projectFile = new ProjectFileService({
+    getDoc: () => {
+      const engine = sdk.engine;
+      if (!engine || engine.docState$.value !== 'synced') return null;
+      return { yDoc: engine.yDoc, yWidgets: engine.yWidgets, docId: config.docId };
+    },
+    assetStore: sdk.assetStore!,
+    appVersion: SPINTH_VERSION,
+    createDoc: createDocFromSnapshot,
+    flushCurrentDoc: async () => {
+      await sdk.engine!.flushLocalWrites();
+      if (sdk.engine!.persistState$.value === 'failed') {
+        throw new Error('当前文档落盘失败（persistState=failed）');
+      }
+    },
+  });
+  sdk.storageStatus = new StorageStatusService(createBrowserStorageManager());
+}
+
+/** 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 docs/02-data-and-storage/assets.md） */
+function scheduleMaintenance(sdk: BoardSDK, config: IBoardConfig): void {
+  if (config.assetMaintenance !== false && config.editable !== false) {
+    const runMaintenance = (): void => {
+      const engine = sdk.engine;
+      if (sdk.disposed || !engine) return;
+      if (config.editable === false || config.assetMaintenance === false) return;
+      void runAssetMaintenance(sdk, engine, config.docId).catch((err) => {
+        console.error('[spinth:asset] 启动维护链失败', err);
+      });
+    };
+    const ric = (
+      globalThis as unknown as {
+        requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+      }
+    ).requestIdleCallback;
+    if (typeof ric === 'function') {
+      ric(runMaintenance, { timeout: ASSET_MAINTENANCE_DELAY_MS });
+    } else {
+      setTimeout(runMaintenance, ASSET_MAINTENANCE_DELAY_MS);
+    }
+  }
 }

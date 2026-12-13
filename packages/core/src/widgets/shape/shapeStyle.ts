@@ -1,5 +1,5 @@
 import { darkenHex, hexToNum } from '../../common/color';
-import { contrastRatio } from '../../common/contrast';
+import { contrastTextOn } from '../../common/contrast';
 import { defaultTextColor } from '../../platform/textEngine/theme';
 
 /**
@@ -27,7 +27,7 @@ export function defaultTextColorForFill(
   color: string | undefined,
 ): string {
   if (fill === 'none' || !color) return defaultTextColor();
-  return contrastRatio(SHAPE_TEXT_COLOR, color) >= 4.5 ? SHAPE_TEXT_COLOR : SHAPE_TEXT_LIGHT_COLOR;
+  return contrastTextOn(color, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR);
 }
 
 export interface IResolvedShapeStyle {

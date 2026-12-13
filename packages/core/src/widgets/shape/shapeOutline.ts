@@ -1,4 +1,4 @@
-import type { IPoint, JoinDir } from '../../common/geometry';
+import { bboxAnchor, type IPoint, type JoinDir } from '../../common/geometry';
 import type { ShapeType } from '../../types';
 import { outlinePolyline } from './shapeOutlinePolylines';
 
@@ -16,16 +16,7 @@ export { outlinePolyline } from './shapeOutlinePolylines';
  */
 
 export function bboxEdgePoint(w: number, h: number, join: JoinDir, t: number): IPoint {
-  switch (join) {
-    case 'top':
-      return { x: w * t, y: 0 };
-    case 'bottom':
-      return { x: w * t, y: h };
-    case 'left':
-      return { x: 0, y: h * t };
-    default:
-      return { x: w, y: h * t };
-  }
+  return bboxAnchor({ x: 0, y: 0, width: w, height: h }, join, t);
 }
 
 /** 矩形族（解析等值 = bbox 边点直接命中）：rect / round-rect / predefined-process */

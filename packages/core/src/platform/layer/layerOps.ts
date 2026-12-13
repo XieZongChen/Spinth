@@ -33,29 +33,19 @@ export function computeLayerChanges(
   const changes: ILayerChange[] = [];
 
   if (op === 'front' || op === 'back') {
+    const toFront = op === 'front';
     const others = items.filter((i) => !selectedSet.has(i.id));
     const selected = items.filter((i) => selectedSet.has(i.id));
-    if (op === 'front') {
-      // 从最底selected开始逐个插到当前最大之上，保持组内顺序
-      let cursor: string | null = null;
-      for (const o of others) {
-        if (cursor === null || o.zOrder > cursor) cursor = o.zOrder;
-      }
-      for (const s of selected.sort((a, b) => (a.zOrder < b.zOrder ? -1 : 1))) {
-        const key = generateKeyBetween(cursor, null);
-        changes.push({ id: s.id, zOrder: key });
-        cursor = key;
-      }
-    } else {
-      let cursor: string | null = null;
-      for (const o of others) {
-        if (cursor === null || o.zOrder < cursor) cursor = o.zOrder;
-      }
-      for (const s of selected.sort((a, b) => (a.zOrder > b.zOrder ? -1 : 1))) {
-        const key = generateKeyBetween(null, cursor);
-        changes.push({ id: s.id, zOrder: key });
-        cursor = key;
-      }
+    let cursor: string | null = null;
+    for (const o of others) {
+      if (cursor === null || (toFront ? o.zOrder > cursor : o.zOrder < cursor)) cursor = o.zOrder;
+    }
+    for (const s of selected.sort((a, b) =>
+      toFront ? (a.zOrder < b.zOrder ? -1 : 1) : a.zOrder > b.zOrder ? -1 : 1,
+    )) {
+      const key = toFront ? generateKeyBetween(cursor, null) : generateKeyBetween(null, cursor);
+      changes.push({ id: s.id, zOrder: key });
+      cursor = key;
     }
     return changes;
   }

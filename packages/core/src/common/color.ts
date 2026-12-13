@@ -9,6 +9,18 @@ export function darkenHex(hex: string, amount = 0.25): number {
   return (f(r) << 16) | (f(g) << 8) | f(b);
 }
 
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+
+/** 合法 6 位 hex（ActionBar 色板/坏项目文件边界） */
+export function isHex6(value: string | null | undefined): value is string {
+  return typeof value === 'string' && HEX6.test(value);
+}
+
+/** 合法 6 位 hex 才采用，否则回落 fallback */
+export function safeHex6(value: string | null | undefined, fallback: string): string {
+  return isHex6(value) ? value : fallback;
+}
+
 export function hexToNum(hex: string): number {
   return parseInt(hex.replace('#', ''), 16);
 }

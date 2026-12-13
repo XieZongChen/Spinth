@@ -1,8 +1,6 @@
 import type { Graphics } from 'pixi.js';
+import { DASH_LENGTH, drawDashedLine } from '../../common/dashedStroke';
 import { FRAME_HEADER_LEFT, FRAME_HEADER_TOP } from './frameGeometry';
-
-/** 与 SHAPE 同源的手工虚线规格：8px 实 + 8px 空 */
-const DASH = 8;
 
 export function drawFrameBody(
   g: Graphics,
@@ -31,10 +29,10 @@ export function drawFrameBorder(
   }
   g.setStrokeStyle({ width, color, cap: 'round' });
   const r = Math.min(radius, w / 2, h / 2);
-  dashedLine(g, r, 0, w - r, 0);
-  dashedLine(g, w, r, w, h - r);
-  dashedLine(g, w - r, h, r, h);
-  dashedLine(g, 0, h - r, 0, r);
+  drawDashedLine(g, r, 0, w - r, 0, DASH_LENGTH);
+  drawDashedLine(g, w, r, w, h - r, DASH_LENGTH);
+  drawDashedLine(g, w - r, h, r, h, DASH_LENGTH);
+  drawDashedLine(g, 0, h - r, 0, r, DASH_LENGTH);
 }
 
 /** 标题带极淡微底（仅非泳道容器且实体填充时调用） */
@@ -102,17 +100,4 @@ export function drawFrameSeparator(
     g.moveTo(band, inset)
       .lineTo(band, h - inset)
       .stroke();
-}
-
-function dashedLine(g: Graphics, x1: number, y1: number, x2: number, y2: number): void {
-  const len = Math.hypot(x2 - x1, y2 - y1);
-  if (len <= 0) return;
-  const n = Math.max(1, Math.floor(len / DASH));
-  for (let i = 0; i < n; i += 2) {
-    const t1 = i / n;
-    const t2 = Math.min((i + 1) / n, 1);
-    g.moveTo(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1);
-    g.lineTo(x1 + (x2 - x1) * t2, y1 + (y2 - y1) * t2);
-    g.stroke();
-  }
 }

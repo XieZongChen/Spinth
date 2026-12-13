@@ -2,20 +2,17 @@
  * 符号控件几何单源（docs/04-widgets-and-diagrams/symbols-and-network.md）：两段几何（图形区 + 标签带）派生、
  * contain 适配、图形区四边锚点、单行标签截断与落库清洗入口——全部纯函数，单测直测。
  */
-import type { IPoint, IRect, JoinDir } from '../../common/geometry';
+import { bboxAnchor, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
+import { isHex6 } from '../../common/color';
 import { clampSingleLineLabel } from '../../platform/textEngine/labelText';
 import { defaultTextColor } from '../../platform/textEngine/theme';
-
-/** 合法着色：#RRGGBB（ActionBar 色板全 6 位 hex；坏项目文件里的空串/色名/
- *  三位 hex 一律兜底——防 hexToNum 产出 NaN tint） */
-const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
 /** 着色单源（docs/04-widgets-and-diagrams/symbols-and-network.md）：缺省随主题墨色（light #333333 /
  *  dark #ededf2）；图标与标签同色；显式 color 不随主题反转（实例数据语义，
  *  与 textColor 同口径）。渲染 Vm / 编辑器 / ActionBar 触发钮共用本函数。
  *  纯模块（无 PIXI）——样式层与编辑链 import 本文件即可，不依赖 Vm 层 */
 export function resolveSymbolColor(data: { color?: string }): string {
-  return data.color && HEX6.test(data.color) ? data.color : defaultTextColor();
+  return isHex6(data.color) ? data.color : defaultTextColor();
 }
 
 // —— 常量（§3.1；标签带恒定 = 几何与对齐可预测，空标签不塌陷） ——
@@ -79,16 +76,7 @@ export function containFitGlyph(glyph: IRect): { x: number; y: number; scale: nu
  */
 export function symbolGlyphAnchor(rect: IRect, join: JoinDir, t: number): IPoint {
   const bottom = Math.max(rect.height - SYMBOL_LABEL_BAND - SYMBOL_LABEL_GAP, 0);
-  switch (join) {
-    case 'top':
-      return { x: rect.x + rect.width * t, y: rect.y };
-    case 'bottom':
-      return { x: rect.x + rect.width * t, y: rect.y + bottom };
-    case 'left':
-      return { x: rect.x, y: rect.y + bottom * t };
-    case 'right':
-      return { x: rect.x + rect.width, y: rect.y + bottom * t };
-  }
+  return bboxAnchor({ x: rect.x, y: rect.y, width: rect.width, height: bottom }, join, t);
 }
 
 // —— 标签（§5.1/§5.4：单行渲染截断 + 落库清洗；数据恒存完整 64 字素） ——

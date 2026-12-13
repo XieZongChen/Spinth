@@ -2,6 +2,7 @@ import { Graphics, GraphicsContext, Point, Text, type Rectangle } from 'pixi.js'
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
+import { drawDashedRect } from '../../common/dashedStroke';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
@@ -213,23 +214,7 @@ export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
     const g = this.placeholderLayer;
     g.clear();
     g.setStrokeStyle({ width: 1.5, color: hexToNum(color), cap: 'round' });
-    const dash = 5;
-    const edges: Array<[number, number, number, number]> = [
-      [glyph.x, glyph.y, glyph.x + glyph.width, glyph.y],
-      [glyph.x + glyph.width, glyph.y, glyph.x + glyph.width, glyph.y + glyph.height],
-      [glyph.x + glyph.width, glyph.y + glyph.height, glyph.x, glyph.y + glyph.height],
-      [glyph.x, glyph.y + glyph.height, glyph.x, glyph.y],
-    ];
-    for (const [x1, y1, x2, y2] of edges) {
-      const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / dash));
-      for (let i = 0; i < n; i += 2) {
-        const t1 = i / n;
-        const t2 = Math.min((i + 1) / n, 1);
-        g.moveTo(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1);
-        g.lineTo(x1 + (x2 - x1) * t2, y1 + (y2 - y1) * t2);
-        g.stroke();
-      }
-    }
+    drawDashedRect(g, glyph, 5, { minDivisions: 2, round: true });
     if (!this.placeholderMark) {
       this.placeholderMark = new Text({
         text: '?',

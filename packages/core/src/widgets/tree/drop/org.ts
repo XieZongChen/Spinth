@@ -9,7 +9,7 @@
 import type { ITreeDropModelHost, ITreeDropVmHost } from '../registry';
 import type { TreeNodeModel } from '../model/treeNodeModel';
 import { findTreeNode } from '../model/treeSpec';
-import type { IRect } from '../../../common/geometry';
+import { rectContainsPoint, type IRect } from '../../../common/geometry';
 import type { IDropTarget } from './types';
 
 /** 父卡片下方空带高度 */
@@ -61,10 +61,6 @@ export function buildOrgDropAreas(
   return { nodes, root: model.root };
 }
 
-function contains(r: IRect, p: { x: number; y: number }): boolean {
-  return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
-}
-
 /** 命中：局部坐标 → 三带/缝隙/空带逐优先级取最近 */
 export function orgHitTreeDropAreas(
   vm: ITreeDropVmHost,
@@ -76,7 +72,7 @@ export function orgHitTreeDropAreas(
   // 1) 节点本体三带（含根：左/右 25% → 子列表首/尾）——contain 即命中（带内
   //    无跨节点择优：本体互不重叠，一次 contain 唯一）
   for (const n of areas.nodes) {
-    if (!contains(n.rect, p)) continue;
+    if (!rectContainsPoint(n.rect, p)) continue;
     const rel = (p.x - n.rect.x) / n.rect.width;
     const isRoot = n.model === areas.root;
     if (isRoot) {
@@ -115,7 +111,7 @@ export function orgHitTreeDropAreas(
       const x2 = b.rect.x;
       const yTop = Math.min(a.rect.y, b.rect.y) - GAP_Y_PADDING;
       const yBottom = Math.max(a.rect.y + a.rect.height, b.rect.y + b.rect.height) + GAP_Y_PADDING;
-      if (p.x >= x1 && p.x <= x2 && p.y >= yTop && p.y <= yBottom) {
+      if (rectContainsPoint({ x: x1, y: yTop, width: x2 - x1, height: yBottom - yTop }, p)) {
         const mid = (x1 + x2) / 2;
         const dist = Math.abs(p.x - mid);
         // 插入到右侧子节点的下标（children 绝对序与可见序一致——隐藏子不在 areas）
@@ -131,7 +127,7 @@ export function orgHitTreeDropAreas(
   for (const n of areas.nodes) {
     const pb = n.rect.y + n.rect.height;
     const band: IRect = { x: n.rect.x, y: pb, width: n.rect.width, height: ORG_DROP_UNDER_BAND };
-    if (!contains(band, p)) continue;
+    if (!rectContainsPoint(band, p)) continue;
     const dist = Math.abs(p.y - pb);
     const target: IDropTarget = {
       kind: 'asChild',
