@@ -28,11 +28,9 @@ function pathClear(
   // 中点 < AABB），首段沿量化法向离开真实矩形后仍在 AABB 内——不豁免则全部
   // 候选被判穿模而 fallback 反向。未旋转锚点在障碍**边上**（内部判定 false）
   // → 不豁免，保持旧判定（否则「首段穿障碍」的短路由被放行——E2E 回归）
-  const inInterior = (p: IPt, r: IRect): boolean =>
-    p.x > r.x && p.x < r.x + r.width && p.y > r.y && p.y < r.y + r.height;
   const last = path.length - 1;
-  const exemptFirst = !!skipFirstFor && inInterior(path[0]!, skipFirstFor);
-  const exemptLast = !!skipLastFor && inInterior(path[last]!, skipLastFor);
+  const exemptFirst = !!skipFirstFor && strictInInterior(path[0]!, skipFirstFor);
+  const exemptLast = !!skipLastFor && strictInInterior(path[last]!, skipLastFor);
   for (let i = 0; i + 1 < path.length; i++) {
     for (const ob of obstacles) {
       if (i === 0 && exemptFirst && ob === skipFirstFor) continue;
@@ -43,13 +41,19 @@ function pathClear(
   return true;
 }
 
+/** 点是否在矩形**严格内部**（边与角不算）：旋转宿主的锚点被世界 AABB 包住时，
+ *  首/末段的穿模判定要豁免——pinned 保形（linePinnedRoute）与走廊过滤共用单源。 */
+export function strictInInterior(p: IPt, r: IRect): boolean {
+  return p.x > r.x && p.x < r.x + r.width && p.y > r.y && p.y < r.y + r.height;
+}
+
 /**
  * 锚定端最短进入段（docs/03-render-and-interaction/connectors-and-routing.md）：锚定端的进入段（首段/末段）此前按
  * 2× 开箭头长（ARROW_LEN=10）定 20——短于此箭头比线段还长、视觉挤压。
  * 4.6 空心/ER 箭头尾退最长 20；路由下限保持 20 不改（短进入段由渲染侧
  * insetPathEndsAsym 钳制），避免改变既有路由结果。
  */
-const MIN_ANCHOR_APPROACH = 20;
+export const MIN_ANCHOR_APPROACH = 20;
 
 function approachOk(path: IPt[], startJoin: JoinDir | null, endJoin: JoinDir | null): boolean {
   if (path.length < 2) return true;
