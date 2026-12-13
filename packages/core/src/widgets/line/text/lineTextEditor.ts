@@ -9,7 +9,7 @@ import { textAnchorOf } from './lineVmText';
 import { defaultLineTextColor } from '../../../platform/textEngine/theme';
 
 /**
- * 线上文字编辑协作者（自 lineService 拆出， A1 整理1——照
+ * 线上文字编辑协作者（自 lineService 拆出——照
  * MindNodeEditor 先例；编辑会话收编统一 EditingService）：
  * 本类退化为 descriptor 工厂——TipTap 生命周期/34ms 节流/flush 已上收，
  * 只声明 LINE 的编辑事实：ratio 锚定（pendingRatio 与首帧内容合并落库成单

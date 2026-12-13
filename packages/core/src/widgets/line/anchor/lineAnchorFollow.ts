@@ -29,7 +29,7 @@ function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boo
 }
 
 /**
- * 连线锚定跟随协作者（自 lineService 拆出， A1 整理4）：
+ * 连线锚定跟随协作者（自 lineService 拆出）：
  * 「模型 → 路由」域——锚定节点变化时线的重算（写模型 reattach / 切型重路由
  * rerouteLine）、拖拽预览期视觉跟随（previewFollow 零模型写）、锚定形状被删
  * 的解绑（unbindFrom）。无手势会话状态，依赖全注入，无 host 回调。

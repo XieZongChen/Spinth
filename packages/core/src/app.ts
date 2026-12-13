@@ -297,13 +297,13 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
   }
 
   /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts
-   *  （docs/01-architecture/overview.md Step 3 迁出，逐字段语义不变）；多选参与数经回调注入
+   *  （构建器在 boardActionBar.ts）；多选参与数经回调注入
    *  （只在多选分支计算，与迁移前调用时机一致） */
   getActionBarSchema(): IActionBarSchema | null {
     return buildActionBarSchema(this, () => this.commands.collectCollapsedParticipants().length);
   }
 
-  /** ActionBar 样式写入（实现在 styleCommands.ts，docs/01-architecture/overview.md Step 4 迁出；
+  /** ActionBar 样式写入（实现在 styleCommands.ts；
    *  不走 BoardCommands——避免给命令类加一个只有门面在用的方法） */
   updateSelectedStyle(patch: Record<string, unknown>): void {
     return updateSelectedStyleImpl(this, patch);
@@ -319,7 +319,7 @@ export class BoardSDK extends BoardFacade implements IBoardCommandHost {
     return importProjectImpl(this, file, opts);
   }
 
-  /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md Step 5 迁出） */
+  /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md） */
   dispose(): void {
     disposeBoard(this);
   }

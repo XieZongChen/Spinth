@@ -27,7 +27,7 @@ import type { LineVm } from '../lineVm';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
 /**
- * 端点拖拽协作者（自 lineService 拆出， A1 整理5）：
+ * 端点拖拽协作者（自 lineService 拆出）：
  * 单选连线拖端点手柄重锚定 / 拖离解绑。previewRoute 视觉预览 +
  * 松手单事务落库；pointercancel 走 Up 同款收尾（pending 落库语义对打断安全，
  *  S1）。命中判定（hitWidget ①③ 共用）经 host 回调。

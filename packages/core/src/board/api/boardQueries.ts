@@ -1,6 +1,6 @@
 /**
  * BoardSDK 拉取式查询（docs/01-architecture/overview.md）——getSelectionBounds /
- * toScreenPoint / getMindAddButtons 自 app.ts 逐字迁入（脑图焦点分支与四个
+ * toScreenPoint / getMindAddButtons（脑图焦点分支与四个
  * 早退逐字保留）。对 app.ts 只允许 import type；BoardSDK 同名方法一行委托。
  */
 import type { IRect } from '../../common/geometry';

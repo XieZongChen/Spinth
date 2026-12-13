@@ -20,7 +20,7 @@ import { LineSelectHandles } from '../handles/lineSelectHandles';
 import type { LineVm } from '../lineVm';
 
 /**
- * 连线悬停/选中浮层协作者（自 lineService 拆出， A1 整理2）：
+ * 连线悬停/选中浮层协作者（自 lineService 拆出）：
  * 统一持有四个浮层渲染件（指示器/端点圆/段条/幽灵预览）与全部探针快照，
  * 承载 refreshHandles / followQuickDots / onCursorHover / 显隐复位原语。
  * 会话状态（drawingId/editingId/endpointDrag/segSlide…）归属宿主——经

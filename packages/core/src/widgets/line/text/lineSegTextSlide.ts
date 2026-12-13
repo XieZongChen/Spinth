@@ -23,7 +23,7 @@ import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { Point } from 'pixi.js';
 
 /**
- * 线上文字/段滑移协作者（自 lineService 拆出， A1 整理6）：
+ * 线上文字/段滑移协作者（自 lineService 拆出）：
  * - 文字滑移（docs/03-render-and-interaction/connectors-and-routing.md）：按住文字沿路径拖动 → textRatio 视觉
  *   跟随（vm.previewTextRatio 零模型写），松手落库一次；
  * - 段滑移（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：按住段身沿法向平移该段，

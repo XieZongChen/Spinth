@@ -81,17 +81,17 @@ export class LineService extends Disposable {
     this.defaultLineType$.next(parsed);
   }
 
-  /** 悬停/选中浮层协作者（A1 整理2：指示器/端点圆/段条/幽灵预览 + 快照） */
+  /** 悬停/选中浮层协作者 */
   private overlay: LineHoverOverlay | null = null;
   /** 拉线状态机协作者（§4.2：line 工具 + quick-add 共用；initialize 内创建） */
   private drawSession!: LineDrawSession;
-  /** quick-add 协作者（A1 整理3：连接点手势 + quickAddPlan 单一决策） */
+  /** quick-add 协作者 */
   private quickAdd: LineQuickAdd | null = null;
-  /** 锚定跟随协作者（A1 整理4：reattach/rerouteLine/previewFollow/unbind） */
+  /** 锚定跟随协作者 */
   private anchorFollow: LineAnchorFollow | null = null;
-  /** 端点拖拽协作者（A1 整理5：重锚定/解绑手势） */
+  /** 端点拖拽协作者 */
   private endpointDragCtl: LineEndpointDrag | null = null;
-  /** 文字/段滑移协作者（A1 整理6：textRatio 滑移 + waypoint 段滑移） */
+  /** 文字/段滑移协作者 */
   private segTextSlide: LineSegTextSlide | null = null;
   /** 手势忙态探针（组合根注入：rectEditor 缩放中等——悬停指示器抑制） */
   busyProbe: (() => boolean) | null = null;
@@ -115,7 +115,7 @@ export class LineService extends Disposable {
       this.drawSession.pointerUp({ world: { x: -1e5, y: -1e5 } } as IPointerEventInfo),
   };
 
-  /** 线上文字编辑协作者（A1 整理1：TipTap 生命周期/节流落库/镂空喂框） */
+  /** 线上文字编辑协作者 */
   private textEditor: LineTextEditor | null = null;
   /** 两端标签 plain 编辑协作者 */
   private endLabelEditor: LineEndLabelEditor | null = null;

@@ -1,6 +1,6 @@
 /**
- * ActionBar schema v2 构建器（docs/01-architecture/overview.md）——自 app.ts 510-753 行
- * 逐字迁入（仅多选参与数改为回调注入）。不 import app.ts / boardCommands.ts：
+ * ActionBar schema v2 构建器（docs/01-architecture/overview.md）：多选参与数经回调注入。
+ * 不 import app.ts / boardCommands.ts：
  * 多选参与数 `() => number` 回调传入，避免为一行计数引入值环。
  */
 import type { IActionBarItem, IActionBarOption, IActionBarSchema } from '../../types';
@@ -160,7 +160,7 @@ function buildBaseActionBarSchema(
     }
     case 'FRAME':
       // 容器样式五项（docs/04-widgets-and-diagrams/containers-and-frames.md）——items 拆至
-      // widgets/frame/frameActionBar（审查 400 行拆分）
+      // widgets/frame/frameActionBar（职责拆分）
       return { type: vm.type, items: frameActionBarItems(data) };
     case 'LIFELINE':
       // 生命线：头部样式一项（docs/04-widgets-and-diagrams/sequence-diagram.md）——items 在

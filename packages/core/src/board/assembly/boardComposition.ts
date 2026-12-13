@@ -19,7 +19,7 @@ import { attachViewportPersistence } from '../../platform/viewport/viewportPersi
 
 /**
  * BoardSDK 组装体（app.ts 组装体拆分）：原 initialize()
- * 275 行组装+接线整体迁出——时序注释原样保留（组装时序是语义：vmEngine 先于
+ * 组装时序是语义（vmEngine 先于
  * engine.initialize 订阅、横切订阅先于恢复数据到达……见各段注释）。
  * sdk 即宿主门面（组装即字段赋值过程——组装体以 friend 函数形式访问 private
  * 字段；非公开 API，BoardSDK.initialize 是唯一调用方）。
@@ -74,7 +74,7 @@ export async function composeBoard(
   // 失败不抛、不阻塞初始化（此前是 fire-and-forget 丢弃返回值）
   void sdk.storageStatus!.initialize().catch(() => {});
 
-  // 12. 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 boardMaintenanceSchedule）
+  // 12. 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 boardComposition）
   scheduleMaintenance(sdk, config);
 
   // 13. 富文本内核 idle 预取（docs/03-render-and-interaction/text-and-editing.md）：与维护链分开调度——维护链可被

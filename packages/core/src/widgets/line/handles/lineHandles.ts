@@ -139,7 +139,7 @@ export function capsuleAnchors(
 }
 
 /** 连接点外移点中心：edge 锚点 + 法向偏移（选中态外移 24px——与指示器绘制
- *  同源，避开边中点缩放手柄；A1 整理批抽纯函数，overlay 与抓取判定共用。
+ *  同源，避开边中点缩放手柄；overlay 与抓取判定共用。
  *  常量单源：lineAnchorIndicator 从此处 re-export） */
 export const ANCHOR_DOT_OFFSET = 24;
 /** 外移点中心（预计算锚点版）：a 为已含旋转的锚点（bbox 或轮廓交点均可），
@@ -155,7 +155,7 @@ export function anchorDotCenter(a: IPt, j: JoinDir, rotation = 0, scale = 1): IP
 }
 
 /** 段身抓取容差（屏幕像素）：参考演示视频对齐——线身任意点按住即拖
- *  （与 polylineHit 命中同 8px 口径；A1 整理批收单源，overlay/滑移共用） */
+ *  （与 polylineHit 命中同 8px 口径，overlay/滑移共用） */
 export const SEGMENT_BODY_TOLERANCE = 8;
 
 /** 近形禁拖的抓取距离阈值（屏幕像素，缩放感知）：抓取点（或胶囊中点）距

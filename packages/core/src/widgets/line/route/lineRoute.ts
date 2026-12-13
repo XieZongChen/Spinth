@@ -349,7 +349,7 @@ export function collectRouteObstacles(
   return cands.slice(0, MAX_OBSTACLES).map((c) => c.rect);
 }
 
-// 自环路由已拆至 lineRouteSelfLoop（docs/04-widgets-and-diagrams/flowchart.md：<400 行铁律；
+// 自环路由已拆至 lineRouteSelfLoop（docs/04-widgets-and-diagrams/flowchart.md：
 // re-export 保旧 import 路径）
 export { routeSelfLoop } from './lineRouteSelfLoop';
 export type { IRouteSelfLoopOptions } from './lineRouteSelfLoop';

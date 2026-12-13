@@ -1,6 +1,6 @@
 /**
  * ActionBar 样式写入命令（docs/01-architecture/overview.md Step 4）——updateSelectedStyle
- * 自 app.ts 756-796 行逐字迁入。不走 BoardCommands（避免给命令类加一个只有
+ * 不走 BoardCommands（避免给命令类加一个只有
  * 门面在用的方法）；BoardSDK.updateSelectedStyle 一行委托至此，公开签名不变。
  * 自带 editable 判断（与命令层 assertEditable 语义同源，独立守卫）。
  */

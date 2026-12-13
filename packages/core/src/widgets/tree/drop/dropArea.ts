@@ -21,7 +21,7 @@ export type { IDropAreaInput, IDropHit, IDropTarget };
  * （既有设计 hitTestChildrenDrop 取 distance 最小者）。根节点不参与距离比较。
  *
  * 纯逻辑层：不持 PIXI 对象；rect 为同一坐标系（调用方决定世界/容器局部）。
- * 树形图族（docs/04-widgets-and-diagrams/tree-diagrams.md）：轴参数化（横/竖）在 落位。
+ * 树形图族（docs/04-widgets-and-diagrams/tree-diagrams.md）：轴参数化（横/竖）。
  */
 
 /** 拖拽热区的扩展高度（既有设计 DROP_AREA_VERTICAL_PADDING） */

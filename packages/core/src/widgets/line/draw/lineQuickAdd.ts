@@ -32,7 +32,7 @@ import { Rectangle } from 'pixi.js';
 import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 
 /**
- * quick-add 协作者（自 lineService 拆出， A1 整理3）：
+ * quick-add 协作者（自 lineService 拆出）：
  * 连接点按下建线跟随 + 点击 quick-add（quickAddPlan 单一决策：方向空闲
  * 正对 / 落位被无连线孤立元素占只连线 / 方向已有带连线元素一上一下交替
  * 错开——参考 视频三段合并，docs/03-render-and-interaction/connectors-and-routing.md）。

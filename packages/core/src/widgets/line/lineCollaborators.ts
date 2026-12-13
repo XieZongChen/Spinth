@@ -71,7 +71,7 @@ export function createLineCollaborators(deps: {
   return {
     overlay,
     drawSession,
-    // host 组装走 lineQuickAdd 侧工厂（400 行铁律）；会话
+    // host 组装走 lineQuickAdd 侧工厂（单文件职责）；会话
     // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/03-render-and-interaction/connectors-and-routing.md）显式注入
     quickAdd: new LineQuickAdd(viewport, engine, vmEngine, selector, history, drawSession, {
       hideOverlays: () => overlay.hideAll(),
