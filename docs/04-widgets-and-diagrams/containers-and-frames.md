@@ -20,7 +20,7 @@
 
 ### 2.1 `FrameSchema` 与 `ParentIdField`
 
-- **`FrameSchema`**：`title`（单行纯文本）、`color`（背景色）、`fill`（`solid | none`）、`borderColor` / `borderWidth` / `borderStyle`（`solid | dashed | none`）、`headerSide`（`'top'` 顶部标题带 / `'left'` 左侧表头列）、`titleColor`、以及 optional `lanes?: string[]`（最多 8 条，仅 `headerSide === 'left'` 且 `lanes.length >= 2` 生效）。
+- **`FrameSchema`**：`title`（单行纯文本）、`color`（背景色）、`fill`（`solid | none`）、`borderColor` / `borderWidth` / `borderStyle`（`solid | dashed | none`）、`headerSide`（`'top'` 顶部标题带 / 列泳道、`'left'` 左侧表头列 / 行泳道）、`titleColor`、optional `lanes?: string[]`（最多 8 条，`lanes.length >= 2` 时按 `headerSide` 走行泳道或列泳道）、optional `laneRatios?: number[]`（正数权重，最多 8 项；缺省或长度不符时按等分渲染，写入值为各道像素跨度）。两者都是 optional 无 default——旧文档零迁移。
 - **`ParentIdField`**：optional `parentId` 混入自由元素 schema（`SHAPE / TEXT / STICKY / IMAGE / PEN / SYMBOL / COMPARTMENT / LINE`）；`FRAME`、树形图、`LIFELINE`、`ACTIVATION` 不带该字段。
 
 ### 2.2 归属六大不变量
@@ -47,9 +47,12 @@
 
 - **单泳道容器**：`headerSide === 'top'` 顶部标题带高 `28px`；`headerSide === 'left'` 左侧表头列宽 `112px`。
 - **圆角分流**：常规单表头容器使用 `10px` 圆角与轻量标题带微底；多泳道池严格保持直角 `rect`，符合 BPMN 2.0 规范。
-- **多泳道容器（`headerSide === 'left'` 且 `lanes.length >= 2`）**：
-  - 左侧采用双列水平表头：池表头列宽 `88px`（`FRAME_POOL_HEADER_WIDTH`）+ 次级泳道表头列宽 `88px`（`FRAME_LANE_HEADER_WIDTH`），泳道按容器高度等分，泳道间绘制贯通水平分割线；
+- **多泳道容器（`lanes.length >= 2`，两种朝向）**：
+  - **行泳道（`headerSide === 'left'`）**：左侧双列水平表头——池表头列宽 `88px`（`FRAME_POOL_HEADER_WIDTH`）+ 次级泳道表头列宽 `88px`（`FRAME_LANE_HEADER_WIDTH`），泳道沿容器**高度**分配，`dividerYs` 为贯通水平分隔线（自泳道表头列右沿到右缘）；
+  - **列泳道（`headerSide === 'top'`）**：顶部双带——池表头带 `28px`（`FRAME_HEADER_TOP`，标题左对齐）+ 泳道表头带 `28px`（逐列泳道名），泳道沿容器**宽度**分配，`dividerXs` 为竖直分隔线（自池带底 `y = 28` 贯通到底），`y = 28` 与 `y = 56` 两条横线横贯全宽；
+  - **比例（`laneRatios`）**：每道跨度按权重归一化分配；缺省 = 等分（无 `laneRatios` 的存量文档渲染逐像素不变）。切换 `headerSide`（顶 ↔ 左）保留 `lanes` 但清 `laneRatios`（生长轴变了，旧比例无意义）；
   - 所有泳道共用同一池容器的单层 `parentId` 归属，不引入嵌套容器。
+- **内容区（`frameLaneOps.contentRectOf`）**：单表头扣 `112`（左）/`28`（顶），多泳道扣 `176`（左）/`56`（顶）——Quick-Add 越界判定与自动扩容同源。
 - **命中区域**：`FrameVm.hitTestPoint` 仅命中「**池标题带 ∪ 泳道表头带 ∪ 边框环**」（边框环宽为 `8 / vpScale`、世界值上限 `32px`）。容器内部空白不拦截指针，保证拖入与点选内部子元素无阻。
 - **框选口径**：仅当容器被框选矩形**完全包含**时入选；入选容器的子元素从选区中归并剔除，且若容器子元素包含已选编组成员则容器不入选（不拆组）。
 
@@ -58,8 +61,13 @@
 - **级联移动 / 删除 / 复制**：通过 `composeCascadeLookup` 与激活条随行钩子合成统一 `IFrameLookup`——拖动、键盘微移、删除、复制/剪切容器时自动携带全部存活子元素（选区仍保持展开前集合）；拖拽预览中的子元素同步排除出参考线参照集。
 - **对齐与分布**：容器本身不参与多选对齐/分布（避免子元素脱节），容器内部子元素照常参与。
 - **右键「移出容器」**：选中集存在 `parentId` 时显示，统一经 `FrameService.detachSelection` 清父。
-- **标题与泳道名编辑**：双击或再点已选中标题/泳道表头进入 `EditingService` `plain` 内核（`nodeKey: 'title'` 或 `'lane:i'`；单行、Enter 恒提交、Esc 丢弃、空名保留；编辑时仅隐藏对应标题防止重影）。编辑器透明底透出 PIXI 标题带与微灰 tint，字重与画布 `normal` 一致。
-- **ActionBar**：单选容器提供背景色、边框色、边框线型、边框宽度、标题位置（顶/左）五项；`headerSide === 'left'` 时额外提供「泳道」数量切换（`1 / 2 / 3 / 4`，单步撤销，保留已有泳道名）。
+- **标题与泳道名编辑**：双击或再点已选中标题/泳道表头进入 `EditingService` `plain` 内核（`nodeKey: 'title'` 或 `'lane:i'`；单行、Enter 恒提交、Esc 丢弃、空名保留；编辑时仅隐藏对应标题防止重影）。编辑器透明底透出 PIXI 标题带与微灰 tint，字重与画布 `normal` 一致。两种朝向的泳道表头都可编辑（列泳道的表头格在 `y = 28..56` 内按列命中）。
+- **画布内泳道浮层（`FrameLaneOverlay`）**：单选未锁定容器且处于 `cursor` 模式、非编辑/缩放/拖拽期间出现两个屏幕恒定尺寸（`20px`）按钮——「**+ 追加并行泳道**」（行泳道在池/泳道表头列下方外侧、列泳道在泳道表头带右沿外；`(lanes?.length ?? 1) < 8` 时显示，单容器也可一键升级为双泳道）与「**+ 并列池**」（行泳道容器右缘中点、列泳道容器底缘中点；相邻 `24px` 建同尺寸/同表头朝向/同泳道结构的池并选中）。两者都是单事务 + 收口 = 一步撤销。
+  - **无损追加**：既有各道的像素跨度与分隔线世界坐标一像素不动，新道落在原有范围之外，容器沿生长轴变长——单容器左向新道 = `max(120, round(高 × 0.5))`、右向 `220`；已有 k 道时新道 = 最后一道跨度（下限 `120`）。写入的 `laneRatios` 是各道像素跨度，渲染按总和归一化，因此无损且可继续拖拽/等分。
+  - **分隔线拖拽**：悬停容差 `6 / vpScale`，光标 `ns-resize`（行泳道）/ `ew-resize`（列泳道）并高亮该线；按下只调整**相邻两道**的跨度分配（其余分隔线世界坐标纹丝不动，每道最小跨度 `48px`）。拖拽期只走 `FrameVm.previewLaneRatios` 的视觉预览（**零 Yjs 写**），松手单事务写 `laneRatios` + `stopCapturing`，手势取消回弹。按钮离容器边 `12` 屏幕 px、分隔线命中带避开首末 `10` 屏幕 px 贴边带，因此不与 `RectEditor` 的四角/外边框热区冲突。
+  - **容器不出四向连线快捷点**：`FrameVm.canQuickAdd()` 恒 `false`（普通拉线工具的落点不受影响，仍走 `isConnectionTarget` 探针）。
+- **容器内连接点 Quick-Add 自动归属与扩容**：在容器内的图形上用连接点连续建步骤时，新节点继承源节点的 `parentId`，并把父容器 `zOrder` 钳制在子元素之下；若新节点（外扩 `24px` 内边距）超出内容区，同一撤销捕获窗内扩父容器 `x / y / width / height`——多泳道按扩展前各道的**绝对像素位置**重算 `laneRatios`：行泳道只撑首/末道、列泳道只撑首/末列，其余分隔线世界坐标不动。一次 undo 同时回退新节点、连线与容器扩容。
+- **ActionBar**：单选容器提供背景色、边框色、边框线型、边框宽度、标题位置（顶/左）五项，以及两种朝向都有的「泳道」popover：`1 / 2 / 3 / 4`（单步撤销、保留已有泳道名、**增长无损撑大**容器——既有各道跨度不变）、`追加泳道 (+)`（动作项，不足 8 道时出现）、`等分泳道高度/宽度`（动作项，存在 `laneRatios` 时出现，清比例回落等分）。
 - **跨图种预设机制（`FrameService.createPreset`）**：
   - 普通容器工具（快捷键 `C`）无预设，默认置顶创建；
   - 时序图组合片段（`alt / opt / loop / par`、`fill: 'none'`）、UML 包（`package`）、BPMN 单/多泳道池复用 `FrameService` 处理器并注入 `createPreset`（带预设创建的容器默认置底防遮挡）；
