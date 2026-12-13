@@ -15,6 +15,7 @@
 | 文本测量 LRU 与平移复用       | 文本      | `TextMeasure` LRU（上限 2000，键含 font/size/bold/italic）；`TextVm` / `StickyVm` 纯平移快速路径 + 快照纹理 LOD + 编辑期节能早退 |
 | 图片纹理共享与保活池          | 资产      | 同 `assetId` 单份解码与 GPU 纹理共享 + 5s / 8 条 / 32 MiB 空闲保活池；GC 空库短路 + 64 行批删 + 1500ms 软预算 + 协作让出         |
 | 富文本内核与 ZIP 懒加载       | 首屏分包  | TipTap 富文本编辑器与 `fflate` ZIP 归档均改为按需动态 `import`，彻底移出首屏预加载                                               |
+| 画布快捷浮层按需加载          | 首屏分包  | 时序图并行生命线浮层（`lifelineQuickOverlay`）在进入时序图工具或首次选中生命线时动态 `import`，不进首屏入口/modulepreload        |
 
 ## 2. 富文本内核懒加载架构（TipTap）
 

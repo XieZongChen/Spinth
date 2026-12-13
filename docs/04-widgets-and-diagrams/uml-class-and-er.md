@@ -22,6 +22,7 @@ UML 类图与 ER 图建立在两项跨图种连线底座与一个分栏控件之
   - 样式与撑高：`color`（默认 `#ffffff`）、`headerBg?`、`borderColor`（默认 `#1f2937`）、`borderWidth`（默认 `1.5`）、`autoHeight?`（缺省 true）；
   - 集成标记：`groupId?`、`parentId?`。
 - **能力位**：可选中、移动、缩放（`constrainResize` 守下限 `140 × 72`）、编组、参考线；`editable: false`（逐栏走自有 `plain` 会话，不经富文本通道）；不旋转、不锁比例、不可擦除。
+- **Quick-Add 续建**：从类框连接点生长出同宽双空栏类框（连线开放箭头），从实体表生长出同宽 ER 表（`table_name` + `PK id : bigint`，连线 ER `1:N` 鸦爪），尺寸与样式继承源（详见 [connectors-and-routing.md](../03-render-and-interaction/connectors-and-routing.md) §6.2）。
 
 ### 2.2 布局单源与 ER 字段解析（`compartmentLayout.ts`）
 

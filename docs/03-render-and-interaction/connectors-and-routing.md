@@ -99,9 +99,24 @@ const LineArrowSchema = z.enum([
 - 默认拉线：按下吸附悬停锚点或自由起点 → 拖动实时更新终点与路由 → 起终点重合（`< 4px`）且非自环则取消删除，否则落盘并保持连线工具激活。
 - **策略注入（`drawPolicyProbe`）**：支持时序图消息（必须落轴、高度锁定、非跟踪草稿不入 undo 栈）、时序图分隔线（`freeEnds` 忽略控件命中）及 UML/BPMN 关系预设（`presetOnly` 仅套样式走常规落定）。
 
-### 6.2 连接点 Quick-Add
+### 6.2 连接点 Quick-Add 与多态目标
 
-从悬停连接点按下并拖动 = 拉线；轻点（位移 `< 4px`）= 触发 `quickAddPlan`（hover 预览与点击同源决策）：若目标方向已被占则直接连线，否则新建默认形状并交替错开成列；落定触发 `onSettled → reattachAll()` 并在微任务收尾 `stopCapturing()`，确保一次 quick-add（建形 + 建线 + 重路由）严格为一个撤销单元。
+从悬停连接点按下并拖动 = 拉线；轻点（位移 `< 4px`）= 触发 `quickAddPlan`（hover 预览与点击同源决策）：若目标方向已被占则直接连线，否则新建目标控件并交替错开成列；落定触发 `onSettled → reattachAll()` 并在微任务收尾 `stopCapturing()`，确保一次 quick-add（建控件 + 建线 + 重路由）严格为一个撤销单元。
+
+目标控件的类型、尺寸与连线样式由纯函数 `resolveQuickAddSpec`（`quickAddProviders.ts`）按源控件数据单源决定，`targetSize` 同时驱动幽灵矩形与落库尺寸（预览即结果）：
+
+| 源控件                                        | 目标控件                                                                                                                                                                                                               | 连线样式                       |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 普通 `SHAPE`（显式样式）                      | 同尺寸 `SHAPE`，完整继承 `color / fill / borderColor / borderWidth / borderStyle / fontSize / textColor`；`rect` / `round-rect` 继承形状类型，菱形/椭圆/胶囊等特殊型回落 `rect`（无显式 `color` 时保持默认 `#e8f0fb`） | 开放箭头                       |
+| BPMN 事件/网关/任务                           | `140×72` 白底深框圆角任务（`round-rect`，不复制 badge）                                                                                                                                                                | 顺序流（实线 `solid`）         |
+| UML 类框（`COMPARTMENT.variant === 'class'`） | 同宽双空栏类框（`header: 'Class'`、`sections: ['', '']`，继承底色/边框）                                                                                                                                               | 开放箭头                       |
+| ER 实体表（`variant === 'entity'`）           | 同宽 ER 表（`header: 'table_name'`、`sections: ['PK id : bigint']`，继承底色/表头色）                                                                                                                                  | ER `1:N`（`er-one → er-many`） |
+| 网络 `SYMBOL`                                 | 同尺寸同种类符号（继承 `color`，标签留空）                                                                                                                                                                             | 开放箭头                       |
+| `STICKY`                                      | 同尺寸同底色便签（文本留空）                                                                                                                                                                                           | 开放箭头                       |
+
+- **结束事件不出出边 Quick-Add 点**（`SymbolVm.canQuickAdd()` 读 `BPMN_NO_OUTGOING_QUICK_ADD`）：`bpmn-end-event` 没有后续活动，仍可手动拉关联/消息虚线。
+- **键盘四向连续建图**：单选具备 Quick-Add 资格的未锁定控件时，`Mod+Alt+方向键` 从对应边触发同一条管线（建线 + 建/连件 + 选中 + 视口边缘跟随），与点击连接点共用 `targetSize` 与落定收口；`Enter` 进文字编辑、`Esc` 退回选中态即可纯键盘连续出图。
+- **同池/跨池智能流型**：BPMN 场景（BPMN 流工具 / 显式 BPMN 图元 / 两个不同的多泳道池）在拉线落定与端点重锚定时自动选用顺序流或消息流，普通容器之间的连线不受影响（判据与 `bpmnValidate` 规则 1/2 同源，见 [bpmn.md](../04-widgets-and-diagrams/bpmn.md) §2.4）。
 
 ### 6.3 选中态、近形禁拖、段滑移与拐点手柄
 
