@@ -142,6 +142,11 @@ describe('canQuickAdd：四向连接点与抓取的资格单源', () => {
     expect(canQuickAdd({ ...shapeVm(), isConnectionTarget: () => false })).toBe(false);
     expect(canQuickAdd({ ...shapeVm(), isConnectionTarget: () => true })).toBe(true);
   });
+
+  it('canQuickAdd() === false 不可（容器：泳道浮层接管交互；普通拉线落点不看本资格）', () => {
+    expect(canQuickAdd({ ...shapeVm(), canQuickAdd: () => false })).toBe(false);
+    expect(canQuickAdd({ ...shapeVm(), canQuickAdd: () => true })).toBe(true);
+  });
 });
 
 describe('拉线悬停轴宿主：轴上指针高度出单点', () => {

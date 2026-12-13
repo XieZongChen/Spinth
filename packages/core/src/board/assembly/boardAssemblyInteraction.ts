@@ -204,6 +204,11 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.syncToolOption('line', 'width', String(v)),
   );
   sdk.lineService.quickAddShapeTypeProbe = () => sdk.shapeService?.defaultShapeType ?? 'rect';
+  // 容器内 quick-add（docs/04-widgets-and-diagrams/containers-and-frames.md）：新件继承父容器归属，
+  // 超出内容区时同捕获窗撑大父容器（FrameService 单层归属 + I3 层级钳制）
+  sdk.lineService.quickAddParentProbe = (id) => sdk.frame?.liveFrameOf(id) ?? null;
+  sdk.lineService.quickAddAdoptProbe = (parentId, childId, rect) =>
+    sdk.frame?.adoptQuickAddChild(parentId, childId, rect);
   // 画布内泳道浮层忙态（编辑 / 缩放 / 拖拽中隐藏）+ 手势下探（先于容器命中；
   // RectEditor 四角/边热区是可交互 PIXI 对象，会先 stopPropagation，天然不冲突）
   if (sdk.frame) {

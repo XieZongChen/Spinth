@@ -69,6 +69,10 @@ export interface ILineQuickAddDeps {
   getDefaultStrokeWidth(): number;
   getDefaultShapeType(): ShapeType;
   onSettled(): void;
+  /** 源件的存活父容器 id（docs/04-widgets-and-diagrams/containers-and-frames.md；缺省 = 不归属） */
+  quickAddParentOf?(srcId: string): string | null;
+  /** 新节点落进父容器：同捕获窗内写 parentId + 钳制 zOrder + 超出内容区时撑大容器 */
+  adoptQuickAddChild?(parentId: string, childId: string, rect: IRect): void;
 }
 
 export type ILineQuickAddSession = Pick<
@@ -241,6 +245,10 @@ export class LineQuickAdd extends Disposable {
       width: plan.rect.width,
       height: plan.rect.height,
     } as never);
+    // 容器内连续建步骤（docs/04-widgets-and-diagrams/containers-and-frames.md）：源件在容器内 →
+    // 新件继承同一 parentId，越界时同捕获窗撑大父容器（一次 undo 退回节点+连线+扩容）
+    const parentId = this.deps.quickAddParentOf?.(s.nodeId) ?? null;
+    if (parentId) this.deps.adoptQuickAddChild?.(parentId, shape.id, plan.rect);
     line.update({
       points: plan.route.map((p) => [r2(p.x), r2(p.y)] as [number, number]),
       endNodeId: shape.id,

@@ -40,16 +40,22 @@ export function hitWidget(
 
 /** quick-add 资格（docs/04-widgets-and-diagrams/sequence-diagram.md）：选中态四向连接点（refreshHandles）
  *  与抓取（maybeAnchorGrab）共用单源。轴宿主不出四点（消息从轴上任意高度起线，
- *  四向连接点只会聚在轴中段）、isConnectionTarget() === false 的件不出；线 / 画笔
- *  不在资格内（既有口径）。旋转件的禁用仍由调用处按 θ 判 */
+ *  四向连接点只会聚在轴中段）、isConnectionTarget() === false 的件不出、容器的
+ *  canQuickAdd() === false 不出（泳道浮层接管容器交互）；线 / 画笔不在资格内
+ *  （既有口径）。旋转件的禁用仍由调用处按 θ 判；普通拉线工具的落点不看本资格 */
 export function canQuickAdd(
   vm:
-    | { type: string; getAxisAnchor?: unknown; isConnectionTarget?: () => boolean }
+    | {
+        type: string;
+        getAxisAnchor?: unknown;
+        isConnectionTarget?: () => boolean;
+        canQuickAdd?: () => boolean;
+      }
     | null
     | undefined,
 ): boolean {
   if (!vm || vm.type === 'LINE' || vm.type === 'PEN') return false;
-  return !isAxisHost(vm) && vm.isConnectionTarget?.() !== false;
+  return !isAxisHost(vm) && vm.isConnectionTarget?.() !== false && vm.canQuickAdd?.() !== false;
 }
 
 /** 连线拾取排除项（两段循环共用）：PEN 不参与（用户拍板）——画笔元素

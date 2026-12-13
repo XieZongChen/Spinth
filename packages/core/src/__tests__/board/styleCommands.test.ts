@@ -157,30 +157,63 @@ describe('updateSelectedStyle：文字位置的「线上」转写（docs/04-widg
   });
 });
 
-describe('updateSelectedStyle：容器泳道数分流（docs/04-widgets-and-diagrams/bpmn.md）', () => {
-  it('laneCount 走 FrameService，不写通用 model', () => {
-    const setLaneCount = vi.fn();
-    const modelUpdate = vi.fn();
+describe('updateSelectedStyle：容器泳道分流（docs/04-widgets-and-diagrams/bpmn.md）', () => {
+  const makeLaneHost = (selected: string[], data: Record<string, unknown> = {}) => {
+    const calls: string[] = [];
     const host = {
-      selector: { selected$: { value: ['f1'] } },
+      selector: { selected$: { value: selected } },
       viewport: { editable$: { value: true } },
-      engine: { getModelById: () => ({ update: modelUpdate, toJSON: () => ({}) }) },
-      frame: { setLaneCount },
+      engine: {
+        getModelById: () => ({
+          toJSON: () => data,
+          update: (patch: Record<string, unknown>) =>
+            calls.push(
+              'update:' +
+                Object.entries(patch)
+                  .map(([k, v]) => `${k}=${String(v)}`)
+                  .join(','),
+            ),
+        }),
+        transact: (fn: () => void) => fn(),
+      },
+      history: { stopCapturing: vi.fn() },
+      frame: {
+        setLaneCount: (id: string, n: number) => calls.push(`count:${id}:${n}`),
+        appendParallelLane: (id: string) => calls.push(`append:${id}`),
+        equalizeLanes: (id: string) => calls.push(`equalize:${id}`),
+      },
     } as unknown as IBoardCommandHost;
-    updateSelectedStyle(host, { laneCount: '3' });
-    expect(setLaneCount).toHaveBeenCalledWith('f1', 3);
-    expect(modelUpdate).not.toHaveBeenCalled();
+    return { host, calls };
+  };
+
+  it('数字 / 追加 / 等分都走 FrameService，不写通用 model', () => {
+    const numeric = makeLaneHost(['f1']);
+    updateSelectedStyle(numeric.host, { laneCount: '3' });
+    expect(numeric.calls).toEqual(['count:f1:3']);
+    const append = makeLaneHost(['f1']);
+    updateSelectedStyle(append.host, { laneCount: 'append' });
+    expect(append.calls).toEqual(['append:f1']);
+    const equalize = makeLaneHost(['f1']);
+    updateSelectedStyle(equalize.host, { laneCount: 'equalize' });
+    expect(equalize.calls).toEqual(['equalize:f1']);
   });
 
   it('多选不触发（Frame ActionBar 泳道项仅单选）', () => {
-    const setLaneCount = vi.fn();
-    const host = {
-      selector: { selected$: { value: ['f1', 'f2'] } },
-      viewport: { editable$: { value: true } },
-      frame: { setLaneCount },
-    } as unknown as IBoardCommandHost;
-    updateSelectedStyle(host, { laneCount: '2' });
-    expect(setLaneCount).not.toHaveBeenCalled();
+    const h = makeLaneHost(['f1', 'f2']);
+    updateSelectedStyle(h.host, { laneCount: '2' });
+    expect(h.calls).toEqual([]);
+  });
+
+  it('表头换向（顶 ↔ 左）：保留 lanes 并清 laneRatios（同一事务直写）', () => {
+    const h = makeLaneHost(['f1'], { lanes: ['A', 'B'], laneRatios: [2, 1], headerSide: 'left' });
+    updateSelectedStyle(h.host, { headerSide: 'top' });
+    expect(h.calls).toEqual(['update:headerSide=top', 'update:laneRatios=undefined']);
+  });
+
+  it('换向但无 lanes / 无比例：不补写 laneRatios 键', () => {
+    const h = makeLaneHost(['f1'], { headerSide: 'left' });
+    updateSelectedStyle(h.host, { headerSide: 'top' });
+    expect(h.calls).toEqual(['update:headerSide=top']);
   });
 });
 

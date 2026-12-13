@@ -463,32 +463,27 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(schema?.items.some((i) => i.id === 'treeCollapsed')).toBe(false);
   });
 
-  it('FRAME：left 追加「泳道」1..4；top 不出现', () => {
+  it('FRAME：left / top 双态都出「泳道」1..4 + 追加/等分动作项', () => {
     const left = buildActionBarSchema(
       makeHost({
         selected: ['f1'],
         vm: { id: 'f1', type: 'FRAME' },
-        data: { headerSide: 'left', lanes: ['销售', '财务', '归档'] },
+        data: { headerSide: 'left', lanes: ['销售', '财务', '归档'], laneRatios: [1, 1, 1] },
       }),
       () => 0,
     );
     const lane = left?.items.find((i) => i.id === 'laneCount');
     expect(lane).toMatchObject({ kind: 'popover', label: '泳道', value: '3' });
-    expect(lane?.options?.map((o) => [o.id, o.label, o.text])).toEqual([
-      ['1', '单泳道', '1'],
-      ['2', '双泳道', '2'],
-      ['3', '三泳道', '3'],
-      ['4', '四泳道', '4'],
+    expect(lane?.options?.map((o) => [o.id, o.label])).toEqual([
+      ['1', '单泳道'],
+      ['2', '双泳道'],
+      ['3', '三泳道'],
+      ['4', '四泳道'],
+      ['append', '追加泳道 (+)'],
+      ['equalize', '等分泳道高度/宽度'],
     ]);
-    const noLanes = buildActionBarSchema(
-      makeHost({
-        selected: ['f1'],
-        vm: { id: 'f1', type: 'FRAME' },
-        data: { headerSide: 'left' },
-      }),
-      () => 0,
-    );
-    expect(noLanes?.items.find((i) => i.id === 'laneCount')?.value).toBe('1');
+    expect(lane?.options?.find((o) => o.id === 'append')?.action).toBe(true);
+    // top 同样出泳道项（纵向列泳道）
     const top = buildActionBarSchema(
       makeHost({
         selected: ['f1'],
@@ -497,7 +492,21 @@ describe('buildActionBarSchema 单选分支', () => {
       }),
       () => 0,
     );
-    expect(top?.items.some((i) => i.id === 'laneCount')).toBe(false);
+    const topLane = top?.items.find((i) => i.id === 'laneCount');
+    expect(topLane?.value).toBe('1');
+    // 无比例时不出现等分项；单容器仍出现追加项（1→2 一键升级）
+    expect(topLane?.options?.map((o) => o.id)).toEqual(['1', '2', '3', '4', 'append']);
+    const full = buildActionBarSchema(
+      makeHost({
+        selected: ['f1'],
+        vm: { id: 'f1', type: 'FRAME' },
+        data: { headerSide: 'left', lanes: Array.from({ length: 8 }, (_, i) => `泳道 ${i + 1}`) },
+      }),
+      () => 0,
+    );
+    expect(
+      full?.items.find((i) => i.id === 'laneCount')?.options?.some((o) => o.id === 'append'),
+    ).toBe(false);
   });
 
   it('IMAGE：空 items', () => {

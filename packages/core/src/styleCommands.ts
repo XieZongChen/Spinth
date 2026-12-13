@@ -47,12 +47,14 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     ctx.frame?.detachSelection();
     return;
   }
-  // 容器泳道数（docs/04-widgets-and-diagrams/bpmn.md）：不是 schema 直写字段——经 FrameService
-  // 保留旧泳道名并单事务落库（同 parentId 清父的分流先例）
+  // 容器泳道（docs/04-widgets-and-diagrams/bpmn.md）：不是 schema 直写字段——数字切换 /
+  // 追加 / 等分都经 FrameService 单事务落库（同 parentId 清父的分流先例）
   if (patch.laneCount !== undefined) {
-    if (ids.length === 1) {
-      const id = ids[0];
-      if (id) ctx.frame?.setLaneCount(id, Number(patch.laneCount));
+    const id = ids[0];
+    if (ids.length === 1 && id) {
+      if (patch.laneCount === 'append') ctx.frame?.appendParallelLane(id);
+      else if (patch.laneCount === 'equalize') ctx.frame?.equalizeLanes(id);
+      else ctx.frame?.setLaneCount(id, Number(patch.laneCount));
     }
     return;
   }
@@ -115,9 +117,20 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
     for (const id of ids) {
       const model = ctx.engine?.getModelById(id);
       const prev = model?.toJSON() as
-        { lineType?: string; head?: LifelineData['head'] } | undefined;
+        | {
+            lineType?: string;
+            head?: LifelineData['head'];
+            lanes?: string[];
+            laneRatios?: number[];
+          }
+        | undefined;
       const wasElbowed = toElbowed && prev?.lineType === 'ELBOWED';
       model?.update(patch2 as never);
+      // 表头换向（顶 ↔ 左）：泳道保留，比例归一（行/列的生长轴不同，旧比例无意义）
+      const sideTo = patch2.headerSide === 'top' || patch2.headerSide === 'left';
+      if (sideTo && prev?.laneRatios !== undefined && (prev.lanes?.length ?? 0) >= 2) {
+        model?.update({ laneRatios: undefined } as never);
+      }
       if (toElbowed && !wasElbowed) ctx.lineService?.rerouteLine(id);
       if (headTo !== undefined && prev && prev.head !== headTo) {
         ctx.sequence?.onHeadChanged(id, prev.head);

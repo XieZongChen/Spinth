@@ -1,3 +1,4 @@
+import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -47,6 +48,9 @@ export function createLineCollaborators(deps: {
   getDefaultLineType(): LineType;
   getDefaultStrokeWidth(): number;
   getDefaultShapeType(): ShapeType;
+  /** quick-add 归属探针（docs/04-widgets-and-diagrams/containers-and-frames.md；缺省 = 不归属） */
+  quickAddParentOf?(srcId: string): string | null;
+  adoptQuickAddChild?(parentId: string, childId: string, rect: IRect): void;
   /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md 自由线端点；缺省关） */
   gridSnapOn(): boolean;
   /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；缺省 / undefined = 既有连线路径） */
@@ -78,6 +82,9 @@ export function createLineCollaborators(deps: {
       getDefaultLineType: () => deps.getDefaultLineType(),
       getDefaultStrokeWidth: () => deps.getDefaultStrokeWidth(),
       getDefaultShapeType: () => deps.getDefaultShapeType(),
+      quickAddParentOf: (srcId) => deps.quickAddParentOf?.(srcId) ?? null,
+      adoptQuickAddChild: (parentId, childId, rect) =>
+        deps.adoptQuickAddChild?.(parentId, childId, rect),
       onSettled: () => deps.onSettled(),
     }),
     anchorFollow,

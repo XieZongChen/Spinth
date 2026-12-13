@@ -53,7 +53,12 @@ interface IBench {
   vmEngine: unknown;
 }
 
-function makeBench(): IBench {
+function makeBench(
+  probes: {
+    parentOf?: (srcId: string) => string | null;
+    adopt?: (parentId: string, childId: string, rect: IRect) => void;
+  } = {},
+): IBench {
   const lines = new Map<string, ReturnType<typeof statefulLineModel>>();
   const shapeVms = new Map<string, ReturnType<typeof shapeVm>>();
   const addedShapes: string[] = [];
@@ -141,6 +146,8 @@ function makeBench(): IBench {
       getDefaultLineType: host.getDefaultLineType,
       getDefaultStrokeWidth: host.getDefaultStrokeWidth,
       getDefaultShapeType: host.getDefaultShapeType,
+      quickAddParentOf: probes.parentOf,
+      adoptQuickAddChild: probes.adopt,
       onSettled: host.onSettled,
     } as never,
   );
@@ -187,6 +194,35 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
     expect(bench.order.at(-1)).toBe('stopCapturing');
   });
 
+  it('create 分支在容器内：新件归属探针在 onSettled 之前、带 plan.rect，且不额外收口', () => {
+    const order: string[] = [];
+    const bench = makeBench({
+      parentOf: (srcId) => (srcId === 'A' ? 'f1' : null),
+      adopt: (parentId, childId, rect) => {
+        order.push(`adopt:${parentId}:${childId}:${rect.x}`);
+      },
+    });
+    addDraft(bench, 'L1');
+    bench.qa.quickAddConnectedShape('L1');
+    expect(bench.addedShapes).toHaveLength(1);
+    const newId = bench.addedShapes[0]!;
+    // 归属/扩容先于落定重排（同一捕获窗）；rect = plan.rect（越界判定同源）
+    expect(order[0]).toMatch(new RegExp(`^adopt:f1:${newId}:-?\\d`));
+    expect(bench.order.filter((o) => o === 'adopt')).toEqual([]);
+    expect(bench.order[0]).toBe('onSettled');
+  });
+
+  it('源件无容器：不调用归属探针（既有 quick-add 行为不变）', () => {
+    const order: string[] = [];
+    const bench = makeBench({
+      parentOf: () => null,
+      adopt: () => order.push('adopt'),
+    });
+    addDraft(bench, 'L1');
+    bench.qa.quickAddConnectedShape('L1');
+    expect(order).toEqual([]);
+    expect(bench.addedShapes).toHaveLength(1);
+  });
   it('connect 分支（落位被无连线孤立元素占）：onSettled 同步、stopCapturing 微任务收口', async () => {
     // 占位元素 = 正对落位（中心 330,140），无任何连线 → plan 走 connect；
     // 本用例单独搭小 bench（含占位形状）

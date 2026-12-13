@@ -53,6 +53,12 @@ export class LineService extends Disposable {
    *  消 quick-add 硬编码 'rect' 与工具坞默认型的漂移，busyProbe 同模式） */
   quickAddShapeTypeProbe: () => ShapeType = () => 'rect';
 
+  /** quick-add 归属探针（docs/04-widgets-and-diagrams/containers-and-frames.md）：源件的存活父容器 id */
+  quickAddParentProbe: (srcId: string) => string | null = () => null;
+
+  /** quick-add 落进父容器：写归属 + 钳制 zOrder + 超出内容区时撑大容器（并入同一捕获窗） */
+  quickAddAdoptProbe: (parentId: string, childId: string, rect: IRect) => void = () => {};
+
   /** 工具默认线宽（会话级，docs/04-widgets-and-diagrams/widget-system.md）：四档 1/2/4/8，默认 2——双创建链共享 */
   private defaultWidth = 2;
   readonly defaultStrokeWidth$ = new BehaviorSubject<number>(2);
@@ -186,6 +192,9 @@ export class LineService extends Disposable {
       getDefaultLineType: () => this.defaultType,
       getDefaultStrokeWidth: () => this.defaultWidth,
       getDefaultShapeType: () => this.quickAddShapeTypeProbe(),
+      quickAddParentOf: (srcId) => this.quickAddParentProbe(srcId),
+      adoptQuickAddChild: (parentId, childId, rect) =>
+        this.quickAddAdoptProbe(parentId, childId, rect),
       gridSnapOn: () => this.gridSnapOn(),
       getDrawPolicy: () => this.drawPolicyProbe?.(),
       onSettled: () => this.anchorFollow?.reattachAll(),
