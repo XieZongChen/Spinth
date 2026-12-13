@@ -31,9 +31,18 @@ export const svgIcon = (draw: ReactNode): SvgIconCmp =>
     );
   };
 
-/** 自绘图标表（70 个）：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
- *  时序图件 / 符号控件——造型与 core lineMath 绘制语义一致。与 lucide 表合并成
- *  完整注册表的是 Icon.tsx。 */
+/** 线宽四档（粗细横线示意，stroke-width 与档位值近似映射） */
+const lineWidthIcon = (strokeWidth: number) =>
+  svgIcon(<path d="M4 12 H20" strokeWidth={strokeWidth} />);
+/** 笔宽四档（圆点大小示意） */
+const penWidthIcon = (r: number) =>
+  svgIcon(<circle cx="12" cy="12" r={r} fill="currentColor" stroke="none" />);
+/** 橡皮大小五档（自绘圆点梯度） */
+const eraserSizeIcon = (r: number) => svgIcon(<circle cx="12" cy="12" r={r} />);
+
+/** 自绘图标表：线型 / 箭头 / 边框 / 对齐 / 线宽档位 / 流程图轮廓 /
+ *  时序图件 / 符号控件 / BPMN——造型与 core lineMath 绘制语义一致。
+ *  与 lucide 表合并成完整注册表的是 Icon.tsx。 */
 export const SVG_ICONS = {
   // 时序图（docs/04-widgets-and-diagrams/sequence-diagram.md）：两个参与者头框 + 竖直虚线轴 + 一条
   // 消息箭头——静态示意，与画布生命线（头框 + 虚线轴）同语义
@@ -338,22 +347,66 @@ export const SVG_ICONS = {
   'shape-delay': svgIcon(<path d="M5 6 V18 H12 A6 6 0 0 0 12 6 Z" />),
   'shape-off-page': svgIcon(<path d="M5 6 H19 V14 L12 19 L5 14 Z" />),
   // 线宽四档（粗细横线示意，stroke-width 与档位值近似映射）
-  'line-width-1': svgIcon(<path d="M4 12 H20" strokeWidth={1} />),
-  'line-width-2': svgIcon(<path d="M4 12 H20" strokeWidth={2} />),
-  'line-width-4': svgIcon(<path d="M4 12 H20" strokeWidth={3.5} />),
-  'line-width-8': svgIcon(<path d="M4 12 H20" strokeWidth={5.5} />),
+  'line-width-1': lineWidthIcon(1),
+  'line-width-2': lineWidthIcon(2),
+  'line-width-4': lineWidthIcon(3.5),
+  'line-width-8': lineWidthIcon(5.5),
   // 笔宽四档（圆点大小示意）
-  'pen-width-2': svgIcon(<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />),
-  'pen-width-4': svgIcon(<circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" />),
-  'pen-width-8': svgIcon(<circle cx="12" cy="12" r="4.8" fill="currentColor" stroke="none" />),
-  'pen-width-12': svgIcon(<circle cx="12" cy="12" r="6.4" fill="currentColor" stroke="none" />),
+  'pen-width-2': penWidthIcon(2),
+  'pen-width-4': penWidthIcon(3.2),
+  'pen-width-8': penWidthIcon(4.8),
+  'pen-width-12': penWidthIcon(6.4),
   // 无边框 = 点线弱化框（视觉上「近乎没有」）
   'border-none': svgIcon(
     <rect x="5" y="5" width="14" height="14" rx="2.5" strokeDasharray="0.5 4" />,
   ),
-  'eraser-size-4': svgIcon(<circle cx="12" cy="12" r="2" />),
-  'eraser-size-8': svgIcon(<circle cx="12" cy="12" r="3" />),
-  'eraser-size-16': svgIcon(<circle cx="12" cy="12" r="4.5" />),
-  'eraser-size-24': svgIcon(<circle cx="12" cy="12" r="6" />),
-  'eraser-size-40': svgIcon(<circle cx="12" cy="12" r="8" />),
+  'eraser-size-4': eraserSizeIcon(2),
+  'eraser-size-8': eraserSizeIcon(3),
+  'eraser-size-16': eraserSizeIcon(4.5),
+  'eraser-size-24': eraserSizeIcon(6),
+  'eraser-size-40': eraserSizeIcon(8),
+  // BPMN 工具与任务/池（docs/04-widgets-and-diagrams/bpmn.md）：事件圆 → 任务框 → 结束圆的最小流程示意
+  bpmn: svgIcon(
+    <>
+      <circle cx="5" cy="12" r="2.3" />
+      <path d="M7.5 12 H10" />
+      <rect x="10" y="8" width="6" height="8" rx="1.5" />
+      <path d="M16 12 H18.2" />
+      <circle cx="20" cy="12" r="1.8" />
+    </>,
+  ),
+  'bpmn-check': svgIcon(<path d="M5 12.5 L10 17 L19 7" />),
+  'bpmn-task': svgIcon(<rect x="3" y="7" width="18" height="10" rx="3" />),
+  'bpmn-user-task': svgIcon(
+    <>
+      <rect x="3" y="7" width="18" height="10" rx="3" />
+      <circle cx="12" cy="10.5" r="1.8" />
+      <path d="M9 15 a3 3 0 0 1 6 0" />
+    </>,
+  ),
+  'bpmn-service-task': svgIcon(
+    <>
+      <rect x="3" y="7" width="18" height="10" rx="3" />
+      <circle cx="12" cy="12" r="2.4" />
+      <path d="M12 7.8 V9 M12 15 V16.2 M7.8 12 H9 M15 12 H16.2" />
+    </>,
+  ),
+  'bpmn-subprocess': svgIcon(
+    <>
+      <rect x="3" y="7" width="18" height="10" rx="3" />
+      <path d="M12 12.3 V15.7 M10.3 14 H13.7" />
+    </>,
+  ),
+  'bpmn-pool': svgIcon(
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4 V20" />
+    </>,
+  ),
+  'bpmn-pool-lanes': svgIcon(
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4 V20 M9 12 H21" />
+    </>,
+  ),
 } as const satisfies Record<string, SvgIconCmp>;

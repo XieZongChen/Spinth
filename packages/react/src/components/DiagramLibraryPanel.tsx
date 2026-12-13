@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDismissible } from '../a11y/useDismissible';
 import { isHostUiModalOpen } from '../a11y/uiModal';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
@@ -15,6 +16,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
   const [query, setQuery] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const cursorMode = useSpinthStore((s) => s.cursorMode);
@@ -26,19 +28,16 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
     if (open) searchRef.current?.focus();
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
-      // 上层模态/右键菜单优先；本次 Esc 不 prevent/stop，交给上层独占关闭
-      if (isHostUiModalOpen() || document.querySelector('[data-spinth-context-menu]')) return;
+  useDismissible({
+    open,
+    containerRef: rootRef,
+    shouldHandleEscape: () =>
+      !isHostUiModalOpen() && !document.querySelector('[data-spinth-context-menu]'),
+    onEscape: (e) => {
       e.preventDefault();
-      e.stopPropagation();
       onCloseRef.current();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open]);
+    },
+  });
 
   if (!open) return null;
 
@@ -63,6 +62,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
 
   return (
     <aside
+      ref={rootRef}
       id="spinth-diagram-library"
       data-spinth-diagram-library=""
       aria-label="图表库"

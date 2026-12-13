@@ -44,6 +44,14 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
   const syncTreeButtons = (): void => {
     store.setState({ treeAddButtons: sdk.getTreeAddButtons() });
   };
+  const syncViewport = (): void => {
+    store.setState({
+      pageScale: sdk.vpScale$.value,
+      vpBounds: { ...sdk.vpBounds$.value },
+    });
+    syncSchema();
+    syncTreeButtons();
+  };
   const subs = [
     sdk.docState$.subscribe((v) => store.setState({ docState: v })),
     sdk.mindGhostSuppressed$.subscribe((v) => store.setState({ mindGhostSuppressed: v })),
@@ -64,8 +72,6 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
         defaultToolOptions: Object.fromEntries(Object.entries(v).map(([k, m]) => [k, { ...m }])),
       }),
     ),
-    sdk.vpScale$.subscribe((v) => store.setState({ pageScale: v })),
-    sdk.vpBounds$.subscribe((v) => store.setState({ vpBounds: { ...v } })),
     sdk.editable$.subscribe((v) => store.setState({ editable: v })),
     sdk.selected$.subscribe((v) => {
       store.setState({ selectedCount: v.length });
@@ -76,9 +82,9 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     sdk.canUndo$.subscribe((v) => store.setState({ canUndo: v })),
     sdk.canRedo$.subscribe((v) => store.setState({ canRedo: v })),
     sdk.contextMenuOptions$.subscribe((v) => store.setState({ contextMenu: v })),
-    // 视口/数据变化 → ActionBar 跟随（schema 里的当前值同步刷新）
-    sdk.vpScale$.subscribe(() => syncSchema()),
-    sdk.vpBounds$.subscribe(() => syncSchema()),
+    // 视口流合一个同步出口：pageScale/vpBounds 镜像 + ActionBar/树按钮跟随
+    sdk.vpScale$.subscribe(syncViewport),
+    sdk.vpBounds$.subscribe(syncViewport),
     // 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：ContextMenu 勾选项消费
     sdk.gridSnap$.subscribe((v) => store.setState({ gridSnap: v })),
     // html 编辑态格式条（非 html 会话 null；不触发 schema 重算）
@@ -103,13 +109,10 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
       syncSchema();
       syncTreeButtons();
     }),
-    sdk.vpScale$.subscribe(() => syncTreeButtons()),
-    sdk.vpBounds$.subscribe(() => syncTreeButtons()),
     // 拖拽中隐藏（docs/05-ui-and-platform/ui-layer.md：拖拽中置 null），松手落库后 widgetsChanged$ 恢复
-    sdk.dragMove$.subscribe(() => {
-      store.setState({ actionBar: { schema: null, bounds: null } });
-      store.setState({ treeAddButtons: null });
-    }),
+    sdk.dragMove$.subscribe(() =>
+      store.setState({ actionBar: { schema: null, bounds: null }, treeAddButtons: null }),
+    ),
   ];
   return () => subs.forEach((s) => s.unsubscribe());
 }

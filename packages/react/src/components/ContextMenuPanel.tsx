@@ -1,24 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { spinthCommands } from '../store/commands';
+import type { SpinthUiState } from '../store/spinthStore';
 import { useRovingFocus } from '../a11y/useRovingFocus';
 import { Icon, type IconName } from './Icon';
 import { estimateMenuSize, placeMenu } from './menuPlacement';
-
-/** store.contextMenu 镜像形状（core 的 IContextMenuState 未进公共面） */
-interface IMenuPanelOptions {
-  show: boolean;
-  x: number;
-  y: number;
-  onWidget: boolean;
-  canPaste: boolean;
-  /** 「清理悬空连线」可用（docs/04-widgets-and-diagrams/flowchart.md） */
-  canPrune: boolean;
-  /** 「移出容器」可用（docs/04-widgets-and-diagrams/containers-and-frames.md）：选中集存在 parentId；
-   *  只读态恒 false（detachSelection 命令层另有 editable$ 守卫） */
-  canDetach: boolean;
-  allLocked: boolean;
-  hasStyleBrush: boolean;
-}
 
 /** 右键菜单（docs/05-ui-and-platform/ui-layer.md）：contextMenuOptions$ 驱动，翻转 + 四面夹取防溢出。
  *  定位跟随实测尺寸（docs/05-ui-and-platform/typography-and-a11y.md）：面板宽与行高是 rem，随根字号
@@ -39,7 +24,7 @@ export function ContextMenuPanel({
   editable,
   selectedCount,
 }: {
-  options: IMenuPanelOptions;
+  options: SpinthUiState['contextMenu'];
   gridSnap: boolean;
   modelCount: number;
   editable: boolean;
@@ -109,7 +94,7 @@ export function ContextMenuPanel({
         hint?: string;
         disabled?: boolean;
         danger?: boolean;
-        action: () => void;
+        action: () => void | Promise<void>;
       }
     | 'divider';
   const widgetItems: MenuItem[] = [
@@ -117,14 +102,14 @@ export function ContextMenuPanel({
       label: '复制',
       icon: 'copy',
       hint: '⌘C',
-      action: () => void spinthCommands.copySelected().then(close),
+      action: () => spinthCommands.copySelected(),
     },
     {
       label: '剪切',
       icon: 'cut',
       hint: '⌘X',
       disabled: options.allLocked,
-      action: () => void spinthCommands.cutSelected().then(close),
+      action: () => spinthCommands.cutSelected(),
     },
     {
       label: '创建副本',
@@ -132,7 +117,6 @@ export function ContextMenuPanel({
       hint: '⌘D',
       action: () => {
         spinthCommands.duplicateSelected();
-        close();
       },
     },
     {
@@ -141,7 +125,6 @@ export function ContextMenuPanel({
       hint: '⇧⌘L',
       action: () => {
         spinthCommands.toggleLockSelected();
-        close();
       },
     },
     {
@@ -151,7 +134,6 @@ export function ContextMenuPanel({
       disabled: selectedCount !== 1,
       action: () => {
         spinthCommands.copyStyleFromSelected();
-        close();
       },
     },
     {
@@ -161,7 +143,6 @@ export function ContextMenuPanel({
       disabled: !options.hasStyleBrush || options.allLocked,
       action: () => {
         spinthCommands.pasteStyleToSelected();
-        close();
       },
     },
     {
@@ -171,7 +152,6 @@ export function ContextMenuPanel({
       disabled: !options.canPaste,
       action: () => {
         spinthCommands.pasteAtCenter();
-        close();
       },
     },
     'divider',
@@ -182,7 +162,6 @@ export function ContextMenuPanel({
       disabled: options.allLocked,
       action: () => {
         spinthCommands.bringToFront();
-        close();
       },
     },
     {
@@ -192,7 +171,6 @@ export function ContextMenuPanel({
       disabled: options.allLocked,
       action: () => {
         spinthCommands.sendToBack();
-        close();
       },
     },
     {
@@ -203,7 +181,6 @@ export function ContextMenuPanel({
       disabled: !options.canDetach || options.allLocked,
       action: () => {
         spinthCommands.updateSelectedStyle({ parentId: undefined });
-        close();
       },
     },
     'divider',
@@ -215,7 +192,6 @@ export function ContextMenuPanel({
       disabled: options.allLocked,
       action: () => {
         spinthCommands.removeSelected();
-        close();
       },
     },
   ];
@@ -227,7 +203,6 @@ export function ContextMenuPanel({
       disabled: !options.canPaste,
       action: () => {
         spinthCommands.pasteAtCenter();
-        close();
       },
     },
     {
@@ -238,7 +213,6 @@ export function ContextMenuPanel({
       disabled: !editable || modelCount === 0,
       action: () => {
         spinthCommands.selectAll();
-        close();
       },
     },
     {
@@ -246,7 +220,6 @@ export function ContextMenuPanel({
       icon: 'image-down',
       action: () => {
         spinthCommands.exportPNG('canvas');
-        close();
       },
     },
     'divider',
@@ -257,7 +230,6 @@ export function ContextMenuPanel({
       icon: 'select-all',
       action: () => {
         spinthCommands.setGridSnap(!gridSnap);
-        close();
       },
     },
     {
@@ -268,7 +240,6 @@ export function ContextMenuPanel({
       disabled: !options.canPrune,
       action: () => {
         spinthCommands.pruneDanglingLines();
-        close();
       },
     },
     {
@@ -277,7 +248,6 @@ export function ContextMenuPanel({
       hint: 'F',
       action: () => {
         spinthCommands.zoomToFit();
-        close();
       },
     },
   ];
@@ -337,7 +307,11 @@ export function ContextMenuPanel({
             tabIndex={-1}
             role="menuitem"
             disabled={item.disabled}
-            onClick={item.action}
+            onClick={() => {
+              const result = item.action();
+              if (result instanceof Promise) void result.finally(close);
+              else close();
+            }}
             className={`group flex min-h-[2.125rem] w-full items-center gap-2.5 px-2.5 text-md font-semibold transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
               item.danger
                 ? 'text-danger-ink hover:bg-danger-soft'

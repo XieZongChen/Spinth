@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useDismissible } from '../a11y/useDismissible';
 import type { IBpmnValidationIssue } from '@spinth/core';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
@@ -34,22 +35,18 @@ function parsePayload(raw: string | undefined): IValidationPayload | null {
 export function BpmnValidationPanel() {
   const raw = useSpinthStore((s) => s.defaultToolOptions['bpmn']?.validation);
   const payload = useMemo(() => parsePayload(raw), [raw]);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const close = (): void =>
     spinthCommands.setDefaultToolOption('bpmn', 'action', 'clear-validation');
 
-  useEffect(() => {
-    if (!payload) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
+  useDismissible({
+    open: payload !== null,
+    containerRef: rootRef,
+    onEscape: (e) => {
       e.preventDefault();
-      e.stopPropagation();
       close();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-    // close 是每渲染重建的箭头；payload 变化即重挂，闭包拿到当前 store 命令
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payload]);
+    },
+  });
 
   if (!payload) return null;
   const issues = payload.issues;
@@ -66,6 +63,7 @@ export function BpmnValidationPanel() {
 
   return (
     <div
+      ref={rootRef}
       data-spinth-ui=""
       data-spinth-bpmn-validation=""
       className="spinth-glass absolute top-16 right-3 z-30 flex w-max max-w-[calc(100vw-24px)] flex-col gap-1 rounded-xl border px-3 py-2 text-xs text-ink"

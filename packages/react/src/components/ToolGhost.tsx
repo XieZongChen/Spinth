@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { Icon, type IconName } from './Icon';
 import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
-import { computeGhostGeometry, type IGhostGeometry } from './toolGhostMath';
+import { computeGhostGeometry, OUTLINE_MODES, type IGhostGeometry } from './toolGhostMath';
 
 /**
  * 工具幽灵（docs/05-ui-and-platform/ui-layer.md）：sticky/shape/frame/mind/org 输出
@@ -28,56 +28,29 @@ const GHOST_TOOLS: Partial<Record<string, GhostToolDef>> = {
   org: { icon: 'orgchart', tone: 'text-tool-mind' },
 };
 
-const OUTLINE_MODES = new Set(['sticky', 'shape', 'frame', 'mind', 'org']);
+const SHAPE_COMMON = {
+  fill: 'currentColor',
+  fillOpacity: 0.08,
+  stroke: 'currentColor',
+  strokeWidth: 1.5,
+  vectorEffect: 'non-scaling-stroke' as const,
+};
+const SHAPE_BOX = { x: 1, y: 1, width: 118, height: 78 };
+const SHAPE_PRIMS: Record<string, ReactNode> = {
+  'round-rect': <rect {...SHAPE_BOX} rx={16} {...SHAPE_COMMON} />,
+  ellipse: <ellipse cx={60} cy={40} rx={59} ry={39} {...SHAPE_COMMON} />,
+  diamond: <polygon points="60,1 119,40 60,79 1,40" {...SHAPE_COMMON} />,
+  'triangle-up': <polygon points="60,1 119,79 1,79" {...SHAPE_COMMON} />,
+  hexagon: <polygon points="30,1 90,1 119,40 90,79 30,79 1,40" {...SHAPE_COMMON} />,
+  rect: <rect {...SHAPE_BOX} rx={3} {...SHAPE_COMMON} />,
+};
 
 function ShapeOutline({ type }: { type: string }) {
-  const common = {
-    fill: 'currentColor',
-    fillOpacity: 0.08,
-    stroke: 'currentColor',
-    strokeWidth: 1.5,
-    vectorEffect: 'non-scaling-stroke' as const,
-  };
-  const box = { x: 1, y: 1, width: 118, height: 78 };
-  if (type === 'round-rect') {
+  const prim = SHAPE_PRIMS[type];
+  if (prim) {
     return (
       <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
-        <rect {...box} rx={16} {...common} />
-      </svg>
-    );
-  }
-  if (type === 'ellipse') {
-    return (
-      <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
-        <ellipse cx={60} cy={40} rx={59} ry={39} {...common} />
-      </svg>
-    );
-  }
-  if (type === 'diamond') {
-    return (
-      <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
-        <polygon points="60,1 119,40 60,79 1,40" {...common} />
-      </svg>
-    );
-  }
-  if (type === 'triangle-up') {
-    return (
-      <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
-        <polygon points="60,1 119,79 1,79" {...common} />
-      </svg>
-    );
-  }
-  if (type === 'hexagon') {
-    return (
-      <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
-        <polygon points="30,1 90,1 119,40 90,79 30,79 1,40" {...common} />
-      </svg>
-    );
-  }
-  if (type === 'rect') {
-    return (
-      <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
-        <rect {...box} rx={3} {...common} />
+        {prim}
       </svg>
     );
   }

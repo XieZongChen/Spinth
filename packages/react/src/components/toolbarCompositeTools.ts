@@ -42,6 +42,20 @@ export interface ToolDef {
   activate?: () => void;
 }
 
+function kindGroups(
+  groups: Array<{ options: IActionBarOption[]; current?: string; onPick?: (id: string) => void }>,
+  current: string,
+  activeClass: string,
+  onPick: (id: string) => void,
+): ToolFlyoutGroupInput[] {
+  return groups.map((g) => ({
+    options: g.options,
+    current: g.current ?? current,
+    activeClass,
+    onPick: g.onPick ?? onPick,
+  }));
+}
+
 /** 激活态按工具主题色染色；完整类名字符串保证被 Tailwind 扫描到。 */
 export const TONE_ACTIVE: Record<ToolTone, string> = {
   ink: 'bg-surface-active text-ink',
@@ -100,14 +114,10 @@ export function buildCompositeTools(input: CompositeToolInput): CompositeTools {
     title: treeLabel,
     tone: 'mind',
     activate: () => setCursorMode(treeKind),
-    buildSubMenuGroups: () => [
-      {
-        options: TREE_KIND_OPTIONS as unknown as IActionBarOption[],
-        current: treeKind,
-        activeClass: TONE_ACTIVE.mind,
-        onPick: (id) => setCursorMode(id as 'mind' | 'org'),
-      },
-    ],
+    buildSubMenuGroups: () =>
+      kindGroups([{ options: [...TREE_KIND_OPTIONS] }], treeKind, TONE_ACTIVE.mind, (id) =>
+        setCursorMode(id as 'mind' | 'org'),
+      ),
   };
 
   const sequenceKind = toolOptions['sequence']?.kind ?? '';
@@ -118,26 +128,17 @@ export function buildCompositeTools(input: CompositeToolInput): CompositeTools {
     icon: 'sequence',
     title: '时序图 (Q)',
     tone: 'shape',
-    buildSubMenuGroups: () => [
-      {
-        options: SEQUENCE_ELEMENT_OPTIONS,
-        current: sequenceKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickSequenceKind,
-      },
-      {
-        options: SEQUENCE_MESSAGE_OPTIONS,
-        current: sequenceKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickSequenceKind,
-      },
-      {
-        options: SEQUENCE_FRAGMENT_OPTIONS,
-        current: sequenceKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickSequenceKind,
-      },
-    ],
+    buildSubMenuGroups: () =>
+      kindGroups(
+        [
+          { options: SEQUENCE_ELEMENT_OPTIONS },
+          { options: SEQUENCE_MESSAGE_OPTIONS },
+          { options: SEQUENCE_FRAGMENT_OPTIONS },
+        ],
+        sequenceKind,
+        TONE_ACTIVE.shape,
+        pickSequenceKind,
+      ),
   };
 
   const umlKind = toolOptions['uml']?.kind ?? 'class';
@@ -148,26 +149,17 @@ export function buildCompositeTools(input: CompositeToolInput): CompositeTools {
     icon: 'uml',
     title: '类图 / ER (U)',
     tone: 'shape',
-    buildSubMenuGroups: () => [
-      {
-        options: UML_ELEMENT_OPTIONS,
-        current: umlKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickUmlKind,
-      },
-      {
-        options: UML_RELATION_OPTIONS,
-        current: umlKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickUmlKind,
-      },
-      {
-        options: ER_RELATION_OPTIONS,
-        current: umlKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickUmlKind,
-      },
-    ],
+    buildSubMenuGroups: () =>
+      kindGroups(
+        [
+          { options: UML_ELEMENT_OPTIONS },
+          { options: UML_RELATION_OPTIONS },
+          { options: ER_RELATION_OPTIONS },
+        ],
+        umlKind,
+        TONE_ACTIVE.shape,
+        pickUmlKind,
+      ),
   };
 
   const bpmnKind = toolOptions['bpmn']?.kind ?? 'start-event';
@@ -178,33 +170,23 @@ export function buildCompositeTools(input: CompositeToolInput): CompositeTools {
     icon: 'bpmn',
     title: 'BPMN (B)',
     tone: 'shape',
-    buildSubMenuGroups: () => [
-      {
-        options: BPMN_EVENT_GATEWAY_OPTIONS,
-        current: bpmnKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickBpmnKind,
-      },
-      {
-        options: BPMN_ACTIVITY_POOL_OPTIONS,
-        current: bpmnKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickBpmnKind,
-      },
-      {
-        options: BPMN_FLOW_OPTIONS,
-        current: bpmnKind,
-        activeClass: TONE_ACTIVE.shape,
-        onPick: pickBpmnKind,
-      },
-      {
-        // 动作组不是单选态：current 固定空，点击只发 action
-        options: BPMN_VALIDATE_OPTIONS,
-        current: '',
-        activeClass: TONE_ACTIVE.shape,
-        onPick: (id) => setDefaultToolOption('bpmn', 'action', id),
-      },
-    ],
+    buildSubMenuGroups: () =>
+      kindGroups(
+        [
+          { options: BPMN_EVENT_GATEWAY_OPTIONS },
+          { options: BPMN_ACTIVITY_POOL_OPTIONS },
+          { options: BPMN_FLOW_OPTIONS },
+          {
+            // 动作组不是单选态：current 固定空，点击只发 action
+            options: BPMN_VALIDATE_OPTIONS,
+            current: '',
+            onPick: (id) => setDefaultToolOption('bpmn', 'action', id),
+          },
+        ],
+        bpmnKind,
+        TONE_ACTIVE.shape,
+        pickBpmnKind,
+      ),
   };
 
   return { symbolDef, frameDef, treeDef, sequenceDef, umlDef, bpmnDef };

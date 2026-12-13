@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IActionBarItem } from '@spinth/core';
+import { useDismissible } from '../a11y/useDismissible';
 import { useRovingFocus } from '../a11y/useRovingFocus';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -68,30 +69,13 @@ export function PopoverControl({
     wrap: true,
   });
 
-  // Esc 收起（capture 相 + stopPropagation 独占：面板开着时 Esc 只收面板、
-  // 不再触发全局「Esc 清选区」——参考同款层级语义；hotkeys-js 挂 document
-  // bubble 相，window capture 先于它）
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        closeAndRefocus();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open, closeAndRefocus]);
-
-  // 点击外部收起（面板与触发钮之外）
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent): void => {
-      if (!rootRef.current?.contains(e.target as Node)) closeAndRefocus();
-    };
-    window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, [open, closeAndRefocus]);
+  // Esc / 外点收起（capture 相 + stopPropagation 独占：面板开着时 Esc 只收面板）
+  useDismissible({
+    open,
+    onEscape: closeAndRefocus,
+    onOutsideClick: closeAndRefocus,
+    containerRef: rootRef,
+  });
 
   // 面板 x 视口钳制：跟随触发钮居中，出界时夹回（两侧留 8px）。
   // useLayoutEffect 在绘制前完成校正（与 ActionBar 宽度实测同款手法）。

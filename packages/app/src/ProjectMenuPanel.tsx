@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Icon, UI_MODAL_ATTR, useRovingFocus, useSpinthStore } from '@spinth/react';
+import { Icon, UI_MODAL_ATTR, useDismissible, useRovingFocus, useSpinthStore } from '@spinth/react';
 import { spinthCommands } from '@spinth/react';
 import { type IProjectImportResult, type IProjectWarning } from '@spinth/react';
+import { computeDropdownStyle } from './dropdownPlacement';
 import { docUrl } from './siteBase';
 import { ERROR_MESSAGES, downloadBlob, messageOf, warningText } from './projectMenuFile';
 
@@ -54,18 +55,7 @@ export function ProjectMenuPanel({
     if (!open) return;
     const rect = anchorRect();
     if (!rect) return;
-    const top = rect.bottom + 6;
-    const vw = window.innerWidth;
-    const width = Math.min(320, vw - 16);
-    const left = Math.max(8, Math.min(rect.left, vw - width - 8));
-    setPanelStyle({
-      position: 'fixed',
-      top,
-      left,
-      width: `${width}px`,
-      maxHeight: `calc(100dvh - ${Math.round(top) + 8}px)`,
-      overflowY: 'auto',
-    });
+    setPanelStyle(computeDropdownStyle(rect, { align: 'left' }));
   }, [open]);
 
   // 关闭即清旧错误/导出提示（开合是新的操作上下文；pendingImport 保留——导入确认
@@ -87,31 +77,13 @@ export function ProjectMenuPanel({
     autoFocus: 'first',
   });
 
-  // Escape 关闭并把焦点还给按钮（§9.3；capture 相独占——不冒泡到全局清选区）
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open, onOpenChange]);
-
-  // 点击外部关闭
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent): void => {
-      const target = e.target as Element | null;
-      if (!panelRef.current?.contains(target) && !target?.closest('[data-spinth-project-menu]')) {
-        onOpenChange(false);
-      }
-    };
-    window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, [open, onOpenChange]);
+  useDismissible({
+    open,
+    containerRef: panelRef,
+    ignoreSelector: '[data-spinth-project-menu]',
+    onEscape: onClose,
+    onOutsideClick: () => onOpenChange(false),
+  });
 
   const handleExport = async (): Promise<void> => {
     setBusy('export');

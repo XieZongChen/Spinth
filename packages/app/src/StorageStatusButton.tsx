@@ -7,7 +7,8 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { spinthCommands, Tooltip, useSpinthStore } from '@spinth/react';
+import { spinthCommands, Tooltip, useDismissible, useSpinthStore } from '@spinth/react';
+import { computeDropdownStyle } from './dropdownPlacement';
 
 const StoragePanel = lazy(() =>
   import('./StoragePanel').then((m) => ({ default: m.StoragePanel })),
@@ -32,19 +33,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
     if (!open) return;
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const top = rect.bottom + 6;
-    const vw = window.innerWidth;
-    const width = Math.min(320, vw - 16);
-    const desiredRight = vw - rect.right;
-    const maxRight = vw - 8 - width; // 左缘最小留白 8px
-    setPanelStyle({
-      position: 'fixed',
-      top,
-      right: Math.max(8, Math.min(desiredRight, maxRight)),
-      width: `${width}px`,
-      maxHeight: `calc(100dvh - ${Math.round(top) + 40}px)`,
-      overflowY: 'auto',
-    });
+    setPanelStyle(computeDropdownStyle(rect, { align: 'right', maxHeightPad: 40 }));
   }, [open]);
 
   // 统一关闭：收面板 + 焦点回按钮（Escape 与「关闭」按钮同一条路径—— #1）
@@ -53,28 +42,12 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
     buttonRef.current?.focus();
   };
 
-  // Escape 关闭回焦（capture 独占——不冒泡到全局清选区，同 ProjectMenu）
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        closePanel();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open]);
-
-  // 点击外部关闭（不回焦——外点语义是去别处交互）
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent): void => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, [open]);
+  useDismissible({
+    open,
+    containerRef: rootRef,
+    onEscape: closePanel,
+    onOutsideClick: () => setOpen(false),
+  });
 
   // 懒加载面板挂载时聚焦；effect 在 chunk 到位前会跑空，改由 callback ref 兜底。
   const attachPanel = (node: HTMLDivElement | null): void => {

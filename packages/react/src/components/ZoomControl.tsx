@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { isEditableTarget } from '@spinth/core';
+import { useDismissible } from '../a11y/useDismissible';
 import { useRovingFocus } from '../a11y/useRovingFocus';
 import { UI_MODAL_ATTR, isHostUiModalOpen } from '../a11y/uiModal';
 import { spinthCommands } from '../store/commands';
@@ -40,25 +41,15 @@ export function ZoomControl() {
     helpRef.current?.focus();
   };
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (e: PointerEvent): void => {
-      if (!rootRef.current?.contains(e.target as Node)) setMenuOpen(false);
-    };
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        closeMenu();
-      }
-    };
-    window.addEventListener('pointerdown', onDown);
-    window.addEventListener('keydown', onKey, true);
-    return () => {
-      window.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('keydown', onKey, true);
-    };
-  }, [menuOpen]);
+  useDismissible({
+    open: menuOpen,
+    onEscape: (e) => {
+      e.preventDefault();
+      closeMenu();
+    },
+    onOutsideClick: () => setMenuOpen(false),
+    containerRef: rootRef,
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {

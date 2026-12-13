@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { deletePersistedDoc, listPersistedDocIds, UI_MODAL_ATTR } from '@spinth/react';
+import {
+  deletePersistedDoc,
+  listPersistedDocIds,
+  UI_MODAL_ATTR,
+  useDismissible,
+} from '@spinth/react';
 import {
   reconcileBoards,
   readBoards,
@@ -78,12 +83,12 @@ export function BoardsDrawer({
     };
   }, [open, currentDocId]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  useDismissible({
+    open,
+    containerRef: drawerRef,
+    onEscape: (e) => {
       e.preventDefault();
-      e.stopPropagation();
       if (renameIdRef.current !== null) {
         setRenameId(null);
         return;
@@ -93,10 +98,8 @@ export function BoardsDrawer({
         return;
       }
       onCloseRef.current(true);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open]);
+    },
+  });
 
   if (!open) return null;
   const filtered = boards.filter(
@@ -140,6 +143,7 @@ export function BoardsDrawer({
 
   return (
     <div
+      ref={drawerRef}
       className="fixed inset-0 z-40 flex items-start justify-center bg-black/20 p-4 pt-16"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose(false);

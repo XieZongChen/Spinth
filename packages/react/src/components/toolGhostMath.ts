@@ -1,3 +1,12 @@
+/** 1:1 世界尺寸轮廓模式（其余工具走 32×32 徽标） */
+export const OUTLINE_MODES: ReadonlySet<string> = new Set([
+  'sticky',
+  'shape',
+  'frame',
+  'mind',
+  'org',
+]);
+
 /** 1:1 放置幽灵的基准世界尺寸（与 core 创建默认值同源） */
 const BASE: Record<string, { width: number; height: number }> = {
   sticky: { width: 180, height: 180 },
