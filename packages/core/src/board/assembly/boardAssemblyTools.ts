@@ -289,31 +289,33 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     void Promise.all([
       import('../../platform/awareness/awarenessService'),
       import('../../platform/awareness/awarenessVm'),
-    ]).then(([{ AwarenessService }, { AwarenessVm }]) => {
-      if (sdk.disposed) return;
-      const awareness = new AwarenessService(
-        wsProvider.awareness,
-        sdk.viewport!,
-        sdk.selector!,
-        config.userName ?? '匿名',
-      );
-      sdk.awareness = awareness;
-      sdk.awarenessVm = new AwarenessVm(
-        sdk.viewport!.optionLayer,
-        sdk.viewport!.renderer!,
-        awareness,
-        sdk.viewport!,
-        (id) => {
-          const vm = sdk.vmEngine?.getVmById(id);
-          const b = vm?.getBounds();
-          return b ? new Rectangle(b.x, b.y, b.width, b.height) : null;
-        },
-      );
-      // 4.9 节点级选中上报：图 id 在 selectedWidgetIds（既有），节点 id 单独字段
-      // （focusChanged$ 随 TreeService dispose complete，订阅随之终结）
-      sdk.treeService!.focusChanged$.subscribe(() => {
-        awareness.setMindNodeId(sdk.treeService?.focusedNodeId ?? null);
-      });
-    });
+    ])
+      .then(([{ AwarenessService }, { AwarenessVm }]) => {
+        if (sdk.disposed) return;
+        const awareness = new AwarenessService(
+          wsProvider.awareness,
+          sdk.viewport!,
+          sdk.selector!,
+          config.userName ?? '匿名',
+        );
+        sdk.awareness = awareness;
+        sdk.awarenessVm = new AwarenessVm(
+          sdk.viewport!.optionLayer,
+          sdk.viewport!.renderer!,
+          awareness,
+          sdk.viewport!,
+          (id) => {
+            const vm = sdk.vmEngine?.getVmById(id);
+            const b = vm?.getBounds();
+            return b ? new Rectangle(b.x, b.y, b.width, b.height) : null;
+          },
+        );
+        // 4.9 节点级选中上报：图 id 在 selectedWidgetIds（既有），节点 id 单独字段
+        // （focusChanged$ 随 TreeService dispose complete，订阅随之终结）
+        sdk.treeService!.focusChanged$.subscribe(() => {
+          awareness.setMindNodeId(sdk.treeService?.focusedNodeId ?? null);
+        });
+      })
+      .catch((err) => console.warn('[spinth:awareness] load failed', err));
   }
 }

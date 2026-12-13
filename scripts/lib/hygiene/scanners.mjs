@@ -135,10 +135,12 @@ function scanRanges(text, ranges, regexes) {
     return hi;
   };
   const hits = new Map();
+  const globals = regexes.map(
+    (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`),
+  );
   for (const [start, end] of ranges) {
     const slice = text.slice(start, end);
-    for (const re of regexes) {
-      const global = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+    for (const global of globals) {
       for (const m of slice.matchAll(global)) {
         const line = lineOf(start + (m.index ?? 0)) + 1;
         if (!hits.has(line)) hits.set(line, (lines[line - 1] ?? '').trim().slice(0, 200));
