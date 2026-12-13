@@ -103,6 +103,10 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   getAxisAnchor?(geom?: IHostGeom): IAxisAnchor | null;
   /** false = 不作连线目标：连线拾取跳过它继续取下层（ActivationVm 实现） */
   isConnectionTarget?(): boolean;
+  /** 第三方避障豁免探针（ShapeVm / LifelineVm / ActivationVm 实现）：false = 包围盒不是
+   *  实体屏障（无填充标注、区域框、生命线轴、激活条），第三方绕行与 pinned 穿模判定
+   *  都不计它；缺省 = 视为实体障碍 */
+  isRouteObstacle?(): boolean;
   /** 本件移动 / 缩放 / 新建 / 删除后需要重路由的锚定宿主；缺省 = [自身 id]
    *  （ActivationVm 返回 [lifelineId]，未绑定返回 []） */
   anchorFollowHosts?(): string[];

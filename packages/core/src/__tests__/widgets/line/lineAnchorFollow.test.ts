@@ -761,3 +761,127 @@ describe('LineAnchorFollow 条边让位（docs/04-widgets-and-diagrams/sequence-
     });
   });
 });
+
+describe('LineAnchorFollow.pinned 正交保形与回退自动路由（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
+  const geomOf = (x: number, y: number) => ({
+    rect: { x, y, width: 120, height: 80 },
+    rotation: 0,
+  });
+  const anchorOfGeom = (
+    g: { rect: { x: number; y: number; width: number; height: number }; rotation: number },
+    join: JoinDir,
+    t = 0.5,
+  ) => {
+    const { x, y, width: w, height: h } = g.rect;
+    return join === 'right'
+      ? { x: x + w, y: y + t * h }
+      : join === 'left'
+        ? { x, y: y + t * h }
+        : join === 'top'
+          ? { x: x + t * w, y }
+          : { x: x + t * w, y: y + h };
+  };
+
+  /** U 形 pinned 通道：起点贴 N1 右中点、终点贴 N2 左中点，中间通道 x = 200 */
+  function make() {
+    const line = statefulLineModel({
+      id: 'L1',
+      lineType: 'ELBOWED',
+      pinned: true,
+      startNodeId: 'N1',
+      startJoin: 'right',
+      startPort: 0.5,
+      endNodeId: 'N2',
+      endJoin: 'left',
+      endPort: 0.5,
+      points: [
+        [120, 40],
+        [200, 40],
+        [200, 240],
+        [400, 240],
+      ],
+    });
+    const geoms: Record<string, ReturnType<typeof geomOf>> = {
+      N1: geomOf(0, 0),
+      N2: geomOf(400, 200),
+    };
+    // getAnchorPoint 与真 ShapeVm 同口径：显式传入的权威 geom 优先（急刻重路由传落库几何）
+    const nodes = Object.keys(geoms).map((id) => ({
+      id,
+      type: 'SHAPE',
+      getHostGeom: () => geoms[id]!,
+      getAnchorPoint: (join: JoinDir, t = 0.5, geom?: ReturnType<typeof geomOf>) =>
+        anchorOfGeom(geom ?? geoms[id]!, join, t),
+    }));
+    const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
+    const byId: Record<string, unknown> = {};
+    for (const n of nodes) byId[n.id] = n;
+    byId.L1 = lineVm;
+    const follow = new LineAnchorFollow(
+      { getModelById: (id: string) => (id === 'L1' ? line.model : undefined) } as never,
+      {
+        getAllVms: () => [...nodes, lineVm],
+        getVmById: (id: string) => byId[id],
+        getVmsInRect: () => [],
+      } as never,
+      { selected$: new BehaviorSubject<string[]>(['N1']) } as never,
+    );
+    return { follow, line, lineVm, geoms };
+  }
+
+  it('起点小幅移动：只沿通道轴滑动首拐点、中间通道 x 不变、pinned 不写', () => {
+    const h = make();
+    h.follow.reattach('N1', geomOf(0, 20));
+    expect(h.line.calls).toEqual([
+      {
+        points: [
+          [120, 60],
+          [200, 60],
+          [200, 240],
+          [400, 240],
+        ],
+      },
+    ]);
+  });
+
+  it('起点越过中间通道（首段反向刺入）：同一次 update 写自动路由点 + pinned:false', () => {
+    const h = make();
+    h.follow.reattach('N1', geomOf(200, 0));
+    expect(h.line.calls).toHaveLength(1);
+    expect(h.line.calls[0]).toEqual({
+      points: [
+        [320, 40],
+        [350, 40],
+        [350, 240],
+        [400, 240],
+      ],
+      pinned: false,
+    });
+  });
+
+  it('预览期回退：用自动路由做视觉预览，零模型写', () => {
+    const h = make();
+    h.geoms.N1 = geomOf(200, 0);
+    h.follow.previewFollow();
+    expect(h.lineVm.previewRoute).toHaveBeenCalledWith([
+      { x: 320, y: 40 },
+      { x: 350, y: 40 },
+      { x: 350, y: 240 },
+      { x: 400, y: 240 },
+    ]);
+    expect(h.line.model.update).not.toHaveBeenCalled();
+  });
+
+  it('保形成功时预览只换视觉（通道随锚点平移），零模型写', () => {
+    const h = make();
+    h.geoms.N1 = geomOf(0, 20);
+    h.follow.previewFollow();
+    expect(h.lineVm.previewRoute).toHaveBeenCalledWith([
+      { x: 120, y: 60 },
+      { x: 200, y: 60 },
+      { x: 200, y: 240 },
+      { x: 400, y: 240 },
+    ]);
+    expect(h.line.model.update).not.toHaveBeenCalled();
+  });
+});

@@ -1,11 +1,11 @@
 import { Disposable } from '../../../base/disposable';
-import { type IHostGeom, type IRect } from '../../../common/geometry';
+import { rotatedRectBounds, type IHostGeom, type IRect } from '../../../common/geometry';
 import type { IDataEngineService, ISelectorService, IVmEngineService } from '../../../types';
 import {
   anchorOf,
-  mergeCollinear,
-  pinKeepMiddle,
+  quantizeJoin,
   r2,
+  routePinnedElbow,
   type IPt,
   type JoinDir,
 } from '../route/lineMath';
@@ -22,6 +22,20 @@ import {
 /** points 内容级同值判定（reattach 幂等守卫） */
 function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boolean {
   return a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
+}
+
+/** 单线重算结果：points 之外还要带回「是否放弃 pinned 保形」与「宿主方位反转后的 join」 */
+interface IRouteOutcome {
+  points: Array<[number, number]>;
+  /** true = 本次落库同时复位 pinned（保形失败回退自动路由 / 切回折线）；预览期只换视觉 */
+  unpin: boolean;
+  /** 对向锚边方位反转 → 落库期同写 startJoin/endJoin；预览期只在内存用 */
+  joins: { startJoin: JoinDir; endJoin: JoinDir } | null;
+}
+
+/** 落库/预览同口径：浮点噪声不落库 */
+function toR2Points(pts: readonly IPt[]): Array<[number, number]> {
+  return pts.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
 }
 
 /**
@@ -95,7 +109,7 @@ export class LineAnchorFollow extends Disposable {
       const model = this.engine.getModelById(vm.id);
       if (!model) continue;
       const data = model.toJSON() as unknown as ILineAnchorData;
-      const pts = this.routeLinePoints(
+      const outcome = this.routeLinePoints(
         data,
         data.startNodeId === nodeId ? geom : null,
         data.endNodeId === nodeId ? geom : null,
@@ -104,7 +118,7 @@ export class LineAnchorFollow extends Disposable {
       // points 同值跳过（内容级——数组引用永不相等，Object.is 跳过失效）：
       // 几何命令（对齐/分布）在事务后急切 reattach，onStateChanged$ 微任务相
       // 会以相同输入重入——不拦会写出幻影事务（视觉无变化却多吃一步 undo）
-      if (pts && !samePoints(data.points, pts)) model.update({ points: pts } as never);
+      if (outcome) this.writeOutcome(model, data, outcome);
     }
   }
 
@@ -128,8 +142,8 @@ export class LineAnchorFollow extends Disposable {
       const endGeom = data.endNodeId
         ? (this.vmEngine.getVmById(data.endNodeId)?.getHostGeom() ?? null)
         : null;
-      const pts = this.routeLinePoints(data, startGeom, endGeom, loops);
-      if (pts && !samePoints(data.points, pts)) model.update({ points: pts } as never);
+      const outcome = this.routeLinePoints(data, startGeom, endGeom, loops);
+      if (outcome) this.writeOutcome(model, data, outcome);
     }
   }
 
@@ -149,13 +163,13 @@ export class LineAnchorFollow extends Disposable {
     if (!data.startNodeId && !data.endNodeId) return;
     const geomOf = (nodeId: string | null): IHostGeom | null =>
       nodeId ? (this.vmEngine.getVmById(nodeId)?.getHostGeom() ?? null) : null;
-    const pts = this.routeLinePoints(
+    const outcome = this.routeLinePoints(
       data,
       geomOf(data.startNodeId),
       geomOf(data.endNodeId),
       this.selfLoopSpans(),
     );
-    if (pts && !samePoints(data.points, pts)) model.update({ points: pts } as never);
+    if (outcome) this.writeOutcome(model, data, outcome);
   }
 
   /**
@@ -191,10 +205,10 @@ export class LineAnchorFollow extends Disposable {
       const endGeom = endMoving
         ? (this.vmEngine.getVmById(data.endNodeId!)?.getHostGeom() ?? null)
         : null;
-      const pts = this.routeLinePoints(data, startGeom, endGeom, loops);
-      if (pts) {
-        (lvm as LineVm).previewRoute(pts.map((p) => ({ x: p[0], y: p[1] })));
-        this.previewFollowLast = pts; // 探针：最后一帧预览路由（E2E 断言拖动中跟随）
+      const outcome = this.routeLinePoints(data, startGeom, endGeom, loops);
+      if (outcome) {
+        (lvm as LineVm).previewRoute(outcome.points.map((p) => ({ x: p[0], y: p[1] })));
+        this.previewFollowLast = outcome.points; // 探针：最后一帧预览路由（E2E 断言拖动中跟随）
       }
     }
   };
@@ -235,7 +249,7 @@ export class LineAnchorFollow extends Disposable {
     startGeom: IHostGeom | null,
     endGeom: IHostGeom | null,
     loops: ISelfLoopSpans,
-  ): Array<[number, number]> | null {
+  ): IRouteOutcome | null {
     if (!startGeom && !endGeom) return null;
     // 有效沿边参数：显式 port 优先；缺省 0.5（单点引出， B）
     const startT = data.startPort ?? 0.5;
@@ -252,44 +266,85 @@ export class LineAnchorFollow extends Disposable {
         const b = this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT);
         if (b) pts[pts.length - 1] = { x: b.x, y: b.y };
       }
-      return pts.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
+      return { points: toR2Points(pts), unpin: false, joins: null };
     }
 
+    // 两端几何：被跟随端用传入的预览/落库几何，另一端回退到 vm 当前值
+    // （join 量化、避让、pinned 穿模判定都要两侧矩形）
+    const resolveGeom = (id: string | null, fallback: IHostGeom | null): IHostGeom | null =>
+      fallback ?? (id ? (this.vmEngine.getVmById(id)?.getHostGeom() ?? null) : null);
+    const startGeomR = resolveGeom(data.startNodeId, startGeom);
+    const endGeomR = resolveGeom(data.endNodeId, endGeom);
+    // 锚点只对被跟随端重贴（另一端的旧点已是它的当前锚点），与既有跟随口径一致
+    const startAnchor = this.anchorOfNode(data.startNodeId, startGeom, data.startJoin, startT);
+    const endAnchor = this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT);
+
     if (data.pinned) {
-      // 用户手滑段锁定（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：拐点用户优先——两端
-      // 重贴锚点（锚定跟随保持连通），中间拐点保持（锚定节点移动 U 形不丢）。
-      // mergeCollinear 清锚点重贴可能产生的重合点（新锚点恰落旧拐点 → 零长段，
-      // 段手柄/滑移几何随之退化）
-      const startAnchor = this.anchorOfNode(data.startNodeId, startGeom, data.startJoin, startT);
-      const endAnchor = this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT);
-      return mergeCollinear(pinKeepMiddle(pts, startAnchor, endAnchor)).map(
-        (p) => [r2(p.x), r2(p.y)] as [number, number],
-      );
+      // 用户手滑段锁定（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：
+      // 正交保形——两端重贴锚点、用户手滑的中间通道坐标逐字节不动；保形前提被
+      // 破坏（首末段反向刺入 / 进入段过短 / 穿模 / 原点列含斜段）则落回自动路由，
+      // 由调用方在同一 update 里写 pinned:false（预览期只换视觉）
+      const pinned = routePinnedElbow({
+        pts,
+        startAnchor,
+        endAnchor,
+        startJoin:
+          data.startJoin && startGeomR
+            ? quantizeJoin(data.startJoin, startGeomR.rotation)
+            : data.startJoin,
+        endJoin:
+          data.endJoin && endGeomR ? quantizeJoin(data.endJoin, endGeomR.rotation) : data.endJoin,
+        startNode: this.pinnedBarrier(data.startNodeId, startGeomR),
+        endNode: this.pinnedBarrier(data.endNodeId, endGeomR),
+      });
+      if (!pinned.unpin) return { points: toR2Points(pinned.points), unpin: false, joins: null };
     }
 
     // ELBOWED：全路径重路由（两端锚点 + 两端节点避让——避让用世界 AABB）
-    const startPoint =
-      this.anchorOfNode(data.startNodeId, startGeom, data.startJoin, startT) ?? pts[0]!;
-    const endPoint =
-      this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT) ?? pts[pts.length - 1]!;
-    const resolveGeom = (id: string | null, fallback: IHostGeom | null): IHostGeom | null =>
-      fallback ?? (id ? (this.vmEngine.getVmById(id)?.getHostGeom() ?? null) : null);
+    const startPoint = startAnchor ?? pts[0]!;
+    const endPoint = endAnchor ?? pts[pts.length - 1]!;
     const route = routeAnchoredElbow({
       vmEngine: this.vmEngine,
       start: startPoint,
       startNodeId: data.startNodeId,
       startJoin: data.startJoin,
-      startGeom: resolveGeom(data.startNodeId, startGeom),
+      startGeom: startGeomR,
       end: endPoint,
       endNodeId: data.endNodeId,
       endJoin: data.endJoin,
-      endGeom: resolveGeom(data.endNodeId, endGeom),
+      endGeom: endGeomR,
       selfLoopSpan: () => loops.selfLoopSpan.get(data.id),
       onObstacles: (obstacles) => {
         this.recentObstacles = obstacles.map((r) => ({ ...r }));
       },
     });
-    return route.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
+    return { points: toR2Points(route), unpin: data.pinned, joins: null };
+  }
+
+  /** pinned 穿模判定的宿主屏障矩形：声明 isRouteObstacle() === false 的件（轴宿主 /
+   *  无填充标注）包围盒不是实体，自消息环本就绕轴走——不参与判穿模 */
+  private pinnedBarrier(nodeId: string | null, geom: IHostGeom | null): IRect | null {
+    if (!geom) return null;
+    const vm = nodeId ? this.vmEngine.getVmById(nodeId) : null;
+    if (vm?.isRouteObstacle?.() === false) return null;
+    return rotatedRectBounds(geom.rect, geom.rotation);
+  }
+
+  /** 单次 update 落库重算结果（points / pinned 复位 / join 翻面 同写；同值零写） */
+  private writeOutcome(
+    model: { update(patch: never): void },
+    data: ILineAnchorData,
+    outcome: IRouteOutcome,
+  ): void {
+    const patch: Record<string, unknown> = {};
+    if (!samePoints(data.points, outcome.points)) patch.points = outcome.points;
+    if (outcome.unpin) patch.pinned = false;
+    const joins = outcome.joins;
+    if (joins && (data.startJoin !== joins.startJoin || data.endJoin !== joins.endJoin)) {
+      patch.startJoin = joins.startJoin;
+      patch.endJoin = joins.endJoin;
+    }
+    if (Object.keys(patch).length > 0) model.update(patch as never);
   }
 
   /**
@@ -318,18 +373,15 @@ export class LineAnchorFollow extends Disposable {
     // 路由与锚定跟随同源（routeLinePoints）：自环分支与同边多自环嵌套跨度一并
     // 生效。此前这里直接调 routeElbow——同边自环两端锚点重合，被压成两个重合点。
     // 按 pinned:false 计算：切回 ELBOWED = 自动路由接管（docs/03-render-and-interaction/connectors-and-routing.md）
-    const pts = this.routeLinePoints(
+    const outcome = this.routeLinePoints(
       { ...data, pinned: false },
       startGeom,
       endGeom,
       this.selfLoopSpans(),
     );
-    if (!pts) return;
-    // 同值守卫（reattach 同款）：两端没漂移时切回折线路由不变，不写 points
-    // （写了就是一步只改数组引用的空撤销）
-    const patch: Record<string, unknown> = {};
-    if (!samePoints(data.points, pts)) patch.points = pts;
-    if (data.pinned) patch.pinned = false;
-    if (Object.keys(patch).length > 0) model.update(patch as never);
+    if (!outcome) return;
+    // 同值守卫（reattach 同款）：两端没漂移时路由不变，writeOutcome 零写；
+    // pinned / join 复位与 points 同一次 update（一步撤销）
+    this.writeOutcome(model, data, { ...outcome, unpin: data.pinned });
   }
 }

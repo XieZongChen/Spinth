@@ -291,9 +291,11 @@ test('段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形�
       ? b
       : a,
   )!;
+  // 中段上移 40：通道留在两锚点（top）之上——正交保形可成立；下移会让首末段反向
+  // 刺入宿主，按契约应回退自动路由（回退面由下方独立用例覆盖）
   await page.mouse.move(segMid.x + c.left, segMid.y + c.top);
   await page.mouse.down();
-  await page.mouse.move(segMid.x + c.left, segMid.y + 40 + c.top, { steps: 4 });
+  await page.mouse.move(segMid.x + c.left, segMid.y - 40 + c.top, { steps: 4 });
   await page.waitForTimeout(120);
   await page.mouse.up();
   await page.waitForTimeout(300);
@@ -320,10 +322,9 @@ test('段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形�
   expect(s2.pinned).toBe(false); // 无键 = 未锁定（默认 ELBOWED 后不再有 reroute 兜底写）
   expect(s2.points).toEqual(pts);
 
-  // 再滑移落库 → 拖锚定矩形 A → 首点跟随锚点、中间拐点保持（U 形不丢）。
-  // 第一次滑移后段条已下移 40px——重读快照取新段条坐标（旧坐标距新段条
-  // 40px 超出 12px 抓取半径，此前第二次滑移实际未抓到段条、断言靠首次
-  // 落库的 pinned 侥幸通过）
+  // 再滑移落库 → 拖锚定矩形 A → 首点跟随锚点、通道高度保持（U 形不丢）。
+  // 第一次滑移后段条已上移 40px——重读快照取新段条坐标（旧坐标距新段条
+  // 40px 超出 12px 抓取半径，否则第二次滑移会抓空）
   const sel2 = await lineSelectionState(page);
   const segMid2 = sel2.segments!.reduce((a, b) =>
     Math.hypot(b.x - fullMid.x, b.y - fullMid.y) < Math.hypot(a.x - fullMid.x, a.y - fullMid.y)
@@ -332,7 +333,7 @@ test('段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形�
   )!;
   await page.mouse.move(segMid2.x + c.left, segMid2.y + c.top);
   await page.mouse.down();
-  await page.mouse.move(segMid2.x + c.left, segMid2.y + 40 + c.top, { steps: 4 });
+  await page.mouse.move(segMid2.x + c.left, segMid2.y - 40 + c.top, { steps: 4 });
   await page.waitForTimeout(120);
   await page.mouse.up();
   await page.waitForTimeout(300);
@@ -346,10 +347,17 @@ test('段滑移——拖中段落库 pinned、undo 回退、锚定移动 U 形�
   await page.mouse.up();
   await page.waitForTimeout(300);
   const s4 = await lineSegState(page);
-  expect(s4.pinned).toBe(true); // reattach 只重贴锚点，pinned 保持
+  expect(s4.pinned).toBe(true); // 保形成功：pinned 保持（方向合法、不穿宿主）
   expect(s4.points[0]).toEqual([pts[0]![0] + 20, pts[0]![1] + 30]); // 锚点重贴（A 平移 +20,+30）
-  expect(s4.points[1]).toEqual(s3.points[1]); // 中间拐点保持（U 形不丢）
-  expect(s4.points[s4.points.length - 1]).toEqual(s3.points[s4.points.length - 1]);
+  // 通道高度不动、首拐点沿通道轴跟着锚点滑（U 形不丢，且不拉出斜线）
+  expect(s4.points[1]![1]).toBe(s3.points[1]![1]);
+  expect(s4.points[1]![0]).toBe(s4.points[0]![0]);
+  expect(s4.points[s4.points.length - 1]).toEqual(s3.points[s3.points.length - 1]);
+  for (let i = 0; i + 1 < s4.points.length; i++) {
+    const p = s4.points[i]!;
+    const q = s4.points[i + 1]!;
+    expect(Math.abs((p[0] - q[0]) * (p[1] - q[1]))).toBeLessThan(1e-6); // 全段正交
+  }
 
   // 单击线身：无操作但段条保持（修复——segSlide 会话
   // grab 时 hide 段条，moved<4 松手须恢复；落库路径由几何订阅重显不受影响）。
@@ -554,4 +562,73 @@ test('唯一段近形带分界：中点可拖（拆五点正交）、带内无�
   expect(s.selected).toHaveLength(1); // 选区保持（端点圆在）
   expect(JSON.stringify(s.pts)).toBe(JSON.stringify(pinnedPts)); // 带内零写入
   await expect(bar).toBeVisible(); // 操作栏不得停隐
+});
+
+test('pinned 折线压进宿主：拖锚定宿主 → 回退自动路由并复位 pinned', async ({ page }) => {
+  const docId = `e2e-pinned-unpin-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  const { a, b } = await createTwoRects(page);
+
+  await page.getByRole('button', { name: /连线/ }).click();
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+
+  const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
+  const pts = (await lineSegState(page)).points;
+  const midI = Math.floor(pts.length / 2);
+  await page.mouse.click(
+    (pts[midI - 1]![0] + pts[midI]![0]) / 2 + c.left,
+    (pts[midI - 1]![1] + pts[midI]![1]) / 2 + c.top,
+  );
+  await page.waitForTimeout(250);
+
+  // 长中段下移 40：通道压到两锚点（top）下方 —— 首末段反向刺入宿主
+  const segLens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]));
+  let segIdx = -1;
+  let segLen = -1;
+  for (let i = 1; i < segLens.length - 1; i++) {
+    if (segLens[i]! > segLen) {
+      segLen = segLens[i]!;
+      segIdx = i;
+    }
+  }
+  const fullMid = {
+    x: (pts[segIdx]![0] + pts[segIdx + 1]![0]) / 2,
+    y: (pts[segIdx]![1] + pts[segIdx + 1]![1]) / 2,
+  };
+  const sel = await lineSelectionState(page);
+  const segMid = sel.segments!.reduce((p, q) =>
+    Math.hypot(q.x - fullMid.x, q.y - fullMid.y) < Math.hypot(p.x - fullMid.x, p.y - fullMid.y)
+      ? q
+      : p,
+  )!;
+  await page.mouse.move(segMid.x + c.left, segMid.y + c.top);
+  await page.mouse.down();
+  await page.mouse.move(segMid.x + c.left, segMid.y + 40 + c.top, { steps: 4 });
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect((await lineSegState(page)).pinned).toBe(true);
+
+  // 拖 A：保形前提（首段沿 top 法向离开）被破坏 → 自动路由接管、pinned 复位
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 20, a.y + 30, { steps: 4 });
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const after = await lineSegState(page);
+  expect(after.pinned).toBe(false);
+  expect(after.points[0]).toEqual([pts[0]![0] + 20, pts[0]![1] + 30]);
+  for (let i = 0; i + 1 < after.points.length; i++) {
+    const p = after.points[i]!;
+    const q = after.points[i + 1]!;
+    expect(Math.abs((p[0] - q[0]) * (p[1] - q[1]))).toBeLessThan(1e-6);
+  }
 });
