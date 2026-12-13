@@ -885,3 +885,71 @@ describe('LineAnchorFollow.pinned 正交保形与回退自动路由（docs/03-re
     expect(h.line.model.update).not.toHaveBeenCalled();
   });
 });
+
+describe('LineAnchorFollow.previewFollow 容器级联拖拽（selector.previewIds）', () => {
+  /** 线锚在子元素 C1 右中点上；C1 的 getHostGeom 返回预览位（容器拖拽时子元素随之） */
+  function make(previewIds: readonly string[] | undefined, selected: string[] = ['F1']) {
+    const geom = { rect: { x: 100, y: 100, width: 10, height: 10 }, rotation: 0 };
+    const child = {
+      id: 'C1',
+      type: 'SHAPE',
+      getHostGeom: () => geom,
+      getAnchorPoint: (join: JoinDir, t = 0.5) =>
+        join === 'right'
+          ? { x: 110, y: 100 + t * 10 }
+          : join === 'left'
+            ? { x: 100, y: 100 + t * 10 }
+            : join === 'top'
+              ? { x: 100 + t * 10, y: 100 }
+              : { x: 100 + t * 10, y: 110 },
+    };
+    const line = statefulLineModel({
+      lineType: 'STRAIGHT',
+      startNodeId: 'C1',
+      startJoin: 'right',
+      endNodeId: null,
+      endJoin: null,
+      points: [
+        [10, 5],
+        [100, 5],
+      ],
+    });
+    const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
+    const selector: { selected$: BehaviorSubject<string[]>; previewIds?: readonly string[] } = {
+      selected$: new BehaviorSubject<string[]>(selected),
+    };
+    if (previewIds !== undefined) selector.previewIds = previewIds;
+    const follow = new LineAnchorFollow(
+      { getModelById: (id: string) => (id === 'L1' ? line.model : undefined) } as never,
+      {
+        getAllVms: () => [child, lineVm],
+        getVmById: (id: string) => (id === 'C1' ? child : id === 'L1' ? lineVm : undefined),
+      } as never,
+      selector as never,
+    );
+    return { follow, line, lineVm };
+  }
+
+  it('拖容器（previewIds 含子元素）：子元素连线实时预览、零模型写', () => {
+    const h = make(['F1', 'C1']);
+    h.follow.previewFollow();
+    expect(h.lineVm.previewRoute).toHaveBeenCalledWith([
+      { x: 110, y: 105 },
+      { x: 100, y: 5 },
+    ]);
+    expect(h.line.model.update).not.toHaveBeenCalled();
+  });
+
+  it('无拖拽会话（previewIds 缺省/空）回退 selected$：行为与既有通道一致', () => {
+    for (const ids of [undefined, []] as const) {
+      const container = make(ids);
+      container.follow.previewFollow();
+      // selected$ 只有容器 F1 → 子元素连线不动（容器自身没有连线锚定）
+      expect(container.lineVm.previewRoute).not.toHaveBeenCalled();
+      // 选中直接是子元素时照常跟随（回退口径）
+      const child = make(ids, ['C1']);
+      child.follow.previewFollow();
+      expect(child.lineVm.previewRoute).toHaveBeenCalled();
+    }
+  });
+});

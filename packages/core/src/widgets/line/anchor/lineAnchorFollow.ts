@@ -177,10 +177,17 @@ export class LineAnchorFollow extends Disposable {
    * 松手才跳」）：对锚定于被拖控件的线按**预览宿主几何**（getHostGeom
    * 对预览位置/旋转敏感）重算路由，仅视觉重绘不写模型（docs/01-architecture/overview.md 铁律 4——手势期零
    * Yjs 写）；松手落库触发既有 reattach 写真值并覆盖预览。
+   * 移动集合 = `selector.previewIds`（拖拽会话的级联展开全集）——拖容器时子元素
+   * 的连线必须跟着预览，只看 selected$ 会只拿到容器本身、子元素连线掉在原地；
+   * 旋转/缩放等无拖拽会话的通道 previewIds 为空，回退选区。
    * 每帧 O(线数) toJSON——线多时换邻接线反查表（docs/03-render-and-interaction/performance.md 预留）。
    */
   readonly previewFollow = (): void => {
-    const moving = new Set(this.selector.selected$.value);
+    const seeds =
+      this.selector.previewIds && this.selector.previewIds.length > 0
+        ? this.selector.previewIds
+        : this.selector.selected$.value;
+    const moving = new Set(seeds);
     if (moving.size === 0) return;
     // 激活条拖动 = 其生命线的锚点在变（条边让位，§4.1 宿主探针）：把探针给出的宿主
     // 并入「移动宿主集」——锚定其上的消息按条边预览。缺省探针（无）= 既有行为

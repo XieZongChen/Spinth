@@ -272,11 +272,9 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   // 缩放手势期间四向连接点跟随（缩放期 onStateChanged$ 不发射——拖拽同款问题）
   sdk.rectEditor.resizeMove$.subscribe(() => {
     sdk.lineService?.followQuickDots();
-    // 激活条缩放 = 其生命线的条边让位在变：消息实时预览跟随（探针门控——其他件的
-    // 缩放期连线行为不变，docs/03-render-and-interaction/connectors-and-routing.md 的「缩放期无连线跟随」挂账照旧）
-    const ids = sdk.selector!.selected$.value;
-    if (ids.length >= 2 || (ids[0] && sdk.vmEngine?.getVmById(ids[0])?.anchorFollowHosts)) {
-      sdk.lineService?.previewFollow();
-    }
+    // 缩放期锚定线实时跟随（单选与多选一致）：previewFollow 只在内存重算路由，零
+    // Yjs 写（docs/03-render-and-interaction/connectors-and-routing.md）；落库仍由
+    // onResizeCommitted 在 stopCapturing 前完成，与缩放同一步撤销
+    if (sdk.selector!.selected$.value.length >= 1) sdk.lineService?.previewFollow();
   });
 }
