@@ -1,4 +1,5 @@
 import { Disposable } from '../../../base/disposable';
+import { armWindowPointerGesture } from '../../../common/windowPointerGesture';
 import { genId } from '../../../utils/id';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 import type {
@@ -151,12 +152,16 @@ export class LineQuickAdd extends Disposable {
       // 会话默认线型/线宽（宿主注入——与 line 工具拉线同源）
       lineType: this.deps.getDefaultLineType(),
     } as never);
-    window.addEventListener('pointermove', this.quickDragMove);
-    window.addEventListener('pointerup', this.quickDragUp);
     // 触控/笔被打断（来电/手势导航）时 pointerup 不达——cancel 走 Up 同款
-    // 清理与落库，但 moved<4 不触发 quick-add（打断不是点击， S1）
-    window.addEventListener('pointercancel', this.quickDragCancel);
+    // 清理与落库，但 moved<4 不触发 quick-add（打断不是点击）
+    this.disarmWindow = armWindowPointerGesture({
+      onMove: this.quickDragMove,
+      onUp: this.quickDragUp,
+      onCancel: this.quickDragCancel,
+    });
   };
+
+  private disarmWindow: (() => void) | null = null;
 
   private readonly quickDragMove = (e: PointerEvent): void => {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
@@ -169,9 +174,7 @@ export class LineQuickAdd extends Disposable {
   private readonly quickDragCancel = (e: PointerEvent): void => this.quickDragUp(e, true);
 
   private readonly quickDragUp = (e: PointerEvent, cancelled = false): void => {
-    window.removeEventListener('pointermove', this.quickDragMove);
-    window.removeEventListener('pointerup', this.quickDragUp);
-    window.removeEventListener('pointercancel', this.quickDragCancel);
+    this.disarmWindow = null;
     const down = this.connectorDownClient;
     this.connectorDownClient = null;
     const id = this.sessionId;
@@ -377,5 +380,11 @@ export class LineQuickAdd extends Disposable {
       if (data && (data.startNodeId === nodeId || data.endNodeId === nodeId)) return true;
     }
     return false;
+  }
+
+  override dispose(): void {
+    this.disarmWindow?.();
+    this.disarmWindow = null;
+    super.dispose();
   }
 }

@@ -1,6 +1,7 @@
 import { Disposable } from '../../base/disposable';
 import { Subject } from 'rxjs';
 import { markRender } from '../../common/render';
+import { armWindowPointerGesture } from '../../common/windowPointerGesture';
 import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
@@ -18,14 +19,27 @@ import { MultiResizeSession } from './multiResizeSession';
 import { isWidgetLocked } from '../selector/lockOps';
 import type { RefLineService } from '../refLine/refLineService';
 
-import type { ResizeState } from './resizeState';
-import { armResizeWindow, endResizeWindow } from './resizeWindow';
-import { isResizeGesturePointer, verticalOnlyOf } from './resizeGesture';
+interface ResizeState {
+  vmId: string;
+  dir: HandleDir;
+  start: IRect;
+  /** 最近一帧的目标矩形（松手落库用它，禁止从视觉反推） */
+  lastNext: IRect;
+  startRotation: number;
+  ratio?: number;
+  pointerId: number | undefined;
+}
+
+function verticalOnlyOf(vmEngine: IVmEngineService, id: string): boolean {
+  return vmEngine.getVmById(id)?.resizeAxis?.() === 'v';
+}
+
 /** 单选缩放编辑：拖手柄视觉缩放，松手 updateRect 落库；window 级监听保证拖出画布仍跟随。 */
 export class RectEditorService extends Disposable {
   private vm!: RectEditorVm;
   private targetId: string | null = null;
   private resize: ResizeState | null = null;
+  private disarmResize: (() => void) | null = null;
   private readonly rotate: RectEditorRotate;
   private multi!: MultiResizeSession;
 
@@ -60,14 +74,9 @@ export class RectEditorService extends Disposable {
     this.rotate = new RectEditorRotate(this.rotateHost(), viewport, vmEngine, history);
   }
 
-  /** 旋转手势宿主适配（窗口监听/指针判定与缩放同一套） */
+  /** 旋转手势宿主适配 */
   private rotateHost(): IRectEditorRotateHost {
     return {
-      isGesturePointer: (e, st, up) => isResizeGesturePointer(e, st, up),
-      armWindowListeners: (move, up) =>
-        armResizeWindow(move, up, this.onPointerCancel, this.onLostPointerCapture),
-      endWindowListeners: (move, up) =>
-        endResizeWindow(move, up, this.onPointerCancel, this.onLostPointerCapture),
       setClickSuppression: (on) => {
         this.selector.suppressClickActivation = on;
       },
@@ -250,36 +259,19 @@ export class RectEditorService extends Disposable {
     // 复窗松手仍误进编辑。up 不用 once：异指针的 up 不得偷走监听
     this.selector.suppressClickActivation = true;
     this.vm.showSizeBadge(startBounds, this.viewport.vpScale$.value, vm.getRotation());
-    armResizeWindow(
-      this.onWindowMove,
-      this.onWindowUp,
-      this.onPointerCancel,
-      this.onLostPointerCapture,
-    );
+    this.disarmResize = armWindowPointerGesture({
+      pointerId,
+      primaryButtonOnly: true,
+      listenLostCapture: true,
+      onMove: this.onWindowMove,
+      onUp: this.onWindowUp,
+      onCancel: () => this.cancelGesture(),
+    });
   }
-
-  /** 手势指针判定：down 未携带 id（单测直调）不过滤；up 须主键——副键 up 与
-   *  手势同 pointerId（主键拖拽中按放副键），不得终止手势 */
-  /** 原生 pointercancel（触摸被系统接管/OS 抢指针）：仅手势指针匹配时取消——
-   *  终止不落库（cancelGesture 回滚预览），抑制随之清除，手势不悬挂 */
-  private onPointerCancel = (e: PointerEvent): void => {
-    const st = this.resize ?? this.rotate.gesturePointer;
-    if (!st || !isResizeGesturePointer(e, st, false)) return;
-    this.cancelGesture();
-  };
-
-  /** 捕获异常丢失（元素移除/浏览器收回）：手势已无法收到 up，按取消收口；
-   *  正常 up 后的 lostpointercapture 到达时状态已清、监听已摘，天然 no-op */
-  private onLostPointerCapture = (e: PointerEvent): void => {
-    const st = this.resize ?? this.rotate.gesturePointer;
-    if (!st || !isResizeGesturePointer(e, st, false)) return;
-    this.cancelGesture();
-  };
 
   private onWindowMove = (e: PointerEvent): void => {
     // 主键已松的 move（up 丢失/副键抬起后）不得继续驱动预览
-    if (!this.resize || !isResizeGesturePointer(e, this.resize, false)) return;
-    if ((e.buttons & 1) === 0) return;
+    if (!this.resize || (e.buttons & 1) === 0) return;
     const vm = this.vmEngine.getVmById(this.resize.vmId);
     if (!vm) return;
     const worldRaw = this.viewport.clientToWorld(e.clientX, e.clientY);
@@ -325,19 +317,13 @@ export class RectEditorService extends Disposable {
     markRender();
   };
 
-  private onWindowUp = (e: PointerEvent): void => {
-    // 异指针/副键 up 不终止手势、不摘监听（once 版会被第二指针 up 偷走）
-    if (!this.resize || !isResizeGesturePointer(e, this.resize, true)) return;
+  private onWindowUp = (): void => {
+    if (!this.resize) return;
+    this.disarmResize = null;
     // up 即手势终止：单击激活抑制在此单源清除（stage 相位的 selector up 已
     // 早于本 window 相位读过它——顺序天然正确）
     this.selector.suppressClickActivation = false;
     this.vm.hideSizeBadge();
-    endResizeWindow(
-      this.onWindowMove,
-      this.onWindowUp,
-      this.onPointerCancel,
-      this.onLostPointerCapture,
-    );
     this.refLine.hideMatches();
     const { vmId, start, lastNext } = this.resize;
     const vm = this.vmEngine.getVmById(vmId);
@@ -370,12 +356,8 @@ export class RectEditorService extends Disposable {
       cancelled = true;
     }
     if (this.resize) {
-      endResizeWindow(
-        this.onWindowMove,
-        this.onWindowUp,
-        this.onPointerCancel,
-        this.onLostPointerCapture,
-      );
+      this.disarmResize?.();
+      this.disarmResize = null;
       const { vmId, start } = this.resize;
       const vm = this.vmEngine.getVmById(vmId);
       if (vm) vm.applyResizePreview(start, start); // scale 归 1 = 回到起点视觉

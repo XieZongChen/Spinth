@@ -61,8 +61,8 @@ export class RectEditorVm {
   private edgeZones = new Map<HandleDir, Graphics>();
   private rotateZones = new Map<RotateCorner, Graphics>();
   private hoveredDir: HandleDir | null = null;
+  /** 尺寸与角度胶囊严格互斥，复用单实例（ResizeSizeBadge 内部按 angleVisible 区分） */
   private readonly badge: ResizeSizeBadge;
-  private readonly angleBadge: ResizeSizeBadge;
   private canRotate = false;
   private cornersOnly = false;
 
@@ -133,7 +133,6 @@ export class RectEditorVm {
       this.root.addChild(h);
     }
     this.badge = new ResizeSizeBadge(this.root);
-    this.angleBadge = new ResizeSizeBadge(this.root);
     parent.addChild(this.root);
   }
 
@@ -210,23 +209,22 @@ export class RectEditorVm {
     this.rotation = 0;
     this.hoveredDir = null;
     this.badge.hide();
-    this.angleBadge.hide();
     this.root.visible = false;
     markRender();
   }
 
   /** 旋转手势实时角度胶囊；up/cancel 隐藏。 */
   showAngle(rect: IRect, scale: number, theta: number): void {
-    this.angleBadge.showAngle(rect, scale, theta);
+    this.badge.showAngle(rect, scale, theta);
   }
 
   hideAngle(): void {
-    this.angleBadge.hide();
+    this.badge.hide();
   }
 
   /** dev 调试：角度胶囊状态（非旋转拖拽期 null）。 */
   get debugAngleBadge(): IResizeSizeBadgeState | null {
-    return this.angleBadge.angleState;
+    return this.badge.angleState;
   }
 
   /** 缩放期尺寸胶囊：Service 在 startResize / move 调用，up/cancel/hide 隐藏 */
@@ -351,29 +349,21 @@ const DIR_VECS: Record<HandleDir, { x: number; y: number }> = {
   w: { x: -1, y: 0 },
   nw: { x: -1, y: -1 },
 };
-const CURSOR_DIRS: Array<{ v: { x: number; y: number }; name: string }> = [
-  { v: { x: 0, y: -1 }, name: 'ns' },
-  { v: { x: 1, y: -1 }, name: 'nesw' },
-  { v: { x: 1, y: 0 }, name: 'ew' },
-  { v: { x: 1, y: 1 }, name: 'nesw' },
-  { v: { x: 0, y: 1 }, name: 'ns' },
-  { v: { x: -1, y: 1 }, name: 'nwse' },
-  { v: { x: -1, y: 0 }, name: 'ew' },
-  { v: { x: -1, y: -1 }, name: 'nwse' },
-];
 
-/** θ≠0 时手柄拖拽方向 = 基础方向旋转 θ 后量化到最近 8 向（光标近似） */
+const DIR_ENTRIES = Object.entries(DIR_VECS) as Array<[HandleDir, { x: number; y: number }]>;
+
+/** θ≠0 时手柄拖拽方向 = 基础方向旋转 θ 后量化到最近 8 向（光标近似，复用 dirToCursor 单源） */
 function quantizedDir(dir: HandleDir, theta: number): string {
   const rotated = rotatePointAround(DIR_VECS[dir], { x: 0, y: 0 }, theta);
-  let best = CURSOR_DIRS[0]!;
+  let bestDir: HandleDir = 'n';
   let bestDot = -Infinity;
-  for (const c of CURSOR_DIRS) {
-    const len = Math.hypot(c.v.x, c.v.y) * Math.hypot(rotated.x, rotated.y) || 1;
-    const dot = (c.v.x * rotated.x + c.v.y * rotated.y) / len;
+  for (const [candidate, v] of DIR_ENTRIES) {
+    const len = Math.hypot(v.x, v.y) * Math.hypot(rotated.x, rotated.y) || 1;
+    const dot = (v.x * rotated.x + v.y * rotated.y) / len;
     if (dot > bestDot) {
       bestDot = dot;
-      best = c;
+      bestDir = candidate;
     }
   }
-  return best.name;
+  return dirToCursor(bestDir);
 }

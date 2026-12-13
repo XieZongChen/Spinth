@@ -30,8 +30,7 @@ import { SelectorClonePreview } from './selectorClonePreview';
 import { planSelectionDown } from './selectorSelectionPlan';
 import type { RefLineService } from '../refLine/refLineService';
 import type { GroupService } from './groupService';
-import { isWidgetLocked } from './lockOps';
-import { removeSelectedWithLock } from './selectorRemoveOps';
+import { filterUnlockedIds, isWidgetLocked } from './lockOps';
 
 /**
  * 选中服务（docs/03-render-and-interaction/selection-and-transform.md）：cursor 模式的点选/框选/拖拽。
@@ -187,10 +186,14 @@ export class SelectorService extends Disposable implements ISelectorService {
     this.selected$.next(ids);
   }
 
+  /** 删除选中：锁定过滤 + 容器级联 + 一次事务 */
   removeSelected(): void {
-    removeSelectedWithLock(this.engine, this.getFrames(), this.selected$.value, (ids) =>
-      this.setSelected(ids),
-    );
+    const ids = filterUnlockedIds(this.engine, this.selected$.value);
+    if (ids.length === 0) return;
+    const frames = this.getFrames();
+    const all = frames ? frames.expandForCascade(ids) : ids;
+    this.engine.removeByIds(all);
+    this.setSelected([]);
   }
 
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */

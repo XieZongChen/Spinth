@@ -5,6 +5,7 @@ import type {
   IVmEngineService,
 } from '../../types';
 import { markRender } from '../../common/render';
+import { armWindowPointerGesture } from '../../common/windowPointerGesture';
 import { pointerAngle, snapAngle } from './rotateMath';
 
 export interface RotateState {
@@ -22,15 +23,8 @@ export interface RotateState {
 }
 
 /** 旋转手势的宿主回调（RectEditorService 实现）：手势机不持有编辑框 / 选区 / 引擎，
- *  副作用全部经此回流——指针判定与 window 监听沿用缩放手势那套，两个手势的
- *  终止语义保持同源 */
+ *  副作用全部经此回流。 */
 export interface IRectEditorRotateHost {
-  /** 手势指针判定：down 未携带 id 不过滤；up 须主键——副键 up 与手势同
-   *  pointerId（主键拖拽中按放副键），不得终止手势 */
-  isGesturePointer(e: PointerEvent, st: { pointerId: number | undefined }, up: boolean): boolean;
-  /** 手势期 window 监听四件套（move/up/pointercancel/lostpointercapture）的挂载 / 摘除 */
-  armWindowListeners(move: (e: PointerEvent) => void, up: (e: PointerEvent) => void): void;
-  endWindowListeners(move: (e: PointerEvent) => void, up: (e: PointerEvent) => void): void;
   /** 单击激活抑制：手柄 down 被 RectEditorVm stopPropagation、up 仍冒泡到 stage，
    *  不得当 click 激活编辑——抑制随手势生命周期（开始置位、终止 / 取消清除） */
   setClickSuppression(on: boolean): void;
@@ -60,6 +54,7 @@ export interface IRectEditorRotateHost {
  */
 export class RectEditorRotate {
   private state: RotateState | null = null;
+  private disarmWindow: (() => void) | null = null;
 
   constructor(
     private host: IRectEditorRotateHost,
@@ -89,12 +84,21 @@ export class RectEditorRotate {
       pointerId,
     };
     this.host.setClickSuppression(true);
-    this.host.armWindowListeners(this.onMove, this.onUp);
+    this.disarmWindow = armWindowPointerGesture({
+      pointerId,
+      primaryButtonOnly: true,
+      listenLostCapture: true,
+      onMove: this.onMove,
+      onUp: this.onUp,
+      onCancel: () => {
+        if (this.cancel()) markRender();
+      },
+    });
   }
 
   onMove = (e: PointerEvent): void => {
     const st = this.state;
-    if (!st || !this.host.isGesturePointer(e, st, false)) return;
+    if (!st) return;
     // 主键已松的 move（up 丢失/副键抬起后）不得继续驱动预览
     if ((e.buttons & 1) === 0) return;
     const vm = this.vmEngine.getVmById(st.vmId);
@@ -111,14 +115,13 @@ export class RectEditorRotate {
     markRender();
   };
 
-  onUp = (e: PointerEvent): void => {
+  onUp = (): void => {
     const st = this.state;
-    // 异指针/副键 up 不终止手势、不摘监听
-    if (!st || !this.host.isGesturePointer(e, st, true)) return;
+    if (!st) return;
+    this.disarmWindow = null;
     // up 即手势终止：单击激活抑制在此清除（stage 相位的 selector up 已早于
     // 本 window 相位读过它——顺序天然正确）
     this.host.setClickSuppression(false);
-    this.host.endWindowListeners(this.onMove, this.onUp);
     const vm = this.vmEngine.getVmById(st.vmId);
     if (vm) this.host.commitRotate(st.vmId, vm, st.lastTheta);
     this.host.hideAngleBadge();
@@ -134,8 +137,9 @@ export class RectEditorRotate {
   cancel(): boolean {
     const st = this.state;
     if (!st) return false;
+    this.disarmWindow?.();
+    this.disarmWindow = null;
     this.host.setClickSuppression(false);
-    this.host.endWindowListeners(this.onMove, this.onUp);
     const vm = this.vmEngine.getVmById(st.vmId);
     if (vm) vm.applyRotatePreview(st.startTheta);
     this.host.hideAngleBadge();

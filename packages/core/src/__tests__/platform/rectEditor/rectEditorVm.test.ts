@@ -87,4 +87,20 @@ describe('RectEditorVm 圆形手柄', () => {
     expect(north.hitArea).toBeInstanceOf(Rectangle);
     expect(north.hitArea).not.toBeInstanceOf(Circle);
   });
+
+  it('旋转后角柄光标按 8 向准确量化（se/sw 不反转）', () => {
+    const { vm, handles } = makeVm();
+    // 极小角度触发 quantizedDir，四角方向仍应与未旋转完全一致
+    vm.show({ x: 0, y: 0, width: 100, height: 50 }, 1, 0.01, true);
+    expect(handles.get('nw')!.cursor).toBe('nwse-resize');
+    expect(handles.get('se')!.cursor).toBe('nwse-resize');
+    expect(handles.get('ne')!.cursor).toBe('nesw-resize');
+    expect(handles.get('sw')!.cursor).toBe('nesw-resize');
+    // 旋转 90° 后：nw→ne（nesw）、se→sw（nesw）、ne→se（nwse）、sw→nw（nwse）
+    vm.show({ x: 0, y: 0, width: 100, height: 50 }, 1, Math.PI / 2, true);
+    expect(handles.get('nw')!.cursor).toBe('nesw-resize');
+    expect(handles.get('se')!.cursor).toBe('nesw-resize');
+    expect(handles.get('ne')!.cursor).toBe('nwse-resize');
+    expect(handles.get('sw')!.cursor).toBe('nwse-resize');
+  });
 });

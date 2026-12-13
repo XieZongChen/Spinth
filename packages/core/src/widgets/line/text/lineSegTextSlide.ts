@@ -1,4 +1,5 @@
 import { Disposable } from '../../../base/disposable';
+import { armWindowPointerGesture } from '../../../common/windowPointerGesture';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -105,10 +106,31 @@ export class LineSegTextSlide extends Disposable {
       lastTarget: null,
     };
     this.overlay.hideSegmentHandles(); // 拖拽中手柄由预览路由接管
-    window.addEventListener('pointermove', this.cornerDragMove);
-    window.addEventListener('pointerup', this.cornerDragUp, { once: true });
-    window.addEventListener('pointercancel', this.cornerDragUp);
+    this.disarmWindow = armWindowPointerGesture({
+      onMove: this.cornerDragMove,
+      onUp: this.cornerDragUp,
+    });
     return true;
+  }
+
+  private disarmWindow: (() => void) | null = null;
+
+  private showHandlesFor(vm: LineVm, pts: Array<{ x: number; y: number }>): void {
+    this.overlay.showSegmentHandles(
+      pts,
+      this.viewport.vpScale$.value || 1,
+      null,
+      vm,
+      pts.length >= 3 ? pts.slice(1, -1) : null,
+    );
+  }
+
+  private restoreSegmentPreview(vm: LineVm): void {
+    const cur = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
+    if (cur.length >= 2) {
+      vm.previewRoute(cur);
+      this.showHandlesFor(vm, cur);
+    }
   }
 
   private readonly cornerDragMove = (e: PointerEvent): void => {
@@ -121,14 +143,11 @@ export class LineSegTextSlide extends Disposable {
     const next = moveCorner(d.origPts, d.cornerIndex, world);
     vm.previewRoute(next); // 视觉预览零模型写（docs/01-architecture/overview.md 铁律 4）
     // 手柄跟随预览（胶囊 + 拐点方块同步重画）
-    const scale = this.viewport.vpScale$.value || 1;
-    this.overlay.showSegmentHandles(next, scale, null, vm, next.slice(1, -1));
+    this.showHandlesFor(vm, next);
   };
 
   private readonly cornerDragUp = (e: PointerEvent): void => {
-    window.removeEventListener('pointermove', this.cornerDragMove);
-    window.removeEventListener('pointerup', this.cornerDragUp);
-    window.removeEventListener('pointercancel', this.cornerDragUp);
+    this.disarmWindow = null;
     const d = this.cornerDrag;
     this.cornerDrag = null;
     if (!d) return;
@@ -137,16 +156,8 @@ export class LineSegTextSlide extends Disposable {
     if (!vm || !model) return;
     const moved = Math.hypot(e.clientX - d.downClient.x, e.clientY - d.downClient.y) >= 4;
     if (!moved || !d.lastTarget) {
-      // 点击无语义：恢复手柄（grab 时已 hide——同段滑移路径的教训）。
-      // 线身同步回提交态：cornerDragMove 对 <4px 微移也 previewRoute 过，
-      // 只重画手柄不重置会让线停在预览位与数据分离（手势期零写 → 无
-      // onStateChanged 广播来纠正，须显式拉回）
-      const cur = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
-      if (cur.length >= 2) {
-        vm.previewRoute(cur);
-        const corners = cur.length >= 3 ? cur.slice(1, -1) : null;
-        this.overlay.showSegmentHandles(cur, this.viewport.vpScale$.value || 1, null, vm, corners);
-      }
+      // 点击无语义：恢复手柄并把预览线身拉回提交态（手势期零写无广播纠正）
+      this.restoreSegmentPreview(vm);
       return;
     }
     // 单事务落库 points + pinned（一次撤销）；mergeCollinear 清拖拽可能产生的
@@ -175,10 +186,10 @@ export class LineSegTextSlide extends Disposable {
       downClient: this.viewport.worldToClient(world),
       lastRatio: null,
     };
-    window.addEventListener('pointermove', this.textDragMove);
-    window.addEventListener('pointerup', this.textDragUp, { once: true });
-    // pointercancel → Up 同款收尾（moved<4 本就无操作，对打断安全， S1）
-    window.addEventListener('pointercancel', this.textDragUp);
+    this.disarmWindow = armWindowPointerGesture({
+      onMove: this.textDragMove,
+      onUp: this.textDragUp,
+    });
     return true;
   }
 
@@ -197,9 +208,7 @@ export class LineSegTextSlide extends Disposable {
   };
 
   private readonly textDragUp = (e: PointerEvent): void => {
-    window.removeEventListener('pointermove', this.textDragMove);
-    window.removeEventListener('pointerup', this.textDragUp); // once 监听显式移除（cancel 路径防泄漏）
-    window.removeEventListener('pointercancel', this.textDragUp);
+    this.disarmWindow = null;
     const d = this.textDrag;
     this.textDrag = null;
     if (!d) return;
@@ -276,10 +285,10 @@ export class LineSegTextSlide extends Disposable {
       lastOffset: 0,
     };
     this.overlay.hideSegmentHandles(); // 拖拽中段条由预览路由接管（每帧跟随新段）
-    window.addEventListener('pointermove', this.segSlideMove);
-    window.addEventListener('pointerup', this.segSlideUp, { once: true });
-    // pointercancel → Up 同款收尾（moved<4 仅恢复段条，对打断安全， S1）
-    window.addEventListener('pointercancel', this.segSlideUp);
+    this.disarmWindow = armWindowPointerGesture({
+      onMove: this.segSlideMove,
+      onUp: this.segSlideUp,
+    });
     return true;
   }
 
@@ -300,19 +309,11 @@ export class LineSegTextSlide extends Disposable {
     const next = slideSegment(d.origPts, d.segIndex, offset);
     vm.previewRoute(next); // 视觉预览零模型写（docs/01-architecture/overview.md 铁律 4）——drawLine 已更新 knockout
     // 胶囊跟随预览（有字=两侧跟随）；拐点方块同步（段滑移保持正交，拐点在）
-    this.overlay.showSegmentHandles(
-      next,
-      this.viewport.vpScale$.value || 1,
-      null,
-      vm,
-      next.length >= 3 ? next.slice(1, -1) : null,
-    );
+    this.showHandlesFor(vm, next);
   };
 
   private readonly segSlideUp = (e: PointerEvent): void => {
-    window.removeEventListener('pointermove', this.segSlideMove);
-    window.removeEventListener('pointerup', this.segSlideUp); // once 监听显式移除（cancel 路径防泄漏）
-    window.removeEventListener('pointercancel', this.segSlideUp);
+    this.disarmWindow = null;
     const d = this.segSlide;
     this.segSlide = null;
     if (!d) return;
@@ -321,22 +322,8 @@ export class LineSegTextSlide extends Disposable {
     if (!vm || !model) return;
     const moved = Math.hypot(e.clientX - d.downClient.x, e.clientY - d.downClient.y) >= 4;
     if (!moved) {
-      // 点击无语义，但恢复段条——grab 时已 hide（单击
-      // 线身后段条消失且不再出现，须重新选中才恢复——落库路径由 targetSub
-      // 几何订阅重显，仅此路径漏）；端点手柄未被 hide 无需恢复。
-      // 线身同步回提交态：segSlideMove 对微移也 previewRoute 过，零模型写无
-      // 广播纠正，不拉回则线停在预览位与数据分离（拐点同款）
-      const cur = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
-      if (cur.length >= 2) {
-        vm.previewRoute(cur);
-        this.overlay.showSegmentHandles(
-          cur,
-          this.viewport.vpScale$.value || 1,
-          null,
-          vm,
-          cur.length >= 3 ? cur.slice(1, -1) : null,
-        );
-      }
+      // 点击无语义：恢复段条并把预览线身拉回提交态（拐点同款）
+      this.restoreSegmentPreview(vm);
       return;
     }
     // 单事务落库 points + pinned（一次撤销）；mergeCollinear 清滑移可能产生的
@@ -347,4 +334,10 @@ export class LineSegTextSlide extends Disposable {
     model.update({ points: next, pinned: true } as never);
     this.history.stopCapturing();
   };
+
+  override dispose(): void {
+    this.disarmWindow?.();
+    this.disarmWindow = null;
+    super.dispose();
+  }
 }

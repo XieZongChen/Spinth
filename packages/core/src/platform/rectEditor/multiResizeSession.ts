@@ -2,6 +2,7 @@ import { Subject } from 'rxjs';
 import type { IRect } from '../../common/geometry';
 import { unionRects } from '../../common/geometry';
 import { markRender } from '../../common/render';
+import { armWindowPointerGesture } from '../../common/windowPointerGesture';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -42,6 +43,7 @@ export interface IMultiResizeHost {
 export class MultiResizeSession {
   private members: Member[] | null = null;
   private gesture: Gesture | null = null;
+  private disarmWindow: (() => void) | null = null;
 
   constructor(private readonly host: IMultiResizeHost) {}
 
@@ -103,7 +105,14 @@ export class MultiResizeSession {
     this.gesture = { dir, pointerId, groupStart, members: starts, last: groupStart, moved: false };
     this.host.selector.suppressClickActivation = true;
     this.host.vm.showSizeBadge(this.gesture.last, this.host.viewport.vpScale$.value, 0);
-    this.arm();
+    this.disarmWindow = armWindowPointerGesture({
+      pointerId,
+      primaryButtonOnly: true,
+      listenLostCapture: true,
+      onMove: this.onMove,
+      onUp: this.onUp,
+      onCancel: this.cancel,
+    });
     return true;
   }
 
@@ -117,7 +126,7 @@ export class MultiResizeSession {
 
   private onMove = (e: PointerEvent): void => {
     const st = this.gesture;
-    if (!st || !this.isGesturePointer(e, false) || (e.buttons & 1) === 0) return;
+    if (!st || (e.buttons & 1) === 0) return;
     this.apply(this.host.viewport.clientToWorld(e.clientX, e.clientY), st);
   };
 
@@ -125,13 +134,13 @@ export class MultiResizeSession {
     const next = computeMultiResize(st.groupStart, st.members, st.dir, world);
     st.last = next.groupRect;
     st.moved = true;
-    for (const member of next.members) {
+    for (let i = 0; i < next.members.length; i++) {
+      const member = next.members[i]!;
+      const startMember = st.members[i];
       const vm = this.host.vmEngine.getVmById(member.id);
-      const start = st.members.find((m) => m.id === member.id)?.start;
-      if (vm && start) {
-        vm.applyResizePreview(start, member.next);
-        const m = st.members.find((it) => it.id === member.id);
-        if (m) m.last = member.next;
+      if (vm && startMember) {
+        vm.applyResizePreview(startMember.start, member.next);
+        startMember.last = member.next;
       }
     }
     this.host.vm.show(st.last, this.host.viewport.vpScale$.value, 0, false, false, true);
@@ -141,10 +150,10 @@ export class MultiResizeSession {
     markRender();
   }
 
-  private onUp = (e: PointerEvent): void => {
+  private onUp = (): void => {
     const st = this.gesture;
-    if (!st || !this.isGesturePointer(e, true)) return;
-    this.end();
+    if (!st) return;
+    this.disarmWindow = null;
     this.host.selector.suppressClickActivation = false;
     this.host.vm.hideSizeBadge();
     if (st.moved) {
@@ -171,7 +180,8 @@ export class MultiResizeSession {
   cancel = (): void => {
     const st = this.gesture;
     if (!st) return;
-    this.end();
+    this.disarmWindow?.();
+    this.disarmWindow = null;
     this.host.selector.suppressClickActivation = false;
     this.host.vm.hideSizeBadge();
     for (const m of st.members) {
@@ -182,31 +192,5 @@ export class MultiResizeSession {
     this.gesture = null;
     this.show();
     markRender();
-  };
-
-  private isGesturePointer(e: PointerEvent, up: boolean): boolean {
-    const st = this.gesture;
-    if (!st) return false;
-    if (st.pointerId !== undefined && e.pointerId !== st.pointerId) return false;
-    return !up || e.button == null || e.button === 0;
-  }
-
-  private arm(): void {
-    window.addEventListener('pointermove', this.onMove);
-    window.addEventListener('pointerup', this.onUp);
-    window.addEventListener('pointercancel', this.onCancel);
-    window.addEventListener('lostpointercapture', this.onCancel);
-  }
-
-  private end(): void {
-    window.removeEventListener('pointermove', this.onMove);
-    window.removeEventListener('pointerup', this.onUp);
-    window.removeEventListener('pointercancel', this.onCancel);
-    window.removeEventListener('lostpointercapture', this.onCancel);
-  }
-
-  private onCancel = (e: PointerEvent): void => {
-    if (!this.isGesturePointer(e, false)) return;
-    this.cancel();
   };
 }

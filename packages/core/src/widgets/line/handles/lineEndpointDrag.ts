@@ -1,4 +1,5 @@
 import { Disposable } from '../../../base/disposable';
+import { armWindowPointerGesture } from '../../../common/windowPointerGesture';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 import type {
   IDataEngineService,
@@ -72,13 +73,15 @@ export class LineEndpointDrag extends Disposable {
   }
 
   /** 建立拖拽会话（handleGestureDown 端点命中分支调用；返回 true 消费手势） */
+  private disarmWindow: (() => void) | null = null;
+
   begin(id: string, which: 'start' | 'end'): boolean {
     this.session = { id, which, pending: null };
     this.overlay.hideHandles(); // 拖拽中手柄隐藏（路由重算，旧段位置失效；由 previewRoute + 指示器接管视觉）
-    window.addEventListener('pointermove', this.onMove);
-    window.addEventListener('pointerup', this.onUp, { once: true });
-    // pointercancel → Up 同款收尾（pending 落库语义对打断安全， S1）
-    window.addEventListener('pointercancel', this.onUp);
+    this.disarmWindow = armWindowPointerGesture({
+      onMove: this.onMove,
+      onUp: this.onUp,
+    });
     return true;
   }
 
@@ -215,9 +218,7 @@ export class LineEndpointDrag extends Disposable {
   };
 
   private readonly onUp = (): void => {
-    window.removeEventListener('pointermove', this.onMove);
-    window.removeEventListener('pointerup', this.onUp); // once 监听显式移除（cancel 路径防泄漏）
-    window.removeEventListener('pointercancel', this.onUp);
+    this.disarmWindow = null;
     const d = this.session;
     this.session = null;
     this.overlay.hideDrawFeedback();
@@ -259,4 +260,10 @@ export class LineEndpointDrag extends Disposable {
     }
     this.overlay.refreshHandles([d.id]);
   };
+
+  override dispose(): void {
+    this.disarmWindow?.();
+    this.disarmWindow = null;
+    super.dispose();
+  }
 }
