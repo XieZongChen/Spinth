@@ -17,6 +17,7 @@ interface Snap {
   title?: string;
   headerSide?: string;
   lanes?: string[];
+  laneRatios?: number[];
   parentId?: string;
   startNodeId?: string | null;
   endNodeId?: string | null;
@@ -1082,38 +1083,153 @@ test('C-18 混选拖拽的归属判定不看连线：形状 + 自由线一起拖
   expect(lineAfter.parentId).toBeUndefined();
 });
 
-test('C-19 左侧容器 ActionBar 切换泳道：2/3/单泳道 + 撤销/重做；top 容器无该项', async ({
-  page,
-}) => {
+test('C-19 容器 ActionBar 泳道：横/纵双态、无损撑大、追加/等分 + 撤销/重做', async ({ page }) => {
   const frame = await addFrame(page, 100, 100, 600, 300, { headerSide: 'left', title: '池' });
+  await page.waitForTimeout(650); // 建件写入没有 stopCapturing：过捕获窗口再改（否则并项）
   await page.mouse.click(frame.x + 44, frame.y + frame.height / 2 + TOP_BAR);
   await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
   const bar = page.locator('[data-spinth-action-bar]');
   await expect(bar).toBeVisible();
 
+  // 数字切道改为「无损撑大」：旧道 300 高不动，容器 +150
   await barPick(page, '泳道', '双泳道');
   await expect
     .poll(async () => (await modelOf(page, frame.id))?.lanes)
     .toEqual(['泳道 1', '泳道 2']);
+  const grown = (await modelOf(page, frame.id))!;
+  expect(grown.laneRatios).toEqual([300, 150]);
+  expect(grown.height).toBe(450);
   await page.keyboard.press('Meta+z');
   await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toBeUndefined();
+  expect((await modelOf(page, frame.id))!.height).toBe(300);
   await page.keyboard.press('Meta+Shift+z');
   await expect
     .poll(async () => (await modelOf(page, frame.id))?.lanes)
     .toEqual(['泳道 1', '泳道 2']);
 
-  await barPick(page, '泳道', '三泳道');
+  // 追加泳道（动作项，最多 8 道）
+  await barPick(page, '泳道', '追加泳道 (+)');
   await expect
     .poll(async () => (await modelOf(page, frame.id))?.lanes)
     .toEqual(['泳道 1', '泳道 2', '泳道 3']);
-  await barPick(page, '泳道', '单泳道');
-  await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toBeUndefined();
+  expect((await modelOf(page, frame.id))!.height).toBe(600);
+  // 等分泳道：有 laneRatios 时才出现，清比例即等分
+  await barPick(page, '泳道', '等分泳道高度/宽度');
+  await expect.poll(async () => (await modelOf(page, frame.id))?.laneRatios).toBeUndefined();
 
-  // top 容器：标题位置为顶部时 ActionBar 不出「泳道」
+  // top 容器：同样出泳道项，沿宽度撑大（列泳道）
   const top = await addFrame(page, 800, 100, 300, 200, { headerSide: 'top' });
+  await page.waitForTimeout(650);
   await page.mouse.click(top.x + 20, top.y + 12 + TOP_BAR);
   await expect.poll(() => selectedIds(page)).toEqual([top.id]);
-  await expect(bar.getByRole('button', { name: '泳道' })).toHaveCount(0);
+  await expect(bar.getByRole('button', { name: '泳道' })).toHaveCount(1);
+  await barPick(page, '泳道', '双泳道');
+  await expect.poll(async () => (await modelOf(page, top.id))?.lanes).toEqual(['泳道 1', '泳道 2']);
+  const topGrown = (await modelOf(page, top.id))!;
+  expect(topGrown.laneRatios).toEqual([300, 220]);
+  expect(topGrown.width).toBe(520);
+});
+
+test('C-22 画布内泳道浮层：+ 追加并行泳道 / + 并列池（无损撑大、同结构复制）', async ({ page }) => {
+  const frame = await addFrame(page, 100, 100, 400, 300, {
+    headerSide: 'left',
+    lanes: ['销售', '财务'],
+  });
+  await page.waitForTimeout(650); // 建件写入没有 stopCapturing：过捕获窗口再改
+  await page.mouse.click(frame.x + 44, frame.y + frame.height / 2 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
+
+  // 追加钮：表头列下方外侧（世界 232, 422；按钮 20×20 / 间隙 12）
+  await page.mouse.click(232, 422 + TOP_BAR);
+  await expect
+    .poll(async () => (await modelOf(page, frame.id))?.lanes)
+    .toEqual(['销售', '财务', '泳道 3']);
+  const grown = (await modelOf(page, frame.id))!;
+  expect(grown.height).toBe(450); // 既有两道 150+150 不动，新道 150
+  expect(grown.laneRatios).toEqual([150, 150, 150]);
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await modelOf(page, frame.id))?.lanes).toEqual(['销售', '财务']);
+  expect((await modelOf(page, frame.id))!.height).toBe(300);
+
+  // 并列池钮：右缘中点外侧（世界 522, 250）→ 24px 相邻、同结构、选中新池
+  await page.mouse.click(522, 250 + TOP_BAR);
+  await expect.poll(async () => (await framesOf(page)).length).toBe(2);
+  const sibling = (await framesOf(page)).find((f) => f.id !== frame.id)!;
+  expect(sibling.x).toBe(524);
+  expect(sibling.y).toBe(100);
+  expect(sibling.lanes).toEqual(['销售', '财务']);
+  expect(sibling.headerSide).toBe('left');
+  await expect.poll(() => selectedIds(page)).toEqual([sibling.id]);
+});
+
+test('C-23 泳道分隔线拖拽：只调相邻两道、容器尺寸不变 + 撤销', async ({ page }) => {
+  const frame = await addFrame(page, 100, 100, 400, 300, {
+    headerSide: 'left',
+    lanes: ['A', 'B'],
+  });
+  await page.waitForTimeout(650); // 建件写入没有 stopCapturing：过捕获窗口再改
+  await page.mouse.click(frame.x + 44, frame.y + frame.height / 2 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
+  // 分隔线 y=250；命中带自泳道表头列右沿（x=188）起
+  await page.mouse.move(300, 250 + TOP_BAR);
+  await page.mouse.down();
+  await page.mouse.move(300, 280 + TOP_BAR, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const after = (await modelOf(page, frame.id))!;
+  expect(after.laneRatios).toEqual([180, 120]); // 只调相邻两道
+  expect(after.height).toBe(300); // 容器总尺寸不变
+  await page.keyboard.press('Meta+z');
+  await expect.poll(async () => (await modelOf(page, frame.id))?.laneRatios).toBeUndefined();
+});
+
+test('C-24 容器内连接点 Quick-Add 越界：新件继承 parentId + 父容器自动扩容（一步 undo）', async ({
+  page,
+}) => {
+  const frame = await addFrame(page, 100, 100, 400, 300, {
+    headerSide: 'left',
+    lanes: ['A', 'B'],
+  });
+  await page.waitForTimeout(650); // 建件写入没有 stopCapturing：过捕获窗口再改
+  // 内容区 x 276..500：右缘附近画源形状（真实工具路径 → 创建即归属）
+  await page.getByRole('button', { name: '图形 (R)' }).click();
+  await page.mouse.move(420, 280 + TOP_BAR);
+  await page.mouse.down();
+  await page.mouse.move(480, 340 + TOP_BAR, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => modelCount(page)).toBe(2);
+  const src = (await shapesOf(page)).find((s) => s.x === 420)!;
+  expect(src.parentId).toBe(frame.id);
+
+  // 容器不再出四向连线快捷点
+  await page.mouse.click(frame.x + 44, frame.y + frame.height / 2 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([frame.id]);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __spinthDebug: { __debug: { lineAnchors: unknown } } })
+            .__spinthDebug.__debug.lineAnchors,
+      ),
+    )
+    .toBeNull();
+
+  // 选回源形状 → 点右侧连接点（外移 24px）→ quick-add 落位越界
+  await page.mouse.click(450, 310 + TOP_BAR);
+  await expect.poll(() => selectedIds(page)).toEqual([src.id]);
+  await page.mouse.click(480 + 24, 310 + TOP_BAR);
+  await expect.poll(() => modelCount(page)).toBe(4); // 源形状 + 新形状 + 连线 + 容器
+  const created = (await shapesOf(page)).find((s) => s.id !== src.id)!;
+  expect(created.parentId).toBe(frame.id);
+  const grown = (await modelOf(page, frame.id))!;
+  expect(grown.width).toBeGreaterThan(400);
+  expect(grown.laneRatios).toBeUndefined(); // 横轴扩容不写比例：行泳道等分（分隔线不漂移）
+  expect(grown.height).toBe(300);
+
+  // 一步 undo：新节点 + 连线 + 容器扩容一起回退
+  await page.keyboard.press('Meta+z');
+  await expect.poll(() => modelCount(page)).toBe(2);
+  expect((await modelOf(page, frame.id))!.width).toBe(400);
 });
 
 test('C-20 第 2 道泳道名编辑：编辑框在泳道表头内、Enter 落库、刷新持久化', async ({ page }) => {
