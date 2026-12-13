@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { Disposable } from '../../base/disposable';
+import { markRender } from '../../common/render';
 import { rectContainsPoint, type IPoint, type IRect } from '../../common/geometry';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
@@ -25,6 +26,8 @@ export class LifelineQuickOverlay extends Disposable {
   private buttonRect: IRect | null = null;
   private hovered = false;
   private lastWorld: IPoint | null = null;
+  /** 已绘制指纹（几何 + 悬停 + 缩放；同指纹跳过重绘，按需渲染零空转） */
+  private drawnKey = '';
   private hoverCursorSet = false;
   private targetSub: { unsubscribe(): void } | null = null;
 
@@ -65,11 +68,14 @@ export class LifelineQuickOverlay extends Disposable {
   refresh(): void {
     const data = this.selectedLifeline();
     if (!data) {
+      const drew = this.drawnKey !== '';
       this.targetId = null;
       this.buttonRect = null;
       this.hovered = false;
+      this.drawnKey = '';
       this.button.clear();
       this.resetHoverCursor();
+      if (drew) markRender();
       return;
     }
     this.bindTarget(data.id);
@@ -81,7 +87,12 @@ export class LifelineQuickOverlay extends Disposable {
     this.targetId = data.id;
     this.buttonRect = { x: cx - r, y: cy - r, width: r * 2, height: r * 2 };
     this.hovered = Boolean(this.lastWorld && rectContainsPoint(this.buttonRect, this.lastWorld));
-    this.draw(r, cx, cy);
+    const key = `${cx},${cy},${r},${this.hovered},${scale}`;
+    if (key !== this.drawnKey) {
+      this.drawnKey = key;
+      this.draw(r, cx, cy, scale);
+      markRender();
+    }
     if (this.hovered) {
       this.hoverCursorSet = true;
       this.viewport.setHoverCursor('pointer');
@@ -99,14 +110,14 @@ export class LifelineQuickOverlay extends Disposable {
     return true;
   }
 
-  private draw(r: number, cx: number, cy: number): void {
+  private draw(r: number, cx: number, cy: number, scale: number): void {
     const active = this.hovered;
     this.button
       .clear()
       .circle(cx, cy, r)
       .fill({ color: active ? 0xeff6ff : 0xffffff, alpha: 0.97 })
-      .stroke({ color: active ? 0x2878ff : 0x94a3b8 })
-      .setStrokeStyle({ width: 1.5, color: active ? 0x2878ff : 0x334155, cap: 'round' })
+      .stroke({ width: 1 / scale, color: active ? 0x2878ff : 0x94a3b8 })
+      .setStrokeStyle({ width: 1.5 / scale, color: active ? 0x2878ff : 0x334155, cap: 'round' })
       .moveTo(cx - r * 0.42, cy)
       .lineTo(cx + r * 0.42, cy)
       .stroke()

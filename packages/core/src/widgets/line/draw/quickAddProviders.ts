@@ -75,9 +75,7 @@ export const ER_ONE_TO_MANY_LINE_STYLE: QuickAddLineStyle = {
 };
 
 /** 显式 BPMN 图元：事件/网关（SYMBOL.symbol）或任务（SHAPE.badge）；判定与 smartFlow 单源 */
-export function isBpmnQuickAddSource(src: IQuickAddSource | undefined): boolean {
-  return isBpmnWidgetJson(src);
-}
+export const isBpmnQuickAddSource = isBpmnWidgetJson;
 
 function sizeOf(
   src: IQuickAddSource,

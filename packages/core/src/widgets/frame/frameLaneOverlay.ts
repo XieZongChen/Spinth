@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { Disposable } from '../../base/disposable';
+import { markRender } from '../../common/render';
 import { armWindowPointerGesture } from '../../common/windowPointerGesture';
 import type { IPoint, IRect } from '../../common/geometry';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
@@ -148,6 +149,7 @@ export class FrameLaneOverlay extends Disposable {
       ratios: undefined,
     };
     this.buttons.clear(); // 拖拽期间只保留分隔线高亮
+    markRender();
     this.drawnKey = '';
     this.disarmWindow = armWindowPointerGesture({
       primaryButtonOnly: true,
@@ -170,6 +172,7 @@ export class FrameLaneOverlay extends Disposable {
     const vm = this.vmEngine.getVmById(d.id) as FrameVm | undefined;
     vm?.previewLaneRatios(ratios);
     this.drawDragHighlight(d, ratios);
+    markRender();
   };
 
   private onDragUp = (): void => {
@@ -224,6 +227,7 @@ export class FrameLaneOverlay extends Disposable {
       this.drawnKey = key;
       this.drawButtons(layout, scale);
       this.drawHoverHighlight(layout, scale);
+      markRender();
     }
     this.syncCursor();
   }
@@ -242,9 +246,10 @@ export class FrameLaneOverlay extends Disposable {
     this.targetId = null;
     this.layout = null;
     this.hovered = null;
-    this.drawnKey = '';
     this.buttons.clear();
     this.highlight.clear();
+    if (this.drawnKey !== '') markRender();
+    this.drawnKey = '';
     this.resetHoverCursor();
   }
 

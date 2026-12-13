@@ -10,10 +10,8 @@ import {
   resolveQuickAddSpec,
   type IQuickAddSource,
 } from '../../../widgets/line/draw/quickAddProviders';
-import {
-  BPMN_NO_OUTGOING_QUICK_ADD,
-  BPMN_TASK_DEFAULT_SIZE,
-} from '../../../widgets/bpmn/bpmnOptions';
+import { BPMN_TASK_DEFAULT_SIZE, isBpmnEndEvent } from '../../../widgets/bpmn/bpmnOptions';
+import { BRANCH_STAGGER_GAP } from '../../../widgets/line/handles/lineHandles';
 
 /** 多态 Quick-Add 策略（docs/03-render-and-interaction/connectors-and-routing.md §6.2）：
  *  源控件 → 目标 payload / 尺寸 / 连线样式的单一真值表；plan 预览尺寸同源 */
@@ -91,8 +89,8 @@ describe('resolveQuickAddSpec：BPMN 图元', () => {
   });
 
   it('结束事件：出边 Quick-Add 被资格探针拦截（仍可手动拉线）', () => {
-    expect(BPMN_NO_OUTGOING_QUICK_ADD.has('bpmn-end-event')).toBe(true);
-    expect(BPMN_NO_OUTGOING_QUICK_ADD.has('bpmn-start-event')).toBe(false);
+    expect(isBpmnEndEvent('bpmn-end-event')).toBe(true);
+    expect(isBpmnEndEvent('bpmn-start-event')).toBe(false);
     expect(isBpmnQuickAddSource({ type: 'SYMBOL', symbol: 'bpmn-end-event' })).toBe(true);
   });
 
@@ -243,5 +241,64 @@ describe('plan()：预览尺寸与 provider 同源', () => {
     if (plan.kind !== 'create') throw new Error('期望 create');
     expect(plan.rect.width).toBe(160);
     expect(plan.spec.payload).toMatchObject({ color: '#ffffff', borderColor: '#000000' });
+  });
+});
+
+describe('多分支交替错位：步距按目标尺寸（异尺寸源/目标）', () => {
+  const GATEWAY = {
+    id: 'src',
+    type: 'SYMBOL',
+    symbol: 'bpmn-gateway-exclusive',
+    width: 56,
+    height: 72,
+  };
+  const SB: IRect = { x: 100, y: 100, width: 56, height: 72 };
+  const ANCHOR = { x: 128, y: 172 };
+
+  function makeBranchQuickAdd(lines: Array<Record<string, unknown>>) {
+    const models = new Map<string, Record<string, unknown>>();
+    models.set('src', GATEWAY);
+    for (const l of lines) models.set(String(l['id']), { type: 'LINE', ...l });
+    return new LineQuickAdd(
+      {
+        vpScale$: { value: 1 },
+        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+      } as never,
+      {
+        getModelById: (id: string) => {
+          const data = models.get(id);
+          return data ? { toJSON: () => data } : undefined;
+        },
+      } as never,
+      {
+        getVmsInRect: () => [],
+        getAllVms: () =>
+          [...models.entries()]
+            .filter(([, d]) => d['type'] === 'LINE')
+            .map(([id]) => ({ id, type: 'LINE' })),
+      } as never,
+      { selected$: { value: ['src'] } } as never,
+      {} as never,
+      {} as never,
+      { getDefaultShapeType: () => 'rect' } as never,
+    );
+  }
+
+  it('56×72 网关向下连续两次分支（目标 140×72）：两卡水平间距 ≥ BRANCH_STAGGER_GAP', () => {
+    const first = makeBranchQuickAdd([]).plan('src', SB, ANCHOR, 'bottom', null);
+    const second = makeBranchQuickAdd([
+      { id: 'L1', startNodeId: 'src', startJoin: 'bottom', endNodeId: 'other' },
+    ]).plan('src', SB, ANCHOR, 'bottom', null);
+    if (first.kind !== 'create' || second.kind !== 'create') throw new Error('期望 create');
+    expect(first.rect).toMatchObject({
+      width: BPMN_TASK_DEFAULT_SIZE.width,
+      height: BPMN_TASK_DEFAULT_SIZE.height,
+    });
+    expect(second.rect).toMatchObject({
+      width: BPMN_TASK_DEFAULT_SIZE.width,
+      height: BPMN_TASK_DEFAULT_SIZE.height,
+    });
+    const gap = Math.abs(first.rect.x - second.rect.x) - first.rect.width;
+    expect(gap).toBeGreaterThanOrEqual(BRANCH_STAGGER_GAP);
   });
 });

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { getRenderId } from '../../../common/render';
 import { LifelineQuickOverlay } from '../../../widgets/sequence/lifelineQuickOverlay';
 
 /** 并行生命线浮层（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9）：显隐门控、
@@ -68,7 +69,19 @@ function makeFixture(
   const move = (w: { x: number; y: number } | null): void => {
     for (const cb of [...pointerCbs]) cb(w);
   };
-  return { overlay, store, state$, setHoverCursor, cursorMode$, editable$, move, host, selector };
+  return {
+    overlay,
+    store,
+    state$,
+    setHoverCursor,
+    cursorMode$,
+    editable$,
+    vpScale$,
+    selected$,
+    move,
+    host,
+    selector,
+  };
 }
 
 describe('显隐门控', () => {
@@ -113,5 +126,40 @@ describe('悬停光标独占', () => {
     selected.move({ x: 500, y: 500 });
     expect(selected.setHoverCursor.mock.calls.filter((c) => c[0] === null)).toHaveLength(1);
     selected.overlay.dispose();
+  });
+});
+
+describe('按需渲染（markRender 指纹短路）', () => {
+  // 用全局脏计数观测（vitest isolate:false——不得 mock 共享核心模块）
+  const rendered = (): number => getRenderId();
+
+  it('悬停进入/离开与隐藏各触发一次；同指纹热路径不重复重绘', () => {
+    const f = makeFixture();
+    const base = rendered();
+    f.move({ x: 242, y: 118 }); // 悬停进入 → 重绘
+    expect(rendered() - base).toBe(1);
+    f.move({ x: 243, y: 118 }); // 同指纹（仍在钮内）→ 短路
+    expect(rendered() - base).toBe(1);
+    f.move({ x: 500, y: 500 }); // 离开 → hovered 变 → 重绘
+    expect(rendered() - base).toBe(2);
+    f.move({ x: 501, y: 500 }); // 同指纹 → 短路
+    expect(rendered() - base).toBe(2);
+    f.selected$.next([]); // 隐藏 → 清空 + 重绘
+    expect(rendered() - base).toBe(3);
+    f.selected$.next([]); // 已隐藏 → 零重绘
+    expect(rendered() - base).toBe(3);
+    f.overlay.dispose();
+  });
+
+  it('缩放变化进指纹：线宽按 1/scale 反补偿', () => {
+    const stroke = vi.spyOn(Graphics.prototype, 'stroke');
+    const f = makeFixture();
+    f.vpScale$.next(2);
+    const widths = stroke.mock.calls
+      .map((c) => (c[0] as { width?: number } | undefined)?.width)
+      .filter((w): w is number => typeof w === 'number');
+    expect(widths).toContain(1 / 2);
+    stroke.mockRestore();
+    f.overlay.dispose();
   });
 });

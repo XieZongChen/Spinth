@@ -84,7 +84,9 @@ export const BPMN_TASK_BADGES: Readonly<Partial<Record<BpmnTaskKind, ShapeBadge>
 
 /** 不出出边 Quick-Add 连接点的图元（docs/03-render-and-interaction/connectors-and-routing.md）：
  *  结束事件没有后续活动——仍允许手动拉关联/消息虚线 */
-export const BPMN_NO_OUTGOING_QUICK_ADD = new Set(['bpmn-end-event']);
+export function isBpmnEndEvent(symbol: string | undefined): boolean {
+  return symbol === 'bpmn-end-event';
+}
 
 export const BPMN_TASK_DEFAULT_SIZE = { width: 140, height: 72 } as const;
 export const BPMN_TASK_MIN_SIZE = { width: 80, height: 48 } as const;

@@ -383,7 +383,8 @@ export class LineQuickAdd extends Disposable {
     // branches+1 槽（一上一下/一右一左）；落位元素带线但边无出线 → 让第
     // 1 槽；方向空闲 → 正对（偏移 0）。正对位被分支成员占照样建新（视频）
     const stagger = branches >= 1 ? branches : hit ? 1 : 0;
-    const off = branchSlotOffset(stagger, n.x !== 0 ? sb.height : sb.width);
+    // 卡位步距按**目标卡**的垂直边长（异尺寸：窄 BPMN 网关向下生成宽任务时不再重叠）
+    const off = branchSlotOffset(stagger, n.x !== 0 ? targetSize.height : targetSize.width);
     const cx = n.x !== 0 ? cx0 : cx0 - off; // 垂直方向沿 x 交替，起步「先右」= 取负翻转
     const cy = n.x !== 0 ? cy0 + off : cy0; // 水平方向沿 y 交替，起步「先上」
     const rect: IRect = {
