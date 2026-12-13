@@ -177,7 +177,7 @@ const lifeline = (
 });
 
 describe('SequenceService.addParallelLifeline', () => {
-  it('等高同头、零重叠、单事务收口、选中并进标签编辑', () => {
+  it('等高同头、零重叠、单事务收口、选中并进标签编辑', async () => {
     const h = makeHarness([lifeline('L1', 100, 100, 120, 520, 'actor'), lifeline('L2', 300)]);
     h.svc.addParallelLifeline('L1');
     expect(h.added).toHaveLength(1);
@@ -193,7 +193,11 @@ describe('SequenceService.addParallelLifeline', () => {
     expect(h.transactCount()).toBe(1);
     expect(h.stopCapturing).toHaveBeenCalledTimes(1);
     expect(h.setSelected).toHaveBeenCalledWith([h.added[0]!.id]);
-    expect(h.enterLabelEdit).toHaveBeenCalledWith(h.added[0]!.id);
+    // 标签编辑推迟到下一帧（手势 up 之后再开）
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(h.enterLabelEdit).toHaveBeenCalledWith(h.added[0]!.id, undefined, {
+      selectAll: true,
+    });
   });
 
   it('锁定源 / 非生命线 → 零写', () => {

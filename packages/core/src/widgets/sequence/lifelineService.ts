@@ -64,9 +64,9 @@ export class LifelineService extends DragCreateServiceBase {
   }
 
   /** 进入标签编辑（单击已选中生命线的激活通道入口；world 给出时须落在头框内） */
-  enterLabelEdit(id: string, world?: IPoint): boolean {
+  enterLabelEdit(id: string, world?: IPoint, opts?: { selectAll?: boolean }): boolean {
     if (isWidgetLocked(this.engine, id)) return false;
-    return this.labelEditor.enterLabelEdit(id, world);
+    return this.labelEditor.enterLabelEdit(id, world, opts);
   }
 
   /** 正在编辑标签的生命线 id（无会话 = null） */

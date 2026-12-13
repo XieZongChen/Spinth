@@ -13,6 +13,7 @@ import {
   clickCreateLifeline,
   clickWorld,
   cursorModeOf,
+  drawLineWorld,
   docOf,
   dragWorld,
   editorFrameOf,
@@ -670,4 +671,91 @@ test('Q-17 项目文件往返与导出：全部时序图件字段保真（actor 
 
   await cleanupDoc(page, docId);
   await cleanupDoc(page, importedId);
+});
+
+test('Q-24 并行生命线：画布浮层一键创建（等高同头零重叠）、落地进标签编辑、创建一步撤销', async ({
+  page,
+}) => {
+  const docId = docIdOf('q24');
+  await openBoardDoc(page, docId);
+  // 显式几何：头框 y 100..136，圆钮在头框右缘 +12 + 半径（世界 22px）
+  await engineAdd(page, [
+    { id: 'la', type: 'LIFELINE', label: 'A', x: 240, y: 100, width: 120, height: 520 },
+  ]);
+  const a = (await lifelinesOf(page))[0]!;
+  await clickWorld(page, a.x + a.width / 2, a.y + 18); // 点头框选中
+  await expect.poll(() => selectedIdsOf(page)).toEqual([a.id]);
+  // 浮层按需加载（进入时序图工具时开载）——等一拍再点圆钮（头框右缘 + 12px 间隙 + 半径）
+  await page.waitForTimeout(600);
+  await clickWorld(page, a.x + a.width + 22, a.y + 18);
+  await expect.poll(async () => (await lifelinesOf(page)).length).toBe(2);
+  const created = (await lifelinesOf(page)).find((l) => l.id !== a.id)!;
+  expect(created.x).toBe(a.x + Math.max(a.width + 60, 180));
+  expect(created.y).toBe(a.y);
+  expect(created.width).toBe(a.width);
+  expect(created.height).toBe(a.height);
+  expect(created.head ?? 'box').toBe(a.head ?? 'box');
+  expect(created.label).toBe('Participant');
+  await expect.poll(() => selectedIdsOf(page)).toEqual([created.id]);
+  // 自动进头部 plain 编辑：直接打字 + Enter 即完成命名
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __spinthDebug: { __debug: { editingWidgetId: string | null } } })
+            .__spinthDebug.__debug.editingWidgetId,
+      ),
+    )
+    .toBe(created.id);
+  await page.keyboard.type('Worker');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await docOf(page, created.id))?.label).toBe('Worker');
+  // 两次撤销：先回标签提交，再回创建（创建单事务 + 收口）
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await lifelinesOf(page)).length).toBe(1);
+});
+
+test('Q-25 返回消息：反向虚线 +36px、轴底不足自动延长生命线且原消息不漂移、一步撤销', async ({
+  page,
+}) => {
+  const docId = docIdOf('q25');
+  await openBoardDoc(page, docId);
+  await engineAdd(page, [
+    { id: 'qa', type: 'LIFELINE', label: 'A', x: 240, y: 100, width: 120, height: 340 },
+    { id: 'qb', type: 'LIFELINE', label: 'B', x: 560, y: 100, width: 120, height: 340 },
+  ]);
+  // 轴段 y 136…440；消息压在轴底附近（y0=430 → 返回消息需要 +36 放不下）
+  await pressMessageTool(page, '同步消息');
+  const m = await drawLineWorld(page, [302, 430], [622, 430]);
+  expect(m.lineType).toBe('STRAIGHT');
+  await backToCursor(page);
+  await clickWorld(page, 462, 430); // 选中消息线身
+  await expect.poll(() => selectedIdsOf(page)).toEqual([m.id]);
+  const action = page.getByRole('button', { name: '生成返回消息' });
+  await expect(action).toBeVisible();
+  await action.click();
+  await expect.poll(async () => (await linesOf(page)).length).toBe(2);
+  const ret = (await linesOf(page)).find((l) => l.id !== m.id)!;
+  const rd = (await lineDoc(page, ret.id))!;
+  expect(rd).toMatchObject({
+    dashed: true,
+    startArrow: 'none',
+    endArrow: 'arrow',
+    lineType: 'STRAIGHT',
+    startNodeId: 'qb',
+    endNodeId: 'qa',
+  });
+  // yRet = min(430 + 36, (440 + 48) - 4) = 466
+  near(rd.points[0]![1], 466);
+  near(rd.points[1]![1], 466);
+  // 轴底不足 → 两条生命线各 +48，原消息高度不漂移
+  await expect.poll(async () => (await docOf(page, 'qa'))!.height).toBe(388);
+  expect((await docOf(page, 'qb'))!.height).toBe(388);
+  near((await lineDoc(page, m.id))!.points[0]![1], 430);
+  // 一步撤销：返回消息 + 生命线延长一起回退
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await linesOf(page)).length).toBe(1);
+  expect((await docOf(page, 'qa'))!.height).toBe(340);
+  expect((await docOf(page, 'qb'))!.height).toBe(340);
 });

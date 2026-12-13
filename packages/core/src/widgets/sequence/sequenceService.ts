@@ -316,8 +316,13 @@ export class SequenceService
     );
     history.stopCapturing();
     selection.setSelected([id]);
-    // 直接进头部标签编辑（vm 同步建好；极端时序下补一拍重试）
-    if (!this.lifeline.enterLabelEdit(id)) queueMicrotask(() => this.lifeline.enterLabelEdit(id));
+    // 进头部标签编辑：浮层按钮在手势 down 内执行，同一手势的 up 会立即提交关闭
+    // 刚开的编辑器——推迟到下一帧（用户已松手）
+    const open = (): void => {
+      this.lifeline.enterLabelEdit(id, undefined, { selectAll: true });
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(open);
+    else setTimeout(open, 0);
   }
 
   /** 由选中的水平消息一键生成反向返回消息（虚线、+36px；轴底不足自动延长生命线） */

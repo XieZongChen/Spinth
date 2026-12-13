@@ -53,7 +53,7 @@ export class LifelineLabelEditor {
   /** 进入标签编辑（单击已选中生命线的激活通道入口，§7.2）。world 给出时按下点
    *  必须落在头框内——点轴不算。返回 false = 未开会话（只读 / 非生命线 / 点在
    *  头框外 / 服务未组装） */
-  enterLabelEdit(id: string, world?: IPoint): boolean {
+  enterLabelEdit(id: string, world?: IPoint, opts?: { selectAll?: boolean }): boolean {
     if (!this.editing) return false;
     if (!this.viewport.editable$.value) return false; // 只读早退（§3.7）
     const data = this.lifelineData(id);
@@ -97,7 +97,7 @@ export class LifelineLabelEditor {
           paddingY: 0,
           maxWidth: area.width,
         },
-        plainCursor: 'end',
+        plainCursor: opts?.selectAll ? 'selectAll' : 'end',
         onCommit: (text) => {
           const clean = clampSingleLineLabel(text, LIFELINE_LABEL_MAX_CHARS);
           const m = this.engine.getModelById(id);

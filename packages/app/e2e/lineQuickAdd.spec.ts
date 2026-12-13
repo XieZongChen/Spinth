@@ -1,6 +1,7 @@
 /** quick-add E2E（docs/03-render-and-interaction/connectors-and-routing.md）：四点常显/点击建对/交替落位/打断清理 */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
+import { clickWorld, engineAdd, vmStates } from './helpers/sequenceE2e';
 import { lineProbe, createRect } from './helpers/widgetProbeE2e';
 
 test('选中形状四点常显；hover 连接点放大出影子；拖点建线两端锚定', async ({ page }) => {
@@ -612,4 +613,46 @@ test('quick-add 单撤销单元：第二次 quick-add（建线+建形）Ctrl+Z �
   const s4 = await snap();
   expect(s4.shapes).toBe(3);
   expect(s4.lines).toHaveLength(2);
+});
+
+test('多态继承 + 键盘四向连续建图：白底黑框源头生长同款节点，一步撤销', async ({ page }) => {
+  const docId = `e2e-quickadd-poly-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  // 源节点：白底黑框矩形（直接建，避免 ActionBar 多步；样式即断言对象）
+  await engineAdd(page, [
+    {
+      id: 'srcW',
+      type: 'SHAPE',
+      shapeType: 'rect',
+      color: '#ffffff',
+      borderColor: '#000000',
+      borderWidth: 2,
+      borderStyle: 'solid',
+      x: 200,
+      y: 200,
+      width: 140,
+      height: 80,
+    },
+  ]);
+  const shapes = async (): Promise<Array<Record<string, unknown>>> =>
+    (await vmStates(page)).filter((s) => s['type'] === 'SHAPE');
+  await clickWorld(page, 270, 240); // 选中源节点
+  await expect.poll(async () => (await shapes()).length).toBe(1);
+  // 点击右连接点（外移点 = 右缘 + 24）→ 多态 Quick-Add
+  await clickWorld(page, 364, 240);
+  await expect.poll(async () => (await shapes()).length).toBe(2);
+  const created = (await shapes()).find((s) => s['id'] !== 'srcW')!;
+  expect(created['color']).toBe('#ffffff');
+  expect(created['borderColor']).toBe('#000000');
+  expect(created['borderWidth']).toBe(2);
+  // 键盘四向连续生长（Mod+Alt+Arrow，E2E 走 ctrl 孪生跨平台稳定）
+  await page.keyboard.press('Control+Alt+ArrowRight');
+  await expect.poll(async () => (await shapes()).length).toBe(3);
+  const grown = (await shapes()).filter((s) => s['id'] !== 'srcW' && s['id'] !== created['id'])[0]!;
+  expect(grown['color']).toBe('#ffffff');
+  expect(Number(grown['x'])).toBeGreaterThan(Number(created['x']));
+  // 一步撤销只回退最近一次生长（新节点 + 连线 + 重路由同一捕获窗）
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await shapes()).length).toBe(2);
 });
