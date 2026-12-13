@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm, sameTypoFields } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
@@ -135,43 +135,20 @@ export class StickyVm extends RectWidgetVm<StickyData & IRect> {
       prev.height === next.height &&
       prev.color === next.color &&
       this.renderedThemeVer === themeVer;
-    const sameText =
-      (prev.text || '') === (next.text || '') &&
-      prev.fontSize === next.fontSize &&
-      prev.textColor === next.textColor &&
-      prev.align === next.align &&
-      prev.lineHeight === next.lineHeight &&
-      prev.fontFamily === next.fontFamily &&
-      this.renderedThemeVer === themeVer;
-    // 编辑期不是整体早退：底板按图形/几何键独立重绘（改色、撑高即时生效），
-    // 只跳过文字节点（DOM 编辑器独占视觉）。此前整体早退会让创建首帧也跳过底板。
-    if (this._textEditing) {
-      if (!sameBg) {
+    const sameText = sameTypoFields(prev, next) && this.renderedThemeVer === themeVer;
+    this.renderLayered(next, {
+      editing: this._textEditing,
+      sameBg,
+      fastPath: this.docDisplay !== null && sameText,
+      rotation: next.rotation ?? 0,
+      drawBg: () => {
         this.drawBackground(next);
         this.bgRendered = true;
         this.renderedThemeVer = themeVer;
-        this.root.scale.set(1);
-      }
-      this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-      return;
-    }
-    // 纯平移/纯文字快速路径：Geometry + 文字键全未变才不重建；文字变化也不
-    // 重画 Graphics（节能不变量与 SHAPE/TEXT 同口径）
-    if (sameBg && this.docDisplay && sameText) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-      this.textRender?.markDirty();
-      return;
-    }
-    if (!sameBg) {
-      this.drawBackground(next);
-      this.bgRendered = true;
-      this.renderedThemeVer = themeVer;
-    }
-    this.rebuildText(next);
-    this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
-    this.root.scale.set(1);
+      },
+      rebuildText: () => this.rebuildText(next),
+      onFastPath: () => this.textRender?.markDirty(),
+    });
   }
 
   /** 便签底板（底影 + 本体 + 明暗细边）：纯 Graphics，不扩 getBounds/hitTest */

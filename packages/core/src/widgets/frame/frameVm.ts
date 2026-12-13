@@ -129,38 +129,22 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       !next.lanes ||
       next.lanes.length < 2 ||
       next.lanes.every((t, i) => t.length === 0 || Boolean(this.laneTexts[i]));
-    // 编辑期不是整体早退：背景/边框/分隔线仍按样式键重绘（改色/改泳道即时生效），
-    // 只跳过标题/泳道文字（DOM 编辑器独占视觉）。此前整体早退会让首帧/改样式冻结。
-    if (this._titleEditing || this._editingLane !== null) {
-      if (!sameBg) {
-        this.drawFrameGraphics(next);
-        this.bgRendered = true;
-        this.renderedThemeVer = themeVer;
-        this.root.scale.set(1);
-      }
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
     const sameText =
       prev.title === next.title &&
       prev.titleColor === next.titleColor &&
       frameLanesEqual(prev.lanes, next.lanes) &&
       this.renderedThemeVer === themeVer;
-    // 纯平移/纯文字快速路径：样式键全未变只改 root 变换；有标题时要求 titleText 存在
-    if (sameBg && sameText && (!hasTitle || this.titleText !== null) && laneTextsReady) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
-    if (!sameBg) {
-      this.drawFrameGraphics(next);
-      this.bgRendered = true;
-      this.renderedThemeVer = themeVer;
-    }
-    this.rebuildTexts(next);
-    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义）
-    this.root.scale.set(1);
+    this.renderLayered(next, {
+      editing: this._titleEditing || this._editingLane !== null,
+      sameBg,
+      fastPath: sameText && (!hasTitle || this.titleText !== null) && laneTextsReady,
+      drawBg: () => {
+        this.drawFrameGraphics(next);
+        this.bgRendered = true;
+        this.renderedThemeVer = themeVer;
+      },
+      rebuildText: () => this.rebuildTexts(next),
+    });
   }
 
   /** 背景/边框/分隔线（纯 Graphics）：样式键变化时重绘，与标题文字解耦 */

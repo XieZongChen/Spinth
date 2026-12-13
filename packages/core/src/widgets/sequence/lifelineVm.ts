@@ -91,32 +91,17 @@ export class LifelineVm extends RectWidgetVm<LifelineData & IRect> {
     const sameText =
       (prev.label ?? '') === (next.label ?? '') && this.renderedThemeVer === themeVer;
     const hasLabel = (next.label ?? '').length > 0;
-    // 编辑期不是整体早退：头框/小人/轴仍按样式键重绘（改头型/改几何即时生效），
-    // 只跳过标签（DOM 编辑器独占视觉）。首帧底板保活的根因修复。
-    if (this._labelEditing) {
-      if (!sameBg) {
+    this.renderLayered(next, {
+      editing: this._labelEditing,
+      sameBg,
+      fastPath: sameText && (!hasLabel || this.labelText !== null),
+      drawBg: () => {
         this.drawGraphics(next);
         this.bgRendered = true;
         this.renderedThemeVer = themeVer;
-        this.root.scale.set(1);
-      }
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
-    // 纯平移/纯标签快速路径：重绘键全未变只改 root 变换
-    if (sameBg && sameText && (!hasLabel || this.labelText !== null)) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
-    if (!sameBg) {
-      this.drawGraphics(next);
-      this.bgRendered = true;
-      this.renderedThemeVer = themeVer;
-    }
-    this.rebuildLabel(next);
-    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（「快速路径不碰 scale」）
-    this.root.scale.set(1);
+      },
+      rebuildText: () => this.rebuildLabel(next),
+    });
   }
 
   /** 头区 + 轴（纯 Graphics）：头型/几何/主题变化时重绘 */

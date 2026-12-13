@@ -121,33 +121,18 @@ export class SymbolVm extends RectWidgetVm<SymbolData & IRect> {
     const sameText =
       (prev.label ?? '') === (next.label ?? '') && this.renderedThemeVer === themeVer;
     const hasLabel = (next.label ?? '').length > 0;
-    // 编辑期不是整体早退：图标/占位/颜色仍按样式键重绘，只跳过标签（DOM 独占视觉）
-    if (this._textEditing) {
-      if (!sameBg) {
+    this.renderLayered(next, {
+      editing: this._textEditing,
+      sameBg,
+      fastPath: sameText && (!hasLabel || this.labelDisplay !== null),
+      drawBg: () => {
         this.drawGraphics(next);
         this.bgRendered = true;
         this.renderedThemeVer = themeVer;
-        this.root.scale.set(1);
-      }
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      return;
-    }
-    // 纯平移/纯标签快速路径：图形与标签键全未变才只挪 root
-    if (sameBg && sameText && (!hasLabel || this.labelDisplay !== null)) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-      this.textRender?.markDirty();
-      return;
-    }
-    if (!sameBg) {
-      this.drawGraphics(next);
-      this.bgRendered = true;
-      this.renderedThemeVer = themeVer;
-    }
-    this.rebuildLabel(next);
-    this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义）
-    this.root.scale.set(1);
+      },
+      rebuildText: () => this.rebuildLabel(next),
+      onFastPath: () => this.textRender?.markDirty(),
+    });
   }
 
   /** 图形区：高 ≤ 32（h−24−8 ≤ 0）不画图标仅标签（§3.3）；未知 kind 落占位 */

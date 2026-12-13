@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm, sameTypoFields } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
@@ -121,47 +121,27 @@ export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
       prev.width === next.width &&
       prev.height === next.height &&
       this.renderedThemeVer === themeVer;
-    const sameText =
-      (prev.text || '') === (next.text || '') &&
-      prev.fontSize === next.fontSize &&
-      prev.textColor === next.textColor &&
-      prev.align === next.align &&
-      prev.lineHeight === next.lineHeight &&
-      prev.fontFamily === next.fontFamily &&
-      this.renderedThemeVer === themeVer;
+    const sameText = sameTypoFields(prev, next) && this.renderedThemeVer === themeVer;
     const hasText = htmlToPlainText(next.text ?? '').trim().length > 0;
-    // 编辑期不是整体早退：图形/角标仍按样式键重绘（改色、改图形类型、撑高即时
-    // 生效），只跳过文字节点（DOM 编辑器独占视觉）。首帧底板保活的根因修复。
-    if (this._textEditing) {
-      if (!sameBg) {
+    this.renderLayered(next, {
+      editing: this._textEditing,
+      sameBg,
+      fastPath: sameText && (!hasText || this.docDisplay !== null),
+      rotation: next.rotation ?? 0,
+      drawBg: () => {
         drawShapeGraphics(this.shapeGraphics, next);
         this.bgRendered = true;
         this.renderedThemeVer = themeVer;
-        this.root.scale.set(1);
-      }
-      this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-      return;
-    }
-    // 纯平移/纯文字快速路径：图形键与文字键全未变才只挪 root；文字变化也不重画 Graphics
-    if (sameBg && sameText && (!hasText || this.docDisplay !== null)) {
-      this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-      this.textRender?.markDirty();
-      return;
-    }
-    if (!sameBg) {
-      drawShapeGraphics(this.shapeGraphics, next);
-      this.bgRendered = true;
-      this.renderedThemeVer = themeVer;
-    }
-    if (hasText) this.rebuildText(next);
-    else if (this.docDisplay) {
-      this.docDisplay.destroy();
-      this.docDisplay = null;
-    }
-    this.applyRootTransform(next.x, next.y, next.width, next.height, next.rotation ?? 0);
-    // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
-    // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
-    this.root.scale.set(1);
+      },
+      rebuildText: () => {
+        if (hasText) this.rebuildText(next);
+        else if (this.docDisplay) {
+          this.docDisplay.destroy();
+          this.docDisplay = null;
+        }
+      },
+      onFastPath: () => this.textRender?.markDirty(),
+    });
   }
 
   /** 图形内文字全量重建：内接矩形内换行、水平（段落 align 默认 center）+ 垂直居中；
