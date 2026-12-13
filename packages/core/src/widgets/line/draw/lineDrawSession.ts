@@ -30,6 +30,7 @@ import { quantizeGrid } from '../../../common/grid';
 import type { IHostGeom, IPoint } from '../../../common/geometry';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import { hitWidget } from '../route/lineHitTest';
+import { laneNamesOf, resolveSmartBpmnFlowPatch, type ISmartFlowNode } from '../../bpmn/smartFlow';
 
 /** 拉线过程路由落库节流（每个 pointermove 全量写 Yjs 无节流） */
 const DRAW_MOVE_THROTTLE_MS = 34;
@@ -346,11 +347,33 @@ export class LineDrawSession extends Disposable {
       this.engine.removeByIds([id]);
       return;
     }
+    // 智能流型（docs/04-widgets-and-diagrams/bpmn.md §2.4）：跨池 → 消息流、同池消息流 → 顺序流；
+    // 普通容器图零写；写入并入落定同一捕获窗（一步撤销）
+    const smart = this.smartFlowPatch(data.startNodeId, data.endNodeId);
+    if (smart) this.engine.getModelById(id)?.update(smart as never);
     this.host.onSettled?.();
     this.history.stopCapturing();
     this.selector.setSelected([id]);
     // 工具保持激活（docs/03-render-and-interaction/connectors-and-routing.md，参考同款）：连续画线不必反复切工具；
     // Esc/V 即回 cursor（app.clearSelection 本就 setCursorMode('cursor')）
+  }
+
+  /** 端点快照（模型 JSON；缺失 = null） */
+  private nodeJson(id: string | null): ISmartFlowNode | null {
+    return id ? (this.engine.getModelById(id)?.toJSON() ?? null) : null;
+  }
+
+  /** BPMN 智能流型补丁（同池/跨池；非 BPMN 场景 null） */
+  private smartFlowPatch(
+    startNodeId: string | null,
+    endNodeId: string | null,
+  ): { dashed: boolean; startArrow: string; endArrow: string } | null {
+    return resolveSmartBpmnFlowPatch({
+      start: this.nodeJson(startNodeId),
+      end: this.nodeJson(endNodeId),
+      flowKind: this.policy?.flowKind ?? null,
+      lanesOf: (id) => laneNamesOf(this.engine, id),
+    });
   }
 
   override dispose(): void {

@@ -107,6 +107,8 @@ export interface ILineDrawPolicy {
   freeEnds: boolean;
   /** 同一宿主松手 = 自消息：纵向间距 ≥ 8 落 ELBOWED 自环，否则取消 */
   selfMessage: boolean;
+  /** 域工具种类标记（BPMN 流型智能纠偏用；连线层不反向 import bpmn 类型） */
+  flowKind?: string;
   /** 只套样式、走普通落定（UML 关系）：普通件箭头线复用拉线管线，
    *  不进 LineMessageDraft 的轴宿主落定（否则普通件会被取消） */
   presetOnly?: boolean;

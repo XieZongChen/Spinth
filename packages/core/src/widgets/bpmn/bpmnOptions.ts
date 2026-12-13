@@ -1,6 +1,7 @@
 import type { FrameData, IActionBarOption, ShapeBadge } from '../../types';
 import type { SymbolKind } from '../symbol/symbolGlyphs.generated';
 import type { ILineDrawPolicy } from '../line/anchor/lineAxisAnchor';
+import { BPMN_MSG_FLOW_STYLE, BPMN_SEQ_FLOW_STYLE } from './smartFlow';
 
 /** BPMN 2.0 核心子集（docs/04-widgets-and-diagrams/bpmn.md）：工具坞菜单、创建预设、拉线策略单源。
  *  BpmnService 只按本表转发，不硬编码具体图形。 */
@@ -119,19 +120,17 @@ const FLOW_POLICY_BASE = {
 export const BPMN_DRAW_POLICIES: Readonly<Record<BpmnFlowKind, ILineDrawPolicy>> = {
   'seq-flow': {
     ...FLOW_POLICY_BASE,
-    style: { lineType: 'ELBOWED', startArrow: 'none', endArrow: 'solid', dashed: false },
+    flowKind: 'seq-flow',
+    style: { lineType: 'ELBOWED', ...BPMN_SEQ_FLOW_STYLE },
   },
   'msg-flow': {
     ...FLOW_POLICY_BASE,
-    style: {
-      lineType: 'ELBOWED',
-      startArrow: 'hollow-circle',
-      endArrow: 'hollow-triangle',
-      dashed: true,
-    },
+    flowKind: 'msg-flow',
+    style: { lineType: 'ELBOWED', ...BPMN_MSG_FLOW_STYLE },
   },
   'assoc-flow': {
     ...FLOW_POLICY_BASE,
+    flowKind: 'assoc-flow',
     style: { lineType: 'ELBOWED', startArrow: 'none', endArrow: 'arrow', dashed: true },
   },
 };

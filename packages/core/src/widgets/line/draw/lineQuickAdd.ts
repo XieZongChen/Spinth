@@ -29,6 +29,15 @@ import { canQuickAdd } from '../route/lineHitTest';
 import { isWidgetLocked } from '../../../platform/selector/lockOps';
 import { nearestDot } from '../hover/lineHoverMath';
 import { resolveQuickAddSpec, type IQuickAddSpec } from './quickAddProviders';
+import { laneNamesOf, resolveSmartBpmnFlowPatch } from '../../bpmn/smartFlow';
+import {
+  QUICK_ADD_DIRECTION_JOIN,
+  revealPanDelta,
+  type QuickAddDirection,
+} from './quickAddDirection';
+
+export { QUICK_ADD_DIRECTION_JOIN, revealPanDelta } from './quickAddDirection';
+export type { QuickAddDirection } from './quickAddDirection';
 import { JOIN_DIRS } from '../route/lineGeometry';
 import type { LineDrawSession } from './lineDrawSession';
 import { Rectangle } from 'pixi.js';
@@ -42,42 +51,6 @@ import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
  * 拉线会话状态（drawingId/startAnchor/节流通道）归属 LineDrawSession——
  * 本协作者只持会话窄面与业务回调，不再经二次 host 包装。
  */
-
-/** 键盘四向（ArrowUp/Down/Left/Right）→ 连接边 */
-export type QuickAddDirection = 'up' | 'down' | 'left' | 'right';
-export const QUICK_ADD_DIRECTION_JOIN: Record<QuickAddDirection, JoinDir> = {
-  up: 'top',
-  down: 'bottom',
-  left: 'left',
-  right: 'right',
-};
-
-/**
- * 视口边缘跟随的最小屏幕位移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
- * 目标矩形屏幕包围盒越出 `[margin, size-margin]` 时给出 panBy 位移（正 = 内容视觉右/下移）；
- * 已完整可见 → {0,0}。分数坐标按包围盒取整到边缘。
- */
-export function revealPanDelta(
-  rect: IRect,
-  toScreen: (p: { x: number; y: number }) => { x: number; y: number },
-  size: { width: number; height: number },
-  margin = 24,
-): { dx: number; dy: number } {
-  if (size.width <= 0 || size.height <= 0) return { dx: 0, dy: 0 };
-  const tl = toScreen({ x: rect.x, y: rect.y });
-  const br = toScreen({ x: rect.x + rect.width, y: rect.y + rect.height });
-  const left = Math.min(tl.x, br.x);
-  const right = Math.max(tl.x, br.x);
-  const top = Math.min(tl.y, br.y);
-  const bottom = Math.max(tl.y, br.y);
-  let dx = 0;
-  let dy = 0;
-  if (right > size.width - margin) dx = size.width - margin - right;
-  else if (left < margin) dx = margin - left;
-  if (bottom > size.height - margin) dy = size.height - margin - bottom;
-  else if (top < margin) dy = margin - top;
-  return { dx, dy };
-}
 
 const OPPOSITE_JOIN: Record<JoinDir, JoinDir> = {
   top: 'bottom',
@@ -275,6 +248,8 @@ export class LineQuickAdd extends Disposable {
         points: plan.route.map((p) => [r2(p.x), r2(p.y)] as [number, number]),
         endNodeId: plan.targetId,
         endJoin: plan.endJoin,
+        // 智能流型（跨池接已有件 → 消息流）：与连线落定同事务
+        ...(this.smartFlowPatch(s.nodeId, plan.targetId) ?? {}),
       } as never);
       this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
       // stopCapturing 延后一拍（微任务相）：新建/新锚形状的首帧几何广播会触发
@@ -303,6 +278,8 @@ export class LineQuickAdd extends Disposable {
       points: plan.route.map((p) => [r2(p.x), r2(p.y)] as [number, number]),
       endNodeId: node.id,
       endJoin: plan.endJoin,
+      // 智能流型（新件继承源 parentId ⇒ 恒同池 = 顺序流；显式写回保证与落定一致）
+      ...(this.smartFlowPatch(s.nodeId, node.id) ?? {}),
     } as never);
     this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
     queueMicrotask(() => this.history.stopCapturing()); // 延后一拍——见 connect 分支注释
@@ -343,6 +320,21 @@ export class LineQuickAdd extends Disposable {
       this.viewport.getClientSize(),
     );
     if (delta.dx || delta.dy) this.viewport.panBy(delta.dx, delta.dy);
+  }
+
+  /** BPMN 智能流型补丁（同池顺序流 / 跨池消息流；非 BPMN 场景 null） */
+  private smartFlowPatch(
+    startNodeId: string | null,
+    endNodeId: string | null,
+  ): { dashed: boolean; startArrow: string; endArrow: string } | null {
+    const nodeJson = (id: string | null) =>
+      id ? (this.engine.getModelById?.(id)?.toJSON() ?? null) : null;
+    return resolveSmartBpmnFlowPatch({
+      start: nodeJson(startNodeId),
+      end: nodeJson(endNodeId),
+      flowKind: null,
+      lanesOf: (id) => laneNamesOf(this.engine, id),
+    });
   }
 
   /** 源控件的多态目标 spec（模型缺失时回落默认 SHAPE——单测桩兼容） */

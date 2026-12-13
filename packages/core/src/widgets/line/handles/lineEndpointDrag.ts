@@ -23,6 +23,7 @@ import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
 import type { LineVm } from '../lineVm';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import { laneNamesOf, resolveSmartBpmnFlowPatch } from '../../bpmn/smartFlow';
 /**
  * 端点拖拽协作者（自 lineService 拆出）：
  * 单选连线拖端点手柄重锚定 / 拖离解绑。previewRoute 视觉预览 +
@@ -190,6 +191,17 @@ export class LineEndpointDrag extends Disposable {
       // 锚定不变式（docs/03-render-and-interaction/selection-and-transform.md）：转锚定即脱组——锚定线位置由锚定系统拥有，
       // 编组语义无意义；同事务清除，一步 undo
       if (d.pending.nodeId) patch.groupId = undefined;
+      // BPMN 智能流型（docs/04-widgets-and-diagrams/bpmn.md §2.4）：重锚定改变池归属后
+      // 自动改选顺序流/消息流；仅 BPMN 场景命中（普通容器零写）
+      const before = model.toJSON() as ILineAnchorData & { dashed?: boolean; endArrow?: string };
+      const smart = resolveSmartBpmnFlowPatch({
+        start: this.nodeJson(d.which === 'end' ? before.startNodeId : d.pending.nodeId),
+        end: this.nodeJson(d.which === 'end' ? d.pending.nodeId : before.endNodeId),
+        flowKind: null,
+        lanesOf: (id) => laneNamesOf(this.engine, id),
+        current: { dashed: before.dashed, endArrow: before.endArrow },
+      });
+      if (smart) Object.assign(patch, smart);
       model.update(patch as never);
       // 落定重排（§7.3/§7.5）：端点重锚定可能改变同边自环嵌套档（拖成
       // 自环/改挂同边 → 其他自环让位外环），与其他线错开同源——不调会停在
@@ -199,6 +211,12 @@ export class LineEndpointDrag extends Disposable {
     }
     this.overlay.refreshHandles([d.id]);
   };
+
+  private nodeJson(
+    id: string | null,
+  ): { parentId?: string; symbol?: string; badge?: string; type?: string } | null {
+    return id ? (this.engine.getModelById(id)?.toJSON() ?? null) : null;
+  }
 
   override dispose(): void {
     this.disarmWindow?.();
