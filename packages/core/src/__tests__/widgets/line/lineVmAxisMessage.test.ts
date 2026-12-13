@@ -173,6 +173,34 @@ describe('LineVm 轴消息的拖拽预览与落库', () => {
       ],
     });
   });
+
+  it('pinned 自消息仍是轴消息：沿轴平移时端口与环的点列整体加 dy', () => {
+    const { vm, model } = make({
+      lineType: 'ELBOWED',
+      pinned: true,
+      endNodeId: 'l1',
+      endPort: 0.7,
+      points: [
+        [255, 378],
+        [225, 378],
+        [225, 474.8],
+        [255, 474.8],
+      ],
+    });
+    expect(vm.isAxisMessage()).toBe(true);
+    vm.commitDrag(vm.getLocalRect(), 0, 40);
+    expect(model.update).toHaveBeenCalledTimes(1);
+    expect(model.patchLog[0]).toEqual({
+      startPort: 0.5826,
+      endPort: 0.7826,
+      points: [
+        [255, 418],
+        [225, 418],
+        [225, 514.8],
+        [255, 514.8],
+      ],
+    });
+  });
 });
 
 describe('LineVm 构造注入的只读查询', () => {

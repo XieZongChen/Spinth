@@ -23,17 +23,18 @@ describe('axisMessageKind（S2 纯派生）', () => {
     expect(axisMessageKind(msg({}), axisOf)).toBe('horizontal');
   });
 
-  it('self = ELBOWED ∧ 非 pinned ∧ 两端锚定在同一条轴', () => {
+  it('self = ELBOWED ∧ 两端锚定在同一条轴（pinned 不剥夺该身份）', () => {
     expect(axisMessageKind(msg({ lineType: 'ELBOWED', endNodeId: 'l1' }), axisOf)).toBe('self');
+    expect(
+      axisMessageKind(msg({ lineType: 'ELBOWED', endNodeId: 'l1', pinned: true }), axisOf),
+    ).toBe('self');
   });
 
   it('其余一律 null', () => {
     expect(axisMessageKind(msg({ lineType: 'ELBOWED' }), axisOf)).toBeNull(); // 折线跨轴
     expect(axisMessageKind(msg({ startNodeId: null }), axisOf)).toBeNull(); // 单端锚定
     expect(axisMessageKind(msg({ endNodeId: 's1' }), axisOf)).toBeNull(); // 一端是普通件
-    expect(
-      axisMessageKind(msg({ lineType: 'ELBOWED', endNodeId: 'l1', pinned: true }), axisOf),
-    ).toBeNull(); // pinned 自环
+    expect(axisMessageKind(msg({ pinned: true }), axisOf)).toBeNull(); // pinned 水平消息
     expect(axisMessageKind(msg({ lineType: 'CURVE' }), axisOf)).toBeNull();
     expect(axisMessageKind(msg({}), () => null)).toBeNull(); // 宿主无轴（退化件）
   });

@@ -10,20 +10,22 @@ export type AxisMessageKind = 'horizontal' | 'self' | null;
 
 /**
  * 轴消息判定——纯派生、不落标记：
- * - `horizontal` = STRAIGHT ∧ 非 pinned ∧ 两端锚定在两个不同的轴宿主；
- * - `self` = ELBOWED ∧ 非 pinned ∧ 两端锚定在同一条轴（自消息）；
- * - 其余 null（单端锚定、一端普通件、宿主无轴、CURVE、pinned 自环……）。
+ * - `self` = ELBOWED ∧ 两端锚定在同一条轴（自消息）。`pinned` 不剥夺该身份：
+ *   用户微调过跨度的自消息仍要能沿生命线上下平移（端口/条边让位同源）；
+ * - `horizontal` = STRAIGHT ∧ 非 pinned ∧ 两端锚定在两个不同的轴宿主
+ *   （被手滑成非水平的直线不再锁高度）；
+ * - 其余 null（单端锚定、一端普通件、宿主无轴、CURVE……）。
  */
 export function axisMessageKind(
   data: { lineType: string; pinned: boolean; startNodeId: string | null; endNodeId: string | null },
   axisOf: (id: string) => IAxisAnchor | null,
 ): AxisMessageKind {
   const { startNodeId: s, endNodeId: e } = data;
-  if (data.pinned || !s || !e) return null;
-  if (data.lineType === 'STRAIGHT') {
-    return s !== e && axisOf(s) && axisOf(e) ? 'horizontal' : null;
-  }
+  if (!s || !e) return null;
   if (data.lineType === 'ELBOWED') return s === e && axisOf(s) ? 'self' : null;
+  if (data.lineType === 'STRAIGHT') {
+    return !data.pinned && s !== e && axisOf(s) && axisOf(e) ? 'horizontal' : null;
+  }
   return null;
 }
 
