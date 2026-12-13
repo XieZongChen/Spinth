@@ -103,6 +103,9 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   getAxisAnchor?(geom?: IHostGeom): IAxisAnchor | null;
   /** false = 不作连线目标：连线拾取跳过它继续取下层（ActivationVm 实现） */
   isConnectionTarget?(): boolean;
+  /** false = 不出四向连线快捷点（FrameVm 实现：容器以泳道浮层交互替代普通形状的
+   *  Quick-Add；普通拉线工具落点不受影响）。缺省 = 出四向点 */
+  canQuickAdd?(): boolean;
   /** 第三方避障豁免探针（ShapeVm / LifelineVm / ActivationVm 实现）：false = 包围盒不是
    *  实体屏障（无填充标注、区域框、生命线轴、激活条），第三方绕行与 pinned 穿模判定
    *  都不计它；缺省 = 视为实体障碍 */

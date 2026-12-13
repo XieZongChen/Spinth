@@ -66,6 +66,18 @@ describe('FrameSchema', () => {
     expect(() => FrameSchema.parse({ ...base, lanes: ['x'.repeat(65)] })).toThrow();
   });
 
+  it('laneRatios：optional 无 default（零迁移）、全为正数、最多 8 项', () => {
+    const base = { id: 'f1', type: 'FRAME' as const, zOrder: 'a0' };
+    expect(FrameSchema.parse(base).laneRatios).toBeUndefined(); // 无 default → 旧文档零迁移
+    const parsed = FrameSchema.parse({ ...base, laneRatios: [220, 120] });
+    expect(parsed.laneRatios).toEqual([220, 120]);
+    expect(() => FrameSchema.parse({ ...base, laneRatios: [1, 0] })).toThrow();
+    expect(() => FrameSchema.parse({ ...base, laneRatios: [1, -2] })).toThrow();
+    expect(() =>
+      FrameSchema.parse({ ...base, laneRatios: Array.from({ length: 9 }, () => 1) }),
+    ).toThrow();
+  });
+
   it('headerSide 只认 top/left；borderStyle 只认三值；type 字面量锁', () => {
     expect(
       FrameSchema.safeParse({ id: 'f1', type: 'FRAME', zOrder: 'a0', headerSide: 'right' }).success,

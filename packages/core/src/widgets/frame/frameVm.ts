@@ -7,6 +7,7 @@ import {
   drawFrameBody,
   drawFrameBorder,
   drawFrameHeaderTint,
+  drawFrameLaneSeparators,
   drawFrameSeparator,
 } from './framePaint';
 import { contrastTextOn } from '../../common/contrast';
@@ -28,10 +29,10 @@ import {
   FRAME_TITLE_MIN_SIZE,
   frameHitTest,
   frameLaneLayout,
+  frameLaneRatiosEqual,
   frameLanesEqual,
   frameTitleRect,
   truncateTitle,
-  type IFrameLaneLayout,
 } from './frameGeometry';
 import { pointInRotatedRect } from '../../platform/rectEditor/rotateMath';
 
@@ -60,6 +61,8 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
   private renderedThemeVer = 0;
   /** 底板是否已按当前样式/几何键绘制（编辑首帧保活 + 纯文字更新不重画 Graphics 的探针） */
   private bgRendered = false;
+  /** 泳道分隔线拖拽的临时比例（预览期零 Yjs 写；模型状态一更新即让位） */
+  private _previewRatios: readonly number[] | undefined;
 
   /** vpScale 注入（widgetRuntime 工厂经 Tokens.ViewportService 解析；缺省 1） */
   constructor(private readonly getScale: () => number = () => 1) {
@@ -108,6 +111,8 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
   }
 
   override render(prev: FrameData & IRect, next: FrameData & IRect): void {
+    // 模型状态一更新即为权威事实：拖拽预览让位（取消/落库后的首帧都能自愈）
+    this._previewRatios = undefined;
     const themeVer = textThemeVersion();
     const sameBg =
       this.bgRendered &&
@@ -117,18 +122,23 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       prev.borderWidth === next.borderWidth &&
       prev.borderStyle === next.borderStyle &&
       prev.headerSide === next.headerSide &&
-      // 背景分割线只依赖泳道数量；标题逐字变化只重建文字（sameText），不重画 Graphics
+      // 背景分割线只依赖泳道数量与比例；标题逐字变化只重建文字（sameText），不重画 Graphics
       (prev.lanes?.length ?? 0) === (next.lanes?.length ?? 0) &&
+      frameLaneRatiosEqual(prev.laneRatios, next.laneRatios) &&
       prev.width === next.width &&
       prev.height === next.height &&
       this.renderedThemeVer === themeVer;
     const hasTitle = (next.title ?? '').length > 0;
     // 泳道文字节点齐备性：某道编辑中销毁过，退出 refresh 必须走全量重建
+    const laneLayout = frameLaneLayout(
+      next.width,
+      next.height,
+      next.headerSide ?? 'top',
+      next.lanes,
+      next.laneRatios,
+    );
     const laneTextsReady =
-      next.headerSide !== 'left' ||
-      !next.lanes ||
-      next.lanes.length < 2 ||
-      next.lanes.every((t, i) => t.length === 0 || Boolean(this.laneTexts[i]));
+      !laneLayout || next.lanes!.every((t, i) => t.length === 0 || Boolean(this.laneTexts[i]));
     const sameText =
       prev.title === next.title &&
       prev.titleColor === next.titleColor &&
@@ -153,7 +163,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
     const borderWidth = next.borderWidth ?? 1;
     // 边框色缺省随明暗主题（§2.1：浅 slate-300 / 暗 slate-600；坏值兜底防 NaN 色）
     const strokeColor = hexToNum(resolveFrameBorderColor(next));
-    const layout = frameLaneLayout(next.width, next.height, side, next.lanes);
+    const layout = frameLaneLayout(next.width, next.height, side, next.lanes, next.laneRatios);
     const w = next.width;
     const h = next.height;
     const radius = Math.min(FRAME_CORNER_RADIUS, w / 2, h / 2);
@@ -168,7 +178,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       } else {
         drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, 0);
       }
-      this.drawLaneSeparators(layout, w, h, strokeColor);
+      drawFrameLaneSeparators(this.g, layout, w, h, strokeColor);
     } else {
       if (fill) drawFrameBody(this.g, w, h, radius, hexToNum(next.color));
       if (fill) drawFrameHeaderTint(this.g, side, w, h, radius);
@@ -180,7 +190,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
   /** 标题/泳道文字全量重建：单行左对齐、带内垂直居中，超出可用宽截断 */
   private rebuildTexts(next: FrameData & IRect): void {
     const side = next.headerSide ?? 'top';
-    const layout = frameLaneLayout(next.width, next.height, side, next.lanes);
+    const layout = frameLaneLayout(next.width, next.height, side, next.lanes, next.laneRatios);
     const hasTitle = (next.title ?? '').length > 0;
     this.destroyTitle();
     this.destroyLaneTexts();
@@ -219,19 +229,34 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
     }
   }
 
-  /** 多泳道分隔线：池/泳道两列右边线 + 各道间水平线（不出容器边界） */
-  private drawLaneSeparators(layout: IFrameLaneLayout, w: number, h: number, color: number): void {
-    const a = Math.min(layout.laneHeaderX, w);
-    const b = Math.min(layout.laneHeaderX + layout.laneHeaderWidth, w);
-    this.g.setStrokeStyle({ width: 1, color });
-    for (const x of a === b ? [a] : [a, b]) {
-      if (x > 0 && x < w) this.g.moveTo(x, 0).lineTo(x, h).stroke();
-    }
-    if (a >= w) return;
-    for (const y of layout.dividerYs) {
-      if (y <= 0 || y >= h) continue;
-      this.g.moveTo(a, y).lineTo(w, y).stroke();
-    }
+  /**
+   * 泳道分隔线拖拽的视觉预览（docs/04-widgets-and-diagrams/bpmn.md）：按临时比例重画
+   * 底图与泳道文字，**零 Yjs 写**（渲染同步铁律：手势期只做视觉代理）。模型状态一旦
+   * 更新（落库 / undo / 取消后的 refresh）即由 render 覆盖本预览。
+   */
+  previewLaneRatios(ratios: readonly number[] | undefined): void {
+    if (!this.state.lanes || this.state.lanes.length < 2) return;
+    this._previewRatios = ratios;
+    this.renderLanePreview();
+  }
+
+  /** 结束分隔线拖拽预览（取消手势回弹 / 落库前收尾） */
+  clearLanePreview(): void {
+    if (this._previewRatios === undefined) return;
+    this._previewRatios = undefined;
+    this.renderLanePreview();
+  }
+
+  private renderLanePreview(): void {
+    const temp = { ...this.state, laneRatios: this._previewRatios } as FrameData & IRect;
+    this.drawFrameGraphics(temp);
+    this.rebuildTexts(temp);
+    markRender();
+  }
+
+  /** 容器不出四向连线快捷点（泳道浮层接管容器交互；普通拉线工具落点不受影响） */
+  canQuickAdd(): boolean {
+    return false;
   }
 
   /** 单行标题节点（池/泳道共用）：左对齐、垂直中线对齐，超出截断 */

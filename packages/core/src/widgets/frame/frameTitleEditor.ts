@@ -62,6 +62,7 @@ export class FrameTitleEditor {
         data.height,
         data.headerSide ?? 'top',
         data.lanes,
+        data.laneRatios,
       );
       if (lane !== null) return this.enterLaneEdit(id, lane);
     }
@@ -104,7 +105,13 @@ export class FrameTitleEditor {
     const data = this.frameData(id);
     const vm = this.vmEngine.getVmById(id) as FrameVm | undefined;
     if (!data || data.type !== 'FRAME' || !vm) return false;
-    const layout = frameLaneLayout(data.width, data.height, data.headerSide ?? 'top', data.lanes);
+    const layout = frameLaneLayout(
+      data.width,
+      data.height,
+      data.headerSide ?? 'top',
+      data.lanes,
+      data.laneRatios,
+    );
     const lane = layout?.laneRects[laneIndex];
     if (!lane) return false;
     let committed = false;
@@ -160,7 +167,7 @@ export class FrameTitleEditor {
 
   private localTitleRect(d: FrameData & IRect, laneIndex?: number): IRect {
     const side = d.headerSide ?? 'top';
-    const layout = frameLaneLayout(d.width, d.height, side, d.lanes);
+    const layout = frameLaneLayout(d.width, d.height, side, d.lanes, d.laneRatios);
     if (!layout) return frameTitleRect(d.width, d.height, side);
     if (laneIndex === undefined) return layout.poolTitleRect;
     return layout.laneRects[laneIndex]?.titleRect ?? layout.poolTitleRect;

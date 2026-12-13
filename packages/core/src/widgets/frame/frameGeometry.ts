@@ -69,7 +69,9 @@ export function frameTitleRect(w: number, h: number, side: 'top' | 'left'): IRec
   };
 }
 
-// —— 多泳道布局（docs/04-widgets-and-diagrams/bpmn.md）：池表头 + 次级泳道表头双列 ——
+// —— 多泳道布局（docs/04-widgets-and-diagrams/bpmn.md、docs/04-widgets-and-diagrams/containers-and-frames.md）——
+// left = 横向行泳道（池表头列 + 泳道表头列，沿高度分道）；
+// top = 纵向列泳道（池表头带 + 泳道表头带，沿宽度分道）。两道以上才生效。
 
 export interface IFrameLaneRect {
   index: number;
@@ -80,22 +82,80 @@ export interface IFrameLaneRect {
 }
 
 export interface IFrameLaneLayout {
+  side: 'top' | 'left';
   poolHeaderRect: IRect;
   poolTitleRect: IRect;
+  /** 泳道表头带：left = 全高列（池列右侧）；top = 全宽行（池带下方 28..56）——命中区域用 */
+  laneHeaderBandRect: IRect;
+  /** left 语义保留：泳道表头列起点/宽（top 恒 0） */
   laneHeaderX: number;
   laneHeaderWidth: number;
+  /** 表头之外的内容区（Quick-Add 越界判定 / 自动扩容单源） */
+  contentRect: IRect;
   laneRects: IFrameLaneRect[];
+  /** left：水平分隔线 y（top 恒空） */
   dividerYs: number[];
+  /** top：竖直分隔线 x（自表头带底贯通到底；left 恒空） */
+  dividerXs: number[];
+  /** 每道沿生长轴的像素跨度（left = 高 / top = 宽） */
+  laneSpans: number[];
 }
 
-/** 泳道布局单源：仅 left 且 ≥2 道生效；全部尺寸按容器宽高钳制（不出负值） */
-export function frameLaneLayout(
+/** 比例表是否可用于 count 道：长度一致且全为正有限数（否则回退均分） */
+export function frameLaneRatiosValid(
+  ratios: readonly number[] | undefined,
+  count: number,
+): ratios is readonly number[] {
+  if (!ratios || ratios.length !== count) return false;
+  return ratios.every((r) => Number.isFinite(r) && r > 0);
+}
+
+/** 比例表同值（VM 快路径 / Service 同值守卫）：长度一致 + 1e-6 容差 */
+export function frameLaneRatiosEqual(
+  a: readonly number[] | undefined,
+  b: readonly number[] | undefined,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every((v, i) => Math.abs(v - b[i]!) <= 1e-6);
+}
+
+/** 各道内部边界（不含 0 与 total）：比例合法按归一化权重；缺省**逐字节沿用** total*i/count
+ *  （无 laneRatios 的存量快照渲染必须逐像素一致） */
+function laneBoundaries(
+  total: number,
+  count: number,
+  ratios: readonly number[] | undefined,
+): number[] {
+  const out: number[] = [];
+  if (!frameLaneRatiosValid(ratios, count)) {
+    for (let i = 1; i < count; i++) out.push((total * i) / count);
+    return out;
+  }
+  const sum = ratios.reduce((acc, r) => acc + r, 0);
+  let cum = 0;
+  for (let i = 0; i < count - 1; i++) {
+    cum += ratios[i]!;
+    out.push((total * cum) / sum);
+  }
+  return out;
+}
+
+/** 边界 → 相邻跨度（总长守恒） */
+function spansOf(boundaries: readonly number[], total: number): number[] {
+  const edges = [0, ...boundaries, total];
+  const out: number[] = [];
+  for (let i = 0; i + 1 < edges.length; i++) out.push(edges[i + 1]! - edges[i]!);
+  return out;
+}
+
+/** 横向行泳道（headerSide 'left'）：双列水平表头 + 沿高度分道 */
+function leftLaneLayout(
   width: number,
   height: number,
-  side: 'top' | 'left',
-  lanes: readonly string[] | undefined,
-): IFrameLaneLayout | null {
-  if (side !== 'left' || !lanes || lanes.length < 2) return null;
+  lanes: readonly string[],
+  ratios: readonly number[] | undefined,
+): IFrameLaneLayout {
   const poolWidth = Math.min(FRAME_POOL_HEADER_WIDTH, width);
   const poolHeaderRect: IRect = { x: 0, y: 0, width: poolWidth, height };
   const poolLineH = Math.min(FRAME_TITLE_LINE_HEIGHT, height);
@@ -107,16 +167,16 @@ export function frameLaneLayout(
   };
   const laneHeaderX = poolWidth;
   const laneHeaderWidth = Math.min(FRAME_LANE_HEADER_WIDTH, Math.max(0, width - laneHeaderX));
-  const laneRects: IFrameLaneRect[] = [];
-  const dividerYs: number[] = [];
-  for (let i = 0; i < lanes.length; i++) {
-    const top = (height * i) / lanes.length;
-    const bottom = (height * (i + 1)) / lanes.length;
-    const laneH = bottom - top;
+  const boundaries = laneBoundaries(height, lanes.length, ratios);
+  const spans = spansOf(boundaries, height);
+  const tops = [0, ...boundaries];
+  const laneRects: IFrameLaneRect[] = lanes.map((title, i) => {
+    const top = tops[i]!;
+    const laneH = spans[i]!;
     const lineH = Math.min(FRAME_TITLE_LINE_HEIGHT, laneH);
-    laneRects.push({
+    return {
       index: i,
-      title: lanes[i]!,
+      title,
       headerRect: { x: laneHeaderX, y: top, width: laneHeaderWidth, height: laneH },
       titleRect: {
         x: Math.min(laneHeaderX + FRAME_PAD_X, laneHeaderX + laneHeaderWidth),
@@ -130,30 +190,123 @@ export function frameLaneLayout(
         width: Math.max(0, width - laneHeaderX - laneHeaderWidth),
         height: laneH,
       },
-    });
-    if (i > 0) dividerYs.push(top);
-  }
-  return { poolHeaderRect, poolTitleRect, laneHeaderX, laneHeaderWidth, laneRects, dividerYs };
+    };
+  });
+  const contentX = laneHeaderX + laneHeaderWidth;
+  return {
+    side: 'left',
+    poolHeaderRect,
+    poolTitleRect,
+    laneHeaderBandRect: { x: laneHeaderX, y: 0, width: laneHeaderWidth, height },
+    laneHeaderX,
+    laneHeaderWidth,
+    contentRect: { x: contentX, y: 0, width: Math.max(0, width - contentX), height },
+    laneRects,
+    dividerYs: boundaries,
+    dividerXs: [],
+    laneSpans: spans,
+  };
 }
 
-/** 命中某条泳道表头（局部系）：返回索引；pool / body / top 返回 null */
+/** 纵向列泳道（headerSide 'top'）：顶部池表头带 28 + 泳道表头带 28 + 沿宽度分道 */
+function topLaneLayout(
+  width: number,
+  height: number,
+  lanes: readonly string[],
+  ratios: readonly number[] | undefined,
+): IFrameLaneLayout {
+  const poolBand = Math.min(FRAME_HEADER_TOP, height);
+  const laneBand = Math.min(FRAME_HEADER_TOP, Math.max(0, height - poolBand));
+  const poolHeaderRect: IRect = { x: 0, y: 0, width, height: poolBand };
+  const poolLineH = Math.min(FRAME_TITLE_LINE_HEIGHT, poolBand);
+  const poolTitleRect: IRect = {
+    x: Math.min(FRAME_PAD_X, width),
+    y: (poolBand - poolLineH) / 2,
+    width: Math.max(width - FRAME_PAD_X * 2, 0),
+    height: poolLineH,
+  };
+  const laneHeaderBandRect: IRect = { x: 0, y: poolBand, width, height: laneBand };
+  const boundaries = laneBoundaries(width, lanes.length, ratios);
+  const spans = spansOf(boundaries, width);
+  const lefts = [0, ...boundaries];
+  const bodyY = poolBand + laneBand;
+  const bodyH = Math.max(0, height - bodyY);
+  const titleLineH = Math.min(FRAME_TITLE_LINE_HEIGHT, laneBand);
+  const laneRects: IFrameLaneRect[] = lanes.map((title, i) => {
+    const x0 = lefts[i]!;
+    const spanW = spans[i]!;
+    return {
+      index: i,
+      title,
+      headerRect: { x: x0, y: poolBand, width: spanW, height: laneBand },
+      titleRect: {
+        x: Math.min(x0 + FRAME_PAD_X, x0 + spanW),
+        y: poolBand + (laneBand - titleLineH) / 2,
+        width: Math.max(spanW - FRAME_PAD_X * 2, 0),
+        height: titleLineH,
+      },
+      bodyRect: { x: x0, y: bodyY, width: spanW, height: bodyH },
+    };
+  });
+  return {
+    side: 'top',
+    poolHeaderRect,
+    poolTitleRect,
+    laneHeaderBandRect,
+    laneHeaderX: 0,
+    laneHeaderWidth: 0,
+    contentRect: { x: 0, y: bodyY, width, height: bodyH },
+    laneRects,
+    dividerYs: [],
+    dividerXs: boundaries,
+    laneSpans: spans,
+  };
+}
+
+/** 泳道布局单源：≥2 道时双态都生效（left = 行泳道 / top = 列泳道）；尺寸按容器宽高钳制不出负值 */
+export function frameLaneLayout(
+  width: number,
+  height: number,
+  side: 'top' | 'left',
+  lanes: readonly string[] | undefined,
+  laneRatios?: readonly number[],
+): IFrameLaneLayout | null {
+  if (!lanes || lanes.length < 2) return null;
+  const ratios = frameLaneRatiosValid(laneRatios, lanes.length) ? laneRatios : undefined;
+  return side === 'left'
+    ? leftLaneLayout(width, height, lanes, ratios)
+    : topLaneLayout(width, height, lanes, ratios);
+}
+
+/** 命中某条泳道表头（局部系）：返回索引；池表头 / 内容区返回 null。
+ *  沿道轴的边界按半开区间归下一道（最后一道闭区间） */
 export function hitFrameLaneHeader(
   localPt: IPoint,
   width: number,
   height: number,
   side: 'top' | 'left',
   lanes: readonly string[] | undefined,
+  laneRatios?: readonly number[],
 ): number | null {
-  const layout = frameLaneLayout(width, height, side, lanes);
+  const layout = frameLaneLayout(width, height, side, lanes, laneRatios);
   if (!layout) return null;
   for (const lane of layout.laneRects) {
     const r = lane.headerRect;
     const last = lane.index === layout.laneRects.length - 1;
-    if (
-      localPt.x >= r.x &&
-      localPt.x <= r.x + r.width &&
+    if (layout.side === 'left') {
+      if (
+        localPt.x >= r.x &&
+        localPt.x <= r.x + r.width &&
+        localPt.y >= r.y &&
+        (last ? localPt.y <= r.y + r.height : localPt.y < r.y + r.height)
+      ) {
+        return lane.index;
+      }
+    } else if (
       localPt.y >= r.y &&
-      (last ? localPt.y <= r.y + r.height : localPt.y < r.y + r.height)
+      localPt.y <= r.y + r.height &&
+      localPt.x >= r.x &&
+      (last ? localPt.x <= r.x + r.width : localPt.x < r.x + r.width)
     ) {
       return lane.index;
     }
@@ -209,7 +362,8 @@ export function frameHitTest(
   if (rectContainsPoint(rect, p)) {
     const layout = frameLaneLayout(rect.width, rect.height, side, lanes);
     if (layout) {
-      // 多泳道：池标题带 ∪ 泳道表头带（整高）都算抓取把手；body 空白仍穿透
+      // 多泳道：池表头 ∪ 泳道表头带都算抓取把手（left = 双列全高；top = 28 + 28 双带）；
+      // 内容区空白仍穿透
       const poolAt = {
         x: rect.x + layout.poolHeaderRect.x,
         y: rect.y + layout.poolHeaderRect.y,
@@ -217,15 +371,13 @@ export function frameHitTest(
         height: layout.poolHeaderRect.height,
       };
       if (rectContainsPoint(poolAt, p)) return true;
-      if (layout.laneHeaderWidth > 0) {
-        const laneAt = {
-          x: rect.x + layout.laneHeaderX,
-          y: rect.y,
-          width: layout.laneHeaderWidth,
-          height: rect.height,
-        };
-        if (rectContainsPoint(laneAt, p)) return true;
-      }
+      const laneAt = {
+        x: rect.x + layout.laneHeaderBandRect.x,
+        y: rect.y + layout.laneHeaderBandRect.y,
+        width: layout.laneHeaderBandRect.width,
+        height: layout.laneHeaderBandRect.height,
+      };
+      if (rectContainsPoint(laneAt, p)) return true;
     } else {
       // 单泳道：标题带（天然抓取把手）；band 是局部系，平移到 rect 原点
       const band = frameHeaderRect(rect.width, rect.height, side);

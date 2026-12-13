@@ -1,5 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import { DASH_LENGTH, drawDashedLine } from '../../common/dashedStroke';
+import type { IFrameLaneLayout } from './frameGeometry';
 import { FRAME_HEADER_LEFT, FRAME_HEADER_TOP } from './frameGeometry';
 
 export function drawFrameBody(
@@ -100,4 +101,44 @@ export function drawFrameSeparator(
     g.moveTo(band, inset)
       .lineTo(band, h - inset)
       .stroke();
+}
+
+/**
+ * 多泳道分隔线（docs/04-widgets-and-diagrams/bpmn.md）：
+ * - left（行泳道）：池列右边线 + 泳道列右边线（全高），各道间水平线从泳道列起贯通到右缘；
+ * - top（列泳道）：池带底线（y=28）与泳道带底线（y=56）横贯全宽，各道间竖直分隔线
+ *   自 y=28 贯通到底（表头格与内容区共用同一条线）。
+ * 全部不出容器边界。
+ */
+export function drawFrameLaneSeparators(
+  g: Graphics,
+  layout: IFrameLaneLayout,
+  w: number,
+  h: number,
+  color: number,
+): void {
+  g.setStrokeStyle({ width: 1, color });
+  if (layout.side === 'left') {
+    const a = Math.min(layout.laneHeaderX, w);
+    const b = Math.min(layout.laneHeaderX + layout.laneHeaderWidth, w);
+    for (const x of a === b ? [a] : [a, b]) {
+      if (x > 0 && x < w) g.moveTo(x, 0).lineTo(x, h).stroke();
+    }
+    if (a >= w) return;
+    for (const y of layout.dividerYs) {
+      if (y <= 0 || y >= h) continue;
+      g.moveTo(a, y).lineTo(w, y).stroke();
+    }
+    return;
+  }
+  const topBand = layout.poolHeaderRect.height;
+  const bandBottom = layout.laneHeaderBandRect.y + layout.laneHeaderBandRect.height;
+  for (const y of topBand === bandBottom ? [topBand] : [topBand, bandBottom]) {
+    if (y <= 0 || y >= h) continue;
+    g.moveTo(0, y).lineTo(w, y).stroke();
+  }
+  for (const x of layout.dividerXs) {
+    if (x <= 0 || x >= w) continue;
+    g.moveTo(x, topBand).lineTo(x, h).stroke();
+  }
 }

@@ -25,9 +25,13 @@ export const FrameSchema = z.object({
    *  无填充对画布时成立） */
   titleColor: z.string().optional(),
   /** 子泳道标题列表（docs/04-widgets-and-diagrams/bpmn.md，optional 无 default，旧文档零迁移）：
-   *  仅在 headerSide === 'left' 且长度 ≥ 2 时生效——在左侧池标题带右侧增绘次级
-   *  泳道表头带与等分水平分隔线；容器仍是单层 parentId 归属，不引入嵌套 */
+   *  `length >= 2` 时生效——`headerSide === 'left'` 走横向行泳道（池表头列 + 泳道表头列，
+   *  沿高度分道），`headerSide === 'top'` 走纵向列泳道（池表头带 + 泳道表头带，沿宽度
+   *  分道）；容器仍是单层 parentId 归属，不引入嵌套 */
   lanes: z.array(z.string().max(64)).max(8).optional(),
+  /** 各道沿生长轴的相对比例（optional 无 default，旧文档零迁移；缺省/长度不符 = 均分）：
+   *  正数权重，渲染时按总和归一化——无损追加泳道写入的是各道像素跨度 */
+  laneRatios: z.array(z.number().positive()).max(8).optional(),
   ...LockedField,
 });
 export type FrameData = z.infer<typeof FrameSchema>;

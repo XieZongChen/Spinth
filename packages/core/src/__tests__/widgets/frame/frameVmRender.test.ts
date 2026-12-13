@@ -262,3 +262,61 @@ describe('泳道标题逐字编辑不重画背景（sameBg 只比数量）', () 
     clear.mockRestore();
   });
 });
+
+describe('纵向列泳道（headerSide top + lanes）', () => {
+  it('池带 28 + 泳道带 28：池标题 + 两道泳道标题共 3 个 Text，分隔线自 y=28 贯通', () => {
+    const moveTo = vi.spyOn(Graphics.prototype, 'moveTo');
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'top', lanes: ['销售', '财务'] });
+    vm.flushUpdate();
+    expect(textsOf(vm).map((t) => t.text)).toEqual(['审批泳道', '销售', '财务']);
+    const calls = moveTo.mock.calls.map((c) => [c[0], c[1]] as [number, number]);
+    // 顶部池带底线 y=28 与泳道带底线 y=56 横贯；竖分隔线 x=160 自 y=28 起
+    expect(calls.some(([x, y]) => x === 0 && y === 28)).toBe(true);
+    expect(calls.some(([x, y]) => x === 0 && y === 56)).toBe(true);
+    expect(calls.some(([x, y]) => x === 160 && y === 28)).toBe(true);
+    moveTo.mockRestore();
+    vm.dispose();
+  });
+
+  it('laneRatios 变化走全量重绘（分隔线位置变）；同比例纯平移仍快速路径', () => {
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'left', lanes: ['A', 'B'] });
+    vm.flushUpdate();
+    vm.root.scale.set(2);
+    vm.setState({ ...state, headerSide: 'left', lanes: ['A', 'B'], x: 140 });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(2); // 同比例纯平移
+    vm.setState({ ...state, headerSide: 'left', lanes: ['A', 'B'], laneRatios: [2, 1] });
+    vm.flushUpdate();
+    expect(vm.root.scale.x).toBe(1); // 比例变化全量
+    vm.dispose();
+  });
+});
+
+describe('分隔线拖拽视觉预览（零模型写）', () => {
+  it('previewLaneRatios 按临时比例重画分隔线；clearLanePreview 回落到落库比例', () => {
+    const moveTo = vi.spyOn(Graphics.prototype, 'moveTo');
+    const vm = new FrameVm();
+    vm.setState({ ...state, headerSide: 'left', lanes: ['A', 'B'] });
+    vm.flushUpdate();
+    moveTo.mockClear();
+    vm.previewLaneRatios([2, 1]);
+    const preview = moveTo.mock.calls.map((c) => [c[0], c[1]] as [number, number]);
+    expect(preview.some(([x, y]) => x === 88 && Math.abs(y - 146.6667) < 1e-3)).toBe(true);
+    moveTo.mockClear();
+    vm.clearLanePreview();
+    const restored = moveTo.mock.calls.map((c) => [c[0], c[1]] as [number, number]);
+    expect(restored.some(([x, y]) => x === 88 && y === 110)).toBe(true);
+    moveTo.mockRestore();
+    vm.dispose();
+  });
+});
+
+describe('容器不出四向连线快捷点', () => {
+  it('canQuickAdd 恒 false（普通拉线落点仍走 isConnectionTarget 探针）', () => {
+    const vm = new FrameVm();
+    expect(vm.canQuickAdd()).toBe(false);
+    vm.dispose();
+  });
+});
