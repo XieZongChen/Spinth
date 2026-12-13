@@ -204,8 +204,20 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.syncToolOption('line', 'width', String(v)),
   );
   sdk.lineService.quickAddShapeTypeProbe = () => sdk.shapeService?.defaultShapeType ?? 'rect';
-  // 连线手势下探（端点手柄抓取）+ 悬停抑制探针（缩放手势进行中）
-  sdk.selector.lineGestureHook = (world) => sdk.lineService?.handleGestureDown(world) ?? false;
+  // 画布内泳道浮层忙态（编辑 / 缩放 / 拖拽中隐藏）+ 手势下探（先于容器命中；
+  // RectEditor 四角/边热区是可交互 PIXI 对象，会先 stopPropagation，天然不冲突）
+  if (sdk.frame) {
+    sdk.frame.laneOverlayBusyProbe = () =>
+      Boolean(
+        sdk.editingService?.editingWidgetId ||
+        sdk.rectEditor?.isResizing ||
+        sdk.selector?.isDragging,
+      );
+  }
+  // 连线手势下探（端点手柄抓取）+ 泳道浮层手势（按钮 / 分隔线拖拽）；浮层命中优先
+  sdk.selector.lineGestureHook = (world) =>
+    (sdk.frame?.handleLaneGestureDown(world) ?? false) ||
+    (sdk.lineService?.handleGestureDown(world) ?? false);
   // 拖拽松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）：此时 root 仍携带末帧预览位移
   // = 提交后位置，getBounds 直接可用（覆盖 MIND_MAP 宿主——线可锚定整图）；
   // 微任务相（onStateChanged$）的重复 reattach 被 samePoints 同值跳过拦下

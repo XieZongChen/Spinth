@@ -1,6 +1,7 @@
 import { rectContainsPoint, type IPoint, type IRect } from '../../common/geometry';
 import type { FrameData } from '../../types';
 import {
+  FRAME_DEFAULT_COLOR,
   FRAME_HEADER_LEFT,
   FRAME_HEADER_TOP,
   FRAME_MIN_SIZE,
@@ -252,6 +253,29 @@ export function siblingFrameData(data: FrameLike): Partial<FrameData> {
   if (data.lanes) out.lanes = [...data.lanes];
   if (data.laneRatios) out.laneRatios = [...data.laneRatios];
   return out;
+}
+
+/** 并列池的 engine.add 载荷（含样式缺省兜底与几何）——Service 只负责建件与收口 */
+export function siblingFrameAddPayload(
+  data: FrameLike,
+  id: string,
+  zOrder: string,
+): Record<string, unknown> {
+  const rect = siblingFrameRect(data);
+  const style = siblingFrameData(data);
+  const { color = FRAME_DEFAULT_COLOR, borderStyle = 'solid', ...rest } = style;
+  return {
+    id,
+    type: 'FRAME',
+    zOrder,
+    color,
+    borderStyle,
+    ...rest,
+    x: rect.x,
+    y: rect.y,
+    width: rect.width,
+    height: rect.height,
+  };
 }
 
 /** 画布内浮层布局（世界坐标）：两个 `+` 按钮 + 可命中的分隔线带 */

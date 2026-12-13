@@ -18,6 +18,7 @@ import {
   nextLaneSpan,
   ratiosFromSpans,
   resizeLaneCountPatch,
+  siblingFrameAddPayload,
   siblingFrameData,
   siblingFrameRect,
 } from '../../../widgets/frame/frameLaneOps';
@@ -346,5 +347,29 @@ describe('frameLaneOverlayLayout / hitLaneOverlay', () => {
     expect(hitLaneOverlay({ x: 342, y: 110 }, layout)).toEqual({ kind: 'sibling' });
     expect(hitLaneOverlay({ x: 200, y: 110 }, layout)).toEqual({ kind: 'divider', index: 1 });
     expect(hitLaneOverlay({ x: 200, y: 50 }, layout)).toBeNull();
+  });
+});
+
+describe('siblingFrameAddPayload（engine.add 载荷）', () => {
+  it('样式缺省兜底 + 同结构复制 + 24px 相邻几何', () => {
+    const payload = siblingFrameAddPayload(
+      frame({ headerSide: 'top', lanes: ['A', 'B'], laneRatios: [1, 2] }),
+      'f2',
+      'a9',
+    );
+    expect(payload).toMatchObject({
+      id: 'f2',
+      type: 'FRAME',
+      zOrder: 'a9',
+      headerSide: 'top',
+      lanes: ['A', 'B'],
+      laneRatios: [1, 2],
+      x: 0,
+      y: 244,
+      width: 320,
+      height: 220,
+    });
+    expect(payload.color).toBe('#ffffff');
+    expect(payload.borderStyle).toBe('solid');
   });
 });

@@ -18,9 +18,16 @@ import {
   FRAME_DEFAULT_COLOR,
   FRAME_DEFAULT_SIZE,
   FRAME_MIN_SIZE,
-  frameLanesEqual,
-  resizeFrameLanes,
+  frameLaneRatiosEqual,
 } from './frameGeometry';
+import {
+  appendLanePatch,
+  equalizePatch,
+  expandFrameToFit,
+  resizeLaneCountPatch,
+  siblingFrameAddPayload,
+} from './frameLaneOps';
+import { FrameLaneOverlay } from './frameLaneOverlay';
 import {
   clampFrameZOrder,
   expandContainers,
@@ -67,6 +74,10 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
   private readonly selectorRef: ISelectorService;
   /** 标题编辑协作者（§4.10，treeNodeEditor 同款拆分） */
   private readonly titleEditor: FrameTitleEditor | null;
+  /** 画布内泳道浮层（单选容器时出现：+ 追加泳道 / + 并列池 / 分隔线拖拽） */
+  private laneOverlay: FrameLaneOverlay | null = null;
+  /** 浮层忙态探针（组合根注入：编辑 / 缩放 / 拖拽进行中隐藏浮层） */
+  laneOverlayBusyProbe: () => boolean = () => false;
   /** 批量上下文标记：Y.Doc 顶层事务进行中（粘贴批 / undo·redo 恢复 / replay·
    *  远端插入）。工具创建（DragCreate 与各 service 的 add）在事务外——add 的
    *  内层事务收尾之后才发 onModelCreated$；批量路径则发在事务体或观察者相里。
@@ -116,6 +127,24 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
       // FRAME/树/连线在 reconcileOne 拒绝
       this.engine.onModelCreated$.subscribe((m) => this.adoptOnCreate(m.id)),
     );
+    // 画布内泳道浮层（桩环境没有 optionLayer → 不装配；手势走 selector hook）
+    if (this.viewport.optionLayer) {
+      const overlay = new FrameLaneOverlay(
+        this.viewport,
+        this.engine,
+        this.vmEngine,
+        this.selectorRef,
+        {
+          isBusy: () => this.laneOverlayBusyProbe(),
+          appendLane: (id) => this.appendParallelLane(id),
+          createSiblingPool: (id) => this.createSiblingPool(id),
+          commitLaneRatios: (id, ratios) => this.setLaneRatios(id, ratios),
+        },
+      );
+      overlay.initialize();
+      this.addDisposable(overlay);
+      this.laneOverlay = overlay;
+    }
   }
 
   override createWidget(x: number, y: number, width: number, height: number): string {
@@ -362,17 +391,92 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     return this.titleEditor?.enterTitleEdit(id, world) ?? false;
   }
 
-  /** 泳道数切换（docs/04-widgets-and-diagrams/bpmn.md）：1 清 lanes 回单泳道，2..8 保留旧名补新名；
-   *  单事务 + stopCapturing = 一步撤销；同值零写。 */
+  /** 泳道数切换（docs/04-widgets-and-diagrams/bpmn.md）：双态都生效——增长走**无损撑大**
+   *  （既有各道像素跨度/分隔线不动），缩减截断并清比例（尺寸保持）；单事务 + 收口 */
   setLaneCount(id: string, count: number): void {
-    if (!this.viewport.editable$.value || !Number.isFinite(count)) return;
-    const data = this.widgetData(id);
-    if (!data || data.type !== 'FRAME' || (data.headerSide ?? 'top') !== 'left') return;
-    const lanes = Array.isArray(data.lanes) ? (data.lanes as string[]) : undefined;
-    const next = resizeFrameLanes(lanes, count);
-    if (frameLanesEqual(lanes, next)) return;
+    if (!Number.isFinite(count)) return;
+    this.applyLanePatch(id, (data) => resizeLaneCountPatch(data, count));
+  }
+
+  /** 画布内「+ 追加并行泳道」（1→2 也可用；最多 8 道）：无损撑大容器，单步撤销 */
+  appendParallelLane(id: string): void {
+    this.applyLanePatch(id, appendLanePatch);
+  }
+
+  /** 等分泳道（高度/宽度）：清 laneRatios 即回落到等分 */
+  equalizeLanes(id: string): void {
+    this.applyLanePatch(id, equalizePatch);
+  }
+
+  private applyLanePatch(
+    id: string,
+    make: (data: FrameData & IRect) => Partial<FrameData & IRect> | null,
+  ): void {
+    if (!this.viewport.editable$.value) return;
+    const data = this.frameDataOf(id);
+    if (!data) return;
+    const patch = make(data);
+    if (!patch) return;
+    this.commitFramePatch(id, patch);
+  }
+
+  /** 分隔线拖拽落库（只写比例；同值零写） */
+  setLaneRatios(id: string, ratios: number[] | undefined): void {
+    if (!this.viewport.editable$.value) return;
+    const data = this.frameDataOf(id);
+    if (!data || frameLaneRatiosEqual(data.laneRatios, ratios)) return;
+    this.commitFramePatch(id, { laneRatios: ratios });
+  }
+
+  /** 画布内「+ 并列池」：相邻 24px 建同尺寸/同表头朝向/同泳道结构的池并选中，单步撤销 */
+  createSiblingPool(id: string): void {
+    if (!this.viewport.editable$.value) return;
+    const data = this.frameDataOf(id);
+    if (!data) return;
+    const newId = genId();
+    const payload = siblingFrameAddPayload(data, newId, this.engine.genInitialOrder());
+    this.engine.transact(() => this.engine.add(payload as never));
+    this.selectorRef.setSelected([newId]);
+    this.historyRef.stopCapturing();
+  }
+
+  /** 画布内浮层的手势入口（组合根注入 selector.lineGestureHook，先于容器命中） */
+  handleLaneGestureDown(world: { x: number; y: number }): boolean {
+    return this.laneOverlay?.handleGestureDown(world) ?? false;
+  }
+
+  /** Quick-Add 归属探针：源件的存活父容器 id（非 FRAME / 孤儿返回 null） */
+  liveFrameOf(widgetId: string): string | null {
+    const data = this.widgetData(widgetId);
+    if (!data || data.type === 'FRAME') return null;
+    const parentId = data.parentId;
+    return typeof parentId === 'string' && this.isFrame(parentId) ? parentId : null;
+  }
+
+  /** Quick-Add 新节点落进父容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：同一事务写
+   * parentId + 钳制 zOrder + 超出内容区撑大容器；**不 stopCapturing**（并入 quick-add 捕获窗）。 */
+  adoptQuickAddChild(parentId: string, childId: string, rect: IRect): void {
+    if (!this.viewport.editable$.value) return;
+    const frame = this.frameDataOf(parentId);
+    if (!frame) return;
     this.engine.transact(() => {
-      this.engine.getModelById(id)?.update({ lanes: next } as never);
+      this.engine.getModelById(childId)?.update({ parentId } as never);
+      this.clampFrameBelowChildren(parentId);
+      // 锁定容器不改几何（子件归属照写：新件自身未被锁）
+      if (isWidgetLocked(this.engine, parentId)) return;
+      const patch = expandFrameToFit(frame, rect);
+      if (patch) this.engine.getModelById(parentId)?.update(patch as never);
+    });
+  }
+
+  private frameDataOf(id: string): (FrameData & IRect) | null {
+    const data = this.engine.getModelById(id)?.toJSON();
+    return data && data.type === 'FRAME' ? data : null;
+  }
+
+  private commitFramePatch(id: string, patch: Partial<FrameData & IRect>): void {
+    this.engine.transact(() => {
+      this.engine.getModelById(id)?.update(patch as never);
     });
     this.historyRef.stopCapturing();
   }

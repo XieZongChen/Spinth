@@ -27,6 +27,9 @@ interface StubWidget {
   endNodeId?: string | null;
   headerSide?: string;
   lanes?: string[];
+  laneRatios?: number[];
+  locked?: boolean;
+  fill?: string;
 }
 
 const W = (
@@ -62,8 +65,14 @@ function makeEnv(widgets: StubWidget[], opts: { editable?: boolean; selected?: s
       },
     ]),
   );
+  const added: Array<Record<string, unknown>> = [];
   const engine = {
     getModelById: (id: string) => models.get(id),
+    add: (data: Record<string, unknown>) => {
+      added.push(data);
+      return { id: String(data.id) };
+    },
+    genInitialOrder: () => 'a9',
     transact: (fn: () => void) => {
       transactCount++;
       fn();
@@ -81,13 +90,17 @@ function makeEnv(widgets: StubWidget[], opts: { editable?: boolean; selected?: s
     viewport as never,
     engine as unknown as IDataEngineService,
     vmEngine as unknown as IVmEngineService,
-    { selected$ } as unknown as ISelectorService,
+    {
+      selected$,
+      setSelected: (ids: string[]) => selected$.next(ids),
+    } as unknown as ISelectorService,
     history as unknown as IHistoryService,
     null,
   );
   return {
     svc,
     updates,
+    added,
     history,
     selected$,
     viewport,
@@ -575,64 +588,177 @@ describe('computeLayerClamps / detachSelection（I3/§4.8/§5.3）', () => {
   });
 });
 
-describe('setLaneCount（docs/04-widgets-and-diagrams/bpmn.md）', () => {
-  const makeLaneEnv = (opts: { headerSide?: string; lanes?: string[]; editable?: boolean } = {}) =>
+describe('setLaneCount（横/纵双态无损切换，docs/04-widgets-and-diagrams/bpmn.md）', () => {
+  const makeLaneEnv = (
+    opts: {
+      headerSide?: string;
+      lanes?: string[];
+      laneRatios?: number[];
+      width?: number;
+      height?: number;
+      editable?: boolean;
+    } = {},
+  ) =>
     makeEnv(
       [
-        W('f1', 'FRAME', 'a0', [0, 0, 320, 220], {
+        W('f1', 'FRAME', 'a0', [0, 0, opts.width ?? 320, opts.height ?? 220], {
           headerSide: opts.headerSide ?? 'left',
           ...(opts.lanes ? { lanes: opts.lanes } : {}),
+          ...(opts.laneRatios ? { laneRatios: opts.laneRatios } : {}),
         }),
       ],
       { editable: opts.editable },
     );
 
-  it('2/3 道：保留旧名补「泳道 N」，单事务 + stopCapturing', () => {
+  it('增长无损：保留旧名、旧道跨度不变、容器沿生长轴撑大（单事务 + 收口）', () => {
     const env = makeLaneEnv();
     env.svc.setLaneCount('f1', 2);
-    expect(env.updates).toEqual([{ id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'] } }]);
+    expect(env.updates).toEqual([
+      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [220, 120], height: 340 } },
+    ]);
     expect(env.transactCount).toBe(1);
     expect(env.history.stopCapturing).toHaveBeenCalledTimes(1);
     env.updates.length = 0;
     env.svc.setLaneCount('f1', 3);
-    expect(env.updates).toEqual([{ id: 'f1', patch: { lanes: ['泳道 1', '泳道 2', '泳道 3'] } }]);
+    expect(env.updates).toEqual([
+      {
+        id: 'f1',
+        patch: { lanes: ['泳道 1', '泳道 2', '泳道 3'], laneRatios: [220, 120, 120], height: 460 },
+      },
+    ]);
   });
 
-  it('保留已有名称、缩减截断、1 道清空', () => {
-    const env = makeLaneEnv({ lanes: ['销售', '财务'] });
-    env.svc.setLaneCount('f1', 3);
-    expect(env.updates.at(-1)!.patch).toEqual({ lanes: ['销售', '财务', '泳道 3'] });
-    env.svc.setLaneCount('f1', 2);
-    expect(env.updates.at(-1)!.patch).toEqual({ lanes: ['销售', '财务'] });
-    env.svc.setLaneCount('f1', 1);
-    expect(env.updates.at(-1)!.patch).toEqual({ lanes: undefined });
-  });
-
-  it('同值零写零 stopCapturing', () => {
-    const env = makeLaneEnv({ lanes: ['销售', '财务'] });
-    env.svc.setLaneCount('f1', 2);
-    expect(env.updates).toEqual([]);
-    expect(env.history.stopCapturing).not.toHaveBeenCalled();
-  });
-
-  it('top / 只读 / 非法 count 零写', () => {
+  it('top 同样生效：沿宽度撑大', () => {
     const top = makeLaneEnv({ headerSide: 'top' });
     top.svc.setLaneCount('f1', 2);
-    expect(top.updates).toEqual([]);
+    expect(top.updates).toEqual([
+      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [320, 220], width: 540 } },
+    ]);
+  });
+
+  it('缩减截断并清比例（尺寸保持）；1 道清空 lanes + 比例', () => {
+    const env = makeLaneEnv({ lanes: ['销售', '财务', '归档'], laneRatios: [1, 1, 1] });
+    env.svc.setLaneCount('f1', 2);
+    expect(env.updates.at(-1)!.patch).toEqual({ lanes: ['销售', '财务'], laneRatios: undefined });
+    env.updates.length = 0;
+    env.svc.setLaneCount('f1', 2); // 同值零写
+    expect(env.updates).toEqual([]);
+    env.svc.setLaneCount('f1', 1);
+    expect(env.updates.at(-1)!.patch).toEqual({ lanes: undefined, laneRatios: undefined });
+  });
+
+  it('只读 / 非法 count 零写；9 道钳到 8', () => {
     const ro = makeLaneEnv({ editable: false });
     ro.svc.setLaneCount('f1', 2);
     expect(ro.updates).toEqual([]);
     const bad = makeLaneEnv();
     bad.svc.setLaneCount('f1', Number.NaN);
     expect(bad.updates).toEqual([]);
-  });
-
-  it('9 道钳到 8；未组装 editing 时 enterTitleEdit 返回 false', () => {
     const env = makeLaneEnv();
     env.svc.setLaneCount('f1', 9);
     const lanes = env.updates.at(-1)!.patch.lanes as string[];
     expect(lanes).toHaveLength(8);
     expect(lanes[7]).toBe('泳道 8');
     expect(env.svc.enterTitleEdit('f1')).toBe(false);
+  });
+});
+
+describe('泳道命令（追加 / 等分 / 分隔线比例 / 并列池 / Quick-Add 归属）', () => {
+  const frameWidget = (over: Partial<StubWidget> = {}) =>
+    W('f1', 'FRAME', 'a0', [0, 0, 320, 220], { headerSide: 'left', ...over });
+
+  it('appendParallelLane：无损撑大、单事务收口；8 道零写', () => {
+    const env = makeEnv([frameWidget()]);
+    env.svc.appendParallelLane('f1');
+    expect(env.updates).toEqual([
+      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [220, 120], height: 340 } },
+    ]);
+    expect(env.transactCount).toBe(1);
+    expect(env.history.stopCapturing).toHaveBeenCalledTimes(1);
+    const full = makeEnv([
+      frameWidget({ lanes: Array.from({ length: 8 }, (_, i) => `泳道 ${i + 1}`) }),
+    ]);
+    full.svc.appendParallelLane('f1');
+    expect(full.updates).toEqual([]);
+  });
+
+  it('equalizeLanes：有比例才清；无比例零写', () => {
+    const env = makeEnv([frameWidget({ lanes: ['A', 'B'], laneRatios: [2, 1] })]);
+    env.svc.equalizeLanes('f1');
+    expect(env.updates).toEqual([{ id: 'f1', patch: { laneRatios: undefined } }]);
+    const plain = makeEnv([frameWidget({ lanes: ['A', 'B'] })]);
+    plain.svc.equalizeLanes('f1');
+    expect(plain.updates).toEqual([]);
+  });
+
+  it('setLaneRatios：写入 / 同值零写 / 只读零写', () => {
+    const env = makeEnv([frameWidget({ lanes: ['A', 'B'] })]);
+    env.svc.setLaneRatios('f1', [150, 70]);
+    expect(env.updates).toEqual([{ id: 'f1', patch: { laneRatios: [150, 70] } }]);
+    env.updates.length = 0;
+    env.svc.setLaneRatios('f1', [150, 70]);
+    expect(env.updates).toEqual([]);
+    const ro = makeEnv([frameWidget({ lanes: ['A', 'B'] })], { editable: false });
+    ro.svc.setLaneRatios('f1', [150, 70]);
+    expect(ro.updates).toEqual([]);
+  });
+
+  it('createSiblingPool：24px 相邻、同表头/泳道/比例复制、选中新池、单事务收口', () => {
+    const env = makeEnv(
+      [frameWidget({ lanes: ['销售', '财务'], laneRatios: [2, 1], fill: 'none' })],
+      { selected: ['f1'] },
+    );
+    env.svc.createSiblingPool('f1');
+    expect(env.added).toHaveLength(1);
+    const payload = env.added[0]!;
+    expect(payload).toMatchObject({
+      type: 'FRAME',
+      headerSide: 'left',
+      lanes: ['销售', '财务'],
+      laneRatios: [2, 1],
+      fill: 'none',
+      x: 344,
+      y: 0,
+      width: 320,
+      height: 220,
+    });
+    expect(env.selected$.value).toEqual([payload.id]);
+    expect(env.transactCount).toBe(1);
+    expect(env.history.stopCapturing).toHaveBeenCalledTimes(1);
+  });
+
+  it('liveFrameOf：存活父容器 id；孤儿 / 非容器父 / FRAME 自身 → null', () => {
+    const env = makeEnv([
+      W('f1', 'FRAME', 'a0', [0, 0, 320, 220]),
+      W('c1', 'SHAPE', 'a1', [10, 10, 40, 40], { parentId: 'f1' }),
+      W('c2', 'SHAPE', 'a2', [10, 10, 40, 40], { parentId: 'missing' }),
+      W('c3', 'SHAPE', 'a3', [10, 10, 40, 40]),
+    ]);
+    expect(env.svc.liveFrameOf('c1')).toBe('f1');
+    expect(env.svc.liveFrameOf('c2')).toBeNull();
+    expect(env.svc.liveFrameOf('c3')).toBeNull();
+    expect(env.svc.liveFrameOf('f1')).toBeNull();
+  });
+
+  it('adoptQuickAddChild：同一事务写 parentId + 钳制 + 扩容；不单独收口', () => {
+    const env = makeEnv([
+      W('f1', 'FRAME', 'a0', [0, 0, 320, 220], { headerSide: 'left' }),
+      W('c1', 'SHAPE', 'a1', [100, 100, 40, 40]),
+    ]);
+    env.svc.adoptQuickAddChild('f1', 'c1', { x: 400, y: 100, width: 50, height: 40 });
+    expect(env.updates.find((u) => u.id === 'c1')!.patch).toEqual({ parentId: 'f1' });
+    const framePatch = env.updates.filter((u) => u.id === 'f1').at(-1)!.patch;
+    expect(framePatch.width).toBe(474); // 右缘内容区 320 追平 450+24
+    expect(env.transactCount).toBe(1);
+    expect(env.history.stopCapturing).not.toHaveBeenCalled(); // 并入 quick-add 捕获窗
+  });
+
+  it('adoptQuickAddChild：锁定容器只写归属不扩容', () => {
+    const env = makeEnv([
+      W('f1', 'FRAME', 'a0', [0, 0, 320, 220], { headerSide: 'left', locked: true }),
+      W('c1', 'SHAPE', 'a1', [100, 100, 40, 40]),
+    ]);
+    env.svc.adoptQuickAddChild('f1', 'c1', { x: 400, y: 100, width: 50, height: 40 });
+    expect(env.updates.map((u) => u.id)).toEqual(['c1']);
   });
 });
