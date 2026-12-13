@@ -1,5 +1,5 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { hexToNum } from '../../common/color';
 import type { IRect } from '../../common/geometry';
 import type { ActivationData, ResizeDir } from '../../types';
@@ -22,7 +22,7 @@ import {
  * - 绑定读模型（yData）不读 state：state 是微任务合批的投影，而条边让位的宿主探针
  *   要在「刚写完绑定的那条事务」之后立刻被问到。
  */
-export class ActivationVm extends BaseWidgetVm<ActivationData & IRect> {
+export class ActivationVm extends RectWidgetVm<ActivationData & IRect> {
   private readonly g = new Graphics();
   /** 已渲染过：之前 root 还在原点，世界矩形回落数据矩形 */
   private rendered = false;
@@ -63,21 +63,16 @@ export class ActivationVm extends BaseWidgetVm<ActivationData & IRect> {
   }
 
   /** 世界 AABB（数据矩形 + 预览偏移；旋转恒 0） */
-  override getBounds(): IRect {
-    if (!this.rendered) return this.dataRect();
-    const d = this.dataRect();
-    const w = d.width * this.root.scale.x;
-    const h = d.height * this.root.scale.y;
-    return { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h };
+  /** 首帧 dataRect：渲染前 root 仍为 0，视觉矩形必须回退数据矩形 */
+  protected override visualRect(): IRect {
+    return this.rendered ? super.visualRect() : this.dataRect();
   }
 
-  /** 数据矩形（未旋转局部系——resize/级联展开/微移的输入语义） */
   override getLocalRect(): IRect {
     return this.dataRect();
   }
 
-  /** 条身命中，外扩 ACTIVATION_HIT_PAD */
-  hitTestPoint(p: Point): boolean {
+  override hitTestPoint(p: Point): boolean {
     const b = this.getBounds();
     return (
       p.x >= b.x - ACTIVATION_HIT_PAD &&

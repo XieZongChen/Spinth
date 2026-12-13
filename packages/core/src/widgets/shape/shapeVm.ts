@@ -1,5 +1,5 @@
-import { Graphics, Point, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { Graphics } from 'pixi.js';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
@@ -10,11 +10,6 @@ import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { htmlToPlainText } from '../../platform/textEngine/plainText';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { ShapeData } from '../../types';
-import {
-  pointInRotatedRect,
-  rotatedRectBounds,
-  rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
 // 纯几何单源抽离至 shapeGeometry（-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
 import { drawShapeGraphics } from './shapeGraphics';
@@ -55,7 +50,7 @@ export function resolveShapeTextStyle(state: {
  * docs/03-render-and-interaction/performance.md）+ 图形内文字（docs/03-render-and-interaction/text-and-editing.md：内接矩形换行 + 双向居中 + 溢出裁剪）。
  * 渲染 = f(state)；root.position 承载平移（拖拽反馈直接改 position，松手经 Model 写回）。
  */
-export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
+export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
   private readonly shapeGraphics = new Graphics();
   private docDisplay: DocDisplay | null = null;
   /** 编辑态开关（descriptor onEnter/onExit 闭包直调，TEXT/STICKY 同模式）：进编辑
@@ -194,60 +189,6 @@ export class ShapeVm extends BaseWidgetVm<ShapeData & IRect> {
     this.root.addChild(this.docDisplay);
   }
 
-  hitTestPoint(p: Point): boolean {
-    const b = this.state;
-    // 世界 → 局部（pivot 式：root.position = 视觉中心、scale/rotation 感知）
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return pointInRotatedRect(
-      p,
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  override hitTestRect(r: Rectangle): boolean {
-    // 框选精判：旋转矩形 vs marquee（docs/03-render-and-interaction/selection-and-transform.md；θ=0 退化为数据矩形相交）
-    return rotatedRectIntersectsRect(this.getLocalRect(), this.state.rotation ?? 0, {
-      x: r.x,
-      y: r.y,
-      width: r.width,
-      height: r.height,
-    });
-  }
-
-  /** 世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分）：局部矩形绕中心旋 root.rotation 的外接矩形。
-   *  root.position/scale 感知（拖拽/缩放预览中同样正确）；不读 localBounds：
-   *  描边使 localBounds 外溢 0.5px/边。θ=0 时与旧「root 左上」实现逐字节等价。 */
-  override getBounds(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return rotatedRectBounds(
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  /** 数据矩形（未旋转局部系——resize/锚定/微移的输入语义，docs/03-render-and-interaction/selection-and-transform.md） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：「放平矩形」= 以视觉中心（root.position，
-   *  预览感知）为心、视觉尺寸的轴对齐矩形 + θ——anchorOf(rect, dir, θ) 的
-   *  边中点向量相对中心正确（首版 off=R·pivot 反推是局部原点世界位，θ≠0 错） */
-  override getHostGeom(): IHostGeom {
-    const w = this.state.width * this.root.scale.x;
-    const h = this.state.height * this.root.scale.y;
-    return {
-      rect: { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      rotation: this.root.rotation,
-    };
-  }
-
-  /** 锚点 = 轮廓交点（docs/04-widgets-and-diagrams/flowchart.md，G-04）：局部系求交后
-   *  平移到宿主矩形、绕心旋转 θ。rect 族与 bbox 边点逐字节等价（回归锁）。
-   *  geom 显式传入 = 急切 reattach 的权威几何（vm root 渲染滞后防幻影事务） */
   override getAnchorPoint(join: JoinDir, t: number, geom?: IHostGeom): IPoint {
     const g = geom ?? this.getHostGeom();
     const p = outlineAnchor(this.state.shapeType, g.rect.width, g.rect.height, join, t);

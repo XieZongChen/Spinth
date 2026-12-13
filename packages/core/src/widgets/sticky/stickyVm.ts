@@ -1,20 +1,15 @@
-import { Graphics, Point, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { Graphics } from 'pixi.js';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import { currentTextTheme, textThemeVersion } from '../../platform/textEngine/theme';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
-import { type IHostGeom, type IRect } from '../../common/geometry';
+import type { IRect } from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { colorLabel } from '../../common/colorPalettes';
 import type { StickyData } from '../../types';
-import {
-  pointInRotatedRect,
-  rotatedRectBounds,
-  rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
 
 /** 便签默认色（视觉规格：原「yellow」语义色的 hex） */
 export const STICKY_DEFAULT_COLOR = '#fff3b0';
@@ -83,7 +78,7 @@ export function resolveStickyTextStyle(state: {
  * 便签视图层（preview 态）：色块 + 文本（复用测量引擎/DocDisplay，docs/03-render-and-interaction/text-and-editing.md）。
  * 文字编辑经统一编辑会话（textService descriptor，docs/03-render-and-interaction/text-and-editing.md）——单击已选中进编辑。
  */
-export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
+export class StickyVm extends RectWidgetVm<StickyData & IRect> {
   private readonly bg = new Graphics();
   private docDisplay: DocDisplay | null = null;
   /** 编辑态开关（descriptor onEnter/onExit 闭包直调，TEXT/SHAPE 同模式）：进编辑
@@ -225,53 +220,6 @@ export class StickyVm extends BaseWidgetVm<StickyData & IRect> {
     }
     this.docDisplay.position.set(STICKY_PADDING, STICKY_PADDING);
     this.root.addChild(this.docDisplay);
-  }
-
-  hitTestPoint(p: Point): boolean {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return pointInRotatedRect(
-      p,
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  override hitTestRect(r: Rectangle): boolean {
-    return rotatedRectIntersectsRect(this.getLocalRect(), this.state.rotation ?? 0, {
-      x: r.x,
-      y: r.y,
-      width: r.width,
-      height: r.height,
-    });
-  }
-
-  /** 世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分；θ=0 与旧实现逐字节等价） */
-  override getBounds(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return rotatedRectBounds(
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  /** 数据矩形（未旋转局部系，docs/03-render-and-interaction/selection-and-transform.md） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：「放平矩形」= 以视觉中心（root.position，
-   *  预览感知）为心、视觉尺寸的轴对齐矩形 + θ——anchorOf(rect, dir, θ) 的
-   *  边中点向量相对中心正确（首版 off=R·pivot 反推是局部原点世界位，θ≠0 错） */
-  override getHostGeom(): IHostGeom {
-    const w = this.state.width * this.root.scale.x;
-    const h = this.state.height * this.root.scale.y;
-    return {
-      rect: { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      rotation: this.root.rotation,
-    };
   }
 
   override dispose(): void {

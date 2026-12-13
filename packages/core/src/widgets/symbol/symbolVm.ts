@@ -1,5 +1,5 @@
-import { Graphics, GraphicsContext, Point, Text, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { Graphics, GraphicsContext, Text } from 'pixi.js';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { drawDashedRect } from '../../common/dashedStroke';
@@ -27,11 +27,6 @@ import {
   SYMBOL_LABEL_PADDING_X,
   truncateLabelToWidth,
 } from './symbolGeometry';
-import {
-  pointInRotatedRect,
-  rotatedRectBounds,
-  rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
 
 /**
  * 按 kind 共享的 GraphicsContext 缓存（§4.4）：SVG 解析只在首次；颜色不进
@@ -65,7 +60,7 @@ const PLACEHOLDER_MARK_SIZE = 18;
  * 重绘守卫：symbol/label/color/width/height/主题版本/_textEditing；
  * 纯平移走快速路径（只改 root.position）。
  */
-export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
+export class SymbolVm extends RectWidgetVm<SymbolData & IRect> {
   /** 图标宿主：context 按 kind 切换（setter 换引用，不销毁共享 context） */
   private readonly glyphLayer = new Graphics();
   /** 未知 kind 占位（虚线框 + 问号；常驻节点，重绘只清画布） */
@@ -229,55 +224,6 @@ export class SymbolVm extends BaseWidgetVm<SymbolData & IRect> {
 
   // —— 命中/几何：rect 型语义（SHAPE 同款；旋转恒 0） ——
 
-  hitTestPoint(p: Point): boolean {
-    // 整 bbox 命中（§3.5：点名字也算选中，否则点标签「点空」）
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return pointInRotatedRect(
-      p,
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  override hitTestRect(r: Rectangle): boolean {
-    return rotatedRectIntersectsRect(this.getLocalRect(), 0, {
-      x: r.x,
-      y: r.y,
-      width: r.width,
-      height: r.height,
-    });
-  }
-
-  /** 世界 AABB（含标签带——空间索引与 culling 用，§7.2） */
-  override getBounds(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return rotatedRectBounds(
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  /** 数据矩形（未旋转局部系——resize/锚定/微移的输入语义） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-
-  /** 锚定链宿主几何：视觉中心放平矩形（预览感知）+ θ（恒 0） */
-  override getHostGeom(): IHostGeom {
-    const w = this.state.width * this.root.scale.x;
-    const h = this.state.height * this.root.scale.y;
-    return {
-      rect: { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      rotation: this.root.rotation,
-    };
-  }
-
-  /** 锚点 = 图形区四边（§3.4 覆写）：t 沿图形区边滑动，标签带不参与；
-   *  geom 显式传入 = 急切 reattach 的权威几何（vm root 渲染滞后防幻影事务） */
   override getAnchorPoint(join: JoinDir, t: number, geom?: IHostGeom): IPoint {
     const g = geom ?? this.getHostGeom();
     return symbolGlyphAnchor(g.rect, join, t);

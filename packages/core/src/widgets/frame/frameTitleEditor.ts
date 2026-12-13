@@ -1,7 +1,5 @@
-import { Disposable } from '../../base/disposable';
 import type {
   IDataEngineService,
-  IEditSessionDescriptor,
   IEditingService,
   IHistoryService,
   IPlainEditorStyle,
@@ -13,6 +11,7 @@ import type { IRect } from '../../common/geometry';
 import type { FrameVm } from './frameVm';
 import { resolveFrameTitleColor } from './frameVm';
 import { clampSingleLineLabel } from '../../platform/textEngine/labelText';
+import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../base/plainWidgetEditor';
 import {
   FRAME_LANE_TITLE_MAX_CHARS,
   FRAME_TITLE_FONT,
@@ -22,8 +21,6 @@ import {
   hitFrameLaneHeader,
 } from './frameGeometry';
 
-type PlainKeyEvent = Parameters<NonNullable<IEditSessionDescriptor['onPlainKeyDown']>>[0];
-
 /**
  * 容器标题编辑协作者（docs/04-widgets-and-diagrams/containers-and-frames.md、docs/04-widgets-and-diagrams/bpmn.md）：
  * plain 内核（textarea）生命周期在 PlainTextKernel，本类只声明池标题 / 泳道标题
@@ -31,7 +28,7 @@ type PlainKeyEvent = Parameters<NonNullable<IEditSessionDescriptor['onPlainKeyDo
  * 键位（Enter 恒提交，不做 Shift+Enter 换行）、空标题 keep（容器不随文字删除）。
  * 只读早退在入口（editable$）。
  */
-export class FrameTitleEditor extends Disposable {
+export class FrameTitleEditor {
   /** 本协作者发起的会话（editingWidgetId 语义；begin 后赋值） */
   private myEditing: string | null = null;
   constructor(
@@ -40,9 +37,7 @@ export class FrameTitleEditor extends Disposable {
     private readonly vmEngine: IVmEngineService,
     private readonly history: IHistoryService,
     private readonly editing: IEditingService | null,
-  ) {
-    super();
-  }
+  ) {}
 
   get isEditing(): boolean {
     return this.myEditing !== null;
@@ -71,29 +66,33 @@ export class FrameTitleEditor extends Disposable {
       if (lane !== null) return this.enterLaneEdit(id, lane);
     }
     let committed = false;
-    this.editing.begin({
+    const opened = beginPlainWidgetEdit({
+      editing: this.editing,
+      viewport: this.viewport,
       widgetId: id,
-      kernel: 'plain',
       nodeKey: 'title',
-      // 实时求值（数据驱动）：34ms 节流落库后 kernel 重取 getRect 跟随
-      getRect: (): IRect => this.worldTitleRect(id),
-      getContent: () => this.frameData(id)?.title ?? '',
-      style: this.titleStyle(data, this.localTitleRect(data)),
-      plainCursor: 'end',
-      onCommit: (text) => {
-        // 重取（undo 删除后闭包 data 失效）；同值跳过
-        const m = this.engine.getModelById(id);
-        const cur = this.frameData(id)?.title ?? '';
-        if (m && cur !== text) {
-          m.update({ title: text } as never);
-          committed = true;
-        }
+      onSubmit: () => this.exitTitleEdit(true),
+      descriptor: {
+        // 实时求值（数据驱动）：34ms 节流落库后 kernel 重取 getRect 跟随
+        getRect: (): IRect => this.worldTitleRect(id),
+        getContent: () => this.frameData(id)?.title ?? '',
+        style: this.titleStyle(data, this.localTitleRect(data)),
+        plainCursor: 'end',
+        onCommit: (text) => {
+          // 重取（undo 删除后闭包 data 失效）；同值跳过
+          const m = this.engine.getModelById(id);
+          const cur = this.frameData(id)?.title ?? '';
+          if (m && cur !== text) {
+            m.update({ title: text } as never);
+            committed = true;
+          }
+        },
+        emptyTextPolicy: 'keep', // 空标题不删容器（§4.10）
+        onEnter: () => vm.setTitleEditing(true),
+        onExit: (_isEmpty, meta) => this.finishEdit(vm, null, committed, meta),
       },
-      emptyTextPolicy: 'keep', // 空标题不删容器（§4.10）
-      onEnter: () => vm.setTitleEditing(true),
-      onExit: (_isEmpty, meta) => this.finishEdit(vm, null, committed, meta),
-      onPlainKeyDown: this.plainKeyDown,
     });
+    if (!opened) return false;
     this.myEditing = id;
     return true;
   }
@@ -109,30 +108,34 @@ export class FrameTitleEditor extends Disposable {
     const lane = layout?.laneRects[laneIndex];
     if (!lane) return false;
     let committed = false;
-    this.editing.begin({
+    const opened = beginPlainWidgetEdit({
+      editing: this.editing,
+      viewport: this.viewport,
       widgetId: id,
-      kernel: 'plain',
       nodeKey: `lane:${laneIndex}`,
-      getRect: (): IRect => this.worldTitleRect(id, laneIndex),
-      getContent: () => this.frameData(id)?.lanes?.[laneIndex] ?? '',
-      style: this.titleStyle(data, lane.titleRect),
-      plainCursor: 'end',
-      onCommit: (text) => {
-        const m = this.engine.getModelById(id);
-        const cur = this.frameData(id);
-        if (!m || !cur) return;
-        const clean = clampSingleLineLabel(text, FRAME_LANE_TITLE_MAX_CHARS);
-        const lanes = [...(cur.lanes ?? [])];
-        if (laneIndex >= lanes.length || lanes[laneIndex] === clean) return;
-        lanes[laneIndex] = clean;
-        m.update({ lanes } as never);
-        committed = true;
+      onSubmit: () => this.exitTitleEdit(true),
+      descriptor: {
+        getRect: (): IRect => this.worldTitleRect(id, laneIndex),
+        getContent: () => this.frameData(id)?.lanes?.[laneIndex] ?? '',
+        style: this.titleStyle(data, lane.titleRect),
+        plainCursor: 'end',
+        onCommit: (text) => {
+          const m = this.engine.getModelById(id);
+          const cur = this.frameData(id);
+          if (!m || !cur) return;
+          const clean = clampSingleLineLabel(text, FRAME_LANE_TITLE_MAX_CHARS);
+          const lanes = [...(cur.lanes ?? [])];
+          if (laneIndex >= lanes.length || lanes[laneIndex] === clean) return;
+          lanes[laneIndex] = clean;
+          m.update({ lanes } as never);
+          committed = true;
+        },
+        emptyTextPolicy: 'keep', // 空泳道名保留，不删泳道
+        onEnter: () => vm.setEditingLane(laneIndex),
+        onExit: (_isEmpty, meta) => this.finishEdit(vm, laneIndex, committed, meta),
       },
-      emptyTextPolicy: 'keep', // 空泳道名保留，不删泳道
-      onEnter: () => vm.setEditingLane(laneIndex),
-      onExit: (_isEmpty, meta) => this.finishEdit(vm, laneIndex, committed, meta),
-      onPlainKeyDown: this.plainKeyDown,
     });
+    if (!opened) return false;
     this.myEditing = id;
     return true;
   }
@@ -142,39 +145,17 @@ export class FrameTitleEditor extends Disposable {
     this.editing?.exitActive(commit ? undefined : { discard: true });
   }
 
-  private readonly plainKeyDown = (e: PlainKeyEvent): boolean => {
-    if (e.isComposing) return false; // 输入法合成中不抢键
-    // 标题单行：Enter 恒提交退出（不做 Shift+Enter 换行，§4.10）
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      this.exitTitleEdit(true);
-      return true;
-    }
-    // 编辑态 Cmd/Ctrl + ± = 缩放画布（treeNodeEditor 同款转发）
-    const meta = e.metaKey || e.ctrlKey;
-    if (meta && (e.key === '=' || e.key === '+')) {
-      e.preventDefault();
-      this.viewport.zoomIn();
-      return true;
-    }
-    if (meta && (e.key === '-' || e.key === '_')) {
-      e.preventDefault();
-      this.viewport.zoomOut();
-      return true;
-    }
-    return false;
-  };
-
   private finishEdit(
     vm: FrameVm | undefined,
     laneIndex: number | null,
     committed: boolean,
     meta: { discarded: boolean },
   ): void {
-    this.myEditing = null;
-    if (laneIndex === null) vm?.setTitleEditing(false);
-    else vm?.setEditingLane(null);
-    if (!meta.discarded && committed) this.history.stopCapturing(); // 一次编辑一步 undo
+    finishPlainWidgetEdit(this.history, meta, committed, () => {
+      this.myEditing = null;
+      if (laneIndex === null) vm?.setTitleEditing(false);
+      else vm?.setEditingLane(null);
+    });
   }
 
   private localTitleRect(d: FrameData & IRect, laneIndex?: number): IRect {

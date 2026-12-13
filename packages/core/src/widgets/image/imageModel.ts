@@ -1,18 +1,4 @@
-import { z } from 'zod';
-import { BaseModel } from '../../base/baseModel';
-import { ImageSchema, type ImageData } from '../../types';
-import type { IRect } from '../../common/geometry';
-import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
-import { WIDGET_REGISTRY } from '../../types';
-import type { IWidgetCapabilities } from '../../types';
+import { defineWidgetModel } from '../base/defineWidgetModel';
 
-/** 图片数据层：src 变更走 update（几何在 yRect） */
-export class ImageModel extends BaseModel<ImageData & IRect> {
-  readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.IMAGE.capabilities; // 注册表单源
-
-  protected readonly schema = ImageSchema as unknown as z.ZodType<ImageData & IRect>;
-
-  constructor(processor: DataProcessor) {
-    super(processor);
-  }
-}
+/** 图片控件数据层（docs/02-data-and-storage/assets.md）：schema 与校验同源，几何走 yRect */
+export class ImageModel extends defineWidgetModel('IMAGE') {}

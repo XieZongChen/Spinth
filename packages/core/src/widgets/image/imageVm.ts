@@ -1,13 +1,8 @@
-import { Graphics, Point, Sprite, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { Graphics, Sprite } from 'pixi.js';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
-import { type IHostGeom, type IRect } from '../../common/geometry';
+import type { IRect } from '../../common/geometry';
 import type { ImageData } from '../../types';
-import {
-  pointInRotatedRect,
-  rotatedRectBounds,
-  rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
 import {
   ImageLoadController,
   type IImageLoadHost,
@@ -33,7 +28,7 @@ const MISSING_STROKE = 0xd97706;
  * rect 型几何（root=世界坐标，sprite 拉伸到 state 宽高；保持比例不在视图层做
  * ——能力位 keepRatio 由 RectEditor 在按住 Shift 拖手柄时生效，docs/03-render-and-interaction/selection-and-transform.md）。
  */
-export class ImageVm extends BaseWidgetVm<ImageData & IRect> {
+export class ImageVm extends RectWidgetVm<ImageData & IRect> {
   private readonly placeholder = new Graphics();
   private sprite: Sprite | null = null;
   private loader: ImageLoadController | null = null;
@@ -151,53 +146,6 @@ export class ImageVm extends BaseWidgetVm<ImageData & IRect> {
         this.placeholder.visible = true;
         markRender();
       },
-    };
-  }
-
-  hitTestPoint(p: Point): boolean {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return pointInRotatedRect(
-      p,
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  override hitTestRect(r: Rectangle): boolean {
-    return rotatedRectIntersectsRect(this.getLocalRect(), this.state.rotation ?? 0, {
-      x: r.x,
-      y: r.y,
-      width: r.width,
-      height: r.height,
-    });
-  }
-
-  /** 世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分；θ=0 与旧实现逐字节等价） */
-  override getBounds(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return rotatedRectBounds(
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  /** 数据矩形（未旋转局部系，docs/03-render-and-interaction/selection-and-transform.md） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：「放平矩形」= 以视觉中心（root.position，
-   *  预览感知）为心、视觉尺寸的轴对齐矩形 + θ——anchorOf(rect, dir, θ) 的
-   *  边中点向量相对中心正确（首版 off=R·pivot 反推是局部原点世界位，θ≠0 错） */
-  override getHostGeom(): IHostGeom {
-    const w = this.state.width * this.root.scale.x;
-    const h = this.state.height * this.root.scale.y;
-    return {
-      rect: { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      rotation: this.root.rotation,
     };
   }
 

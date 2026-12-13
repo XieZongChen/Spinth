@@ -1,9 +1,8 @@
 import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
-import { rotatedRectBounds } from '../../platform/rectEditor/rotateMath';
 import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import type { IAxisAnchor, ISequenceLookup, LifelineData, ResizeDir } from '../../types';
@@ -37,7 +36,7 @@ import {
  * 一个线端留隙），并豁免避障（否则通用折线会绕开每一条生命线）。缩放整形经
  * constrainResize 探针（§3.5）。
  */
-export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
+export class LifelineVm extends RectWidgetVm<LifelineData & IRect> {
   /** 头框与轴共用一块 Graphics（全量重绘 = clear + 重画） */
   private readonly g = new Graphics();
   private labelText: Text | null = null;
@@ -184,16 +183,7 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
   }
 
   /** 视觉世界矩形（预览感知：root.scale ≠ 1 的缩放过程中同样正确；旋转恒 0） */
-  private visualRect(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h };
-  }
-
-  // —— 命中：头框 ∪ 轴带（§3.3；轴带半宽每帧现算，缩放随时变） ——
-
-  hitTestPoint(p: Point): boolean {
+  override hitTestPoint(p: Point): boolean {
     return lifelineHitTest(
       { x: p.x, y: p.y },
       this.visualRect(),
@@ -212,21 +202,6 @@ export class LifelineVm extends BaseWidgetVm<LifelineData & IRect> {
   }
 
   /** 世界 AABB（空间索引与 culling 用） */
-  override getBounds(): IRect {
-    return rotatedRectBounds(this.visualRect(), this.root.rotation);
-  }
-
-  /** 数据矩形（未旋转局部系——resize/级联展开/微移的输入语义） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-
-  /** 锚定链宿主几何：视觉矩形 + θ（恒 0） */
-  override getHostGeom(): IHostGeom {
-    return { rect: this.visualRect(), rotation: this.root.rotation };
-  }
-
-  /** 避障豁免（§3.6，无填充 SHAPE 同款）：生命线只有一条轴，没有可遮挡的实体 */
   isRouteObstacle(): boolean {
     return false;
   }

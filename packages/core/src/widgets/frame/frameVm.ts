@@ -1,5 +1,5 @@
-import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { Graphics, Point, Text } from 'pixi.js';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum, isHex6 } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
@@ -16,7 +16,7 @@ import {
   textThemeVersion,
 } from '../../platform/textEngine/theme';
 import { createCanvasMeasurer } from '../../platform/textEngine/measure';
-import { type IHostGeom, type IRect } from '../../common/geometry';
+import type { IRect } from '../../common/geometry';
 import type { FrameData } from '../../types';
 import {
   FRAME_CORNER_RADIUS,
@@ -33,11 +33,7 @@ import {
   truncateTitle,
   type IFrameLaneLayout,
 } from './frameGeometry';
-import {
-  pointInRotatedRect,
-  rotatedRectBounds,
-  rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
+import { pointInRotatedRect } from '../../platform/rectEditor/rotateMath';
 
 /** 标题深色（浅带底自适应双态之一，docs/04-widgets-and-diagrams/containers-and-frames.md——SHAPE §16 同款） */
 const TITLE_DARK = '#333333';
@@ -49,7 +45,7 @@ const TITLE_LIGHT = '#ffffff';
  * 子树——不裁剪、渲染互不相干（§0.2 拍板）。命中 = 标题带 ∪ 边框环
  * （§3.3），边框环宽按屏幕 px 折算（getScale 构造注入，现算不缓存）。
  */
-export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
+export class FrameVm extends RectWidgetVm<FrameData & IRect> {
   /** 背景/边框/分隔线共用一块 Graphics（全量重绘 = clear + 重画） */
   private readonly g = new Graphics();
   private titleText: Text | null = null;
@@ -289,7 +285,7 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
 
   // —— 命中/几何：标题带 ∪ 边框环（§3.3；旋转恒 0） ——
 
-  hitTestPoint(p: Point): boolean {
+  override hitTestPoint(p: Point): boolean {
     const b = this.state;
     const w = b.width * this.root.scale.x;
     const h = b.height * this.root.scale.y;
@@ -309,41 +305,6 @@ export class FrameVm extends BaseWidgetVm<FrameData & IRect> {
       edgeWorld,
       this.state.lanes,
     );
-  }
-
-  override hitTestRect(r: Rectangle): boolean {
-    return rotatedRectIntersectsRect(this.getLocalRect(), 0, {
-      x: r.x,
-      y: r.y,
-      width: r.width,
-      height: r.height,
-    });
-  }
-
-  /** 世界 AABB（空间索引与 culling 用） */
-  override getBounds(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return rotatedRectBounds(
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  /** 数据矩形（未旋转局部系——resize/级联展开/微移的输入语义） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-
-  /** 锚定链宿主几何：视觉中心放平矩形（预览感知）+ θ（恒 0） */
-  override getHostGeom(): IHostGeom {
-    const w = this.state.width * this.root.scale.x;
-    const h = this.state.height * this.root.scale.y;
-    return {
-      rect: { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      rotation: this.root.rotation,
-    };
   }
 }
 

@@ -39,7 +39,6 @@ export class CompartmentService extends Disposable {
     this.editor = new CompartmentEditor(viewport, engine, vmEngine, history, editing, (id) =>
       this.reflowHeight(id),
     );
-    this.addDisposable(this.editor);
   }
 
   /** 建一个 COMPARTMENT（UML 工具 / 测试用）；返回新 id */
@@ -140,10 +139,6 @@ export class CompartmentService extends Disposable {
     });
     this.history.stopCapturing();
     return true;
-  }
-
-  override dispose(): void {
-    super.dispose();
   }
 
   private data(id: string): (CompartmentData & IRect) | undefined {

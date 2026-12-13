@@ -1,18 +1,12 @@
-import { Point, type Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
 import { CANVAS_FONT_SANS, resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
-import { type IHostGeom, type IRect } from '../../common/geometry';
+import type { IRect } from '../../common/geometry';
 import type { TextData } from '../../types';
-import {
-  pointInRotatedRect,
-  rotatedRectBounds,
-  rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
 
 /** 文本控件默认样式（视觉规格：与 DOM 编辑器一致保证像素对齐） */
 export const TEXT_FONT = CANVAS_FONT_SANS;
@@ -66,7 +60,7 @@ export function resolveTextStyle(state: {
  * 两级渲染 + 主题版本/排版键守卫的纯平移快速路径。select/edit 态由统一编辑会话
  * EditingService 编排（docs/03-render-and-interaction/text-and-editing.md），本类仅经 setTextEditing 钩子配合（隐藏/早退）。
  */
-export class TextVm extends BaseWidgetVm<TextData & IRect> {
+export class TextVm extends RectWidgetVm<TextData & IRect> {
   private docDisplay: DocDisplay | null = null;
   /** 上次渲染的主题版本（快速路径守卫——主题变化不在 state diff 里，需显式比对） */
   private renderedThemeVer = -1;
@@ -162,53 +156,6 @@ export class TextVm extends BaseWidgetVm<TextData & IRect> {
     // 拖拽/缩放反馈用过 root.scale，全量渲染归位时重置（applyRootTransform
     // 不碰 scale——「快速路径不碰 scale」是既定语义，docs/03-render-and-interaction/performance.md ⑧ 探针同源）
     this.root.scale.set(1);
-  }
-
-  hitTestPoint(p: Point): boolean {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return pointInRotatedRect(
-      p,
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  override hitTestRect(r: Rectangle): boolean {
-    return rotatedRectIntersectsRect(this.getLocalRect(), this.state.rotation ?? 0, {
-      x: r.x,
-      y: r.y,
-      width: r.width,
-      height: r.height,
-    });
-  }
-
-  /** 世界 AABB（docs/03-render-and-interaction/selection-and-transform.md 拆分；θ=0 与旧实现逐字节等价） */
-  override getBounds(): IRect {
-    const b = this.state;
-    const w = b.width * this.root.scale.x;
-    const h = b.height * this.root.scale.y;
-    return rotatedRectBounds(
-      { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      this.root.rotation,
-    );
-  }
-
-  /** 数据矩形（未旋转局部系，docs/03-render-and-interaction/selection-and-transform.md） */
-  override getLocalRect(): IRect {
-    return { x: this.state.x, y: this.state.y, width: this.state.width, height: this.state.height };
-  }
-  /** 锚定链宿主几何（docs/03-render-and-interaction/selection-and-transform.md）：「放平矩形」= 以视觉中心（root.position，
-   *  预览感知）为心、视觉尺寸的轴对齐矩形 + θ——anchorOf(rect, dir, θ) 的
-   *  边中点向量相对中心正确（首版 off=R·pivot 反推是局部原点世界位，θ≠0 错） */
-  override getHostGeom(): IHostGeom {
-    const w = this.state.width * this.root.scale.x;
-    const h = this.state.height * this.root.scale.y;
-    return {
-      rect: { x: this.root.x - w / 2, y: this.root.y - h / 2, width: w, height: h },
-      rotation: this.root.rotation,
-    };
   }
 
   override dispose(): void {

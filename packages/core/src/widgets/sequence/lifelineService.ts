@@ -53,7 +53,6 @@ export class LifelineService extends DragCreateServiceBase {
   ) {
     super(viewport, engine, history, selector);
     this.labelEditor = new LifelineLabelEditor(viewport, engine, vmEngine, history, editingService);
-    this.addDisposable(this.labelEditor);
   }
 
   /** 误调会覆盖 SequenceService 在 'sequence' 上的注册（整个工具失灵且无报错）——
