@@ -218,6 +218,9 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
         sdk.rectEditor?.isResizing ||
         sdk.selector?.isDragging,
       );
+    // 缩放 / 编辑会话进出不一定伴随指针移动：显式通知浮层即时隐显（指针不动也不残留）
+    sdk.rectEditor?.resizeMove$.subscribe(() => sdk.frame?.refreshLaneOverlay());
+    sdk.editingService?.session$.subscribe(() => sdk.frame?.refreshLaneOverlay());
   }
   // 连线手势下探（端点手柄抓取）+ 泳道浮层手势（按钮 / 分隔线拖拽）；浮层命中优先
   sdk.selector.lineGestureHook = (world) =>

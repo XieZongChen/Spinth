@@ -257,6 +257,20 @@ export function siblingFrameData(data: FrameLike): Partial<FrameData> {
   return out;
 }
 
+/** 容器补丁拆分：x/y/width/height 必须走 `updateRect`（`update` 会按 RECT_KEYS 过滤几何键） */
+export function splitFramePatch(patch: Partial<FrameData & IRect>): {
+  geometry: Partial<IRect>;
+  fields: Record<string, unknown>;
+} {
+  const geometry: Partial<IRect> = {};
+  const fields: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(patch)) {
+    if (k === 'x' || k === 'y' || k === 'width' || k === 'height') geometry[k] = v as number;
+    else fields[k] = v;
+  }
+  return { geometry, fields };
+}
+
 /** 并列池的 engine.add 载荷（含样式缺省兜底与几何）——Service 只负责建件与收口 */
 export function siblingFrameAddPayload(
   data: FrameLike,

@@ -61,6 +61,8 @@ export class FrameLaneOverlay extends Disposable {
   private lastWorld: IPoint | null = null;
   /** 已绘制帧的几何/悬停指纹（pointermove 热路径同值跳过重画） */
   private drawnKey = '';
+  /** 本浮层是否正在独占悬停光标（LineHoverOverlay.resetHoverCursor 同款：没设过就不复原） */
+  private hoverCursorSet = false;
   private targetSub: { unsubscribe(): void } | null = null;
   private disarmWindow: (() => void) | null = null;
   /** 分隔线拖拽会话（起点绝对量，无增量累积） */
@@ -103,6 +105,9 @@ export class FrameLaneOverlay extends Disposable {
     );
     this.addDisposable(this.selector.selected$.subscribe(() => this.refresh()));
     this.addDisposable(this.viewport.vpScale$.subscribe(() => this.refresh()));
+    // 模式/可写态变化必须即时显隐：切工具或只读降级时指针不动也不能残留「+」
+    this.addDisposable(this.viewport.cursorMode$.subscribe(() => this.refresh()));
+    this.addDisposable(this.viewport.editable$.subscribe(() => this.refresh()));
     // 拖拽（容器级联移动）/ 缩放期间浮层让路（busy 探针同源）
     this.addDisposable(this.selector.dragMove$.subscribe(() => this.refresh()));
   }
@@ -200,7 +205,8 @@ export class FrameLaneOverlay extends Disposable {
     return data;
   }
 
-  private refresh(): void {
+  /** 外部通知刷新（组合根：矩形缩放手势开始 / 编辑会话进出 / 模式与可写态变化） */
+  refresh(): void {
     if (this.drag) return; // 拖拽期由 move 驱动
     const data = this.targetFrame();
     if (!data) {
@@ -239,7 +245,7 @@ export class FrameLaneOverlay extends Disposable {
     this.drawnKey = '';
     this.buttons.clear();
     this.highlight.clear();
-    this.viewport.setHoverCursor(null);
+    this.resetHoverCursor();
   }
 
   private drawButtons(layout: IFrameLaneOverlayLayout, scale: number): void {
@@ -329,14 +335,20 @@ export class FrameLaneOverlay extends Disposable {
   private syncCursor(): void {
     const hover = this.hovered;
     if (!hover) {
-      this.viewport.setHoverCursor(null);
+      this.resetHoverCursor();
       return;
     }
-    if (hover.kind === 'divider') {
-      this.viewport.setHoverCursor(this.dividerCursor());
-      return;
-    }
-    this.viewport.setHoverCursor('pointer');
+    // 单源：只有本浮层真正接管过光标时才允许复原——否则每次 pointermove 都会把
+    // LineHoverOverlay / RectEditor 设的悬停光标清掉（光标是多服务共写的观测量）
+    this.hoverCursorSet = true;
+    this.viewport.setHoverCursor(hover.kind === 'divider' ? this.dividerCursor() : 'pointer');
+  }
+
+  /** 只在确实设置过悬停光标时复原；未命中任何部件时保持其他服务的设置 */
+  private resetHoverCursor(): void {
+    if (!this.hoverCursorSet) return;
+    this.hoverCursorSet = false;
+    this.viewport.setHoverCursor(null);
   }
 
   private dividerCursor(): string {
@@ -350,13 +362,20 @@ export class FrameLaneOverlay extends Disposable {
     this.disarmWindow = null;
     this.targetSub?.unsubscribe();
     this.targetSub = null;
+    // 释放时只复原本浮层设过的光标（没有则不碰其他服务的悬停光标）
+    this.resetHoverCursor();
     super.dispose();
   }
 }
 
 /** 绘制指纹：按钮矩形 + 分隔线带 + 当前悬停（同值跳过重画） */
 function overlayKey(layout: IFrameLaneOverlayLayout, hover: FrameLaneOverlayHit): string {
-  const r = (x: IRect | null): string => (x ? `${x.x},${x.y},${x.width},${x.height}` : '-');
-  const h = !hover ? '-' : hover.kind === 'divider' ? `d${hover.index}` : hover.kind;
+  const r = (x: IRect | null | undefined): string =>
+    x ? `${x.x},${x.y},${x.width},${x.height}` : '-';
+  // 分隔线高亮的位置必须进指纹：Undo / 等分只改比例不动道数，坐标变了也得重画
+  const h =
+    !hover || hover.kind !== 'divider'
+      ? (hover?.kind ?? '-')
+      : `d${hover.index}:${r(layout.dividers.find((d) => d.index === hover.index)?.rect)}`;
   return [r(layout.appendButton), r(layout.siblingButton), h].join('|');
 }

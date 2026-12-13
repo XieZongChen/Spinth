@@ -760,6 +760,17 @@ describe('泳道命令（追加 / 等分 / 分隔线比例 / 并列池 / Quick-A
     expect(env.history.stopCapturing).not.toHaveBeenCalled(); // 并入 quick-add 捕获窗
   });
 
+  it('锁定容器：追加 / 切道 / 等分 / 比例全部零写（防御早退）', () => {
+    const env = makeEnv([frameWidget({ lanes: ['A', 'B'], laneRatios: [150, 70], locked: true })]);
+    env.svc.appendParallelLane('f1');
+    env.svc.setLaneCount('f1', 3);
+    env.svc.equalizeLanes('f1');
+    env.svc.setLaneRatios('f1', [100, 120]);
+    expect(env.updates).toEqual([]);
+    expect(env.transactCount).toBe(0);
+    expect(env.history.stopCapturing).not.toHaveBeenCalled();
+  });
+
   it('adoptQuickAddChild：锁定容器只写归属不扩容', () => {
     const env = makeEnv([
       W('f1', 'FRAME', 'a0', [0, 0, 320, 220], { headerSide: 'left', locked: true }),

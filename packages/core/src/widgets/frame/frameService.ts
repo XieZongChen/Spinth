@@ -12,21 +12,10 @@ import type {
   IVmEngineService,
   IViewportService,
 } from '../../types';
-import type { IRect } from '../../common/geometry';
+import type { IPoint, IRect } from '../../common/geometry';
 import { computeLayerChanges, type ILayerItem } from '../../platform/layer/layerOps';
-import {
-  FRAME_DEFAULT_COLOR,
-  FRAME_DEFAULT_SIZE,
-  FRAME_MIN_SIZE,
-  frameLaneRatiosEqual,
-} from './frameGeometry';
-import {
-  appendLanePatch,
-  equalizePatch,
-  expandFrameToFit,
-  resizeLaneCountPatch,
-  siblingFrameAddPayload,
-} from './frameLaneOps';
+import { FRAME_DEFAULT_COLOR, FRAME_DEFAULT_SIZE, FRAME_MIN_SIZE } from './frameGeometry';
+import { FrameLaneCommands } from './frameLaneCommands';
 import { FrameLaneOverlay } from './frameLaneOverlay';
 import {
   clampFrameZOrder,
@@ -74,6 +63,8 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
   private readonly selectorRef: ISelectorService;
   /** 标题编辑协作者（§4.10，treeNodeEditor 同款拆分） */
   private readonly titleEditor: FrameTitleEditor | null;
+  /** 泳道写命令协作者（数字切道 / 附加 / 等分 / 比例 / 并列池 / Quick-Add 落袋） */
+  private readonly laneCommands: FrameLaneCommands;
   /** 画布内泳道浮层（单选容器时出现：+ 追加泳道 / + 并列池 / 分隔线拖拽） */
   private laneOverlay: FrameLaneOverlay | null = null;
   /** 浮层忙态探针（组合根注入：编辑 / 缩放 / 拖拽进行中隐藏浮层） */
@@ -109,6 +100,14 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     this.historyRef = history;
     this.selectorRef = selector;
     this.titleEditor = new FrameTitleEditor(viewport, engine, vmEngine, history, editingService);
+    this.laneCommands = new FrameLaneCommands({
+      engine,
+      selector,
+      history,
+      editable: () => viewport.editable$.value,
+      frameDataOf: (id) => this.frameDataOf(id),
+      clampBelowChildren: (frameId) => this.clampFrameBelowChildren(frameId),
+    });
   }
 
   override initialize(): void {
@@ -391,109 +390,56 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     return this.titleEditor?.enterTitleEdit(id, world) ?? false;
   }
 
-  /** 泳道数切换（docs/04-widgets-and-diagrams/bpmn.md）：双态都生效——增长走**无损撑大**
-   *  （既有各道像素跨度/分隔线不动），缩减截断并清比例（尺寸保持）；单事务 + 收口 */
+  /** 泳道数切换（docs/04-widgets-and-diagrams/bpmn.md）：双态都生效——增长无损撑大、缩减清比例 */
   setLaneCount(id: string, count: number): void {
-    if (!Number.isFinite(count)) return;
-    this.applyLanePatch(id, (data) => resizeLaneCountPatch(data, count));
+    this.laneCommands.setLaneCount(id, count);
   }
 
   /** 画布内「+ 追加并行泳道」（1→2 也可用；最多 8 道）：无损撑大容器，单步撤销 */
   appendParallelLane(id: string): void {
-    this.applyLanePatch(id, appendLanePatch);
+    this.laneCommands.appendParallelLane(id);
   }
 
   /** 等分泳道（高度/宽度）：清 laneRatios 即回落到等分 */
   equalizeLanes(id: string): void {
-    this.applyLanePatch(id, equalizePatch);
-  }
-
-  private applyLanePatch(
-    id: string,
-    make: (data: FrameData & IRect) => Partial<FrameData & IRect> | null,
-  ): void {
-    if (!this.viewport.editable$.value) return;
-    const data = this.frameDataOf(id);
-    if (!data) return;
-    const patch = make(data);
-    if (!patch) return;
-    this.commitFramePatch(id, patch);
+    this.laneCommands.equalizeLanes(id);
   }
 
   /** 分隔线拖拽落库（只写比例；同值零写） */
   setLaneRatios(id: string, ratios: number[] | undefined): void {
-    if (!this.viewport.editable$.value) return;
-    const data = this.frameDataOf(id);
-    if (!data || frameLaneRatiosEqual(data.laneRatios, ratios)) return;
-    this.commitFramePatch(id, { laneRatios: ratios });
+    this.laneCommands.setLaneRatios(id, ratios);
   }
 
   /** 画布内「+ 并列池」：相邻 24px 建同尺寸/同表头朝向/同泳道结构的池并选中，单步撤销 */
   createSiblingPool(id: string): void {
-    if (!this.viewport.editable$.value) return;
-    const data = this.frameDataOf(id);
-    if (!data) return;
-    const newId = genId();
-    const payload = siblingFrameAddPayload(data, newId, this.engine.genInitialOrder());
-    this.engine.transact(() => this.engine.add(payload as never));
-    this.selectorRef.setSelected([newId]);
-    this.historyRef.stopCapturing();
+    this.laneCommands.createSiblingPool(id);
   }
 
   /** 画布内浮层的手势入口（组合根注入 selector.lineGestureHook，先于容器命中） */
-  handleLaneGestureDown(world: { x: number; y: number }): boolean {
+  handleLaneGestureDown(world: IPoint): boolean {
     return this.laneOverlay?.handleGestureDown(world) ?? false;
+  }
+
+  /** 浮层即时刷新（组合根：矩形缩放开始 / 编辑会话进出时让「+」立即隐显） */
+  refreshLaneOverlay(): void {
+    this.laneOverlay?.refresh();
   }
 
   /** Quick-Add 归属探针：源件的存活父容器 id（非 FRAME / 孤儿返回 null） */
   liveFrameOf(widgetId: string): string | null {
     const data = this.widgetData(widgetId);
-    if (!data || data.type === 'FRAME') return null;
-    const parentId = data.parentId;
+    const parentId = data && data.type !== 'FRAME' ? data.parentId : undefined;
     return typeof parentId === 'string' && this.isFrame(parentId) ? parentId : null;
   }
 
-  /** Quick-Add 新节点落进父容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：同一事务写
-   * parentId + 钳制 zOrder + 超出内容区撑大容器；**不 stopCapturing**（并入 quick-add 捕获窗）。 */
+  /** Quick-Add 新节点落进父容器：同一事务写 parentId + 钳制 zOrder + 越界撑大；**不 stopCapturing** */
   adoptQuickAddChild(parentId: string, childId: string, rect: IRect): void {
-    if (!this.viewport.editable$.value) return;
-    const frame = this.frameDataOf(parentId);
-    if (!frame) return;
-    this.engine.transact(() => {
-      this.engine.getModelById(childId)?.update({ parentId } as never);
-      this.clampFrameBelowChildren(parentId);
-      // 锁定容器不改几何（子件归属照写：新件自身未被锁）
-      if (isWidgetLocked(this.engine, parentId)) return;
-      const patch = expandFrameToFit(frame, rect);
-      if (patch) this.writeFramePatch(parentId, patch);
-    });
+    this.laneCommands.adoptQuickAddChild(parentId, childId, rect);
   }
 
   private frameDataOf(id: string): (FrameData & IRect) | null {
     const data = this.engine.getModelById(id)?.toJSON();
     return data && data.type === 'FRAME' ? data : null;
-  }
-
-  /** 容器补丁落库（**必须**把 x/y/w/h 走 updateRect：update 会按 RECT_KEYS 过滤掉几何键） */
-  private writeFramePatch(id: string, patch: Partial<FrameData & IRect>): void {
-    const model = this.engine.getModelById(id);
-    if (!model) return;
-    const geometry: Partial<IRect> = {};
-    const rest: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(patch)) {
-      if (k === 'x' || k === 'y' || k === 'width' || k === 'height') {
-        geometry[k] = v as number;
-      } else {
-        rest[k] = v;
-      }
-    }
-    if (Object.keys(geometry).length > 0) model.updateRect(geometry);
-    if (Object.keys(rest).length > 0) model.update(rest as never);
-  }
-
-  private commitFramePatch(id: string, patch: Partial<FrameData & IRect>): void {
-    this.engine.transact(() => this.writeFramePatch(id, patch));
-    this.historyRef.stopCapturing();
   }
 
   // ---------- 读取工具 ----------
