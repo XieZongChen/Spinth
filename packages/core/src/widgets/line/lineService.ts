@@ -270,7 +270,8 @@ export class LineService extends Disposable {
     if (selected.length !== 1 || selected[0] !== id) return false;
     const model = this.engine.getModelById(id);
     if (!model) return false;
-    const data = model.toJSON() as unknown as ILineAnchorData;
+    const data = model.toJSON();
+    if (data.type !== 'LINE') return false; // 按判别键收窄，免去跨类型断言
     if (data.lineType !== 'ELBOWED' || !data.pinned) return false;
     if ((this.segTextSlide?.hitInternalCorner(id, world) ?? -1) < 0) return false;
     this.engine.transact(() => {
