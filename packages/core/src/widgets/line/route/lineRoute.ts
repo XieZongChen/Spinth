@@ -319,6 +319,11 @@ interface IObstacleVmSource {
  * 旋转件保守外接（rotatedRectBounds）→ 按中心到两端中点距离升序取前
  * MAX_OBSTACLES。消费方：LineAnchorFollow（reattach/previewFollow/reroute）、
  * 拉线与端点拖拽预览；pinned 分支不避障（用户手滑优先）。
+ *
+ * obstacleOverrides = 调用方给出的当帧权威几何（id → 世界 AABB）：无预览通道里 VM
+ * 投影可能还没刷新（几何命令的急切 reattach 先于微任务），命中覆盖的件按覆盖矩形
+ * 判避让、`null` 视为当前不是障碍——急切相与微任务相因此读到同一份几何，不会在
+ * stopCapturing 之后裂出第二笔撤销。
  */
 export function collectRouteObstacles(
   vmEngine: IObstacleVmSource | null,
@@ -326,6 +331,7 @@ export function collectRouteObstacles(
   end: IPt,
   startId: string | null,
   endId: string | null,
+  obstacleOverrides?: ReadonlyMap<string, IRect | null>,
 ): IRect[] {
   if (!vmEngine) return [];
   const box: IRect = {
@@ -343,8 +349,15 @@ export function collectRouteObstacles(
     // 无填充 SHAPE 豁免（docs/04-widgets-and-diagrams/symbols-and-network.md）：只描边无遮挡实体，
     // 线从标注/区域框上穿过比绕行更符合直觉；缺省（无该探针）视为障碍
     if (vm.isRouteObstacle?.() === false) continue;
-    const g = vm.getHostGeom();
-    const rect = rotatedRectBounds(g.rect, g.rotation);
+    const override = obstacleOverrides?.get(vm.id);
+    if (override === null) continue; // 覆盖说「当前不是障碍」
+    let rect: IRect;
+    if (override) {
+      rect = override;
+    } else {
+      const g = vm.getHostGeom();
+      rect = rotatedRectBounds(g.rect, g.rotation);
+    }
     cands.push({
       rect,
       d: Math.hypot(rect.x + rect.width / 2 - mx, rect.y + rect.height / 2 - my),
@@ -376,6 +389,9 @@ export interface IAnchoredElbowInput {
   /** 调用方已知的当帧第三方障碍：拖拽预览期空间索引格仍是旧位置，被拖动件的
    *  AABB 要靠它补进避障集合（只参与穿模过滤）；同矩形去重后与收集结果合并 */
   extraObstacles?: IRect[];
+  /** 当帧权威几何覆盖（id → 世界 AABB；null = 当前不是障碍）：无预览通道里 VM 投影
+   *  可能滞后（几何命令的急切 reattach 先于微任务），不覆盖会让两相算出不同路由 */
+  obstacleOverrides?: ReadonlyMap<string, IRect | null>;
 }
 
 /**
@@ -423,6 +439,7 @@ export function routeAnchoredElbow(input: IAnchoredElbowInput): IPt[] {
     input.end,
     input.startNodeId,
     input.endNodeId,
+    input.obstacleOverrides,
   );
   for (const extra of input.extraObstacles ?? []) {
     if (!obstacles.some((r) => rectsEqual(r, extra))) obstacles.push(extra);

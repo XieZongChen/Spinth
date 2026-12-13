@@ -14,6 +14,7 @@ import {
   computeObstacleRoute,
   type ILineRouteDeps,
   type ILineRouteOutcome,
+  type IMovingObstacle,
 } from './lineRouteSolver';
 
 /** points 内容级同值判定（reattach 幂等守卫） */
@@ -102,6 +103,8 @@ export class LineAnchorFollow extends Disposable {
     const loops = this.selfLoopSpans();
     const movingVm = this.vmEngine.getVmById(nodeId);
     const movingRect = movingVm ? routeObstacleRect(movingVm, geom) : null;
+    // 当帧权威 AABB（落库 geom，非 VM 滞后投影）：急切相与微任务相必须算出同一路由
+    const movingObstacles: IMovingObstacle[] = movingRect ? [{ id: nodeId, rect: movingRect }] : [];
     for (const vm of this.vmEngine.getAllVms()) {
       if (vm.type !== 'LINE') continue;
       const model = this.engine.getModelById(vm.id);
@@ -116,7 +119,7 @@ export class LineAnchorFollow extends Disposable {
             data.endNodeId === nodeId ? geom : null,
             loops,
           )
-        : computeObstacleRoute(this.routeDeps, data, movingRect ? [movingRect] : [], loops);
+        : computeObstacleRoute(this.routeDeps, data, movingObstacles, loops);
       // points 同值跳过（内容级——数组引用永不相等，Object.is 跳过失效）：
       // 几何命令（对齐/分布）在事务后急切 reattach，onStateChanged$ 微任务相
       // 会以相同输入重入——不拦会写出幻影事务（视觉无变化却多吃一步 undo）
@@ -201,11 +204,11 @@ export class LineAnchorFollow extends Disposable {
     }
     this.previewFollowLast = null;
     // 被动避障候选：移动中的实体障碍（当帧 AABB 取预览几何——索引格仍是旧位置）
-    const movingObstacles: IRect[] = [];
+    const movingObstacles: IMovingObstacle[] = [];
     for (const id of moving) {
       const vm = this.vmEngine.getVmById(id);
       const rect = vm ? routeObstacleRect(vm, vm.getHostGeom()) : null;
-      if (rect) movingObstacles.push(rect);
+      if (rect) movingObstacles.push({ id, rect });
     }
     const loops = this.selfLoopSpans();
     for (const lvm of this.vmEngine.getAllVms()) {

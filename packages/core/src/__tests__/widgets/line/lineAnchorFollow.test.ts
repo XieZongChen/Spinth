@@ -1206,4 +1206,33 @@ describe('LineAnchorFollow 第三方障碍被动避障', () => {
     ]);
     expect(h.line.model.update).not.toHaveBeenCalled();
   });
+  it('权威几何覆盖：VM 仍停在旧挡路位、geom 已移开 → 急切相一次拉直，微任务重入零写', () => {
+    const h = make();
+    // 已落库的绕行形态（上一次避障结果）
+    h.line.store.data = {
+      ...h.line.store.data,
+      points: [
+        [120, 40],
+        [370, 40],
+        [370, 240],
+        [400, 240],
+      ],
+    } as never;
+    // 急切相：空间索引/VM 投影仍停在挡路位（geoms.M 未改），权威 geom 已移到远处
+    h.follow.reattach('M', moving(200, 600));
+    expect(h.line.calls).toEqual([
+      {
+        points: [
+          [120, 40],
+          [150, 40],
+          [150, 240],
+          [400, 240],
+        ],
+      },
+    ]);
+    // 微任务相：VM 已刷新到新位置，同参数重入 → 路由一致，零写入（不裂第二次撤销）
+    h.geoms.M = moving(200, 600);
+    h.follow.reattach('M', moving(200, 600));
+    expect(h.line.model.update).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,4 +1,4 @@
-import { type IHostGeom, type IRect } from '../../../common/geometry';
+import { rectsIntersect, type IHostGeom, type IRect } from '../../../common/geometry';
 import type { IDataEngineService, IVmEngineService } from '../../../types';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
 import {
@@ -12,7 +12,6 @@ import {
 import { routeAnchoredElbow } from '../route/lineRoute';
 import { toPoints } from '../route/linePath';
 import {
-  hitMovingObstacles,
   isBranchNodeData,
   obstacleQueryBox,
   oppositeJoinFlip,
@@ -37,6 +36,12 @@ export interface ILineRouteOutcome {
   unpin: boolean;
   /** 对向锚边方位反转 → 落库期同写 startJoin/endJoin；预览期只在内存用 */
   joins: { startJoin: JoinDir; endJoin: JoinDir } | null;
+}
+
+/** 移动中的第三方障碍：id + 当帧权威世界 AABB（预览几何 / 落库 geom，非 VM 滞后投影） */
+export interface IMovingObstacle {
+  readonly id: string;
+  readonly rect: IRect;
 }
 
 export interface ILineRouteDeps {
@@ -111,7 +116,8 @@ function pinnedBarrier(
 /**
  * 自动路由（ELBOWED 的非 pinned 分支 / pinned 保形回退 / 第三方障碍被动重算共用）：
  * 两端锚点 + 宿主避让（世界 AABB）+ 对向锚边翻面；extraObstacles = 调用方已知的当帧
- * 障碍（预览期空间索引格滞后，被拖动件要靠它补进避障集合）。
+ * 障碍（预览期空间索引格滞后，被拖动件要靠它补进避障集合）；obstacleOverrides =
+ * 同一批件的 id → 权威 AABB 覆盖（索引里仍带着旧投影时按覆盖矩形判避让）。
  * passed* = 只对被跟随端重贴锚点时的宿主几何（另一端的旧点即它的当前锚点，不重算——
  * 避免 r2 落库值与锚点精确值之间的微差造成幻影写）；翻面时两端锚点都必须按新 join
  * 重取（另一端虽未移动，锚点落到了另一条边上）。
@@ -127,6 +133,7 @@ function autoRoute(
   },
   loops: ISelfLoopSpans,
   extraObstacles: IRect[] = [],
+  obstacleOverrides?: ReadonlyMap<string, IRect | null>,
 ): ILineRouteOutcome {
   const joins = flipJoins(deps, data, geoms.start, geoms.end);
   const startJoin = joins?.startJoin ?? data.startJoin;
@@ -158,6 +165,7 @@ function autoRoute(
     endGeom: geoms.end,
     selfLoopSpan: () => loops.selfLoopSpan.get(data.id),
     extraObstacles,
+    obstacleOverrides,
     onObstacles: deps.onObstacles,
   });
   return { points: toR2Points(route), unpin: data.pinned, joins };
@@ -235,16 +243,23 @@ export function computeLineRoute(
 /**
  * 第三方障碍被动避障（预览/落库同源）：移动件不是本线端点、但挡进避障查询盒时，
  * 把它的当帧 AABB 并入避障集合重算。查询盒与 collectRouteObstacles 同口径。
+ * 移动件统一走 obstacleOverrides（id → 权威 AABB）：空间索引里可能还带着旧位置的
+ * VM 投影，只靠 extraObstacles 会让「移开障碍」在急切相拉不直、微任务相再拉一次。
  */
 export function computeObstacleRoute(
   deps: ILineRouteDeps,
   data: ILineAnchorData & { id: string },
-  movingObstacles: IRect[],
+  moving: readonly IMovingObstacle[],
   loops: ISelfLoopSpans,
 ): ILineRouteOutcome | null {
   if (!passiveEligible(data)) return null;
-  if (!shouldRecheckPassiveRoute(data.points, movingObstacles)) return null;
-  const hit = hitMovingObstacles(obstacleQueryBox(data.points), movingObstacles);
+  const rects = moving.map((m) => m.rect);
+  if (!shouldRecheckPassiveRoute(data.points, rects)) return null;
+  const box = obstacleQueryBox(data.points);
+  // 覆盖覆盖全部移动件（索引若仍返回旧位置候选，按覆盖矩形判避让）；
+  // 补入只取真正进入查询盒的那些（索引格尚未包含新位置时由它兜底）
+  const overrides = new Map<string, IRect | null>(moving.map((m) => [m.id, m.rect]));
+  const extras = rects.filter((r) => rectsIntersect(r, box));
   // 端点都没动：锚点保持现点，但宿主几何仍要给出（join 量化 / 自环 / 穿模判定同源）
   const geomOf = (id: string | null): IHostGeom | null =>
     id ? (deps.vmEngine.getVmById(id)?.getHostGeom() ?? null) : null;
@@ -258,6 +273,7 @@ export function computeObstacleRoute(
       end: geomOf(data.endNodeId),
     },
     loops,
-    hit,
+    extras,
+    overrides,
   );
 }

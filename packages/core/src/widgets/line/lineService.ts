@@ -263,16 +263,21 @@ export class LineService extends Disposable {
   };
 
   /** 双击内部拐点恢复自动路由（docs/03-render-and-interaction/connectors-and-routing.md）：
-   *  只认「单选该线 ∧ ELBOWED ∧ pinned ∧ 命中内部拐点」——同事务重路由（rerouteLine
-   *  自带同值守卫与 pinned:false）并结撤销项，随后刷新手柄；不打开文字编辑器 */
+   *  只认「单选该线 ∧ 未锁定 ∧ ELBOWED ∧ pinned ∧ 已锚定 ∧ 命中内部拐点」——同事务重路由
+   *  （rerouteLine 自带同值守卫与 pinned:false）并结撤销项，随后刷新手柄；不打开文字编辑器 */
   private tryRestoreAutoRoute(id: string, world: { x: number; y: number }): boolean {
     const selected = this.selector.selected$.value;
     if (selected.length !== 1 || selected[0] !== id) return false;
+    // 锁定件不改文档（与 ActionBar / 快捷样式通道同闸，锁态双击交回既有编辑逻辑）
+    if (isWidgetLocked(this.engine, id)) return false;
     const model = this.engine.getModelById(id);
     if (!model) return false;
     const data = model.toJSON();
     if (data.type !== 'LINE') return false; // 按判别键收窄，免去跨类型断言
     if (data.lineType !== 'ELBOWED' || !data.pinned) return false;
+    // 与 ActionBar 的 canRestoreAutoRoute 对齐：自由线没有可恢复的自动路由（rerouteLine
+    // 对自由线早退）——吞掉双击只会让文字编辑点不开，交回后续逻辑
+    if (!data.startNodeId && !data.endNodeId) return false;
     if ((this.segTextSlide?.hitInternalCorner(id, world) ?? -1) < 0) return false;
     this.engine.transact(() => {
       this.rerouteLine(id);
