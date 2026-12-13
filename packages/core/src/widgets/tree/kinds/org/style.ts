@@ -40,8 +40,3 @@ export function orgPresentation(
     maxWidth: ORG_CARD.maxW,
   };
 }
-
-/** 卡片宽钳制（测量侧与命中侧同源）：clamp(测量宽, 120, 260) */
-export function clampOrgCardWidth(measured: number): number {
-  return Math.min(Math.max(measured, ORG_CARD.minW), ORG_CARD.maxW);
-}

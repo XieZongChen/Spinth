@@ -6,6 +6,7 @@
 import * as Y from 'yjs';
 import type { IMindNodeSpec, ITreeNodeSpec } from '../../../types/tree';
 import type { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import type { ITreeKind } from '../registry';
 import type { TreeNodeModel } from './treeNodeModel';
 import type { INavNode } from '../nav/types';
 import { branchColorAt } from '../kinds/mind/colors';
@@ -115,11 +116,11 @@ export function buildNavTree(root: TreeNodeModel): { root: INavNode; byId: Map<s
  *  - org → mind：保留 text/collapsed；direction/lineColor 由落点决定
  *    （destIsRoot 时 direction = 落点侧，lineColor 由调用方按插入位分配） */
 export function projectSpecFor(
-  kind: 'MIND_MAP' | 'ORG_CHART',
+  kind: Pick<ITreeKind, 'supportsSides'>,
   spec: ITreeNodeSpec,
   opts: { direction?: 'left' | 'right'; lineColor?: string } = {},
 ): ITreeNodeSpec {
-  if (kind === 'ORG_CHART') {
+  if (!kind.supportsSides) {
     const strip = (s: ITreeNodeSpec): ITreeNodeSpec => ({
       text: s.text,
       ...(s.collapsed ? { collapsed: true } : {}),

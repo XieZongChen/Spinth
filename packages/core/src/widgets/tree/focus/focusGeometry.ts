@@ -1,4 +1,5 @@
 import { rectsIntersect, type IRect } from '../../../common/geometry';
+import type { TreeWidgetType } from '../../../types';
 import type { TreeMapVm } from '../vm/treeMapVm';
 import type { TreeNodeModel } from '../model/treeNodeModel';
 import type { TreeMapModel } from '../model/treeMapModel';
@@ -16,7 +17,7 @@ export interface ITreeFocusState {
   mapId: string;
   nodeId: string;
   /** 焦点图 kind（debugSnapshot/探针用，specs §10.2） */
-  kind: 'MIND_MAP' | 'ORG_CHART';
+  kind: TreeWidgetType;
   /** 焦点图排列（探针用） */
   orientation: string;
   isRoot: boolean;

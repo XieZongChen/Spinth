@@ -3,12 +3,7 @@ import { layoutOrgTree, ORG_LEVEL_GAP, ORG_SIBLING_GAP } from '../../../widgets/
 import { orgConnectorPath, ORG_LINE } from '../../../widgets/tree/connector/org';
 import { orthogonalPath } from '../../../widgets/tree/connector/orthogonal';
 import { orgNavigate, orgFocusAfterDelete } from '../../../widgets/tree/nav/org';
-import {
-  orgPresentation,
-  ORG_CARD,
-  ORG_TITLE,
-  clampOrgCardWidth,
-} from '../../../widgets/tree/kinds/org/style';
+import { orgPresentation, ORG_CARD, ORG_TITLE } from '../../../widgets/tree/kinds/org/style';
 import type { ILayoutNode } from '../../../widgets/tree/layout/types';
 import type { INavNode } from '../../../widgets/tree/nav/types';
 
@@ -196,12 +191,6 @@ describe('org 样式（specs §7.3/§7.4）', () => {
     expect(p.stroke).toEqual({ color: '#cbd5e1', width: 1 });
     expect(orgPresentation({ text: 'x' }, 0).stroke.width).toBe(2);
     expect(p.radius).toBe(6);
-  });
-
-  it('宽钳制：clamp(测量, 120, 260)', () => {
-    expect(clampOrgCardWidth(60)).toBe(120);
-    expect(clampOrgCardWidth(200)).toBe(200);
-    expect(clampOrgCardWidth(400)).toBe(260);
   });
 
   it('对比度护栏：标题/连线 vs 白底 ≥ 4.5:1（WCAG AA，specs §7.4）', () => {

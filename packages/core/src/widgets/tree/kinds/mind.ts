@@ -1,6 +1,6 @@
 /**
- * mind kind 配置（docs/04-widgets-and-diagrams/tree-diagrams.md）：策略工厂包装
- * 现有纯函数——行为冻结，竖向（orientation 分派）在 落位。
+ * mind kind 配置（docs/04-widgets-and-diagrams/tree-diagrams.md）：静态策略对象，
+ * 行为冻结；横向/竖向只查表，不再每次 new。
  * 本文件只 import 纯策略模块，不 import Model/Vm/Service（防环）。
  */
 import type { TreeOrientation } from '../../../types/tree';
@@ -20,11 +20,8 @@ import type { INavNode } from '../nav/types';
 import {
   nodeConnectorPath,
   nodeConnectorPathVertical,
+  rootConnectorCmds,
   rootConnectorCmdsVertical,
-  rootEnd,
-  rootStartX,
-  rootT,
-  ROOT_CP_RATIO,
 } from '../connector/mind';
 import {
   mindNavigate,
@@ -34,6 +31,7 @@ import {
 import { MIND_COLORS } from './mind/style';
 import { buildTreeDropAreas, hitTreeDropAreas } from '../drop/mind';
 import type { ITreeDropModelHost, ITreeDropVmHost } from '../registry';
+import { nodeDirection } from '../model/treeSpec';
 import { MIND_ROOT_LABEL, mindPresentation, type ITreeNodePresentation } from './mind/style';
 
 export {
@@ -44,120 +42,59 @@ export {
   NODE_MAX_WIDTH,
 } from './mind/style';
 
-/** mind 横向布局策略（行为冻结：直通 layoutMindTree） */
-class MindHorizontalLayout implements ITreeLayout {
-  layout(root: ILayoutNode): ILayoutResult {
-    return layoutMindTree(root);
-  }
-}
-
-/** mind 竖向布局策略：横向的严格转置（specs §5.3） */
-class MindVerticalLayout implements ITreeLayout {
-  layout(root: ILayoutNode): ILayoutResult {
-    return layoutMindTreeVertical(root);
-  }
-}
-
-/** mind 横向连线策略：根→一级贝塞尔（升阶 cubic 输出——与 PIXI
- *  quadraticCurveTo 内部实现同一升阶，逐像素一致）+ 普通鱼骨命令直通 */
-/** mind 竖向连线策略：根贝塞尔/鱼骨的转置镜像（specs §6.3） */
-class MindVerticalConnector implements ITreeConnector {
-  path(edge: ITreeEdge) {
-    if (edge.depth === 1) {
-      return rootConnectorCmdsVertical(edge.parent, edge.child, edge.side === 'left');
-    }
-    return nodeConnectorPathVertical(edge.parent, edge.child);
-  }
-}
-
-class MindHorizontalConnector implements ITreeConnector {
-  path(edge: ITreeEdge) {
-    if (edge.depth === 1) {
-      const vertDist = Math.abs(
-        edge.child.y + edge.child.height / 2 - (edge.parent.y + edge.parent.height / 2),
-      );
-      const t = rootT(vertDist, edge.side === 'left');
-      const sX = rootStartX(edge.parent.x + edge.parent.width / 2, edge.parent.width, t);
-      const sY = edge.parent.y + edge.parent.height / 2;
-      const e = rootEnd(edge.child, edge.side === 'left');
-      const cpX = sX + (e.x - sX) * ROOT_CP_RATIO;
-      const cpY = e.y;
-      // quadratic(p0,cp,p1) ≡ cubic(p0, p0+⅔(cp−p0), p1+⅔(cp−p1), p1)——数学恒等
-      const c1x = sX + (2 / 3) * (cpX - sX);
-      const c1y = sY + (2 / 3) * (cpY - sY);
-      const c2x = e.x + (2 / 3) * (cpX - e.x);
-      const c2y = e.y + (2 / 3) * (cpY - e.y);
-      return [
-        { op: 'moveTo' as const, x: sX, y: sY },
-        { op: 'cubicTo' as const, c1x, c1y, c2x, c2y, x: e.x, y: e.y },
-      ];
-    }
-    return nodeConnectorPath(edge.parent, edge.child);
-  }
-}
-
+const horizontalLayout: ITreeLayout = {
+  layout: (root: ILayoutNode): ILayoutResult => layoutMindTree(root),
+};
+const verticalLayout: ITreeLayout = {
+  layout: (root: ILayoutNode): ILayoutResult => layoutMindTreeVertical(root),
+};
+const horizontalConnector: ITreeConnector = {
+  path: (edge: ITreeEdge) =>
+    edge.depth === 1
+      ? rootConnectorCmds(edge.parent, edge.child, edge.side === 'left')
+      : nodeConnectorPath(edge.parent, edge.child),
+};
+const verticalConnector: ITreeConnector = {
+  path: (edge: ITreeEdge) =>
+    edge.depth === 1
+      ? rootConnectorCmdsVertical(edge.parent, edge.child, edge.side === 'left')
+      : nodeConnectorPathVertical(edge.parent, edge.child),
+};
 const mindFocusAfterDeleteAdapted = (
   nodeId: string,
   ctx: { root: INavNode; byId: Map<string, INavNode> },
 ): string | null => {
   const navNode = ctx.byId.get(nodeId);
   if (!navNode) return null;
-  const next = mindFocusAfterDelete(new Set([nodeId]), navNode);
-  return next?.id ?? null;
+  return mindFocusAfterDelete(new Set([nodeId]), navNode)?.id ?? null;
 };
-
-/** mind 横向导航策略（直通 mindNavigate） */
-class MindHorizontalNav implements ITreeNav {
-  navigate(
+const horizontalNav: ITreeNav = {
+  navigate: (
     currentId: string,
     key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
     ctx: ITreeNavCtx,
-  ): string | null {
-    return mindNavigate(currentId, key, ctx);
-  }
-  focusAfterDelete = mindFocusAfterDeleteAdapted;
-}
-
-/** mind 竖向导航策略：键位映射后复用横向逻辑（specs §8.1 表）。
- *  删除焦点落点与横向同源（侧向规则与物理轴无关） */
-class MindVerticalNav implements ITreeNav {
-  navigate(
+  ): string | null => mindNavigate(currentId, key, ctx),
+  focusAfterDelete: mindFocusAfterDeleteAdapted,
+};
+const verticalNav: ITreeNav = {
+  navigate: (
     currentId: string,
     key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
     ctx: ITreeNavCtx,
-  ): string | null {
-    return mindNavigateVertical(currentId, key, ctx);
-  }
-  focusAfterDelete = mindFocusAfterDeleteAdapted;
-}
-
-/** mind 样式策略：presentation 按深度（行为冻结） */
+  ): string | null => mindNavigateVertical(currentId, key, ctx),
+  focusAfterDelete: mindFocusAfterDeleteAdapted,
+};
 const mindStyle: ITreeStyle = {
   presentation(node: { text: string; lineColor?: string }, depth: number): ITreeNodePresentation {
     return mindPresentation(node, depth);
   },
 };
-
-/** mind 落点策略：DropArea 三层热区（横/竖轴经 vm.orientation 自动分派） */
-class MindDrop {
-  buildAreas = (model: ITreeDropModelHost, vm: ITreeDropVmHost, excludeId: string) =>
-    buildTreeDropAreas(model, vm, excludeId, (n) => nodeDirectionOf(vm, n));
-  hitTest = (vm: ITreeDropVmHost, areas: unknown, world: { x: number; y: number }) =>
-    hitTreeDropAreas(vm, areas as Parameters<typeof hitTreeDropAreas>[1], world);
-}
-
-/** 节点侧向判定（nodeDirection 需要 Model 树回溯——经 vm 取同树模型） */
-function nodeDirectionOf(vm: ITreeDropVmHost, node: unknown): 'left' | 'right' {
-  const m = node as { getParent(): unknown; toJSON(): { direction?: 'left' | 'right' } };
-  let n: unknown = m;
-  while (n) {
-    const cur = n as { getParent(): unknown; toJSON(): { direction?: 'left' | 'right' } };
-    const d = cur.toJSON().direction;
-    if (d === 'left' || d === 'right') return d;
-    n = cur.getParent();
-  }
-  return 'right';
-}
+const mindDrop = {
+  buildAreas: (model: ITreeDropModelHost, vm: ITreeDropVmHost, excludeId: string) =>
+    buildTreeDropAreas(model, vm, excludeId, nodeDirection),
+  hitTest: (vm: ITreeDropVmHost, areas: unknown, world: { x: number; y: number }) =>
+    hitTreeDropAreas(vm, areas as Parameters<typeof hitTreeDropAreas>[1], world),
+};
 
 export const mindKind: ITreeKind = {
   type: 'MIND_MAP',
@@ -170,16 +107,12 @@ export const mindKind: ITreeKind = {
   style: mindStyle,
   defaultRootText: MIND_ROOT_LABEL,
   defaultChildText: (n: number) => `子节点 ${n + 1}`,
-  layout(o: TreeOrientation): ITreeLayout {
-    return o === 'vertical' ? new MindVerticalLayout() : new MindHorizontalLayout();
-  },
-  connector(o: TreeOrientation): ITreeConnector {
-    return o === 'vertical' ? new MindVerticalConnector() : new MindHorizontalConnector();
-  },
-  nav(o: TreeOrientation): ITreeNav {
-    return o === 'vertical' ? new MindVerticalNav() : new MindHorizontalNav();
-  },
-  drop: () => new MindDrop(),
+  layout: (o: TreeOrientation): ITreeLayout =>
+    o === 'vertical' ? verticalLayout : horizontalLayout,
+  connector: (o: TreeOrientation): ITreeConnector =>
+    o === 'vertical' ? verticalConnector : horizontalConnector,
+  nav: (o: TreeOrientation): ITreeNav => (o === 'vertical' ? verticalNav : horizontalNav),
+  drop: () => mindDrop,
 };
 
 /** 排列方向选项（specs §10.2：只给 ActionBar——排列是图属性不进工具菜单） */

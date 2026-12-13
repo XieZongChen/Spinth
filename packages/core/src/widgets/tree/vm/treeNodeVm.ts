@@ -90,10 +90,6 @@ export class TreeNodeVm extends Container {
     markRender();
   }
 
-  get fontSize(): number {
-    return this.presentation.title.fontSize;
-  }
-
   /** 文本/样式变化 → 测量 + 重绘本体（位置由布局层设置） */
   refresh(text: string): void {
     if (this.textLabel.text !== text) this.textLabel.text = text;

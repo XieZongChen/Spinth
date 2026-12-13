@@ -47,10 +47,6 @@ export class TreeNodeEditor extends Disposable {
   }
 
   /** 是否处于编辑态（编辑态键位分流用） */
-  get isEditing(): boolean {
-    return this.myEditing !== null;
-  }
-
   get editingWidgetId(): string | null {
     return this.myEditing?.mapId ?? null;
   }

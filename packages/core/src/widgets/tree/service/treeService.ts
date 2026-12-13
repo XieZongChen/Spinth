@@ -112,7 +112,6 @@ export class TreeService extends Disposable {
     this.addDisposable(this.treeOps);
     this.dragCtl = new TreeDragController(viewport, engine, vmEngine, selector, this.treeOps, {
       setFocusedNode: (id) => this.writeFocus(id),
-      createMindMap: (x, y, spec) => this.createMindMap(x, y, spec),
       createTreeMap: (x, y, type, spec) => this.createTreeMap(x, y, type, spec),
     });
     this.addDisposable(this.dragCtl);
@@ -169,10 +168,6 @@ export class TreeService extends Disposable {
   // ---- mind 工具：建图与幽灵抑制（docs/04-widgets-and-diagrams/tree-diagrams.md；工具域在 TreeToolController，拆出） ----
 
   /** 建图入口（dragCtl 拖出成图 host 回调 & E2E 用；聚焦新图根在协作者内） */
-  createMindMap(x: number, y: number, rootSpec?: IMindNodeSpec): string {
-    return this.toolCtl.createMindMap(x, y, rootSpec);
-  }
-
   /** 按 kind 建树图（org 工具/E2E 用；dragCtl 拖出成新图走源 kind） */
   createTreeMap(
     x: number,

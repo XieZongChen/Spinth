@@ -180,13 +180,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
   }
 
   override hitTestPoint(p: Point): boolean {
-    const lx = p.x - this.root.x;
-    const ly = p.y - this.root.y;
-    for (const vm of this.nodeVms.values()) {
-      if (vm.visible === false) continue; // 折叠隐藏后代不参与命中（specs §8.4）
-      if (rectContainsPoint(vm.rect, { x: lx, y: ly })) return true;
-    }
-    return false;
+    return this.hitNode(p) !== null;
   }
 
   /** 视觉包围盒（含左树负向展开的 bbox 偏移）：选区框/框选/命中粗筛/参考线共用。

@@ -76,13 +76,11 @@ export function orgHitTreeDropAreas(
     const rel = (p.x - n.rect.x) / n.rect.width;
     const isRoot = n.model === areas.root;
     if (isRoot) {
-      if (rel < 0.25) {
-        return { kind: 'asChild', nodeId: n.model.id, index: 0 };
-      }
-      if (rel > 0.75) {
-        return { kind: 'asChild', nodeId: n.model.id, index: n.model.children.length };
-      }
-      return { kind: 'asChild', nodeId: n.model.id, index: n.model.children.length };
+      return {
+        kind: 'asChild',
+        nodeId: n.model.id,
+        index: rel < 0.25 ? 0 : n.model.children.length,
+      };
     }
     if (rel < 0.25) {
       return { kind: 'asSibling', parentId: n.parent!.id, index: n.index };

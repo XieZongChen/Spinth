@@ -4,7 +4,6 @@ import {
   rootT,
   rootStartX,
   rootEnd,
-  nodePathPoints,
   nodeConnectorPath,
   NODE_LINE_AGGREGATED,
   ROOT_CURVE_START_PADDING,
@@ -61,16 +60,6 @@ describe('脑图连线数学（docs/04-widgets-and-diagrams/tree-diagrams.md）'
     const rect = { x: 100, y: 200, width: 60, height: 24 };
     expect(rootEnd(rect, true)).toEqual({ x: 160, y: 212 });
     expect(rootEnd(rect, false)).toEqual({ x: 100, y: 212 });
-  });
-
-  it('nodePathPoints：折线 4 点，midX = 父子边中点', () => {
-    const parent = { x: 0, y: 0, width: 100, height: 40 };
-    const child = { x: 200, y: 50, width: 80, height: 20 };
-    const pts = nodePathPoints(parent, child);
-    expect(pts.length).toBe(4);
-    expect(pts[0]).toEqual({ x: 100, y: 20 }); // 父右边中点
-    expect(pts[3]).toEqual({ x: 200, y: 60 }); // 子左边中点
-    expect(pts[1]!.x).toBe(pts[2]!.x); // 垂直段共享
   });
 });
 

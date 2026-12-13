@@ -9,25 +9,13 @@ import { nextBranchColor } from '../kinds/mind/colors';
  * 独立可测，TreeOps 只负责事务边界与焦点委托。
  */
 
-/** 新节点默认文案（既有设计 mindController.insertChild：`子节点 ${count + 1}`） */
-export function defaultNodeText(siblingCount: number): string {
-  return `子节点 ${siblingCount + 1}`;
-}
-
 /** 单节点 Y.Map（树内 id 生成；lineColor 仅根的直接子节点按位分配，深层继承） */
 export function buildYNode(
   direction?: 'left' | 'right',
   lineColor?: string,
   text = '',
 ): Y.Map<unknown> {
-  const m = new Y.Map<unknown>();
-  const children = new Y.Array<Y.Map<unknown>>();
-  m.set('id', `mn-${Math.random().toString(36).slice(2, 10)}`);
-  m.set('text', text);
-  if (direction) m.set('direction', direction);
-  if (lineColor) m.set('lineColor', lineColor);
-  m.set('children', children);
-  return m;
+  return buildFromSpec({ text }, direction, lineColor);
 }
 
 /** 根层现有一级分支已占用色集（撞色规避取色输入） */

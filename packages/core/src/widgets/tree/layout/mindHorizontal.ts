@@ -137,6 +137,5 @@ function layoutSide(
       ? Math.min(extent, childX + s.inner.bbox.x)
       : Math.max(extent, childX + s.inner.bbox.x + s.inner.bbox.width);
   }
-  void offset;
   return { positions, minTop, maxBottom, extent };
 }

@@ -2,7 +2,7 @@ import type { Sprite } from 'pixi.js';
 import { Disposable } from '../../../base/disposable';
 import { TreeDragGhost } from './treeDragGhost';
 import type { IRect } from '../../../common/geometry';
-import { isTreeWidgetType } from '../../../types';
+import { isTreeWidgetType, type TreeWidgetType } from '../../../types';
 import type {
   IDataEngineService,
   ISelectorService,
@@ -36,14 +36,8 @@ const DRAG_THRESHOLD_SCREEN = 10;
 /** TreeService ↔ 拖拽域的边界：焦点写入与拖出成图留在服务侧 */
 export interface ITreeDragHost {
   setFocusedNode(id: string | null): void;
-  createMindMap(x: number, y: number, rootSpec?: IMindNodeSpec): string;
   /** 拖出成新图按源 kind（specs §8.3） */
-  createTreeMap(
-    x: number,
-    y: number,
-    type: 'MIND_MAP' | 'ORG_CHART',
-    rootSpec?: IMindNodeSpec,
-  ): string;
+  createTreeMap(x: number, y: number, type: TreeWidgetType, rootSpec?: IMindNodeSpec): string;
 }
 
 interface ITreeDragState {
@@ -62,8 +56,6 @@ interface ITreeDragState {
   moved: boolean;
   /** 拖影快照（docs/04-widgets-and-diagrams/tree-diagrams.md：本体半透明留原地 + 快照跟随光标） */
   ghost: Sprite | null;
-  /** 光标相对节点左上角的抓取偏移（快照绝对定位用） */
-  grabOffset: { x: number; y: number };
   /** 拖起时节点世界 rect（快照回位基准） */
   startRect: { x: number; y: number; width: number; height: number };
 }
@@ -137,7 +129,6 @@ export class TreeDragController extends Disposable {
       lastTargetMapId: null,
       moved: false,
       ghost: null,
-      grabOffset: { x: world.x - worldRect.x, y: world.y - worldRect.y },
       startRect: worldRect,
     };
     return true;
@@ -147,16 +138,6 @@ export class TreeDragController extends Disposable {
   // 迁移：惰性创建/快照绝对定位/销毁恢复透明度）。构造器尾部初始化——
   // viewport 参数属性晚于字段初始化
   private readonly ghost_!: TreeDragGhost;
-  private startGhost(): void {
-    if (this.drag) this.ghost_.start(this.drag);
-  }
-  private syncGhost(world: { x: number; y: number }): void {
-    this.ghost_.sync(this.drag, world);
-  }
-  private clearGhost(): void {
-    this.ghost_.clear(this.drag);
-  }
-
   /** 拖拽中：对全脑图节点做 DropArea hitTest；返回落点或 null（空白=成新图） */
   dragMove(world: { x: number; y: number }): boolean {
     if (!this.drag) return false;
@@ -169,14 +150,14 @@ export class TreeDragController extends Disposable {
       const dy = Math.abs(world.y - this.drag.startWorld.y);
       if (dx >= threshold || dy >= threshold) {
         this.drag.moved = true;
-        this.startGhost(); // 拖动成立才建拖影（按下即建 = 单击闪现拖拽视觉，用户实测）
+        if (this.drag) this.ghost_.start(this.drag); // 拖动成立才建拖影（按下即建 = 单击闪现拖拽视觉，用户实测）
       }
     }
     const hit = this.hitDropAnyMap(world, this.drag.mapId, this.drag.nodeId);
     this.drag.lastTarget = hit?.target ?? null;
     this.drag.lastTargetMapId = hit?.mapId ?? null;
     this.updateDropPreview(this.drag?.lastTarget ?? null);
-    this.syncGhost(world);
+    this.ghost_.sync(this.drag, world);
     return !!hit;
   }
 
@@ -245,7 +226,7 @@ export class TreeDragController extends Disposable {
     // 竖向预览与实物同向（specs §6.5）：axis 换 x、预连线走竖向分支；
     // org 预置块 = 被拖卡片测量尺寸 + 正交预连线（specs §6.5）
     const vertical = vm.orientation === 'vertical';
-    const isOrg = model.kind.type === 'ORG_CHART';
+    const isOrg = !model.kind.supportsSides;
     const block = isOrg
       ? orgFakeBlockRect({
           dest: worldDest,
@@ -274,7 +255,7 @@ export class TreeDragController extends Disposable {
    *  （拖影/预览/缓存），不落库不建图；焦点保持按下节点 */
   dragCancel(): void {
     if (!this.drag) return;
-    this.clearGhost();
+    this.ghost_.clear(this.drag);
     this.drag = null;
     this.dropAreaCache = null;
     this.dropPreview?.hide();
@@ -283,7 +264,7 @@ export class TreeDragController extends Disposable {
   dragEnd(world: { x: number; y: number }): 'moved' | 'new-map' | 'click' | null {
     if (!this.drag) return null;
     const d = this.drag;
-    this.clearGhost(); // 读 this.drag——必须在置空前（拖影销毁 + 本体恢复）
+    this.ghost_.clear(this.drag); // 读 this.drag——必须在置空前（拖影销毁 + 本体恢复）
     this.drag = null;
     this.dropAreaCache = null; // 会话缓存释放（热区随树快照过期）
     this.dropPreview?.hide();
@@ -319,8 +300,7 @@ export class TreeDragController extends Disposable {
     const spec = { ...d.spec };
     delete spec.lineColor;
     const srcModel = this.engine.getModelById(d.mapId) as TreeMapModel | undefined;
-    const srcType: 'MIND_MAP' | 'ORG_CHART' =
-      srcModel?.kind.type === 'ORG_CHART' ? 'ORG_CHART' : 'MIND_MAP';
+    const srcType: TreeWidgetType = srcModel?.kind.type ?? 'MIND_MAP';
     this.host.createTreeMap(world.x, world.y, srcType, spec);
     return 'new-map';
   }

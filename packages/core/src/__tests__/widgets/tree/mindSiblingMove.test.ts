@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { TreeOps } from '../../../widgets/tree/ops/treeOps';
-import { defaultNodeText } from '../../../widgets/tree/ops/treeOpsNodes';
 import { MindMapModel } from '../../../widgets/tree/model/treeMapModel';
 import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
 import type { IDataEngineService, IHistoryService, ISelectorService } from '../../../types';
@@ -88,10 +87,5 @@ describe('1.28 同父搬移下标补偿（行为锁）', () => {
       { kind: 'asChild', nodeId: 'root', index: 99, direction: 'right' } as never,
     );
     expect(model.root.children.map((c) => c.toJSON().text)).toEqual(['B', 'C', 'D', 'A']);
-  });
-
-  it('defaultNodeText 递增文案（顺带锁）', () => {
-    expect(defaultNodeText(0)).toContain('1');
-    expect(defaultNodeText(3)).toContain('4');
   });
 });

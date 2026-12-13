@@ -17,27 +17,21 @@ import { orgNavigate, orgFocusAfterDelete } from '../nav/org';
 import { buildOrgDropAreas, orgHitTreeDropAreas } from '../drop/org';
 import { ORG_ROOT_TEXT, orgPresentation } from './org/style';
 
-class OrgLayout implements ITreeLayout {
-  layout: ITreeLayout['layout'] = (root) => layoutOrgTree(root);
-}
-
-class OrgConnector implements ITreeConnector {
-  path = (edge: Parameters<ITreeConnector['path']>[0]) => orgConnectorPath(edge);
-}
-
-class OrgNav implements ITreeNav {
-  navigate: ITreeNav['navigate'] = (currentId, key, ctx: ITreeNavCtx) =>
-    orgNavigate(currentId, key, ctx);
-  focusAfterDelete: ITreeNav['focusAfterDelete'] = (nodeId, ctx) =>
-    orgFocusAfterDelete(nodeId, ctx);
-}
-
-class OrgDrop implements ITreeDrop {
-  buildAreas: ITreeDrop['buildAreas'] = (model, vm, excludeId) =>
-    buildOrgDropAreas(model, vm, excludeId);
-  hitTest: ITreeDrop['hitTest'] = (vm, areas, world) =>
-    orgHitTreeDropAreas(vm, areas as Parameters<typeof orgHitTreeDropAreas>[1], world);
-}
+const orgLayout: ITreeLayout = {
+  layout: (root) => layoutOrgTree(root),
+};
+const orgConnector: ITreeConnector = {
+  path: (edge) => orgConnectorPath(edge),
+};
+const orgNav: ITreeNav = {
+  navigate: (currentId, key, ctx: ITreeNavCtx) => orgNavigate(currentId, key, ctx),
+  focusAfterDelete: (nodeId, ctx) => orgFocusAfterDelete(nodeId, ctx),
+};
+const orgDrop: ITreeDrop = {
+  buildAreas: (model, vm, excludeId) => buildOrgDropAreas(model, vm, excludeId),
+  hitTest: (vm, areas, world) =>
+    orgHitTreeDropAreas(vm, areas as Parameters<typeof orgHitTreeDropAreas>[1], world),
+};
 
 export const orgKind: ITreeKind = {
   type: 'ORG_CHART',
@@ -50,10 +44,10 @@ export const orgKind: ITreeKind = {
   style: { presentation: orgPresentation },
   defaultRootText: ORG_ROOT_TEXT,
   defaultChildText: (n: number) => `成员 ${n + 1}`,
-  layout: () => new OrgLayout(),
-  connector: () => new OrgConnector(),
-  nav: () => new OrgNav(),
-  drop: () => new OrgDrop(),
+  layout: () => orgLayout,
+  connector: () => orgConnector,
+  nav: () => orgNav,
+  drop: () => orgDrop,
 };
 
 export { ORG_LINE, ORG_ROOT_TEXT };

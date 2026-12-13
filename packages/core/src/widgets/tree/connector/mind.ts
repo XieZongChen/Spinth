@@ -72,22 +72,27 @@ export function rootEnd(
   };
 }
 
-/** 普通节点折线 4 点（父边中点→垂直段→子边中点；midX 共享 = 鱼骨） */
-export function nodePathPoints(
-  parentRect: { x: number; y: number; width: number; height: number },
-  childRect: { x: number; y: number; width: number; height: number },
-): Array<{ x: number; y: number }> {
-  const isLeft = childRect.x + childRect.width / 2 < parentRect.x + parentRect.width / 2;
-  const startX = isLeft ? parentRect.x : parentRect.x + parentRect.width;
-  const startY = parentRect.y + parentRect.height / 2;
-  const endX = isLeft ? childRect.x + childRect.width : childRect.x;
-  const endY = childRect.y + childRect.height / 2;
-  const midX = (startX + endX) / 2;
+/** 根→一级横向贝塞尔（升阶 cubic 输出——与 PIXI quadraticCurveTo 内部实现同一升阶） */
+export function rootConnectorCmds(
+  root: { x: number; y: number; width: number; height: number },
+  child: { x: number; y: number; width: number; height: number },
+  isLeft: boolean,
+): IConnectorCmd[] {
+  const vertDist = Math.abs(child.y + child.height / 2 - (root.y + root.height / 2));
+  const t = rootT(vertDist, isLeft);
+  const sX = rootStartX(root.x + root.width / 2, root.width, t);
+  const sY = root.y + root.height / 2;
+  const e = rootEnd(child, isLeft);
+  const cpX = sX + (e.x - sX) * ROOT_CP_RATIO;
+  const cpY = e.y;
+  // quadratic(p0,cp,p1) ≡ cubic(p0, p0+⅔(cp−p0), p1+⅔(cp−p1), p1)——数学恒等
+  const c1x = sX + (2 / 3) * (cpX - sX);
+  const c1y = sY + (2 / 3) * (cpY - sY);
+  const c2x = e.x + (2 / 3) * (cpX - e.x);
+  const c2y = e.y + (2 / 3) * (cpY - e.y);
   return [
-    { x: startX, y: startY },
-    { x: midX, y: startY },
-    { x: midX, y: endY },
-    { x: endX, y: endY },
+    { op: 'moveTo', x: sX, y: sY },
+    { op: 'cubicTo', c1x, c1y, c2x, c2y, x: e.x, y: e.y },
   ];
 }
 
@@ -211,32 +216,18 @@ export function nodeConnectorPathVertical(
   return transposeConnectorCmds(nodeConnectorPath(swap(parent), swap(child), radius));
 }
 
+const swapRect = (r: { x: number; y: number; width: number; height: number }) => ({
+  x: r.y,
+  y: r.x,
+  width: r.height,
+  height: r.width,
+});
+
 /** 根→一级竖向贝塞尔：横向路径的转置（升阶 cubic 输出，与实物渲染同一命令流） */
 export function rootConnectorCmdsVertical(
   root: { x: number; y: number; width: number; height: number },
   child: { x: number; y: number; width: number; height: number },
   isUp: boolean,
 ): IConnectorCmd[] {
-  const swap = (r: { x: number; y: number; width: number; height: number }) => ({
-    x: r.y,
-    y: r.x,
-    width: r.height,
-    height: r.width,
-  });
-  const horizDist = Math.abs(child.x + child.width / 2 - (root.x + root.width / 2));
-  const t = rootT(horizDist, isUp);
-  const sY = rootStartX(root.y + root.height / 2, root.height, t);
-  const sX = root.x + root.width / 2;
-  const e = rootEnd(swap(child), isUp);
-  // 横向语义：起点 (sY→x, sX→y)、终点 (e.x, e.y)、控制点 x = s.x+(e.x−s.x)·RATIO
-  const cpX = sY + (e.x - sY) * ROOT_CP_RATIO;
-  const cpY = e.y;
-  const c1x = sY + (2 / 3) * (cpX - sY);
-  const c1y = sX + (2 / 3) * (cpY - sX);
-  const c2x = e.x + (2 / 3) * (cpX - e.x);
-  const c2y = e.y + (2 / 3) * (cpY - e.y);
-  return transposeConnectorCmds([
-    { op: 'moveTo', x: sY, y: sX },
-    { op: 'cubicTo', c1x, c1y, c2x, c2y, x: e.x, y: e.y },
-  ]);
+  return transposeConnectorCmds(rootConnectorCmds(swapRect(root), swapRect(child), isUp));
 }

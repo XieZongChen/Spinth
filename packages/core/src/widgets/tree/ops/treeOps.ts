@@ -148,7 +148,7 @@ export class TreeOps extends Disposable {
     if (!model?.hasRoot()) return null;
     // 跨种类投影（specs §4.3）：mind→org 剥 direction/lineColor；org→mind
     // 落根层按落点侧/分配色写入。同 kind 时透传（org→org 也剥侧向冗余）
-    const destKind = model.kind.type;
+    const destKind = model.kind;
     const project = (direction?: 'left' | 'right', lineColor?: string): IMindNodeSpec =>
       projectSpecFor(destKind, d.spec, { direction, lineColor });
     let newId: string | null = null;

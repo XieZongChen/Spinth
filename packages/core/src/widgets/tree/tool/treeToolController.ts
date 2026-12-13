@@ -11,10 +11,8 @@ import type {
 } from '../../../types';
 import type { TreeMapVm } from './../vm/treeMapVm';
 import type { TreeMapModel, IMindNodeSpec } from './../model/treeMapModel';
-import type { ITreeKind } from '../registry';
-import { mindKind } from '../kinds/mind';
-import { orgKind } from '../kinds/org';
-import { isTreeWidgetType } from '../../../types';
+import { TREE_KINDS } from '../registry';
+import { isTreeWidgetType, type TreeWidgetType } from '../../../types';
 
 /**
  * 脑图工具域协作者（自 treeService 拆出， 4）：docs/04-widgets-and-diagrams/tree-diagrams.md——
@@ -58,7 +56,7 @@ export class TreeToolController extends Disposable {
 
   /** 树工具按下（specs §9.1 mode→kind）：命中已有树图（任意 kind）→ 选中 +
    *  焦点落命中节点；空白 → 按下点建该 kind 的图 */
-  onTreeDown(e: IPointerEventInfo, type: 'MIND_MAP' | 'ORG_CHART'): void {
+  onTreeDown(e: IPointerEventInfo, type: TreeWidgetType): void {
     const hits = this.vmEngine.getVmByPoint({ x: e.world.x, y: e.world.y } as never);
     const hitMind = hits.find((vm) => isTreeWidgetType(vm.type));
     if (hitMind) {
@@ -88,18 +86,9 @@ export class TreeToolController extends Disposable {
     if (this.ghostSuppressed$.value !== overMind) this.ghostSuppressed$.next(overMind);
   }
 
-  createMindMap(x: number, y: number, rootSpec?: IMindNodeSpec): string {
-    return this.createTreeMap(x, y, 'MIND_MAP', rootSpec);
-  }
-
   /** 建树图（kind 决定 type/根文案；新图 orientation 取 kind 默认——specs §8.3） */
-  createTreeMap(
-    x: number,
-    y: number,
-    type: 'MIND_MAP' | 'ORG_CHART',
-    rootSpec?: IMindNodeSpec,
-  ): string {
-    const kind: ITreeKind = type === 'ORG_CHART' ? orgKind : mindKind;
+  createTreeMap(x: number, y: number, type: TreeWidgetType, rootSpec?: IMindNodeSpec): string {
+    const kind = TREE_KINDS[type];
     const id = genId();
     this.engine.add({
       id,

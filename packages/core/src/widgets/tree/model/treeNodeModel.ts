@@ -23,8 +23,7 @@ export interface IMindNodeJson {
 
 export type MindNodeDelta =
   | { kind: 'insert'; index: number; nodes: TreeNodeModel[] }
-  | { kind: 'delete'; index: number; nodes: TreeNodeModel[] }
-  | { kind: 'reorder'; from: number; to: number; node: TreeNodeModel };
+  | { kind: 'delete'; index: number; nodes: TreeNodeModel[] };
 
 export class TreeNodeModel {
   readonly id: string;

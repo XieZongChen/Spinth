@@ -3,6 +3,7 @@ import type { IRect } from '../../../common/geometry';
 import { markRender } from '../../../common/render';
 import { rootStartX, rootT } from './../connector/mind';
 import { orthogonalPath } from './../connector/orthogonal';
+import { ORG_LEVEL_GAP, ORG_SIBLING_GAP } from './../layout/org';
 
 /**
  * 脑图拖拽落点预览（docs/04-widgets-and-diagrams/tree-diagrams.md，对齐既有设计 mindDraggerVm.renderFakeNode）：
@@ -37,6 +38,20 @@ export interface IFakeBlockInput {
   axis?: 'x' | 'y';
 }
 
+/** 1D 槽位：有双邻取缝隙中点、单邻加/减 gap、无邻居中 */
+function slotBetween(
+  prevEnd: number | null,
+  nextStart: number | null,
+  size: number,
+  gap: number,
+  center: number,
+): number {
+  if (prevEnd !== null && nextStart !== null) return prevEnd + (nextStart - prevEnd - size) / 2;
+  if (prevEnd !== null) return prevEnd + gap;
+  if (nextStart !== null) return nextStart - size - gap;
+  return center;
+}
+
 /**
  * 预置块矩形（既有设计 mindDraggerVm.calculateFakeBounds 逐分支移植）：
  * 两侧都有兄弟 → 缝隙居中；只有前一个 → 其后 +16；只有后一个 → 其前 −16；
@@ -47,32 +62,23 @@ export function fakeBlockRect(input: IFakeBlockInput): IRect {
   if (input.axis === 'x') {
     const y =
       direction === 'left' ? dest.y - offset - FAKE_NODE_HEIGHT : dest.y + dest.height + offset;
-    let x = dest.x;
-    if (before && after) {
-      const beforeRight = before.x + before.width;
-      x = beforeRight + (after.x - beforeRight - FAKE_NODE_WIDTH) / 2;
-    } else if (before) {
-      x = before.x + before.width + FAKE_VERTICAL_MARGIN;
-    } else if (after) {
-      x = after.x - FAKE_NODE_WIDTH - FAKE_VERTICAL_MARGIN;
-    } else {
-      x = dest.x + (dest.width - FAKE_NODE_WIDTH) / 2;
-    }
+    const x = slotBetween(
+      before ? before.x + before.width : null,
+      after ? after.x : null,
+      FAKE_NODE_WIDTH,
+      FAKE_VERTICAL_MARGIN,
+      dest.x + (dest.width - FAKE_NODE_WIDTH) / 2,
+    );
     return { x, y, width: FAKE_NODE_WIDTH, height: FAKE_NODE_HEIGHT };
   }
   const x = direction === 'left' ? dest.x - offset - FAKE_NODE_WIDTH : dest.x + dest.width + offset;
-  let y = dest.y;
-
-  if (before && after) {
-    const beforeBottom = before.y + before.height;
-    y = beforeBottom + (after.y - beforeBottom - FAKE_NODE_HEIGHT) / 2;
-  } else if (before) {
-    y = before.y + before.height + FAKE_VERTICAL_MARGIN;
-  } else if (after) {
-    y = after.y - FAKE_NODE_HEIGHT - FAKE_VERTICAL_MARGIN;
-  } else {
-    y = dest.y + (dest.height - FAKE_NODE_HEIGHT) / 2;
-  }
+  const y = slotBetween(
+    before ? before.y + before.height : null,
+    after ? after.y : null,
+    FAKE_NODE_HEIGHT,
+    FAKE_VERTICAL_MARGIN,
+    dest.y + (dest.height - FAKE_NODE_HEIGHT) / 2,
+  );
   return { x, y, width: FAKE_NODE_WIDTH, height: FAKE_NODE_HEIGHT };
 }
 
@@ -225,14 +231,12 @@ export function orgFakeBlockRect(input: {
   height: number;
 }): IRect {
   const { dest, before, after, width, height } = input;
-  let x = dest.x + (dest.width - width) / 2;
-  if (before && after) {
-    const beforeRight = before.x + before.width;
-    x = beforeRight + (after.x - beforeRight - width) / 2;
-  } else if (before) {
-    x = before.x + before.width + 24;
-  } else if (after) {
-    x = after.x - width - 24;
-  }
-  return { x, y: dest.y + dest.height + 56, width, height }; // ORG_LEVEL_GAP
+  const x = slotBetween(
+    before ? before.x + before.width : null,
+    after ? after.x : null,
+    width,
+    ORG_SIBLING_GAP,
+    dest.x + (dest.width - width) / 2,
+  );
+  return { x, y: dest.y + dest.height + ORG_LEVEL_GAP, width, height };
 }
