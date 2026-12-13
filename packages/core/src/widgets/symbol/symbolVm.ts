@@ -15,6 +15,7 @@ import {
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { SymbolData } from '../../types';
 import { SYMBOL_GLYPHS, type SymbolKind } from './symbolGlyphs.generated';
+import { BPMN_NO_OUTGOING_QUICK_ADD } from '../bpmn/bpmnOptions';
 import {
   containFitGlyph,
   resolveSymbolColor,
@@ -93,6 +94,11 @@ export class SymbolVm extends RectWidgetVm<SymbolData & IRect> {
       height: 0,
     });
     this.root.addChild(this.glyphLayer, this.placeholderLayer);
+  }
+
+  /** 结束事件不出四向 Quick-Add 点（无后续活动；手动拉线不受影响） */
+  canQuickAdd(): boolean {
+    return !BPMN_NO_OUTGOING_QUICK_ADD.has(this.state.symbol);
   }
 
   setTextEditing(editing: boolean): void {

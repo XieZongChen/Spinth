@@ -44,6 +44,7 @@ export interface ILineOverlayHost {
     anchor: IPt,
     join: JoinDir,
   ): { kind: 'connect'; route: IPt[] } | { kind: 'create'; rect: IRect; route: IPt[] };
+  // 注：plan 现返回 IQuickAddPlan（create 多带 spec），结构上覆盖上面的窄面——幽灵只读 rect/route
 }
 
 export class LineHoverOverlay extends Disposable {

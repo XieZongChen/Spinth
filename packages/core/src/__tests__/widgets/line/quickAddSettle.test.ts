@@ -48,6 +48,8 @@ interface IBench {
   follow: LineAnchorFollow;
   lines: Map<string, ReturnType<typeof statefulLineModel>>;
   addedShapes: string[];
+  /** 落库载荷（目标控件多态断言用） */
+  addedData: Array<Record<string, unknown>>;
   order: string[];
   engine: unknown;
   vmEngine: unknown;
@@ -58,19 +60,22 @@ function makeBench(
     parentOf?: (srcId: string) => string | null;
     adopt?: (parentId: string, childId: string, rect: IRect) => void;
   } = {},
+  srcModel?: { toJSON(): unknown },
 ): IBench {
   const lines = new Map<string, ReturnType<typeof statefulLineModel>>();
   const shapeVms = new Map<string, ReturnType<typeof shapeVm>>();
   const addedShapes: string[] = [];
+  const addedData: Array<Record<string, unknown>> = [];
   const order: string[] = [];
   shapeVms.set('A', shapeVm('A', A_RECT));
 
   const engine = {
-    getModelById: (id: string) => lines.get(id)?.model,
+    getModelById: (id: string) => lines.get(id)?.model ?? (id === 'A' ? srcModel : undefined),
     genInitialOrder: () => 1,
     // 落新形状即注册 vm（真实链路 vmEngine 同步建 vm——reattachAll 当轮可读）
     add: (data: Record<string, unknown>) => {
       const id = data.id as string;
+      addedData.push(data);
       shapeVms.set(
         id,
         shapeVm(id, {
@@ -151,7 +156,7 @@ function makeBench(
       onSettled: host.onSettled,
     } as never,
   );
-  return { qa, follow, lines, addedShapes, order, engine, vmEngine };
+  return { qa, follow, lines, addedShapes, addedData, order, engine, vmEngine };
 }
 
 /** 注册一条 quick-add 草稿线（startJoin=right、终点待落定） */
@@ -210,6 +215,38 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
     expect(order[0]).toMatch(new RegExp(`^adopt:f1:${newId}:-?\\d`));
     expect(bench.order.filter((o) => o === 'adopt')).toEqual([]);
     expect(bench.order[0]).toBe('onSettled');
+  });
+
+  it('create 分支目标控件由源数据决定：白底黑框继承 / BPMN 源生成任务', () => {
+    const white = makeBench(
+      {},
+      {
+        toJSON: () => ({
+          type: 'SHAPE',
+          shapeType: 'rect',
+          color: '#ffffff',
+          borderColor: '#000000',
+          width: 120,
+          height: 80,
+        }),
+      },
+    );
+    addDraft(white, 'L1');
+    white.qa.quickAddConnectedShape('L1');
+    expect(white.addedData[0]).toMatchObject({ type: 'SHAPE', color: '#ffffff' });
+
+    const bpmn = makeBench({}, { toJSON: () => ({ type: 'SYMBOL', symbol: 'bpmn-start-event' }) });
+    addDraft(bpmn, 'L1');
+    bpmn.qa.quickAddConnectedShape('L1');
+    expect(bpmn.addedData[0]).toMatchObject({
+      type: 'SHAPE',
+      shapeType: 'round-rect',
+      color: '#ffffff',
+      borderColor: '#1f2937',
+      borderWidth: 1.5,
+      width: 140,
+      height: 72,
+    });
   });
 
   it('源件无容器：不调用归属探针（既有 quick-add 行为不变）', () => {

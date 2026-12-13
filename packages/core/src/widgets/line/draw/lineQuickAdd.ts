@@ -27,6 +27,7 @@ import {
 } from '../route/lineMath';
 import { canQuickAdd } from '../route/lineHitTest';
 import { nearestDot } from '../hover/lineHoverMath';
+import { resolveQuickAddSpec, type IQuickAddSpec } from './quickAddProviders';
 import { JOIN_DIRS } from '../route/lineGeometry';
 import type { LineDrawSession } from './lineDrawSession';
 import { Rectangle } from 'pixi.js';
@@ -62,6 +63,11 @@ export interface ILineAnchorData {
   startPort?: number;
   endPort?: number;
 }
+
+/** quick-add 决策结果（hover 预览与点击共用）：create 的 spec 决定目标控件与落库尺寸 */
+export type IQuickAddPlan =
+  | { kind: 'connect'; targetId: string; bounds: IRect; endJoin: JoinDir; route: IPt[] }
+  | { kind: 'create'; rect: IRect; endJoin: JoinDir; route: IPt[]; spec: IQuickAddSpec };
 
 export interface ILineQuickAddDeps {
   hideOverlays(): void;
@@ -153,6 +159,8 @@ export class LineQuickAdd extends Disposable {
       strokeWidth: this.deps.getDefaultStrokeWidth(),
       startArrow: 'none',
       endArrow: 'arrow',
+      // 多态连线样式（源控件决定：BPMN 顺序流实心三角 / ER 1:N 鸦爪 / 普通开放箭头）
+      ...this.specOf(target.id).lineStyle,
       // 会话默认线型/线宽（宿主注入——与 line 工具拉线同源）
       lineType: this.deps.getDefaultLineType(),
     } as never);
@@ -232,14 +240,12 @@ export class LineQuickAdd extends Disposable {
       this.selector.setSelected([lineId]); // 参考同款：选中连线（非目标形状）
       return;
     }
-    const shape = this.engine.add({
+    // 目标控件由源控件数据决定（docs/03-render-and-interaction/connectors-and-routing.md §6.2）：
+    // 普通 SHAPE 继承白底黑框等显式样式、BPMN 生成普通任务、UML/ER 生成分栏表、符号/便签同种类
+    const node = this.engine.add({
       id: genId(),
-      type: 'SHAPE',
       zOrder: this.engine.genInitialOrder(),
-      // 会话默认型（宿主注入 ShapeService——与形状工具创建同源）
-      shapeType: this.deps.getDefaultShapeType(),
-      color: '#e8f0fb',
-      borderStyle: 'solid',
+      ...plan.spec.payload,
       x: plan.rect.x,
       y: plan.rect.y,
       width: plan.rect.width,
@@ -248,30 +254,38 @@ export class LineQuickAdd extends Disposable {
     // 容器内连续建步骤（docs/04-widgets-and-diagrams/containers-and-frames.md）：源件在容器内 →
     // 新件继承同一 parentId，越界时同捕获窗撑大父容器（一次 undo 退回节点+连线+扩容）
     const parentId = this.deps.quickAddParentOf?.(s.nodeId) ?? null;
-    if (parentId) this.deps.adoptQuickAddChild?.(parentId, shape.id, plan.rect);
+    if (parentId) this.deps.adoptQuickAddChild?.(parentId, node.id, plan.rect);
     line.update({
       points: plan.route.map((p) => [r2(p.x), r2(p.y)] as [number, number]),
-      endNodeId: shape.id,
+      endNodeId: node.id,
       endJoin: plan.endJoin,
     } as never);
     this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
     queueMicrotask(() => this.history.stopCapturing()); // 延后一拍——见 connect 分支注释
-    this.selector.setSelected([shape.id]);
+    this.selector.setSelected([node.id]);
+  }
+
+  /** 源控件的多态目标 spec（模型缺失时回落默认 SHAPE——单测桩兼容） */
+  private specOf(srcId: string): IQuickAddSpec {
+    const src = this.engine.getModelById?.(srcId)?.toJSON();
+    // 桩环境可不注入形状默认型（deps 为空对象）——回落 rect，真实装配恒有值
+    return resolveQuickAddSpec(src, this.deps.getDefaultShapeType?.() ?? 'rect');
   }
 
   /** quick-add 决策结果（hover 预览与点击共用的单一事实源，预览即结果）。
    *  excludeLineId = 正在 quick-add 的 drawing 线（按下即建且已写 startNodeId，
-   *  数分支时须排除自己，否则 connect 分支被永久遮蔽） */
+   *  数分支时须排除自己，否则 connect 分支被永久遮蔽）。
+   *  目标尺寸取 `resolveQuickAddSpec(src).targetSize`——幽灵矩形与落库尺寸同源 */
   plan(
     srcId: string,
     sb: IRect,
     anchor: IPt,
     join: JoinDir,
     excludeLineId: string | null,
-  ):
-    | { kind: 'connect'; targetId: string; bounds: IRect; endJoin: JoinDir; route: IPt[] }
-    | { kind: 'create'; rect: IRect; endJoin: JoinDir; route: IPt[] } {
-    const hit = this.quickAddTarget(srcId, sb, anchor, join);
+  ): IQuickAddPlan {
+    const spec = this.specOf(srcId);
+    const targetSize = spec.targetSize;
+    const hit = this.quickAddTarget(srcId, anchor, join, targetSize);
     const branches = this.countEdgeLines(srcId, join, excludeLineId);
     if (hit && branches === 0 && !this.hasAnyLine(hit.id)) {
       // 落位被无连线孤立元素占 → 只建连线锚定它（对边参照与拖线吸附同口径；
@@ -296,8 +310,8 @@ export class LineQuickAdd extends Disposable {
       };
     }
     const n = JOIN_DIRS[join];
-    const cx0 = anchor.x + n.x * (QUICK_ADD_GAP + sb.width / 2);
-    const cy0 = anchor.y + n.y * (QUICK_ADD_GAP + sb.height / 2);
+    const cx0 = anchor.x + n.x * (QUICK_ADD_GAP + targetSize.width / 2);
+    const cy0 = anchor.y + n.y * (QUICK_ADD_GAP + targetSize.height / 2);
     // 交替错开（branchSlotOffset）：该边已有 branches 条出线 → 新成员第
     // branches+1 槽（一上一下/一右一左）；落位元素带线但边无出线 → 让第
     // 1 槽；方向空闲 → 正对（偏移 0）。正对位被分支成员占照样建新（视频）
@@ -306,16 +320,17 @@ export class LineQuickAdd extends Disposable {
     const cx = n.x !== 0 ? cx0 : cx0 - off; // 垂直方向沿 x 交替，起步「先右」= 取负翻转
     const cy = n.x !== 0 ? cy0 + off : cy0; // 水平方向沿 y 交替，起步「先上」
     const rect: IRect = {
-      x: cx - sb.width / 2,
-      y: cy - sb.height / 2,
-      width: sb.width,
-      height: sb.height,
+      x: cx - targetSize.width / 2,
+      y: cy - targetSize.height / 2,
+      width: targetSize.width,
+      height: targetSize.height,
     };
     const endJoin = OPPOSITE_JOIN[join];
     return {
       kind: 'create',
       rect,
       endJoin,
+      spec,
       route: routeElbow({
         start: anchor,
         startJoin: join,
@@ -334,14 +349,20 @@ export class LineQuickAdd extends Disposable {
    */
   private quickAddTarget(
     srcId: string,
-    sb: IRect,
     anchor: IPt,
     join: JoinDir,
+    targetSize: { width: number; height: number },
   ): { id: string; geom: IHostGeom } | null {
+    // 占位候选矩形 = 新件实际落位尺寸（与幽灵/落库同源）
     const n = JOIN_DIRS[join];
-    const cx = anchor.x + n.x * (QUICK_ADD_GAP + sb.width / 2);
-    const cy = anchor.y + n.y * (QUICK_ADD_GAP + sb.height / 2);
-    const rect = new Rectangle(cx - sb.width / 2, cy - sb.height / 2, sb.width, sb.height);
+    const cx = anchor.x + n.x * (QUICK_ADD_GAP + targetSize.width / 2);
+    const cy = anchor.y + n.y * (QUICK_ADD_GAP + targetSize.height / 2);
+    const rect = new Rectangle(
+      cx - targetSize.width / 2,
+      cy - targetSize.height / 2,
+      targetSize.width,
+      targetSize.height,
+    );
     const hits = this.vmEngine
       .getVmsInRect(rect)
       .filter((v) => v.id !== srcId && v.type !== 'LINE' && v.type !== 'PEN');
