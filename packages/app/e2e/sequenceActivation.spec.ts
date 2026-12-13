@@ -81,6 +81,9 @@ async function setup(
     ],
     // 夹具不包外层事务：engineAdd 内逐件 add
   );
+  // engineAdd 已等 400ms；再等过 UndoManager 500ms captureTimeout，避免夹具事务
+  // 与紧随的用户操作并项（Q-14 一步 undo 会撤到 0，Q-10 级联删除曾因此 flaky）
+  await page.waitForTimeout(250);
 }
 
 /** |a − b| < 0.5；note = 断言说明 */
@@ -570,7 +573,8 @@ test('§7.2 对齐：两条顶边不齐的生命线「顶对齐」→ 随行激�
   await dragWorld(page, 200, 90, 800, 150);
   expect([...(await selectedIdsOf(page))].sort()).toEqual(['qa', 'qb']);
   const bb0 = (await activationDoc(page, 'bb'))!;
-  await page.locator('[data-spinth-action-bar] button[aria-label="顶对齐"]').click();
+  await page.locator('[data-spinth-action-bar] button[aria-label="对齐与分布"]').click();
+  await page.locator('[data-spinth-popover-panel] button[aria-label="顶对齐"]').click();
   await expect
     .poll(async () => (await lifelinesOf(page)).map((l) => l.y).sort())
     .toEqual([100, 100]);

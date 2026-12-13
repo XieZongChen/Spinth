@@ -1,7 +1,7 @@
 /** 工具坞连线菜单 E2E：默认线型/线宽双创建链（线宽笔宽批） */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
-import {} from './helpers/toolbarE2e';
+import { lineProbe } from './helpers/widgetProbeE2e';
 
 test('line 常驻二级菜单：默认线型切换 + 双创建链（工具拉线与 quick-add 同源）', async ({
   page,
@@ -70,8 +70,11 @@ test('line 常驻二级菜单：默认线型切换 + 双创建链（工具拉线
   await page.waitForTimeout(200);
   await page.mouse.click(450, 350); // 选中 A（连接点随之常显）
   await page.waitForTimeout(300);
-  // 底边中点 world (450,346) 外移 24 → screen (450, 346+24) = (450,370)
-  await page.mouse.move(450, 370);
+  // 底边外移连接点从探针读（零顶栏下 world 底边 = 390，外移 24 = 414）
+  const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
+  const bottom = (await lineProbe(page)).lineAnchors?.[2];
+  expect(bottom).toBeTruthy();
+  await page.mouse.move(bottom!.x + c.left, bottom!.y + c.top);
   await page.waitForTimeout(250);
   await page.mouse.down();
   await page.mouse.up();
@@ -116,16 +119,16 @@ test('line 线宽：flyout 第二组切档建件随宽 + ActionBar 改宽 undo �
       ),
     )
     .toBe('8');
-  await page.mouse.move(400, 300);
+  await page.mouse.move(400, 350);
   await page.mouse.down();
-  await page.mouse.move(600, 400, { steps: 4 });
+  await page.mouse.move(600, 350, { steps: 4 });
   await page.mouse.up();
   await expect.poll(lineWidthOf).toBe(8);
 
   // 2. 选中该线 → ActionBar 线宽 popover 改 4 → 落库 4 → undo 单步回 8
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
-  await page.mouse.click(500, 350); // 线中段 world (500,350)
+  await page.mouse.click(500, 350); // 水平线中段 world (500,350)
   await page.waitForTimeout(250);
   const bar = page.locator('[data-spinth-action-bar]');
   await bar.locator('button[aria-label="线宽"]').click();

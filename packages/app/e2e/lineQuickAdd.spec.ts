@@ -18,17 +18,20 @@ test('选中形状四点常显；hover 连接点放大出影子；拖点建线�
   expect(p.lineAnchors!).toHaveLength(4);
   expect(p.cursorMode).toBe('cursor');
 
-  // 指针移到底边锚点上（client = world 画布偏移）→ 未到外移点：无影子
+  // 指针移到底边锚点上（client = world 画布偏移）→ 未到外移点：无影子。
+  // lineAnchors 是四向外移点快照（JOIN 序 top/right/bottom/left），底边中点 = 外移点 −24
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
-  const anchorClient = { x: 450 + c.left, y: 346 + c.top }; // A 底锚 (450,346) world
-  await page.mouse.move(anchorClient.x, anchorClient.y);
+  const bottom = p.lineAnchors![2]!;
+  const edgeClient = { x: bottom.x + c.left, y: bottom.y - 24 + c.top };
+  const dotClient = { x: bottom.x + c.left, y: bottom.y + c.top };
+  await page.mouse.move(edgeClient.x, edgeClient.y);
   await page.waitForTimeout(150);
   p = await lineProbe(page);
   expect(p.lineGhost).toBe(false);
 
   // 按下连接点（形状外 24px 外移点）→ hover 命中：该点放大（bottom=2）+ 影子预览。
   // 沉降等待：CI 慢环境下 hover/渲染管线滞后会让判定落空
-  await page.mouse.move(anchorClient.x, anchorClient.y + 24);
+  await page.mouse.move(dotClient.x, dotClient.y);
   await page.waitForTimeout(250);
   const preDown = await lineProbe(page);
   console.log(
@@ -64,7 +67,6 @@ test('选中形状四点常显；hover 连接点放大出影子；拖点建线�
   });
   expect(line.s).not.toBeNull();
   expect(line.e).not.toBeNull();
-  void c;
 });
 
 test('点击连接点 = quick-add（连线 + 默认矩形自动创建）', async ({ page }) => {
@@ -80,7 +82,9 @@ test('点击连接点 = quick-add（连线 + 默认矩形自动创建）', async
   await page.waitForTimeout(200);
   console.log('[after-select]', JSON.stringify((await lineProbe(page)).selectedIds));
   const c = await page.evaluate(() => document.querySelector('canvas')!.getBoundingClientRect());
-  await page.mouse.move(450 + c.left, 346 + 24 + c.top); // 连接点（边中点外 24）
+  const bottom = (await lineProbe(page)).lineAnchors?.[2];
+  expect(bottom).toBeTruthy();
+  await page.mouse.move(bottom!.x + c.left, bottom!.y + c.top); // 底边外移连接点（探针世界坐标）
   await page.waitForTimeout(250);
   const atDot = await lineProbe(page);
   console.log(
