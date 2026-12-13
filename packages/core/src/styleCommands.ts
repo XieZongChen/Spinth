@@ -14,6 +14,19 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   if (ids.length === 0 || !ctx.viewport?.editable$.value) return;
   // 样式编辑不是连拍动作：智能等距记忆回到默认偏移
   ctx.duplicate?.reset();
+  // 恢复自动路由（docs/03-render-and-interaction/connectors-and-routing.md）：LINE ActionBar
+  // 把该动作挂在 lineType popover 的选项上（选项 id 复用 lineType 键 → 走本通道）。
+  // rerouteLine 自带同值守卫与 pinned:false 写；单事务 + 收口 = 一步撤销，不碰样式字段
+  if (patch.lineType === 'reroute-auto') {
+    const id = ids[0];
+    if (ids.length === 1 && id) {
+      ctx.engine!.transact(() => {
+        ctx.lineService?.rerouteLine(id);
+      });
+      ctx.history?.stopCapturing();
+    }
+    return;
+  }
   // 折叠 toggle（docs/04-widgets-and-diagrams/tree-diagrams.md）：文档写走 TreeService，不进通用
   // widget update（collapsed 是树内字段非 schema 字段；只读闸门沿用上方 editable）
   if (typeof patch.treeCollapsed === 'boolean') {

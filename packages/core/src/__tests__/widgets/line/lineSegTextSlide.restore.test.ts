@@ -113,3 +113,14 @@ describe('文字滑移微移 <4px 松手：文字回提交态 ratio', () => {
     expect(previewRatioCalls.at(-1)).toBe(0.5); // 显式拉回提交态
   });
 });
+
+describe('内部拐点命中（拐点拖拽与双击恢复自动路由共用单源）', () => {
+  it('8/scale 容差内命中最近内部拐点；端点与远端返回 -1', () => {
+    const { slide } = makeSlide();
+    // PTS 内部拐点 = (0,200)、(400,200)、(400,0)；scale = 1 → 容差 8
+    expect(slide.hitInternalCorner('L1', { x: 400, y: 200 })).toBe(2);
+    expect(slide.hitInternalCorner('L1', { x: 405, y: 203 })).toBe(2);
+    expect(slide.hitInternalCorner('L1', { x: 420, y: 200 })).toBe(-1);
+    expect(slide.hitInternalCorner('L1', { x: 0, y: 0 })).toBe(-1); // 端点不在内部拐点集合
+  });
+});

@@ -78,16 +78,15 @@ export class LineSegTextSlide extends Disposable {
   }
 
   /**
-   * 拐点抓取（G-11，handleGestureDown 端点之后胶囊之前）：
-   * 距内部拐点 ≤8/scale（拐点手柄 6px + 余量）；返回 true 消费手势。
+   * 内部拐点命中（拐点手柄 6px + 余量 → 8/scale）：拐点拖拽抓取与「双击拐点恢复
+   * 自动路由」共用同一容差单源。返回内部拐点索引，-1 = 未命中（含非 ELBOWED）。
    */
-  maybeCornerDragGrab(id: string, world: { x: number; y: number }): boolean {
+  hitInternalCorner(id: string, world: { x: number; y: number }): number {
     const vm = this.vmEngine.getVmById(id) as LineVm | undefined;
-    if (!vm || (vm.state.lineType ?? 'ELBOWED') !== 'ELBOWED') return false;
+    if (!vm || (vm.state.lineType ?? 'ELBOWED') !== 'ELBOWED') return -1;
     const pts = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
-    if (pts.length < 3) return false; // 两点线无内部拐点
-    const scale = this.viewport.vpScale$.value || 1;
-    const grab = 8 / scale;
+    if (pts.length < 3) return -1; // 两点线无内部拐点
+    const grab = 8 / (this.viewport.vpScale$.value || 1);
     let bestIndex = -1;
     let bestD = Infinity;
     for (let i = 1; i < pts.length - 1; i++) {
@@ -97,7 +96,19 @@ export class LineSegTextSlide extends Disposable {
         bestIndex = i;
       }
     }
+    return bestIndex;
+  }
+
+  /**
+   * 拐点抓取（G-11，handleGestureDown 端点之后胶囊之前）：命中内部拐点 → 建拖拽会话，
+   * 返回 true 消费手势。
+   */
+  maybeCornerDragGrab(id: string, world: { x: number; y: number }): boolean {
+    const vm = this.vmEngine.getVmById(id) as LineVm | undefined;
+    if (!vm) return false;
+    const bestIndex = this.hitInternalCorner(id, world);
     if (bestIndex < 0) return false;
+    const pts = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
     this.cornerDrag = {
       id,
       cornerIndex: bestIndex,

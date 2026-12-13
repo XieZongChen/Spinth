@@ -251,6 +251,8 @@ export class LineService extends Disposable {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     for (const vm of this.vmEngine.getVmByPoint({ x: world.x, y: world.y } as Point)) {
       if (vm.type === 'LINE') {
+        // 双击内部拐点 = 恢复自动路由（手滑 pinned 的唯一反悔入口）：优先于文字/标签
+        if (this.tryRestoreAutoRoute(vm.id, world)) return;
         // 两端标签优先于中部文字：命中标签盒进 plain 对应端，否则沿用 html 中部
         const end = (vm as LineVm).hitTestEndLabel(world as Point);
         if (end && this.enterEndLabelEdit(vm.id, end)) return;
@@ -259,6 +261,25 @@ export class LineService extends Disposable {
       }
     }
   };
+
+  /** 双击内部拐点恢复自动路由（docs/03-render-and-interaction/connectors-and-routing.md）：
+   *  只认「单选该线 ∧ ELBOWED ∧ pinned ∧ 命中内部拐点」——同事务重路由（rerouteLine
+   *  自带同值守卫与 pinned:false）并结撤销项，随后刷新手柄；不打开文字编辑器 */
+  private tryRestoreAutoRoute(id: string, world: { x: number; y: number }): boolean {
+    const selected = this.selector.selected$.value;
+    if (selected.length !== 1 || selected[0] !== id) return false;
+    const model = this.engine.getModelById(id);
+    if (!model) return false;
+    const data = model.toJSON() as unknown as ILineAnchorData;
+    if (data.lineType !== 'ELBOWED' || !data.pinned) return false;
+    if ((this.segTextSlide?.hitInternalCorner(id, world) ?? -1) < 0) return false;
+    this.engine.transact(() => {
+      this.rerouteLine(id);
+    });
+    this.history.stopCapturing();
+    this.overlay?.refreshHandles([id]);
+    return true;
+  }
 
   /** dev 探针：悬停点/幽灵/手柄/镂空一次取齐（debugSnapshot 只调一次） */
   getDebugState(): {

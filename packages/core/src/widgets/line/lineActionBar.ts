@@ -19,6 +19,24 @@ export const LINE_TEXT_OPTIONS: IActionBarOption[] = [
   { id: 'end-label', label: '终点标签', icon: 'text', action: true },
 ];
 
+/** 恢复自动路由（手滑后的反悔入口）：选项 id 复用 lineType 键 → 经 updateSelectedStyle
+ * 通道由 styleCommands 分流到 LineService.rerouteLine（不写样式字段） */
+const REROUTE_AUTO_OPTION: IActionBarOption = {
+  id: 'reroute-auto',
+  label: '恢复自动路由',
+  icon: 'connector',
+  action: true,
+};
+
+/** 只有「ELBOWED ∧ pinned ∧ 至少一端锚定」才有可恢复的自动路由 */
+function canRestoreAutoRoute(data: Record<string, unknown>): boolean {
+  return (
+    (data.lineType ?? 'STRAIGHT') === 'ELBOWED' &&
+    data.pinned === true &&
+    (Boolean(data.startNodeId) || Boolean(data.endNodeId))
+  );
+}
+
 export function lineActionBarItems(data: Record<string, unknown>): IActionBarItem[] {
   return [
     {
@@ -27,7 +45,10 @@ export function lineActionBarItems(data: Record<string, unknown>): IActionBarIte
       kind: 'popover',
       label: '线型',
       value: String(data.lineType ?? 'STRAIGHT'),
-      options: LINE_TYPE_OPTIONS,
+      // 工具坞共享的 LINE_TYPE_OPTIONS 不动：只有 ActionBar 的 pinned 折线多一个动作项
+      options: canRestoreAutoRoute(data)
+        ? [...LINE_TYPE_OPTIONS, REROUTE_AUTO_OPTION]
+        : LINE_TYPE_OPTIONS,
     },
     {
       id: 'strokeWidth',
