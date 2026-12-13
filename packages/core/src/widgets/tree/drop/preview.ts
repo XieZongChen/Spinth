@@ -1,8 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
 import type { IRect } from '../../../common/geometry';
 import { markRender } from '../../../common/render';
-import { rootStartX, rootT } from './../connector/mind';
-import { orthogonalPath } from './../connector/orthogonal';
+import type { IConnectorCmd } from '../connector/types';
+import { executeConnectorCmds } from '../vm/treeDrawer';
 import { ORG_LEVEL_GAP, ORG_SIBLING_GAP } from './../layout/org';
 
 /**
@@ -92,121 +92,18 @@ export class TreeDropPreview {
     optionLayer.addChild(this.g);
   }
 
-  /** 画预置块 + 预连线（dest/block 均为世界坐标；竖向/正交与实物同向） */
-  show(opts: {
-    block: IRect;
-    dest: IRect;
-    isRoot: boolean;
-    direction: 'left' | 'right';
-    vertical?: boolean;
-    /** org 正交总线预连线（specs §6.5：与实物同参数） */
-    org?: boolean;
-  }): void {
-    const { block, dest, isRoot, direction } = opts;
+  /** 画预置块 + 预连线（cmds 由 kind.connector(orientation) 生成，预览与实物单源） */
+  show(opts: { block: IRect; cmds: IConnectorCmd[] }): void {
+    const { block, cmds } = opts;
     this.lastBlock = { ...block };
-    const left = direction === 'left';
     const g = this.g;
     g.clear();
     g.roundRect(block.x, block.y, block.width, block.height, FAKE_NODE_RADIUS).fill({
       color: FAKE_COLOR,
       alpha: 0.9,
     });
-
-    if (opts.org) {
-      this.drawLinkOrg(block, dest);
-      return;
-    }
-    if (opts.vertical) {
-      this.drawLinkVertical(block, dest, isRoot, left);
-      return;
-    }
-
-    const midY = block.y + block.height / 2;
-    const destMidY = dest.y + dest.height / 2;
-    if (isRoot) {
-      // 根连线：与实物同参数的三次贝塞尔（t 与 calculateAwesomeParamT 同源）
-      const startX = rootStartX(
-        dest.x + dest.width / 2,
-        dest.width,
-        rootT(Math.abs(midY - destMidY), left),
-      );
-      const endX = left ? block.x + block.width : block.x;
-      const cpX = startX + (endX - startX) * 0.2;
-      g.moveTo(startX, destMidY)
-        .quadraticCurveTo(cpX, midY, endX, midY)
-        .stroke({ width: LINK_WIDTH, color: FAKE_COLOR, alpha: 0.6 });
-      markRender();
-      return;
-    }
-
-    // 普通节点：与实物折线同走向（父边 → 聚合线 → 子边中点）
-    const startX = left ? dest.x : dest.x + dest.width;
-    const endX = left ? block.x + block.width : block.x;
-    const midX = left ? dest.x - 24 : dest.x + dest.width + 24; // NODE_LINE_AGGREGATED
-    g.moveTo(startX, destMidY)
-      .lineTo(midX, destMidY)
-      .lineTo(midX, midY)
-      .lineTo(endX, midY)
-      .stroke({ width: LINK_WIDTH, color: FAKE_COLOR, alpha: 0.6 });
-    markRender();
-  }
-
-  /** org 正交预连线（specs §6.5 与实物同参数：父底中心 → midY → 子 x → 块顶） */
-  private drawLinkOrg(block: IRect, dest: IRect): void {
-    const g = this.g;
-    const px = dest.x + dest.width / 2;
-    const pb = dest.y + dest.height;
-    const cx = block.x + block.width / 2;
-    const ct = block.y;
-    const midY = pb + (ct - pb) / 2;
-    const cmds = orthogonalPath([
-      { x: px, y: pb },
-      { x: px, y: midY },
-      { x: cx, y: midY },
-      { x: cx, y: ct },
-    ]);
-    let started = false;
-    for (const cmd of cmds) {
-      if (cmd.op === 'moveTo') {
-        g.moveTo(cmd.x, cmd.y);
-        started = true;
-      } else if (cmd.op === 'lineTo' && started) g.lineTo(cmd.x, cmd.y);
-      // 圆角拐角（审查返工 P1-11：此前忽略 arc——预连线与实物圆角不一致）
-      else if (cmd.op === 'arc' && started)
-        g.arc(cmd.cx, cmd.cy, cmd.r, cmd.start, cmd.end, cmd.ccw);
-    }
+    executeConnectorCmds(g, cmds);
     g.stroke({ width: LINK_WIDTH, color: FAKE_COLOR, alpha: 0.6 });
-    markRender();
-  }
-
-  /** 竖向预连线（specs §6.5）：根 = t 按水平距的贝塞尔（垂直出）；普通 = 垂直出 →
-   *  水平干（聚合线 ±24）→ 子上/下边中点——与实物连线同向 */
-  private drawLinkVertical(block: IRect, dest: IRect, isRoot: boolean, up: boolean): void {
-    const g = this.g;
-    const midX = block.x + block.width / 2;
-    const destMidX = dest.x + dest.width / 2;
-    if (isRoot) {
-      const startY = rootStartX(
-        dest.y + dest.height / 2,
-        dest.height,
-        rootT(Math.abs(midX - destMidX), up),
-      );
-      const endY = up ? block.y + block.height : block.y;
-      const cpY = startY + (endY - startY) * 0.2;
-      g.moveTo(destMidX, startY)
-        .quadraticCurveTo(midX, cpY, midX, endY)
-        .stroke({ width: LINK_WIDTH, color: FAKE_COLOR, alpha: 0.6 });
-      markRender();
-      return;
-    }
-    const startY = up ? dest.y : dest.y + dest.height;
-    const endY = up ? block.y + block.height : block.y;
-    const midY = up ? dest.y - 24 : dest.y + dest.height + 24; // NODE_LINE_AGGREGATED
-    g.moveTo(destMidX, startY)
-      .lineTo(destMidX, midY)
-      .lineTo(midX, midY)
-      .lineTo(midX, endY)
-      .stroke({ width: LINK_WIDTH, color: FAKE_COLOR, alpha: 0.6 });
     markRender();
   }
 

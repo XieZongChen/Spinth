@@ -245,7 +245,14 @@ export class TreeDragController extends Disposable {
         });
 
     if (!this.dropPreview) this.dropPreview = new TreeDropPreview(this.viewport.optionLayer);
-    this.dropPreview.show({ block, dest: worldDest, isRoot, direction, vertical, org: isOrg });
+    const cmds = model.kind.connector(vm.orientation).path({
+      parent: worldDest,
+      child: block,
+      side: isOrg ? null : direction,
+      depth: isRoot ? 1 : 2,
+      lineColor: '',
+    });
+    this.dropPreview.show({ block, cmds });
   }
 
   /** 松手：拖动且命中 → move；拖动未命中 → 拖出成新图；**未拖动（单击）= 焦点
