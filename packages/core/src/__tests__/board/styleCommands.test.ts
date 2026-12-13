@@ -278,3 +278,39 @@ describe('updateSelectedStyle：头部样式切换的事务内重算（docs/04-w
     expect(calls).toEqual(['update:L1@1', 'head:L1:undefined@1', 'update:L2@1']);
   });
 });
+
+describe('updateSelectedStyle：形状类型切换的收口延后（重路由同一步撤销）', () => {
+  function makeShapeHost() {
+    const update = vi.fn();
+    const stopCapturing = vi.fn();
+    const host = {
+      selector: { selected$: { value: ['s1'] } },
+      viewport: { editable$: { value: true } },
+      engine: {
+        getModelById: () => ({
+          toJSON: () => ({ shapeType: 'rect' }),
+          update,
+          updateRect: vi.fn(),
+        }),
+        transact: (fn: () => void) => fn(),
+      },
+      history: { stopCapturing },
+    } as unknown as IBoardCommandHost;
+    return { host, update, stopCapturing };
+  }
+
+  it('shapeType：同步写字段，stopCapturing 延后一拍（VM state 重路由并入同一捕获窗）', async () => {
+    const { host, update, stopCapturing } = makeShapeHost();
+    updateSelectedStyle(host, { shapeType: 'diamond' });
+    expect(update.mock.calls[0]![0]).toEqual({ shapeType: 'diamond' });
+    expect(stopCapturing).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(stopCapturing).toHaveBeenCalledTimes(1);
+  });
+
+  it('非形状键：仍同步收口（既有一步撤销语义不变）', () => {
+    const { host, stopCapturing } = makeShapeHost();
+    updateSelectedStyle(host, { color: '#2563eb' });
+    expect(stopCapturing).toHaveBeenCalledTimes(1);
+  });
+});

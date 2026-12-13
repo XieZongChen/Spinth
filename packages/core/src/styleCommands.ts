@@ -150,5 +150,13 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
       ctx.textService?.reflowHeight(id);
     }
   }
+  // 形状类型切换（docs/04-widgets-and-diagrams/flowchart.md §3）：轮廓锚点随型变化，锚定线
+  // 端点要重算。VM state 是微任务合批（先于这里入队），本相 eager 重路由仍读到旧
+  // shapeType——把收口延后一拍（quick-add 同款先例），让 assemblyCore 的 state-diff
+  // 重路由写入并入同一步撤销。
+  if (patch2.shapeType !== undefined) {
+    queueMicrotask(() => ctx.history?.stopCapturing());
+    return;
+  }
   ctx.history?.stopCapturing();
 }

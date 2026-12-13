@@ -89,7 +89,10 @@ export function assembleCore(sdk: BoardSDK): void {
       // undo·redo 落回 ELBOWED 同样带 lineType diff，重路由会覆盖恢复出的历史
       // 路由并清空重做栈。由 updateSelectedStyle 在切型事务内同步触发
       if (vm.type === 'LINE') return;
-      const geomChanged = ['x', 'y', 'width', 'height', 'rotation'].some((k) => k in diff);
+      // shapeType 也改变轮廓锚点（菱形/胶囊等）——纳入重路由触发集
+      const geomChanged = ['x', 'y', 'width', 'height', 'rotation', 'shapeType'].some(
+        (k) => k in diff,
+      );
       if (geomChanged) {
         // 本件几何变化后要重路由的锚定宿主（docs/04-widgets-and-diagrams/sequence-diagram.md 探针，缺省 =
         // 自身）。激活条（含 undo/redo 恢复出来的）→ 绑定的生命线：此时急切路径已把
