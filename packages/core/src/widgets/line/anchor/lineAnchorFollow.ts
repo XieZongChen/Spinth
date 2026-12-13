@@ -1,41 +1,24 @@
 import { Disposable } from '../../../base/disposable';
-import { rotatedRectBounds, type IHostGeom, type IRect } from '../../../common/geometry';
+import { type IHostGeom, type IRect } from '../../../common/geometry';
 import type { IDataEngineService, ISelectorService, IVmEngineService } from '../../../types';
-import {
-  anchorOf,
-  quantizeJoin,
-  r2,
-  routePinnedElbow,
-  type IPt,
-  type JoinDir,
-} from '../route/lineMath';
-import { routeAnchoredElbow } from '../route/lineRoute';
-import { toPoints } from '../route/linePath';
 import type { LineVm } from '../lineVm';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import { routeObstacleRect } from '../route/lineFollowPolicy';
 import {
   collectLineDatas,
   computeSelfLoopSpans,
   type ISelfLoopSpans,
 } from '../route/lineSelfLoopSpan';
+import {
+  computeLineRoute,
+  computeObstacleRoute,
+  type ILineRouteDeps,
+  type ILineRouteOutcome,
+} from './lineRouteSolver';
 
 /** points 内容级同值判定（reattach 幂等守卫） */
 function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boolean {
   return a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
-}
-
-/** 单线重算结果：points 之外还要带回「是否放弃 pinned 保形」与「宿主方位反转后的 join」 */
-interface IRouteOutcome {
-  points: Array<[number, number]>;
-  /** true = 本次落库同时复位 pinned（保形失败回退自动路由 / 切回折线）；预览期只换视觉 */
-  unpin: boolean;
-  /** 对向锚边方位反转 → 落库期同写 startJoin/endJoin；预览期只在内存用 */
-  joins: { startJoin: JoinDir; endJoin: JoinDir } | null;
-}
-
-/** 落库/预览同口径：浮点噪声不落库 */
-function toR2Points(pts: readonly IPt[]): Array<[number, number]> {
-  return pts.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
 }
 
 /**
@@ -43,6 +26,8 @@ function toR2Points(pts: readonly IPt[]): Array<[number, number]> {
  * 「模型 → 路由」域——锚定节点变化时线的重算（写模型 reattach / 切型重路由
  * rerouteLine）、拖拽预览期视觉跟随（previewFollow 零模型写）、锚定形状被删
  * 的解绑（unbindFrom）。无手势会话状态，依赖全注入，无 host 回调。
+ * 单线路由的计算本体在 lineRouteSolver（pinned 保形 / 自动路由 / 翻面 / 被动避障），
+ * 本类只负责编排：何时重算、写不写模型、探针与撤销收口。
  */
 
 export class LineAnchorFollow extends Disposable {
@@ -55,12 +40,22 @@ export class LineAnchorFollow extends Disposable {
    *  只允许存在于 dev 入口，生产产物零残留（check-debug-bundle 扫描） */
   private recentObstacles: IRect[] | null = null;
 
+  /** 单线重算的显式依赖面（构造后固定） */
+  private readonly routeDeps: ILineRouteDeps;
+
   constructor(
     private readonly engine: IDataEngineService,
     private readonly vmEngine: IVmEngineService,
     private readonly selector: ISelectorService,
   ) {
     super();
+    this.routeDeps = {
+      engine: this.engine,
+      vmEngine: this.vmEngine,
+      onObstacles: (obstacles) => {
+        this.recentObstacles = obstacles.map((r) => ({ ...r }));
+      },
+    };
   }
 
   get previewFollowDebug(): Array<[number, number]> | null {
@@ -100,21 +95,28 @@ export class LineAnchorFollow extends Disposable {
   }
 
   /** 节点移动时重算关联线（由组合根在 vm onStateChanged$ 上调用）。
-   *  宿主几何 = IHostGeom（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——旋转宿主锚点随边中点转） */
+   *  宿主几何 = IHostGeom（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——旋转宿主锚点随边中点转）。
+   *  被移动件不是本线端点时按第三方障碍做被动避障重算（挡进/让开避障查询盒）。 */
   reattach(nodeId: string, geom: IHostGeom): void {
     // 同边多线已改单点引出（B）；这里只算自环嵌套档
     const loops = this.selfLoopSpans();
+    const movingVm = this.vmEngine.getVmById(nodeId);
+    const movingRect = movingVm ? routeObstacleRect(movingVm, geom) : null;
     for (const vm of this.vmEngine.getAllVms()) {
       if (vm.type !== 'LINE') continue;
       const model = this.engine.getModelById(vm.id);
       if (!model) continue;
       const data = model.toJSON() as unknown as ILineAnchorData;
-      const outcome = this.routeLinePoints(
-        data,
-        data.startNodeId === nodeId ? geom : null,
-        data.endNodeId === nodeId ? geom : null,
-        loops,
-      );
+      const involved = data.startNodeId === nodeId || data.endNodeId === nodeId;
+      const outcome = involved
+        ? computeLineRoute(
+            this.routeDeps,
+            data,
+            data.startNodeId === nodeId ? geom : null,
+            data.endNodeId === nodeId ? geom : null,
+            loops,
+          )
+        : computeObstacleRoute(this.routeDeps, data, movingRect ? [movingRect] : [], loops);
       // points 同值跳过（内容级——数组引用永不相等，Object.is 跳过失效）：
       // 几何命令（对齐/分布）在事务后急切 reattach，onStateChanged$ 微任务相
       // 会以相同输入重入——不拦会写出幻影事务（视觉无变化却多吃一步 undo）
@@ -142,7 +144,7 @@ export class LineAnchorFollow extends Disposable {
       const endGeom = data.endNodeId
         ? (this.vmEngine.getVmById(data.endNodeId)?.getHostGeom() ?? null)
         : null;
-      const outcome = this.routeLinePoints(data, startGeom, endGeom, loops);
+      const outcome = computeLineRoute(this.routeDeps, data, startGeom, endGeom, loops);
       if (outcome) this.writeOutcome(model, data, outcome);
     }
   }
@@ -163,7 +165,8 @@ export class LineAnchorFollow extends Disposable {
     if (!data.startNodeId && !data.endNodeId) return;
     const geomOf = (nodeId: string | null): IHostGeom | null =>
       nodeId ? (this.vmEngine.getVmById(nodeId)?.getHostGeom() ?? null) : null;
-    const outcome = this.routeLinePoints(
+    const outcome = computeLineRoute(
+      this.routeDeps,
       data,
       geomOf(data.startNodeId),
       geomOf(data.endNodeId),
@@ -197,6 +200,13 @@ export class LineAnchorFollow extends Disposable {
       }
     }
     this.previewFollowLast = null;
+    // 被动避障候选：移动中的实体障碍（当帧 AABB 取预览几何——索引格仍是旧位置）
+    const movingObstacles: IRect[] = [];
+    for (const id of moving) {
+      const vm = this.vmEngine.getVmById(id);
+      const rect = vm ? routeObstacleRect(vm, vm.getHostGeom()) : null;
+      if (rect) movingObstacles.push(rect);
+    }
     const loops = this.selfLoopSpans();
     for (const lvm of this.vmEngine.getAllVms()) {
       if (lvm.type !== 'LINE') continue;
@@ -205,143 +215,41 @@ export class LineAnchorFollow extends Disposable {
       const data = model.toJSON() as unknown as ILineAnchorData;
       const startMoving = !!data.startNodeId && moving.has(data.startNodeId);
       const endMoving = !!data.endNodeId && moving.has(data.endNodeId);
-      if (!startMoving && !endMoving) continue;
-      const startGeom = startMoving
-        ? (this.vmEngine.getVmById(data.startNodeId!)?.getHostGeom() ?? null)
-        : null;
-      const endGeom = endMoving
-        ? (this.vmEngine.getVmById(data.endNodeId!)?.getHostGeom() ?? null)
-        : null;
-      const outcome = this.routeLinePoints(data, startGeom, endGeom, loops);
-      if (outcome) {
-        (lvm as LineVm).previewRoute(outcome.points.map((p) => ({ x: p[0], y: p[1] })));
-        this.previewFollowLast = outcome.points; // 探针：最后一帧预览路由（E2E 断言拖动中跟随）
+      let outcome: ILineRouteOutcome | null;
+      if (!startMoving && !endMoving) {
+        // 被动避障：移动件不是端点，但挡进避障查询盒 → 绕行候选随之变
+        outcome = computeObstacleRoute(this.routeDeps, data, movingObstacles, loops);
+        if (!outcome) continue;
+      } else {
+        const startGeom = startMoving
+          ? (this.vmEngine.getVmById(data.startNodeId!)?.getHostGeom() ?? null)
+          : null;
+        const endGeom = endMoving
+          ? (this.vmEngine.getVmById(data.endNodeId!)?.getHostGeom() ?? null)
+          : null;
+        outcome = computeLineRoute(this.routeDeps, data, startGeom, endGeom, loops);
+        if (!outcome) continue;
       }
+      (lvm as LineVm).previewRoute(outcome.points.map((p) => ({ x: p[0], y: p[1] })));
+      this.previewFollowLast = outcome.points; // 探针：最后一帧预览路由（E2E 断言拖动中跟随）
     }
   };
 
   /**
-   * 按两端锚定状态重算折线（reattach 写模型 / previewFollow 走视觉的共用核心）。
-   * startGeom/endGeom 传 null = 该端不重锚（保持现点）；避让节点用世界 AABB
-   * （rotatedRectBounds——旋转宿主保守外接，docs/03-render-and-interaction/selection-and-transform.md 降级口径）。未锚定返回 null。
-   */
-  /** 端点锚点单源：vm.getAnchorPoint（ShapeVm 覆写为轮廓交点，G-04；预览感知）
-   *  ——vm 缺失（桩/极端时序）回退 bbox anchorOf(geom)，t 缺省 0.5 = 边中点
-   *  （docs/04-widgets-and-diagrams/flowchart.md 第 3 层：不再直接调 anchorOf） */
-  private anchorOfNode(
-    nodeId: string | null,
-    geom: IHostGeom | null,
-    join: JoinDir | null,
-    t: number,
-  ): IPt | null {
-    if (!join) return null;
-    if (!geom) return null;
-    const vm = nodeId ? this.vmEngine.getVmById(nodeId) : null;
-    if (vm) return vm.getAnchorPoint(join, t, geom ?? undefined);
-    return anchorOf(geom.rect, join, geom.rotation, t);
-  }
-
-  /**
    * 同边自环嵌套档（docs/04-widgets-and-diagrams/flowchart.md）——算法本体在
-   * lineSelfLoopSpan（§23 <400 铁律；纯函数域供绘制/端点预览共享同源分配，
-   * 预览不传自环档会出现「拖拽中内环、松手跳外环」）。同边多线
-   * 自动错开已取消（决策 B：默认 0.5 单点，显式 port 手动分开）。
+   * lineSelfLoopSpan（纯函数域供绘制/端点预览共享同源分配，预览不传自环档会出现
+   * 「拖拽中内环、松手跳外环」）。同边多线自动错开已取消（决策 B：默认 0.5 单点，
+   * 显式 port 手动分开）。
    */
   private selfLoopSpans(): ISelfLoopSpans {
     return computeSelfLoopSpans(collectLineDatas(this.engine, this.vmEngine));
-  }
-
-  private routeLinePoints(
-    data: ILineAnchorData & { id: string },
-    startGeom: IHostGeom | null,
-    endGeom: IHostGeom | null,
-    loops: ISelfLoopSpans,
-  ): IRouteOutcome | null {
-    if (!startGeom && !endGeom) return null;
-    // 有效沿边参数：显式 port 优先；缺省 0.5（单点引出， B）
-    const startT = data.startPort ?? 0.5;
-    const endT = data.endPort ?? 0.5;
-    const pts = toPoints(data.points);
-
-    if (data.lineType !== 'ELBOWED') {
-      // STRAIGHT：只替换锚定端点（既有语义；θ 感知——锚点随边旋转）
-      if (startGeom && data.startJoin) {
-        const a = this.anchorOfNode(data.startNodeId, startGeom, data.startJoin, startT);
-        if (a) pts[0] = { x: a.x, y: a.y };
-      }
-      if (endGeom && data.endJoin) {
-        const b = this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT);
-        if (b) pts[pts.length - 1] = { x: b.x, y: b.y };
-      }
-      return { points: toR2Points(pts), unpin: false, joins: null };
-    }
-
-    // 两端几何：被跟随端用传入的预览/落库几何，另一端回退到 vm 当前值
-    // （join 量化、避让、pinned 穿模判定都要两侧矩形）
-    const resolveGeom = (id: string | null, fallback: IHostGeom | null): IHostGeom | null =>
-      fallback ?? (id ? (this.vmEngine.getVmById(id)?.getHostGeom() ?? null) : null);
-    const startGeomR = resolveGeom(data.startNodeId, startGeom);
-    const endGeomR = resolveGeom(data.endNodeId, endGeom);
-    // 锚点只对被跟随端重贴（另一端的旧点已是它的当前锚点），与既有跟随口径一致
-    const startAnchor = this.anchorOfNode(data.startNodeId, startGeom, data.startJoin, startT);
-    const endAnchor = this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT);
-
-    if (data.pinned) {
-      // 用户手滑段锁定（waypoint，docs/03-render-and-interaction/connectors-and-routing.md）：
-      // 正交保形——两端重贴锚点、用户手滑的中间通道坐标逐字节不动；保形前提被
-      // 破坏（首末段反向刺入 / 进入段过短 / 穿模 / 原点列含斜段）则落回自动路由，
-      // 由调用方在同一 update 里写 pinned:false（预览期只换视觉）
-      const pinned = routePinnedElbow({
-        pts,
-        startAnchor,
-        endAnchor,
-        startJoin:
-          data.startJoin && startGeomR
-            ? quantizeJoin(data.startJoin, startGeomR.rotation)
-            : data.startJoin,
-        endJoin:
-          data.endJoin && endGeomR ? quantizeJoin(data.endJoin, endGeomR.rotation) : data.endJoin,
-        startNode: this.pinnedBarrier(data.startNodeId, startGeomR),
-        endNode: this.pinnedBarrier(data.endNodeId, endGeomR),
-      });
-      if (!pinned.unpin) return { points: toR2Points(pinned.points), unpin: false, joins: null };
-    }
-
-    // ELBOWED：全路径重路由（两端锚点 + 两端节点避让——避让用世界 AABB）
-    const startPoint = startAnchor ?? pts[0]!;
-    const endPoint = endAnchor ?? pts[pts.length - 1]!;
-    const route = routeAnchoredElbow({
-      vmEngine: this.vmEngine,
-      start: startPoint,
-      startNodeId: data.startNodeId,
-      startJoin: data.startJoin,
-      startGeom: startGeomR,
-      end: endPoint,
-      endNodeId: data.endNodeId,
-      endJoin: data.endJoin,
-      endGeom: endGeomR,
-      selfLoopSpan: () => loops.selfLoopSpan.get(data.id),
-      onObstacles: (obstacles) => {
-        this.recentObstacles = obstacles.map((r) => ({ ...r }));
-      },
-    });
-    return { points: toR2Points(route), unpin: data.pinned, joins: null };
-  }
-
-  /** pinned 穿模判定的宿主屏障矩形：声明 isRouteObstacle() === false 的件（轴宿主 /
-   *  无填充标注）包围盒不是实体，自消息环本就绕轴走——不参与判穿模 */
-  private pinnedBarrier(nodeId: string | null, geom: IHostGeom | null): IRect | null {
-    if (!geom) return null;
-    const vm = nodeId ? this.vmEngine.getVmById(nodeId) : null;
-    if (vm?.isRouteObstacle?.() === false) return null;
-    return rotatedRectBounds(geom.rect, geom.rotation);
   }
 
   /** 单次 update 落库重算结果（points / pinned 复位 / join 翻面 同写；同值零写） */
   private writeOutcome(
     model: { update(patch: never): void },
     data: ILineAnchorData,
-    outcome: IRouteOutcome,
+    outcome: ILineRouteOutcome,
   ): void {
     const patch: Record<string, unknown> = {};
     if (!samePoints(data.points, outcome.points)) patch.points = outcome.points;
@@ -361,7 +269,7 @@ export class LineAnchorFollow extends Disposable {
    * 由 updateSelectedStyle 在切型事务内同步调用（并入同一步撤销）；不走 vm 的
    * lineType diff——微任务相写入晚于 stopCapturing，且 undo·redo 落回 ELBOWED
    * 时会覆盖恢复出的历史路由。写回 points 不含 lineType，天然收敛。
-   * 路由走 routeLinePoints 单源（自环 / 嵌套跨度 / 避障与锚定跟随一致），带
+   * 路由走 computeLineRoute 单源（自环 / 嵌套跨度 / 避障与锚定跟随一致），带
    * 同值守卫。
    */
   rerouteLine(id: string): void {
@@ -377,10 +285,11 @@ export class LineAnchorFollow extends Disposable {
     const endGeom = data.endNodeId
       ? (this.vmEngine.getVmById(data.endNodeId)?.getHostGeom() ?? null)
       : null;
-    // 路由与锚定跟随同源（routeLinePoints）：自环分支与同边多自环嵌套跨度一并
-    // 生效。此前这里直接调 routeElbow——同边自环两端锚点重合，被压成两个重合点。
-    // 按 pinned:false 计算：切回 ELBOWED = 自动路由接管（docs/03-render-and-interaction/connectors-and-routing.md）
-    const outcome = this.routeLinePoints(
+    // 路由与锚定跟随同源（computeLineRoute）：自环分支与同边多自环嵌套跨度一并
+    // 生效。按 pinned:false 计算：切回 ELBOWED = 自动路由接管
+    // （docs/03-render-and-interaction/connectors-and-routing.md）
+    const outcome = computeLineRoute(
+      this.routeDeps,
       { ...data, pinned: false },
       startGeom,
       endGeom,

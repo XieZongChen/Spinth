@@ -9,6 +9,7 @@
  * - lineGeometry：锚点/命中/裁剪/长度/段几何（最底层）
  * - lineRoute：走廊/绕行/贴边/拐点整理/pinKeepMiddle（历史导出，锚定跟随改走 linePinnedRoute）
  * - linePinnedRoute：pinned 正交保形（用户手滑通道保真 + 越界/穿模回退判据）
+ * - lineJoinFlip：对向锚边在宿主方位反转时的翻面判定
  * - linePath：视图语义路径/端点收缩/曲线/ratio 定位/镂空与虚线切分
  * - lineHandles：主段/胶囊/落位槽位/外移点/段滑移
  */
@@ -40,6 +41,7 @@ export type { ISegmentGeom } from './lineGeometry';
 
 export {
   collectRouteObstacles,
+  OBSTACLE_PAD,
   routeSelfLoop,
   mergeCollinear,
   absorbTinyJogs,
@@ -52,6 +54,8 @@ export type { IRouteElbowOptions } from './lineRoute';
 
 export { routePinnedElbow } from './linePinnedRoute';
 export type { IPinnedRouteInput, IPinnedRouteResult } from './linePinnedRoute';
+
+export { flipOppositeJoins } from './lineJoinFlip';
 
 export {
   effectivePath,

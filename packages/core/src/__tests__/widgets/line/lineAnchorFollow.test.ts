@@ -1,6 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
+import { flipOppositeJoins } from '../../../widgets/line/route/lineMath';
 import {
   axisAnchorPoint,
   axisAnchorWithInset,
@@ -951,5 +952,258 @@ describe('LineAnchorFollow.previewFollow 容器级联拖拽（selector.previewId
       child.follow.previewFollow();
       expect(child.lineVm.previewRoute).toHaveBeenCalled();
     }
+  });
+});
+
+describe('LineAnchorFollow 对向锚边方位反转自动翻面', () => {
+  const rect = (x: number, y: number) => ({ rect: { x, y, width: 120, height: 80 }, rotation: 0 });
+  const bbox = (
+    g: { rect: { x: number; y: number; width: number; height: number } },
+    join: JoinDir,
+    t = 0.5,
+  ) => {
+    const { x, y, width: w, height: h } = g.rect;
+    return join === 'right'
+      ? { x: x + w, y: y + t * h }
+      : join === 'left'
+        ? { x, y: y + t * h }
+        : join === 'top'
+          ? { x: x + t * w, y }
+          : { x: x + t * w, y: y + h };
+  };
+
+  function make(over: { shapeType?: string; withPort?: boolean } = {}) {
+    const geoms = { N1: rect(400, 0), N2: rect(600, 200) };
+    const line = statefulLineModel({
+      id: 'L1',
+      lineType: 'ELBOWED',
+      pinned: false,
+      startNodeId: 'N1',
+      startJoin: 'right',
+      endNodeId: 'N2',
+      endJoin: 'left',
+      ...(over.withPort ? { startPort: 0.5 } : {}),
+      points: [
+        [520, 40],
+        [550, 40],
+        [550, 240],
+        [600, 240],
+      ],
+    });
+    const nodes = (['N1', 'N2'] as const).map((id) => ({
+      id,
+      type: 'SHAPE',
+      getHostGeom: () => geoms[id],
+      getAnchorPoint: (
+        join: JoinDir,
+        t = 0.5,
+        geom?: { rect: { x: number; y: number; width: number; height: number } },
+      ) => bbox(geom ?? geoms[id], join, t),
+    }));
+    const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
+    const byId: Record<string, unknown> = { L1: lineVm };
+    for (const n of nodes) byId[n.id] = n;
+    const follow = new LineAnchorFollow(
+      {
+        getModelById: (id: string) =>
+          id === 'L1'
+            ? line.model
+            : nodes.some((n) => n.id === id)
+              ? { toJSON: () => ({ id, type: 'SHAPE', shapeType: over.shapeType ?? 'rect' }) }
+              : undefined,
+      } as never,
+      {
+        getAllVms: () => [...nodes, lineVm],
+        getVmById: (id: string) => byId[id],
+        getVmsInRect: () => [],
+      } as never,
+      { selected$: new BehaviorSubject<string[]>(['N2']) } as never,
+    );
+    return { follow, line, lineVm, geoms };
+  }
+
+  it('终点宿主整体移到起点左侧：翻面为 left→right 并把新 join 与 points 同一次落库', () => {
+    const h = make();
+    h.geoms.N2 = rect(100, 200);
+    h.follow.reattach('N2', h.geoms.N2);
+    expect(h.line.calls).toEqual([
+      {
+        startJoin: 'left',
+        endJoin: 'right',
+        points: [
+          [400, 40],
+          [370, 40],
+          [370, 240],
+          [220, 240],
+        ],
+      },
+    ]);
+  });
+
+  it('菱形宿主 / 显式 port / pinned：不翻面（不写 join 键）', () => {
+    const diamond = make({ shapeType: 'diamond' });
+    diamond.geoms.N2 = rect(100, 200);
+    diamond.follow.reattach('N2', diamond.geoms.N2);
+    const diamondPatch = diamond.line.calls.at(-1)!;
+    expect(diamondPatch).not.toHaveProperty('startJoin');
+    expect(diamondPatch).not.toHaveProperty('endJoin');
+
+    const port = make({ withPort: true });
+    port.geoms.N2 = rect(100, 200);
+    port.follow.reattach('N2', port.geoms.N2);
+    expect(port.line.calls.at(-1)).not.toHaveProperty('startJoin');
+  });
+
+  it('翻转判定纯函数：纵向对向组合同理', () => {
+    const above = { x: 0, y: 0, width: 100, height: 60 };
+    const below = { x: 0, y: 300, width: 100, height: 60 };
+    // 方位已正确（起端底边朝向下方的终点）→ 不翻
+    expect(flipOppositeJoins(above, below, 'bottom', 'top')).toBeNull();
+    // 终点在起点下方却锚成 top→bottom → 翻成 bottom→top
+    expect(flipOppositeJoins(above, below, 'top', 'bottom')).toEqual({
+      startJoin: 'bottom',
+      endJoin: 'top',
+    });
+    // 未越过 NODE_MARGIN 的贴合不翻（走廊外扩正好 30）
+    expect(
+      flipOppositeJoins(
+        { x: 400, y: 0, width: 100, height: 60 },
+        { x: 300, y: 0, width: 100, height: 60 },
+        'right',
+        'left',
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('LineAnchorFollow 第三方障碍被动避障', () => {
+  const geomOf = (x: number, y: number) => ({
+    rect: { x, y, width: 120, height: 80 },
+    rotation: 0,
+  });
+  const moving = (x: number, y: number) => ({
+    rect: { x, y, width: 100, height: 100 },
+    rotation: 0,
+  });
+
+  function make(lineType = 'ELBOWED') {
+    const geoms: Record<string, ReturnType<typeof geomOf>> = {
+      N1: geomOf(0, 0),
+      N2: geomOf(400, 200),
+      M: moving(120, 80),
+    };
+    const line = statefulLineModel({
+      id: 'L1',
+      lineType,
+      pinned: false,
+      startNodeId: 'N1',
+      startJoin: 'right',
+      endNodeId: 'N2',
+      endJoin: 'left',
+      points: [
+        [120, 40],
+        [150, 40],
+        [150, 240],
+        [400, 240],
+      ],
+    });
+    const node = (id: string) => ({
+      id,
+      type: 'SHAPE',
+      getHostGeom: () => geoms[id]!,
+      getAnchorPoint: (
+        join: JoinDir,
+        t = 0.5,
+        geom?: { rect: { x: number; y: number; width: number; height: number } },
+      ) => {
+        const g = geom ?? geoms[id]!;
+        const { x, y, width: w, height: h } = g.rect;
+        return join === 'right'
+          ? { x: x + w, y: y + t * h }
+          : join === 'left'
+            ? { x, y: y + t * h }
+            : join === 'top'
+              ? { x: x + t * w, y }
+              : { x: x + t * w, y: y + h };
+      },
+    });
+    const nodes = ['N1', 'N2', 'M'].map(node);
+    const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
+    const byId: Record<string, unknown> = { L1: lineVm };
+    for (const n of nodes) byId[n.id] = n;
+    const follow = new LineAnchorFollow(
+      { getModelById: (id: string) => (id === 'L1' ? line.model : undefined) } as never,
+      {
+        getAllVms: () => [...nodes, lineVm],
+        getVmById: (id: string) => byId[id],
+        getVmsInRect: () => nodes, // 索引侧与当帧 AABB 一致（预览期真实索引是旧格，靠 extraObstacles 补）
+      } as never,
+      {
+        selected$: new BehaviorSubject<string[]>(['M']),
+        previewIds: ['M'] as readonly string[],
+      } as never,
+    );
+    return { follow, line, lineVm, geoms };
+  }
+
+  it('拖第三方节点挡进折线：绕行重算并落库（无 pin/join 副作用）', () => {
+    const h = make();
+    h.geoms.M = moving(120, 80);
+    h.follow.reattach('M', h.geoms.M);
+    expect(h.line.calls).toEqual([
+      {
+        points: [
+          [120, 40],
+          [370, 40],
+          [370, 240],
+          [400, 240],
+        ],
+      },
+    ]);
+  });
+
+  it('移开障碍：绕行形态（>2 点）照样重算 → 恢复直通', () => {
+    const h = make();
+    h.follow.reattach('M', h.geoms.M!); // 先挡进 → 落库绕行
+    h.geoms.M = moving(200, 600);
+    h.follow.reattach('M', h.geoms.M);
+    expect(h.line.calls.at(-1)).toEqual({
+      points: [
+        [120, 40],
+        [150, 40],
+        [150, 240],
+        [400, 240],
+      ],
+    });
+  });
+
+  it('直线形态（2 点）且移动件在查询盒外：零写入（STRAIGHT 线同样零写入）', () => {
+    const h = make();
+    h.line.store.data = {
+      ...h.line.store.data,
+      points: [
+        [120, 40],
+        [400, 240],
+      ],
+    } as never;
+    h.geoms.M = moving(200, 600);
+    h.follow.reattach('M', h.geoms.M);
+    expect(h.line.model.update).not.toHaveBeenCalled();
+    const straight = make('STRAIGHT');
+    straight.geoms.M = moving(120, 80);
+    straight.follow.reattach('M', straight.geoms.M);
+    expect(straight.line.model.update).not.toHaveBeenCalled();
+  });
+
+  it('预览期同样重算（previewRoute 换视觉，零模型写）', () => {
+    const h = make();
+    h.follow.previewFollow();
+    expect(h.lineVm.previewRoute).toHaveBeenCalledWith([
+      { x: 120, y: 40 },
+      { x: 370, y: 40 },
+      { x: 370, y: 240 },
+      { x: 400, y: 240 },
+    ]);
+    expect(h.line.model.update).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
-import type { IHostGeom, IRect } from '../../../common/geometry';
+import { rectsEqual, type IHostGeom, type IRect } from '../../../common/geometry';
 import type { IPt, JoinDir } from './lineMathTypes';
 import { JOIN_DIRS, pathLength, quantizeJoin, segmentIntersectsRect } from './lineGeometry';
 import { routeSelfLoop } from './lineRouteSelfLoop';
@@ -373,6 +373,9 @@ export interface IAnchoredElbowInput {
   selfLoopSpan?: () => number | undefined;
   /** 第三方避障收集后回调（供 LineAnchorFollow 写 recentObstacles 探针） */
   onObstacles?: (obstacles: IRect[]) => void;
+  /** 调用方已知的当帧第三方障碍：拖拽预览期空间索引格仍是旧位置，被拖动件的
+   *  AABB 要靠它补进避障集合（只参与穿模过滤）；同矩形去重后与收集结果合并 */
+  extraObstacles?: IRect[];
 }
 
 /**
@@ -421,6 +424,9 @@ export function routeAnchoredElbow(input: IAnchoredElbowInput): IPt[] {
     input.startNodeId,
     input.endNodeId,
   );
+  for (const extra of input.extraObstacles ?? []) {
+    if (!obstacles.some((r) => rectsEqual(r, extra))) obstacles.push(extra);
+  }
   input.onObstacles?.(obstacles);
   return routeElbow({
     start: input.start,
