@@ -16,9 +16,6 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
   const [query, setQuery] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement>(null);
-  const rootRef = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const cursorMode = useSpinthStore((s) => s.cursorMode);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const groups = useMemo(() => filterDiagramLibrary(query), [query]);
@@ -30,12 +27,11 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
 
   useDismissible({
     open,
-    containerRef: rootRef,
     shouldHandleEscape: () =>
       !isHostUiModalOpen() && !document.querySelector('[data-spinth-context-menu]'),
     onEscape: (e) => {
       e.preventDefault();
-      onCloseRef.current();
+      onClose();
     },
   });
 
@@ -62,7 +58,6 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
 
   return (
     <aside
-      ref={rootRef}
       id="spinth-diagram-library"
       data-spinth-diagram-library=""
       aria-label="图表库"

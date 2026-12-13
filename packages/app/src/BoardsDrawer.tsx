@@ -51,8 +51,6 @@ export function BoardsDrawer({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const renameIdRef = useRef(renameId);
   renameIdRef.current = renameId;
   const confirmIdRef = useRef(confirmId);
@@ -83,10 +81,8 @@ export function BoardsDrawer({
     };
   }, [open, currentDocId]);
 
-  const drawerRef = useRef<HTMLDivElement | null>(null);
   useDismissible({
     open,
-    containerRef: drawerRef,
     onEscape: (e) => {
       e.preventDefault();
       if (renameIdRef.current !== null) {
@@ -97,7 +93,7 @@ export function BoardsDrawer({
         setConfirmId(null);
         return;
       }
-      onCloseRef.current(true);
+      onClose(true);
     },
   });
 
@@ -143,7 +139,6 @@ export function BoardsDrawer({
 
   return (
     <div
-      ref={drawerRef}
       className="fixed inset-0 z-40 flex items-start justify-center bg-black/20 p-4 pt-16"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose(false);

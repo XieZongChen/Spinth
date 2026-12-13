@@ -81,13 +81,11 @@ function groupsOf(all: IShortcutDef[]): Group[] {
  *  唯一事实源 DEFAULT_SHORTCUTS + 两个 UI 壳层键；模态期间快捷键闸门全静默。 */
 export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
   useDismissible({
     open: true,
-    containerRef: panelRef,
     onEscape: (e) => {
       e.preventDefault();
       onClose();
@@ -107,7 +105,6 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   const groups = groupsOf([...visibleShortcuts(), ...UI_SHORTCUTS]);
   return (
     <div
-      ref={panelRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();

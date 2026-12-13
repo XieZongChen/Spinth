@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useDismissible } from '../a11y/useDismissible';
 import type { IBpmnValidationIssue } from '@spinth/core';
 import { spinthCommands } from '../store/commands';
@@ -35,13 +35,11 @@ function parsePayload(raw: string | undefined): IValidationPayload | null {
 export function BpmnValidationPanel() {
   const raw = useSpinthStore((s) => s.defaultToolOptions['bpmn']?.validation);
   const payload = useMemo(() => parsePayload(raw), [raw]);
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const close = (): void =>
     spinthCommands.setDefaultToolOption('bpmn', 'action', 'clear-validation');
 
   useDismissible({
     open: payload !== null,
-    containerRef: rootRef,
     onEscape: (e) => {
       e.preventDefault();
       close();
@@ -63,7 +61,6 @@ export function BpmnValidationPanel() {
 
   return (
     <div
-      ref={rootRef}
       data-spinth-ui=""
       data-spinth-bpmn-validation=""
       className="spinth-glass absolute top-16 right-3 z-30 flex w-max max-w-[calc(100vw-24px)] flex-col gap-1 rounded-xl border px-3 py-2 text-xs text-ink"
