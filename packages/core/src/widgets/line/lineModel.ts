@@ -16,9 +16,4 @@ export class LineModel extends BaseModel<LineData & IRect> {
   constructor(processor: DataProcessor) {
     super(processor);
   }
-
-  /** 线的 rect 是派生量（points 包围盒），数据层面占位 */
-  updatePoints(points: Array<[number, number]>): void {
-    this.update({ points });
-  }
 }

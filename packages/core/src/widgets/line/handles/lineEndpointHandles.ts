@@ -1,6 +1,6 @@
-import { Container, Graphics } from 'pixi.js';
-import { markRender } from '../../../common/render';
+import type { Container } from 'pixi.js';
 import { ANCHOR_COLOR, DOT_RADIUS, RING_COLOR } from '../anchor/lineAnchorIndicator';
+import { LineGraphicsOverlay } from '../hover/lineGraphicsOverlay';
 import type { IPt } from '../route/lineMath';
 
 /**
@@ -12,15 +12,9 @@ import type { IPt } from '../route/lineMath';
  * 由 lineService 手势钩子按距离完成（与连接点指示器同策略）。
  */
 
-export class LineEndpointHandles extends Container {
-  private readonly g = new Graphics();
-
+export class LineEndpointHandles extends LineGraphicsOverlay {
   constructor(parent: Container) {
-    super();
-    this.eventMode = 'none';
-    this.visible = false;
-    this.addChild(this.g);
-    parent.addChild(this);
+    super(parent);
   }
 
   /**
@@ -38,18 +32,6 @@ export class LineEndpointHandles extends Container {
         .fill({ color: ANCHOR_COLOR })
         .stroke({ width: 2 / s, color: RING_COLOR });
     });
-    this.visible = true;
-    markRender();
-  }
-
-  hide(): void {
-    if (!this.visible) return;
-    this.visible = false;
-    markRender();
-  }
-
-  override destroy(): void {
-    this.g.destroy();
-    super.destroy({ children: true });
+    this.reveal();
   }
 }

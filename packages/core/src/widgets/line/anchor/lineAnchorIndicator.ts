@@ -1,7 +1,7 @@
-import { Container, Graphics } from 'pixi.js';
-import { markRender } from '../../../common/render';
+import type { Container } from 'pixi.js';
+import { LineGraphicsOverlay } from '../hover/lineGraphicsOverlay';
 import type { IHostGeom } from '../../../common/geometry';
-import { anchorOf, rotatePointAround, type IPt, type JoinDir } from '../route/lineMath';
+import { anchorDotCenter, ANCHOR_JOINS, anchorOf, type IPt } from '../route/lineMath';
 
 /**
  * line 工具悬停连接点指示器（docs/03-render-and-interaction/connectors-and-routing.md）：悬停对象渲染四边中点
@@ -16,30 +16,11 @@ export const ANCHOR_COLOR = 0x2878ff;
 export const RING_COLOR = 0xffffff;
 export const DOT_RADIUS = 4;
 
-const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
+export { ANCHOR_DOT_OFFSET } from '../route/lineMath';
 
-/** 连接点外移距离（形状外 24px，参考同款——边中点已被缩放手柄占用）。
- *  常量单源在 lineMath（dotOffsetCenter 纯函数同源），此处 re-export 保持
- *  既有 import 路径不破 */
-import { ANCHOR_DOT_OFFSET } from '../route/lineMath';
-export { ANCHOR_DOT_OFFSET };
-
-const JOIN_NORMALS: Record<JoinDir, IPt> = {
-  top: { x: 0, y: -1 },
-  right: { x: 1, y: 0 },
-  bottom: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-};
-
-export class LineAnchorIndicator extends Container {
-  private readonly g = new Graphics();
-
+export class LineAnchorIndicator extends LineGraphicsOverlay {
   constructor(parent: Container) {
-    super();
-    this.eventMode = 'none';
-    this.visible = false;
-    this.addChild(this.g);
-    parent.addChild(this);
+    super(parent);
   }
 
   /**
@@ -59,15 +40,10 @@ export class LineAnchorIndicator extends Container {
     activeIndex: number | null = null,
     opts?: { outside?: boolean },
   ): void {
-    const off = opts?.outside === false ? 0 : ANCHOR_DOT_OFFSET;
     this.g.clear();
-    JOINS.forEach((j, i) => {
+    ANCHOR_JOINS.forEach((j, i) => {
       const a = anchors[i] ?? anchorOf(geom.rect, j, geom.rotation);
-      const n =
-        geom.rotation === 0
-          ? JOIN_NORMALS[j]
-          : rotatePointAround(JOIN_NORMALS[j], { x: 0, y: 0 }, geom.rotation);
-      const p = { x: a.x + n.x * off, y: a.y + n.y * off };
+      const p = opts?.outside === false ? a : anchorDotCenter(a, j, geom.rotation, 1);
       this.dot(p, i === activeIndex ? DOT_RADIUS + 2 : DOT_RADIUS);
     });
     this.reveal();
@@ -85,21 +61,5 @@ export class LineAnchorIndicator extends Container {
       .circle(p.x, p.y, r)
       .fill({ color: ANCHOR_COLOR })
       .stroke({ width: 2, color: RING_COLOR });
-  }
-
-  private reveal(): void {
-    this.visible = true;
-    markRender();
-  }
-
-  hide(): void {
-    if (!this.visible) return;
-    this.visible = false;
-    markRender();
-  }
-
-  override destroy(): void {
-    this.g.destroy();
-    super.destroy({ children: true });
   }
 }

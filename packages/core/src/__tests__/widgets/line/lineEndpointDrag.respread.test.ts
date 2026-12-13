@@ -111,7 +111,6 @@ function makeDrag(opts: { extraSelfLoop?: boolean } = {}) {
       hideDrawFeedback: () => {},
       refreshHandles: () => {},
       showEndpointHandles: () => {},
-      hideEndpointHandles: () => {},
       hideHandles: () => {},
       hideAll: () => {},
     } as never,

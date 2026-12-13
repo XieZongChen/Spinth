@@ -222,19 +222,6 @@ export interface ISegmentGeom {
 }
 
 /** 折线逐段几何：中点 + 方向角；零长段跳过（数据冗余点不产生手柄） */
-export function segmentGeoms(pts: readonly IPt[]): ISegmentGeom[] {
-  const out: ISegmentGeom[] = [];
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const a = pts[i]!;
-    const b = pts[i + 1]!;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy);
-    if (len === 0) continue;
-    out.push({ mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, angle: Math.atan2(dy, dx), len });
-  }
-  return out;
-}
 
 /** 坐标取整（2 位小数）：路由浮点噪声不落库（lineService 系协作者共用单源） */
 export function r2(n: number): number {

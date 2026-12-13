@@ -3,6 +3,7 @@ import { markRender } from '../../../common/render';
 import type { IDataEngineService, IEditingService, IVmEngineService } from '../../../types';
 import { htmlToPlainText } from '../../../platform/textEngine/plainText';
 import { ratioAtPoint } from '../route/lineMath';
+import { toPoints } from '../route/linePath';
 import { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT, type LineVm } from '../lineVm';
 import { textAnchorOf } from './lineVmText';
 import { defaultLineTextColor } from '../../../platform/textEngine/theme';
@@ -67,7 +68,7 @@ export class LineTextEditor extends Disposable {
       vm.isAxisMessage?.() === true &&
       data.startNodeId !== null &&
       data.startNodeId === data.endNodeId;
-    const pts = data.points.map((p) => ({ x: p[0], y: p[1] }));
+    const pts = toPoints(data.points);
     const plain = htmlToPlainText(data.text || '');
     // 会话局部状态（闭包隔离：begin 抢占旧会话的 onExit 不波及本次）
     let ratio = data.textRatio;
@@ -153,9 +154,5 @@ export class LineTextEditor extends Disposable {
       },
     });
     this.myEditingId = id;
-  }
-
-  exitEdit(): void {
-    this.editing.exitActive();
   }
 }

@@ -51,7 +51,7 @@ export interface IDebugSnapshotDeps {
   shapeService: { defaultShapeType: string } | null;
   defaultToolOptions: Record<string, Record<string, string>>;
   eraserService: { currentRadiusPx: number } | null;
-  lineService: Record<string, unknown> | null;
+  lineService: Pick<import('../../widgets/line/lineService').LineService, 'getDebugState'> | null;
   refLine: {
     __spacingGaps: Array<{ axis: string; from: number; to: number; cross: number; value: number }>;
     __matchedSegments: {
@@ -105,6 +105,7 @@ export interface IDebugSnapshotDeps {
 }
 
 export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
+  const line = d.lineService?.getDebugState();
   return {
     modelCount: d.engine?.modelMapping?.size ?? 0,
     vmCount: d.vmMapping.size,
@@ -124,24 +125,24 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     defaultShapeType: d.shapeService?.defaultShapeType ?? 'rect',
     defaultToolOptions: { ...d.defaultToolOptions },
     eraserRadius: d.eraserService?.currentRadiusPx ?? 10,
-    lineAnchors: d.lineService?.anchorHoverDebug ?? null,
+    lineAnchors: line?.anchors ?? null,
     spacingGaps: d.refLine?.__spacingGaps ?? [],
     refLineSegments: d.refLine?.__matchedSegments ?? { v: [], h: [] },
     shapeTypeOptions: d.shapeTypeOptionIds,
-    lineAnchorActive: d.lineService?.anchorActiveDebug ?? null,
-    linePreview: d.lineService?.previewFollowDebug ?? null,
-    lineGhost: d.lineService?.ghostPreviewDebug ?? false,
-    lineGhostMode: d.lineService?.ghostModeDebug ?? null,
-    lineGhostBounds: d.lineService?.ghostBoundsDebug ?? 'none',
-    lineSegments: d.lineService?.lineSegmentsDebug ?? null,
-    lineSegmentActive: d.lineService?.lineSegmentActiveDebug ?? null,
-    lineEndpointActive: d.lineService?.lineEndpointActiveDebug ?? null,
+    lineAnchorActive: line?.anchorActive ?? null,
+    linePreview: line?.previewFollow ?? null,
+    lineGhost: line?.ghostVisible ?? false,
+    lineGhostMode: line?.ghostMode ?? null,
+    lineGhostBounds: line?.ghostBounds ?? 'none',
+    lineSegments: line?.segments ?? null,
+    lineSegmentActive: line?.segmentActive ?? null,
+    lineEndpointActive: line?.endpointActive ?? null,
     /** 最近一次 ELBOWED 重路由的第三方避障集合（docs/04-widgets-and-diagrams/flowchart.md；
      *  E2E 断言避障生效；null = 未触发重路由）。本键名 lastRouteObstacles 是
      *  E2E 探针路径——只允许存在于本 dev 入口（生产侧走中性 routeObstaclesProbe，
      *  check-debug-bundle 扫描本字面量在产物中为零） */
-    lastRouteObstacles: d.lineService?.routeObstaclesProbe ?? null,
-    lineKnockout: d.lineService?.lineKnockoutDebug ?? null,
+    lastRouteObstacles: line?.obstacles ?? null,
+    lineKnockout: line?.knockout ?? null,
     /** LINE 两端标签锚点（世界坐标；优先选中线，否则首条线）——E2E 双击标签 */
     lineEndLabels: (() => {
       const selectedId = d.selector?.selected$.value.find(

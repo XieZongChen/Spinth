@@ -1,7 +1,7 @@
 import {
   anchorDotCenter,
+  ANCHOR_JOINS,
   capsuleAnchors,
-  effectivePath,
   nearestSegBody,
   segmentBodyGrabbable,
   SEGMENT_BODY_TOLERANCE,
@@ -16,20 +16,6 @@ import {
  *  外移点族（dotCenter/dotSnapshots/nearestDot）收轮廓锚点数组（=
  *  lineGeometry.outlineAnchorsOf 单源，docs/04-widgets-and-diagrams/flowchart.md
  *  第 3 层）：非矩形形状快照/命中贴轮廓，与指示器绘制、抓取判定同源。 */
-
-export const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
-
-/** 视觉语义折线（effectivePath 折叠——overlay 的 hover 判定与手柄刷新共用，
- *  自 lineHoverOverlay 拆入，行铁律） */
-export function effectiveLinePts(state: {
-  points: Array<[number, number]>;
-  lineType?: 'STRAIGHT' | 'ELBOWED' | 'CURVE' | null;
-}): IPt[] {
-  return effectivePath(
-    state.points.map((p) => ({ x: p[0], y: p[1] })),
-    state.lineType ?? 'ELBOWED',
-  );
-}
 
 /** 线锚定标记（近形禁拖门控源）：锚定端相邻段不可抓/不出胶囊——
  *  overlay 的 hover/段手柄与抓取判定共用同一布尔对 */
@@ -46,7 +32,7 @@ export function dotSnapshots(
   rotation = 0,
   scale = 1,
 ): Array<{ x: number; y: number }> {
-  return JOINS.map((j) => {
+  return ANCHOR_JOINS.map((j) => {
     const c = dotCenter(anchors, j, rotation, scale);
     return { x: c.x, y: c.y };
   });
@@ -55,7 +41,7 @@ export function dotSnapshots(
 /** 连接点外移点中心（轮廓锚点 + 法向 24px——与指示器绘制同源，避开边中点缩放手柄） */
 export function dotCenter(anchors: readonly IPt[], j: JoinDir, rotation = 0, scale = 1): IPt {
   // 1.8③：外移量屏幕恒定（与抓取圆心同源）
-  return anchorDotCenter(anchors[JOINS.indexOf(j)]!, j, rotation, scale);
+  return anchorDotCenter(anchors[ANCHOR_JOINS.indexOf(j)]!, j, rotation, scale);
 }
 
 /** 最近外移点（四向距离排序取最近——hover 命中与按下抓取同口径） */
@@ -65,7 +51,7 @@ export function nearestDot(
   scale: number,
   rotation = 0,
 ): { j: JoinDir; d: number } {
-  return JOINS.map((j) => ({ j, c: dotCenter(anchors, j, rotation, scale) }))
+  return ANCHOR_JOINS.map((j) => ({ j, c: dotCenter(anchors, j, rotation, scale) }))
     .map(({ j, c }) => ({ j, d: Math.hypot(c.x - world.x, c.y - world.y) }))
     .sort((p, q) => p.d - q.d)[0]!;
 }

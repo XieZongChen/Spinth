@@ -11,6 +11,7 @@ import {
   slicePathExcludingRect,
   type IPt,
 } from './route/lineMath';
+import { toPoints } from './route/linePath';
 import { arrowTailInset, drawLineArrow } from './route/lineArrowGeom';
 import { strokeLinePath } from './route/lineStroke';
 import { computeLineTextKnockout, createLineTextNode } from './text/lineVmText';
@@ -95,10 +96,12 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     this.root.position.set(0, 0);
     this.root.scale.set(1);
     this.axisKind = axisMessageKind(next, (id) => this.sequence?.axisOf(id) ?? null);
-    this.drawLine(
-      next.points.map((p) => ({ x: p[0], y: p[1] })),
-      next,
-    );
+    this.drawLine(toPoints(next.points), next);
+  }
+
+  /** 按当前 state 重绘（文字/标签/编辑器框开关与预览共用） */
+  private redraw(): void {
+    this.drawLine(toPoints(this.state.points), this.state);
   }
 
   /**
@@ -114,19 +117,13 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;
     this._textEditing = editing;
-    this.drawLine(
-      this.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      this.state,
-    );
+    this.redraw();
   }
 
   setEndLabelEditing(end: LineEnd | null): void {
     if (this.endLabels.editingEnd === end) return;
     this.endLabels.setEditing(end);
-    this.drawLine(
-      this.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      this.state,
-    );
+    this.redraw();
     markRender();
   }
 
@@ -140,10 +137,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
     if (cur === frame) return;
     if (cur && frame && cur.width === frame.width && cur.height === frame.height) return;
     this._editorFrame = frame;
-    this.drawLine(
-      this.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      this.state,
-    );
+    this.redraw();
   }
 
   get knockoutRectDebug(): { x: number; y: number; width: number; height: number } | null {
@@ -258,19 +252,13 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
    *  直绘场景图故尾部自求渲染 tick——此前依赖手势链路顺带 markRender 的
    *  隐式链，删任何一处上游 show 即真冻结（A2） */
   previewTextRatio(ratio: number): void {
-    this.drawLine(
-      this.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      { ...this.state, textRatio: ratio },
-    );
+    this.drawLine(toPoints(this.state.points), { ...this.state, textRatio: ratio });
     markRender();
   }
 
   /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   override getBounds(): IRect {
-    const pts = effectivePath(
-      this.state.points.map((q) => ({ x: q[0], y: q[1] })),
-      this.state.lineType,
-    );
+    const pts = effectivePath(toPoints(this.state.points), this.state.lineType);
     if (pts.length < 2) return { x: 0, y: 0, width: 0, height: 0 };
     const xs = pts.map((p) => p.x);
     const ys = pts.map((p) => p.y);

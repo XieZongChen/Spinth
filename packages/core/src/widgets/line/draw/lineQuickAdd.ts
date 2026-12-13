@@ -7,6 +7,8 @@ import type {
   ISelectorService,
   IVmEngineService,
   IViewportService,
+  LineType,
+  ShapeType,
 } from '../../../types';
 import {
   anchorOf,
@@ -22,8 +24,10 @@ import {
   type IPt,
   type JoinDir,
 } from '../route/lineMath';
-import { canQuickAdd, nearestAnchorDot } from '../route/lineHitTest';
-import type { ILineQuickAddHost } from './lineQuickAddHost';
+import { canQuickAdd } from '../route/lineHitTest';
+import { nearestDot } from '../hover/lineHoverMath';
+import { JOIN_DIRS } from '../route/lineGeometry';
+import type { LineDrawSession } from './lineDrawSession';
 import { Rectangle } from 'pixi.js';
 import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 
@@ -32,8 +36,8 @@ import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
  * 连接点按下建线跟随 + 点击 quick-add（quickAddPlan 单一决策：方向空闲
  * 正对 / 落位被无连线孤立元素占只连线 / 方向已有带连线元素一上一下交替
  * 错开——参考 视频三段合并，docs/03-render-and-interaction/connectors-and-routing.md）。
- * 拉线会话状态（drawingId/startAnchor/节流通道）归属宿主——经
- * ILineQuickAddHost 窄面交互（MindNodeEditor 模式）。
+ * 拉线会话状态（drawingId/startAnchor/节流通道）归属 LineDrawSession——
+ * 本协作者只持会话窄面与业务回调，不再经二次 host 包装。
  */
 
 const OPPOSITE_JOIN: Record<JoinDir, JoinDir> = {
@@ -41,13 +45,6 @@ const OPPOSITE_JOIN: Record<JoinDir, JoinDir> = {
   bottom: 'top',
   left: 'right',
   right: 'left',
-};
-
-const JOIN_NORMAL: Record<JoinDir, IPt> = {
-  top: { x: 0, y: -1 },
-  right: { x: 1, y: 0 },
-  bottom: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
 };
 
 /** 连线锚定相关字段（countEdgeLines/hasAnyLine 的 toJSON 投影；宿主 reattach 共用） */
@@ -65,6 +62,19 @@ export interface ILineAnchorData {
   endPort?: number;
 }
 
+export interface ILineQuickAddDeps {
+  hideOverlays(): void;
+  getDefaultLineType(): LineType;
+  getDefaultStrokeWidth(): number;
+  getDefaultShapeType(): ShapeType;
+  onSettled(): void;
+}
+
+export type ILineQuickAddSession = Pick<
+  LineDrawSession,
+  'beginFromQuickAdd' | 'endSession' | 'queueMove' | 'settle' | 'startAnchor'
+>;
+
 export class LineQuickAdd extends Disposable {
   /** 连接点手势的路标（client 坐标，区分点击与拖拽） */
   private connectorDownClient: { x: number; y: number } | null = null;
@@ -77,7 +87,8 @@ export class LineQuickAdd extends Disposable {
     private readonly vmEngine: IVmEngineService,
     private readonly selector: ISelectorService,
     private readonly history: IHistoryService,
-    private readonly host: ILineQuickAddHost,
+    private readonly session: ILineQuickAddSession,
+    private readonly deps: ILineQuickAddDeps,
   ) {
     super();
   }
@@ -99,7 +110,7 @@ export class LineQuickAdd extends Disposable {
     const geom = vm.getHostGeom();
     const anchors = outlineAnchorsOf(vm, geom);
     const scale = this.viewport.vpScale$.value || 1;
-    const nearest = nearestAnchorDot(anchors, world, scale);
+    const nearest = nearestDot(anchors, world, scale, 0);
     if (nearest.d > 12 / scale) return false;
     // 连线起点 = 该侧轮廓锚点（非矩形形状贴轮廓——与 hover ghost 预览同点）
     this.startConnectorFrom(anchors[ANCHOR_JOINS.indexOf(nearest.j)]!, nearest.j, world);
@@ -117,10 +128,10 @@ export class LineQuickAdd extends Disposable {
     const target = sel.length === 1 ? (this.vmEngine.getVmById(sel[0]!) ?? null) : null;
     if (!target || target.type === 'LINE' || target.type === 'PEN') return;
     this.connectorDownClient = this.viewport.worldToClient(world); // 统一 client 口径（点击/拖拽位移判定）
-    this.host.hideOverlays();
+    this.deps.hideOverlays();
     const id = genId();
     this.sessionId = id;
-    this.host.beginSession(id, { nodeId: target.id, join, point: anchor });
+    this.session.beginFromQuickAdd(id, { nodeId: target.id, join, point: anchor });
     this.engine.add({
       id,
       type: 'LINE',
@@ -134,11 +145,11 @@ export class LineQuickAdd extends Disposable {
       startJoin: join,
       endJoin: null,
       color: '#4b5563',
-      strokeWidth: this.host.getDefaultStrokeWidth(),
+      strokeWidth: this.deps.getDefaultStrokeWidth(),
       startArrow: 'none',
       endArrow: 'arrow',
       // 会话默认线型/线宽（宿主注入——与 line 工具拉线同源）
-      lineType: this.host.getDefaultLineType(),
+      lineType: this.deps.getDefaultLineType(),
     } as never);
     window.addEventListener('pointermove', this.quickDragMove);
     window.addEventListener('pointerup', this.quickDragUp);
@@ -151,7 +162,7 @@ export class LineQuickAdd extends Disposable {
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     // 34ms 节流走宿主通道（与 line 工具管线共用——曾直调落库绕过节流，
     // 每 move 一次 Yjs 全量 points 重写， P1）
-    this.host.throttledMove(world);
+    this.session.queueMove(world);
   };
 
   /** pointercancel → Up 同款收尾，但取消「点击 = quick-add」语义 */
@@ -165,22 +176,22 @@ export class LineQuickAdd extends Disposable {
     this.connectorDownClient = null;
     const id = this.sessionId;
     this.sessionId = null;
-    this.host.endSession();
-    this.host.hideOverlays();
+    this.session.endSession();
+    this.deps.hideOverlays();
     if (!id) return;
     const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 4;
     if (!moved) {
       if (cancelled) {
         // 打断 ≠ 点击（不 quick-add）也不落库——按下即建的零长草稿线走
         // settle 删除（探针：裸退会让零长线残留模型）
-        this.host.settle(id);
+        this.session.settle(id);
         return;
       }
       // 点击 = quick-add：连线 + 默认矩形（选中新形状）
       this.quickAddConnectedShape(id);
       return;
     }
-    this.host.settle(id);
+    this.session.settle(id);
   };
 
   /**
@@ -189,7 +200,7 @@ export class LineQuickAdd extends Disposable {
    * 一上一下交替错开），连线锚定两端（参考 视频三段合并）。
    */
   quickAddConnectedShape(lineId: string): void {
-    const s = this.host.getStartAnchor();
+    const s = this.session.startAnchor;
     if (!s?.nodeId || !s.join) return;
     const line = this.engine.getModelById(lineId);
     if (!line) return;
@@ -206,7 +217,7 @@ export class LineQuickAdd extends Disposable {
         endNodeId: plan.targetId,
         endJoin: plan.endJoin,
       } as never);
-      this.host.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
+      this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
       // stopCapturing 延后一拍（微任务相）：新建/新锚形状的首帧几何广播会触发
       // 挂线 reattach 的滞后写（vm root 未应用新帧——docs/02-data-and-storage/data-engine.md 幻影撤销项家族），
       // 并入同一捕获窗 → quick-add 一次操作恒一步 undo、不暴露草稿中间态
@@ -219,7 +230,7 @@ export class LineQuickAdd extends Disposable {
       type: 'SHAPE',
       zOrder: this.engine.genInitialOrder(),
       // 会话默认型（宿主注入 ShapeService——与形状工具创建同源）
-      shapeType: this.host.getDefaultShapeType(),
+      shapeType: this.deps.getDefaultShapeType(),
       color: '#e8f0fb',
       borderStyle: 'solid',
       x: plan.rect.x,
@@ -232,7 +243,7 @@ export class LineQuickAdd extends Disposable {
       endNodeId: shape.id,
       endJoin: plan.endJoin,
     } as never);
-    this.host.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
+    this.deps.onSettled(); // 落定全量重排（捕获窗内 = 单撤销单元；单点口径零写）
     queueMicrotask(() => this.history.stopCapturing()); // 延后一拍——见 connect 分支注释
     this.selector.setSelected([shape.id]);
   }
@@ -273,7 +284,7 @@ export class LineQuickAdd extends Disposable {
         }),
       };
     }
-    const n = JOIN_NORMAL[join];
+    const n = JOIN_DIRS[join];
     const cx0 = anchor.x + n.x * (QUICK_ADD_GAP + sb.width / 2);
     const cy0 = anchor.y + n.y * (QUICK_ADD_GAP + sb.height / 2);
     // 交替错开（branchSlotOffset）：该边已有 branches 条出线 → 新成员第
@@ -316,7 +327,7 @@ export class LineQuickAdd extends Disposable {
     anchor: IPt,
     join: JoinDir,
   ): { id: string; geom: IHostGeom } | null {
-    const n = JOIN_NORMAL[join];
+    const n = JOIN_DIRS[join];
     const cx = anchor.x + n.x * (QUICK_ADD_GAP + sb.width / 2);
     const cy = anchor.y + n.y * (QUICK_ADD_GAP + sb.height / 2);
     const rect = new Rectangle(cx - sb.width / 2, cy - sb.height / 2, sb.width, sb.height);

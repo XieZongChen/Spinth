@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   anchorOf,
   nearestJoin,
-  segmentGeoms,
   sqDistToSegment,
   polylineHit,
   nearestSegBody,
@@ -58,48 +57,6 @@ describe('lineMath（docs/03-render-and-interaction/connectors-and-routing.md）
     expect(polylineHit({ x: 50, y: 4 }, pts, 8)).toBe(true);
     expect(polylineHit({ x: 50, y: 12 }, pts, 8)).toBe(false);
     expect(polylineHit({ x: 104, y: 50 }, pts, 8)).toBe(true); // 第二段
-  });
-});
-
-describe('segmentGeoms 段几何（docs/03-render-and-interaction/connectors-and-routing.md，段中点手柄/滑移共用）', () => {
-  it('直线 2 点 → 1 段：中点/水平角/段长', () => {
-    const segs = segmentGeoms([
-      { x: 100, y: 200 },
-      { x: 300, y: 200 },
-    ]);
-    expect(segs).toHaveLength(1);
-    expect(segs[0]!.mid).toEqual({ x: 200, y: 200 });
-    expect(segs[0]!.angle).toBe(0);
-    expect(segs[0]!.len).toBe(200);
-  });
-
-  it('折线 4 点 → 3 段：垂直段角 π/2、斜段角 atan2', () => {
-    const segs = segmentGeoms([
-      { x: 0, y: 0 },
-      { x: 0, y: 100 },
-      { x: 100, y: 100 },
-      { x: 200, y: 200 },
-    ]);
-    expect(segs).toHaveLength(3);
-    expect(segs[0]!.angle).toBeCloseTo(Math.PI / 2);
-    expect(segs[1]!.angle).toBe(0);
-    expect(segs[2]!.angle).toBeCloseTo(Math.PI / 4);
-    expect(segs[2]!.mid).toEqual({ x: 150, y: 150 });
-  });
-
-  it('零长段跳过（数据冗余点不产生手柄）', () => {
-    const segs = segmentGeoms([
-      { x: 10, y: 10 },
-      { x: 10, y: 10 },
-      { x: 50, y: 10 },
-    ]);
-    expect(segs).toHaveLength(1);
-    expect(segs[0]!.mid).toEqual({ x: 30, y: 10 });
-  });
-
-  it('空输入与单点 → 空数组', () => {
-    expect(segmentGeoms([])).toEqual([]);
-    expect(segmentGeoms([{ x: 1, y: 2 }])).toEqual([]);
   });
 });
 

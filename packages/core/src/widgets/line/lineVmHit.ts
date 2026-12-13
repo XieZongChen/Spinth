@@ -1,5 +1,6 @@
 import { Container, Point, Text } from 'pixi.js';
 import { effectivePath, polylineHit } from './route/lineMath';
+import { toPoints } from './route/linePath';
 import { KNOCKOUT_PADDING, lineTextIsOffLine, textAnchorOf } from './text/lineVmText';
 import {
   LINE_END_LABEL_LINE_HEIGHT,
@@ -21,10 +22,7 @@ export function hitTestLinePoint(p: Point, root: Container, state: LineData): bo
   // 命中沿视觉语义路径（STRAIGHT 只测首尾线段，不测残留拐点）
   const lx = p.x - root.x;
   const ly = p.y - root.y;
-  const pts = effectivePath(
-    state.points.map((q) => ({ x: q[0], y: q[1] })),
-    state.lineType,
-  );
+  const pts = effectivePath(toPoints(state.points), state.lineType);
   // 屏幕恒定容差（①）：worldTransform.a = 全局缩放（含 viewport
   // zoom；预览位移不改变它）——低 zoom 世界 tol 缩成亚像素点不中、高 zoom 过宽误选
   const s = Math.abs(root.worldTransform.a) || 1;
@@ -42,10 +40,7 @@ export function hitTestLineEndLabel(
 ): LineEnd | null {
   const lx = p.x - root.x;
   const ly = p.y - root.y;
-  const pts = effectivePath(
-    state.points.map((q) => ({ x: q[0], y: q[1] })),
-    state.lineType,
-  );
+  const pts = effectivePath(toPoints(state.points), state.lineType);
   let best: { end: LineEnd; d2: number } | null = null;
   for (const [end, sprite] of [
     ['start', startSprite],
@@ -75,10 +70,7 @@ export function hitTestLineText(
   if (!textSprite || !textSprite.visible) return false;
   const lx = p.x - root.x;
   const ly = p.y - root.y;
-  const pts = effectivePath(
-    state.points.map((q) => ({ x: q[0], y: q[1] })),
-    state.lineType,
-  );
+  const pts = effectivePath(toPoints(state.points), state.lineType);
   const c = textAnchorOf(pts, { ...state, selfLoop }, textSprite.height);
   const pad = lineTextIsOffLine(state) ? 0 : KNOCKOUT_PADDING;
   const w = textSprite.width + pad * 2;

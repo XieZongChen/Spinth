@@ -2,9 +2,7 @@ import type { Point } from 'pixi.js';
 import type { IHostGeom } from '../../../common/geometry';
 import type { IBaseWidgetVm, IViewportService, IVmEngineService } from '../../../types';
 import { isAxisHost } from '../anchor/lineAxisAnchor';
-import { anchorDotCenter, type IPt, type JoinDir } from './lineMath';
-
-const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
+import type { IPt } from './lineMath';
 
 /** 锚点抓取边缘容差（屏幕像素）：连接点画在元素**边上**，严格 point-in-bounds
  *  会在贴边/压点时出界——指示器闪烁、按点抓空（用户实测）。命中失败时按此
@@ -80,16 +78,6 @@ function ringDistance(vm: IBaseWidgetVm, p: { x: number; y: number }): number {
 /** 选中形状的最近连接点外移点（抓取判定按**外移点**——轮廓锚点外 24px；
  *  maybeShapeAnchorGrab 抓取与 hover 同口径。anchors = outlineAnchorsOf
  *  单源——可见圆点即抓取热区，非矩形形状不再点在这儿、抓在别处） */
-export function nearestAnchorDot(
-  anchors: readonly IPt[],
-  world: { x: number; y: number },
-  scale: number,
-): { j: JoinDir; d: number } {
-  return JOINS.map((j, i) => ({ j, a: anchorDotCenter(anchors[i]!, j, 0, scale) }))
-    .map(({ j, a }) => ({ j, d: Math.hypot(a.x - world.x, a.y - world.y) }))
-    .sort((p, q) => p.d - q.d)[0]!;
-}
-
 /** 连线两端较近的一端（handleGestureDown 端点手柄抓取用；pts = 视觉语义路径） */
 export function nearestLineEndpoint(
   pts: IPt[],

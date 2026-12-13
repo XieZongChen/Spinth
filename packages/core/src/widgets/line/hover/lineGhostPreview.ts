@@ -1,6 +1,6 @@
-import { Container, Graphics } from 'pixi.js';
-import { markRender } from '../../../common/render';
+import type { Container } from 'pixi.js';
 import type { IRect } from '../../../common/geometry';
+import { LineGraphicsOverlay } from './lineGraphicsOverlay';
 import type { IPt } from '../route/lineMath';
 
 /**
@@ -13,18 +13,13 @@ const LINE_COLOR = 0x9ca3af;
 const GHOST_FILL = 0xe8f0fb;
 const GHOST_STROKE = 0x9ca3af;
 
-export class LineGhostPreview extends Container {
-  private readonly g = new Graphics();
+export class LineGhostPreview extends LineGraphicsOverlay {
   /** 当前预览形态（探针 ghostModeDebug 同源）：rect = 幽灵矩形（建新形状）；
    *  line = 灰线连已有形状（方向被占，参考视频） */
   mode: 'rect' | 'line' | null = null;
 
   constructor(parent: Container) {
-    super();
-    this.eventMode = 'none';
-    this.visible = false;
-    this.addChild(this.g);
-    parent.addChild(this);
+    super(parent);
   }
 
   /** 建新形状预览（quickAddPlan create 分支）：幽灵矩形画**实际落位 rect**
@@ -42,8 +37,7 @@ export class LineGhostPreview extends Container {
       .fill({ color: GHOST_FILL, alpha: 0.6 })
       .stroke({ width: 1.5, color: GHOST_STROKE, alpha: 0.8 });
     this.mode = 'rect';
-    this.visible = true;
-    markRender();
+    this.reveal();
   }
 
   /** 方向被已有形状占据（quickAddTarget 命中）：灰线画**真实路由折线**
@@ -56,19 +50,12 @@ export class LineGhostPreview extends Container {
     for (let i = 1; i < pts.length; i++) this.g.lineTo(pts[i]!.x, pts[i]!.y);
     this.g.stroke({ width: 2, color: LINE_COLOR, alpha: 0.8 });
     this.mode = 'line';
-    this.visible = true;
-    markRender();
+    this.reveal();
   }
 
-  hide(): void {
+  override hide(): void {
     if (!this.visible) return;
-    this.visible = false;
+    super.hide();
     this.mode = null;
-    markRender();
-  }
-
-  override destroy(): void {
-    this.g.destroy();
-    super.destroy({ children: true });
   }
 }

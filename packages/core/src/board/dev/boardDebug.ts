@@ -40,7 +40,10 @@ export function buildBoardDebugSnapshot(host: IBoardDebugHost) {
     shapeService: host.shapeService,
     defaultToolOptions: { ...host.defaultToolOptions$.value },
     eraserService: host.eraserService,
-    lineService: host.lineService as unknown as Record<string, unknown> | null,
+    lineService: host.lineService as unknown as Pick<
+      import('../../widgets/line/lineService').LineService,
+      'getDebugState'
+    > | null,
     refLine: host.refLine,
     shapeTypeOptionIds: SHAPE_TYPE_OPTIONS.map((o) => o.id),
     treeService: host.treeService,

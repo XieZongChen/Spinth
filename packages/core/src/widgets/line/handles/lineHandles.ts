@@ -1,7 +1,7 @@
 import type { IRect } from '../../../common/geometry';
 import { rotatePointAround } from '../../../platform/rectEditor/rotateMath';
 import type { IPt, JoinDir } from '../route/lineMathTypes';
-import { anchorOf, intersectLine, nearestSegBody, type ISegmentGeom } from '../route/lineGeometry';
+import { intersectLine, JOIN_DIRS, nearestSegBody, type ISegmentGeom } from '../route/lineGeometry';
 import { slicePathExcludingRect } from '../route/linePath';
 import { NODE_MARGIN } from '../route/lineRoute';
 
@@ -142,26 +142,13 @@ export function capsuleAnchors(
  *  同源，避开边中点缩放手柄；A1 整理批抽纯函数，overlay 与抓取判定共用。
  *  常量单源：lineAnchorIndicator 从此处 re-export） */
 export const ANCHOR_DOT_OFFSET = 24;
-const DOT_JOIN_NORMALS: Record<JoinDir, IPt> = {
-  top: { x: 0, y: -1 },
-  right: { x: 1, y: 0 },
-  bottom: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-};
-
-/** scale = 屏幕像素→世界单位换算（③：外移量屏幕恒定——
- *  rectEditor 旋转柄同款口径；缺省 1 兼容既有单测的世界口径） */
-export function dotOffsetCenter(bounds: IRect, j: JoinDir, rotation = 0, scale = 1): IPt {
-  return anchorDotCenter(anchorOf(bounds, j, rotation), j, rotation, scale);
-}
-
 /** 外移点中心（预计算锚点版）：a 为已含旋转的锚点（bbox 或轮廓交点均可），
  *  只沿 join 法向外移 24/scale——反馈层统一轮廓锚点后（docs/04-widgets-and-diagrams/flowchart.md
  *  §7.1 第 3 层），绘制圆点/外移快照/抓取热区共用同一锚点集合，本函数是
  *  「锚点 → 外移点」的唯一数学。 */
 export function anchorDotCenter(a: IPt, j: JoinDir, rotation = 0, scale = 1): IPt {
   const off = ANCHOR_DOT_OFFSET / scale;
-  const n = DOT_JOIN_NORMALS[j];
+  const n = JOIN_DIRS[j];
   if (rotation === 0) return { x: a.x + n.x * off, y: a.y + n.y * off };
   const rn = rotatePointAround(n, { x: 0, y: 0 }, rotation);
   return { x: a.x + rn.x * off, y: a.y + rn.y * off };

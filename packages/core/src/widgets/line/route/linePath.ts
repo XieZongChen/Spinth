@@ -19,6 +19,24 @@ export function effectivePath(pts: IPt[], lineType: 'STRAIGHT' | 'ELBOWED' | 'CU
   return pts;
 }
 
+/** [number,number][] → IPt[]（落库元组与视图点的唯一转换） */
+export function toPoints(points: ReadonlyArray<readonly [number, number]>): IPt[] {
+  return points.map(([x, y]) => ({ x, y }));
+}
+
+/** IPt[] → [number,number][]（回写模型用） */
+export function toTuples(pts: readonly IPt[]): Array<[number, number]> {
+  return pts.map((p) => [p.x, p.y]);
+}
+
+/** 视图语义折线（effectivePath 折叠——overlay hover 判定与手柄刷新共用） */
+export function effectiveLinePts(state: {
+  points: Array<[number, number]>;
+  lineType?: 'STRAIGHT' | 'ELBOWED' | 'CURVE' | null;
+}): IPt[] {
+  return effectivePath(toPoints(state.points), state.lineType ?? 'ELBOWED');
+}
+
 /** 视觉端点空隙（世界像素，用户拍板两轮定稿）：线两端不直接顶到
  *  元素，留出端点圆按钮的半径——R4 + 白描边 1 = 视觉半径 5，线端正好抵着
  *  按钮边缘（首版 12 偏大被用户打回）。与 ELBOW_RADIUS/KNOCKOUT_PADDING

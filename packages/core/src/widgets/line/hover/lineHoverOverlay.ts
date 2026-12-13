@@ -1,14 +1,13 @@
 import { Disposable } from '../../../base/disposable';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 import type { ISelectorService, IVmEngineService, IViewportService } from '../../../types';
-import { outlineAnchorsOf, type IPt, type JoinDir } from '../route/lineMath';
+import { ANCHOR_JOINS, outlineAnchorsOf, type IPt, type JoinDir } from '../route/lineMath';
+import { effectiveLinePts } from '../route/linePath';
 import { axisHoverPoint } from '../anchor/lineAxisAnchor';
 import { canQuickAdd } from '../route/lineHitTest';
 import {
   dotSnapshots,
-  effectiveLinePts,
   ghostBoundsOf,
-  JOINS,
   lineAnchorFlags,
   nearestDot,
   resolveLineHover,
@@ -99,31 +98,30 @@ export class LineHoverOverlay extends Disposable {
     this.addDisposable(() => this.targetSub?.unsubscribe());
   }
 
-  // ---------- 探针快照（宿主 debug getter 转发） ----------
+  // ---------- 探针快照（宿主 getDebugState 转发） ----------
 
-  get anchorHoverDebug(): Array<{ x: number; y: number }> | null {
-    return this.anchorHoverSnapshot;
-  }
-  get anchorActiveDebug(): number | null {
-    return this.anchorActiveSnapshot;
-  }
-  get segmentSnapshotDebug(): Array<{ x: number; y: number }> | null {
-    return this.lineHandles.segmentSnapshot;
-  }
-  get segmentActiveDebug(): number | null {
-    return this.lineHandles.segmentActiveSnapshot;
-  }
-  get endpointActiveDebug(): number | null {
-    return this.lineHandles.endpointActiveSnapshot;
-  }
-  get ghostVisible(): boolean {
-    return this.ghostPreview.visible;
-  }
-  get ghostMode(): 'rect' | 'line' | null {
-    return this.ghostPreview.mode;
-  }
-  get ghostBounds(): string {
-    return ghostBoundsOf(this.ghostPreview as unknown as Parameters<typeof ghostBoundsOf>[0]);
+  getDebugState(): {
+    anchors: Array<{ x: number; y: number }> | null;
+    anchorActive: number | null;
+    segments: Array<{ x: number; y: number }> | null;
+    segmentActive: number | null;
+    endpointActive: number | null;
+    ghostVisible: boolean;
+    ghostMode: 'rect' | 'line' | null;
+    ghostBounds: string;
+  } {
+    return {
+      anchors: this.anchorHoverSnapshot,
+      anchorActive: this.anchorActiveSnapshot,
+      segments: this.lineHandles.segmentSnapshot,
+      segmentActive: this.lineHandles.segmentActiveSnapshot,
+      endpointActive: this.lineHandles.endpointActiveSnapshot,
+      ghostVisible: this.ghostPreview.visible,
+      ghostMode: this.ghostPreview.mode,
+      ghostBounds: ghostBoundsOf(
+        this.ghostPreview as unknown as Parameters<typeof ghostBoundsOf>[0],
+      ),
+    };
   }
 
   // ---------- 选中态/悬停主流程（原 lineService 组⑥） ----------
@@ -285,7 +283,7 @@ export class LineHoverOverlay extends Disposable {
     const anchors = outlineAnchorsOf(this.vmEngine.getVmById(target.id), target.geom);
     const nearest = nearestDot(anchors, world, scale);
     if (nearest.d <= 12 / scale) {
-      const anchor = anchors[JOINS.indexOf(nearest.j)]!;
+      const anchor = anchors[ANCHOR_JOINS.indexOf(nearest.j)]!;
       const sb = this.vmEngine.getVmById(target.id)?.getBounds() ?? null;
       const sbFull = sb ?? { x: anchor.x, y: anchor.y, width: 120, height: 80 };
       // 预览即结果（quickAddPlan 与点击共用）：只连线 = 灰线连已有形状；
@@ -293,7 +291,7 @@ export class LineHoverOverlay extends Disposable {
       const plan = this.host.quickAddPlanFor(target.id, sbFull, anchor, nearest.j);
       if (plan.kind === 'connect') this.ghostPreview.showRoute(plan.route);
       else this.ghostPreview.showAt(plan.rect, plan.route);
-      this.anchorActiveSnapshot = JOINS.indexOf(nearest.j);
+      this.anchorActiveSnapshot = ANCHOR_JOINS.indexOf(nearest.j);
     } else {
       this.clearQuickAnchor();
     }
@@ -355,10 +353,6 @@ export class LineHoverOverlay extends Disposable {
   /** 端点手柄显示（拖拽重锚定中跟随预览路由） */
   showEndpointHandles(pts: [IPt, IPt], scale: number, activeIndex?: number | null): void {
     this.endpointHandles.show(pts, scale, activeIndex ?? null);
-  }
-
-  hideEndpointHandles(): void {
-    this.endpointHandles.hide();
   }
 
   /** 绘制/端点拖拽的吸附反馈：指示器紧贴轮廓锚点（outside:false）+ 锚点快照。

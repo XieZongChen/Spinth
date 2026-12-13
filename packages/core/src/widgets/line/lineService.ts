@@ -14,6 +14,7 @@ import type {
   LineType,
 } from '../../types';
 import { effectivePath } from './route/lineMath';
+import { toPoints } from './route/linePath';
 import type { LineVm } from './lineVm';
 import type { IHostGeom, IRect } from '../../common/geometry';
 import type { Point } from 'pixi.js';
@@ -259,65 +260,38 @@ export class LineService extends Disposable {
     }
   };
 
-  /** dev 探针：悬停连接点（line 工具；null = 无悬停——E2E 断言指示器用） */
-  get anchorHoverDebug(): Array<{ x: number; y: number }> | null {
-    return this.overlay?.anchorHoverDebug ?? null;
-  }
-
-  /** dev 探针：最近连接点下标（JOINS 序 top/right/bottom/left；null = 无悬停） */
-  get anchorActiveDebug(): number | null {
-    return this.overlay?.anchorActiveDebug ?? null;
-  }
-
-  /** dev 探针：拖拽预览期最后一帧的连线视觉路由（null = 预览未触发） */
-  get previewFollowDebug(): Array<[number, number]> | null {
-    return this.anchorFollow?.previewFollowDebug ?? null;
-  }
-
-  /** dev 探针：最近一次 ELBOWED 重路由的避障集合（getter 走中性
-   *  routeObstaclesProbe——lastRouteObstacles 字面量只允许存在于 dev 入口） */
-  get routeObstaclesProbe(): IRect[] | null {
-    return this.anchorFollow?.routeObstaclesProbe ?? null;
-  }
-
-  /** dev 探针：段中点手柄快照（null = 未显示；E2E 断言段几何） */
-  get lineSegmentsDebug(): Array<{ x: number; y: number }> | null {
-    return this.overlay?.segmentSnapshotDebug ?? null;
-  }
-
-  /** dev 探针：hover 段下标（null = 无 hover） */
-  get lineSegmentActiveDebug(): number | null {
-    return this.overlay?.segmentActiveDebug ?? null;
-  }
-
-  /** dev 探针：hover 端点下标（0 起点/1 终点，null = 无 hover） */
-  get lineEndpointActiveDebug(): number | null {
-    return this.overlay?.endpointActiveDebug ?? null;
-  }
-
-  /** dev 探针：线上文字镂空矩形（世界坐标，null = 无文字/无 vm；编辑期 =
-   *  编辑器框实测，非编辑期 = 文字 bbox——E2E 断线与胶囊避字护栏共用） */
-  get lineKnockoutDebug(): { x: number; y: number; width: number; height: number } | null {
+  /** dev 探针：悬停点/幽灵/手柄/镂空一次取齐（debugSnapshot 只调一次） */
+  getDebugState(): {
+    anchors: Array<{ x: number; y: number }> | null;
+    anchorActive: number | null;
+    previewFollow: Array<[number, number]> | null;
+    obstacles: IRect[] | null;
+    segments: Array<{ x: number; y: number }> | null;
+    segmentActive: number | null;
+    endpointActive: number | null;
+    knockout: { x: number; y: number; width: number; height: number } | null;
+    ghostVisible: boolean;
+    ghostMode: 'rect' | 'line' | null;
+    ghostBounds: string;
+  } {
+    const overlay = this.overlay?.getDebugState();
     const id =
       this.editingLineId ??
       this.selector.selected$.value.find((sid) => this.vmEngine.getVmById(sid)?.type === 'LINE');
-    if (!id) return null;
-    const vm = this.vmEngine.getVmById(id);
-    return vm && vm.type === 'LINE' ? (vm as LineVm).knockoutRectDebug : null;
-  }
-
-  /** dev 探针：quick-add 影子预览是否显示 + 内容包围盒（渲染排查用） */
-  get ghostPreviewDebug(): boolean {
-    return this.overlay?.ghostVisible ?? false;
-  }
-
-  /** dev 探针：影子预览形态（rect = 幽灵矩形空闲方向 / line = 灰线连已有形状） */
-  get ghostModeDebug(): 'rect' | 'line' | null {
-    return this.overlay?.ghostMode ?? null;
-  }
-
-  get ghostBoundsDebug(): string {
-    return this.overlay?.ghostBounds ?? 'empty';
+    const vm = id ? this.vmEngine.getVmById(id) : null;
+    return {
+      anchors: overlay?.anchors ?? null,
+      anchorActive: overlay?.anchorActive ?? null,
+      previewFollow: this.anchorFollow?.previewFollowDebug ?? null,
+      obstacles: this.anchorFollow?.routeObstaclesProbe ?? null,
+      segments: overlay?.segments ?? null,
+      segmentActive: overlay?.segmentActive ?? null,
+      endpointActive: overlay?.endpointActive ?? null,
+      knockout: vm && vm.type === 'LINE' ? (vm as LineVm).knockoutRectDebug : null,
+      ghostVisible: overlay?.ghostVisible ?? false,
+      ghostMode: overlay?.ghostMode ?? null,
+      ghostBounds: overlay?.ghostBounds ?? 'empty',
+    };
   }
 
   /** 连线手势下探：端点手柄抓取（半径 12 屏幕 px），消费 true 让 selector 跳过。 */
@@ -331,10 +305,7 @@ export class LineService extends Disposable {
       const model = this.engine.getModelById(vm.id);
       if (!model) return false;
       const data = model.toJSON() as unknown as ILineAnchorData;
-      const pts = effectivePath(
-        data.points.map((p) => ({ x: p[0], y: p[1] })),
-        data.lineType,
-      );
+      const pts = effectivePath(toPoints(data.points), data.lineType);
       const tol = 12 / (this.viewport.vpScale$.value || 1);
       const { which, d } = nearestLineEndpoint(pts, world);
       // 远离两端：① 拐点手柄（G-11，8px > 胶囊显式区域 > 文字 bbox > 段身）；

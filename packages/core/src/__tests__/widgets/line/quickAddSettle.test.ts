@@ -129,7 +129,20 @@ function makeBench(): IBench {
     vmEngine as never,
     selector as never,
     history as never,
-    host,
+    {
+      beginFromQuickAdd: host.beginSession,
+      endSession: host.endSession,
+      queueMove: host.throttledMove,
+      settle: host.settle,
+      startAnchor: host.getStartAnchor(),
+    } as never,
+    {
+      hideOverlays: host.hideOverlays,
+      getDefaultLineType: host.getDefaultLineType,
+      getDefaultStrokeWidth: host.getDefaultStrokeWidth,
+      getDefaultShapeType: host.getDefaultShapeType,
+      onSettled: host.onSettled,
+    } as never,
   );
   return { qa, follow, lines, addedShapes, order, engine, vmEngine };
 }
@@ -240,7 +253,20 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
       vmEngine as never,
       { setSelected: (ids: string[]) => order.push(`setSelected:${ids[0]}`) } as never,
       { stopCapturing: () => order.push('stopCapturing') } as never,
-      host as never,
+      {
+        beginFromQuickAdd: () => {},
+        endSession: () => {},
+        queueMove: () => {},
+        settle: () => {},
+        startAnchor: host.getStartAnchor(),
+      } as never,
+      {
+        hideOverlays: () => {},
+        getDefaultLineType: host.getDefaultLineType,
+        getDefaultStrokeWidth: host.getDefaultStrokeWidth,
+        getDefaultShapeType: host.getDefaultShapeType,
+        onSettled: host.onSettled,
+      } as never,
     );
     qa.quickAddConnectedShape('L1');
     expect(l1.store.data.endNodeId).toBe('occupier');

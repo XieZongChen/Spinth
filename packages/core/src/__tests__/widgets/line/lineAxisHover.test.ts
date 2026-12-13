@@ -159,28 +159,28 @@ describe('拉线悬停轴宿主：轴上指针高度出单点', () => {
   it('showDrawFeedback：轴宿主 + 指针位置 → 单点落在轴上（x = 轴、y = 指针高度）', () => {
     const o = makeOverlay(axisVm());
     o.showDrawFeedback('l1', geomOf(LIFELINE), 0, { x: 300, y: 300 });
-    expect(o.anchorHoverDebug).toEqual([{ x: 260, y: 300 }]);
-    expect(o.anchorActiveDebug).toBe(0);
+    expect(o.getDebugState().anchors).toEqual([{ x: 260, y: 300 }]);
+    expect(o.getDebugState().anchorActive).toBe(0);
     cleanup(o);
   });
 
   it('showDrawFeedback：轴外高度钳到轴段端点', () => {
     const o = makeOverlay(axisVm());
     o.showDrawFeedback('l1', geomOf(LIFELINE), 0, { x: 300, y: 900 });
-    expect(o.anchorHoverDebug).toEqual([{ x: 260, y: 620 }]);
+    expect(o.getDebugState().anchors).toEqual([{ x: 260, y: 620 }]);
     cleanup(o);
   });
 
   it('showDrawFeedback：普通件照旧四向轮廓锚点（第三参之后的实参不参与）', () => {
     const o = makeOverlay(shapeVm());
     o.showDrawFeedback('s1', geomOf(SHAPE), 2, { x: 300, y: 300 });
-    expect(o.anchorHoverDebug).toEqual([
+    expect(o.getDebugState().anchors).toEqual([
       { x: 140, y: 100 },
       { x: 180, y: 130 },
       { x: 140, y: 160 },
       { x: 100, y: 130 },
     ]);
-    expect(o.anchorActiveDebug).toBe(2);
+    expect(o.getDebugState().anchorActive).toBe(2);
     cleanup(o);
   });
 
@@ -188,7 +188,7 @@ describe('拉线悬停轴宿主：轴上指针高度出单点', () => {
     const o = makeOverlay(axisVm());
     o.showDrawFeedback('l1', geomOf(LIFELINE), 0, { x: 300, y: 300 });
     o.hideDrawFeedback();
-    expect(o.anchorHoverDebug).toBeNull();
+    expect(o.getDebugState().anchors).toBeNull();
     cleanup(o);
   });
 });
@@ -218,14 +218,18 @@ describe('maybeAnchorGrab：选中轴宿主时点击连接点位置不触发 qui
       { selected$: new BehaviorSubject<string[]>(['l1']) } as never,
       {} as never,
       {
-        beginSession,
+        beginFromQuickAdd: beginSession,
         endSession: vi.fn(),
-        throttledMove: vi.fn(),
+        queueMove: vi.fn(),
         settle: vi.fn(),
+        startAnchor: null,
+      } as never,
+      {
         hideOverlays: vi.fn(),
         getDefaultStrokeWidth: () => 2,
         getDefaultLineType: () => 'ELBOWED',
-        getStartAnchor: () => null,
+        getDefaultShapeType: () => 'rect',
+        onSettled: vi.fn(),
       } as never,
     );
     return { qa, beginSession };

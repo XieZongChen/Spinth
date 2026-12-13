@@ -1,5 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
-import { markRender } from '../../../common/render';
+import type { Container } from 'pixi.js';
+import { LineGraphicsOverlay } from '../hover/lineGraphicsOverlay';
 import { CORNER_HANDLE_SCREEN } from './lineHandles';
 import { capsuleAnchors, type IPt } from '../route/lineMath';
 import type { IRect } from '../../../common/geometry';
@@ -18,15 +18,9 @@ const SEG_HANDLE_THICK = 6;
 const SEG_COLOR = 0x2878ff;
 const HOVER_SCALE = 1.25;
 
-export class LineSegmentHandles extends Container {
-  private readonly g = new Graphics();
-
+export class LineSegmentHandles extends LineGraphicsOverlay {
   constructor(parent: Container) {
-    super();
-    this.eventMode = 'none';
-    this.visible = false;
-    this.addChild(this.g);
-    parent.addChild(this);
+    super(parent);
   }
 
   /** 显示段手柄（pts 视觉语义路径；scale 反补偿；activeIndex = 锚点数组
@@ -71,18 +65,6 @@ export class LineSegmentHandles extends Container {
         .closePath();
       this.g.fill({ color: SEG_COLOR });
     });
-    this.visible = true;
-    markRender();
-  }
-
-  hide(): void {
-    if (!this.visible) return;
-    this.visible = false;
-    markRender();
-  }
-
-  override destroy(): void {
-    this.g.destroy();
-    super.destroy({ children: true });
+    this.reveal();
   }
 }

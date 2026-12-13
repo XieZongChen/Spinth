@@ -11,6 +11,7 @@ import type {
   LineData,
 } from '../../../types';
 import type { LineVm } from '../lineVm';
+import { toPoints } from '../route/linePath';
 import {
   END_LABEL_EDIT_MAX_WIDTH,
   END_LABEL_MAX_CHARS,
@@ -64,11 +65,7 @@ export class LineEndLabelEditor extends Disposable {
         const d = this.lineData(id);
         if (!d) return { x: 0, y: 0, width: 0, height: 0 };
         const text = end === 'start' ? (d.startLabel ?? '') : (d.endLabel ?? '');
-        return endLabelEditRect(
-          d.points.map((p) => ({ x: p[0]!, y: p[1]! })),
-          end,
-          text,
-        );
+        return endLabelEditRect(toPoints(d.points), end, text);
       },
       getContent: () => {
         const d = this.lineData(id);

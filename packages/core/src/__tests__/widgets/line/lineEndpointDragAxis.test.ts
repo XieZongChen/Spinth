@@ -73,7 +73,6 @@ function makeDrag(target: 'axis' | 'shape') {
       hideDrawFeedback: () => {},
       refreshHandles: () => {},
       showEndpointHandles: () => {},
-      hideEndpointHandles: () => {},
       hideHandles: () => {},
       hideAll: () => {},
     } as never,

@@ -17,6 +17,7 @@ import {
   slideSegment,
   SEGMENT_BODY_TOLERANCE,
 } from '../route/lineMath';
+import { toPoints } from '../route/linePath';
 import type { LineVm } from '../lineVm';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { Point } from 'pixi.js';
@@ -38,7 +39,6 @@ export class LineSegTextSlide extends Disposable {
   private textDrag: {
     id: string;
     downClient: { x: number; y: number };
-    downWorld: { x: number; y: number };
     lastRatio: number | null;
   } | null = null;
   /** 段滑移会话 */
@@ -83,10 +83,7 @@ export class LineSegTextSlide extends Disposable {
   maybeCornerDragGrab(id: string, world: { x: number; y: number }): boolean {
     const vm = this.vmEngine.getVmById(id) as LineVm | undefined;
     if (!vm || (vm.state.lineType ?? 'ELBOWED') !== 'ELBOWED') return false;
-    const pts = effectivePath(
-      vm.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      vm.state.lineType ?? 'ELBOWED',
-    );
+    const pts = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
     if (pts.length < 3) return false; // 两点线无内部拐点
     const scale = this.viewport.vpScale$.value || 1;
     const grab = 8 / scale;
@@ -144,10 +141,7 @@ export class LineSegTextSlide extends Disposable {
       // 线身同步回提交态：cornerDragMove 对 <4px 微移也 previewRoute 过，
       // 只重画手柄不重置会让线停在预览位与数据分离（手势期零写 → 无
       // onStateChanged 广播来纠正，须显式拉回）
-      const cur = effectivePath(
-        vm.state.points.map((p) => ({ x: p[0], y: p[1] })),
-        vm.state.lineType ?? 'ELBOWED',
-      );
+      const cur = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
       if (cur.length >= 2) {
         vm.previewRoute(cur);
         const corners = cur.length >= 3 ? cur.slice(1, -1) : null;
@@ -179,7 +173,6 @@ export class LineSegTextSlide extends Disposable {
     this.textDrag = {
       id,
       downClient: this.viewport.worldToClient(world),
-      downWorld: { x: world.x, y: world.y },
       lastRatio: null,
     };
     window.addEventListener('pointermove', this.textDragMove);
@@ -195,10 +188,7 @@ export class LineSegTextSlide extends Disposable {
     const vm = this.vmEngine.getVmById(d.id) as LineVm | undefined;
     if (!vm) return;
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
-    const pts = effectivePath(
-      vm.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      vm.state.lineType ?? 'ELBOWED',
-    );
+    const pts = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
     // 钳制 [0.05, 0.95]：文字不骑在端点上压箭头（schema 仍放行 0~1，
     // 这是交互层视觉规格——docs/03-render-and-interaction/connectors-and-routing.md）
     const ratio = Math.min(0.95, Math.max(0.05, ratioAtPoint(pts, world)));
@@ -242,10 +232,7 @@ export class LineSegTextSlide extends Disposable {
   maybeSegmentSlideGrab(id: string, world: { x: number; y: number }, capsuleOnly = false): boolean {
     const vm = this.vmEngine.getVmById(id) as LineVm | undefined;
     if (!vm || (vm.state.lineType ?? 'ELBOWED') !== 'ELBOWED') return false;
-    const pts = effectivePath(
-      vm.state.points.map((p) => ({ x: p[0], y: p[1] })),
-      vm.state.lineType ?? 'ELBOWED',
-    );
+    const pts = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
     const scale = this.viewport.vpScale$.value || 1;
     let segIndex = -1;
     if (capsuleOnly) {
@@ -339,10 +326,7 @@ export class LineSegTextSlide extends Disposable {
       // 几何订阅重显，仅此路径漏）；端点手柄未被 hide 无需恢复。
       // 线身同步回提交态：segSlideMove 对微移也 previewRoute 过，零模型写无
       // 广播纠正，不拉回则线停在预览位与数据分离（拐点同款）
-      const cur = effectivePath(
-        vm.state.points.map((p) => ({ x: p[0], y: p[1] })),
-        vm.state.lineType ?? 'ELBOWED',
-      );
+      const cur = effectivePath(toPoints(vm.state.points), vm.state.lineType ?? 'ELBOWED');
       if (cur.length >= 2) {
         vm.previewRoute(cur);
         this.overlay.showSegmentHandles(

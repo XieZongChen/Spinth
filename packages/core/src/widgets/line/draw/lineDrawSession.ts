@@ -10,6 +10,7 @@ import type {
   LineType,
 } from '../../../types';
 import {
+  ANCHOR_JOINS,
   anchorOf,
   collectRouteObstacles,
   quantizeJoin,
@@ -36,8 +37,6 @@ import { hitWidget } from '../route/lineHitTest';
 
 /** 拉线过程路由落库节流（每个 pointermove 全量写 Yjs 无节流） */
 const DRAW_MOVE_THROTTLE_MS = 34;
-
-const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
 
 /** 轴宿主的轴（非轴宿主 / 无轴 = null） */
 const axisOfVm = (
@@ -224,7 +223,7 @@ export class LineDrawSession extends Disposable {
         this.host.overlay?.showDrawFeedback(
           target.id,
           target.geom,
-          JOINS.indexOf(this.pickOf(target, e.world).join),
+          ANCHOR_JOINS.indexOf(this.pickOf(target, e.world).join),
           e.world,
         );
       } else {
@@ -276,7 +275,7 @@ export class LineDrawSession extends Disposable {
     const join = pick?.join ?? null;
     if (hit) {
       // 连接点**紧贴轮廓锚点**（与选中态快速创建点是两套逻辑）
-      this.host.overlay?.showDrawFeedback(hit.id, hit.geom, JOINS.indexOf(join!), e.world);
+      this.host.overlay?.showDrawFeedback(hit.id, hit.geom, ANCHOR_JOINS.indexOf(join!), e.world);
     } else {
       this.host.overlay?.hideDrawFeedback();
     }

@@ -10,7 +10,6 @@ import type {
 import { LineHoverOverlay, type ILineOverlayHost } from './hover/lineHoverOverlay';
 import { LineDrawSession } from './draw/lineDrawSession';
 import { LineQuickAdd } from './draw/lineQuickAdd';
-import { createQuickAddHost } from './draw/lineQuickAddHost';
 import { LineAnchorFollow } from './anchor/lineAnchorFollow';
 import { LineEndpointDrag } from './handles/lineEndpointDrag';
 import { LineSegTextSlide } from './text/lineSegTextSlide';
@@ -74,21 +73,13 @@ export function createLineCollaborators(deps: {
     drawSession,
     // host 组装走 lineQuickAdd 侧工厂（400 行铁律）；会话
     // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/03-render-and-interaction/connectors-and-routing.md）显式注入
-    quickAdd: new LineQuickAdd(
-      viewport,
-      engine,
-      vmEngine,
-      selector,
-      history,
-      createQuickAddHost({
-        session: drawSession,
-        hideOverlays: () => overlay.hideAll(),
-        getDefaultLineType: () => deps.getDefaultLineType(),
-        getDefaultStrokeWidth: () => deps.getDefaultStrokeWidth(),
-        getDefaultShapeType: () => deps.getDefaultShapeType(),
-        onSettled: () => deps.onSettled(),
-      }),
-    ),
+    quickAdd: new LineQuickAdd(viewport, engine, vmEngine, selector, history, drawSession, {
+      hideOverlays: () => overlay.hideAll(),
+      getDefaultLineType: () => deps.getDefaultLineType(),
+      getDefaultStrokeWidth: () => deps.getDefaultStrokeWidth(),
+      getDefaultShapeType: () => deps.getDefaultShapeType(),
+      onSettled: () => deps.onSettled(),
+    }),
     anchorFollow,
     endpointDragCtl: new LineEndpointDrag(viewport, engine, vmEngine, history, overlay, {
       hitTest: (world) => hitWidget(vmEngine, viewport, world),

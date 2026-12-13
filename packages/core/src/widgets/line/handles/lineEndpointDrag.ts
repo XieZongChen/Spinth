@@ -8,6 +8,7 @@ import type {
 } from '../../../types';
 import { quantizeGrid } from '../../../common/grid';
 import {
+  ANCHOR_JOINS,
   anchorOf,
   collectRouteObstacles,
   inverseRotatePoint,
@@ -18,6 +19,7 @@ import {
   routeElbow,
   type JoinDir,
 } from '../route/lineMath';
+import { toPoints } from '../route/linePath';
 import { resolveAnchorPick } from '../anchor/lineAxisAnchor';
 import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
 import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
@@ -30,8 +32,6 @@ import type { ILineAnchorData } from '../draw/lineQuickAdd';
  * 松手单事务落库；pointercancel 走 Up 同款收尾（pending 落库语义对打断安全，
  *  S1）。命中判定（hitWidget ①③ 共用）经 host 回调。
  */
-const JOINS: readonly JoinDir[] = ['top', 'right', 'bottom', 'left'];
-
 export interface ILineEndpointDragHost {
   /** 画布命中（宿主 hitWidget：严格命中 + 边缘容差回退，①绘制管线共用） */
   hitTest(world: { x: number; y: number }): { id: string; geom: IHostGeom } | null;
@@ -118,9 +118,9 @@ export class LineEndpointDrag extends Disposable {
         y: this.host.gridSnapOn() ? quantizeGrid(world.y) : world.y,
       };
     // 吸附反馈：目标元素连接点亮起（悬停目标时）
-    if (hit) this.overlay.showDrawFeedback(hit.id, hit.geom, JOINS.indexOf(join!));
+    if (hit) this.overlay.showDrawFeedback(hit.id, hit.geom, ANCHOR_JOINS.indexOf(join!));
     else this.overlay.hideDrawFeedback();
-    const pts = data.points.map((p) => ({ x: p[0], y: p[1] }));
+    const pts = toPoints(data.points);
     // 避让节点用世界 AABB（旋转宿主保守外接，docs/03-render-and-interaction/selection-and-transform.md）
     const hostAabb = (g: { geom: IHostGeom } | null): IRect | null =>
       g ? rotatedRectBounds(g.geom.rect, g.geom.rotation) : null;

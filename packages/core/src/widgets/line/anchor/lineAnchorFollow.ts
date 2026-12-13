@@ -14,6 +14,7 @@ import {
   type IPt,
   type JoinDir,
 } from '../route/lineMath';
+import { toPoints } from '../route/linePath';
 import type { LineVm } from '../lineVm';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
 import {
@@ -243,7 +244,7 @@ export class LineAnchorFollow extends Disposable {
     // 有效沿边参数：显式 port 优先；缺省 0.5（单点引出， B）
     const startT = data.startPort ?? 0.5;
     const endT = data.endPort ?? 0.5;
-    const pts = data.points.map((p) => ({ x: p[0], y: p[1] }));
+    const pts = toPoints(data.points);
 
     if (data.lineType !== 'ELBOWED') {
       // STRAIGHT：只替换锚定端点（既有语义；θ 感知——锚点随边旋转）

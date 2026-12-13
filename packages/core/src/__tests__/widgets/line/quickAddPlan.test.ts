@@ -53,6 +53,7 @@ function makeQuickAdd(
     { selected$: { value: ['src'] } } as never,
     {} as never,
     {} as never,
+    {} as never,
   );
 }
 
