@@ -1,7 +1,7 @@
 /** 连线选中态 E2E（docs/03-render-and-interaction/connectors-and-routing.md）：线身拖动禁用/段条/段滑移/首末段 */
 import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
-import { probe, createTwoRects, lineSelectionState } from './helpers/widgetProbeE2e';
+import { probe, createRect, createTwoRects, lineSelectionState } from './helpers/widgetProbeE2e';
 
 /** 段状态探针（pinned 归一化布尔：schema 默认 false，undo 后键可缺省） */
 async function lineSegState(
@@ -568,7 +568,11 @@ test('pinned 折线压进宿主：拖锚定宿主 → 回退自动路由并复�
   const docId = `e2e-pinned-unpin-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
-  const { a, b } = await createTwoRects(page);
+  // 两个独立矩形（每次建形后工具回选择模式，需逐个创建）：双端锚定才有「穿宿主」语义
+  const a = { x: 460, y: 340 };
+  const b = { x: 760, y: 340 };
+  await createRect(page, a.x, a.y);
+  await createRect(page, b.x, b.y);
 
   await page.getByRole('button', { name: /连线/ }).click();
   await page.mouse.move(a.x, a.y);
