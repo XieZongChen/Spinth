@@ -44,7 +44,7 @@
 
 ### 3.2 拖拽期零写库与松手事务
 
-- **视觉预览**：每帧对参与 VM 调用 `vm.applyDragPreview(init, dx, dy)`，并对选区框绝对定位 `moveTo(initUnion + delta)`，期间零 Yjs 写入；拖拽开始即通过 `dragMove$` 通知 UI 隐藏 `ActionBar` 与 `TreeAddButtons`。
+- **视觉预览**：每帧对参与 VM 调用 `vm.applyDragPreview(init, dx, dy)`，并对选区框绝对定位 `moveTo(initUnion + delta)`，期间零 Yjs 写入；拖拽开始即通过 `dragMove$` 通知 UI 隐藏 `ActionBar` 与 `TreeAddButtons`。锚定连线同样按预览几何实时重算——移动集合取拖拽会话的 `selector.previewIds`（级联展开全集），拖容器时子元素的连线一并跟随；与手势同源，零模型写。
 - **级联展开（`composeCascadeLookup`）**：容器钩子与激活条随行钩子合成为统一 `IFrameLookup`——拖动容器携带其全部存活子元素，拖动生命线携带其绑定激活条（`selectedIds` 保持展开前集合，归属判定仅作用于用户选中的元素）。
 - **单事务落库**：松手用最后一帧吸附/量化后的 `lastDx/lastDy` 批量调 `vm.commitDrag`，包入单次 `engine.transact`（一步撤销），事务内同步执行容器归属三态判定、激活条绑定重判，并在 `stopCapturing()` 前经 `onDragCommitted`（通过 `anchorFollowHosts()` 探针）急切重路由锚定连线。
 - **纯线选区特例**：普通连线不可整体拖动，纯线选区不建空拖拽会话（避免仅触发隐藏 `ActionBar` 的副作用）；仅当选区含时序图**轴消息**时建立纵向受限会话（`axis: 'v'`，`dx = 0`）。
@@ -75,7 +75,7 @@
 - **缩放整形探针（`constrainResize(start, next, dir)`）**：在吸附与网格量化之后的末位应用一次，确保预览、编辑框、选区框与落库拿到同一矩形，且保持被拖边位置不漂移（`LIFELINE` 以轴对称定宽，`ACTIVATION` 锁宽 10 仅改高，`COMPARTMENT` 守下限 `140×72`）。
 - **纵轴缩放探针（`resizeAxis()`）**：返回 `'v'` 的控件（`ACTIVATION`）仅对纵向分量吸附且不渲染左右边缩放热区，避免窄条身被边热区覆盖无法拖动。
 - **边热区让出中段（全控件平台规则）**：每条边热区厚度为 `min(10, 屏幕边长 − 8)` 屏幕 px，不足时不画该边热区，确保任意极小/极矮控件选中后中段至少保留 8 屏幕 px 可拖动。
-- **缩放松手重路由**：`commitResize` 后、`stopCapturing()` 前调用 `onResizeCommitted(id, next, start)` 急切重路由锚定连线（轴宿主同步按旧锚点高度重写消息端口，保住消息时间位置）。
+- **缩放期跟随与松手重路由**：缩放期间（单选与多选一致）经 `resizeMove$` 调 `previewFollow()` 按预览矩形重算锚定线，仅视觉、零 Yjs 写；`commitResize` 后、`stopCapturing()` 前调用 `onResizeCommitted(id, next, start)` 急切重路由锚定连线（轴宿主同步按旧锚点高度重写消息端口，保住消息时间位置），与缩放同一步撤销。
 
 ### 4.3 网格吸附落库量化
 
