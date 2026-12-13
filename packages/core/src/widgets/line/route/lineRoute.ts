@@ -1,7 +1,8 @@
 import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
-import type { IRect } from '../../../common/geometry';
+import type { IHostGeom, IRect } from '../../../common/geometry';
 import type { IPt, JoinDir } from './lineMathTypes';
-import { JOIN_DIRS, pathLength, segmentIntersectsRect } from './lineGeometry';
+import { JOIN_DIRS, pathLength, quantizeJoin, segmentIntersectsRect } from './lineGeometry';
+import { routeSelfLoop } from './lineRouteSelfLoop';
 
 /** ELBOWED 正交路由（docs/03-render-and-interaction/connectors-and-routing.md 候选走廊法）：走廊生成 / 候选过滤 / 择优 /
  *  绕行兜底 / 拐点整理 / pinned 保形。依赖 lineGeometry 的法向表与长度度量。 */
@@ -351,8 +352,82 @@ export function collectRouteObstacles(
 
 // 自环路由已拆至 lineRouteSelfLoop（docs/04-widgets-and-diagrams/flowchart.md：
 // re-export 保旧 import 路径）
-export { routeSelfLoop } from './lineRouteSelfLoop';
+export { routeSelfLoop };
 export type { IRouteSelfLoopOptions } from './lineRouteSelfLoop';
+
+export interface IAnchoredElbowInput {
+  vmEngine: IObstacleVmSource | null;
+  start: IPt;
+  startNodeId: string | null;
+  startJoin: JoinDir | null;
+  startGeom: IHostGeom | null;
+  end: IPt;
+  endNodeId: string | null;
+  endJoin: JoinDir | null;
+  endGeom: IHostGeom | null;
+  /** 同节点自环嵌套倍率（仅自环命中时惰性求值） */
+  selfLoopSpan?: () => number | undefined;
+  /** 第三方避障收集后回调（供 LineAnchorFollow 写 recentObstacles 探针） */
+  onObstacles?: (obstacles: IRect[]) => void;
+}
+
+/**
+ * 锚定折线统一编排（拉线预览 / 端点拖拽预览 / 锚定跟随三处单源）：
+ * 旋转宿主保守世界 AABB → 出线方向旋转量化 → 同节点自环走 routeSelfLoop，
+ * 否则收集第三方避障走 routeElbow。
+ */
+export function routeAnchoredElbow(input: IAnchoredElbowInput): IPt[] {
+  const startNode = input.startGeom
+    ? rotatedRectBounds(input.startGeom.rect, input.startGeom.rotation)
+    : null;
+  const endNode = input.endGeom
+    ? rotatedRectBounds(input.endGeom.rect, input.endGeom.rotation)
+    : null;
+  const startJoin =
+    input.startJoin && input.startGeom
+      ? quantizeJoin(input.startJoin, input.startGeom.rotation)
+      : input.startJoin;
+  const endJoin =
+    input.endJoin && input.endGeom
+      ? quantizeJoin(input.endJoin, input.endGeom.rotation)
+      : input.endJoin;
+  if (
+    input.startNodeId &&
+    input.endNodeId &&
+    input.startNodeId === input.endNodeId &&
+    startJoin &&
+    endJoin
+  ) {
+    const node = startNode ?? endNode;
+    if (node) {
+      return routeSelfLoop({
+        start: input.start,
+        startJoin,
+        end: input.end,
+        endJoin,
+        node,
+        spanScale: input.selfLoopSpan?.(),
+      });
+    }
+  }
+  const obstacles = collectRouteObstacles(
+    input.vmEngine,
+    input.start,
+    input.end,
+    input.startNodeId,
+    input.endNodeId,
+  );
+  input.onObstacles?.(obstacles);
+  return routeElbow({
+    start: input.start,
+    startJoin,
+    end: input.end,
+    endJoin,
+    startNode,
+    endNode,
+    obstacles,
+  });
+}
 
 /**
  * pinned 路由（docs/03-render-and-interaction/connectors-and-routing.md）：用户手滑段后拐点优先——两端锚点重贴

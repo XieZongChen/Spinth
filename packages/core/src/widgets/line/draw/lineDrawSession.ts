@@ -12,15 +12,12 @@ import type {
 import {
   ANCHOR_JOINS,
   anchorOf,
-  collectRouteObstacles,
-  quantizeJoin,
   r2,
-  routeSelfLoop,
-  routeElbow,
   nodeAnchorPoint,
   type IPt,
   type JoinDir,
 } from '../route/lineMath';
+import { routeAnchoredElbow } from '../route/lineRoute';
 import { isAxisHost, resolveAnchorPick, type ILineDrawPolicy } from '../anchor/lineAxisAnchor';
 import {
   LINE_DRAFT_ORIGIN,
@@ -29,9 +26,8 @@ import {
   type IStartAnchor,
 } from './lineMessageDraft';
 import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
-import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 import { quantizeGrid } from '../../../common/grid';
-import type { IHostGeom, IPoint, IRect } from '../../../common/geometry';
+import type { IHostGeom, IPoint } from '../../../common/geometry';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import { hitWidget } from '../route/lineHitTest';
 
@@ -295,50 +291,28 @@ export class LineDrawSession extends Disposable {
         x: this.host.gridSnapOn() ? quantizeGrid(e.world.x) : e.world.x,
         y: this.host.gridSnapOn() ? quantizeGrid(e.world.y) : e.world.y,
       };
-    // 避让节点用世界 AABB（旋转宿主保守外接）；出线方向量化到最近轴
-    // （旋转宿主的走廊方向旋转感知——穿体修复，docs/03-render-and-interaction/selection-and-transform.md）
-    const hostAabb = (g: IHostGeom | null): IRect | null =>
-      g ? rotatedRectBounds(g.rect, g.rotation) : null;
     const startNodeGeom =
       start.nodeId != null ? (this.vmEngine.getVmById(start.nodeId)?.getHostGeom() ?? null) : null;
     const route =
       (hit && axis ? this.message.route(policy!, start, id, hit.id, hit.geom, end) : null) ??
-      // 从 A 拖回 A（同节点）→ 紧凑自环（docs/04-widgets-and-diagrams/flowchart.md，G-07）
-      (hit && hit.id === start.nodeId && start.join && join
-        ? routeSelfLoop({
-            start: start.point,
+      routeAnchoredElbow({
+        vmEngine: this.vmEngine,
+        start: start.point,
+        startNodeId: start.nodeId,
+        startJoin: start.join,
+        startGeom: startNodeGeom,
+        end,
+        endNodeId: hit?.id ?? null,
+        endJoin: join,
+        endGeom: hit?.geom ?? null,
+        selfLoopSpan: () =>
+          selfLoopSpanOf(this.engine, this.vmEngine, id, {
+            startNodeId: start.nodeId,
             startJoin: start.join,
-            end,
+            endNodeId: hit?.id ?? null,
             endJoin: join,
-            node: hostAabb(hit.geom)!,
-            // 同边多自环嵌套档（§7.5预览与落库同源——live 传当帧锚定，
-            // 拖拽首帧 endNodeId 尚未落库也不滞后；新线字典序大即显外环无跳变）
-            spanScale: selfLoopSpanOf(this.engine, this.vmEngine, id, {
-              startNodeId: start.nodeId,
-              startJoin: start.join,
-              endNodeId: hit.id,
-              endJoin: join,
-            }),
-          })
-        : routeElbow({
-            start: start.point,
-            startJoin:
-              start.join && startNodeGeom
-                ? quantizeJoin(start.join, startNodeGeom.rotation)
-                : start.join,
-            end,
-            endJoin: join && hit ? quantizeJoin(join, hit.geom.rotation) : join,
-            startNode: hostAabb(startNodeGeom),
-            endNode: hostAabb(hit ? hit.geom : null),
-            // 全局避障（G-06）：拉线过程实时绕行第三节点
-            obstacles: collectRouteObstacles(
-              this.vmEngine,
-              start.point,
-              end,
-              start.nodeId,
-              hit?.id ?? null,
-            ),
-          }));
+          }),
+      });
     const patch = {
       points: route.map((p) => [r2(p.x), r2(p.y)] as [number, number]),
       endNodeId: hit?.id ?? null,

@@ -1,19 +1,15 @@
 import { Disposable } from '../../../base/disposable';
 import { type IHostGeom, type IRect } from '../../../common/geometry';
-import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 import type { IDataEngineService, ISelectorService, IVmEngineService } from '../../../types';
 import {
   anchorOf,
-  collectRouteObstacles,
   mergeCollinear,
-  routeSelfLoop,
   pinKeepMiddle,
-  quantizeJoin,
   r2,
-  routeElbow,
   type IPt,
   type JoinDir,
 } from '../route/lineMath';
+import { routeAnchoredElbow } from '../route/lineRoute';
 import { toPoints } from '../route/linePath';
 import type { LineVm } from '../lineVm';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
@@ -276,61 +272,22 @@ export class LineAnchorFollow extends Disposable {
       this.anchorOfNode(data.startNodeId, startGeom, data.startJoin, startT) ?? pts[0]!;
     const endPoint =
       this.anchorOfNode(data.endNodeId, endGeom, data.endJoin, endT) ?? pts[pts.length - 1]!;
-    const hostAabb = (id: string | null, fallback: IHostGeom | null): IRect | null => {
-      if (fallback) return rotatedRectBounds(fallback.rect, fallback.rotation);
-      if (!id) return null;
-      const g = this.vmEngine.getVmById(id)?.getHostGeom();
-      return g ? rotatedRectBounds(g.rect, g.rotation) : null;
-    };
-    // 紧凑自环（docs/04-widgets-and-diagrams/flowchart.md，G-07）：优先级 pinned（上方早退）
-    // > 自环 > 常规 routeElbow；θ≠0 出线方向量化到最近轴（与走廊同口径）
-    if (
-      data.startNodeId &&
-      data.endNodeId &&
-      data.startNodeId === data.endNodeId &&
-      data.startJoin &&
-      data.endJoin
-    ) {
-      const nodeAabb = hostAabb(data.startNodeId, startGeom ?? endGeom);
-      if (nodeAabb) {
-        const loop = routeSelfLoop({
-          start: startPoint,
-          end: endPoint,
-          startJoin: startGeom ? quantizeJoin(data.startJoin, startGeom.rotation) : data.startJoin,
-          endJoin: endGeom ? quantizeJoin(data.endJoin, endGeom.rotation) : data.endJoin,
-          node: nodeAabb,
-          // 同边多自环嵌套倍率（§7.5n 条按 id 序 1..n；缺省 1）
-          spanScale: loops.selfLoopSpan.get(data.id),
-        });
-        return loop.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
-      }
-    }
-    const startNode = hostAabb(data.startNodeId, startGeom);
-    const endNode = hostAabb(data.endNodeId, endGeom);
-    // 全局避障（G-06）：两端点外扩包围盒内的第三方节点参与穿模过滤（pinned
-    // 分支已在上方早退——用户手滑优先不避障）
-    const obstacles = collectRouteObstacles(
-      this.vmEngine,
-      startPoint,
-      endPoint,
-      data.startNodeId,
-      data.endNodeId,
-    );
-    this.recentObstacles = obstacles.map((r) => ({ ...r }));
-    const route = routeElbow({
+    const resolveGeom = (id: string | null, fallback: IHostGeom | null): IHostGeom | null =>
+      fallback ?? (id ? (this.vmEngine.getVmById(id)?.getHostGeom() ?? null) : null);
+    const route = routeAnchoredElbow({
+      vmEngine: this.vmEngine,
       start: startPoint,
-      // 出线方向旋转感知（docs/03-render-and-interaction/selection-and-transform.md 穿体修复）：锚点 θ 数学独立，走廊方向
-      // 按边法向旋转后量化到最近轴
-      startJoin:
-        data.startJoin && startGeom
-          ? quantizeJoin(data.startJoin, startGeom.rotation)
-          : data.startJoin,
+      startNodeId: data.startNodeId,
+      startJoin: data.startJoin,
+      startGeom: resolveGeom(data.startNodeId, startGeom),
       end: endPoint,
-      endJoin:
-        data.endJoin && endGeom ? quantizeJoin(data.endJoin, endGeom.rotation) : data.endJoin,
-      startNode,
-      endNode,
-      obstacles,
+      endNodeId: data.endNodeId,
+      endJoin: data.endJoin,
+      endGeom: resolveGeom(data.endNodeId, endGeom),
+      selfLoopSpan: () => loops.selfLoopSpan.get(data.id),
+      onObstacles: (obstacles) => {
+        this.recentObstacles = obstacles.map((r) => ({ ...r }));
+      },
     });
     return route.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
   }

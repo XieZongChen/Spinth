@@ -1,6 +1,6 @@
 import { Disposable } from '../../../base/disposable';
 import { armWindowPointerGesture } from '../../../common/windowPointerGesture';
-import type { IHostGeom, IRect } from '../../../common/geometry';
+import type { IHostGeom } from '../../../common/geometry';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -11,19 +11,15 @@ import { quantizeGrid } from '../../../common/grid';
 import {
   ANCHOR_JOINS,
   anchorOf,
-  collectRouteObstacles,
   inverseRotatePoint,
-  routeSelfLoop,
   nodeAnchorPoint,
-  quantizeJoin,
   r2,
-  routeElbow,
   type JoinDir,
 } from '../route/lineMath';
+import { routeAnchoredElbow } from '../route/lineRoute';
 import { toPoints } from '../route/linePath';
 import { resolveAnchorPick } from '../anchor/lineAxisAnchor';
 import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
-import { rotatedRectBounds } from '../../../platform/rectEditor/rotateMath';
 import type { LineVm } from '../lineVm';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
@@ -124,89 +120,32 @@ export class LineEndpointDrag extends Disposable {
     if (hit) this.overlay.showDrawFeedback(hit.id, hit.geom, ANCHOR_JOINS.indexOf(join!));
     else this.overlay.hideDrawFeedback();
     const pts = toPoints(data.points);
-    // 避让节点用世界 AABB（旋转宿主保守外接，docs/03-render-and-interaction/selection-and-transform.md）
-    const hostAabb = (g: { geom: IHostGeom } | null): IRect | null =>
-      g ? rotatedRectBounds(g.geom.rect, g.geom.rotation) : null;
-    const nodeAabb = (id: string | null): IRect | null => {
-      if (!id) return null;
-      const g = this.vmEngine.getVmById(id)?.getHostGeom();
-      return g ? rotatedRectBounds(g.rect, g.rotation) : null;
-    };
-    let route: Array<{ x: number; y: number }>;
-    let nodeId: string | null;
-    // 从 A 拖回 A（重锚定到另一端同一节点）→ 紧凑自环（§7.5，G-07）
-    const selfLoopHit =
-      hit && join && d.which === 'end'
-        ? data.startNodeId && hit.id === data.startNodeId && data.startJoin
-        : data.endNodeId && hit?.id === data.endNodeId && data.endJoin;
-    if (d.which === 'end') {
-      route =
-        selfLoopHit && hit && join && data.startJoin
-          ? routeSelfLoop({
-              start: pts[0]!,
-              startJoin: data.startJoin,
-              end: anchor,
-              endJoin: join,
-              node: hostAabb(hit)!,
-              // 同边多自环嵌套档（§7.5）：预览走 previewRoute 不写 model
-              // ——live 传当帧锚定（end 端 = 悬停命中），与落库 reattach 同源
-              spanScale: selfLoopSpanOf(this.engine, this.vmEngine, d.id, {
-                startNodeId: data.startNodeId,
-                startJoin: data.startJoin,
-                endNodeId: hit.id,
-                endJoin: join,
-              }),
-            })
-          : routeElbow({
-              start: pts[0]!,
-              startJoin: data.startJoin,
-              end: anchor,
-              endJoin: join && hit ? quantizeJoin(join, hit.geom.rotation) : join,
-              startNode: nodeAabb(data.startNodeId),
-              endNode: hostAabb(hit),
-              // 全局避障（G-06）：重锚定预览实时绕行第三节点
-              obstacles: collectRouteObstacles(
-                this.vmEngine,
-                pts[0]!,
-                anchor,
-                data.startNodeId,
-                hit?.id ?? null,
-              ),
-            });
-      nodeId = hit?.id ?? null;
-    } else {
-      route =
-        selfLoopHit && hit && join && data.endJoin
-          ? routeSelfLoop({
-              start: anchor,
-              startJoin: join,
-              end: pts[pts.length - 1]!,
-              endJoin: data.endJoin,
-              node: hostAabb(hit)!,
-              spanScale: selfLoopSpanOf(this.engine, this.vmEngine, d.id, {
-                startNodeId: hit.id,
-                startJoin: join,
-                endNodeId: data.endNodeId,
-                endJoin: data.endJoin,
-              }),
-            })
-          : routeElbow({
-              start: anchor,
-              startJoin: join && hit ? quantizeJoin(join, hit.geom.rotation) : join,
-              end: pts[pts.length - 1]!,
-              endJoin: data.endJoin,
-              startNode: hostAabb(hit),
-              endNode: nodeAabb(data.endNodeId),
-              obstacles: collectRouteObstacles(
-                this.vmEngine,
-                anchor,
-                pts[pts.length - 1]!,
-                hit?.id ?? null,
-                data.endNodeId,
-              ),
-            });
-      nodeId = hit?.id ?? null;
-    }
+    const geomOf = (id: string | null): IHostGeom | null =>
+      id ? (this.vmEngine.getVmById(id)?.getHostGeom() ?? null) : null;
+    const isEnd = d.which === 'end';
+    const startNodeId = isEnd ? data.startNodeId : (hit?.id ?? null);
+    const endNodeId = isEnd ? (hit?.id ?? null) : data.endNodeId;
+    const startJoin = isEnd ? data.startJoin : join;
+    const endJoin = isEnd ? join : data.endJoin;
+    const route = routeAnchoredElbow({
+      vmEngine: this.vmEngine,
+      start: isEnd ? pts[0]! : anchor,
+      startNodeId,
+      startJoin,
+      startGeom: isEnd ? geomOf(data.startNodeId) : (hit?.geom ?? null),
+      end: isEnd ? anchor : pts[pts.length - 1]!,
+      endNodeId,
+      endJoin,
+      endGeom: isEnd ? (hit?.geom ?? null) : geomOf(data.endNodeId),
+      selfLoopSpan: () =>
+        selfLoopSpanOf(this.engine, this.vmEngine, d.id, {
+          startNodeId,
+          startJoin,
+          endNodeId,
+          endJoin,
+        }),
+    });
+    const nodeId = hit?.id ?? null;
     const solid = route.map((p) => [r2(p.x), r2(p.y)] as [number, number]);
     d.pending = { points: solid, nodeId, join, port };
     (this.vmEngine.getVmById(d.id) as LineVm).previewRoute(route);
