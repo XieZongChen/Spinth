@@ -198,9 +198,11 @@ export function expandFrameToFit(
   if (dl === 0 && dt === 0 && dr === 0 && db === 0) return null;
   const width = Math.max(FRAME_MIN_SIZE.width, data.width + dl + dr);
   const height = Math.max(FRAME_MIN_SIZE.height, data.height + dt + db);
-  const patch: FramePatch = { width, height };
+  const patch: FramePatch = {};
   if (dl > 0) patch.x = data.x - dl;
   if (dt > 0) patch.y = data.y - dt;
+  if (width !== data.width) patch.width = width;
+  if (height !== data.height) patch.height = height;
   const lanes = data.lanes;
   if (lanes && lanes.length >= 2) {
     // 只有生长轴上的扩张会改变各道跨度（正交方向的扩张不动分隔线，零写比例）

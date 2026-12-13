@@ -465,7 +465,7 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
       // 锁定容器不改几何（子件归属照写：新件自身未被锁）
       if (isWidgetLocked(this.engine, parentId)) return;
       const patch = expandFrameToFit(frame, rect);
-      if (patch) this.engine.getModelById(parentId)?.update(patch as never);
+      if (patch) this.writeFramePatch(parentId, patch);
     });
   }
 
@@ -474,10 +474,25 @@ export class FrameService extends DragCreateServiceBase implements IFrameLookup 
     return data && data.type === 'FRAME' ? data : null;
   }
 
+  /** 容器补丁落库（**必须**把 x/y/w/h 走 updateRect：update 会按 RECT_KEYS 过滤掉几何键） */
+  private writeFramePatch(id: string, patch: Partial<FrameData & IRect>): void {
+    const model = this.engine.getModelById(id);
+    if (!model) return;
+    const geometry: Partial<IRect> = {};
+    const rest: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(patch)) {
+      if (k === 'x' || k === 'y' || k === 'width' || k === 'height') {
+        geometry[k] = v as number;
+      } else {
+        rest[k] = v;
+      }
+    }
+    if (Object.keys(geometry).length > 0) model.updateRect(geometry);
+    if (Object.keys(rest).length > 0) model.update(rest as never);
+  }
+
   private commitFramePatch(id: string, patch: Partial<FrameData & IRect>): void {
-    this.engine.transact(() => {
-      this.engine.getModelById(id)?.update(patch as never);
-    });
+    this.engine.transact(() => this.writeFramePatch(id, patch));
     this.historyRef.stopCapturing();
   }
 

@@ -61,7 +61,10 @@ function makeEnv(widgets: StubWidget[], opts: { editable?: boolean; selected?: s
           updates.push({ id: w.id, patch });
           Object.assign(w, patch);
         },
-        updateRect: (patch: Partial<StubWidget>) => Object.assign(w, patch),
+        updateRect: (patch: Partial<StubWidget>) => {
+          updates.push({ id: w.id, patch });
+          Object.assign(w, patch);
+        },
       },
     ]),
   );
@@ -614,16 +617,18 @@ describe('setLaneCount（横/纵双态无损切换，docs/04-widgets-and-diagram
     const env = makeLaneEnv();
     env.svc.setLaneCount('f1', 2);
     expect(env.updates).toEqual([
-      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [220, 120], height: 340 } },
+      { id: 'f1', patch: { height: 340 } },
+      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [220, 120] } },
     ]);
     expect(env.transactCount).toBe(1);
     expect(env.history.stopCapturing).toHaveBeenCalledTimes(1);
     env.updates.length = 0;
     env.svc.setLaneCount('f1', 3);
     expect(env.updates).toEqual([
+      { id: 'f1', patch: { height: 460 } },
       {
         id: 'f1',
-        patch: { lanes: ['泳道 1', '泳道 2', '泳道 3'], laneRatios: [220, 120, 120], height: 460 },
+        patch: { lanes: ['泳道 1', '泳道 2', '泳道 3'], laneRatios: [220, 120, 120] },
       },
     ]);
   });
@@ -632,7 +637,8 @@ describe('setLaneCount（横/纵双态无损切换，docs/04-widgets-and-diagram
     const top = makeLaneEnv({ headerSide: 'top' });
     top.svc.setLaneCount('f1', 2);
     expect(top.updates).toEqual([
-      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [320, 220], width: 540 } },
+      { id: 'f1', patch: { width: 540 } },
+      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [320, 220] } },
     ]);
   });
 
@@ -671,7 +677,8 @@ describe('泳道命令（追加 / 等分 / 分隔线比例 / 并列池 / Quick-A
     const env = makeEnv([frameWidget()]);
     env.svc.appendParallelLane('f1');
     expect(env.updates).toEqual([
-      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [220, 120], height: 340 } },
+      { id: 'f1', patch: { height: 340 } },
+      { id: 'f1', patch: { lanes: ['泳道 1', '泳道 2'], laneRatios: [220, 120] } },
     ]);
     expect(env.transactCount).toBe(1);
     expect(env.history.stopCapturing).toHaveBeenCalledTimes(1);
@@ -748,7 +755,7 @@ describe('泳道命令（追加 / 等分 / 分隔线比例 / 并列池 / Quick-A
     env.svc.adoptQuickAddChild('f1', 'c1', { x: 400, y: 100, width: 50, height: 40 });
     expect(env.updates.find((u) => u.id === 'c1')!.patch).toEqual({ parentId: 'f1' });
     const framePatch = env.updates.filter((u) => u.id === 'f1').at(-1)!.patch;
-    expect(framePatch.width).toBe(474); // 右缘内容区 320 追平 450+24
+    expect(framePatch).toEqual({ width: 474 }); // 右缘内容区 320 追平 450+24（几何走 updateRect）
     expect(env.transactCount).toBe(1);
     expect(env.history.stopCapturing).not.toHaveBeenCalled(); // 并入 quick-add 捕获窗
   });
