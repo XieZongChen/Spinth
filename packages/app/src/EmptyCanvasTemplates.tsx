@@ -40,24 +40,24 @@ export function EmptyCanvasTemplates() {
       <div className="spinth-glass flex max-h-[calc(100dvh-9rem)] max-w-[calc(100vw-2rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl border px-4 py-3 text-center">
         <div aria-hidden className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-ink-2">空画布</p>
-          <p className="text-xs text-ink-3">
-            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+          <p className="text-xs leading-5 text-ink-3">
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               R
             </kbd>{' '}
             拖出图形 ·{' '}
-            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               S
             </kbd>{' '}
             便签 ·{' '}
-            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               M
             </kbd>{' '}
             脑图 ·{' '}
-            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               L
             </kbd>{' '}
             连线 ·{' '}
-            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               P
             </kbd>{' '}
             画笔
