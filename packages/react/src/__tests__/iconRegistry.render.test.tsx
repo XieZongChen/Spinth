@@ -158,6 +158,9 @@ const ICON_NAMES: readonly IconName[] = [
   'help',
   'grid',
   'close',
+  'check',
+  'copy-plus',
+  'pipette',
 ];
 
 let host: HTMLElement;
@@ -188,9 +191,9 @@ function renderIcons(names: readonly IconName[]): SVGSVGElement[] {
 }
 
 describe('Icon 注册表 golden', () => {
-  it('语义名清单逐字不变（143 个）', () => {
-    expect(ICON_NAMES).toHaveLength(143);
-    expect(new Set(ICON_NAMES).size).toBe(143); // 无重名
+  it('语义名清单逐字不变（146 个）', () => {
+    expect(ICON_NAMES).toHaveLength(146);
+    expect(new Set(ICON_NAMES).size).toBe(146); // 无重名
   });
 
   it('每个语义名都渲染出带绘制内容的装饰性 svg', () => {

@@ -26,7 +26,7 @@ export function decorateEfficiencyItems(
         id: 'copyStyle',
         kind: 'action',
         label: '复制样式',
-        icon: 'paintbrush',
+        icon: 'pipette',
         group: 'action',
       });
     }

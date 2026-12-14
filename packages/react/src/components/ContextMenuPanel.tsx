@@ -92,6 +92,7 @@ export function ContextMenuPanel({
         label: string;
         icon?: IconName;
         hint?: string;
+        checked?: boolean;
         disabled?: boolean;
         danger?: boolean;
         action: () => void | Promise<void>;
@@ -113,7 +114,7 @@ export function ContextMenuPanel({
     },
     {
       label: '创建副本',
-      icon: 'copy',
+      icon: 'copy-plus',
       hint: '⌘D',
       action: () => {
         spinthCommands.duplicateSelected();
@@ -129,7 +130,7 @@ export function ContextMenuPanel({
     },
     {
       label: '复制样式',
-      icon: 'paintbrush',
+      icon: 'pipette',
       hint: '⌥⌘C',
       disabled: selectedCount !== 1,
       action: () => {
@@ -224,10 +225,12 @@ export function ContextMenuPanel({
     },
     'divider',
     {
-      // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md）：勾选态经 label 表达（MenuItem
-      // 无 toggle 语义，值在菜单打开时定格）；视图偏好——只读态可用
-      label: gridSnap ? '网格吸附 ✓' : '网格吸附',
-      icon: 'select-all',
+      // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md）：行尾固定宽勾选位表达
+      // 状态，role 保持 menuitem（元素/画布菜单行高与项数受 E2E 几何护栏约束）；
+      // 视图偏好——只读态可用
+      label: '网格吸附',
+      icon: 'grid',
+      checked: gridSnap,
       action: () => {
         spinthCommands.setGridSnap(!gridSnap);
       },
@@ -293,7 +296,7 @@ export function ContextMenuPanel({
       style={style}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className="spinth-glass max-h-[calc(100dvh-16px)] w-[13.5rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border py-1.5"
+      className="spinth-glass pop-fade-in max-h-[calc(100dvh-16px)] w-[13.5rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border py-1.5"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {items.map((item, i) =>
@@ -330,6 +333,14 @@ export function ContextMenuPanel({
               <kbd className="rounded-md bg-surface-hover px-1.5 py-0.5 font-ui text-3xs font-bold text-ink-3 tabular-nums">
                 {item.hint}
               </kbd>
+            )}
+            {item.checked !== undefined && (
+              <span
+                aria-hidden
+                className="flex h-4 w-4 items-center justify-center text-accent-ink"
+              >
+                {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+              </span>
             )}
           </button>
         ),
