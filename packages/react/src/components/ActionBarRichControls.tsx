@@ -30,7 +30,7 @@ export function ActionBarRichControls({ state }: { state: IRichFormatState }) {
               onClick={() => spinthCommands.toggleRichMark(m.mark)}
               className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 ${
                 active
-                  ? 'bg-accent-soft text-accent-strong'
+                  ? 'bg-accent-soft text-accent-ink'
                   : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
               }`}
             >

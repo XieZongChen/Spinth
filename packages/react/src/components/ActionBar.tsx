@@ -45,9 +45,9 @@ function ToggleControl({
         aria-disabled={item.disabled === true}
         disabled={item.disabled === true}
         onClick={() => onToggle(item.id, !active)}
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 ${
+        className={`flex h-7 w-7 items-center justify-center rounded-md transition-[color,background-color,transform,scale] duration-100 active:scale-95 ${
           active
-            ? 'bg-surface-glass-hover text-ink'
+            ? 'bg-accent-soft text-accent-ink'
             : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
         } disabled:pointer-events-none disabled:opacity-40`}
       >
@@ -92,7 +92,7 @@ function ActionControl({ item }: { item: IActionBarSchema['items'][number] }) {
         aria-disabled={item.disabled === true}
         disabled={item.disabled === true}
         onClick={() => run?.()}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-surface-glass-hover hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-[color,background-color,transform,scale] duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-40"
       >
         <Icon name={(item.icon ?? '') as IconName} size={15} strokeWidth={2} />
       </button>
@@ -227,7 +227,7 @@ export function ActionBar() {
     <div
       ref={barRef}
       data-spinth-action-bar=""
-      className="spinth-glass-host pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border px-2 py-1"
+      className="spinth-glass-host pop-fade-in pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border px-2 py-1"
       style={{ left, top }}
       onPointerDown={(e) => {
         // 防画布 pointerdown 语义（原样）。bar 内点击被此遮蔽、到不了各控件
@@ -268,7 +268,7 @@ export function ActionBar() {
               type="button"
               aria-label="导出 PNG"
               onClick={() => spinthCommands.exportPNG('selection')}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-surface-glass-hover hover:text-ink"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-[color,background-color,transform,scale] duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name="image-down" size={15} strokeWidth={2} />
             </button>
@@ -278,7 +278,7 @@ export function ActionBar() {
               type="button"
               aria-label="删除"
               onClick={() => spinthCommands.removeSelected()}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-danger-soft hover:text-danger-ink"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-[color,background-color,transform,scale] duration-100 hover:bg-danger-soft hover:text-danger-ink active:scale-95"
             >
               <Icon name="trash" size={15} strokeWidth={2} />
             </button>

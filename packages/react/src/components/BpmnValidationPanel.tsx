@@ -52,10 +52,10 @@ export function BpmnValidationPanel() {
     <button
       type="button"
       aria-label="关闭校验提示"
-      className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-ink-3 hover:bg-surface-glass-hover hover:text-ink"
+      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-glass-hover hover:text-ink"
       onClick={close}
     >
-      ×
+      <Icon name="close" size={13} />
     </button>
   );
 
@@ -63,7 +63,7 @@ export function BpmnValidationPanel() {
     <div
       data-spinth-ui=""
       data-spinth-bpmn-validation=""
-      className="spinth-glass absolute top-16 right-3 z-30 flex w-max max-w-[calc(100vw-24px)] flex-col gap-1 rounded-xl border px-3 py-2 text-xs text-ink"
+      className="spinth-glass pop-fade-in absolute top-16 right-3 z-30 flex w-max max-w-[calc(100vw-24px)] flex-col gap-1 rounded-xl border px-3 py-2 text-xs text-ink"
     >
       {issues.length === 0 ? (
         <div role="status" aria-live="polite" className="flex items-center gap-2">

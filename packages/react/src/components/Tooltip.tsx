@@ -112,7 +112,7 @@ export function Tooltip({
             ref={tipRef}
             role="tooltip"
             data-spinth-tooltip=""
-            className="pointer-events-none fixed z-[60] flex w-max max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-md bg-ink px-2 py-1 text-2xs font-medium text-surface shadow-dock"
+            className="pop-fade-in pointer-events-none fixed z-[60] flex w-max max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-md bg-ink px-2 py-1 text-2xs font-medium text-surface shadow-dock"
             style={{
               top: pos?.top ?? 8,
               left: pos?.left ?? -9999,

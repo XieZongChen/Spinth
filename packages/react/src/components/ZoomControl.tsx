@@ -100,7 +100,7 @@ export function ZoomControl() {
           type="button"
           aria-label="缩小"
           onClick={() => spinthCommands.zoomOut()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="zoom-out" size={16} strokeWidth={2.2} />
         </button>
@@ -113,7 +113,7 @@ export function ZoomControl() {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? 'spinth-zoom-menu' : undefined}
         onClick={() => setMenuOpen((v) => !v)}
-        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
+        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
       >
         {percent}%
       </button>
@@ -122,7 +122,7 @@ export function ZoomControl() {
           type="button"
           aria-label="放大"
           onClick={() => spinthCommands.zoomIn()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="zoom-in" size={16} strokeWidth={2.2} />
         </button>
@@ -139,7 +139,7 @@ export function ZoomControl() {
             setMenuOpen(false);
             setHelpOpen((v) => !v);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="help" size={16} strokeWidth={2} />
         </button>
@@ -155,7 +155,7 @@ export function ZoomControl() {
           {...{ [UI_MODAL_ATTR]: '' }}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="spinth-glass absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border p-1.5 text-ink"
+          className="spinth-glass pop-fade-in absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border p-1.5 text-ink"
         >
           <MenuItem
             label="放大"
@@ -192,8 +192,8 @@ export function ZoomControl() {
           >
             <Icon name="grid" size={15} />
             <span className="flex-1">网格吸附</span>
-            <span aria-hidden className="text-2xs font-bold text-ink-3">
-              {gridSnap ? '开' : '关'}
+            <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
+              {gridSnap ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
             </span>
           </button>
           <button
@@ -207,10 +207,10 @@ export function ZoomControl() {
           >
             <Icon name="map" size={15} />
             <span className="flex-1">小地图</span>
-            <span aria-hidden className="text-2xs font-bold text-ink-3">
-              {minimapOpen ? '开' : '关'}
-            </span>
             <kbd className="text-3xs font-bold text-ink-3">Shift+M</kbd>
+            <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
+              {minimapOpen ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+            </span>
           </button>
         </div>
       )}

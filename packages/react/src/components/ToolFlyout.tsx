@@ -148,7 +148,7 @@ export function ToolFlyout({
                   >
                     {o.swatch ? (
                       <span
-                        className={`h-4 w-4 rounded-full border border-black/10 ${checked ? 'ring-2 ring-current ring-offset-1' : ''}`}
+                        className={`h-4 w-4 rounded-full border border-ink/15 ${checked ? 'ring-2 ring-current ring-offset-1' : ''}`}
                         style={{ backgroundColor: o.swatch }}
                       />
                     ) : o.text !== undefined ? (

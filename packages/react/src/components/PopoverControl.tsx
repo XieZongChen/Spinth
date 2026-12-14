@@ -110,15 +110,15 @@ export function PopoverControl({
           aria-disabled={item.disabled === true}
           disabled={item.disabled === true}
           onClick={() => onOpenChange(!open)}
-          className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
+          className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition-[color,background-color,transform,scale] duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
             open
-              ? 'bg-surface-glass-hover text-ink'
+              ? 'bg-accent-soft text-accent-ink'
               : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
           }`}
         >
           {currentSwatch ? (
             <span
-              className="h-3.5 w-3.5 rounded-full border border-black/10"
+              className="h-3.5 w-3.5 rounded-full border border-ink/15"
               style={{ backgroundColor: currentSwatch }}
             />
           ) : curOpt?.text !== undefined ? (
@@ -145,7 +145,7 @@ export function PopoverControl({
           data-spinth-popover-panel=""
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="spinth-glass absolute left-1/2 top-full z-50 mt-2 flex w-max max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2"
+          className="spinth-glass pop-fade-in absolute left-1/2 top-full z-50 mt-2 flex w-max max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2"
           style={panelLeft === null ? undefined : { left: panelLeft }}
         >
           {item.options?.map((opt) => {
@@ -171,14 +171,14 @@ export function PopoverControl({
                   }}
                   className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
                     active
-                      ? 'bg-surface-glass-hover text-ink'
+                      ? 'bg-accent-soft text-accent-ink'
                       : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
                   }`}
                 >
                   {opt.swatch ? (
                     <span
-                      className={`h-4 w-4 rounded-full border border-black/10 ${
-                        active ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : ''
+                      className={`h-4 w-4 rounded-full border border-ink/15 ${
+                        active ? 'ring-2 ring-accent' : ''
                       }`}
                       style={{ backgroundColor: opt.swatch }}
                     />
