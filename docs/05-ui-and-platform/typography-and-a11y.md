@@ -25,11 +25,14 @@
 色彩令牌按**图形角色**与**前景文本/图标角色**严格拆分，杜绝浅/深主题对比度失效：
 
 - **危险色**：`danger` 仅用于图形、圆点与描边（`>= 3:1`）；危险文字与图标一律使用 `danger-ink`（浅 `#b42318` / 深 `#ff6369`，`>= 4.5:1`），危险提示采用 `soft` 底 + `danger-ink` 字 + `danger` 描边，禁止白字压红底。
-- **强调色**：`accent` 用于焦点环与图标（`>= 3:1`）；填充主按钮一律使用 `accent-fill` + `on-accent`（组件禁止硬编码 `text-white`）。
+- **强调色**：`accent` 用于焦点环、图形与描边（`>= 3:1`）；填充主按钮一律使用 `accent-fill` + `on-accent`（组件禁止硬编码 `text-white`）。`accent-ink` 是 `accent-soft` 上的文字/图标前景（浅 `#5b3ad6` / 深 `#b3a1ff`，双主题对 `accent-soft` 均 `>= 5.9:1`），激活态统一 `bg-accent-soft text-accent-ink` 以与 hover 玻璃态区分；`accent-strong` 仅保留宿主兼容。
+- **遮罩色**：`--spinth-backdrop`（浅 `rgba(24, 22, 44, 0.28)` / 深 `rgba(0, 0, 0, 0.56)`）是模态/抽屉唯一遮罩色，不承担文本前景；深色下保持纯黑半透明以维持底层对比度。
 - **三级弱文本**：`text-3` 按最暗实际底面（`surface-hover`）定值（浅 `#67677a` / 深 `#9c9ca9`）。
 - **工具主题色**：拆分为本体色（画布色点、幽灵预览）与 `tool-*-ink`（`soft` 激活底上的文字与图标前景，统一按 `>= 4.5:1` 定值，涵盖纯文本选项如字号与线宽数字）。
-- **真机计算样式护栏**：`e2e/a11y.spec.ts` 从浏览器实时 `getComputedStyle` 提取双主题 21 组令牌配对与激活元素对比度断言，测试内不硬编码色值。
+- **真机计算样式护栏**：`e2e/a11y.spec.ts` 从浏览器实时 `getComputedStyle` 提取双主题 22 组令牌配对与激活元素对比度断言，测试内不硬编码色值。
 - **玻璃面合成对比度**：半透明 `surface-glass` 先按 source-over 合成到真实底色（`surface-glass` over `canvas`；`surface-glass-hover` over `surface-glass` over `canvas`）再计算。`text-1 / text-2 / text-3 / danger-ink` 在浅/深两主题的 glass 与 hover 四个面上均 `>= 4.5:1`；实测浅色 16.57/6.40/5.47/6.50 与 14.74/5.69/4.86/5.78，深色 13.18/6.39/5.67/5.30 与 11.37/5.51/4.89/4.57。
+- **玻璃面上的色块**：前后景色块描边用 `border-ink/15`；激活色块底 `bg-accent-soft`，选中环 `ring-2 ring-accent` 不叠加 `ring-offset`，避免半透明玻璃上露出不透明底色。
+- **动效降级**：`prefers-reduced-motion: reduce` 下 `.pop-fade-in` / `.backdrop-in` / `.modal-in` / `.drawer-in` 全部 `animation: none`，入场即时呈现；`active:scale-95` 仅作用于按下态，不改变闲置几何。
 - **通透度护栏**：`a11y.spec.ts` 断言玻璃面 `backdrop-filter` 含 `blur(`/`saturate(` 且 blur 半径 `>= 20px`，浅色背景 alpha 0.74–0.84、深色 0.76–0.86；CSSOM 分别校验 `prefers-reduced-transparency` 与 `@supports ... backdrop-filter` 降级规则存在，不合并为单一布尔。
 
 ## 4. 键盘导航协议、焦点管理与屏读语义
