@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FrameLaneOverlay } from '../../../widgets/frame/frameLaneOverlay';
+import { setTextTheme } from '../../../platform/textEngine/theme';
 
 /** 容器泳道浮层（docs/04-widgets-and-diagrams/containers-and-frames.md）：光标独占守卫、
  *  模式/可写态即时隐显、分隔线高亮指纹。指针事件经组合根 selector hook 转发，这里直测刷新与绘制。 */
@@ -171,6 +172,37 @@ describe('分隔线高亮指纹（Undo / 等分后不停留旧坐标）', () => 
     const hits = moveTo.mock.calls.map((c) => [c[0], c[1]] as [number, number]);
     expect(hits.some(([, y]) => y === 180)).toBe(false);
     moveTo.mockRestore();
+    f.overlay.dispose();
+  });
+});
+
+describe('主题切换重绘', () => {
+  afterEach(() => setTextTheme('light'));
+
+  it('深色主题下刷新：替换为深色配对且不被绘制指纹短路', () => {
+    const fill = vi.spyOn(Graphics.prototype, 'fill');
+    const stroke = vi.spyOn(Graphics.prototype, 'stroke');
+    const f = makeFixture({ selected: ['f1'] });
+    f.move({ x: 200, y: 110 });
+    fill.mockClear();
+    stroke.mockClear();
+
+    setTextTheme('dark');
+    f.overlay.refresh();
+
+    const fillColors = fill.mock.calls.map((c) => {
+      const arg = c[0] as { color?: number } | number | undefined;
+      return typeof arg === 'object' && arg ? arg.color : arg;
+    });
+    const strokeColors = stroke.mock.calls.map((c) => {
+      const arg = c[0] as { color?: number } | number | undefined;
+      return typeof arg === 'object' && arg ? arg.color : arg;
+    });
+    expect(fillColors).toContain(0x26262f);
+    expect(strokeColors).toContain(0x45454f);
+
+    fill.mockRestore();
+    stroke.mockRestore();
     f.overlay.dispose();
   });
 });

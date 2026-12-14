@@ -53,7 +53,10 @@ export function Minimap() {
       }
       ctx.globalAlpha = 1;
       const vr = viewportMinimapRect(vp, t);
-      ctx.strokeStyle = '#2878ff';
+      const accent =
+        getComputedStyle(document.documentElement).getPropertyValue('--spinth-accent').trim() ||
+        '#7c5cfc';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(vr.x, vr.y, Math.max(2, vr.width), Math.max(2, vr.height));
     };
@@ -62,10 +65,17 @@ export function Minimap() {
     };
     schedule();
     const unsub = spinthCommands.subscribeMinimap(schedule);
+    const themeObserver =
+      typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule);
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
     return () => {
       disposed = true;
       if (frame !== 0) cancelAnimationFrame(frame);
       unsub();
+      themeObserver?.disconnect();
     };
   }, []);
 

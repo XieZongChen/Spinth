@@ -24,16 +24,14 @@ import {
 } from './frameLaneOps';
 import type { FrameVm } from './frameVm';
 import { frameLaneRatiosEqual } from './frameGeometry';
+import { currentTextTheme, textThemeVersion } from '../../platform/textEngine/theme';
 
 type FrameState = FrameData & IRect;
 
-/** 浮层绘制色（中性玻璃底 + 功能蓝描边；hover 走浅蓝底） */
-const BUTTON_FILL = 0xffffff;
-const BUTTON_FILL_HOVER = 0xeff6ff;
-const BUTTON_STROKE = 0x94a3b8;
-const BUTTON_STROKE_HOVER = 0x2878ff;
-const GLYPH = 0x334155;
-const GLYPH_HOVER = 0x2878ff;
+/** 浮层绘制色（fill / hover fill / stroke / hover stroke / glyph / hover glyph） */
+const BUTTON_PALETTE_LIGHT = [0xffffff, 0xeff6ff, 0x94a3b8, 0x2878ff, 0x334155, 0x2878ff] as const;
+/** 深色配对：与 app tokens --spinth-surface / border / text-2 / accent 同源 */
+const BUTTON_PALETTE_DARK = [0x26262f, 0x1f2c44, 0x45454f, 0x6fa8ff, 0xa6a6b3, 0x6fa8ff] as const;
 const DIVIDER_HIGHLIGHT = 0x2878ff;
 
 /** 浮层宿主窄面（FrameService 实现：命令 + 忙态） */
@@ -255,16 +253,18 @@ export class FrameLaneOverlay extends Disposable {
 
   private drawButtons(layout: IFrameLaneOverlayLayout, scale: number): void {
     this.buttons.clear();
+    const [fill, fillHover, stroke, strokeHover, glyphColor, glyphHoverColor] =
+      currentTextTheme() === 'dark' ? BUTTON_PALETTE_DARK : BUTTON_PALETTE_LIGHT;
     const size = FRAME_LANE_BUTTON_SIZE / scale;
     const radius = 5 / scale;
     const drawButton = (rect: IRect, active: boolean, glyph: 'plus' | 'pool'): void => {
       this.buttons
         .roundRect(rect.x, rect.y, rect.width, rect.height, radius)
-        .fill({ color: active ? BUTTON_FILL_HOVER : BUTTON_FILL, alpha: 0.97 })
-        .stroke({ width: 1 / scale, color: active ? BUTTON_STROKE_HOVER : BUTTON_STROKE });
+        .fill({ color: active ? fillHover : fill, alpha: 0.97 })
+        .stroke({ width: 1 / scale, color: active ? strokeHover : stroke });
       const cx = rect.x + rect.width / 2;
       const cy = rect.y + rect.height / 2;
-      const color = active ? GLYPH_HOVER : GLYPH;
+      const color = active ? glyphHoverColor : glyphColor;
       const arm = size * 0.2;
       this.buttons.setStrokeStyle({ width: 1.5 / scale, color, cap: 'round' });
       if (glyph === 'plus') {
@@ -382,5 +382,5 @@ function overlayKey(layout: IFrameLaneOverlayLayout, hover: FrameLaneOverlayHit)
     !hover || hover.kind !== 'divider'
       ? (hover?.kind ?? '-')
       : `d${hover.index}:${r(layout.dividers.find((d) => d.index === hover.index)?.rect)}`;
-  return [r(layout.appendButton), r(layout.siblingButton), h].join('|');
+  return [r(layout.appendButton), r(layout.siblingButton), h, textThemeVersion()].join('|');
 }

@@ -35,6 +35,7 @@ export class BoardCommands {
   setTheme(theme: 'light' | 'dark'): void {
     setTextTheme(theme);
     this.ctx.vmEngine?.refreshAll();
+    this.ctx.frame?.refreshLaneOverlay?.();
   }
 
   setCursorMode(mode: CursorMode): void {
