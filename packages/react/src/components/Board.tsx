@@ -1,10 +1,24 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { createBoard, type BoardPublicApi, type IBoardConfig } from '@spinth/core';
 import { bindBoard, unbindBoard } from '../store/commands';
 import { connectBoard } from '../store/bridge';
 import { useSpinthStore } from '../store/spinthStore';
 import { DotGrid } from './DotGrid';
-import { BpmnValidationPanel } from './BpmnValidationPanel';
+
+/** BPMN 校验结果面板只在用户触发校验后出现，按需加载避免进入首屏主包 */
+const BpmnValidationPanel = lazy(() =>
+  import('./BpmnValidationPanel').then((m) => ({ default: m.BpmnValidationPanel })),
+);
+
+function BpmnValidationOverlay() {
+  const raw = useSpinthStore((s) => s.defaultToolOptions['bpmn']?.validation);
+  if (!raw) return null;
+  return (
+    <Suspense fallback={null}>
+      <BpmnValidationPanel />
+    </Suspense>
+  );
+}
 
 /** sr-only 快捷键帮助的 id（stage aria-describedby 指向） */
 const STAGE_HELP_ID = 'spinth-stage-help';
@@ -129,7 +143,7 @@ export function Board({
       className="absolute inset-0 overflow-hidden [&>canvas]:absolute [&>canvas]:top-0 [&>canvas]:left-0 [&>canvas]:z-[1]"
     >
       <DotGrid />
-      <BpmnValidationPanel />
+      <BpmnValidationOverlay />
       <p id={STAGE_HELP_ID} className="sr-only">
         方向键微移选中元素，Shift 加速；V H R N C T L P E S M O Q U B 切换工具；Cmd 或 Ctrl 加 Z
         撤销；Delete 删除选中；Esc 取消；Shift 加 F10 打开右键菜单；按 Tab 离开画布。
