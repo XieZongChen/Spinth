@@ -73,7 +73,7 @@ export function EmptyCanvasTemplates() {
               data-spinth-template={t.id}
               disabled={busy !== null}
               onClick={() => void apply(t.id)}
-              className="group flex min-h-14 w-28 flex-col items-center justify-center gap-0.5 rounded-lg border border-edge bg-surface px-2 py-1 text-2xs font-semibold text-ink-2 transition-[color,background-color,border-color,transform,scale] hover:border-accent/60 hover:bg-surface-hover hover:text-ink active:scale-95 disabled:opacity-50"
+              className="group flex min-h-14 w-28 flex-col items-center justify-center gap-0.5 rounded-lg border border-edge bg-surface px-2 py-1 text-2xs font-semibold text-ink-2 transition hover:border-accent/60 hover:bg-surface-hover hover:text-ink active:scale-95 disabled:opacity-50"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-md bg-surface-hover text-ink-2 transition-colors group-hover:bg-accent-soft group-hover:text-accent-ink">
                 <Icon name={t.icon} size={16} strokeWidth={2} />

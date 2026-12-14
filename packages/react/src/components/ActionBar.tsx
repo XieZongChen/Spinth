@@ -45,7 +45,7 @@ function ToggleControl({
         aria-disabled={item.disabled === true}
         disabled={item.disabled === true}
         onClick={() => onToggle(item.id, !active)}
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition-[color,background-color,transform,scale] duration-100 active:scale-95 ${
+        className={`flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 ${
           active
             ? 'bg-accent-soft text-accent-ink'
             : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -92,7 +92,7 @@ function ActionControl({ item }: { item: IActionBarSchema['items'][number] }) {
         aria-disabled={item.disabled === true}
         disabled={item.disabled === true}
         onClick={() => run?.()}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-[color,background-color,transform,scale] duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-40"
       >
         <Icon name={(item.icon ?? '') as IconName} size={15} strokeWidth={2} />
       </button>
@@ -268,7 +268,7 @@ export function ActionBar() {
               type="button"
               aria-label="导出 PNG"
               onClick={() => spinthCommands.exportPNG('selection')}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-[color,background-color,transform,scale] duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name="image-down" size={15} strokeWidth={2} />
             </button>
@@ -278,7 +278,7 @@ export function ActionBar() {
               type="button"
               aria-label="删除"
               onClick={() => spinthCommands.removeSelected()}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition-[color,background-color,transform,scale] duration-100 hover:bg-danger-soft hover:text-danger-ink active:scale-95"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-danger-soft hover:text-danger-ink active:scale-95"
             >
               <Icon name="trash" size={15} strokeWidth={2} />
             </button>

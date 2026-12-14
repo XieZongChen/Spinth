@@ -100,7 +100,7 @@ export function ZoomControl() {
           type="button"
           aria-label="缩小"
           onClick={() => spinthCommands.zoomOut()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="zoom-out" size={16} strokeWidth={2.2} />
         </button>
@@ -113,7 +113,7 @@ export function ZoomControl() {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? 'spinth-zoom-menu' : undefined}
         onClick={() => setMenuOpen((v) => !v)}
-        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
       >
         {percent}%
       </button>
@@ -122,7 +122,7 @@ export function ZoomControl() {
           type="button"
           aria-label="放大"
           onClick={() => spinthCommands.zoomIn()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="zoom-in" size={16} strokeWidth={2.2} />
         </button>
@@ -139,7 +139,7 @@ export function ZoomControl() {
             setMenuOpen(false);
             setHelpOpen((v) => !v);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-full transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="help" size={16} strokeWidth={2} />
         </button>

@@ -211,7 +211,7 @@ export function Toolbar() {
                   disabled={!editable && t.mode !== 'cursor' && t.mode !== 'hand'}
                   onClick={() => t.activate?.() ?? spinthCommands.setCursorMode(t.mode)}
                   style={{ '--i': i } as React.CSSProperties}
-                  className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition-[color,background-color,transform,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
+                  className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
                     active
                       ? TONE_ACTIVE[t.tone]
                       : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -244,7 +244,7 @@ export function Toolbar() {
               disabled={!editable}
               onClick={pickLibrary}
               style={{ '--i': tools.length } as React.CSSProperties}
-              className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition-[color,background-color,transform,scale] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
+              className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
                 libraryOpen || proDef
                   ? TONE_ACTIVE[proDef?.tone ?? 'shape']
                   : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'

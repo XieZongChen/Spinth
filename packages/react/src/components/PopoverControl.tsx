@@ -110,7 +110,7 @@ export function PopoverControl({
           aria-disabled={item.disabled === true}
           disabled={item.disabled === true}
           onClick={() => onOpenChange(!open)}
-          className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition-[color,background-color,transform,scale] duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+          className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
             open
               ? 'bg-accent-soft text-accent-ink'
               : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
