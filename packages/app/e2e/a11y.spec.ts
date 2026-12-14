@@ -53,6 +53,12 @@ const TOKEN_PAIRS: TokenPair[] = [
     bg: '--spinth-accent-fill-hover',
     min: 4.5,
   },
+  {
+    name: 'accent-ink / accent-soft',
+    fg: '--spinth-accent-ink',
+    bg: '--spinth-accent-soft',
+    min: 4.5,
+  },
   { name: 'accent / canvas（图形）', fg: '--spinth-accent', bg: '--spinth-canvas', min: 3 },
   { name: 'danger / surface（图形）', fg: '--spinth-danger', bg: '--spinth-surface', min: 3 },
   // 工具主题色对 soft 底：TONE_ACTIVE 八组——flyout 选中项含

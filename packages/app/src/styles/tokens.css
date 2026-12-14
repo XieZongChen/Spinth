@@ -23,6 +23,8 @@
   --spinth-surface-active: #ebebf2;
   --spinth-border: #e8e8ef;
   --spinth-border-strong: #d8d8e2;
+  /* 模态/抽屉遮罩：唯一暗化层色，不用 ink/black 混合 */
+  --spinth-backdrop: rgba(24, 22, 44, 0.28);
 
   /* 墨色文本梯度 */
   --spinth-text-1: #1d1d24;
@@ -37,6 +39,7 @@
   --spinth-accent: #7c5cfc;
   --spinth-accent-strong: #6a47f2; /* 宿主兼容保留；仓内填充按钮已迁移 accent-fill */
   --spinth-accent-soft: #f0edff;
+  --spinth-accent-ink: #5b3ad6; /* accent-soft 上的文字/图标前景（≥4.5:1） */
   --spinth-accent-fill: #6a47f2;
   --spinth-accent-fill-hover: #5b39e6;
   --spinth-on-accent: #ffffff;
@@ -107,6 +110,7 @@
   --spinth-surface-active: #41414f;
   --spinth-border: #363642;
   --spinth-border-strong: #45454f;
+  --spinth-backdrop: rgba(0, 0, 0, 0.56);
 
   --spinth-text-1: #ededf2;
   --spinth-text-2: #a6a6b3;
@@ -116,6 +120,7 @@
   --spinth-accent: #9d87ff;
   --spinth-accent-strong: #b3a1ff;
   --spinth-accent-soft: #2c2650;
+  --spinth-accent-ink: #b3a1ff;
   --spinth-accent-fill: #9d87ff;
   --spinth-accent-fill-hover: #b3a1ff;
   --spinth-on-accent: #17171e;

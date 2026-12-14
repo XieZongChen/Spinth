@@ -18,6 +18,7 @@
   --color-surface: var(--spinth-surface);
   --color-surface-hover: var(--spinth-surface-hover);
   --color-surface-active: var(--spinth-surface-active);
+  --color-backdrop: var(--spinth-backdrop);
   --color-edge: var(--spinth-border);
   --color-edge-strong: var(--spinth-border-strong);
 
@@ -28,6 +29,7 @@
   --color-accent: var(--spinth-accent);
   --color-accent-strong: var(--spinth-accent-strong);
   --color-accent-soft: var(--spinth-accent-soft);
+  --color-accent-ink: var(--spinth-accent-ink);
   --color-accent-fill: var(--spinth-accent-fill);
   --color-accent-fill-hover: var(--spinth-accent-fill-hover);
   --color-on-accent: var(--spinth-on-accent);
@@ -261,10 +263,76 @@
   animation: spark-pulse 1.6s ease-in-out infinite;
 }
 
+/*
+ * 浮层入场（docs/05-ui-and-platform/ui-layer.md）：
+ * .pop-fade-in 只做透明度——菜单/弹出面板首帧要靠 getBoundingClientRect
+ * 或 offsetWidth 实测尺寸，任何 transform/scale/translate 都会让实测失真。
+ * 模态与抽屉才允许 scale / translate，且同样受 reduced-motion 约束。
+ */
+@keyframes pop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pop-fade-in {
+  animation: pop-fade-in 0.12s ease-out;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.backdrop-in {
+  animation: backdrop-in 0.14s ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-in {
+  animation: modal-in 0.15s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.drawer-in {
+  animation: drawer-in 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dock-in,
   .flyout-in,
-  .spark-pulse {
+  .spark-pulse,
+  .pop-fade-in,
+  .backdrop-in,
+  .modal-in,
+  .drawer-in {
     animation: none;
   }
 }
