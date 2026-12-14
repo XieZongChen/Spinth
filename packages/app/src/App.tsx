@@ -137,7 +137,7 @@ export function App() {
               type="button"
               aria-label="我的画布"
               onClick={() => setBoardsOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface-glass-hover hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-xl text-ink-2 transition-[color,background-color,transform,scale] hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name="boards" size={16} strokeWidth={2} />
             </button>
@@ -153,7 +153,7 @@ export function App() {
         >
           {!editable && (
             <span
-              className="rounded-md bg-surface-hover px-2 py-0.5 text-xs font-semibold text-ink-2"
+              className="inline-flex min-h-7 items-center rounded-lg bg-surface-hover px-2.5 text-xs font-semibold text-ink-2"
               data-spinth-readonly-pill=""
               title={
                 tab.role === 'follower'
@@ -182,7 +182,7 @@ export function App() {
                 const next = toggleTheme(theme);
                 setTheme(next);
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 hover:bg-surface-glass-hover hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-xl text-ink-2 transition-[color,background-color,transform,scale] duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} strokeWidth={2} />
             </button>

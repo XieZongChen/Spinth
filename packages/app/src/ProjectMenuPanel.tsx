@@ -165,7 +165,7 @@ export function ProjectMenuPanel({
           {...{ [UI_MODAL_ATTR]: '' }}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="spinth-glass z-30 rounded-xl border px-2 py-1.5"
+          className="spinth-glass pop-fade-in z-30 rounded-xl border px-2 py-1.5"
           style={panelStyle ?? undefined}
         >
           <div className="flex flex-col gap-0.5">
@@ -252,8 +252,11 @@ export function ProjectMenuPanel({
             >
               <Icon name="grid" size={16} strokeWidth={2} />
               <span className="flex-1 text-left">网格吸附</span>
-              <span aria-hidden className="text-2xs font-bold text-ink-3">
-                {gridSnap ? '开' : '关'}
+              <span
+                aria-hidden
+                className="flex h-4 w-4 items-center justify-center text-accent-ink"
+              >
+                {gridSnap ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
               </span>
             </button>
           </div>

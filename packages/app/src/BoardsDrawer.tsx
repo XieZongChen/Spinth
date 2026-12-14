@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   deletePersistedDoc,
+  Icon,
   listPersistedDocIds,
   UI_MODAL_ATTR,
   useDismissible,
@@ -139,7 +140,7 @@ export function BoardsDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center bg-black/20 p-4 pt-16"
+      className="backdrop-in fixed inset-0 z-40 flex items-start justify-center bg-backdrop p-4 pt-16"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose(false);
       }}
@@ -150,7 +151,7 @@ export function BoardsDrawer({
         aria-label="我的画布"
         {...{ [UI_MODAL_ATTR]: '' }}
         data-spinth-boards-drawer=""
-        className="spinth-glass flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border"
+        className="spinth-glass modal-in flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border"
       >
         <header className="flex items-center gap-2 border-b border-edge px-3 py-2">
           <h2 className="flex-1 text-sm font-bold text-ink">我的画布</h2>
@@ -158,9 +159,9 @@ export function BoardsDrawer({
             type="button"
             aria-label="关闭我的画布"
             onClick={() => onClose(true)}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 hover:bg-surface-glass-hover hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-surface-glass-hover hover:text-ink"
           >
-            ×
+            <Icon name="close" size={16} />
           </button>
         </header>
         <div className="flex gap-2 border-b border-edge p-3">
@@ -170,7 +171,7 @@ export function BoardsDrawer({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索标题或 docId"
-            className="h-8 min-w-0 flex-1 rounded-md border border-edge bg-surface px-2 text-xs text-ink outline-none focus:border-accent"
+            className="h-8 min-w-0 flex-1 rounded-md border border-edge bg-surface px-2 text-xs text-ink placeholder:text-ink-3 outline-none transition-shadow focus:border-accent focus:ring-2 focus:ring-accent/20"
           />
           <button
             type="button"
@@ -203,7 +204,7 @@ export function BoardsDrawer({
                     </span>
                   </button>
                   {current && (
-                    <span className="rounded bg-accent-soft px-1.5 py-0.5 text-3xs font-semibold text-accent-strong">
+                    <span className="rounded bg-accent-soft px-1.5 py-0.5 text-3xs font-semibold text-accent-ink">
                       当前
                     </span>
                   )}

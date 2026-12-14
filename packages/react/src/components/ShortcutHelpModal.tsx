@@ -105,7 +105,7 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   const groups = groupsOf([...visibleShortcuts(), ...UI_SHORTCUTS]);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4"
+      className="backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -116,7 +116,7 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
         aria-label="快捷键速查"
         data-spinth-shortcut-modal=""
         {...{ [UI_MODAL_ATTR]: '' }}
-        className="spinth-glass max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border p-5 text-ink"
+        className="spinth-glass modal-in max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border p-5 text-ink"
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>

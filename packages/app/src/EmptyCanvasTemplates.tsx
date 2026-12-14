@@ -40,7 +40,28 @@ export function EmptyCanvasTemplates() {
       <div className="spinth-glass flex max-h-[calc(100dvh-9rem)] max-w-[calc(100vw-2rem)] flex-col items-center gap-2 overflow-y-auto rounded-2xl border px-4 py-3 text-center">
         <div aria-hidden className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-ink-2">空画布</p>
-          <p className="text-xs text-ink-3">R 拖出图形 · S 便签 · M 脑图 · L 连线 · P 画笔</p>
+          <p className="text-xs text-ink-3">
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+              R
+            </kbd>{' '}
+            拖出图形 ·{' '}
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+              S
+            </kbd>{' '}
+            便签 ·{' '}
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+              M
+            </kbd>{' '}
+            脑图 ·{' '}
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+              L
+            </kbd>{' '}
+            连线 ·{' '}
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs font-bold text-ink-2">
+              P
+            </kbd>{' '}
+            画笔
+          </p>
         </div>
         <div
           className={`grid grid-cols-2 gap-1.5 transition-opacity sm:grid-cols-3 ${interactive ? 'pointer-events-auto' : 'opacity-60'}`}
@@ -52,9 +73,11 @@ export function EmptyCanvasTemplates() {
               data-spinth-template={t.id}
               disabled={busy !== null}
               onClick={() => void apply(t.id)}
-              className="flex min-h-14 w-28 flex-col items-center justify-center gap-1 rounded-lg border border-edge bg-surface px-2 py-1.5 text-3xs font-semibold text-ink-2 transition-colors hover:border-accent/60 hover:bg-surface-hover hover:text-ink disabled:opacity-50"
+              className="group flex min-h-14 w-28 flex-col items-center justify-center gap-0.5 rounded-lg border border-edge bg-surface px-2 py-1 text-2xs font-semibold text-ink-2 transition-[color,background-color,border-color,transform,scale] hover:border-accent/60 hover:bg-surface-hover hover:text-ink active:scale-95 disabled:opacity-50"
             >
-              <Icon name={t.icon} size={16} strokeWidth={2} />
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-surface-hover text-ink-2 transition-colors group-hover:bg-accent-soft group-hover:text-accent-ink">
+                <Icon name={t.icon} size={16} strokeWidth={2} />
+              </span>
               {busy === t.id ? '加载中…' : t.label}
             </button>
           ))}
