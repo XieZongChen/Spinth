@@ -127,9 +127,9 @@ export function ToolFlyout({
           <div className={twoRow ? 'contents' : 'flex items-center gap-0.5'}>
             {grp.options.map((o) => {
               const checked = o.id === grp.current;
-              // 选中态按选项型分流（PopoverControl 三分支先例）：icon/text 点亮工具主题色背景；
-              // swatch 不吃 tone 背景（会污染色点观感）——改为色点 ring 描边（ring-current 走文字色）
-              const checkedClass = o.swatch ? 'bg-surface-glass-hover text-ink' : grp.activeClass;
+              // 选中态按选项型分流（PopoverControl 先例）：icon/text 点亮工具主题色背景；
+              // swatch 吃 accent-soft 底 + 色点 ring-accent，不再用 ring-offset 避免深色玻璃发白
+              const checkedClass = o.swatch ? 'bg-accent-soft text-accent-ink' : grp.activeClass;
               return (
                 <Tooltip key={o.id} label={o.label}>
                   <button
@@ -148,7 +148,7 @@ export function ToolFlyout({
                   >
                     {o.swatch ? (
                       <span
-                        className={`h-4 w-4 rounded-full border border-ink/15 ${checked ? 'ring-2 ring-current ring-offset-1' : ''}`}
+                        className={`h-4 w-4 rounded-full border border-ink/15 ${checked ? 'ring-2 ring-accent' : ''}`}
                         style={{ backgroundColor: o.swatch }}
                       />
                     ) : o.text !== undefined ? (
