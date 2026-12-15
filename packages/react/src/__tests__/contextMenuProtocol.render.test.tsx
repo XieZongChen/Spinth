@@ -145,6 +145,37 @@ describe('ContextMenu 键盘协议', () => {
     setState({ selectedCount: base.selectedCount, contextMenu: base.contextMenu });
   });
 
+  it('画布菜单网格吸附：读屏状态文案随勾选切换且保持 menuitem', () => {
+    const base = useSpinthStore.getState();
+    setState({
+      gridSnap: false,
+      contextMenu: {
+        show: true,
+        x: 50,
+        y: 50,
+        onWidget: false,
+        canPaste: false,
+        canPrune: false,
+        canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
+      },
+    });
+    render(<TestMenu />);
+    const findGridSnap = (): HTMLButtonElement =>
+      MENU_ITEMS().find((b) => b.textContent?.includes('网格吸附'))!;
+    const off = findGridSnap();
+    expect(off.getAttribute('role')).toBe('menuitem');
+    expect(off.textContent).toContain('（已关闭）');
+
+    setState({ gridSnap: true });
+    render(<TestMenu />);
+    const on = findGridSnap();
+    expect(on.getAttribute('role')).toBe('menuitem');
+    expect(on.textContent).toContain('（已开启）');
+    setState({ contextMenu: base.contextMenu, gridSnap: base.gridSnap });
+  });
+
   it('Esc 关闭菜单（真实 close 链路翻 store）', () => {
     const base = useSpinthStore.getState();
     bindBoard({

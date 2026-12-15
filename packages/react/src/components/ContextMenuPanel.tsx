@@ -335,12 +335,15 @@ export function ContextMenuPanel({
               </kbd>
             )}
             {item.checked !== undefined && (
-              <span
-                aria-hidden
-                className="flex h-4 w-4 items-center justify-center text-accent-ink"
-              >
-                {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
-              </span>
+              <>
+                <span className="sr-only">{item.checked ? '（已开启）' : '（已关闭）'}</span>
+                <span
+                  aria-hidden
+                  className="flex h-4 w-4 items-center justify-center text-accent-ink"
+                >
+                  {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+                </span>
+              </>
             )}
           </button>
         ),
