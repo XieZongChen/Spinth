@@ -104,7 +104,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
           aria-controls={open ? 'spinth-storage-panel' : undefined}
           data-spinth-storage-button=""
           onClick={() => setOpen((v) => !v)}
-          className={`flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-semibold transition-colors duration-100 ${
+          className={`flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-semibold transition duration-100 active:scale-95 ${
             failed
               ? 'bg-danger-soft text-danger-ink hover:text-danger-ink'
               : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'

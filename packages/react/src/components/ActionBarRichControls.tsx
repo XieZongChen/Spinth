@@ -28,7 +28,7 @@ export function ActionBarRichControls({ state }: { state: IRichFormatState }) {
               onPointerDown={(e) => e.preventDefault()}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => spinthCommands.toggleRichMark(m.mark)}
-              className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 ${
+              className={`flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 ${
                 active
                   ? 'bg-accent-soft text-accent-ink'
                   : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
