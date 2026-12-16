@@ -13,7 +13,9 @@ export const BAR_WIDTH_FALLBACK = 320;
 /** 左右留白基数 */
 const PAD_BASE = 8;
 /** 可快速创建类型（选中态有外置连接点 + 快捷按钮，形状外 ~24px）→ 上移让位 */
-const QUICK_CAPABLE = new Set(['SHAPE', 'STICKY', 'TEXT', 'IMAGE']);
+const QUICK_CAPABLE = new Set(['SHAPE', 'STICKY', 'TEXT', 'IMAGE', 'SYMBOL', 'COMPARTMENT']);
+/** 下翻时需避让底部连接点/容器泳道按钮的类型 */
+const BOTTOM_CLEAR_TYPES = new Set([...QUICK_CAPABLE, 'FRAME']);
 /** 让位量（连接点 + 快捷按钮的净空） */
 const QUICK_CLEAR = 34;
 /** 上方最小留白（不足则翻到选区下方） */
@@ -26,6 +28,10 @@ export interface IBarLayoutInput {
    *  根字号放大时栏随 rem 变高，调用方传实测值才不会压住选区 */
   barH?: number;
   areaW: number;
+  /** 画布可视高度（>0 时用于下翻后的底边夹取） */
+  areaH?: number;
+  /** 顶部悬浮岛相对 <main> 的障碍区间 */
+  topObstacles?: ReadonlyArray<{ left: number; right: number; bottom: number }>;
   type: string;
 }
 
@@ -41,8 +47,20 @@ export function computeBarLayout(i: IBarLayoutInput): IBarLayout {
     Math.max(i.bounds.x + i.bounds.width / 2 - i.barW / 2, PAD_BASE),
     Math.max(i.areaW - i.barW - PAD_BASE, PAD_BASE),
   );
+  let minAbove = MIN_ABOVE;
+  for (const o of i.topObstacles ?? []) {
+    if (o.right > left && o.left < left + i.barW) {
+      minAbove = Math.max(minAbove, o.bottom + PAD_BASE);
+    }
+  }
+  const barH = i.barH ?? BAR_HEIGHT_EST;
   const quickClear = QUICK_CAPABLE.has(i.type) ? QUICK_CLEAR : 0;
-  const aboveY = i.bounds.y - OFFSET_Y - (i.barH ?? BAR_HEIGHT_EST) - quickClear;
-  const top = aboveY >= MIN_ABOVE ? aboveY : i.bounds.y + i.bounds.height + OFFSET_Y;
+  const aboveY = i.bounds.y - OFFSET_Y - barH - quickClear;
+  const belowClear = BOTTOM_CLEAR_TYPES.has(i.type) ? QUICK_CLEAR : 0;
+  const belowY = i.bounds.y + i.bounds.height + OFFSET_Y + belowClear;
+  let top = aboveY >= minAbove ? aboveY : belowY;
+  if (aboveY < minAbove && i.areaH !== undefined && i.areaH > 0) {
+    top = Math.min(Math.max(top, minAbove), Math.max(minAbove, i.areaH - barH - PAD_BASE));
+  }
   return { left, top };
 }

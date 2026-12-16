@@ -8,6 +8,31 @@ import { PopoverControl } from './PopoverControl';
 import { Tooltip } from './Tooltip';
 import type { IActionBarSchema } from '@spinth/core';
 
+interface TopObstacle {
+  left: number;
+  right: number;
+  bottom: number;
+}
+
+const TOP_ISLAND_SELECTORS = [
+  '[data-spinth-island="top-left"]',
+  '[data-spinth-island="top-right"]',
+] as const;
+
+function sameObstacles(a: readonly TopObstacle[], b: readonly TopObstacle[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((o, i) => {
+      const p = b[i]!;
+      return (
+        Math.abs(o.left - p.left) < 0.5 &&
+        Math.abs(o.right - p.right) < 0.5 &&
+        Math.abs(o.bottom - p.bottom) < 0.5
+      );
+    })
+  );
+}
+
 /**
  * 选中浮动操作栏（docs/05-ui-and-platform/ui-layer.md）：schema 驱动动态渲染——一级 bar 只放
  * 「当前值图标 + ▾」单按钮位（popover 字段）与 toggle，选项收进二级面板，
@@ -167,6 +192,8 @@ export function ActionBar() {
     barW: number;
     barH: number;
     areaW: number;
+    areaH: number;
+    topObstacles: TopObstacle[];
   } | null>(null);
   const [rev, setRev] = useState(0);
   useEffect(() => {
@@ -181,14 +208,32 @@ export function ActionBar() {
     if (!el) return;
     const barW = el.offsetWidth;
     const barH = el.offsetHeight;
-    const areaW = el.parentElement?.clientWidth ?? window.innerWidth;
+    const parent = el.parentElement;
+    const areaW = parent?.clientWidth ?? window.innerWidth;
+    const areaH = parent?.clientHeight ?? window.innerHeight;
+    const parentRect = parent?.getBoundingClientRect();
+    const topObstacles: TopObstacle[] = [];
+    if (parentRect) {
+      for (const selector of TOP_ISLAND_SELECTORS) {
+        const node = document.querySelector<HTMLElement>(selector);
+        if (!node) continue;
+        const r = node.getBoundingClientRect();
+        topObstacles.push({
+          left: r.left - parentRect.left,
+          right: r.right - parentRect.left,
+          bottom: r.bottom - parentRect.top,
+        });
+      }
+    }
     setMeasured((prev) =>
       prev &&
       Math.abs(prev.barW - barW) < 0.5 &&
       Math.abs(prev.barH - barH) < 0.5 &&
-      prev.areaW === areaW
+      prev.areaW === areaW &&
+      Math.abs(prev.areaH - areaH) < 0.5 &&
+      sameObstacles(prev.topObstacles, topObstacles)
         ? prev
-        : { barW, barH, areaW },
+        : { barW, barH, areaW, areaH, topObstacles },
     );
   }, []);
 
@@ -220,6 +265,8 @@ export function ActionBar() {
     // 取 max：根字号 16px 下实测 38–39 < 40，位置与只用估算时一致；放大后用实测
     barH: Math.max(measured?.barH ?? 0, BAR_HEIGHT_EST),
     areaW: measured?.areaW ?? 0,
+    areaH: measured?.areaH,
+    topObstacles: measured?.topObstacles,
     type: schema.type,
   });
 

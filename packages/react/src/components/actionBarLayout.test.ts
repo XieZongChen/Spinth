@@ -35,14 +35,14 @@ describe('computeBarLayout（操作栏定位几何）', () => {
     expect(left, `窄容器应贴左 8（实际 ${left}）`).toBe(8);
   });
 
-  it('上方放不下 → 翻到选区下方（bounds.y + height + 12）', () => {
+  it('上方放不下 → 翻到选区下方（bounds.y + height + 12 + 底部让位 34）', () => {
     const { top } = computeBarLayout({
       bounds: B(100, 60, 120, 80), // aboveY = 60-12-40-34 = -26 < 4
       barW: 320,
       areaW: 844,
       type: 'SHAPE',
     });
-    expect(top, `应翻到下方 60+80+12=152（实际 ${top}）`).toBe(152);
+    expect(top, `应翻到下方 60+80+12+34=186（实际 ${top}）`).toBe(186);
   });
 
   it('QUICK 类型让位 34：同几何下 LINE 能放上方、SHAPE 翻下', () => {
@@ -61,7 +61,7 @@ describe('computeBarLayout（操作栏定位几何）', () => {
       type: 'SHAPE',
     });
     expect(line.top, 'LINE 无让位应悬上方（aboveY=28）').toBe(28);
-    expect(shape.top, 'SHAPE 让位 34 放不下应翻下方（80+60+12=152）').toBe(152);
+    expect(shape.top, 'SHAPE 让位 34 放不下应翻下方（80+60+12+34=186）').toBe(186);
   });
 
   it('常规居中定位逐像素一致（回归锚点）', () => {
@@ -89,7 +89,7 @@ describe('computeBarLayout（操作栏定位几何）', () => {
   });
 
   it('barH=80：估算放得下、实测放不下 → 翻到选区下方', () => {
-    // 估算 aboveY = 120-12-40-34 = 34 ≥ 4 悬上方；barH=80 → 120-12-80-34 = -6 < 4 → 120+60+12
+    // 估算 aboveY = 120-12-40-34 = 34 ≥ 4 悬上方；barH=80 → 120-12-80-34 = -6 < 4 → 120+60+12+34
     const input = {
       bounds: B(100, 120, 120, 60),
       barW: 320,
@@ -97,7 +97,7 @@ describe('computeBarLayout（操作栏定位几何）', () => {
       type: 'SHAPE',
     };
     expect(computeBarLayout(input).top, '估算高应悬上方').toBe(34);
-    expect(computeBarLayout({ ...input, barH: 80 }).top, '实测 80 应翻到下方').toBe(192);
+    expect(computeBarLayout({ ...input, barH: 80 }).top, '实测 80 应翻到下方').toBe(226);
   });
 
   it('barH 参与上方落点：top = y - 12 - barH - 让位', () => {
@@ -111,5 +111,67 @@ describe('computeBarLayout（操作栏定位几何）', () => {
       type: 'SHAPE',
     });
     expect(top, `应为 300-12-74-34=180（实际 ${top}）`).toBe(180);
+  });
+
+  it('SYMBOL / COMPARTMENT 上方同样让位 34', () => {
+    for (const type of ['SYMBOL', 'COMPARTMENT']) {
+      const { top } = computeBarLayout({
+        bounds: B(250, 300, 120, 90),
+        barW: 320,
+        areaW: 844,
+        type,
+      });
+      expect(top, `${type} 上方应让位 34`).toBe(214);
+    }
+  });
+
+  it('FRAME 上方不让位，下翻让位 34', () => {
+    const above = computeBarLayout({
+      bounds: B(100, 100, 120, 80),
+      barW: 320,
+      areaW: 844,
+      type: 'FRAME',
+    });
+    expect(above.top, 'FRAME 上方不应扣连接点让位').toBe(48);
+    const flipped = computeBarLayout({
+      bounds: B(100, 40, 120, 80),
+      barW: 320,
+      areaW: 844,
+      type: 'FRAME',
+    });
+    expect(flipped.top, 'FRAME 下翻应让出底部泳道按钮 34').toBe(166);
+  });
+
+  it('topObstacles 横向相交触发提前下翻，中央空白保持悬上方', () => {
+    const base = {
+      bounds: B(100, 100, 120, 60),
+      barW: 320,
+      areaW: 844,
+      type: 'LINE',
+    };
+    const blocked = computeBarLayout({
+      ...base,
+      topObstacles: [{ left: 0, right: 300, bottom: 60 }],
+    });
+    expect(blocked.top, '障碍相交且上方不够时翻下').toBe(172);
+    const clear = computeBarLayout({
+      ...base,
+      topObstacles: [{ left: 400, right: 700, bottom: 60 }],
+    });
+    expect(clear.top, '障碍不相交时保持悬于上方').toBe(48);
+  });
+
+  it('areaH 夹取：下翻超出画布底边时夹回可视区', () => {
+    const { top } = computeBarLayout({
+      bounds: B(100, 60, 120, 80),
+      barW: 320,
+      barH: 40,
+      areaW: 844,
+      areaH: 180,
+      topObstacles: [{ left: 0, right: 400, bottom: 50 }],
+      type: 'LINE',
+    });
+    expect(top).toBe(132);
+    expect(top + 40 + 8).toBeLessThanOrEqual(180);
   });
 });
