@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { isEditableTarget } from '@spinth/core';
 import { useDismissible } from '../a11y/useDismissible';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { UI_MODAL_ATTR, isHostUiModalOpen } from '../a11y/uiModal';
+import { isHostUiModalOpen } from '../a11y/uiModal';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
 
+const ZoomMenu = lazy(() => import('./ZoomMenu').then((m) => ({ default: m.ZoomMenu })));
 const ShortcutHelpModal = lazy(() =>
   import('./ShortcutHelpModal').then((m) => ({ default: m.ShortcutHelpModal })),
 );
@@ -23,14 +23,8 @@ export function ZoomControl() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [minimapOpen, setMinimapOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const percentRef = useRef<HTMLButtonElement>(null);
   const helpRef = useRef<HTMLButtonElement>(null);
-  const { onKeyDown, onFocus } = useRovingFocus({
-    containerRef: menuRef,
-    orientation: 'vertical',
-    autoFocus: menuOpen ? 'first' : false,
-  });
 
   const closeMenu = (focus = true): void => {
     setMenuOpen(false);
@@ -146,73 +140,18 @@ export function ZoomControl() {
       </Tooltip>
 
       {menuOpen && (
-        <div
-          ref={menuRef}
-          id="spinth-zoom-menu"
-          role="menu"
-          aria-label="缩放预设"
-          data-spinth-zoom-menu=""
-          {...{ [UI_MODAL_ATTR]: '' }}
-          onKeyDown={onKeyDown}
-          onFocus={onFocus}
-          className="spinth-glass pop-fade-in absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border p-1.5 text-ink"
-        >
-          <MenuItem
-            label="放大"
-            shortcut="Cmd+="
-            onClick={() => act(() => spinthCommands.zoomIn())}
+        <Suspense fallback={null}>
+          <ZoomMenu
+            gridSnap={gridSnap}
+            minimapOpen={minimapOpen}
+            onZoomIn={() => act(() => spinthCommands.zoomIn())}
+            onZoomOut={() => act(() => spinthCommands.zoomOut())}
+            onSetPageScale={(scale) => act(() => spinthCommands.setPageScale(scale))}
+            onZoomToFit={() => act(() => spinthCommands.zoomToFit())}
+            onToggleGridSnap={() => act(() => spinthCommands.setGridSnap(!gridSnap))}
+            onToggleMinimap={() => act(() => setMinimapOpen((v) => !v))}
           />
-          <MenuItem
-            label="缩小"
-            shortcut="Cmd+-"
-            onClick={() => act(() => spinthCommands.zoomOut())}
-          />
-          <div className="my-1 h-px bg-edge" aria-hidden />
-          {[50, 100, 200].map((p) => (
-            <MenuItem
-              key={p}
-              label={`${p}%`}
-              onClick={() => act(() => spinthCommands.setPageScale(p / 100))}
-            />
-          ))}
-          <MenuItem
-            label="适应屏幕"
-            shortcut="F"
-            onClick={() => act(() => spinthCommands.zoomToFit())}
-          />
-          <div className="my-1 h-px bg-edge" aria-hidden />
-          <button
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={gridSnap}
-            data-roving-item=""
-            tabIndex={-1}
-            onClick={() => act(() => spinthCommands.setGridSnap(!gridSnap))}
-            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
-          >
-            <Icon name="grid" size={15} />
-            <span className="flex-1">网格吸附</span>
-            <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
-              {gridSnap ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
-            </span>
-          </button>
-          <button
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={minimapOpen}
-            data-roving-item=""
-            tabIndex={-1}
-            onClick={() => act(() => setMinimapOpen((v) => !v))}
-            className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
-          >
-            <Icon name="map" size={15} />
-            <span className="flex-1">小地图</span>
-            <kbd className="text-3xs font-bold text-ink-3">Shift+M</kbd>
-            <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
-              {minimapOpen ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
-            </span>
-          </button>
-        </div>
+        </Suspense>
       )}
 
       {minimapOpen && (
@@ -227,29 +166,5 @@ export function ZoomControl() {
         </Suspense>
       )}
     </div>
-  );
-}
-
-function MenuItem({
-  label,
-  shortcut,
-  onClick,
-}: {
-  label: string;
-  shortcut?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      data-roving-item=""
-      tabIndex={-1}
-      onClick={onClick}
-      className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
-    >
-      <span className="flex-1">{label}</span>
-      {shortcut && <kbd className="text-3xs font-bold text-ink-3">{shortcut}</kbd>}
-    </button>
   );
 }
