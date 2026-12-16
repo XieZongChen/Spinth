@@ -162,6 +162,11 @@ export class RectEditorService extends Disposable {
     return this.resize !== null || !!this.multi?.isResizing;
   }
 
+  /** 旋转手势进行中（组合根据此把手势预览接到 dragMove$，取消态不误触发） */
+  get isRotating(): boolean {
+    return this.rotate.gesturePointer !== null;
+  }
+
   /** 锁定/解锁/undo 后面临的选中态刷新：不改变选区，只重算手柄/旋转热区。 */
   refreshSelection(): void {
     if (this.isResizing || this.rotate.gesturePointer) return;

@@ -22,6 +22,31 @@ import { isWidgetLocked } from '../../platform/selector/lockOps';
 import { HoverController } from '../../platform/selection/hoverController';
 import type { BoardSDK } from '../../app';
 import type { IBoardConfig } from '../api/boardConfig';
+import type { BoardOutputs } from '../api/boardStreams';
+
+/** 手势预览汇聚接线（导出供单测直测三路来源；不进包入口/公开面） */
+export function wireGestureMoveStreams({
+  outputs,
+  selector,
+  rectEditor,
+  lineService,
+}: {
+  outputs: Pick<BoardOutputs, 'notifyGestureMove'>;
+  selector: Pick<SelectorService, 'dragMove$' | 'addDisposable'>;
+  rectEditor: Pick<
+    RectEditorService,
+    'resizeMove$' | 'isRotating' | 'onRotatePreview' | 'addDisposable'
+  >;
+  lineService: Pick<LineService, 'previewFollow'> | null;
+}): void {
+  // 拖拽继续走原 selector.dragMove$；缩放松手/旋转只汇入 outputs，不回灌 selector（RectEditor 订阅它用于自身跟随）
+  selector.addDisposable(selector.dragMove$.subscribe(() => outputs.notifyGestureMove()));
+  rectEditor.addDisposable(rectEditor.resizeMove$.subscribe(() => outputs.notifyGestureMove()));
+  rectEditor.onRotatePreview = () => {
+    lineService?.previewFollow();
+    if (rectEditor.isRotating) outputs.notifyGestureMove();
+  };
+}
 
 /**
  * 装配阶段 9：交互服务（docs/01-architecture/conventions.md 顺序契约步骤 9，
@@ -63,7 +88,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     );
   }
   sdk.edgeScroll = new EdgeAutoScrollService(sdk.viewport!);
-  sdk.selector = new SelectorService(
+  const selector = new SelectorService(
     sdk.viewport!,
     sdk.vmEngine!,
     sdk.engine!,
@@ -76,6 +101,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     // 随行，docs/04-widgets-and-diagrams/sequence-diagram.md）在工具装配阶段才合成——未合成时回落 frame
     () => sdk.cascade ?? sdk.frame,
   );
+  sdk.selector = selector;
   // 编组（docs/03-render-and-interaction/selection-and-transform.md）：选择聚合层服务——点击扩展/框选口径/建组解组命令
   sdk.group = new GroupService(sdk.engine!, sdk.vmEngine!, sdk.selector!, sdk.history!);
   sdk.refLine.initialize();
@@ -90,7 +116,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.symbolService = new SymbolService(sdk.viewport!, sdk.engine!, sdk.history!, sdk.selector!);
   sdk.symbolService.initialize();
   sdk.symbolService.defaultSymbol$.subscribe((v) => sdk.syncToolOption('symbol', 'kind', v));
-  sdk.rectEditor = new RectEditorService(
+  const rectEditor = new RectEditorService(
     sdk.viewport!,
     sdk.vmEngine!,
     sdk.selector!,
@@ -98,7 +124,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.history!,
     sdk.refLine!,
   );
-  sdk.rectEditor.initialize();
+  sdk.rectEditor = rectEditor;
+  rectEditor.initialize();
   // 锁定/解锁/undo 不改变选区：widgetsChanged$ 驱动手柄与旋转热区实时重算。
   sdk.widgetsChanged$.subscribe(() => sdk.rectEditor?.refreshSelection());
   sdk.layer = new LayerService(
@@ -277,7 +304,12 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   };
   // 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：拖拽中锚定线实时跟随（用户拍板 ——
   // previewFollow 对 root.rotation 预览敏感）；松手急切重路由并同撤销项
-  sdk.rectEditor.onRotatePreview = () => sdk.lineService?.previewFollow();
+  wireGestureMoveStreams({
+    outputs: sdk.outputs,
+    selector,
+    rectEditor,
+    lineService: sdk.lineService,
+  });
   sdk.rectEditor.onRotateCommitted = (id, theta) => {
     sdk.duplicate?.reset();
     const vm = sdk.vmEngine?.getVmById(id);

@@ -18,6 +18,9 @@ import type { IBoardStreamHost } from './boardHost';
 export class BoardOutputs {
   constructor(private readonly host: IBoardStreamHost) {}
 
+  /** 手势预览汇聚流（拖拽 / 缩放 / 旋转预览都经 notifyGestureMove 发射） */
+  private readonly _gestureMove$ = new Subject<void>();
+
   /** 组装前输出流兜底（组装完成前：bridge 订阅早于 composeBoard 完成——null 服务
    *  读 getter 曾整树崩（ghostSuppressed/editBlocked 族）；各流返回与
    *  真实初值同源的 BehaviorSubject，组装完成后真值流接管（订阅方拿到的是
@@ -157,7 +160,12 @@ export class BoardOutputs {
 
   /** 拖拽进行中通知（ActionBar 隐藏跟随） */
   get dragMove$(): Subject<void> {
-    return this.subj<void>('dragMove', () => this.host.selector?.dragMove$);
+    return this._gestureMove$;
+  }
+
+  /** 内部手势预览汇聚入口（组合根把 selector / rectEditor 预览接到唯一公开 dragMove$） */
+  notifyGestureMove(): void {
+    this._gestureMove$.next();
   }
 
   /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费（幽灵 DOM 化）。

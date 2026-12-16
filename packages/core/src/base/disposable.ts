@@ -14,7 +14,7 @@ export interface IDisposable {
 export class Disposable implements IDisposable {
   protected _disposables: Teardown[] = [];
 
-  protected addDisposable(...items: Teardown[]): void {
+  addDisposable(...items: Teardown[]): void {
     this._disposables.push(...items);
   }
 

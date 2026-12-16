@@ -116,6 +116,7 @@ export type BoardInternalMember =
   | 'outputs'
   | 'lastAssetMaintenance'
   | 'syncToolOption'
+  | 'notifyGestureMove'
   | 'nudgeSelected'
   | 'collectCollapsedParticipants';
 

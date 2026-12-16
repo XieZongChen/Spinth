@@ -30,6 +30,7 @@ describe('BOARD_PUBLIC_MEMBERS allowlist', () => {
     expect(BOARD_PUBLIC_MEMBERS).not.toContain('engine');
     expect(BOARD_PUBLIC_MEMBERS).not.toContain('__debug');
     expect(BOARD_PUBLIC_MEMBERS).not.toContain('syncToolOption');
+    expect(BOARD_PUBLIC_MEMBERS).not.toContain('notifyGestureMove');
   });
 });
 
