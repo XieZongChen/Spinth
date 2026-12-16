@@ -31,9 +31,19 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
   // 面板定位：fixed 右对齐锚点按钮、顶栏下方，钳制视口内；垂直方向 maxHeight 兜底滚动
   useLayoutEffect(() => {
     if (!open) return;
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setPanelStyle(computeDropdownStyle(rect, { align: 'right', maxHeightPad: 40 }));
+    const update = (): void => {
+      const rect = buttonRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPanelStyle(computeDropdownStyle(rect, { align: 'right', maxHeightPad: 40 }));
+    };
+    update();
+    window.addEventListener('resize', update);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      vv?.removeEventListener('resize', update);
+    };
   }, [open]);
 
   // 统一关闭：收面板 + 焦点回按钮（Escape 与「关闭」按钮同一条路径—— #1）

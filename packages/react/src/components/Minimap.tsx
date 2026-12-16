@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { IMinimapItem } from '@spinth/core';
 import { spinthCommands } from '../store/commands';
+import { Icon } from './Icon';
 import {
   computeMinimapTransform,
   minimapToWorld,
@@ -11,7 +12,7 @@ import {
 
 /** 可折叠小地图（docs/05-ui-and-platform/ui-layer.md）：2D canvas 缩略块 + 视口框；
  *  命令式订阅 + rAF 合批，不进入 React 渲染循环；点击/拖拽只调 panToWorld（零 Yjs 写）。 */
-export function Minimap() {
+export function Minimap({ shifted = false, onClose }: { shifted?: boolean; onClose?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const transformRef = useRef<IMinimapTransform | null>(null);
   const draggingRef = useRef(false);
@@ -97,7 +98,9 @@ export function Minimap() {
     <div
       data-spinth-minimap=""
       data-spinth-ui=""
-      className="absolute bottom-full right-0 z-10 mb-2 h-28 w-44 overflow-hidden rounded-xl border border-edge bg-surface/95 shadow-pop"
+      className={`absolute bottom-full z-10 mb-2 h-28 w-44 overflow-hidden rounded-xl border border-edge bg-surface/95 shadow-pop transition-[right] duration-150 ${
+        shifted ? 'right-[12.5rem]' : 'right-0'
+      }`}
     >
       <canvas
         ref={canvasRef}
@@ -122,6 +125,17 @@ export function Minimap() {
           draggingRef.current = false;
         }}
       />
+      {onClose && (
+        <button
+          type="button"
+          aria-label="关闭小地图"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={onClose}
+          className="absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-md bg-surface/85 text-ink-3 transition hover:bg-surface-hover hover:text-ink active:scale-95"
+        >
+          <Icon name="close" size={12} />
+        </button>
+      )}
     </div>
   );
 }

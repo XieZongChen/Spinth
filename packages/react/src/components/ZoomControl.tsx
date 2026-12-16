@@ -156,7 +156,7 @@ export function ZoomControl() {
 
       {minimapOpen && (
         <Suspense fallback={null}>
-          <Minimap />
+          <Minimap shifted={menuOpen} onClose={() => setMinimapOpen(false)} />
         </Suspense>
       )}
 

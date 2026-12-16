@@ -53,9 +53,19 @@ export function ProjectMenuPanel({
   // maxHeight + overflowY 纵向兜底（同 StorageStatusButton）：warning / 导入确认叠加时内部滚动
   useLayoutEffect(() => {
     if (!open) return;
-    const rect = anchorRect();
-    if (!rect) return;
-    setPanelStyle(computeDropdownStyle(rect, { align: 'left' }));
+    const update = (): void => {
+      const rect = anchorRect();
+      if (!rect) return;
+      setPanelStyle(computeDropdownStyle(rect, { align: 'left' }));
+    };
+    update();
+    window.addEventListener('resize', update);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      vv?.removeEventListener('resize', update);
+    };
   }, [open]);
 
   // 关闭即清旧错误/导出提示（开合是新的操作上下文；pendingImport 保留——导入确认
