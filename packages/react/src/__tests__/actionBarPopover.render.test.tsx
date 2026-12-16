@@ -263,6 +263,78 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     setState({ richFormatState: null });
   });
 
+  it('>8 项且无自定义取色时使用 5 列网格；allowCustomColor 仍保持 flex-wrap', () => {
+    const options = Array.from({ length: 9 }, (_, i) => ({ id: `o${i}`, label: `选项${i}` }));
+    const gridSchema: IActionBarSchema = {
+      type: 'SHAPE',
+      items: [
+        {
+          id: 'shapeType',
+          kind: 'popover',
+          label: '图形',
+          value: 'o0',
+          options,
+        },
+      ],
+    };
+    setState({ editable: true, actionBar: { schema: gridSchema, bounds } });
+    render(<ActionBar />);
+    fire(trigger('图形'), 'pointerdown');
+    fire(trigger('图形'), 'click');
+    const gridPanel = host.querySelector('[data-spinth-popover-panel]')!;
+    expect(gridPanel.className).toContain('grid-cols-5');
+    expect(gridPanel.className).not.toContain('flex-wrap');
+
+    const colorSchema: IActionBarSchema = {
+      type: 'SHAPE',
+      items: [
+        {
+          id: 'shapeType',
+          kind: 'popover',
+          label: '图形',
+          value: 'o0',
+          options,
+          allowCustomColor: true,
+        },
+      ],
+    };
+    setState({ actionBar: { schema: colorSchema, bounds } });
+    fire(trigger('图形'), 'pointerdown');
+    fire(trigger('图形'), 'click');
+    const flexPanel = host.querySelector('[data-spinth-popover-panel]')!;
+    expect(flexPanel.className).toContain('flex-wrap');
+    expect(flexPanel.className).not.toContain('grid-cols-5');
+  });
+
+  it('触发器靠底边时翻到上方，窗口 resize 后按新几何重算', () => {
+    mount();
+    const root = host.querySelector<HTMLElement>('[data-spinth-popover="color"]')!;
+    let rect = {
+      left: 300,
+      top: 760,
+      right: 360,
+      bottom: 792,
+      width: 60,
+      height: 32,
+    } as DOMRect;
+    vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => rect);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+    fire(trigger('填充'), 'pointerdown');
+    fire(trigger('填充'), 'click');
+    const panel = host.querySelector('[data-spinth-popover-panel]')!;
+    expect(panel.className).toContain('bottom-full');
+    expect(panel.className).toContain('mb-2');
+
+    rect = { left: 300, top: 200, right: 360, bottom: 232, width: 60, height: 32 } as DOMRect;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(panel.className).toContain('top-full');
+    expect(panel.className).toContain('mt-2');
+    restore();
+  });
+
   it('宿主重渲染（bounds 变、schema 引用不变）不重挂 Esc/外点监听', () => {
     mount();
     fire(trigger('填充'), 'pointerdown');

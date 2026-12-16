@@ -38,7 +38,10 @@ export function PopoverControl({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [panelLeft, setPanelLeft] = useState<number | null>(null); // 相对 root 的中心 x（null = 未校正，用 CSS 居中）
+  const [panelPos, setPanelPos] = useState<{
+    left: number | null;
+    placement: 'bottom' | 'top';
+  }>({ left: null, placement: 'bottom' });
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -87,16 +90,36 @@ export function PopoverControl({
     const root = rootRef.current;
     const panel = panelRef.current;
     if (!root || !panel) return;
-    const rb = root.getBoundingClientRect();
-    const pw = panel.offsetWidth;
-    const cxViewport = rb.left + rb.width / 2;
-    const clamped = Math.max(8, Math.min(cxViewport - pw / 2, window.innerWidth - pw - 8));
-    setPanelLeft(clamped + pw / 2 - rb.left); // 面板中心相对 root 的 x
+    const place = (): void => {
+      const rb = root.getBoundingClientRect();
+      const pw = panel.offsetWidth;
+      const cxViewport = rb.left + rb.width / 2;
+      const clamped = Math.max(8, Math.min(cxViewport - pw / 2, window.innerWidth - pw - 8));
+      const spaceBelow = window.innerHeight - rb.bottom - 8;
+      const spaceAbove = rb.top - 8;
+      const placement: 'bottom' | 'top' =
+        spaceBelow < panel.offsetHeight + 8 && spaceAbove > spaceBelow ? 'top' : 'bottom';
+      const left = clamped + pw / 2 - rb.left;
+      setPanelPos((prev) =>
+        prev.left === left && prev.placement === placement ? prev : { left, placement },
+      );
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
   }, [open, item.id]);
   // 收起时复位（下次展开先用 CSS 居中初值，避免闪旧位移）
   useEffect(() => {
-    if (!open) setPanelLeft(null);
+    if (!open) {
+      setPanelPos((prev) =>
+        prev.left === null && prev.placement === 'bottom'
+          ? prev
+          : { left: null, placement: 'bottom' },
+      );
+    }
   }, [open]);
+
+  const useGrid = !item.allowCustomColor && (item.options?.length ?? 0) > 8;
 
   return (
     <div ref={rootRef} className="relative" data-spinth-popover={item.id}>
@@ -145,8 +168,14 @@ export function PopoverControl({
           data-spinth-popover-panel=""
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="spinth-glass pop-fade-in absolute left-1/2 top-full z-50 mt-2 flex w-max max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2"
-          style={panelLeft === null ? undefined : { left: panelLeft }}
+          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
+            panelPos.placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+          } ${
+            useGrid
+              ? 'grid grid-cols-5 justify-items-center'
+              : 'flex flex-wrap items-center justify-center'
+          }`}
+          style={panelPos.left === null ? undefined : { left: panelPos.left }}
         >
           {item.options?.map((opt) => {
             const active = opt.id === current;
