@@ -32,19 +32,20 @@ export function wireGestureMoveStreams({
   lineService,
 }: {
   outputs: Pick<BoardOutputs, 'notifyGestureMove'>;
-  selector: Pick<SelectorService, 'dragMove$' | 'addDisposable'>;
-  rectEditor: Pick<
-    RectEditorService,
-    'resizeMove$' | 'isRotating' | 'onRotatePreview' | 'addDisposable'
-  >;
+  selector: Pick<SelectorService, 'dragMove$'>;
+  rectEditor: Pick<RectEditorService, 'resizeMove$' | 'isRotating' | 'onRotatePreview'>;
   lineService: Pick<LineService, 'previewFollow'> | null;
-}): void {
+}): () => void {
   // 拖拽继续走原 selector.dragMove$；缩放松手/旋转只汇入 outputs，不回灌 selector（RectEditor 订阅它用于自身跟随）
-  selector.addDisposable(selector.dragMove$.subscribe(() => outputs.notifyGestureMove()));
-  rectEditor.addDisposable(rectEditor.resizeMove$.subscribe(() => outputs.notifyGestureMove()));
+  const dragSub = selector.dragMove$.subscribe(() => outputs.notifyGestureMove());
+  const resizeSub = rectEditor.resizeMove$.subscribe(() => outputs.notifyGestureMove());
   rectEditor.onRotatePreview = () => {
     lineService?.previewFollow();
     if (rectEditor.isRotating) outputs.notifyGestureMove();
+  };
+  return () => {
+    dragSub.unsubscribe();
+    resizeSub.unsubscribe();
   };
 }
 
@@ -304,7 +305,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   };
   // 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：拖拽中锚定线实时跟随（用户拍板 ——
   // previewFollow 对 root.rotation 预览敏感）；松手急切重路由并同撤销项
-  wireGestureMoveStreams({
+  sdk.gestureMoveDispose = wireGestureMoveStreams({
     outputs: sdk.outputs,
     selector,
     rectEditor,

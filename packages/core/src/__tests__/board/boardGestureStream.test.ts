@@ -27,7 +27,6 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     const previewFollow = vi.fn();
     const selector = {
       dragMove$: selectorDrag,
-      addDisposable: vi.fn(),
     };
     const rectEditor = {
       resizeMove$: resizeMove,
@@ -35,16 +34,13 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
         return rotating;
       },
       onRotatePreview: null as (() => void) | null,
-      addDisposable: vi.fn(),
     };
-    wireGestureMoveStreams({
+    const dispose = wireGestureMoveStreams({
       outputs: { notifyGestureMove },
       selector,
       rectEditor,
       lineService: { previewFollow },
     } as never);
-    expect(selector.addDisposable).toHaveBeenCalledTimes(1);
-    expect(rectEditor.addDisposable).toHaveBeenCalledTimes(1);
     expect(rectEditor.onRotatePreview).not.toBeNull();
 
     const selectorObserved = vi.fn();
@@ -70,6 +66,12 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     rotating = false;
     rectEditor.onRotatePreview?.();
     expect(previewFollow).toHaveBeenCalledTimes(2);
+    expect(notifyGestureMove).not.toHaveBeenCalled();
+
+    dispose();
+    notifyGestureMove.mockClear();
+    selectorDrag.next();
+    resizeMove.next();
     expect(notifyGestureMove).not.toHaveBeenCalled();
     observed.unsubscribe();
   });

@@ -63,5 +63,7 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.uml?.dispose(); // UML / ER 工具（末尾追加，不改既有行序）
   host.viewportPersist?.dispose(); // 视口持久化尾帧刷盘与退订（末尾追加，不改既有行序）
   host.viewportPersist = null;
+  host.gestureMoveDispose?.();
+  host.gestureMoveDispose = null;
   host.initialized = false;
 }

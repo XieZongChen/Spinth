@@ -165,6 +165,8 @@ export interface IBoardTeardownHost extends IBoardServices {
   gridSnapPersistSub: { unsubscribe(): void } | null;
   /** 视口位置持久化与启动居中订阅（boardComposition 存入、teardown 释放） */
   viewportPersist: { dispose(): void } | null;
+  /** 手势预览订阅清理（boardAssemblyInteraction 存入、teardown 释放） */
+  gestureMoveDispose: (() => void) | null;
 }
 
 /** 项目文件门面宿主（NOT_READY 守卫读 projectFile） */
