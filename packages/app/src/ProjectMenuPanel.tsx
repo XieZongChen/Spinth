@@ -34,6 +34,7 @@ export function ProjectMenuPanel({
   const gridSnap = useSpinthStore((s) => s.gridSnap);
   const [busy, setBusy] = useState<'export' | 'import' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
   /** 导出结果 warning（导出后留在菜单内展示，用户手动关闭） */
   const [exportWarnings, setExportWarnings] = useState<IProjectWarning[]>([]);
   /** 导入成功但需用户确认（任何 warning：外链/flush 等）——保留到导航或新导入 */
@@ -44,6 +45,7 @@ export function ProjectMenuPanel({
   const [panelStyle, setPanelStyle] = useState<CSSProperties | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   // §9.2：docState 未 synced / 初始化失败时禁用；忙碌中同样禁用
   const ready = docState === 'synced';
@@ -73,9 +75,23 @@ export function ProjectMenuPanel({
   // onOpenChange(true) 同批提交，打开沿清理会把刚设置的 error 一并抹掉（#2）
   useEffect(() => {
     if (open) return;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopyState('idle');
     setError(null);
     setExportWarnings([]);
   }, [open]);
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    },
+    [],
+  );
 
   // 打开后焦点移入首个可用菜单项：由 useRovingFocus 的 autoFocus='first' 承担
   // （docs/05-ui-and-platform/typography-and-a11y.md——本地聚焦 effect 删除，协议与 ContextMenu 同源；
@@ -94,6 +110,35 @@ export function ProjectMenuPanel({
     onEscape: onClose,
     onOutsideClick: () => onOpenChange(false),
   });
+
+  const failCopy = (): void => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopyState('idle');
+    setError('复制链接失败，请手动复制地址栏');
+  };
+
+  const copyLink = async (): Promise<void> => {
+    if (!navigator.clipboard?.writeText) {
+      failCopy();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setError(null);
+      setCopyState('copied');
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopyState('idle');
+        onOpenChange(false);
+      }, 900);
+    } catch {
+      failCopy();
+    }
+  };
 
   const handleExport = async (): Promise<void> => {
     setBusy('export');
@@ -197,14 +242,15 @@ export function ProjectMenuPanel({
               data-roving-item=""
               tabIndex={-1}
               disabled={disabled}
-              onClick={() => {
-                void navigator.clipboard?.writeText(window.location.href).catch(() => {});
-                onOpenChange(false);
-              }}
+              onClick={() => void copyLink()}
               className={itemClass}
             >
-              <Icon name="link" size={16} strokeWidth={2} />
-              复制本文档链接
+              {copyState === 'copied' ? (
+                <Icon name="check" size={16} strokeWidth={2.2} className="text-accent-ink" />
+              ) : (
+                <Icon name="link" size={16} strokeWidth={2} />
+              )}
+              {copyState === 'copied' ? '已复制链接' : '复制本文档链接'}
             </button>
             <div className="my-1 h-px bg-edge" aria-hidden />
             <button
