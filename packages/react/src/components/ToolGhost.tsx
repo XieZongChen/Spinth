@@ -4,6 +4,9 @@ import { Icon, type IconName } from './Icon';
 import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
 import { computeGhostGeometry, OUTLINE_MODES, type IGhostGeometry } from './toolGhostMath';
 
+const CHROME_SEL =
+  'header, [data-spinth-toolbar], [data-spinth-tool-flyout], [data-spinth-diagram-library], [data-spinth-history], [data-spinth-zoom], [data-spinth-action-bar], [data-spinth-context-menu], [data-spinth-ui], [data-spinth-ui-modal]';
+
 /**
  * 工具幽灵（docs/05-ui-and-platform/ui-layer.md）：sticky/shape/frame/mind/org 输出
  * 1:1 世界尺寸×pageScale 的半透明轮廓；text/line/pen/symbol/sequence 维持 32×32 徽标。
@@ -156,11 +159,13 @@ export function ToolGhost() {
     window.addEventListener('resize', remeasure);
     window.addEventListener('scroll', remeasure, { capture: true, passive: true });
 
-    const place = (x: number, y: number): void => {
+    const place = (x: number, y: number, target?: EventTarget | null): void => {
       const inside =
         !!rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-      el.style.opacity = inside ? '0.6' : '0';
-      if (inside) {
+      const overChrome = target instanceof Element && Boolean(target.closest(CHROME_SEL));
+      const show = inside && !overChrome;
+      el.style.opacity = show ? '0.6' : '0';
+      if (show) {
         el.style.transform = `translate3d(${x + geometry.offsetX}px, ${y + geometry.offsetY}px, 0)`;
       }
     };
@@ -168,7 +173,7 @@ export function ToolGhost() {
       if (!canvas?.isConnected) requery();
       const coalesced = e.getCoalescedEvents?.();
       const last = coalesced && coalesced.length > 0 ? coalesced[coalesced.length - 1]! : e;
-      place(last.clientX, last.clientY);
+      place(last.clientX, last.clientY, e.target);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
 
@@ -179,11 +184,19 @@ export function ToolGhost() {
       geometry = computeGhostGeometry(cursorMode, scale);
       applySize();
       const p = pointerRef.current;
-      if (p) place(p.x, p.y);
+      if (p) {
+        const target =
+          typeof document !== 'undefined' ? document.elementFromPoint?.(p.x, p.y) : null;
+        place(p.x, p.y, target);
+      }
     });
 
     const p0 = pointerRef.current;
-    if (p0) place(p0.x, p0.y);
+    if (p0) {
+      const target =
+        typeof document !== 'undefined' ? document.elementFromPoint?.(p0.x, p0.y) : null;
+      place(p0.x, p0.y, target);
+    }
     return () => {
       unsub();
       window.removeEventListener('pointermove', onMove);
