@@ -462,7 +462,7 @@ test('空格临时平移：不改 cursorMode、不移动元素、工具坞激活
   expect(Math.abs(afterShape.y - beforeShape.y)).toBeLessThan(0.5);
 });
 
-test('视口滚轮：Ctrl/Cmd+滚轮缩放改变 vpScale 且零 pageerror；裸滚轮平移', async ({ page }) => {
+test('视口滚轮：裸滚轮与 Ctrl/Cmd 缩放，Shift+滚轮平移，且零 pageerror', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await openBoard(page, `e2e-ci-wheel-${Date.now()}`);
@@ -473,6 +473,11 @@ test('视口滚轮：Ctrl/Cmd+滚轮缩放改变 vpScale 且零 pageerror；裸�
       ).__spinth.vpScale$.getValue(),
     );
   await page.mouse.move(1100, 700);
+  const bareBefore = await scale();
+  await page.mouse.wheel(0, -120);
+  await expect.poll(scale).not.toBe(bareBefore);
+  expect(errors).toEqual([]);
+
   for (const mod of ['Control', 'Meta'] as const) {
     const before = await scale();
     await page.keyboard.down(mod);
@@ -483,7 +488,11 @@ test('视口滚轮：Ctrl/Cmd+滚轮缩放改变 vpScale 且零 pageerror；裸�
   expect(errors).toEqual([]);
 
   const b0 = await vpBounds(page);
+  const scaleBeforePan = await scale();
+  await page.keyboard.down('Shift');
   await page.mouse.wheel(0, 160);
-  await expect.poll(async () => (await vpBounds(page)).y).not.toBe(b0.y);
+  await page.keyboard.up('Shift');
+  await expect.poll(async () => (await vpBounds(page)).x).not.toBe(b0.x);
+  expect(await scale()).toBeCloseTo(scaleBeforePan, 5);
   expect(errors).toEqual([]);
 });

@@ -265,8 +265,10 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
     });
   }
 
-  // 4) 滚 3 屏外 → 可视区翻转（原可视控件被裁、新区域恢复；poll 替代定长等待）
+  // 4) Shift+滚轮滚 3 屏外 → 可视区翻转（原可视控件被裁、新区域恢复；poll 替代定长等待）
+  await page.keyboard.down('Shift');
   await page.mouse.wheel(0, 3000);
+  await page.keyboard.up('Shift');
   await expect
     .poll(
       () =>
@@ -279,7 +281,9 @@ test('1000 控件：拖拽 rAF P95 < 20ms + 滚动 culling 生效 @bench', async
     )
     .toBeGreaterThan(0);
   // 滚回原位 → 恢复（culled 数回落到接近初始）
+  await page.keyboard.down('Shift');
   await page.mouse.wheel(0, -3000);
+  await page.keyboard.up('Shift');
   const culledBack = await page.evaluate(
     () =>
       (window as unknown as { __spinthDebug: { __debug: { culledCount: number } } }).__spinthDebug

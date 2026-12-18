@@ -181,9 +181,11 @@ test('缩放锚点：屏幕中心的世界点在缩放前后不动（animate/imm
   expect(Math.abs(b.x - a.x)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(b.y - a.y)).toBeLessThanOrEqual(0.5);
 
-  // 平移后（裸滚轮）再缩放——漂移轨道
+  // 平移后（Shift+滚轮）再缩放——漂移轨道
   await page.mouse.move(640, 400);
+  await page.keyboard.down('Shift');
   await page.mouse.wheel(0, 400);
+  await page.keyboard.up('Shift');
   await page.waitForTimeout(200);
   const c = await centerWorld();
   await zoomIn();
