@@ -26,7 +26,9 @@ export function CustomColorRow({
   const lastSentRef = useRef<string | null>(isHexColor(value) ? value.toLowerCase() : null);
 
   useEffect(() => {
-    setDraft(isHexColor(value) ? value.toLowerCase() : '');
+    const next = isHexColor(value) ? value.toLowerCase() : '';
+    setDraft(next);
+    lastSentRef.current = next || null;
   }, [value]);
 
   const commit = (raw: string): void => {

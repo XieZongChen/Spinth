@@ -134,6 +134,33 @@ describe('PopoverControl 自定义取色', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('外部 value 变化（撤销）后再次输入此前发过的 hex 仍触发 onPreview', async () => {
+    const onPick = vi.fn();
+    const onOpenChange = vi.fn();
+    const input = await renderOpen(item(), onPick, onOpenChange);
+    input.focus();
+    setInputValue(input, '#12ab34');
+    act(() => input.blur());
+    expect(onPick).toHaveBeenCalledWith('color', '#12ab34');
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    act(() => {
+      root.render(
+        <PopoverControl item={item('#12ab34')} onPick={onPick} open onOpenChange={onOpenChange} />,
+      );
+    });
+    act(() => {
+      root.render(
+        <PopoverControl item={item('#e8f0fb')} onPick={onPick} open onOpenChange={onOpenChange} />,
+      );
+    });
+    input.focus();
+    setInputValue(input, '#12ab34');
+    act(() => input.blur());
+    expect(onPick).toHaveBeenCalledTimes(2);
+    expect(onPick).toHaveBeenLastCalledWith('color', '#12ab34');
+  });
+
   it('非预设自定义色在触发钮显示色点', () => {
     act(() => {
       root.render(
