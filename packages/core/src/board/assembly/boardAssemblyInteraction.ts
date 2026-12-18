@@ -34,13 +34,14 @@ export function wireGestureMoveStreams({
   outputs: Pick<BoardOutputs, 'notifyGestureMove'>;
   selector: Pick<SelectorService, 'dragMove$'>;
   rectEditor: Pick<RectEditorService, 'resizeMove$' | 'isRotating' | 'onRotatePreview'>;
-  lineService: Pick<LineService, 'previewFollow'> | null;
+  lineService: Pick<LineService, 'previewFollow' | 'followQuickDots'> | null;
 }): () => void {
   // 拖拽继续走原 selector.dragMove$；缩放松手/旋转只汇入 outputs，不回灌 selector（RectEditor 订阅它用于自身跟随）
   const dragSub = selector.dragMove$.subscribe(() => outputs.notifyGestureMove());
   const resizeSub = rectEditor.resizeMove$.subscribe(() => outputs.notifyGestureMove());
   rectEditor.onRotatePreview = () => {
     lineService?.previewFollow();
+    lineService?.followQuickDots();
     if (rectEditor.isRotating) outputs.notifyGestureMove();
   };
   return () => {
@@ -128,7 +129,10 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.rectEditor = rectEditor;
   rectEditor.initialize();
   // 锁定/解锁/undo 不改变选区：widgetsChanged$ 驱动手柄与旋转热区实时重算。
-  sdk.widgetsChanged$.subscribe(() => sdk.rectEditor?.refreshSelection());
+  sdk.widgetsChanged$.subscribe(() => {
+    sdk.rectEditor?.refreshSelection();
+    sdk.lineService?.refreshOverlay();
+  });
   sdk.layer = new LayerService(
     sdk.engine!,
     sdk.vmEngine!,
@@ -320,7 +324,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     // 之后的微任务相 → undo 裂项，E2E）；旋转不改 x/y，localRect 可读
     sdk.lineService?.reattach(id, { rect: vm.getLocalRect(), rotation: theta });
   };
-  sdk.lineService.busyProbe = () => sdk.rectEditor?.isResizing ?? false;
+  sdk.lineService.busyProbe = () =>
+    Boolean(sdk.rectEditor?.isResizing || sdk.rectEditor?.isRotating);
   sdk.lineService.initialize();
   // 缩放手势期间四向连接点跟随（缩放期 onStateChanged$ 不发射——拖拽同款问题）
   sdk.rectEditor.resizeMove$.subscribe(() => {

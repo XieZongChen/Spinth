@@ -25,6 +25,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     let rotating = false;
     const notifyGestureMove = vi.fn();
     const previewFollow = vi.fn();
+    const followQuickDots = vi.fn();
     const selector = {
       dragMove$: selectorDrag,
     };
@@ -39,7 +40,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
       outputs: { notifyGestureMove },
       selector,
       rectEditor,
-      lineService: { previewFollow },
+      lineService: { previewFollow, followQuickDots },
     } as never);
     expect(rectEditor.onRotatePreview).not.toBeNull();
 
@@ -59,6 +60,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     rotating = true;
     rectEditor.onRotatePreview?.();
     expect(previewFollow).toHaveBeenCalledTimes(1);
+    expect(followQuickDots).toHaveBeenCalledTimes(1);
     expect(notifyGestureMove).toHaveBeenCalledTimes(1);
     expect(selectorObserved).not.toHaveBeenCalled();
 
@@ -66,6 +68,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     rotating = false;
     rectEditor.onRotatePreview?.();
     expect(previewFollow).toHaveBeenCalledTimes(2);
+    expect(followQuickDots).toHaveBeenCalledTimes(2);
     expect(notifyGestureMove).not.toHaveBeenCalled();
 
     dispose();

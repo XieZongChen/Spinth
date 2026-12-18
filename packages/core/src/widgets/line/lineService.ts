@@ -186,6 +186,7 @@ export class LineService extends Disposable {
           ),
         isEditing: () => this.editingLineId !== null,
         isDrawing: () => this.drawSession.isDrawing,
+        isLocked: (id) => isWidgetLocked(this.engine, id),
         quickAddPlanFor: (srcId, sb, anchor, join) =>
           this.quickAdd!.plan(srcId, sb, anchor, join, null),
       },
@@ -241,6 +242,11 @@ export class LineService extends Disposable {
   /** 四点跟随转发（rectEditor.resizeMove$ 组合根接线——本体在 LineHoverOverlay） */
   followQuickDots(): void {
     this.overlay?.followQuickDots();
+  }
+
+  /** widgetsChanged$ 驱动的选中浮层刷新（锁/解锁后 Quick-Add 点即时隐显） */
+  refreshOverlay(): void {
+    this.overlay?.refreshHandles(this.selector.selected$.value);
   }
 
   /** 双击连线 → 进文字编辑（双击位置处创建新文字 / 已有文字保持原 ratio）。

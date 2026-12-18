@@ -37,6 +37,8 @@ export interface ILineOverlayHost {
   isEditing(): boolean;
   /** 拉线进行中（refreshHandles 收线） */
   isDrawing(): boolean;
+  /** 宿主被锁定（quick-add/连接点禁用） */
+  isLocked?(id: string): boolean;
   /** quick-add 决策（hover 预览与点击共用——宿主转发 LineQuickAdd） */
   quickAddPlanFor(
     srcId: string,
@@ -162,7 +164,7 @@ export class LineHoverOverlay extends Disposable {
     // 拍板）、轴宿主、不可作连线目标的件（docs/04-widgets-and-diagrams/sequence-diagram.md）；或旋转件
     // （docs/03-render-and-interaction/selection-and-transform.md 降级项：quick-add/连接点系对旋转件整体禁用；既有锚定线跟随
     // 不受影响——锚定链 θ 感知）
-    if (!canQuickAdd(first) || first.getRotation() !== 0) {
+    if (!canQuickAdd(first) || first.getRotation() !== 0 || this.host.isLocked?.(first.id)) {
       this.hideAll();
       return;
     }
@@ -197,8 +199,15 @@ export class LineHoverOverlay extends Disposable {
     const vm = this.vmEngine.getVmById(sel[0]!);
     if (!vm || vm.type === 'LINE') return;
     // 宿主被旋转（手势/命令）→ 四点收起（refreshHandles 同款禁用口径）
-    if (vm.getRotation() !== 0) {
+    if (vm.getRotation() !== 0 || this.host.isLocked?.(vm.id)) {
       this.hideAll();
+      return;
+    }
+    if (this.host.isSessionBusy()) {
+      this.indicator.hide();
+      this.ghostPreview.hide();
+      this.anchorHoverSnapshot = null;
+      this.anchorActiveSnapshot = null;
       return;
     }
     const geom = vm.getHostGeom();

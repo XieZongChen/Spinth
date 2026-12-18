@@ -13,7 +13,7 @@ import type {
 import { RectEditorVm } from './rectEditorVm';
 import type { IResizeSizeBadgeState } from './resizeSizeBadge';
 import { createResizeSnaps, planResize, resizeSnapsOnAxis, type HandleDir } from './resizeMath';
-import { inverseRotatePoint } from './rotateMath';
+import { inverseRotatePoint, rotatedRectBounds } from './rotateMath';
 import { RectEditorRotate, type IRectEditorRotateHost } from './rectEditorRotate';
 import { MultiResizeSession } from './multiResizeSession';
 import { isWidgetLocked } from '../selector/lockOps';
@@ -83,7 +83,7 @@ export class RectEditorService extends Disposable {
       followRotatePreview: (vm) => {
         const g = vm.getHostGeom();
         this.vm.show(g.rect, this.viewport.vpScale$.value, g.rotation);
-        this.selector.updateSelectionFrame(g.rect);
+        this.selector.updateSelectionFrame(rotatedRectBounds(g.rect, g.rotation));
       },
       commitRotate: (vmId, vm, theta) => {
         this.engine.transact(() => {
