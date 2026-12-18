@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToolGhost } from '../components/ToolGhost';
+import { useSpinthStore } from '../store/spinthStore';
+
+(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLElement;
+let root: Root;
+let canvas: HTMLCanvasElement;
+let header: HTMLElement;
+let toolbar: HTMLElement;
+let flyout: HTMLElement;
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  const stage = document.createElement('div');
+  stage.id = 'stage-container';
+  canvas = document.createElement('canvas');
+  stage.appendChild(canvas);
+  document.body.appendChild(stage);
+  header = document.createElement('header');
+  toolbar = document.createElement('div');
+  toolbar.setAttribute('data-spinth-toolbar', '');
+  flyout = document.createElement('div');
+  flyout.setAttribute('data-spinth-tool-flyout', '');
+  document.body.append(header, toolbar, flyout);
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: 1000,
+    bottom: 800,
+    width: 1000,
+    height: 800,
+    toJSON: () => ({}),
+  });
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  useSpinthStore.setState({ cursorMode: 'shape', defaultToolOptions: { shape: { type: 'rect' } } });
+  root = createRoot(host);
+  act(() => {
+    root.render(<ToolGhost />);
+  });
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  useSpinthStore.setState({ cursorMode: 'cursor' });
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+});
+
+function ghost(): HTMLElement {
+  return host.querySelector<HTMLElement>('[data-spinth-tool-ghost="shape"]')!;
+}
+
+function move(target: EventTarget): void {
+  act(() => {
+    target.dispatchEvent(
+      new PointerEvent('pointermove', { bubbles: true, clientX: 100, clientY: 100 }),
+    );
+  });
+}
+
+describe('ToolGhost 铬件悬停避让', () => {
+  it('画布内可见，header / toolbar / flyout 内隐藏，移回画布恢复', () => {
+    expect(ghost().style.opacity).toBe('0');
+    move(canvas);
+    expect(ghost().style.opacity).toBe('0.6');
+
+    move(header);
+    expect(ghost().style.opacity).toBe('0');
+    move(canvas);
+    expect(ghost().style.opacity).toBe('0.6');
+
+    move(toolbar);
+    expect(ghost().style.opacity).toBe('0');
+    move(canvas);
+    expect(ghost().style.opacity).toBe('0.6');
+
+    move(flyout);
+    expect(ghost().style.opacity).toBe('0');
+    move(canvas);
+    expect(ghost().style.opacity).toBe('0.6');
+  });
+
+  it('铬件子节点同样隐藏（closest 匹配）', () => {
+    const child = document.createElement('span');
+    header.appendChild(child);
+    move(canvas);
+    expect(ghost().style.opacity).toBe('0.6');
+    move(child);
+    expect(ghost().style.opacity).toBe('0');
+  });
+});
