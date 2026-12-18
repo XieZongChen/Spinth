@@ -74,6 +74,10 @@ describe('computeBarLayout（操作栏定位几何）', () => {
     });
     expect(left, `居中应为 150（实际 ${left}）`).toBe(150);
     expect(top, `上方应为 300-12-40-34=214（实际 ${top}）`).toBe(214);
+    expect(
+      computeBarLayout({ bounds: B(250, 300, 120, 90), barW: 320, areaW: 844, type: 'SHAPE' })
+        .placement,
+    ).toBe('above');
   });
 
   // 栏高入参（docs/05-ui-and-platform/typography-and-a11y.md）：根字号放大时栏随 rem 变高，翻转判定改用实测
@@ -111,6 +115,17 @@ describe('computeBarLayout（操作栏定位几何）', () => {
       type: 'SHAPE',
     });
     expect(top, `应为 300-12-74-34=180（实际 ${top}）`).toBe(180);
+  });
+
+  it('placement：上方可放为 above，顶部不足翻下为 below', () => {
+    expect(
+      computeBarLayout({ bounds: B(250, 300, 120, 90), barW: 320, areaW: 844, type: 'SHAPE' })
+        .placement,
+    ).toBe('above');
+    expect(
+      computeBarLayout({ bounds: B(100, 60, 120, 80), barW: 320, areaW: 844, type: 'SHAPE' })
+        .placement,
+    ).toBe('below');
   });
 
   it('SYMBOL / COMPARTMENT 上方同样让位 34', () => {

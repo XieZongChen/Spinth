@@ -31,12 +31,15 @@ export function PopoverControl({
   onPick,
   open,
   onOpenChange,
+  barPlacement = 'below',
 }: {
   item: IActionBarItem;
   onPick: (id: string, value: string) => void;
   /** 开合单源在 ActionBar（互斥）；false 时不渲染面板 */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** 所在 ActionBar 相对选区的方位：远离图元优先展开 */
+  barPlacement?: 'above' | 'below';
 }) {
   const [panelPos, setPanelPos] = useState<{
     left: number | null;
@@ -97,8 +100,15 @@ export function PopoverControl({
       const clamped = Math.max(8, Math.min(cxViewport - pw / 2, window.innerWidth - pw - 8));
       const spaceBelow = window.innerHeight - rb.bottom - 8;
       const spaceAbove = rb.top - 8;
+      const ph = panel.offsetHeight;
       const placement: 'bottom' | 'top' =
-        spaceBelow < panel.offsetHeight + 8 && spaceAbove > spaceBelow ? 'top' : 'bottom';
+        barPlacement === 'above'
+          ? spaceAbove >= ph + 8 || spaceAbove > spaceBelow
+            ? 'top'
+            : 'bottom'
+          : spaceBelow >= ph + 8 || spaceBelow >= spaceAbove
+            ? 'bottom'
+            : 'top';
       const left = clamped + pw / 2 - rb.left;
       setPanelPos((prev) =>
         prev.left === left && prev.placement === placement ? prev : { left, placement },
@@ -107,7 +117,7 @@ export function PopoverControl({
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [open, item.id]);
+  }, [open, item.id, barPlacement]);
   // 收起时复位（下次展开先用 CSS 居中初值，避免闪旧位移）
   useEffect(() => {
     if (!open) {

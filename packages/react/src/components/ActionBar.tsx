@@ -134,6 +134,7 @@ function renderSchema(
   schema: IActionBarSchema,
   openPopoverId: string | null,
   setOpenPopoverId: (id: string | null) => void,
+  barPlacement: 'above' | 'below',
 ): React.ReactNode {
   const pick = (id: string, value: string): void => {
     if (id === 'alignDistribute') {
@@ -157,6 +158,7 @@ function renderSchema(
             item={item}
             onPick={pick}
             open={openPopoverId === item.id}
+            barPlacement={barPlacement}
             onOpenChange={(next) => setOpenPopoverId(next ? item.id : null)}
           />
         )}
@@ -270,7 +272,7 @@ export function ActionBar() {
 
   // 渲染期兜底零 DOM 读取：areaW=0 的钳制结果由 computeBarLayout 的
   // Math.max(..., PAD_BASE) 兜住；layout effect 在绘制前以真实测量校正
-  const { left, top } = computeBarLayout({
+  const { left, top, placement } = computeBarLayout({
     bounds,
     barW: measured?.barW ?? BAR_WIDTH_FALLBACK,
     // 取 max：根字号 16px 下实测 38–39 < 40，位置与只用估算时一致；放大后用实测
@@ -311,7 +313,7 @@ export function ActionBar() {
         }
       }}
     >
-      {renderSchema(schema, openPopoverId, setOpenPopoverId)}
+      {renderSchema(schema, openPopoverId, setOpenPopoverId, placement)}
       {!schema.lockedOnly && richFormatState && (
         <>
           <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />

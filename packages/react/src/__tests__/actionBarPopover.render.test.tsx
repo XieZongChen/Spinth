@@ -365,6 +365,41 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     restore();
   });
 
+  it('按 ActionBar 方位远离图元：上方优先向上、下方优先向下，空间不足才翻转', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.hasAttribute('data-spinth-popover-panel') ? 100 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.hasAttribute('data-spinth-popover-panel') ? 200 : 0;
+    });
+    const rect = (top: number): DOMRect =>
+      ({ left: 300, top, right: 360, bottom: top + 32, width: 60, height: 32 }) as DOMRect;
+
+    const openAt = (barY: number, triggerTop: number): string => {
+      setState({
+        editable: true,
+        actionBar: { schema: { ...schema }, bounds: { ...bounds, y: barY } },
+      });
+      render(<ActionBar />);
+      const pop = host.querySelector<HTMLElement>('[data-spinth-popover="color"]')!;
+      vi.spyOn(pop, 'getBoundingClientRect').mockReturnValue(rect(triggerTop));
+      fire(trigger('填充'), 'pointerdown');
+      fire(trigger('填充'), 'click');
+      return host.querySelector('[data-spinth-popover-panel]')!.className;
+    };
+    // 上下都够：bar above 时优先 top（bottom-full），bar below 时优先 bottom（top-full）
+    expect(openAt(400, 500)).toContain('bottom-full');
+    expect(openAt(40, 500)).toContain('top-full');
+    // 空间不足：above 且顶部不够 → 向下翻；below 且底部不够 → 向上翻
+    expect(openAt(400, 100)).toContain('top-full');
+    expect(openAt(40, 740)).toContain('bottom-full');
+    restore();
+  });
+
   it('宿主重渲染（bounds 变、schema 引用不变）不重挂 Esc/外点监听', () => {
     mount();
     fire(trigger('填充'), 'pointerdown');

@@ -38,6 +38,7 @@ export interface IBarLayoutInput {
 export interface IBarLayout {
   left: number;
   top: number;
+  placement: 'above' | 'below';
 }
 
 /** 以选区水平中心居中，画布区域内钳制；上方放得下则悬于选区上方（QUICK 类型让位），
@@ -58,9 +59,10 @@ export function computeBarLayout(i: IBarLayoutInput): IBarLayout {
   const aboveY = i.bounds.y - OFFSET_Y - barH - quickClear;
   const belowClear = BOTTOM_CLEAR_TYPES.has(i.type) ? QUICK_CLEAR : 0;
   const belowY = i.bounds.y + i.bounds.height + OFFSET_Y + belowClear;
-  let top = aboveY >= minAbove ? aboveY : belowY;
-  if (aboveY < minAbove && i.areaH !== undefined && i.areaH > 0) {
+  const above = aboveY >= minAbove;
+  let top = above ? aboveY : belowY;
+  if (!above && i.areaH !== undefined && i.areaH > 0) {
     top = Math.min(Math.max(top, minAbove), Math.max(minAbove, i.areaH - barH - PAD_BASE));
   }
-  return { left, top };
+  return { left, top, placement: above ? 'above' : 'below' };
 }
