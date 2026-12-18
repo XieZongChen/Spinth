@@ -27,13 +27,13 @@ export class PenModel extends BaseModel<PenData & IRect> {
 
   override initialize(data: PenData & IRect): Y.Map<unknown> {
     const { points, ...rest } = data as PenData & IRect & { points: Array<[number, number]> };
-    const yMap = super.initialize(rest as PenData & IRect);
-    const arr = new Y.Array<[number, number]>();
-    if (points && points.length > 0) {
-      this.processor.transact(() => arr.push(points));
-    }
-    this.processor.transact(() => yMap.set('points', arr));
-    return yMap;
+    return this.processor.transact(() => {
+      const yMap = super.initialize(rest as PenData & IRect);
+      const arr = new Y.Array<[number, number]>();
+      if (points && points.length > 0) arr.push(points);
+      yMap.set('points', arr);
+      return yMap;
+    });
   }
 
   override initializeY(yData: Y.Map<unknown>): void {

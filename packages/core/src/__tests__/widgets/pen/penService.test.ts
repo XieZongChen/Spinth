@@ -102,4 +102,29 @@ describe('penService 绘制管线（60ms 采样 + 收笔边界）', () => {
     h.handlers.onPointerMove!(at(99, 99));
     expect(h.appended).toHaveLength(0);
   });
+
+  it('收笔补采末点：节流窗口内 onPointerUp(e) 追加最后位置并保留成笔', () => {
+    const h = makeHarness();
+    h.model.toJSON.mockReturnValue({ points: [[0, 0]] });
+    vi.advanceTimersByTime(200);
+    h.handlers.onPointerDown!(at(0, 0));
+    h.handlers.onPointerUp!(at(80, 20));
+    expect(h.appended).toEqual([[80, 20]]);
+    expect(h.removed).toHaveLength(0);
+    expect(h.history.stopCapturing).toHaveBeenCalledTimes(1);
+  });
+
+  it('收笔末点与末尾相同不重复 append', () => {
+    const h = makeHarness();
+    h.model.toJSON.mockReturnValue({
+      points: [
+        [0, 0],
+        [50, 0],
+      ],
+    });
+    h.handlers.onPointerDown!(at(0, 0));
+    h.handlers.onPointerUp!(at(50, 0));
+    expect(h.appended).toHaveLength(0);
+    expect(h.history.stopCapturing).toHaveBeenCalledTimes(1);
+  });
 });

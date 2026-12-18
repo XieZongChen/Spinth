@@ -10,6 +10,10 @@ import {
 import type { PenData } from '../../types';
 import type { PenModel } from './penModel';
 
+function asPoints(v: unknown): Array<[number, number]> {
+  return Array.isArray(v) ? (v as Array<[number, number]>) : [];
+}
+
 /**
  * 画笔视图层：中点二次贝塞尔平滑（既有设计同款，docs/04-widgets-and-diagrams/widget-system.md）：
  * >3 点时以相邻中点为端点、原采样点为控制点逐段 quadraticCurveTo；
@@ -43,34 +47,44 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
   }
 
   /** 按给定世界坐标点集重绘（数据渲染与缩放预览共用一条绘制路径） */
-  private drawPts(pts: Array<[number, number]>, width: number, color: string): void {
+  private drawPts(
+    pts: Array<[number, number]> | undefined,
+    width: number | undefined,
+    color: string | undefined,
+  ): void {
     const g = this.g;
     g.clear();
-    if (pts.length === 0) return;
-    if (pts.length <= 3) {
-      g.moveTo(pts[0]![0], pts[0]![1]);
-      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i]![0], pts[i]![1]);
+    const safe = Array.isArray(pts) ? pts : [];
+    if (safe.length === 0) return;
+    if (safe.length <= 3) {
+      g.moveTo(safe[0]![0], safe[0]![1]);
+      for (let i = 1; i < safe.length; i++) g.lineTo(safe[i]![0], safe[i]![1]);
     } else {
       // 中点平滑
-      g.moveTo(pts[0]![0], pts[0]![1]);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const cx = pts[i]![0];
-        const cy = pts[i]![1];
-        const mx = (pts[i]![0] + pts[i + 1]![0]) / 2;
-        const my = (pts[i]![1] + pts[i + 1]![1]) / 2;
+      g.moveTo(safe[0]![0], safe[0]![1]);
+      for (let i = 1; i < safe.length - 1; i++) {
+        const cx = safe[i]![0];
+        const cy = safe[i]![1];
+        const mx = (safe[i]![0] + safe[i + 1]![0]) / 2;
+        const my = (safe[i]![1] + safe[i + 1]![1]) / 2;
         g.quadraticCurveTo(cx, cy, mx, my);
       }
-      const last = pts[pts.length - 1]!;
+      const last = safe[safe.length - 1]!;
       g.lineTo(last[0], last[1]);
     }
-    g.stroke({ width, color: parseInt(color.replace('#', ''), 16), cap: 'round', join: 'round' });
+    g.stroke({
+      width: width ?? 4,
+      color: parseInt((color ?? '#1f2937').replace('#', ''), 16),
+      cap: 'round',
+      join: 'round',
+    });
   }
 
   hitTestPoint(p: Point): boolean {
     // 视觉位置 = points + root 偏移（拖拽预览中 root 携带 delta），先把点转回 points 坐标系
     const lx = p.x - this.root.x;
     const ly = p.y - this.root.y;
-    const pts = this.state.points;
+    const pts = asPoints(this.state.points);
     if (pts.length < 2) return false;
     const tol = (this.state.strokeWidth + 4) / (Math.abs(this.root.worldTransform.a) || 1); // 1.8② 屏幕恒定
     for (let i = 0; i + 1 < pts.length; i++) {
@@ -90,7 +104,7 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
 
   /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   override getBounds(): IRect {
-    const pts = this.state.points;
+    const pts = asPoints(this.state.points);
     if (pts.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
     const xs = pts.map((p) => p[0]);
     const ys = pts.map((p) => p[1]);
@@ -110,20 +124,20 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
   }
 
   override commitDrag(_initBounds: IRect, dx: number, dy: number): void {
-    this._commitPoints(translatePoints(this.state.points, dx, dy));
+    this._commitPoints(translatePoints(asPoints(this.state.points), dx, dy));
   }
 
   /** 缩放视觉：points 重映射重绘（不用 root.scale——会拉伸笔宽） */
   override applyResizePreview(startRect: IRect, nextRect: IRect): void {
     this.drawPts(
-      mapPointsRect(this.state.points, startRect, nextRect),
+      mapPointsRect(asPoints(this.state.points), startRect, nextRect),
       this.state.strokeWidth,
       this.state.color,
     );
   }
 
   override commitResize(startRect: IRect, nextRect: IRect): void {
-    this._commitPoints(mapPointsRect(this.state.points, startRect, nextRect));
+    this._commitPoints(mapPointsRect(asPoints(this.state.points), startRect, nextRect));
   }
 
   private _commitPoints(points: Array<[number, number]>): void {

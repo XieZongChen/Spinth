@@ -75,7 +75,9 @@ export abstract class BaseModel<D extends IWidgetData> implements IBaseModel<D> 
         if (k === 'rect' || k === 'id' || k === 'type' || k === 'zOrder') continue;
         const shape = schemaObj.shape[k] as z.ZodType | undefined;
         if (!shape) continue; // 未知键保留（前向兼容）
-        if (!shape.safeParse(yData.get(k)).success) drops.push(k);
+        const raw = yData.get(k);
+        const candidate = raw instanceof Y.AbstractType ? raw.toJSON() : raw;
+        if (!shape.safeParse(candidate).success) drops.push(k);
       }
     }
     const patches: Record<string, unknown> = {};

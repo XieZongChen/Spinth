@@ -89,8 +89,8 @@ export class PenService extends Disposable {
     this.viewport.registerGlobalEventListener('pen', {
       onPointerDown: (e) => this.onPointerDown(e),
       onPointerMove: (e) => this.onPointerMove(e),
-      onPointerUp: () => this.onPointerUp(),
-      onPointerUpOutside: () => this.onPointerUp(),
+      onPointerUp: (e) => this.onPointerUp(e),
+      onPointerUpOutside: (e) => this.onPointerUp(e),
       // 手势取消：打断 ≠ 点击——残留笔按 up 同款收尾
       // （<2 点删除防孤儿、已成形笔 stopCapturing 切 undo 项），不选中新件
       onPointerCancel: () => this.onPointerUp(),
@@ -122,13 +122,23 @@ export class PenService extends Disposable {
     model?.appendPoint([e.world.x, e.world.y]);
   }
 
-  private onPointerUp(): void {
+  private onPointerUp(e?: IPointerEventInfo): void {
     if (!this.drawingId) return;
-    // 单点（未拖动）→ 删除
-    const model = this.engine.getModelById(this.drawingId);
+    const model = this.engine.getModelById(this.drawingId) as PenModel | undefined;
     if (model) {
-      const pts = (model.toJSON() as unknown as { points: unknown[] }).points;
-      if (pts.length < 2) {
+      const raw = (model.toJSON() as unknown as { points?: unknown }).points;
+      const pts = Array.isArray(raw) ? raw : [];
+      let count = pts.length;
+      if (e?.world) {
+        const tail = pts[pts.length - 1] as [number, number] | undefined;
+        const next: [number, number] = [e.world.x, e.world.y];
+        if (!tail || tail[0] !== next[0] || tail[1] !== next[1]) {
+          model.appendPoint(next);
+          count += 1;
+        }
+      }
+      // 单点（未拖动）→ 删除；补采末点后达到 2 点则成笔
+      if (count < 2) {
         this.engine.removeByIds([this.drawingId]);
       } else {
         this.history.stopCapturing();
