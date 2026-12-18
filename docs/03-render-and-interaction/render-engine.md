@@ -27,7 +27,7 @@ DOM 层（canvas 之下）：画布底色（--spinth-canvas）+ DotGrid 点阵�
 ### 3.1 视口配置与平移缩放
 
 - 缩放边界：`minScale: 0.05`、`maxScale: 4`。
-- 手势约定：裸滚轮平移画布，按住 `Ctrl/Meta` 滚轮或触控板捏合缩放；`cursor` 模式暂停视口拖拽，`hand` 或按住空格键临时抓手允许拖拽平移。鼠标中键按住拖拽同样平移（只读可用，`preventDefault` 拦截浏览器自动滚屏）。空格临时抓手只切换视口内部 `spacePanning` 与 drag 插件、暂停工具指针派发，不写 `cursorMode$`，因此工具坞激活态与当前选区不丢失；`hand`/空格按压期光标为 `grabbing`，松开恢复。
+- 手势约定：裸滚轮、按住 `Ctrl/Meta` 滚轮或触控板捏合缩放；`Shift+滚轮` 平移（普通纵向轮映射为横向平移，双轴输入按双轴）；`cursor` 模式暂停视口拖拽，`hand` 或按住空格键临时抓手允许拖拽平移。鼠标中键按住拖拽同样平移（只读可用，`preventDefault` 拦截浏览器自动滚屏）。空格临时抓手只切换视口内部 `spacePanning` 与 drag 插件、暂停工具指针派发，不写 `cursorMode$`，因此工具坞激活态与当前选区不丢失；`hand`/空格按压期光标为 `grabbing`，松开恢复。
 - 状态派发：监听 `moved` 并微任务合并派发 `vpScale$` / `vpBounds$` / `vpTransform$`；程序化平移入口 `panBy`（供边缘自动滚屏逐帧驱动）同步派发状态流。
 - `setPageScale` 必须显式传 `position`（缺省取当前视口中心世界坐标），避免 `pixi-viewport` 只改 scale 不触发 `moved` 导致状态流滞后。
 - `zoomToFit` / `fitBounds` 按世界包围盒与画布 CSS 逻辑尺寸（`app.screen`，避免高 DPR 物理像素算大）取宽高较小缩放比并钳制至 `[minScale, 1]` 自适应居中（默认 padding `100`）；支持 `immediate` 跳过 200ms 动画并同步刷新状态流。
