@@ -310,6 +310,28 @@ describe('RectEditor 旋转手势（docs/03-render-and-interaction/selection-and
     expect(theta).toBeCloseTo(Math.PI / 2, 6);
   });
 
+  it('旋转预览：selectionFrame 使用旋转后的轴对齐包围盒跟随', () => {
+    const t = h();
+    t.selected$.next(['w1']);
+    startRotateAt(t.svc, 125, 65);
+    t.vmStub.getHostGeom = () => ({
+      rect: { x: 100, y: 100, width: 80, height: 40 },
+      rotation: Math.PI / 2,
+    });
+    t.fireMove(185, 125);
+    const frame = t.updateSelectionFrame.mock.calls.at(-1)![0] as {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    expect(frame.x).toBeCloseTo(120, 6);
+    expect(frame.y).toBeCloseTo(80, 6);
+    expect(frame.width).toBeCloseTo(40, 6);
+    expect(frame.height).toBeCloseTo(80, 6);
+    t.fireUp();
+  });
+
   it('Shift 15° 步进：20° 附近量化到 15°（π/12）', () => {
     const t = h();
     t.selected$.next(['w1']);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import { canQuickAdd, hitWidget } from '../../../widgets/line/route/lineHitTest';
@@ -207,6 +207,65 @@ describe('LineAnchorIndicator.showPoint', () => {
     indicator.hide();
     expect(indicator.visible).toBe(false);
     indicator.destroy();
+  });
+});
+
+describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
+  function makeQuickOverlay() {
+    const state$ = new Subject<void>();
+    const vm = {
+      ...shapeVm('s1'),
+      onStateChanged$: state$,
+    };
+    let locked = false;
+    let busy = false;
+    const selector = { selected$: new BehaviorSubject<string[]>(['s1']) };
+    const overlay = new LineHoverOverlay(
+      { optionLayer: new Container(), vpScale$: { value: 1 } } as never,
+      { getVmById: () => vm } as never,
+      selector as never,
+      {
+        isSessionBusy: () => busy,
+        isEditing: () => false,
+        isDrawing: () => false,
+        isLocked: () => locked,
+        quickAddPlanFor: () => ({ kind: 'connect', route: [] }),
+      } as never,
+    );
+    return {
+      overlay,
+      state$,
+      setLocked: (v: boolean) => (locked = v),
+      setBusy: (v: boolean) => (busy = v),
+      dispose: () => (overlay as unknown as { indicator: LineAnchorIndicator }).indicator.destroy(),
+    };
+  }
+
+  it('锁定隐藏四点与鬼影，解锁后刷新恢复', () => {
+    const h = makeQuickOverlay();
+    h.overlay.refreshHandles(['s1']);
+    expect(h.overlay.getDebugState().anchors).toHaveLength(4);
+    h.setLocked(true);
+    h.overlay.refreshHandles(['s1']);
+    expect(h.overlay.getDebugState().anchors).toBeNull();
+    h.setLocked(false);
+    h.overlay.refreshHandles(['s1']);
+    expect(h.overlay.getDebugState().anchors).toHaveLength(4);
+    h.dispose();
+  });
+
+  it('手势忙碌隐藏 indicator/ghost 且保留订阅，结束后的 onStateChanged 恢复四点', () => {
+    const h = makeQuickOverlay();
+    h.overlay.refreshHandles(['s1']);
+    expect(h.overlay.getDebugState().anchors).toHaveLength(4);
+    h.setBusy(true);
+    h.overlay.followQuickDots();
+    expect(h.overlay.getDebugState().anchors).toBeNull();
+    expect(h.overlay.getDebugState().ghostVisible).toBe(false);
+    h.setBusy(false);
+    h.state$.next();
+    expect(h.overlay.getDebugState().anchors).toHaveLength(4);
+    h.dispose();
   });
 });
 
