@@ -37,6 +37,7 @@ export {
 // useRovingFocus 供 app 包菜单（ProjectMenu）与仓内五消费者共用（W1）
 export { useRovingFocus, type IUseRovingFocusOptions } from './a11y/useRovingFocus';
 export { useDismissible, type IUseDismissibleOptions } from './a11y/useDismissible';
+export { useFocusTrap } from './a11y/useFocusTrap';
 // 宿主浮层标记（§13.5-1）：App 注入 config.isUiModalOpen，面板根节点打标记
 export { UI_MODAL_ATTR, isHostUiModalOpen } from './a11y/uiModal';
 export { deletePersistedDoc, listPersistedDocIds } from '@spinth/core';

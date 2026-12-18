@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { DEFAULT_SHORTCUTS, type IShortcutDef } from '@spinth/core';
 import { useDismissible } from '../a11y/useDismissible';
+import { useFocusTrap } from '../a11y/useFocusTrap';
 import { UI_MODAL_ATTR } from '../a11y/uiModal';
 import { Icon } from './Icon';
 
@@ -81,6 +82,8 @@ function groupsOf(all: IShortcutDef[]): Group[] {
  *  唯一事实源 DEFAULT_SHORTCUTS + 两个 UI 壳层键；模态期间快捷键闸门全静默。 */
 export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true);
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
@@ -111,6 +114,7 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="快捷键速查"
