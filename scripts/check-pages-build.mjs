@@ -46,6 +46,20 @@ function main(distDir, rawBase) {
     if (html.includes('href="/favicon-32.png"')) fail('index.html favicon 写死根路径');
   }
 
+  const versionPath = join(distDir, 'version.json');
+  if (!existsSync(versionPath)) {
+    fail('缺少 version.json（versionManifest 未生效）');
+  } else {
+    try {
+      const manifest = JSON.parse(readFileSync(versionPath, 'utf8'));
+      if (typeof manifest?.buildId !== 'string' || manifest.buildId.trim().length === 0) {
+        fail('version.json 的 buildId 必须为非空字符串');
+      }
+    } catch {
+      fail('version.json 无法解析为合法 JSON');
+    }
+  }
+
   const assetsDir = join(distDir, 'assets');
   const jsFiles = existsSync(assetsDir)
     ? readdirSync(assetsDir).filter((f) => f.endsWith('.js'))

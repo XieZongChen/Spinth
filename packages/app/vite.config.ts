@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
@@ -57,13 +57,33 @@ function resolveBase(): string {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
 }
 
+/** 构建指纹清单：仅 build 阶段输出 dist/version.json，运行期只读该静态文件（无 SW）。 */
+export function versionManifest(buildId: string): Plugin {
+  return {
+    name: 'spinth-version-manifest',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify({ buildId })}\n`,
+      });
+    },
+  };
+}
+
+const buildId =
+  process.env.SPINTH_BUILD_ID?.trim() ||
+  process.env.GITHUB_SHA?.trim().slice(0, 12) ||
+  randomBytes(6).toString('hex');
+
 /**
  * workspace 内部包以 TS 源码直引（main 指向 src/index.ts），
  * 通过 alias 让 dev 与 build 都直接编译源码，无需预构建步骤。
  */
 export default defineConfig({
   base: resolveBase(),
-  plugins: [react(), tailwindcss(), cspInject()],
+  define: { __SPINTH_BUILD_ID__: JSON.stringify(buildId) },
+  plugins: [react(), tailwindcss(), cspInject(), versionManifest(buildId)],
   resolve: {
     // 数组 + regex 精确匹配：`@spinth/core/dev` 必须先于根 alias，否则被
     // 前缀匹配到 index.ts（docs/01-architecture/overview.md F3）
