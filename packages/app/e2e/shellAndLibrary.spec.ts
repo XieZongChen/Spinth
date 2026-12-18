@@ -134,6 +134,11 @@ test('图表库不抢搜索焦点；Esc 分层关闭', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(modal).toBeHidden();
   await expect(panel).toBeVisible();
+  // 模态关闭后焦点回缩放岛按钮；回画布后第一次 Esc 先退 bpmn 工具，抽屉仍保持
+  await page.locator('#stage-container').focus();
+  await page.keyboard.press('Escape');
+  expect((await debugState(page)).cursorMode).toBe('cursor');
+  await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
 });
