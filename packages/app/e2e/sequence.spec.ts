@@ -61,7 +61,7 @@ test('Q-1 创建：单击落默认 120×520 按下点居中、工具保持、不
   // ① 单击（世界 300,200）：默认尺寸、按下点居中
   const a = await clickCreateLifeline(page, 300, 200);
   expect(rectOf(a)).toEqual([240, -60, 120, 520]);
-  expect(a.label).toBe('');
+  expect(a.label).toBe('Participant');
   expect(await cursorModeOf(page)).toBe('sequence'); // 工具保持可连击
   expect(await selectedIdsOf(page)).toEqual([]); // 不选中
 
@@ -112,9 +112,10 @@ test('Q-2 标签：再点头框进编辑、Enter 落库（清洗）；空标签�
   await page.waitForTimeout(300);
   await expect(textarea).toHaveCount(0);
 
-  // 再点头框 → 进编辑；编辑器与画布标签同居中；直接 Enter（空）→ 生命线保留、标签空
+  // 再点头框 → 进编辑（默认 Participant 全选）；编辑器与画布标签同居中；清空后 Enter → 生命线保留、标签空
   await clickWorld(page, 300, 58);
   await expect(textarea).toBeVisible();
+  await expect(textarea).toHaveValue('Participant');
   await expect(textarea).toHaveCSS('text-align', 'center');
   // 编辑文字与画布标签同中心：行盒 = 标签带（y 40…76）内居中的 20px → 中心 y = 58、高 20
   // （textarea 顶对齐首行——给它整条带时编辑文字会高出 8px）
@@ -122,6 +123,7 @@ test('Q-2 标签：再点头框进编辑、Enter 落库（清洗）；空标签�
   const labelCentre = await toPage(page, 300, 58);
   near(taBox.y + taBox.height / 2, labelCentre.y, 1);
   near(taBox.height, 20, 1);
+  await textarea.fill('');
   await textarea.press('Enter');
   await expect(textarea).toHaveCount(0);
   expect(await modelCountOf(page)).toBe(1);
@@ -290,7 +292,7 @@ test('Q-19 ActionBar「头部样式」切小人：head 落库、其上消息高�
   await expect(page.locator('[data-spinth-action-bar]')).toBeVisible();
   await barPick(page, '头部样式', '小人');
   await expect.poll(async () => (await docOf(page, a.id))!.head).toBe('actor');
-  // 轴顶从头区底边移到 72：其上消息高度逐值不变（起点端口按新轴重写，终点不动）
+  // 轴顶从头区底边移到 80：其上消息高度逐值不变（起点端口按新轴重写，终点不动）
   const m1 = (await lineDoc(page, m.id))!;
   near(m1.points[0]![1], 300);
   near(m1.points[1]![1], 300);
@@ -301,10 +303,10 @@ test('Q-19 ActionBar「头部样式」切小人：head 落库、其上消息高�
   await clickWorld(page, 300, 64);
   const ta = page.locator('textarea');
   await expect(ta).toBeVisible();
-  // actor 的编辑行盒在小人下方的标签带（世界 y 76…112）内居中 → 中心 y = 94，
-  // 行盒顶 84 不压到小人的腿（小人占 y 40…84）
+  // actor 的编辑行盒在小人下方的标签带（世界 y 88…116）内居中 → 中心 y = 102，
+  // 行盒顶 92 不压到小人的腿（小人占 y 40…84）
   const taBox = (await ta.boundingBox())!;
-  const actorCentre = await toPage(page, 300, 94);
+  const actorCentre = await toPage(page, 300, 102);
   near(taBox.y + taBox.height / 2, actorCentre.y, 1);
   near(taBox.height, 20, 1);
   await page.keyboard.press('Escape');

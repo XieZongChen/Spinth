@@ -156,9 +156,9 @@ describe('切换头部样式：锚定消息保高度（docs/04-widgets-and-diagr
     expect(env.doc('l1').head).toBe('actor');
     for (const id of ['m1', 'm2'] as const) {
       const after = env.doc(id);
-      // 起点端：端口 = 同一高度在 actor 轴（顶 172、长 528）上的比例
+      // 起点端：端口 = 同一高度在 actor 轴（顶 180、长 520）上的比例
       const y = (before[id].points as Array<[number, number]>)[0]![1];
-      expect(after.startPort).toBe(axisPortFor({ x: X1, top: 172, bottom: AXIS.bottom }, y));
+      expect(after.startPort).toBe(axisPortFor({ x: X1, top: 180, bottom: AXIS.bottom }, y));
       // 终点端不在 l1 上：端口原样
       expect(after.endPort).toBe(before[id].endPort);
       // 端点：y 逐值不变（4 位小数端口还原，误差 < 0.05）、x 不动（让出线端留隙）
@@ -173,7 +173,7 @@ describe('切换头部样式：锚定消息保高度（docs/04-widgets-and-diagr
     expect(env.reattach.mock.calls[0]![0]).toBe('l1');
   });
 
-  it('落在旧轴顶下方那条带里（136…172）的消息钳到新轴顶', async () => {
+  it('落在旧轴顶下方那条带里（136…180）的消息钳到新轴顶', async () => {
     const env = await makeEnv([
       lifeline('l1', X1, 'a1'),
       lifeline('l2', X2, 'a2'),
@@ -182,7 +182,7 @@ describe('切换头部样式：锚定消息保高度（docs/04-widgets-and-diagr
     env.setHead(['l1'], 'actor');
     const after = env.doc('m1');
     expect(after.startPort).toBe(0);
-    expect((after.points as Array<[number, number]>)[0]![1]).toBe(172);
+    expect((after.points as Array<[number, number]>)[0]![1]).toBe(180);
   });
 
   it('同一事务重判激活条绑定（§19.6）：整条落在旧轴顶下方带内的条解绑、仍有重叠的保持；一步 undo 同回', async () => {
@@ -199,7 +199,7 @@ describe('切换头部样式：锚定消息保高度（docs/04-widgets-and-diagr
     const env = await makeEnv([
       lifeline('l1', X1, 'a1'),
       lifeline('l2', X2, 'a2'),
-      bar('b-band', 140, 20, 'a3'), // y 140…160：box 轴顶 136 之下、actor 轴顶 172 之上
+      bar('b-band', 140, 20, 'a3'), // y 140…160：box 轴顶 136 之下、actor 轴顶 180 之上
       bar('b-over', 150, 100, 'a4'), // y 150…250：与新轴段仍有重叠
     ]);
     expect(env.doc('b-band').lifelineId).toBe('l1');

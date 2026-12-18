@@ -114,11 +114,11 @@ describe('LifelineLabelEditor（§3.7）', () => {
     expect(h.editor.isEditing).toBe(true);
   });
 
-  it('actor 头：getRect 取小人下方标签带内居中的行盒（带 y = 50 + 36 → 行盒 y = 94，不压到小人的腿）', () => {
+  it('actor 头：getRect 取小人下方标签带内居中的行盒（带 y = 50 + 48 → 行盒 y = 102，不压到小人的腿）', () => {
     const h = makeHarness();
     h.data.head = 'actor';
     h.editor.enterLabelEdit('l1');
-    expect(h.getDescriptor()!.getRect()).toEqual({ x: 108, y: 94, width: 104, height: 20 });
+    expect(h.getDescriptor()!.getRect()).toEqual({ x: 108, y: 102, width: 104, height: 20 });
   });
 
   it('编辑器底色：矩形头 = 头框白底；actor 头 = 透明（画布上的标签没有底，暗色主题下白块突兀）', () => {

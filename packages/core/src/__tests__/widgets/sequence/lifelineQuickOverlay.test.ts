@@ -96,7 +96,7 @@ describe('显隐门控', () => {
   it('actor 头更高：圆钮纵向从头框中点下移', () => {
     const f = makeFixture({ head: 'actor' });
     expect(f.overlay.handleGestureDown({ x: 242, y: 118 })).toBe(false); // 旧点已不在圆内
-    expect(f.overlay.handleGestureDown({ x: 242, y: 136 })).toBe(true); // 72 头高 → 中点 136
+    expect(f.overlay.handleGestureDown({ x: 242, y: 140 })).toBe(true); // 80 头高 → 中点 140
   });
 
   it('未选中 / 非生命线 / 锁定 / 只读 / 非 cursor 模式：不命中', () => {

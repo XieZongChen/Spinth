@@ -27,7 +27,7 @@ import {
 const RECT: IRect = { x: 200, y: 100, width: 120, height: 520 };
 
 describe('生命线几何：头区与轴', () => {
-  it('头区高：box 36 / actor 72；数据缺省按 box', () => {
+  it('头区高：box 36 / actor 80；数据缺省按 box', () => {
     expect(lifelineHeadHeight()).toBe(LIFELINE_HEAD_HEIGHT);
     expect(lifelineHeadHeight('box')).toBe(36);
     expect(lifelineHeadHeight('actor')).toBe(LIFELINE_ACTOR_HEAD_HEIGHT);
@@ -35,7 +35,7 @@ describe('生命线几何：头区与轴', () => {
 
   it('轴在水平中心，自头区底边到 bbox 底边', () => {
     expect(lifelineAxisOf(RECT)).toEqual({ x: 260, top: 136, bottom: 620 });
-    expect(lifelineAxisOf(RECT, 'actor')).toEqual({ x: 260, top: 172, bottom: 620 });
+    expect(lifelineAxisOf(RECT, 'actor')).toEqual({ x: 260, top: 180, bottom: 620 });
   });
 
   it('退化不抛错：高度不足头区高 → 无轴（top ≥ bottom），头框就是整个 bbox', () => {
@@ -145,16 +145,16 @@ describe('生命线几何：选中蒙层轮廓 = 头框 ∪ 轴带（§3.3）', 
     ]);
   });
 
-  it('actor 头：头区 72 高，轴带自 172 起；半宽原样透传（调用方给命中半宽）', () => {
+  it('actor 头：头区 80 高，轴带自 180 起；半宽原样透传（调用方给命中半宽）', () => {
     expect(lifelineSelectionOutline(RECT, 'actor', 12)).toEqual([
       pt(200, 100),
       pt(320, 100),
-      pt(320, 172),
-      pt(272, 172),
+      pt(320, 180),
+      pt(272, 180),
       pt(272, 620),
       pt(248, 620),
-      pt(248, 172),
-      pt(200, 172),
+      pt(248, 180),
+      pt(200, 180),
     ]);
   });
 
@@ -185,15 +185,15 @@ describe('生命线几何：标签区', () => {
     expect(lifelineLabelRect(120)).toEqual({ x: 8, y: 0, width: 104, height: 36 });
   });
 
-  it('actor：标签带在小人下方（头区高 72 的下 36）', () => {
-    expect(lifelineLabelRect(120, 'actor')).toEqual({ x: 8, y: 36, width: 104, height: 36 });
+  it('actor：标签带在小人脚底下方 4px、头区底边上方 4px', () => {
+    expect(lifelineLabelRect(120, 'actor')).toEqual({ x: 8, y: 48, width: 104, height: 28 });
   });
 
   it('编辑行盒 = 标签带内居中的一行（高 = 行高 20）：textarea 顶对齐首行，给它整条带会让编辑文字比画布标签高出 8px', () => {
     expect(lifelineLabelLineEditRect(120)).toEqual({ x: 8, y: 8, width: 104, height: 20 });
     expect(lifelineLabelLineEditRect(120, 'actor')).toEqual({
       x: 8,
-      y: 44,
+      y: 52,
       width: 104,
       height: 20,
     });
@@ -235,11 +235,14 @@ describe('actor 小人几何（§3.6）', () => {
     }
   });
 
-  it('头圆、躯干、两臂都在标签带顶（36）之上；带内只有两腿的末端', () => {
+  it('小人脚底与标签带顶留 4px，标签带底与头区底边留 4px', () => {
     const f = lifelineActorFigure(120);
-    expect(f.head.cy + f.head.r).toBeLessThanOrEqual(36);
-    expect(f.strokes.slice(0, 3).every(([, y1, , y2]) => y1 <= 36 && y2 <= 36)).toBe(true);
-    expect(LIFELINE_ACTOR_HEAD_HEIGHT - LIFELINE_HEAD_HEIGHT).toBe(36);
+    const band = lifelineLabelRect(120, 'actor');
+    expect(band.y).toBe(LIFELINE_ACTOR_HEIGHT + 4);
+    expect(band.y - LIFELINE_ACTOR_HEIGHT).toBe(4);
+    expect(LIFELINE_ACTOR_HEAD_HEIGHT - (band.y + band.height)).toBe(4);
+    expect(f.head.cy + f.head.r).toBeLessThanOrEqual(band.y);
+    expect(f.strokes.slice(0, 3).every(([, y1, , y2]) => y1 <= band.y && y2 <= band.y)).toBe(true);
   });
 });
 
@@ -333,7 +336,7 @@ describe('生命线几何：轴锚定几何（§3.2）', () => {
     });
     expect(lifelineAxis({ x: 200, y: 100, width: 120, height: 200 }, 'actor')).toEqual({
       x: 260,
-      top: 172,
+      top: 180,
       bottom: 300,
     });
   });

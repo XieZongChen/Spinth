@@ -23,8 +23,8 @@ import {
  */
 
 const ACTIVATION_WIDTH = 10;
-/** actor 头 / 矩形头的轴顶（自 bbox 顶起） */
-const AXIS_TOP = { actor: 84, box: 48 } as const;
+/** actor 头 / 矩形头的轴顶（世界 y，样本 top=12：12+80 / 12+36） */
+const AXIS_TOP = { actor: 92, box: 48 } as const;
 
 type Axis = { x: number; top: number };
 

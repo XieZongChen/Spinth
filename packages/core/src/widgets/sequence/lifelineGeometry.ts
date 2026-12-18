@@ -22,8 +22,8 @@ export type LifelineHead = 'box' | 'actor';
 
 /** box 头高（世界 px） */
 export const LIFELINE_HEAD_HEIGHT = 36;
-/** actor 头区高（小人 44 + 标签带） */
-export const LIFELINE_ACTOR_HEAD_HEIGHT = 72;
+/** actor 头区高（小人 44 + 4px 留白 + 28px 标签带 + 4px 留白） */
+export const LIFELINE_ACTOR_HEAD_HEIGHT = 80;
 /** actor 小人总高（世界 px；自头区顶起，以轴为中线）与线宽 */
 export const LIFELINE_ACTOR_HEIGHT = 44;
 export const LIFELINE_ACTOR_STROKE = 2;
@@ -217,12 +217,13 @@ export function lifelineSelectionOutline(
 /** 标签文字区（局部系：控件矩形左上角为原点）：头框内缩左右 PAD_X，占头区高的
  *  下部一条；actor 头的标签在小人下方 */
 export function lifelineLabelRect(width: number, head?: LifelineHead): IRect {
-  const bandTop = head === 'actor' ? LIFELINE_ACTOR_HEAD_HEIGHT - LIFELINE_HEAD_HEIGHT : 0;
+  const actor = head === 'actor';
+  const bandTop = actor ? LIFELINE_ACTOR_HEIGHT + 4 : 0;
   return {
     x: LIFELINE_LABEL_PAD_X,
     y: bandTop,
     width: Math.max(width - LIFELINE_LABEL_PAD_X * 2, 0),
-    height: LIFELINE_HEAD_HEIGHT,
+    height: actor ? LIFELINE_ACTOR_HEAD_HEIGHT - LIFELINE_ACTOR_HEIGHT - 8 : LIFELINE_HEAD_HEIGHT,
   };
 }
 

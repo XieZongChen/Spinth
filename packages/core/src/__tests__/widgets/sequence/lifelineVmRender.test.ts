@@ -98,7 +98,7 @@ describe('渲染（§3.6：头框 + 居中标签 + 竖直虚线轴）', () => {
       expect(rectSpy).not.toHaveBeenCalled();
       expect(circleSpy).toHaveBeenCalledTimes(1);
       expect(circleSpy.mock.calls[0]!.slice(0, 3)).toEqual([60, 7, 7]); // 圆心在轴上
-      expect(labelOf(vm)?.y).toBe(36 + 18);
+      expect(labelOf(vm)?.y).toBe(48 + 14);
     } finally {
       rectSpy.mockRestore();
       circleSpy.mockRestore();
@@ -322,10 +322,10 @@ describe('几何（rect 型语义，旋转恒 0）', () => {
       value: { yData: { get: (k: string) => (k === 'head' ? 'actor' : undefined) } },
     });
     expect(vm.state.head).toBeUndefined();
-    expect(vm.getAxisAnchor()?.top).toBe(172);
+    expect(vm.getAxisAnchor()?.top).toBe(180);
     expect(
       vm.getAxisAnchor({ rect: { x: 0, y: 0, width: 100, height: 200 }, rotation: 0 })?.top,
-    ).toBe(72);
+    ).toBe(80);
   });
 
   it('getSelectionOutline（§3.3 探针）：头框 ∪ 轴带、半宽 = 命中半宽；跟随矩形显式传入时按它现算', () => {

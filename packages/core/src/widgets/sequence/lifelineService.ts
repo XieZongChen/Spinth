@@ -25,7 +25,7 @@ import { LifelineLabelEditor } from './lifelineLabelEditor';
  *
  * 本服务**不注册指针处理器**：'sequence' 模式的处理器由 SequenceService 唯一注册，
  * 事件按当前图元种类转发到这里（一个 CursorMode 只能有一组处理器）。创建一次
- * 事务写 { type:'LIFELINE', label:'', ...rect }；标签编辑走 LifelineLabelEditor。
+ * 事务写 { type:'LIFELINE', label:'Participant', ...rect }；标签编辑走 LifelineLabelEditor。
  */
 export class LifelineService extends DragCreateServiceBase {
   /** 基类的模式键：只用于基类语义占位——注册由 SequenceService 负责 */
@@ -80,7 +80,7 @@ export class LifelineService extends DragCreateServiceBase {
       id,
       type: 'LIFELINE',
       zOrder: this.engine.genInitialOrder(),
-      label: '',
+      label: 'Participant',
       x,
       y,
       width,

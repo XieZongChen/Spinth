@@ -326,7 +326,7 @@ describe('LifelineService：不自行注册、创建与标签编辑入口', () =
     expect(h.register).not.toHaveBeenCalled();
   });
 
-  it('创建：一次 add 写 { type:LIFELINE, label:"", zOrder, rect }（样式缺省走 schema）', () => {
+  it('创建：一次 add 写 { type:LIFELINE, label:"Participant", zOrder, rect }（样式缺省走 schema）', () => {
     const h = makeLifeline();
     const create = (
       h.svc as unknown as { createWidget: (x: number, y: number, w: number, h: number) => string }
@@ -334,7 +334,16 @@ describe('LifelineService：不自行注册、创建与标签编辑入口', () =
     const id = create(200, 100, 120, 520);
     expect(id).toMatch(/^[\da-z]{12}$/);
     expect(h.added).toEqual([
-      { id, type: 'LIFELINE', zOrder: 'a0', label: '', x: 200, y: 100, width: 120, height: 520 },
+      {
+        id,
+        type: 'LIFELINE',
+        zOrder: 'a0',
+        label: 'Participant',
+        x: 200,
+        y: 100,
+        width: 120,
+        height: 520,
+      },
     ]);
   });
 
