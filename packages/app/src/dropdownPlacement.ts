@@ -3,11 +3,11 @@ import type { CSSProperties } from 'react';
 /** 顶栏下拉定位：按钮下方、视口内钳制；maxHeightPad 给底部留白/虚拟键盘 */
 export function computeDropdownStyle(
   rect: DOMRect,
-  opts: { align: 'left' | 'right'; maxHeightPad?: number },
+  opts: { align: 'left' | 'right'; maxHeightPad?: number; maxWidth?: number },
 ): CSSProperties {
   const top = rect.bottom + 6;
   const vw = window.innerWidth;
-  const width = Math.min(320, vw - 16);
+  const width = Math.min(opts.maxWidth ?? 320, vw - 16);
   const style: CSSProperties = {
     position: 'fixed',
     top,

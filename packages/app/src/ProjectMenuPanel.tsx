@@ -58,7 +58,7 @@ export function ProjectMenuPanel({
     const update = (): void => {
       const rect = anchorRect();
       if (!rect) return;
-      setPanelStyle(computeDropdownStyle(rect, { align: 'left' }));
+      setPanelStyle(computeDropdownStyle(rect, { align: 'left', maxWidth: 240 }));
     };
     update();
     window.addEventListener('resize', update);

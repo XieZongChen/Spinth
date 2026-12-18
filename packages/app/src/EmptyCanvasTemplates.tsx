@@ -50,9 +50,9 @@ export function EmptyCanvasTemplates() {
             </kbd>{' '}
             便签 ·{' '}
             <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
-              M
+              D
             </kbd>{' '}
-            脑图 ·{' '}
+            图表库 ·{' '}
             <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               L
             </kbd>{' '}

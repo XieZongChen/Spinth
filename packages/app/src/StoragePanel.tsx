@@ -189,7 +189,7 @@ export function StoragePanel(props: StoragePanelProps) {
           type="button"
           data-spinth-storage-backup=""
           onClick={props.onOpenProjectMenu}
-          className="mt-1.5 rounded-md px-3 py-1 text-xs font-semibold text-ink-2 transition-colors duration-100 hover:bg-surface-glass-hover hover:text-ink"
+          className="mt-1.5 rounded-md border border-edge bg-surface-hover px-2.5 py-1 text-xs font-semibold text-ink transition duration-100 hover:bg-surface-glass-hover active:scale-95"
         >
           打开项目菜单
         </button>

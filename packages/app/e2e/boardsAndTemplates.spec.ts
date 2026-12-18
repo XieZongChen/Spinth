@@ -12,6 +12,8 @@ test('空画布 6 类模板：落库、空提示隐藏、一步撤销与工具�
   await openBoardDoc(page, 'e2e-template-' + Date.now());
   const hint = page.locator('[data-spinth-empty-hint]');
   await expect(hint).toBeVisible();
+  await expect(hint).toContainText('D 图表库');
+  await expect(hint).not.toContainText('M 脑图');
   const panelBox = await hint.locator('div').first().boundingBox();
   const toolbarBox = await page.locator('[role="toolbar"]').first().boundingBox();
   expect(panelBox).not.toBeNull();
