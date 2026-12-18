@@ -204,7 +204,7 @@ function bpmn(z: Z): IWidgetData[] {
     lanes: ['客户', '审批组'],
     x: 80,
     y: 120,
-    width: 820,
+    width: 960,
     height: 360,
     color: '#f8fafc',
     borderColor: '#64748b',
@@ -216,17 +216,17 @@ function bpmn(z: Z): IWidgetData[] {
     zOrder: z(),
     symbol: 'bpmn-start-event',
     label: '开始',
-    x: 170,
+    x: 290,
     y: 190,
     width: 40,
     height: 40,
     parentId: pool.id,
   } as IWidgetData;
-  const submit = shape(z, 'round-rect', 280, 180, 160, 60, '<p>提交订单</p>', {
+  const submit = shape(z, 'round-rect', 390, 180, 160, 60, '<p>提交订单</p>', {
     badge: 'bpmn-user',
     parentId: pool.id,
   });
-  const approve = shape(z, 'round-rect', 500, 360, 160, 60, '<p>审批订单</p>', {
+  const approve = shape(z, 'round-rect', 590, 360, 160, 60, '<p>审批订单</p>', {
     badge: 'bpmn-user',
     parentId: pool.id,
   });
@@ -235,7 +235,7 @@ function bpmn(z: Z): IWidgetData[] {
     type: 'SYMBOL',
     zOrder: z(),
     symbol: 'bpmn-gateway-exclusive',
-    x: 720,
+    x: 800,
     y: 365,
     width: 50,
     height: 50,
@@ -247,7 +247,7 @@ function bpmn(z: Z): IWidgetData[] {
     zOrder: z(),
     symbol: 'bpmn-end-event',
     label: '通过',
-    x: 840,
+    x: 920,
     y: 370,
     width: 40,
     height: 40,
@@ -264,6 +264,11 @@ function bpmn(z: Z): IWidgetData[] {
     anchorLine(z, submit.id!, approve.id!, { startJoin: 'bottom', endJoin: 'top' }),
     anchorLine(z, approve.id!, gateway.id!),
     anchorLine(z, gateway.id!, end.id!, { text: '<p>通过</p>' }),
+    anchorLine(z, gateway.id!, submit.id!, {
+      startJoin: 'top',
+      endJoin: 'right',
+      text: '<p>退回修改</p>',
+    }),
   ];
 }
 

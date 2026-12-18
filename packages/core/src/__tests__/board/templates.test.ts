@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTemplateWidgets } from '../../board/templates';
 import { WIDGET_REGISTRY, type IWidgetData } from '../../types';
 import type { ITreeNodeSpec } from '../../types/tree';
+import { validateBpmnDiagram, type IBpmnWidgetSnapshot } from '../../widgets/bpmn/bpmnValidate';
 
 const IDS = ['flowchart', 'mindmap', 'orgchart', 'sequence', 'uml-er', 'bpmn'] as const;
 
@@ -117,5 +118,16 @@ describe('6 类专业图模板', () => {
     const centers = children.map((w) => w.y + w.height / 2);
     expect(centers.some((y) => y < 300)).toBe(true);
     expect(centers.some((y) => y > 300)).toBe(true);
+  });
+
+  it('bpmn：节点避开双列表头且经 BPMN 校验返回 0 告警', () => {
+    const widgets = buildTemplateWidgets('bpmn', z) as unknown as Array<{
+      type: string;
+      x?: number;
+    }>;
+    const pool = widgets.find((w) => w.type === 'FRAME')!;
+    const children = widgets.filter((w) => w.type !== 'FRAME' && w.type !== 'LINE');
+    expect(children.every((w) => (w.x ?? 0) >= (pool.x ?? 0) + 176)).toBe(true);
+    expect(validateBpmnDiagram(widgets as unknown as IBpmnWidgetSnapshot[])).toEqual([]);
   });
 });
