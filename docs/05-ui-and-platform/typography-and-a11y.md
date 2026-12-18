@@ -42,14 +42,17 @@
 `packages/react/src/a11y/rovingFocus.ts`（纯函数：方向步进、跳过禁用项、首尾环绕）与 `useRovingFocus` hook 为菜单容器提供单一键盘焦点协议：
 
 - `Toolbar`（`role="toolbar"`，单 Tab 停靠，方向键在工具间移动）；
+- `ActionBar`（`role="toolbar"`，`aria-label="元素操作栏"`，单 Tab 停靠、左右方向键在一级按钮间移动；Popover 面板内按键 `stopPropagation` 不冒泡到工具栏）；
 - `ToolFlyout`（`role="menu"`，支持双向方向键，工具按钮声明 `aria-haspopup / aria-expanded / aria-controls`）；
 - `ContextMenu`（`role="menu"` + `menuitem / separator`，打开聚焦首非禁用项，支持方向键、`Home`/`End`、`Esc`/`Tab` 关闭并归还触发前焦点，点外部关闭不强抢焦点）；
 - `PopoverControl` 面板、`ProjectMenu` 与缩放预设菜单（`role="menu"`，`autoFocus` 仅在挂载/清空重建时一次性触发，防止忙碌文案重渲染抢走焦点）。
 
 ### 4.2 右键与编辑焦点保护
 
+- 模态对话框（`ShortcutHelpModal` / `BoardsDrawer`）统一经 `useFocusTrap(containerRef, active)` 约束 Tab 与 Shift+Tab 在可聚焦项首尾环绕，焦点在容器外时拉回对应首/末项，无可用项阻止默认行为，`active=false` 即解除；过滤 disabled / `aria-hidden` / hidden 且不依赖 `offsetParent`；
 - 视口指针分发层过滤非主键（`e.button != null && e.button !== 0`），防止右键已选中图元同时触发内联编辑器抢走菜单焦点；`ContextMenuService` 打开菜单前先关闭活动编辑会话；
-- 焦点归还记录排除菜单自身内部元素，防 StrictMode 双挂载污染回焦目标。
+- 焦点归还记录排除菜单自身内部元素，防 StrictMode 双挂载污染回焦目标；
+- 模态抽屉（我的画布）Escape 先取消行内重命名再关闭，遮罩点击关闭归还焦点到左上岛触发钮。
 
 ### 4.3 屏读宿主与状态播报
 
