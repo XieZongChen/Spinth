@@ -148,7 +148,7 @@ export function ZoomControl() {
             onZoomOut={() => act(() => spinthCommands.zoomOut())}
             onSetPageScale={(scale) => act(() => spinthCommands.setPageScale(scale))}
             onZoomToFit={() => act(() => spinthCommands.zoomToFit())}
-            onToggleGridSnap={() => act(() => spinthCommands.setGridSnap(!gridSnap))}
+            onToggleGridSnap={() => spinthCommands.setGridSnap(!gridSnap)}
             onToggleMinimap={() => act(() => setMinimapOpen((v) => !v))}
           />
         </Suspense>

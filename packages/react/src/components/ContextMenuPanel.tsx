@@ -226,7 +226,7 @@ export function ContextMenuPanel({
     'divider',
     {
       // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md）：行尾固定宽勾选位表达
-      // 状态，role 保持 menuitem（元素/画布菜单行高与项数受 E2E 几何护栏约束）；
+      // 状态；role=menuitemcheckbox + aria-checked 对外暴露勾选语义。
       // 视图偏好——只读态可用
       label: '网格吸附',
       icon: 'grid',
@@ -308,7 +308,8 @@ export function ContextMenuPanel({
             type="button"
             data-roving-item=""
             tabIndex={-1}
-            role="menuitem"
+            role={item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+            aria-checked={item.checked}
             disabled={item.disabled}
             onClick={() => {
               const result = item.action();
@@ -335,15 +336,12 @@ export function ContextMenuPanel({
               </kbd>
             )}
             {item.checked !== undefined && (
-              <>
-                <span className="sr-only">{item.checked ? '（已开启）' : '（已关闭）'}</span>
-                <span
-                  aria-hidden
-                  className="flex h-4 w-4 items-center justify-center text-accent-ink"
-                >
-                  {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
-                </span>
-              </>
+              <span
+                aria-hidden
+                className="flex h-4 w-4 items-center justify-center text-accent-ink"
+              >
+                {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+              </span>
             )}
           </button>
         ),

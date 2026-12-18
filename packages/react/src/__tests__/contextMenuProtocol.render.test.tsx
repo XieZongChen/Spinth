@@ -145,7 +145,7 @@ describe('ContextMenu 键盘协议', () => {
     setState({ selectedCount: base.selectedCount, contextMenu: base.contextMenu });
   });
 
-  it('画布菜单网格吸附：读屏状态文案随勾选切换且保持 menuitem', () => {
+  it('画布菜单网格吸附：role=menuitemcheckbox 且 aria-checked 随勾选切换', () => {
     const base = useSpinthStore.getState();
     setState({
       gridSnap: false,
@@ -163,16 +163,20 @@ describe('ContextMenu 键盘协议', () => {
     });
     render(<TestMenu />);
     const findGridSnap = (): HTMLButtonElement =>
-      MENU_ITEMS().find((b) => b.textContent?.includes('网格吸附'))!;
+      Array.from(
+        host.querySelectorAll<HTMLButtonElement>('[data-spinth-context-menu] button'),
+      ).find((b) => b.textContent?.includes('网格吸附'))!;
     const off = findGridSnap();
-    expect(off.getAttribute('role')).toBe('menuitem');
-    expect(off.textContent).toContain('（已关闭）');
+    expect(off.getAttribute('role')).toBe('menuitemcheckbox');
+    expect(off.getAttribute('aria-checked')).toBe('false');
+    expect(off.textContent).not.toContain('（已关闭）');
 
     setState({ gridSnap: true });
     render(<TestMenu />);
     const on = findGridSnap();
-    expect(on.getAttribute('role')).toBe('menuitem');
-    expect(on.textContent).toContain('（已开启）');
+    expect(on.getAttribute('role')).toBe('menuitemcheckbox');
+    expect(on.getAttribute('aria-checked')).toBe('true');
+    expect(on.textContent).not.toContain('（已开启）');
     setState({ contextMenu: base.contextMenu, gridSnap: base.gridSnap });
   });
 

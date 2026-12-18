@@ -155,11 +155,8 @@ test('缩放预设菜单 200% / 100% / 网格吸附', async ({ page }) => {
   const grid = menu.getByRole('menuitemcheckbox', { name: /网格吸附/ });
   await expect(grid).toHaveAttribute('aria-checked', 'false');
   await grid.click();
-  await percent.click();
-  await expect(menu.getByRole('menuitemcheckbox', { name: /网格吸附/ })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect(menu).toBeVisible();
+  await expect(grid).toHaveAttribute('aria-checked', 'true');
 });
 
 test('? 快捷键弹窗阻断画布热键，Escape 关闭回焦', async ({ page }) => {

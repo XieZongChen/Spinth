@@ -128,7 +128,7 @@ test('T3 200% 右键菜单：尺寸翻转夹取、行不重叠、行高 68、过
   // 右下角：宽 432 / 行高 68 的实测尺寸参与翻转——只按 216 常量夹取会右缘越界
   const menu = await openCornerMenu(page);
   await boxWithin(menu, VP, 8);
-  const items = menu.locator('[role="menuitem"]');
+  const items = menu.locator('[role="menuitem"], [role="menuitemcheckbox"]');
   await assertRowsDisjoint(items);
   const heights = await items.evaluateAll((els) =>
     els.map((el) => el.getBoundingClientRect().height),
