@@ -25,7 +25,8 @@ export function ToolUsageHint() {
   const payload = useSpinthStore((s) => s.defaultToolOptions['_hint']?.payload);
   const [warning, setWarning] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
-  const lastAtRef = useRef<number | null>(null);
+  // 挂载前 store 里可能还留着上一次的 payload；已有 at 视为已消费，只响应挂载后的新提示
+  const lastAtRef = useRef<number | null>(parseHintPayload(payload)?.at ?? null);
 
   useEffect(() => {
     if (!editable || cursorMode === 'cursor') {
@@ -47,6 +48,15 @@ export function ToolUsageHint() {
       setWarning(null);
     }, WARNING_MS);
   }, [payload, editable, cursorMode]);
+
+  const toolKey = `${cursorMode}:${toolOptions[cursorMode]?.kind ?? ''}`;
+  useEffect(() => {
+    setWarning(null);
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, [toolKey]);
 
   useEffect(
     () => () => {

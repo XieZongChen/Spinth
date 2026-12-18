@@ -97,4 +97,63 @@ describe('ToolUsageHint 胶囊', () => {
     expect(hintEl()).toBeNull();
     off();
   });
+
+  it('挂载前已有历史 _hint.payload：首次挂载不重播警示、不 announce', () => {
+    const heard: string[] = [];
+    const off = subscribeAnnouncements((text) => heard.push(text));
+    useSpinthStore.setState({
+      cursorMode: 'uml',
+      defaultToolOptions: {
+        uml: { kind: 'class' },
+        _hint: { payload: JSON.stringify({ text: '请先放置生命线', at: 1 }) },
+      },
+    });
+    act(() => root.render(<ToolUsageHint />));
+    expect(hintEl()).toBeNull();
+    expect(heard).toEqual([]);
+    // 切到受限工具也不会把那条历史 payload 当成新提示重播，只显示常态指引
+    act(() =>
+      useSpinthStore.setState({
+        cursorMode: 'sequence',
+        defaultToolOptions: {
+          sequence: { kind: 'activation' },
+          _hint: { payload: JSON.stringify({ text: '请先放置生命线', at: 1 }) },
+        },
+      }),
+    );
+    expect(hintEl()?.textContent).toBe('激活条：在生命线虚线轴上点击或下拉放置激活条');
+    expect(heard).toEqual([]);
+    off();
+  });
+
+  it('警示态中切换专业子工具：立即清空警示条并清 timer', () => {
+    vi.useFakeTimers();
+    act(() => root.render(<ToolUsageHint />));
+    act(() =>
+      useSpinthStore.setState({
+        cursorMode: 'sequence',
+        defaultToolOptions: { sequence: { kind: 'activation' } },
+      }),
+    );
+    act(() =>
+      useSpinthStore.setState({
+        defaultToolOptions: {
+          sequence: { kind: 'activation' },
+          _hint: { payload: JSON.stringify({ text: '请先放置生命线', at: 1 }) },
+        },
+      }),
+    );
+    expect(hintEl()!.textContent).toBe('请先放置生命线');
+    act(() =>
+      useSpinthStore.setState({
+        defaultToolOptions: {
+          sequence: { kind: 'lifeline' },
+          _hint: { payload: JSON.stringify({ text: '请先放置生命线', at: 1 }) },
+        },
+      }),
+    );
+    expect(hintEl()).toBeNull();
+    act(() => vi.advanceTimersByTime(2600));
+    expect(hintEl()).toBeNull();
+  });
 });
