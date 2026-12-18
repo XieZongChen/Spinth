@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DIAGRAM_LIBRARY_GROUPS, filterDiagramLibrary } from '../components/diagramLibraryData';
+import {
+  DIAGRAM_LIBRARY_GROUPS,
+  filterDiagramLibrary,
+  keywordMatches,
+} from '../components/diagramLibraryData';
 
 describe('图表库数据与搜索', () => {
   it('空查询返回全部 7 组', () => {
@@ -24,5 +28,32 @@ describe('图表库数据与搜索', () => {
 
   it('无匹配返回空数组', () => {
     expect(filterDiagramLibrary('不存在的图元')).toEqual([]);
+  });
+
+  it('短词按 token 前缀命中：er 不误中 server/router/folder/user', () => {
+    expect(keywordMatches('net-server', 'er')).toBe(false);
+    expect(keywordMatches('net-router', 'er')).toBe(false);
+    expect(keywordMatches('doc-folder', 'er')).toBe(false);
+    expect(keywordMatches('net-user', 'er')).toBe(false);
+    expect(keywordMatches('UML 类图与 ER 图', 'er')).toBe(true);
+    const ids = filterDiagramLibrary('er').flatMap((g) => g.items.map((i) => i.id));
+    expect(ids.some((id) => id.startsWith('uml:'))).toBe(true);
+    for (const id of ['net-server', 'net-router', 'doc-folder', 'net-user']) {
+      expect(ids, id).not.toContain(`symbol:kind:${id}`);
+    }
+    expect(filterDiagramLibrary('db').some((g) => g.id === 'symbol')).toBe(true);
+    expect(filterDiagramLibrary('uml').map((g) => g.id)).toEqual(['sequence', 'uml']);
+  });
+
+  it('4 个组合片段显示中文 label 且保留英文 text/keyword', () => {
+    const seq = DIAGRAM_LIBRARY_GROUPS.find((g) => g.id === 'sequence')!;
+    const fragments = seq.items.filter((i) => i.optionId?.startsWith('fragment-'));
+    expect(fragments.map((i) => i.label)).toEqual(['分支片段', '可选片段', '循环片段', '并行片段']);
+    for (const item of fragments) {
+      expect(item.label).not.toBe(item.text);
+      expect(item.text).toMatch(/^[a-z]+$/);
+      expect(item.keywords).toContain(item.text!.toLowerCase());
+      expect(item.keywords).toContain('组合片段');
+    }
   });
 });

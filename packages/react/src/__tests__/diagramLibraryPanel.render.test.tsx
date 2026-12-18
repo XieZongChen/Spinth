@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DiagramLibraryPanel } from '../components/DiagramLibraryPanel';
 import { UI_MODAL_ATTR } from '../a11y/uiModal';
+import { useSpinthStore } from '../store/spinthStore';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -11,6 +12,7 @@ let host: HTMLElement;
 let root: Root;
 
 beforeEach(() => {
+  useSpinthStore.setState({ selectedCount: 0, richFormatState: null, cursorMode: 'cursor' });
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
@@ -46,6 +48,74 @@ describe('DiagramLibraryPanel 焦点与 Esc 分层', () => {
     });
     expect(onClose).not.toHaveBeenCalled();
     modal.remove();
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('焦点在搜索框内：即使有选区也按 Esc 关闭图表库', () => {
+    const onClose = vi.fn();
+    useSpinthStore.setState({ selectedCount: 1 });
+    act(() => root.render(<DiagramLibraryPanel open onClose={onClose} />));
+    expect(document.activeElement).toBe(host.querySelector('input[aria-label="搜索图元"]'));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('焦点在画布：空闲才关闭，有选区 / 富文本态 / 非 cursor 工具时让给画布', () => {
+    const onClose = vi.fn();
+    act(() => root.render(<DiagramLibraryPanel open onClose={onClose} />));
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    const esc = (): void =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+
+    act(() => useSpinthStore.setState({ selectedCount: 1 }));
+    esc();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() =>
+      useSpinthStore.setState({
+        selectedCount: 0,
+        richFormatState: {
+          widgetId: 'w1',
+          bold: false,
+          italic: false,
+          underline: false,
+          strike: false,
+          bulletList: false,
+        },
+      }),
+    );
+    esc();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => useSpinthStore.setState({ richFormatState: null, cursorMode: 'shape' }));
+    esc();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => useSpinthStore.setState({ cursorMode: 'cursor' }));
+    esc();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('存在右键菜单时 Escape 让给菜单', () => {
+    const onClose = vi.fn();
+    act(() => root.render(<DiagramLibraryPanel open onClose={onClose} />));
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    const menu = document.createElement('div');
+    menu.setAttribute('data-spinth-context-menu', '');
+    document.body.appendChild(menu);
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    menu.remove();
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });

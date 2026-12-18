@@ -82,19 +82,21 @@ const symbols = SYMBOL_OPTIONS.map((o) => {
   return withAliases(fromOption('symbol', 'kind', o), aliases[o.id] ?? []);
 });
 
-const sequence = [
+const FRAGMENT_LIBRARY_LABELS: Record<string, string> = {
+  'fragment-alt': '分支片段',
+  'fragment-opt': '可选片段',
+  'fragment-loop': '循环片段',
+  'fragment-par': '并行片段',
+};
+
+const sequence: DiagramLibraryItem[] = [
   ...SEQUENCE_ELEMENT_OPTIONS.map((o) => fromOption('sequence', 'kind', o)),
   ...SEQUENCE_MESSAGE_OPTIONS.map((o) => fromOption('sequence', 'kind', o)),
-  ...SEQUENCE_FRAGMENT_OPTIONS.map((o) =>
-    withAliases(fromOption('sequence', 'kind', o), ['片段', 'fragment']),
-  ),
-].map((item) =>
-  item.optionId === 'lifeline'
-    ? withAliases(item, ['生命线', 'lifeline'])
-    : item.optionId?.startsWith('fragment-')
-      ? withAliases(item, ['组合片段'])
-      : item,
-);
+  ...SEQUENCE_FRAGMENT_OPTIONS.map((o) => {
+    const item = withAliases(fromOption('sequence', 'kind', o), ['片段', 'fragment', '组合片段']);
+    return { ...item, label: FRAGMENT_LIBRARY_LABELS[o.id] ?? o.label };
+  }),
+].map((item) => (item.optionId === 'lifeline' ? withAliases(item, ['生命线', 'lifeline']) : item));
 
 const uml = [
   ...UML_ELEMENT_OPTIONS.map((o) => fromOption('uml', 'kind', o)),
@@ -203,8 +205,21 @@ export const DIAGRAM_LIBRARY_GROUPS: DiagramLibraryGroup[] = [
   },
 ];
 
+/** 短 ASCII 词按分隔后的 token 前缀匹配，避免 er 命中 server/router/folder/user。 */
+export function keywordMatches(text: string, q: string): boolean {
+  const needle = q.trim().toLowerCase();
+  if (!needle) return true;
+  const haystack = text.toLowerCase();
+  if (/^[a-z0-9]{1,2}$/.test(needle)) {
+    return haystack
+      .split(/[\s\-_/（）()]+/)
+      .some((token) => token.length > 0 && (token === needle || token.startsWith(needle)));
+  }
+  return haystack.includes(needle);
+}
+
 function matches(item: DiagramLibraryItem, q: string): boolean {
-  return item.label.toLowerCase().includes(q) || item.keywords.some((k) => k.includes(q));
+  return keywordMatches(item.label, q) || item.keywords.some((k) => keywordMatches(k, q));
 }
 
 /** 空查询返回全部 7 组；组名命中时整组返回；无匹配显示空状态。 */
@@ -214,7 +229,7 @@ export function filterDiagramLibrary(query: string): DiagramLibraryGroup[] {
   const out: DiagramLibraryGroup[] = [];
   for (const group of DIAGRAM_LIBRARY_GROUPS) {
     const groupHit =
-      group.label.toLowerCase().includes(q) || group.keywords.some((k) => k.includes(q));
+      keywordMatches(group.label, q) || group.keywords.some((k) => keywordMatches(k, q));
     const items = groupHit ? group.items : group.items.filter((item) => matches(item, q));
     if (items.length > 0) out.push({ ...group, items });
   }

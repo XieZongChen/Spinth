@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isEditableTarget } from '@spinth/core';
 import { useDismissible } from '../a11y/useDismissible';
 import { isHostUiModalOpen } from '../a11y/uiModal';
 import { spinthCommands } from '../store/commands';
@@ -16,7 +17,10 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
   const [query, setQuery] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const searchRef = useRef<HTMLInputElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
   const cursorMode = useSpinthStore((s) => s.cursorMode);
+  const selectedCount = useSpinthStore((s) => s.selectedCount);
+  const richFormatState = useSpinthStore((s) => s.richFormatState);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const groups = useMemo(() => filterDiagramLibrary(query), [query]);
 
@@ -27,8 +31,16 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
 
   useDismissible({
     open,
-    shouldHandleEscape: () =>
-      !isHostUiModalOpen() && !document.querySelector('[data-spinth-context-menu]'),
+    shouldHandleEscape: () => {
+      if (isHostUiModalOpen() || document.querySelector('[data-spinth-context-menu]')) return false;
+      if (asideRef.current?.contains(document.activeElement)) return true;
+      return (
+        selectedCount === 0 &&
+        richFormatState === null &&
+        cursorMode === 'cursor' &&
+        !isEditableTarget(document.activeElement)
+      );
+    },
     onEscape: (e) => {
       e.preventDefault();
       onClose();
@@ -58,6 +70,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
 
   return (
     <aside
+      ref={asideRef}
       id="spinth-diagram-library"
       data-spinth-diagram-library=""
       aria-label="图表库"
@@ -75,7 +88,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
               ref={searchRef}
               type="search"
               aria-label="搜索图元"
-              placeholder="搜索图形、泳道、网关、生命线…"
+              placeholder="搜索图元、泳道、网关…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="h-8 w-full rounded-lg border border-edge bg-surface pl-7 pr-7 text-xs text-ink placeholder:text-ink-3 outline-none transition-shadow focus:border-accent focus:ring-2 focus:ring-accent/20"
