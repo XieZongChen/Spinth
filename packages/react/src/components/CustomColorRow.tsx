@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
@@ -23,6 +23,7 @@ export function CustomColorRow({
   onCommit: (hex: string) => void;
 }) {
   const [draft, setDraft] = useState(isHexColor(value) ? value.toLowerCase() : '');
+  const lastSentRef = useRef<string | null>(isHexColor(value) ? value.toLowerCase() : null);
 
   useEffect(() => {
     setDraft(isHexColor(value) ? value.toLowerCase() : '');
@@ -64,7 +65,10 @@ export function CustomColorRow({
         onChange={(e) => {
           const hex = e.target.value.toLowerCase();
           setDraft(hex);
-          onPreview(hex);
+          if (hex !== lastSentRef.current) {
+            lastSentRef.current = hex;
+            onPreview(hex);
+          }
         }}
         className="h-7 w-7 cursor-pointer rounded border border-edge bg-transparent p-0"
       />
@@ -75,8 +79,19 @@ export function CustomColorRow({
         placeholder="#RRGGBB"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          const hex = normalizeHex(draft);
+          if (!hex) {
+            setDraft(isHexColor(value) ? value.toLowerCase() : '');
+            return;
+          }
+          if (hex !== lastSentRef.current) {
+            lastSentRef.current = hex;
+            onPreview(hex);
+          }
+        }}
         onKeyDown={onKeyDown}
-        className="h-7 w-20 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent"
+        className="h-7 w-20 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
       />
       <button
         type="button"

@@ -111,6 +111,29 @@ describe('PopoverControl 自定义取色', () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('合法 hex 失焦触发 onPreview 且不收起面板', async () => {
+    const onPick = vi.fn();
+    const onOpenChange = vi.fn();
+    const input = await renderOpen(item(), onPick, onOpenChange);
+    input.focus();
+    setInputValue(input, '#12ab34');
+    act(() => input.blur());
+    expect(onPick).toHaveBeenCalledWith('color', '#12ab34');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('非法 hex 失焦复位且不调用 onPreview', async () => {
+    const onPick = vi.fn();
+    const onOpenChange = vi.fn();
+    const input = await renderOpen(item(), onPick, onOpenChange);
+    input.focus();
+    setInputValue(input, '#zzz');
+    act(() => input.blur());
+    expect(input.value).toBe('#e8f0fb');
+    expect(onPick).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('非预设自定义色在触发钮显示色点', () => {
     act(() => {
       root.render(

@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { Icon } from './Icon';
+import { Tooltip } from './Tooltip';
 import { TREE_ADD_BTN, clampTreeAddSlots } from '../treeAddLayout';
 
 /**
@@ -69,20 +70,27 @@ export function TreeAddButtons() {
         // data 属性沿用 mind-add（mobile E2E 选择器依赖）；org child 无侧
         // → 'child'（org 槽位唯一，选择器用 child）
         const dataKey = s.key === 'child' ? (s.side ?? 'child') : 'sibling';
+        const action = act(s);
         return (
-          <button
+          <div
             key={s.key === 'child' ? `child-${s.side ?? 'x'}` : 'sibling'}
-            type="button"
-            title={act(s).title}
-            aria-label={act(s).title}
-            data-spinth-mind-add={dataKey}
-            onClick={() => act(s).onClick()}
-            onPointerDown={(e) => e.stopPropagation()}
-            style={{ left: s.left, top: s.top, width: TREE_ADD_BTN, height: TREE_ADD_BTN }}
-            className="pointer-events-auto absolute z-10 flex items-center justify-center rounded-full border border-edge bg-surface text-tool-mind shadow-dock transition-transform duration-100 hover:scale-110 hover:border-tool-mind"
+            className="pointer-events-auto absolute z-10"
+            style={{ left: s.left, top: s.top }}
           >
-            <Icon name="add" size={16} strokeWidth={2.2} />
-          </button>
+            <Tooltip label={action.title}>
+              <button
+                type="button"
+                aria-label={action.title}
+                data-spinth-mind-add={dataKey}
+                onClick={() => action.onClick()}
+                onPointerDown={(e) => e.stopPropagation()}
+                style={{ width: TREE_ADD_BTN, height: TREE_ADD_BTN }}
+                className="flex items-center justify-center rounded-full border border-edge bg-surface text-tool-mind shadow-dock transition-transform duration-100 hover:scale-110 hover:border-tool-mind"
+              >
+                <Icon name="add" size={16} strokeWidth={2.2} />
+              </button>
+            </Tooltip>
+          </div>
         );
       })}
     </>

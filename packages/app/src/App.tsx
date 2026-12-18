@@ -100,6 +100,9 @@ export function App() {
     });
   };
 
+  const readonlyLabel =
+    tab.role === 'follower' ? '此画布为只读——另一标签正在编辑' : '此画布为只读——编辑命令已禁用';
+
   const closeBoards = (focusTrigger: boolean): void => {
     setBoardsOpen(false);
     if (focusTrigger) requestAnimationFrame(() => boardsBtnRef.current?.focus());
@@ -152,22 +155,15 @@ export function App() {
           className="spinth-glass-host pointer-events-auto flex min-w-0 items-center gap-1 rounded-2xl border px-2 py-1.5"
         >
           {!editable && (
-            <span
-              className="inline-flex min-h-7 items-center rounded-lg bg-surface-hover px-2.5 text-xs font-semibold text-ink-2"
-              data-spinth-readonly-pill=""
-              title={
-                tab.role === 'follower'
-                  ? '此画布为只读——另一标签正在编辑'
-                  : '此画布为只读——编辑命令已禁用'
-              }
-              aria-label={
-                tab.role === 'follower'
-                  ? '此画布为只读——另一标签正在编辑'
-                  : '此画布为只读——编辑命令已禁用'
-              }
-            >
-              只读
-            </span>
+            <Tooltip label={readonlyLabel}>
+              <span
+                className="inline-flex min-h-7 items-center rounded-lg bg-surface-hover px-2.5 text-xs font-semibold text-ink-2"
+                data-spinth-readonly-pill=""
+                aria-label={readonlyLabel}
+              >
+                只读
+              </span>
+            </Tooltip>
           )}
           {!loading && (
             <Suspense fallback={null}>
