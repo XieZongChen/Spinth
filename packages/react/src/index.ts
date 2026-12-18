@@ -50,7 +50,9 @@ export const HistoryControl = lazyUi(() =>
   import('./components/HistoryControl').then((m) => ({ default: m.HistoryControl })),
 );
 export { ToolFlyout } from './components/ToolFlyout';
-export { ZoomControl } from './components/ZoomControl';
+export const ZoomControl = lazyUi(() =>
+  import('./components/ZoomControl').then((m) => ({ default: m.ZoomControl })),
+);
 export const ContextMenu = lazyUi(() =>
   import('./components/ContextMenu').then((m) => ({ default: m.ContextMenu })),
 );
