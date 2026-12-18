@@ -21,8 +21,8 @@ interface IWheelPluginLike {
   options?: { wheelZoom: boolean };
 }
 
-/** 滚轮分发（docs/03-render-and-interaction/render-engine.md）：Cmd/Ctrl+滚轮缩放，裸滚轮平移；
- *  浮层子树内放行原生滚动。导出供单测直接验证分发与 deltaMode 归一。 */
+/** 滚轮分发（docs/03-render-and-interaction/render-engine.md）：裸滚轮与 Cmd/Ctrl+滚轮缩放，
+ *  Shift+滚轮平移（普通纵向轮映射为横向）；浮层子树内放行原生滚动。导出供单测直接验证分发与 deltaMode 归一。 */
 export function handleViewportWheel(
   e: WheelEvent,
   wheelPlugin: IWheelPluginLike | null,
@@ -31,16 +31,17 @@ export function handleViewportWheel(
 ): void {
   if (e.target instanceof Element && e.target.closest('[data-spinth-ui], [data-spinth-ui-modal]'))
     return;
-  const isZoom = e.metaKey || e.ctrlKey;
-  if (isZoom) {
+  const isShiftPan = e.shiftKey && !e.metaKey && !e.ctrlKey;
+  if (isShiftPan) {
     e.preventDefault();
-    if (wheelPlugin?.options) wheelPlugin.options.wheelZoom = true;
+    if (wheelPlugin?.options) wheelPlugin.options.wheelZoom = false;
+    const mult = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? pageHeight || 600 : 1;
+    if (e.deltaX === 0 && e.deltaY !== 0) panBy(-e.deltaY * mult, 0);
+    else panBy(-e.deltaX * mult, -e.deltaY * mult);
     return;
   }
-  if (wheelPlugin?.options) wheelPlugin.options.wheelZoom = false;
   e.preventDefault();
-  const mult = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? pageHeight || 600 : 1;
-  panBy(-e.deltaX * mult, -e.deltaY * mult);
+  if (wheelPlugin?.options) wheelPlugin.options.wheelZoom = true;
 }
 
 /** 视口服务（docs/03-render-and-interaction/render-engine.md-§7）：pixi-viewport 封装、分层、指针分发、视口状态流。 */
@@ -110,7 +111,7 @@ export class ViewportService extends Disposable implements IViewportService {
     });
     this.viewport
       .drag({ clampWheel: false, pressDrag: true, wheel: false })
-      .wheel({ smooth: false, trackpadPinch: true, wheelZoom: false, percent: 0.1 })
+      .wheel({ smooth: false, trackpadPinch: true, wheelZoom: true, percent: 0.1 })
       .clampZoom({ minScale: MIN_SCALE, maxScale: MAX_SCALE });
 
     // cursor 模式下按住拖动 = 框选/移动元素，不启用视口拖拽；hand/space 模式才启用
@@ -307,7 +308,7 @@ export class ViewportService extends Disposable implements IViewportService {
 
   // ---------- wheel / 抓手 / 光标 ----------
 
-  /** Cmd/Ctrl+滚轮 = 缩放，裸滚轮 = 平移（参考手感）；trackpadPinch 已由 ctrl+wheel 覆盖 */
+  /** 裸滚轮与 Cmd/Ctrl+滚轮 = 缩放；Shift+滚轮 = 平移（纵向映射横向）；trackpadPinch 已由 ctrl+wheel 覆盖 */
   private bindWheelModifier(): void {
     const onWheel = (e: WheelEvent): void => {
       const wheelPlugin = this.viewport.plugins.get('wheel') as IWheelPluginLike | null;

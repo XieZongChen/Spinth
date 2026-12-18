@@ -46,6 +46,8 @@ const UI_SHORTCUTS: IShortcutDef[] = [
   { id: 'ui.library', keys: 'd', description: '图表库' },
   { id: 'ui.help', keys: '?', description: '快捷键速查' },
   { id: 'ui.minimap', keys: 'Shift+M', description: '小地图' },
+  { id: 'ui.zoom.wheel', keys: '滚轮', description: '滚轮缩放画布' },
+  { id: 'ui.pan.shift-wheel', keys: 'Shift+滚轮', description: '平移画布' },
 ];
 
 interface Group {
@@ -61,6 +63,7 @@ function groupsOf(all: IShortcutDef[]): Group[] {
   for (const d of all) {
     if (d.id === 'ui.library') tools.push(d);
     else if (d.id === 'ui.help') view.push(d);
+    else if (d.id === 'ui.zoom.wheel' || d.id === 'ui.pan.shift-wheel') view.push(d);
     else if (d.id.startsWith('tool.')) tools.push(d);
     else if (d.id.startsWith('view.')) view.push(d);
     else if (d.id.startsWith('mind.') || d.id.startsWith('tree.') || d.id.startsWith('move.'))
@@ -80,7 +83,7 @@ function groupsOf(all: IShortcutDef[]): Group[] {
 }
 
 /** 快捷键速查（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
- *  唯一事实源 DEFAULT_SHORTCUTS + 两个 UI 壳层键；模态期间快捷键闸门全静默。 */
+ *  唯一事实源 DEFAULT_SHORTCUTS + UI 壳层键；模态期间快捷键闸门全静默。 */
 export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);

@@ -32,6 +32,10 @@ describe('快捷键速查', () => {
     expect(dialog!.textContent).toContain('撤销');
     expect(dialog!.textContent).toContain('图表库');
     expect(dialog!.textContent).toContain('快捷键速查');
+    const viewSection = dialog!.querySelector('section[aria-label="视图与导航"]')!;
+    expect(viewSection.textContent).toContain('滚轮缩放画布');
+    expect(viewSection.textContent).toContain('平移画布');
+    expect(viewSection.textContent).toContain('Shift + 滚轮');
   });
 
   it('Escape 关闭且不向画布冒泡', () => {
