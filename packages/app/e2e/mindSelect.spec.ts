@@ -17,8 +17,8 @@ test('浮动 UI 跟随焦点节点：＋ 按钮贴节点两侧、删除按钮在
   const geo = await page.evaluate(() => {
     const canvas = document.querySelector('canvas') as HTMLCanvasElement;
     const cr = canvas.getBoundingClientRect();
-    const right = document.querySelector('[title="添加右侧子主题"]') as HTMLElement | null;
-    const left = document.querySelector('[title="添加左侧子主题"]') as HTMLElement | null;
+    const right = document.querySelector('[aria-label="添加右侧子主题"]') as HTMLElement | null;
+    const left = document.querySelector('[aria-label="添加左侧子主题"]') as HTMLElement | null;
     const bar = document.querySelector('[data-spinth-action-bar]') as HTMLElement | null;
     const d = (window as unknown as { __spinthDebug: { __debug: Probe } }).__spinthDebug.__debug;
     return {
@@ -102,7 +102,7 @@ test('拖拽落点预置块落在被悬停的那一侧，且拖拽中隐藏浮�
     return {
       preview: d.dropPreview,
       actionBar: document.querySelector('[data-spinth-action-bar]') !== null,
-      addButtons: document.querySelector('[title="添加右侧子主题"]') !== null,
+      addButtons: document.querySelector('[aria-label="添加右侧子主题"]') !== null,
       canvasLeft: canvas.left,
     };
   });
