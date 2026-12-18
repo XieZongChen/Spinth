@@ -224,6 +224,7 @@ export function assembleTools(sdk: BoardSDK, config: IBoardConfig): void {
     history: sdk.history!,
     selector: sdk.selector!,
     frame: sdk.frame,
+    onToolHint: sdk.lineService!.onToolHint,
   });
   sdk.sequence.initialize();
   // 并行生命线浮层（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9）：编辑/缩放/拖拽期隐显，

@@ -58,6 +58,8 @@ export interface ILineDrawHost {
   /** 拉线策略（docs/04-widgets-and-diagrams/sequence-diagram.md）：缺省 undefined = 既有连线路径；
    *  时序图工具经 LineService.drawPolicyProbe 注入消息预设 */
   getDrawPolicy?(): ILineDrawPolicy | undefined;
+  /** 受限工具误操作提示（组合根注入） */
+  onToolHint?(message: string): void;
 }
 
 /**
@@ -153,7 +155,10 @@ export class LineDrawSession extends Disposable {
     const join = pick?.join ?? null;
     const port = pick?.port;
     // 有策略且两端必须在轴上：起点不在轴上（普通件 / 空白）→ 不建线，零写入（§4.4 第 1 步）
-    if (this.policy?.requireAxisTargets && port === undefined) return;
+    if (this.policy?.requireAxisTargets && port === undefined) {
+      this.host.onToolHint?.('请从生命线的虚线轴上按下并拖向另一条生命线');
+      return;
+    }
     // 锚点单源经 vm.getAnchorPoint（ShapeVm 覆写轮廓交点；§7.1 第 3 层）
     const point = this.anchorPointOf(hit, join, port) ?? {
       // 自由起点：网格开时量化（docs/04-widgets-and-diagrams/flowchart.md 自由线端点——
@@ -331,8 +336,17 @@ export class LineDrawSession extends Disposable {
     const model = this.engine.getModelById(id);
     if (model) {
       const data = model.toJSON() as unknown as IMessageDraft;
-      if (this.policy && !this.policy.presetOnly) this.message.settle(this.policy, id, data);
-      else this.settleDefault(id, data);
+      if (this.policy && !this.policy.presetOnly) {
+        if (!this.message.settle(this.policy, id, data)) {
+          // 非 presetOnly 的进入此路径的只有两种策略：freeEnds（分隔线）与
+          // requireAxisTargets（消息）；落定取消即给出对应误操作提示。
+          this.host.onToolHint?.(
+            this.policy.freeEnds
+              ? '请按住并水平拖拽以绘制分隔线'
+              : '请拖至目标生命线的虚线轴后松手（自调用需纵向拉出一定间距）',
+          );
+        }
+      } else this.settleDefault(id, data);
     }
     this.startAnchorState = null;
   }
@@ -344,6 +358,7 @@ export class LineDrawSession extends Disposable {
     const [a, b] = data.points;
     const selfAnchored = !!data.startNodeId && data.startNodeId === data.endNodeId;
     if (a && b && Math.hypot(b[0] - a[0], b[1] - a[1]) < 4 && !selfAnchored) {
+      if (this.policy?.presetOnly) this.host.onToolHint?.('关系连线需在两个节点之间按住拖拽');
       this.engine.removeByIds([id]);
       return;
     }

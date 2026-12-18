@@ -101,6 +101,8 @@ export class LineService extends Disposable {
   private segTextSlide: LineSegTextSlide | null = null;
   /** 手势忙态探针（组合根注入：rectEditor 缩放中等——悬停指示器抑制） */
   busyProbe: (() => boolean) | null = null;
+  /** 受限工具误操作提示（组合根注入的 syncToolOption 内部通道） */
+  onToolHint?: (message: string) => void;
   /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
   gridSnapOn: () => boolean = () => false;
   /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；时序图工具按图元种类注入——
@@ -199,6 +201,7 @@ export class LineService extends Disposable {
       gridSnapOn: () => this.gridSnapOn(),
       getDrawPolicy: () => this.drawPolicyProbe?.(),
       onSettled: () => this.anchorFollow?.reattachAll(),
+      onToolHint: this.onToolHint,
     });
     // 协作者只构造、不登记（lineCollaborators）；登记序 = 释放序（Disposable 正向
     // 遍历）。overlay.initialize 放在全部构造之后——宿主回调都是惰性读协作者，与

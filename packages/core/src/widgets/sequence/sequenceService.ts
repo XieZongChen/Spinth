@@ -58,6 +58,7 @@ export interface ISequenceTools {
   history: IHistoryService;
   selector: ISelectorService;
   frame?: MultiKindFrameHost | null;
+  onToolHint?: (message: string) => void;
 }
 
 /**
@@ -92,7 +93,10 @@ export class SequenceService
     this.activation = tools
       ? new ActivationService(viewport, tools.engine, tools.history, tools.selector, vmEngine, line)
       : null;
-    if (this.activation) this.addDisposable(this.activation);
+    if (this.activation) {
+      this.addDisposable(this.activation);
+      this.activation.onToolHint = tools?.onToolHint ?? null;
+    }
     this.engine = tools?.engine ?? null;
     this.history = tools?.history ?? null;
     this.selection = tools?.selector ?? null;

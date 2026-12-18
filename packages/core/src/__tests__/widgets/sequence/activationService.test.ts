@@ -148,6 +148,17 @@ describe('ActivationService：按下门禁（不建 = 零写入、不切撤销�
     expectNothing(blank);
   });
 
+  it('空白画布点击：触发 onToolHint 且仍零写入', () => {
+    const h = makeHarness();
+    const hint = vi.fn();
+    h.svc.onToolHint = hint;
+    h.handlers.onPointerDown!(at(380, 300));
+    h.handlers.onPointerUp!(at(380, 300));
+    expect(hint).toHaveBeenCalledTimes(1);
+    expect(hint).toHaveBeenCalledWith('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
+    expectNothing(h);
+  });
+
   it('压在轴上的普通件：顶层命中的不是轴宿主，不建', () => {
     const h = makeHarness({ shapeOnAxis: true });
     h.handlers.onPointerDown!(at(300, 300));

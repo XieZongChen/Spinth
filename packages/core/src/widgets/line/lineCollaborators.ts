@@ -57,6 +57,8 @@ export function createLineCollaborators(deps: {
   getDrawPolicy?(): ILineDrawPolicy | undefined;
   /** 落定重排（拉线 / quick-add / 端点重锚定同源）：settle 事务内调用 = 一步撤销 */
   onSettled(): void;
+  /** 受限工具误操作提示（组合根注入） */
+  onToolHint?(message: string): void;
 }): ILineCollaborators {
   const { viewport, engine, vmEngine, selector, history } = deps;
   const overlay = new LineHoverOverlay(viewport, vmEngine, selector, deps.overlayHost);
@@ -70,6 +72,7 @@ export function createLineCollaborators(deps: {
     // 落定重排（docs/04-widgets-and-diagrams/flowchart.md）：同边余线让位 + 本线终路由
     // 单源（避障/spread/探针）；settle 事务内调用 = 一步撤销
     onSettled: () => deps.onSettled(),
+    onToolHint: deps.onToolHint,
   });
   const anchorFollow = new LineAnchorFollow(engine, vmEngine, selector);
   return {

@@ -209,6 +209,7 @@ describe('SequenceService：转发与种类记忆', () => {
       drawPolicyProbe: null as (() => unknown) | null,
       reattach: vi.fn(),
     };
+    const onToolHint = vi.fn();
     const svc = new SequenceService(
       {
         registerGlobalEventListener: vi.fn(),
@@ -235,6 +236,7 @@ describe('SequenceService：转发与种类记忆', () => {
         },
         history: { stopCapturing: vi.fn() },
         selector: { setSelected: vi.fn() },
+        onToolHint,
       } as never,
     );
     svc.setKind('activation');
@@ -255,6 +257,11 @@ describe('SequenceService：转发与种类记忆', () => {
       },
     ]);
     expect(line.reattach).toHaveBeenCalledWith('l1', lifelineVm.getHostGeom());
+
+    svc.handlers.onPointerDown?.(evtAt(380, 300));
+    expect(onToolHint).toHaveBeenCalledWith(
+      '请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条',
+    );
   });
 
   it('激活条种类未注入 tools（桩环境）：转发为 no-op，不抛错', () => {

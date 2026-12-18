@@ -47,6 +47,8 @@ export class ActivationService extends DragCreateServiceBase {
   };
   /** 本次手势按下的轴宿主（门禁通过才有值） */
   private host: { id: string; axis: IAxisAnchor } | null = null;
+  /** 受限工具误操作提示（组合根经 syncToolOption 内部通道接入） */
+  onToolHint: ((message: string) => void) | null = null;
 
   constructor(
     viewport: IViewportService,
@@ -73,7 +75,10 @@ export class ActivationService extends DragCreateServiceBase {
     const hit = hitWidget(this.vmEngine, this.viewport, e.world);
     const vm = hit ? this.vmEngine.getVmById(hit.id) : null;
     const axis = isAxisHost(vm) ? vm.getAxisAnchor() : null;
-    if (!hit || !axis || e.world.y < axis.top || e.world.y > axis.bottom) return;
+    if (!hit || !axis || e.world.y < axis.top || e.world.y > axis.bottom) {
+      this.onToolHint?.('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
+      return;
+    }
     this.host = { id: hit.id, axis };
     super.onPointerDown(e);
   }

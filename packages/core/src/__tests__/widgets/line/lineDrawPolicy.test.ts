@@ -11,6 +11,8 @@ import {
   MESSAGE_SYNC_POLICY,
   type ILineDrawPolicy,
 } from '../../../widgets/line/anchor/lineAxisAnchor';
+import { UML_DRAW_POLICIES } from '../../../widgets/uml/umlOptions';
+import { BPMN_DRAW_POLICIES } from '../../../widgets/bpmn/bpmnOptions';
 import type { IRect } from '../../../common/geometry';
 import type { JoinDir } from '../../../widgets/line/route/lineMathTypes';
 
@@ -153,12 +155,14 @@ function makeHarness(
     getVmsInRect: () => (ringOnly ? [ringOnly] : []),
   };
   const setSelected = vi.fn((ids: string[]) => order.push(`select:${ids[0] ?? ''}`));
+  const onToolHint = vi.fn();
   const host = {
     overlay,
     getDefaultLineType: () => 'ELBOWED' as const,
     getDefaultStrokeWidth: () => 2,
     gridSnapOn: () => false,
     onSettled: () => order.push('onSettled'),
+    onToolHint,
     getDrawPolicy: policy ? () => policy : undefined,
   };
   const session = new LineDrawSession(
@@ -201,6 +205,7 @@ function makeHarness(
     order,
     transactOrigins,
     setSelected,
+    onToolHint,
     evt,
     ids,
     draw,
@@ -291,6 +296,8 @@ describe('有策略：按下、草稿与落定', () => {
     h.session.pointerUp(h.evt(1200, 800));
     expect(h.engine.add).not.toHaveBeenCalled();
     expect(h.engine.transact).not.toHaveBeenCalled();
+    expect(h.onToolHint).toHaveBeenCalledTimes(2);
+    expect(h.onToolHint).toHaveBeenLastCalledWith('请从生命线的虚线轴上按下并拖向另一条生命线');
   });
 
   it('拖到另一条轴：草稿终点钳到起点高度，预览为两点直线', () => {
@@ -411,6 +418,9 @@ describe('有策略：落空取消', () => {
     expect(h.undo.undoStack.length).toBe(1);
     expect(h.setSelected).not.toHaveBeenCalled();
     expect(h.order).not.toContain('stopCapturing');
+    expect(h.onToolHint).toHaveBeenCalledWith(
+      '请拖至目标生命线的虚线轴后松手（自调用需纵向拉出一定间距）',
+    );
   });
 
   it('草稿的创建 / 移动 / 取消各自成一个事务时撤销栈仍不变——草稿从未入栈，撤销不会把它复活', () => {
@@ -478,6 +488,9 @@ describe('有策略：自消息', () => {
     expect(h.ids()).toEqual(['pre']);
     expect(h.undo.undoStack.length).toBe(1);
     expect(h.setSelected).not.toHaveBeenCalled();
+    expect(h.onToolHint).toHaveBeenCalledWith(
+      '请拖至目标生命线的虚线轴后松手（自调用需纵向拉出一定间距）',
+    );
   });
 });
 
@@ -561,6 +574,8 @@ describe('分隔线策略：freeEnds（docs/04-widgets-and-diagrams/sequence-dia
     expect(h.setSelected).not.toHaveBeenCalled();
     expect(h.order).not.toContain('stopCapturing');
     expect(h.order).not.toContain('onSettled');
+    expect(h.onToolHint).toHaveBeenCalledTimes(2);
+    expect(h.onToolHint).toHaveBeenLastCalledWith('请按住并水平拖拽以绘制分隔线');
   });
 
   it('悬停不出连接点反馈（freeEnds 门控）；消息策略只在轴宿主上出反馈', () => {
@@ -598,5 +613,23 @@ describe('分隔线策略：freeEnds（docs/04-widgets-and-diagrams/sequence-dia
     g.session.pointerMove(g.evt(500, 500));
     expect(genOverlay.showDrawFeedback).toHaveBeenCalledTimes(1);
     expect(genOverlay.showDrawFeedback.mock.calls[0]![0]).toBe('f1');
+  });
+});
+
+describe('关系连线 presetOnly：仅单击未拖拽的拒用提示', () => {
+  it('UML 关系：单击 prompt 关系提示，零模型', () => {
+    const h = makeHarness(UML_DRAW_POLICIES.inherit);
+    h.session.pointerDown(h.evt(500, 300));
+    h.session.pointerUp(h.evt(500, 300));
+    expect(h.onToolHint).toHaveBeenCalledWith('关系连线需在两个节点之间按住拖拽');
+    expect(h.ids()).toEqual([]);
+  });
+
+  it('BPMN 流：单击 prompt 关系提示，零模型', () => {
+    const h = makeHarness(BPMN_DRAW_POLICIES['seq-flow']);
+    h.session.pointerDown(h.evt(500, 300));
+    h.session.pointerUp(h.evt(500, 300));
+    expect(h.onToolHint).toHaveBeenCalledWith('关系连线需在两个节点之间按住拖拽');
+    expect(h.ids()).toEqual([]);
   });
 });

@@ -122,9 +122,10 @@ export class LineMessageDraft {
    *  落定 = 非跟踪删草稿 + 跟踪事务建终线（一步撤销 = 建出这条线；撤销不让草稿
    *  复活）；取消 = 非跟踪删除，撤销栈零变化。
    */
-  settle(policy: ILineDrawPolicy, draftId: string, draft: IMessageDraft): void {
-    const cancel = (): void => {
+  settle(policy: ILineDrawPolicy, draftId: string, draft: IMessageDraft): boolean {
+    const cancel = (): boolean => {
       this.engine.transact(() => this.engine.removeByIds([draftId]), LINE_DRAFT_ORIGIN);
+      return false;
     };
     // 自消息是 4 点环：间距 / 终点端口都按**末点**量（第二点已是第一个拐点）
     const a = draft.points[0];
@@ -133,7 +134,7 @@ export class LineMessageDraft {
       const len = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0;
       if (len < FREE_LINE_MIN_LENGTH) return cancel();
       this.commit(draftId, { ...draft, id: genId(), points: [a, b] });
-      return;
+      return true;
     }
     const axisOf = (id: string | null): IAxisAnchor | null =>
       id ? (this.vmEngine.getVmById(id)?.getAxisAnchor?.() ?? null) : null;
@@ -160,6 +161,7 @@ export class LineMessageDraft {
       lineType: self ? draft.lineType : 'STRAIGHT',
       points: self ? draft.points : [a, b],
     });
+    return true;
   }
 
   /** 落定收尾：非跟踪删草稿 → 跟踪事务建终线 → 重排 → 收窗 → 选中（工具保持激活） */

@@ -223,6 +223,8 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.history!,
     sdk.editingService!,
   );
+  sdk.lineService.onToolHint = (message) =>
+    sdk.syncToolOption('_hint', 'payload', JSON.stringify({ text: message, at: Date.now() }));
   // 网格吸附探针接线（docs/04-widgets-and-diagrams/flowchart.md：四处落库量化共用同一开关）
   sdk.selector.gridSnapOn = () => sdk.gridSnap?.enabled ?? false;
   sdk.rectEditor.gridSnapOn = () => sdk.gridSnap?.enabled ?? false;
