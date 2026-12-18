@@ -177,14 +177,17 @@ export function ActionBar() {
   const { schema, bounds } = actionBar;
 
   // popover 互斥单源：开合状态只在 ActionBar 层持有一份（Toolbar cursorMode 同款
-  // 单源模式）——任一触发钮展开即顶掉旧面板；schema 重建（换选区/样式回填）
-  // 即收起，面板语义属于旧 schema。只读/接管往返（editable 翻 false）也收起：
-  // schema 引用未变、useEffect([schema]) 不触发，旧面板会在恢复可写时自动弹回
-  // （bounds 不进依赖——拖拽每帧变会把面板关掉）
+  // 单源模式）——任一触发钮展开即顶掉旧面板；按选区结构签名收起（换选区 /
+  // 进入锁定态 / 项集变化），同构样式回填（Hex 失焦预览、原生取色器拖动）保活。
+  // 只读/接管往返（editable 翻 false）也收起：schema 引用未变、签名不变仍可
+  // 显式清空（bounds 不进依赖——拖拽每帧变会把面板关掉）
+  const schemaKey = schema
+    ? `${schema.type}:${schema.lockedOnly ? '1' : '0'}:${schema.items.map((i) => i.id).join(',')}`
+    : '';
   const [openPopoverId, setOpenPopoverId] = useState<string | null>(null);
   useEffect(() => {
     setOpenPopoverId(null);
-  }, [schema]);
+  }, [schemaKey]);
   useEffect(() => {
     if (!editable) setOpenPopoverId(null);
   }, [editable]);

@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActionBar } from '../components/ActionBar';
+import { bindBoard, unbindBoard } from '../store/commands';
 import { useSpinthStore, type SpinthUiState } from '../store/spinthStore';
 import type { IActionBarSchema } from '@spinth/core';
 
@@ -27,6 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  unbindBoard();
   host.remove();
   vi.restoreAllMocks();
 });
@@ -142,13 +144,13 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     restore();
   });
 
-  it('schema 重建（换选区）→ 面板收起', () => {
+  it('schema 结构签名变化（换选区）→ 面板收起', () => {
     mount();
     fire(trigger('填充'), 'pointerdown');
     fire(trigger('填充'), 'click');
     expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(1);
 
-    setState({ actionBar: { schema: { ...schema }, bounds } }); // 新 schema 身份 = 选区重建
+    setState({ actionBar: { schema: { ...schema, type: 'SYMBOL' }, bounds } }); // 类型变化 = 换选区
     expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(0);
     restore();
   });
@@ -329,8 +331,7 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
       ],
     };
     setState({ actionBar: { schema: colorSchema, bounds } });
-    fire(trigger('图形'), 'pointerdown');
-    fire(trigger('图形'), 'click');
+    // 同结构签名下仅切换 allowCustomColor：面板保持打开并即时换成 flex-wrap
     const flexPanel = host.querySelector('[data-spinth-popover-panel]')!;
     expect(flexPanel.className).toContain('flex-wrap');
     expect(flexPanel.className).not.toContain('grid-cols-5');
@@ -379,13 +380,18 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     const rect = (top: number): DOMRect =>
       ({ left: 300, top, right: 360, bottom: top + 32, width: 60, height: 32 }) as DOMRect;
 
+    let variant = 0;
     const openAt = (barY: number, triggerTop: number): string => {
+      variant += 1;
+      const items = schema.items.map((item) =>
+        item.id === 'color' ? { ...item, id: `color${variant}` } : item,
+      );
       setState({
         editable: true,
-        actionBar: { schema: { ...schema }, bounds: { ...bounds, y: barY } },
+        actionBar: { schema: { ...schema, items }, bounds: { ...bounds, y: barY } },
       });
       render(<ActionBar />);
-      const pop = host.querySelector<HTMLElement>('[data-spinth-popover="color"]')!;
+      const pop = host.querySelector<HTMLElement>('[data-spinth-popover]')!;
       vi.spyOn(pop, 'getBoundingClientRect').mockReturnValue(rect(triggerTop));
       fire(trigger('填充'), 'pointerdown');
       fire(trigger('填充'), 'click');
@@ -419,5 +425,56 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     expect(relevantCount(addSpy.mock.calls)).toBe(0);
     expect(relevantCount(removeSpy.mock.calls)).toBe(0);
     restore();
+  });
+
+  it('自定义取色失焦同构 schema 重建不关闭，确认后提交并关闭', async () => {
+    const updateSelectedStyle = vi.fn();
+    bindBoard({ updateSelectedStyle } as unknown as Parameters<typeof bindBoard>[0]);
+    const colorSchema: IActionBarSchema = {
+      type: 'SHAPE',
+      items: [
+        {
+          id: 'color',
+          kind: 'popover',
+          label: '填充',
+          value: 'none',
+          allowCustomColor: true,
+          options: [
+            { id: 'none', label: '无' },
+            { id: 'blue', label: '蓝', swatch: '#3b82f6' },
+          ],
+        },
+      ],
+    };
+    setState({ editable: true, actionBar: { schema: colorSchema, bounds } });
+    render(<ActionBar />);
+    fire(trigger('填充'), 'pointerdown');
+    fire(trigger('填充'), 'click');
+    await vi.waitFor(() => {
+      expect(host.querySelector('input[aria-label="输入十六进制色值"]')).not.toBeNull();
+    });
+    const hex = host.querySelector<HTMLInputElement>('input[aria-label="输入十六进制色值"]')!;
+    act(() => {
+      hex.focus();
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(hex, '#ff5500');
+      hex.dispatchEvent(new Event('input', { bubbles: true }));
+      hex.blur();
+    });
+    // 父级收到 onPreview 后下发新引用、但结构签名相同的 schema（只更新色值）——面板保持
+    const nextSchema: IActionBarSchema = {
+      ...colorSchema,
+      items: [{ ...colorSchema.items[0]!, value: '#ff5500' }],
+    };
+    setState({ actionBar: { schema: nextSchema, bounds } });
+    expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(1);
+    expect(updateSelectedStyle).toHaveBeenCalledWith({ color: '#ff5500' });
+
+    const confirm = host.querySelector<HTMLButtonElement>('button[aria-label="确认颜色"]')!;
+    expect(confirm.className).toContain('border border-edge');
+    expect(confirm.className).toContain('bg-surface-hover');
+    fire(confirm, 'click');
+    expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(0);
+    expect(updateSelectedStyle).toHaveBeenLastCalledWith({ color: '#ff5500' });
   });
 });
