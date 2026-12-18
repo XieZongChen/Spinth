@@ -17,6 +17,32 @@ declare module 'pixi.js' {
   }
 }
 
+interface IWheelPluginLike {
+  options?: { wheelZoom: boolean };
+}
+
+/** 滚轮分发（docs/03-render-and-interaction/render-engine.md）：Cmd/Ctrl+滚轮缩放，裸滚轮平移；
+ *  浮层子树内放行原生滚动。导出供单测直接验证分发与 deltaMode 归一。 */
+export function handleViewportWheel(
+  e: WheelEvent,
+  wheelPlugin: IWheelPluginLike | null,
+  panBy: (dx: number, dy: number) => void,
+  pageHeight: number,
+): void {
+  if (e.target instanceof Element && e.target.closest('[data-spinth-ui], [data-spinth-ui-modal]'))
+    return;
+  const isZoom = e.metaKey || e.ctrlKey;
+  if (isZoom) {
+    e.preventDefault();
+    if (wheelPlugin?.options) wheelPlugin.options.wheelZoom = true;
+    return;
+  }
+  if (wheelPlugin?.options) wheelPlugin.options.wheelZoom = false;
+  e.preventDefault();
+  const mult = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? pageHeight || 600 : 1;
+  panBy(-e.deltaX * mult, -e.deltaY * mult);
+}
+
 /** 视口服务（docs/03-render-and-interaction/render-engine.md-§7）：pixi-viewport 封装、分层、指针分发、视口状态流。 */
 export class ViewportService extends Disposable implements IViewportService {
   private boardApp!: BoardApplication;
@@ -83,8 +109,8 @@ export class ViewportService extends Disposable implements IViewportService {
       passiveWheel: false,
     });
     this.viewport
-      .drag({ clampWheel: false, pressDrag: true })
-      .wheel({ smooth: 3, trackpadPinch: true, wheelZoom: false, percent: 0.1 })
+      .drag({ clampWheel: false, pressDrag: true, wheel: false })
+      .wheel({ smooth: false, trackpadPinch: true, wheelZoom: false, percent: 0.1 })
       .clampZoom({ minScale: MIN_SCALE, maxScale: MAX_SCALE });
 
     // cursor 模式下按住拖动 = 框选/移动元素，不启用视口拖拽；hand/space 模式才启用
@@ -284,10 +310,13 @@ export class ViewportService extends Disposable implements IViewportService {
   /** Cmd/Ctrl+滚轮 = 缩放，裸滚轮 = 平移（参考手感）；trackpadPinch 已由 ctrl+wheel 覆盖 */
   private bindWheelModifier(): void {
     const onWheel = (e: WheelEvent): void => {
-      const wheelPlugin = this.viewport.plugins.get('wheel') as {
-        setWheelZoom(v: boolean): void;
-      } | null;
-      wheelPlugin?.setWheelZoom(e.metaKey || e.ctrlKey);
+      const wheelPlugin = this.viewport.plugins.get('wheel') as IWheelPluginLike | null;
+      handleViewportWheel(
+        e,
+        wheelPlugin,
+        (dx, dy) => this.panBy(dx, dy),
+        this.domContainer?.clientHeight || 600,
+      );
     };
     this.container?.addEventListener('wheel', onWheel, { capture: true, passive: false });
     this.addDisposable(() =>
