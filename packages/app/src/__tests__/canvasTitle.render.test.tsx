@@ -77,4 +77,19 @@ describe('CanvasTitle 行内编辑', () => {
     expect(host.querySelector('button')).toBeNull();
     expect(host.querySelector('[data-spinth-doc-id]')?.textContent).toBe('doc-2');
   });
+
+  it('input 失焦保存草稿并回到展示态', () => {
+    act(() => root.render(<CanvasTitle docId="doc-3" editable />));
+    act(() => host.querySelector<HTMLButtonElement>('button')!.click());
+    const el = input();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(el, '失焦保存');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => el.blur());
+    expect(localStorage.getItem('spinth:title:doc-3')).toBe('失焦保存');
+    expect(host.querySelector('input')).toBeNull();
+    expect(host.querySelector('button')?.textContent).toContain('失焦保存');
+  });
 });

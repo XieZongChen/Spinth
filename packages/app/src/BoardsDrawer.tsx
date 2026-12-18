@@ -5,6 +5,7 @@ import {
   listPersistedDocIds,
   UI_MODAL_ATTR,
   useDismissible,
+  useFocusTrap,
 } from '@spinth/react';
 import {
   reconcileBoards,
@@ -52,6 +53,8 @@ export function BoardsDrawer({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const renameCancelledRef = useRef(false);
   const renameIdRef = useRef(renameId);
   renameIdRef.current = renameId;
   const confirmIdRef = useRef(confirmId);
@@ -87,6 +90,8 @@ export function BoardsDrawer({
     onEscape: (e) => {
       e.preventDefault();
       if (renameIdRef.current !== null) {
+        // 窗口 capture 阶段已截获 Escape：同步置取消标记，防 input 卸载/失焦误提交
+        renameCancelledRef.current = true;
         setRenameId(null);
         return;
       }
@@ -97,6 +102,7 @@ export function BoardsDrawer({
       onClose(true);
     },
   });
+  useFocusTrap(dialogRef, open);
 
   if (!open) return null;
   const filtered = boards.filter(
@@ -106,6 +112,7 @@ export function BoardsDrawer({
   );
 
   const startRename = (b: IBoardMeta): void => {
+    renameCancelledRef.current = false;
     setRenameId(b.docId);
     setDraft(b.title === b.docId ? '' : b.title);
   };
@@ -142,10 +149,11 @@ export function BoardsDrawer({
     <div
       className="backdrop-in fixed inset-0 z-40 flex items-start justify-center bg-backdrop p-4 pt-16"
       onPointerDown={(e) => {
-        if (e.target === e.currentTarget) onClose(false);
+        if (e.target === e.currentTarget) onClose(true);
       }}
     >
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="我的画布"
@@ -214,9 +222,21 @@ export function BoardsDrawer({
                       autoFocus
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
+                      onBlur={() => {
+                        if (renameCancelledRef.current) {
+                          renameCancelledRef.current = false;
+                          return;
+                        }
+                        commitRename(b);
+                      }}
                       onKeyDown={(e) => {
                         e.stopPropagation();
                         if (e.key === 'Enter') commitRename(b);
+                        else if (e.key === 'Escape') {
+                          renameCancelledRef.current = true;
+                          e.preventDefault();
+                          setRenameId(null);
+                        }
                       }}
                       className="h-7 w-28 rounded border border-edge bg-surface px-1 text-xs"
                     />

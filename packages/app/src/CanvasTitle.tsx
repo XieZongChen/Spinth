@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon, Tooltip } from '@spinth/react';
 import { BOARDS_CHANGED_EVENT, readBoardTitle, renameBoard } from './boardRegistry';
 
 /** 行内可编辑画布标题（docs/05-ui-and-platform/ui-layer.md）：默认显示 docId，
@@ -7,6 +8,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
   const [title, setTitle] = useState(() => readBoardTitle(docId));
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const [editWidth, setEditWidth] = useState(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelledRef = useRef(false);
@@ -44,6 +46,8 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
 
   const start = (): void => {
     if (!editable) return;
+    const w = buttonRef.current?.getBoundingClientRect().width ?? 0;
+    setEditWidth(Math.max(88, Math.ceil(w)));
     cancelledRef.current = false;
     refocusButtonRef.current = false;
     setDraft(title === docId ? '' : title);
@@ -95,19 +99,26 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
           cancel();
         }
       }}
-      className="h-6 min-h-6 min-w-16 max-w-[16rem] rounded-md border border-accent-fill bg-surface px-1.5 text-xs font-bold text-ink outline-none"
+      style={editWidth ? { width: editWidth } : undefined}
+      className="h-7 min-w-[5.5rem] max-w-[16rem] rounded-lg border border-accent-fill bg-surface px-2.5 text-xs font-bold text-ink outline-none"
     />
   ) : (
-    <button
-      ref={buttonRef}
-      type="button"
-      data-spinth-doc-id=""
-      aria-label="编辑画布标题"
-      title={title}
-      onClick={start}
-      className="min-h-6 min-w-0 max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3 transition-colors hover:text-ink"
-    >
-      {title}
-    </button>
+    <Tooltip label={title === docId ? '点击重命名画布' : `${title}（点击重命名）`}>
+      <button
+        ref={buttonRef}
+        type="button"
+        data-spinth-doc-id=""
+        aria-label="编辑画布标题"
+        onClick={start}
+        className="group inline-flex h-7 min-w-0 max-w-[16rem] items-center gap-1.5 rounded-lg bg-surface-hover px-2.5 text-xs font-bold text-ink-3 transition-colors hover:text-ink"
+      >
+        <span className="truncate">{title}</span>
+        <Icon
+          name="pen"
+          size={11}
+          className="shrink-0 opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70"
+        />
+      </button>
+    </Tooltip>
   );
 }
