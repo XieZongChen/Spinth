@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DIAGRAM_LIBRARY_GROUPS,
   filterDiagramLibrary,
+  findActiveToolUsageHint,
   keywordMatches,
 } from '../components/diagramLibraryData';
 
@@ -55,5 +56,35 @@ describe('图表库数据与搜索', () => {
       expect(item.keywords).toContain(item.text!.toLowerCase());
       expect(item.keywords).toContain('组合片段');
     }
+  });
+
+  it('受限图元 usageHint 单源：激活条/消息/UML/ER/BPMN 返回，普通图元返回 null', () => {
+    const active = (mode: 'sequence' | 'uml' | 'bpmn', kind: string) =>
+      findActiveToolUsageHint(mode, { [mode]: { kind } });
+    expect(active('sequence', 'activation')).toEqual({
+      label: '激活条',
+      hint: '在生命线虚线轴上点击或下拉放置激活条',
+    });
+    for (const kind of ['message-sync', 'message-async', 'message-return']) {
+      expect(active('sequence', kind)?.hint).toBe(
+        '从一条生命线虚线轴按住拖至另一条（或同一条）虚线轴',
+      );
+    }
+    expect(active('sequence', 'divider')?.hint).toBe('在画布或组合片段上按住拖拽拉出水平分隔线');
+    for (const kind of ['inherit', 'implement', 'associate', 'aggregate', 'compose', 'depend']) {
+      expect(active('uml', kind)?.hint).toBe('在两个节点之间按住拖拽连线');
+    }
+    for (const kind of ['er-1-1', 'er-1-n', 'er-01-n', 'er-n-m']) {
+      expect(active('uml', kind)?.hint).toBe('在两个实体表之间按住拖拽连线');
+    }
+    for (const kind of ['seq-flow', 'msg-flow', 'assoc-flow']) {
+      expect(active('bpmn', kind)?.hint).toBe('在两个流程节点之间按住拖拽连线');
+    }
+    expect(findActiveToolUsageHint('shape', { shape: { type: 'rect' } })).toBeNull();
+    expect(active('sequence', 'lifeline')).toBeNull();
+    expect(findActiveToolUsageHint('sequence', {})).toBeNull();
+    expect(DIAGRAM_LIBRARY_GROUPS.flatMap((g) => g.items).filter((i) => i.usageHint)).toHaveLength(
+      18,
+    );
   });
 });

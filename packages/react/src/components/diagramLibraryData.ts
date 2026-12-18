@@ -27,6 +27,8 @@ export interface DiagramLibraryItem {
   optionKey?: string;
   optionId?: string;
   action?: 'bpmn-validate';
+  /** 场景受限图元的使用方式（图表库卡片 title / 底栏 / 顶部常态提示共用） */
+  usageHint?: string;
 }
 
 export interface DiagramLibraryGroup {
@@ -155,7 +157,7 @@ const tree: DiagramLibraryItem[] = [
   },
 ];
 
-export const DIAGRAM_LIBRARY_GROUPS: DiagramLibraryGroup[] = [
+const DIAGRAM_LIBRARY_BASE_GROUPS: DiagramLibraryGroup[] = [
   { id: 'shape', label: '基础形状', icon: 'shape', keywords: ['形状', 'shape'], items: shapes },
   { id: 'tree', label: '树形图', icon: 'tree', keywords: ['树', 'tree', '脑图'], items: tree },
   {
@@ -205,6 +207,37 @@ export const DIAGRAM_LIBRARY_GROUPS: DiagramLibraryGroup[] = [
   },
 ];
 
+const TOOL_USAGE_HINTS: Readonly<Record<string, string>> = {
+  'sequence:kind:activation': '在生命线虚线轴上点击或下拉放置激活条',
+  'sequence:kind:message-sync': '从一条生命线虚线轴按住拖至另一条（或同一条）虚线轴',
+  'sequence:kind:message-async': '从一条生命线虚线轴按住拖至另一条（或同一条）虚线轴',
+  'sequence:kind:message-return': '从一条生命线虚线轴按住拖至另一条（或同一条）虚线轴',
+  'sequence:kind:divider': '在画布或组合片段上按住拖拽拉出水平分隔线',
+  'uml:kind:inherit': '在两个节点之间按住拖拽连线',
+  'uml:kind:implement': '在两个节点之间按住拖拽连线',
+  'uml:kind:associate': '在两个节点之间按住拖拽连线',
+  'uml:kind:aggregate': '在两个节点之间按住拖拽连线',
+  'uml:kind:compose': '在两个节点之间按住拖拽连线',
+  'uml:kind:depend': '在两个节点之间按住拖拽连线',
+  'uml:kind:er-1-1': '在两个实体表之间按住拖拽连线',
+  'uml:kind:er-1-n': '在两个实体表之间按住拖拽连线',
+  'uml:kind:er-01-n': '在两个实体表之间按住拖拽连线',
+  'uml:kind:er-n-m': '在两个实体表之间按住拖拽连线',
+  'bpmn:kind:seq-flow': '在两个流程节点之间按住拖拽连线',
+  'bpmn:kind:msg-flow': '在两个流程节点之间按住拖拽连线',
+  'bpmn:kind:assoc-flow': '在两个流程节点之间按住拖拽连线',
+};
+
+export const DIAGRAM_LIBRARY_GROUPS: DiagramLibraryGroup[] = DIAGRAM_LIBRARY_BASE_GROUPS.map(
+  (group) => ({
+    ...group,
+    items: group.items.map((item) => {
+      const usageHint = TOOL_USAGE_HINTS[item.id];
+      return usageHint ? { ...item, usageHint } : item;
+    }),
+  }),
+);
+
 /** 短 ASCII 词按分隔后的 token 前缀匹配，避免 er 命中 server/router/folder/user。 */
 export function keywordMatches(text: string, q: string): boolean {
   const needle = q.trim().toLowerCase();
@@ -234,4 +267,21 @@ export function filterDiagramLibrary(query: string): DiagramLibraryGroup[] {
     if (items.length > 0) out.push({ ...group, items });
   }
   return out;
+}
+
+/** 当前激活的受限图元用法（唯一事实源）：无匹配返回 null。 */
+export function findActiveToolUsageHint(
+  cursorMode: CursorMode,
+  toolOptions: Record<string, Record<string, string>>,
+): { label: string; hint: string } | null {
+  for (const group of DIAGRAM_LIBRARY_GROUPS) {
+    for (const item of group.items) {
+      if (item.mode !== cursorMode || !item.usageHint || !item.optionKey || !item.optionId)
+        continue;
+      if (toolOptions[cursorMode]?.[item.optionKey] === item.optionId) {
+        return { label: item.label, hint: item.usageHint };
+      }
+    }
+  }
+  return null;
 }

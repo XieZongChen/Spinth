@@ -6,6 +6,7 @@ import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 import { Icon } from './Icon';
 import {
+  findActiveToolUsageHint,
   filterDiagramLibrary,
   type DiagramLibraryGroup,
   type DiagramLibraryItem,
@@ -23,6 +24,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
   const richFormatState = useSpinthStore((s) => s.richFormatState);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const groups = useMemo(() => filterDiagramLibrary(query), [query]);
+  const usageHint = findActiveToolUsageHint(cursorMode, toolOptions);
 
   // 只在从关到开时聚焦一次：父级重渲染换内联 onClose 不抢回输入框。
   useEffect(() => {
@@ -139,6 +141,11 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
           ))
         )}
       </div>
+      {usageHint && (
+        <div className="border-t border-edge bg-surface-hover/60 px-3 py-2 text-2xs leading-4 text-ink-2">
+          {usageHint.label}：{usageHint.hint}
+        </div>
+      )}
     </aside>
   );
 }
@@ -186,6 +193,7 @@ function LibraryGroup({
                 type="button"
                 aria-label={item.label}
                 aria-pressed={isActive}
+                title={item.usageHint}
                 onClick={() => onPick(item)}
                 className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-center transition-colors ${
                   isActive

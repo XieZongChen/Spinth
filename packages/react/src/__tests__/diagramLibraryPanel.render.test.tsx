@@ -13,6 +13,7 @@ let root: Root;
 
 beforeEach(() => {
   useSpinthStore.setState({ selectedCount: 0, richFormatState: null, cursorMode: 'cursor' });
+  useSpinthStore.setState({ defaultToolOptions: {} });
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
@@ -120,5 +121,22 @@ describe('DiagramLibraryPanel 焦点与 Esc 分层', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('受限工具激活时底栏显示用法指引，受限卡片带 title', () => {
+    useSpinthStore.setState({
+      cursorMode: 'sequence',
+      defaultToolOptions: { sequence: { kind: 'activation' } },
+    });
+    act(() => root.render(<DiagramLibraryPanel open onClose={() => {}} />));
+    expect(host.textContent).toContain('激活条：在生命线虚线轴上点击或下拉放置激活条');
+    const search = host.querySelector<HTMLInputElement>('input[aria-label="搜索图元"]')!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(search, '激活');
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const card = host.querySelector<HTMLButtonElement>('button[aria-label="激活条"]');
+    expect(card?.getAttribute('title')).toBe('在生命线虚线轴上点击或下拉放置激活条');
   });
 });

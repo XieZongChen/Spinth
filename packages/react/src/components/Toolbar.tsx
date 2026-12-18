@@ -22,6 +22,7 @@ import { TONE_ACTIVE, buildCompositeTools, type ToolDef } from './toolbarComposi
 const DiagramLibraryPanel = lazy(() =>
   import('./DiagramLibraryPanel').then((m) => ({ default: m.DiagramLibraryPanel })),
 );
+const ToolUsageHint = lazy(() => import('./ToolUsageHint'));
 
 /** 静态七件（shape 槽位由默认型动态生成，见下方 SHAPE_SLOT） */
 const BASE_TOOLS: ToolDef[] = [
@@ -257,6 +258,12 @@ export function Toolbar() {
       </div>
 
       {proDef && !libraryOpen && renderFlyout(proDef)}
+
+      {proDef && (
+        <Suspense fallback={null}>
+          <ToolUsageHint />
+        </Suspense>
+      )}
 
       {libraryOpen && (
         <Suspense fallback={null}>
