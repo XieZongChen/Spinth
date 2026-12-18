@@ -230,3 +230,28 @@ test('1.9/1.10 手势取消面：pen 拖拽中 pointercancel 不留孤儿笔；�
   expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1); // 数据未落库（cancel 语义）
   expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
 });
+
+test('画笔撤销重做：跨创建连续撤销/重做零 pageerror', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+  const docId = `e2e-pen-undo-${Date.now()}`;
+  await page.goto(`/?doc=${docId}`);
+  await waitForSynced(page);
+  await page.getByRole('button', { name: /画笔/ }).click();
+  await page.mouse.move(500, 300);
+  await page.mouse.down();
+  await page.mouse.move(620, 300, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  expect((await probe(page)).pen).not.toBeNull();
+
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(async () => (await probe(page)).pen === null, { timeout: 5000 }).toBe(true);
+    expect(errors).toEqual([]);
+    await page.keyboard.press('ControlOrMeta+Shift+z');
+    await expect.poll(async () => (await probe(page)).pen !== null, { timeout: 5000 }).toBe(true);
+    expect((await probe(page)).pen!.points.length).toBeGreaterThanOrEqual(2);
+    expect(errors).toEqual([]);
+  }
+});

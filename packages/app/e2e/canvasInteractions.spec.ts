@@ -461,3 +461,29 @@ test('空格临时平移：不改 cursorMode、不移动元素、工具坞激活
   expect(Math.abs(afterShape.x - beforeShape.x)).toBeLessThan(0.5);
   expect(Math.abs(afterShape.y - beforeShape.y)).toBeLessThan(0.5);
 });
+
+test('视口滚轮：Ctrl/Cmd+滚轮缩放改变 vpScale 且零 pageerror；裸滚轮平移', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+  await openBoard(page, `e2e-ci-wheel-${Date.now()}`);
+  const scale = (): Promise<number> =>
+    page.evaluate(() =>
+      (
+        window as unknown as { __spinth: { vpScale$: { getValue(): number } } }
+      ).__spinth.vpScale$.getValue(),
+    );
+  await page.mouse.move(1100, 700);
+  for (const mod of ['Control', 'Meta'] as const) {
+    const before = await scale();
+    await page.keyboard.down(mod);
+    await page.mouse.wheel(0, -120);
+    await page.keyboard.up(mod);
+    await expect.poll(scale).not.toBe(before);
+  }
+  expect(errors).toEqual([]);
+
+  const b0 = await vpBounds(page);
+  await page.mouse.wheel(0, 160);
+  await expect.poll(async () => (await vpBounds(page)).y).not.toBe(b0.y);
+  expect(errors).toEqual([]);
+});
