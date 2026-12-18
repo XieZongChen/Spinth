@@ -188,7 +188,7 @@ export function Toolbar() {
         ref={dockRef}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
-        className="spinth-glass absolute bottom-5 left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border p-1.5"
+        className="spinth-glass absolute bottom-5 left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border p-1.5 max-[640px]:bottom-3"
       >
         {tools.map((t, i) => {
           const active = cursorMode === t.mode;

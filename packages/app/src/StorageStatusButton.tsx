@@ -34,7 +34,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
     const update = (): void => {
       const rect = buttonRef.current?.getBoundingClientRect();
       if (!rect) return;
-      setPanelStyle(computeDropdownStyle(rect, { align: 'right', maxHeightPad: 40 }));
+      setPanelStyle(computeDropdownStyle(rect, { align: 'right', maxHeightPad: 84 }));
     };
     update();
     window.addEventListener('resize', update);

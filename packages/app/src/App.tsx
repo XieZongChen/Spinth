@@ -118,13 +118,16 @@ export function App() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3">
         <div
           data-spinth-island="top-left"
-          className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl border px-2.5 py-1.5"
+          className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-full flex-initial items-center gap-2 rounded-2xl border px-2.5 py-1.5"
         >
           <BrandMark className="h-6 w-auto shrink-0" />
-          <span data-spinth-brand="" className="shrink-0 text-brand font-extrabold tracking-tight">
+          <span
+            data-spinth-brand=""
+            className="shrink-0 text-brand font-extrabold tracking-tight max-[480px]:hidden"
+          >
             spinth
           </span>
-          <span className="h-4 w-px shrink-0 bg-edge" aria-hidden />
+          <span className="h-4 w-px shrink-0 bg-edge max-[480px]:hidden" aria-hidden />
           <Suspense
             fallback={
               <span className="max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3">
@@ -152,7 +155,7 @@ export function App() {
 
         <div
           data-spinth-island="top-right"
-          className="spinth-glass-host pointer-events-auto flex min-w-0 items-center gap-1 rounded-2xl border px-2 py-1.5"
+          className="spinth-glass-host pointer-events-auto flex min-w-0 shrink-0 items-center gap-1 rounded-2xl border px-2 py-1.5"
         >
           {!editable && (
             <Tooltip label={readonlyLabel}>
