@@ -132,6 +132,8 @@ export function PopoverControl({
           aria-expanded={open}
           aria-disabled={item.disabled === true}
           disabled={item.disabled === true}
+          data-actionbar-item=""
+          tabIndex={-1}
           onClick={() => onOpenChange(!open)}
           className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
             open
@@ -166,7 +168,10 @@ export function PopoverControl({
           role="menu"
           aria-label={item.label}
           data-spinth-popover-panel=""
-          onKeyDown={onKeyDown}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            onKeyDown(e);
+          }}
           onFocus={onFocus}
           className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
             panelPos.placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'

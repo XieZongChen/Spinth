@@ -25,6 +25,8 @@ export function ActionBarRichControls({ state }: { state: IRichFormatState }) {
               type="button"
               aria-label={m.label}
               aria-pressed={active}
+              data-actionbar-item=""
+              tabIndex={-1}
               onPointerDown={(e) => e.preventDefault()}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => spinthCommands.toggleRichMark(m.mark)}

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
+import { useRovingFocus } from '../a11y/useRovingFocus';
 import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -69,6 +70,8 @@ function ToggleControl({
         aria-pressed={active}
         aria-disabled={item.disabled === true}
         disabled={item.disabled === true}
+        data-actionbar-item=""
+        tabIndex={-1}
         onClick={() => onToggle(item.id, !active)}
         className={`flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 ${
           active
@@ -116,6 +119,8 @@ function ActionControl({ item }: { item: IActionBarSchema['items'][number] }) {
         aria-label={item.label}
         aria-disabled={item.disabled === true}
         disabled={item.disabled === true}
+        data-actionbar-item=""
+        tabIndex={-1}
         onClick={() => run?.()}
         className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-40"
       >
@@ -188,6 +193,12 @@ export function ActionBar() {
   // 实测高度参与上下翻转判定（docs/05-ui-and-platform/typography-and-a11y.md）：栏高随根字号的 rem 缩放，
   // 只用估算高会让放大后的栏压住选区；靠 resize 失效重算。
   const barRef = useRef<HTMLDivElement | null>(null);
+  const { onKeyDown, onFocus } = useRovingFocus({
+    containerRef: barRef,
+    orientation: 'horizontal',
+    wrap: false,
+    itemSelector: '[data-actionbar-item]',
+  });
   const [measured, setMeasured] = useState<{
     barW: number;
     barH: number;
@@ -274,8 +285,12 @@ export function ActionBar() {
     <div
       ref={barRef}
       data-spinth-action-bar=""
+      role="toolbar"
+      aria-label="元素操作栏"
       className="spinth-glass-host pop-fade-in pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border px-2 py-1"
       style={{ left, top }}
+      onKeyDown={onKeyDown}
+      onFocus={onFocus}
       onPointerDown={(e) => {
         // 防画布 pointerdown 语义（原样）。bar 内点击被此遮蔽、到不了各控件
         // 挂在 window 的 outside-click——点当前面板之外（其他触发钮/toggle/
@@ -314,6 +329,8 @@ export function ActionBar() {
             <button
               type="button"
               aria-label="导出 PNG"
+              data-actionbar-item=""
+              tabIndex={-1}
               onClick={() => spinthCommands.exportPNG('selection')}
               className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
@@ -324,6 +341,8 @@ export function ActionBar() {
             <button
               type="button"
               aria-label="删除"
+              data-actionbar-item=""
+              tabIndex={-1}
               onClick={() => spinthCommands.removeSelected()}
               className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-danger-soft hover:text-danger-ink active:scale-95"
             >

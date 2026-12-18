@@ -263,6 +263,36 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     setState({ richFormatState: null });
   });
 
+  it('role=toolbar：一级按钮单 Tab 停靠、左右方向键移动且不进入 Popover 菜单项', () => {
+    mount();
+    const bar = host.querySelector<HTMLElement>('[data-spinth-action-bar]')!;
+    expect(bar.getAttribute('role')).toBe('toolbar');
+    expect(bar.getAttribute('aria-label')).toBe('元素操作栏');
+    const items = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-actionbar-item]'));
+    expect(items.length).toBeGreaterThanOrEqual(2);
+    expect(items.filter((b) => b.tabIndex === 0)).toHaveLength(1);
+    expect(items[0]!.tabIndex).toBe(0);
+
+    fire(trigger('填充'), 'pointerdown');
+    fire(trigger('填充'), 'click');
+    expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(1);
+    items[0]!.focus();
+    act(() => {
+      items[0]!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+      );
+    });
+    expect(document.activeElement).toBe(items[1]);
+    expect(document.activeElement?.getAttribute('role')).not.toBe('menuitemradio');
+    act(() => {
+      items[1]!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }),
+      );
+    });
+    expect(document.activeElement).toBe(items[0]);
+    restore();
+  });
+
   it('>8 项且无自定义取色时使用 5 列网格；allowCustomColor 仍保持 flex-wrap', () => {
     const options = Array.from({ length: 9 }, (_, i) => ({ id: `o${i}`, label: `选项${i}` }));
     const gridSchema: IActionBarSchema = {
