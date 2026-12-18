@@ -90,6 +90,26 @@ describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
     expect(ed.getHTML()).toContain('<ul>');
     ed.dispose();
   });
+
+  it('toggleMark(bulletList) 同步 state/广播 true，再次 toggle 恢复 false', async () => {
+    const onFormatChange = vi.fn();
+    const ed = new RichTextEditor(fakeViewport(), { ...fakeCallbacks(), onFormatChange });
+    ed.attachAndRemember({ x: 0, y: 0, width: 200, height: 40 }, '<p>hello</p>', 'edit', {
+      fontSize: 16,
+      color: '#333333',
+      lineHeight: 1.5,
+    });
+    await vi.waitFor(() => expect(ed.editor.isEditable).toBe(true));
+    ed.toggleMark('bulletList');
+    expect(ed.getHTML()).toContain('<ul>');
+    expect(ed.getFormatState().bulletList).toBe(true);
+    expect(onFormatChange).toHaveBeenLastCalledWith(expect.objectContaining({ bulletList: true }));
+    ed.toggleMark('bulletList');
+    expect(ed.getHTML()).not.toContain('<ul>');
+    expect(ed.getFormatState().bulletList).toBe(false);
+    expect(onFormatChange).toHaveBeenLastCalledWith(expect.objectContaining({ bulletList: false }));
+    ed.dispose();
+  });
 });
 
 describe('单行控件（SYMBOL）：ProseMirror 层拦截 Enter / Shift+Enter', () => {

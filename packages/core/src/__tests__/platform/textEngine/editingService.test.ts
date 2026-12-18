@@ -72,6 +72,18 @@ describe('EditingService 统一编辑会话（docs/03-render-and-interaction/tex
     svc.dispose();
   });
 
+  it('toggleRichMark(bulletList)：richFormatState.bulletList 同步 true 再点恢复 false', () => {
+    const { svc, desc } = makeHarness();
+    svc.begin(desc());
+    expect(svc.richFormatState$.value?.bulletList).toBe(false);
+    svc.toggleRichMark('bulletList');
+    expect(svc.richFormatState$.value?.bulletList).toBe(true);
+    svc.toggleRichMark('bulletList');
+    expect(svc.richFormatState$.value?.bulletList).toBe(false);
+    svc.exitActive();
+    svc.dispose();
+  });
+
   it('allowRichFormat=false（SYMBOL/LINE）：不发射格式态，toggle 也无效', () => {
     const { svc, desc } = makeHarness();
     svc.begin(desc({ allowRichFormat: false }));

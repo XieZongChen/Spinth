@@ -265,6 +265,42 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     setState({ richFormatState: null });
   });
 
+  it('点击无序列表按钮切换 richFormatState 与 aria-pressed', async () => {
+    const toggleRichMark = vi.fn((mark: string) => {
+      const cur = useSpinthStore.getState().richFormatState!;
+      if (mark === 'bulletList') {
+        useSpinthStore.setState({ richFormatState: { ...cur, bulletList: !cur.bulletList } });
+      }
+    });
+    bindBoard({ toggleRichMark } as unknown as Parameters<typeof bindBoard>[0]);
+    setState({
+      editable: true,
+      actionBar: { schema, bounds },
+      richFormatState: {
+        widgetId: 'w1',
+        bold: false,
+        italic: false,
+        underline: false,
+        strike: false,
+        bulletList: false,
+      },
+    });
+    render(<ActionBar />);
+    await vi.waitFor(() =>
+      expect(host.querySelectorAll('[data-spinth-rich-controls] button')).toHaveLength(5),
+    );
+    const bullet = host.querySelector<HTMLButtonElement>('button[aria-label="无序列表"]')!;
+    expect(bullet.getAttribute('aria-pressed')).toBe('false');
+    fire(bullet, 'pointerdown');
+    fire(bullet, 'click');
+    expect(toggleRichMark).toHaveBeenCalledWith('bulletList');
+    expect(bullet.getAttribute('aria-pressed')).toBe('true');
+    fire(bullet, 'pointerdown');
+    fire(bullet, 'click');
+    expect(bullet.getAttribute('aria-pressed')).toBe('false');
+    setState({ richFormatState: null });
+  });
+
   it('role=toolbar：一级按钮单 Tab 停靠、左右方向键移动且不进入 Popover 菜单项', () => {
     mount();
     const bar = host.querySelector<HTMLElement>('[data-spinth-action-bar]')!;
