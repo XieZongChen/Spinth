@@ -180,6 +180,31 @@ describe('ContextMenu 键盘协议', () => {
     setState({ contextMenu: base.contextMenu, gridSnap: base.gridSnap });
   });
 
+  it('置顶/置底快捷键提示采用统一的 ⌥⌘ 修饰符顺序', () => {
+    const base = useSpinthStore.getState();
+    setState({
+      contextMenu: {
+        show: true,
+        x: 50,
+        y: 50,
+        onWidget: true,
+        canPaste: false,
+        canPrune: false,
+        canDetach: false,
+        allLocked: false,
+        hasStyleBrush: false,
+      },
+    });
+    render(<TestMenu />);
+    const hintOf = (label: string): string | null | undefined =>
+      MENU_ITEMS()
+        .find((b) => b.textContent?.includes(label))
+        ?.querySelector('kbd')?.textContent;
+    expect(hintOf('置顶')).toBe('⌥⌘]');
+    expect(hintOf('置底')).toBe('⌥⌘[');
+    setState({ contextMenu: base.contextMenu });
+  });
+
   it('Esc 关闭菜单（真实 close 链路翻 store）', () => {
     const base = useSpinthStore.getState();
     bindBoard({

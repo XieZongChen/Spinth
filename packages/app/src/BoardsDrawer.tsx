@@ -147,7 +147,7 @@ export function BoardsDrawer({
 
   return (
     <div
-      className="backdrop-in fixed inset-0 z-40 flex items-start justify-center bg-backdrop p-4 pt-16"
+      className="backdrop-in fixed inset-0 z-40 flex items-center justify-center bg-backdrop p-4"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose(true);
       }}
@@ -159,7 +159,7 @@ export function BoardsDrawer({
         aria-label="我的画布"
         {...{ [UI_MODAL_ATTR]: '' }}
         data-spinth-boards-drawer=""
-        className="spinth-glass modal-in flex max-h-[calc(100dvh-8rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border"
+        className="bg-surface border-edge shadow-pop modal-in flex max-h-[calc(100dvh-4rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border text-ink"
       >
         <header className="flex items-center gap-2 border-b border-edge px-3 py-2">
           <h2 className="flex-1 text-sm font-bold text-ink">我的画布</h2>

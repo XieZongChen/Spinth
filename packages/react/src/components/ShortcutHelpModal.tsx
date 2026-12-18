@@ -124,7 +124,7 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
         aria-label="快捷键速查"
         data-spinth-shortcut-modal=""
         {...{ [UI_MODAL_ATTR]: '' }}
-        className="spinth-glass modal-in flex max-h-[calc(100dvh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border p-5 text-ink"
+        className="bg-surface border-edge shadow-pop modal-in flex max-h-[calc(100dvh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border p-5 text-ink"
       >
         <div className="mb-4 flex shrink-0 items-center justify-between gap-4">
           <div>

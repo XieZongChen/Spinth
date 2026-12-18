@@ -29,6 +29,10 @@ describe('快捷键速查', () => {
     expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(dialog!.getAttribute('aria-modal')).toBe('true');
     expect(dialog!.hasAttribute(UI_MODAL_ATTR)).toBe(true);
+    expect(dialog!.className).toContain('bg-surface');
+    expect(dialog!.className).toContain('border-edge');
+    expect(dialog!.className).toContain('shadow-pop');
+    expect(dialog!.className).not.toContain('spinth-glass');
     expect(dialog!.textContent).toContain('撤销');
     expect(dialog!.textContent).toContain('图表库');
     expect(dialog!.textContent).toContain('快捷键速查');

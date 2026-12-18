@@ -159,7 +159,7 @@ export function ContextMenuPanel({
     {
       label: '置顶',
       icon: 'bring-front',
-      hint: '⌘⌥]',
+      hint: '⌥⌘]',
       disabled: options.allLocked,
       action: () => {
         spinthCommands.bringToFront();
@@ -168,7 +168,7 @@ export function ContextMenuPanel({
     {
       label: '置底',
       icon: 'send-back',
-      hint: '⌘⌥[',
+      hint: '⌥⌘[',
       disabled: options.allLocked,
       action: () => {
         spinthCommands.sendToBack();
