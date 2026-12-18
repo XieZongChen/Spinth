@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { CursorMode } from '@spinth/core';
-import { announcementFor, type IAnnouncementSnapshot } from './announcement';
+import {
+  announce,
+  announcementFor,
+  subscribeAnnouncements,
+  type IAnnouncementSnapshot,
+} from './announcement';
 
 /** 差分矩阵（docs/05-ui-and-platform/typography-and-a11y.md 跃迁表 + 优先级 + 静默面） */
 const snap = (over: Partial<IAnnouncementSnapshot>): IAnnouncementSnapshot => ({
@@ -99,5 +104,18 @@ describe('announcementFor 差分矩阵', () => {
     expect(announcementFor(snap({}), snap({}))).toBeNull();
     // modelCount 单独变化（建件）不播——选中播报已覆盖用户可感知面
     expect(announcementFor(snap({}), snap({ modelCount: 5 }))).toBeNull();
+  });
+});
+
+describe('announce 命令式播报通道', () => {
+  it('订阅收到 trim 文案，退订后不再收到，空文案忽略', () => {
+    const heard: string[] = [];
+    const off = subscribeAnnouncements((text) => heard.push(text));
+    announce('  已复制样式  ');
+    announce('   ');
+    expect(heard).toEqual(['已复制样式']);
+    off();
+    announce('已复制样式');
+    expect(heard).toEqual(['已复制样式']);
   });
 });

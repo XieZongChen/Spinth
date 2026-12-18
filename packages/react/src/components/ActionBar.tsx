@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { useRovingFocus } from '../a11y/useRovingFocus';
+import { announce } from '../a11y/announcement';
 import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -107,13 +108,22 @@ const ALIGN_ACTIONS: Record<string, () => void> = {
 };
 
 /** 纯动作按钮（kind 'action'）：点击即执行、无状态无面板；disabled 出禁用态（tooltip 仍可达——wrapper span 承接 hover） */
-function ActionControl({ item }: { item: IActionBarSchema['items'][number] }) {
+function ActionControl({
+  item,
+  copiedStyle = false,
+  onCopied,
+}: {
+  item: IActionBarSchema['items'][number];
+  copiedStyle?: boolean;
+  onCopied?: () => void;
+}) {
   // 对齐族走本地命令表；其余语义动作（如时序图「添加并行生命线」「生成返回消息」）
   // 统一经 updateSelectedStyle 通道由 core styleCommands 分流
   const run =
     ALIGN_ACTIONS[item.id] ?? (() => spinthCommands.updateSelectedStyle({ [item.id]: true }));
+  const copied = copiedStyle && item.id === 'copyStyle';
   return (
-    <Tooltip label={item.label}>
+    <Tooltip label={copied ? '已复制样式' : item.label}>
       <button
         type="button"
         aria-label={item.label}
@@ -121,10 +131,17 @@ function ActionControl({ item }: { item: IActionBarSchema['items'][number] }) {
         disabled={item.disabled === true}
         data-actionbar-item=""
         tabIndex={-1}
-        onClick={() => run?.()}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+        onClick={() => {
+          run?.();
+          if (item.id === 'copyStyle') onCopied?.();
+        }}
+        className={`flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+          copied
+            ? 'bg-accent-soft text-accent-ink'
+            : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
+        }`}
       >
-        <Icon name={(item.icon ?? '') as IconName} size={15} strokeWidth={2} />
+        <Icon name={(copied ? 'check' : (item.icon ?? '')) as IconName} size={15} strokeWidth={2} />
       </button>
     </Tooltip>
   );
@@ -135,6 +152,8 @@ function renderSchema(
   openPopoverId: string | null,
   setOpenPopoverId: (id: string | null) => void,
   barPlacement: 'above' | 'below',
+  copiedStyle: boolean,
+  onCopyStyle: () => void,
 ): React.ReactNode {
   const pick = (id: string, value: string): void => {
     if (id === 'alignDistribute') {
@@ -163,7 +182,13 @@ function renderSchema(
           />
         )}
         {item.kind === 'toggle' && <ToggleControl item={item} onToggle={toggle} />}
-        {item.kind === 'action' && <ActionControl item={item} />}
+        {item.kind === 'action' && (
+          <ActionControl
+            item={item}
+            copiedStyle={item.id === 'copyStyle' && copiedStyle}
+            onCopied={item.id === 'copyStyle' ? onCopyStyle : undefined}
+          />
+        )}
       </div>,
     );
   });
@@ -174,6 +199,7 @@ export function ActionBar() {
   const actionBar = useSpinthStore((s) => s.actionBar);
   const editable = useSpinthStore((s) => s.editable); // 只读态整条不渲染（docs/02-data-and-storage/multi-tab-and-readonly.md）
   const richFormatState = useSpinthStore((s) => s.richFormatState);
+  const selectedIds = useSpinthStore((s) => s.selectedIds);
   const { schema, bounds } = actionBar;
 
   // popover 互斥单源：开合状态只在 ActionBar 层持有一份（Toolbar cursorMode 同款
@@ -191,6 +217,33 @@ export function ActionBar() {
   useEffect(() => {
     if (!editable) setOpenPopoverId(null);
   }, [editable]);
+
+  // 格式刷复制反馈：选区变化即收起；不随 schemaKey（复制成功会新增 pasteStyle 项）清掉
+  const selectionKey = selectedIds.join('\u0000');
+  const [copiedStyle, setCopiedStyle] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    setCopiedStyle(false);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  }, [selectionKey]);
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
+  const onCopyStyle = useCallback((): void => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopiedStyle(true);
+    announce('已复制样式');
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedStyle(false);
+    }, 900);
+  }, []);
 
   // 实测宽度参与居中/钳制计算：栏宽随 schema 内容变化，预估定值会导致
   // 视觉不居中（反馈）。useLayoutEffect 在绘制前完成校正
@@ -316,7 +369,7 @@ export function ActionBar() {
         }
       }}
     >
-      {renderSchema(schema, openPopoverId, setOpenPopoverId, placement)}
+      {renderSchema(schema, openPopoverId, setOpenPopoverId, placement, copiedStyle, onCopyStyle)}
       {!schema.lockedOnly && richFormatState && (
         <>
           <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />

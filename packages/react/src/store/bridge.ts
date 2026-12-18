@@ -74,7 +74,7 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     ),
     sdk.editable$.subscribe((v) => store.setState({ editable: v })),
     sdk.selected$.subscribe((v) => {
-      store.setState({ selectedCount: v.length });
+      store.setState({ selectedCount: v.length, selectedIds: [...v] });
       invalidateSchema();
       syncSchema();
       syncTreeButtons();

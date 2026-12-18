@@ -69,3 +69,21 @@ export function announcementFor(
   }
   return null;
 }
+
+type AnnounceListener = (text: string) => void;
+const announceListeners = new Set<AnnounceListener>();
+
+/** 命令式播报：经全局唯一 Announcer 进入 polite live region（不新建 live region）。 */
+export function announce(text: string): void {
+  const message = text.trim();
+  if (!message) return;
+  for (const listener of announceListeners) listener(message);
+}
+
+/** Announcer 订阅命令式播报；返回退订函数。 */
+export function subscribeAnnouncements(listener: AnnounceListener): () => void {
+  announceListeners.add(listener);
+  return () => {
+    announceListeners.delete(listener);
+  };
+}

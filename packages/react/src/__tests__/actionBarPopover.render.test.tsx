@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActionBar } from '../components/ActionBar';
+import { subscribeAnnouncements } from '../a11y/announcement';
 import { bindBoard, unbindBoard } from '../store/commands';
 import { useSpinthStore, type SpinthUiState } from '../store/spinthStore';
 import type { IActionBarSchema } from '@spinth/core';
@@ -512,5 +513,61 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     fire(confirm, 'click');
     expect(host.querySelectorAll('[data-spinth-popover-panel]')).toHaveLength(0);
     expect(updateSelectedStyle).toHaveBeenLastCalledWith({ color: '#ff5500' });
+  });
+
+  it('复制样式轻反馈：图标/高亮/播报 900ms 自动复位，选区变化提前清理', async () => {
+    const copyStyleFromSelected = vi.fn(() => true);
+    bindBoard({ copyStyleFromSelected } as unknown as Parameters<typeof bindBoard>[0]);
+    const heard: string[] = [];
+    const off = subscribeAnnouncements((text) => heard.push(text));
+    const copySchema: IActionBarSchema = {
+      type: 'SHAPE',
+      items: [
+        { id: 'copyStyle', kind: 'action', label: '复制样式', icon: 'pipette', group: 'action' },
+      ],
+    };
+    setState({
+      editable: true,
+      actionBar: { schema: copySchema, bounds },
+      richFormatState: null,
+      selectedIds: ['w1'],
+    });
+    render(<ActionBar />);
+    const copyButton = (): HTMLButtonElement =>
+      host.querySelector<HTMLButtonElement>('button[aria-label="复制样式"]')!;
+    const beforeIcon = copyButton().innerHTML;
+    fire(copyButton(), 'click');
+    expect(copyStyleFromSelected).toHaveBeenCalledTimes(1);
+    expect(heard).toContain('已复制样式');
+    expect(copyButton().className).toContain('bg-accent-soft');
+    expect(copyButton().className).toContain('text-accent-ink');
+    expect(copyButton().innerHTML).not.toBe(beforeIcon);
+
+    // 复制成功新增 pasteStyle 项会令 schemaKey 变，但选区未变——反馈不能被它清掉
+    setState({
+      actionBar: {
+        schema: {
+          ...copySchema,
+          items: [
+            ...copySchema.items,
+            { id: 'pasteStyle', kind: 'action', label: '粘贴样式', icon: 'paintbrush' },
+          ],
+        },
+        bounds,
+      },
+    });
+    expect(copyButton().className).toContain('bg-accent-soft');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 950));
+    });
+    expect(copyButton().className).not.toContain('bg-accent-soft');
+    expect(copyButton().innerHTML).toBe(beforeIcon);
+
+    fire(copyButton(), 'click');
+    expect(copyButton().className).toContain('bg-accent-soft');
+    act(() => useSpinthStore.setState({ selectedIds: ['w2'] }));
+    expect(copyButton().className).not.toContain('bg-accent-soft');
+    off();
+    setState({ selectedIds: [] });
   });
 });

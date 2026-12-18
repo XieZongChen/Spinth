@@ -39,6 +39,8 @@ export interface SpinthUiState {
   editable: boolean;
 
   selectedCount: number;
+  /** 当前选区 id 列表（ActionBar 轻反馈等需要识别“选区是否变化”的消费方） */
+  selectedIds: string[];
   canUndo: boolean;
   canRedo: boolean;
   contextMenu: {
@@ -85,6 +87,7 @@ export const useSpinthStore = create<SpinthUiState>(() => ({
   vpBounds: null,
   editable: true,
   selectedCount: 0,
+  selectedIds: [],
   canUndo: false,
   canRedo: false,
   contextMenu: {
