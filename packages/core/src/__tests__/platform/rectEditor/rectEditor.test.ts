@@ -281,6 +281,23 @@ describe('RectEditor 缩放编排（docs/06-engineering/testing-and-visual.md �
     h.selected$.next([]);
     expect(h.svc.__editorFrame).toBeNull();
   });
+
+  it('拖回原尺寸松手仍发 resizeMove$（isResizing 已复位）', () => {
+    const h = makeHarness();
+    h.selected$.next(['w1']);
+    (
+      h.svc as unknown as { vm: { onHandleDown: (d: string, x: number, y: number) => void } }
+    ).vm.onHandleDown('se', 150, 150);
+    h.fireMove(180, 170);
+    h.fireMove(150, 150);
+    const observed: boolean[] = [];
+    const sub = h.svc.resizeMove$.subscribe(() => observed.push(h.svc.isResizing));
+    h.fireUp();
+    sub.unsubscribe();
+    expect(observed.length).toBeGreaterThan(0);
+    expect(observed.at(-1)).toBe(false);
+    expect(h.vmStub.commitResize).toHaveBeenCalled();
+  });
 });
 
 describe('RectEditor 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）', () => {
@@ -308,6 +325,23 @@ describe('RectEditor 旋转手势（docs/03-render-and-interaction/selection-and
     const theta = (t.vmStub.commitRotate as unknown as { mock: { calls: Array<[number]> } }).mock
       .calls[0]![0];
     expect(theta).toBeCloseTo(Math.PI / 2, 6);
+  });
+
+  it('旋转拖回起点松手仍 emitRotatePreview（isRotating 已复位）', () => {
+    const t = h();
+    t.selected$.next(['w1']);
+    startRotateAt(t.svc, 125, 65);
+    t.fireMove(185, 125);
+    t.fireMove(125, 65);
+    let seen: boolean | null = null;
+    let calls = 0;
+    t.svc.onRotatePreview = () => {
+      calls += 1;
+      seen = t.svc.isRotating;
+    };
+    t.fireUp();
+    expect(calls).toBe(1);
+    expect(seen).toBe(false);
   });
 
   it('旋转预览：selectionFrame 使用旋转后的轴对齐包围盒跟随', () => {

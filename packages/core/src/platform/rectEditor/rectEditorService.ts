@@ -343,6 +343,8 @@ export class RectEditorService extends Disposable {
     }
     this.resize = null;
     this.history.stopCapturing();
+    // 零位移松手没有 Yjs 写入；仍需通知跟随层按 isResizing 复位恢复 Quick-Add
+    this.resizeMove$.next();
     this.reposition();
   };
 

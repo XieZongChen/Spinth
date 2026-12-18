@@ -127,6 +127,8 @@ export class RectEditorRotate {
     this.host.hideAngleBadge();
     this.state = null;
     this.history.stopCapturing();
+    // 回 0° 松手没有 Yjs 写入；通知跟随层按 isRotating 复位恢复 Quick-Add
+    this.host.emitRotatePreview();
     this.host.reposition();
   };
 
