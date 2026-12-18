@@ -300,7 +300,13 @@ export function slicePathExcludingRect(pts: IPt[], rect: IRect): IPt[][] {
     const { t0, t1 } = clip;
     const at = (t: number): IPt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
     if (t0 > 1e-6) {
-      cur.push(at(0), at(t0));
+      // 前一段未裁切时 cur 尾已是 a（拐点），再 push at(0) 会生成重复点，
+      // strokeRounded 以零长邻段算半径会把前面拐角打直。
+      if (cur.length === 0) cur.push(at(0));
+      cur.push(at(t0));
+      flush();
+    } else {
+      // 从拐点处直接进入矩形：先收好此前累积的可见段，再重开矩形后的 f 段
       flush();
     }
     if (t1 < 1 - 1e-6) {

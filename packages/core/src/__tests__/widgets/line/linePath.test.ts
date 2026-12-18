@@ -5,6 +5,7 @@ import {
   slicePathExcludingRect,
   slicePathByDash,
   effectivePath,
+  ELBOW_RADIUS,
   insetEnds,
   curveControlPoints,
   flattenCurve,
@@ -66,6 +67,59 @@ describe('镂空与虚线切分', () => {
       { x: 0, y: -10, width: 100, height: 20 },
     );
     expect(pieces).toHaveLength(0);
+  });
+  it('镂空压第二段中段：保留前置拐角且不产生重合顶点', () => {
+    const pts: IPt[] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 200 },
+      { x: 200, y: 200 },
+    ];
+    const pieces = slicePathExcludingRect(pts, { x: 90, y: 80, width: 20, height: 40 });
+    expect(pieces).toEqual([
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 80 },
+      ],
+      [
+        { x: 100, y: 120 },
+        { x: 100, y: 200 },
+        { x: 200, y: 200 },
+      ],
+    ]);
+    const first = pieces[0]!;
+    expect(first).toHaveLength(3);
+    for (let i = 1; i < first.length; i++) {
+      expect(
+        Math.hypot(first[i]!.x - first[i - 1]!.x, first[i]!.y - first[i - 1]!.y),
+      ).toBeGreaterThan(0);
+    }
+    const prevLen = Math.hypot(first[1]!.x - first[0]!.x, first[1]!.y - first[0]!.y);
+    const nextLen = Math.hypot(first[2]!.x - first[1]!.x, first[2]!.y - first[1]!.y);
+    expect(Math.min(ELBOW_RADIUS, prevLen / 2, nextLen / 2)).toBe(ELBOW_RADIUS);
+  });
+  it('拐点落在矩形边界且 t0===0、t1<1：先收前段，返回两段完整可见折线', () => {
+    const pieces = slicePathExcludingRect(
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 200 },
+        { x: 200, y: 200 },
+      ],
+      { x: 100, y: 0, width: 50, height: 50 },
+    );
+    expect(pieces).toEqual([
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+      ],
+      [
+        { x: 100, y: 50 },
+        { x: 100, y: 200 },
+        { x: 200, y: 200 },
+      ],
+    ]);
   });
   it('slicePathByDash：周期与总长守恒', () => {
     const pieces = slicePathByDash(
