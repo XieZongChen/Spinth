@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CanvasTitle } from '../CanvasTitle';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -27,7 +27,7 @@ function input(): HTMLInputElement {
 }
 
 describe('CanvasTitle 行内编辑', () => {
-  it('保存到 localStorage，空串回落 docId', () => {
+  it('保存到 localStorage，空串回落 docId', async () => {
     act(() => root.render(<CanvasTitle docId="doc-1" editable />));
     act(() => host.querySelector<HTMLButtonElement>('button')!.click());
     const el = input();
@@ -41,7 +41,8 @@ describe('CanvasTitle 行内编辑', () => {
     });
     expect(localStorage.getItem('spinth:title:doc-1')).toBe('我的画布');
     expect(host.textContent).toContain('我的画布');
-    expect(document.activeElement).toBe(host.querySelector('button'));
+    expect(host.querySelector('input')).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector('button')));
 
     act(() => host.querySelector<HTMLButtonElement>('button')!.click());
     const el2 = input();
@@ -57,7 +58,7 @@ describe('CanvasTitle 行内编辑', () => {
     expect(host.textContent).toContain('doc-1');
   });
 
-  it('Escape 取消草稿并回焦按钮；只读不可编辑', () => {
+  it('Escape 取消草稿并回焦按钮；只读不可编辑', async () => {
     act(() => root.render(<CanvasTitle docId="doc-2" editable />));
     act(() => host.querySelector<HTMLButtonElement>('button')!.click());
     const el = input();
@@ -71,7 +72,7 @@ describe('CanvasTitle 行内编辑', () => {
     });
     expect(host.querySelector('input')).toBeNull();
     expect(host.textContent).toContain('doc-2');
-    expect(document.activeElement).toBe(host.querySelector('button'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector('button')));
 
     act(() => root.render(<CanvasTitle docId="doc-2" editable={false} />));
     expect(host.querySelector('button')).toBeNull();
@@ -91,5 +92,18 @@ describe('CanvasTitle 行内编辑', () => {
     expect(localStorage.getItem('spinth:title:doc-3')).toBe('失焦保存');
     expect(host.querySelector('input')).toBeNull();
     expect(host.querySelector('button')?.textContent).toContain('失焦保存');
+  });
+
+  it('默认 docId 进入编辑不清空，且最小编辑宽度为 6rem', async () => {
+    act(() => root.render(<CanvasTitle docId="doc-4" editable />));
+    act(() => host.querySelector<HTMLButtonElement>('button')!.click());
+    const el = input();
+    expect(el.value).toBe('doc-4');
+    expect(el.style.width).toBe('96px');
+    act(() => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(host.querySelector('input')).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector('button')));
   });
 });

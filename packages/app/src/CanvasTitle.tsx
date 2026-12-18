@@ -34,7 +34,8 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
     // 按钮在编辑期未挂载：等退出编辑提交后再回焦。
     if (refocusButtonRef.current) {
       refocusButtonRef.current = false;
-      buttonRef.current?.focus();
+      const raf = requestAnimationFrame(() => buttonRef.current?.focus());
+      return () => cancelAnimationFrame(raf);
     }
   }, [editing]);
 
@@ -47,10 +48,10 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
   const start = (): void => {
     if (!editable) return;
     const w = buttonRef.current?.getBoundingClientRect().width ?? 0;
-    setEditWidth(Math.max(88, Math.ceil(w)));
+    setEditWidth(Math.max(96, Math.ceil(w)));
     cancelledRef.current = false;
     refocusButtonRef.current = false;
-    setDraft(title === docId ? '' : title);
+    setDraft(title);
     setEditing(true);
   };
 
@@ -91,6 +92,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
+          e.stopPropagation();
           refocusButtonRef.current = true;
           save();
         } else if (e.key === 'Escape') {
@@ -100,7 +102,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
         }
       }}
       style={editWidth ? { width: editWidth } : undefined}
-      className="h-7 min-w-[5.5rem] max-w-[16rem] rounded-lg border border-accent-fill bg-surface px-2.5 text-xs font-bold text-ink outline-none"
+      className="h-7 min-w-[6rem] max-w-[16rem] rounded-lg border border-accent-fill bg-surface px-2.5 text-xs font-bold text-ink outline-none"
     />
   ) : (
     <Tooltip label={title === docId ? '点击重命名画布' : `${title}（点击重命名）`}>
@@ -110,7 +112,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
         data-spinth-doc-id=""
         aria-label="编辑画布标题"
         onClick={start}
-        className="group inline-flex h-7 min-w-0 max-w-[16rem] items-center gap-1.5 rounded-lg bg-surface-hover px-2.5 text-xs font-bold text-ink-3 transition-colors hover:text-ink"
+        className="group inline-flex h-7 min-w-[6rem] max-w-[16rem] items-center gap-1.5 rounded-lg bg-surface-hover px-2.5 text-xs font-bold text-ink-3 transition-colors hover:text-ink"
       >
         <span className="truncate">{title}</span>
         <Icon
