@@ -115,7 +115,7 @@ export function App() {
     >
       <h1 className="sr-only">spinth 白板</h1>
       <Announcer />
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3">
         <div
           data-spinth-island="top-left"
           className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl border px-2.5 py-1.5"

@@ -24,8 +24,9 @@ afterEach(() => {
 describe('快捷键速查', () => {
   it('消费 DEFAULT_SHORTCUTS、挂 UI 模态标记并含 D / ?', () => {
     act(() => root.render(<ShortcutHelpModal onClose={() => {}} />));
-    const dialog = host.querySelector<HTMLElement>('[role="dialog"]');
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]');
     expect(dialog).not.toBeNull();
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(dialog!.getAttribute('aria-modal')).toBe('true');
     expect(dialog!.hasAttribute(UI_MODAL_ATTR)).toBe(true);
     expect(dialog!.textContent).toContain('撤销');

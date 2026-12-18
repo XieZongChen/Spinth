@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { DEFAULT_SHORTCUTS, type IShortcutDef } from '@spinth/core';
 import { useDismissible } from '../a11y/useDismissible';
 import { useFocusTrap } from '../a11y/useFocusTrap';
@@ -106,7 +107,7 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const groups = groupsOf([...visibleShortcuts(), ...UI_SHORTCUTS]);
-  return (
+  return createPortal(
     <div
       className="backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
       onPointerDown={(e) => {
@@ -120,9 +121,9 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
         aria-label="快捷键速查"
         data-spinth-shortcut-modal=""
         {...{ [UI_MODAL_ATTR]: '' }}
-        className="spinth-glass modal-in max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border p-5 text-ink"
+        className="spinth-glass modal-in flex max-h-[calc(100dvh-4rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border p-5 text-ink"
       >
-        <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="mb-4 flex shrink-0 items-center justify-between gap-4">
           <div>
             <h2 className="text-md font-extrabold">快捷键速查</h2>
             <p className="mt-1 text-xs text-ink-3">画布聚焦时生效；输入框内不触发。</p>
@@ -137,26 +138,29 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
             <Icon name="close" size={16} />
           </button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {groups.map((g) => (
-            <section key={g.title} aria-label={g.title}>
-              <h3 className="mb-2 text-xs font-bold text-ink-2">{g.title}</h3>
-              <dl className="space-y-1.5">
-                {g.items.map((d) => (
-                  <div key={d.id} className="flex items-center justify-between gap-3">
-                    <dt className="text-xs text-ink-2">{d.description}</dt>
-                    <dd>
-                      <kbd className="rounded-md border border-edge bg-surface-hover px-1.5 py-0.5 font-ui text-3xs font-bold text-ink-3">
-                        {formatKeys(d.keys)}
-                      </kbd>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {groups.map((g) => (
+              <section key={g.title} aria-label={g.title}>
+                <h3 className="mb-2 text-xs font-bold text-ink-2">{g.title}</h3>
+                <dl className="space-y-1.5">
+                  {g.items.map((d) => (
+                    <div key={d.id} className="flex items-center justify-between gap-3">
+                      <dt className="text-xs text-ink-2">{d.description}</dt>
+                      <dd>
+                        <kbd className="rounded-md border border-edge bg-surface-hover px-1.5 py-0.5 font-ui text-3xs font-bold text-ink-3">
+                          {formatKeys(d.keys)}
+                        </kbd>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
