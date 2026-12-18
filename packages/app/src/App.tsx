@@ -20,7 +20,6 @@ import { initTheme, toggleTheme, THEME_CHANGE_EVENT, type Theme } from './theme'
 
 import { useTabRole } from './tabSession';
 import { publicAsset } from './siteBase';
-import { touchBoard } from './boardRegistry';
 
 const BoardsDrawer = lazy(() =>
   import('./BoardsDrawer').then((m) => ({ default: m.BoardsDrawer })),
@@ -36,6 +35,8 @@ const ReadOnlyNotice = lazy(() =>
   import('./ReadOnlyNotice').then((m) => ({ default: m.ReadOnlyNotice })),
 );
 const CanvasTitle = lazy(() => import('./CanvasTitle').then((m) => ({ default: m.CanvasTitle })));
+const loadUpdateNotice = () => import('./UpdateNotice');
+const UpdateNotice = lazy(loadUpdateNotice);
 
 /** 品牌图标（packages/app/public/spinth-mark.png）——悬浮岛/加载态共用；
  *  mark 已裁掉原图透明留白；favicon 用同源 32px 派生图（index.html） */
@@ -65,6 +66,9 @@ export function App() {
   const initError = useSpinthStore((s) => s.initError);
   const editable = useSpinthStore((s) => s.editable);
   const modelCount = useSpinthStore((s) => s.modelCount);
+  const persistState = useSpinthStore((s) => s.persistState);
+  const [availableBuildId, setAvailableBuildId] = useState<string | null>(null);
+  const [dismissedBuildId, setDismissedBuildId] = useState<string | null>(null);
 
   // 本地文档路由：?doc=xxx 选择文档；默认 docId 随机并稳定在 sessionStorage。
   const params = new URLSearchParams(window.location.search);
@@ -89,8 +93,29 @@ export function App() {
   const handleBoardReady = () => setBoardReady(true);
 
   useEffect(() => {
-    touchBoard(docId);
+    // boardRegistry 同时被懒加载抽屉/标题共享；移出首屏静态依赖以守住 bundle 预算
+    void import('./boardRegistry').then((m) => m.touchBoard(docId)).catch(() => {});
   }, [docId]);
+
+  useEffect(() => {
+    if (import.meta.env.DEV) return;
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    void loadUpdateNotice()
+      .then(({ startVersionWatcher }) => {
+        if (cancelled) return;
+        stop = startVersionWatcher({
+          currentBuildId: __SPINTH_BUILD_ID__,
+          url: publicAsset('version.json'),
+          onUpdate: setAvailableBuildId,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, []);
 
   /** 当前画布删除前释放 Board：等 React 卸载 cleanup 关闭 IDB 连接（双 rAF 覆盖提交帧）。 */
   const releaseCurrentBoard = async (): Promise<void> => {
@@ -241,6 +266,15 @@ export function App() {
           )
         )}
       </main>
+      {availableBuildId && availableBuildId !== dismissedBuildId && (
+        <Suspense fallback={null}>
+          <UpdateNotice
+            remoteBuildId={availableBuildId}
+            persistState={persistState}
+            onDismiss={setDismissedBuildId}
+          />
+        </Suspense>
+      )}
       {boardsOpen && (
         <Suspense fallback={null}>
           <BoardsDrawer
