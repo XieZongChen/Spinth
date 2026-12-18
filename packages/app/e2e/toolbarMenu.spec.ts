@@ -323,10 +323,12 @@ test('eraser 常驻二级菜单：大小档直设 + 圆指示即刻跟随 + 方�
         ).__spinthDebug.__debug.defaultToolOptions['eraser']?.['size'],
     );
 
-  // 1. 'e' 激活 → 面板现身（圆点梯度五档；10px 不在档位表 → 无选中态，符合语义）
+  // 1. 'e' 激活 → 面板现身（圆点梯度五档；默认 16px 命中第二档，有初始选中态）
   await page.keyboard.press('e');
   await expect(flyout).toBeVisible();
   await expect(flyout.locator('button[role="menuitemradio"]')).toHaveCount(5);
+  await expect(flyout.locator('button[aria-label="16px"]')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(aggRadius).toBe('16');
   // 单排布局守卫（≤8 项走 flex 单行）：塌缩回归时五项竖排高 180+
   const eh = await flyout.evaluate((el) => el.offsetHeight);
   expect(eh).toBeLessThanOrEqual(60);

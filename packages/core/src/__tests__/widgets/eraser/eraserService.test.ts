@@ -63,7 +63,7 @@ function makeHarness(
     {
       registerGlobalEventListener: (_m: string, h: typeof handlers) => Object.assign(handlers, h),
       optionLayer: { addChild: () => {}, removeChild: () => {} },
-      vpScale$: new BehaviorSubject(1), // 半径换算 r = 10px / 1 = 10 世界单位
+      vpScale$: new BehaviorSubject(1), // 半径换算 r = 16px / 1 = 16 世界单位
       cursorMode$: new BehaviorSubject('eraser'),
       clientToWorld: (x: number, y: number) => ({ x, y }),
     } as never,
@@ -80,7 +80,7 @@ function makeHarness(
 
 describe('eraserService 落库三分支（一次扫掠一个事务）', () => {
   it('全擦：短笔画整段入胶囊 → removeByIds（单事务）', () => {
-    // 笔画 [[45,0],[55,0]] 全部距点击 (50,0) ≤ 5 < r=10
+    // 笔画 [[45,0],[55,0]] 全部距点击 (50,0) ≤ 5 < r=16
     const h = makeHarness([
       {
         id: 'p1',
@@ -108,14 +108,14 @@ describe('eraserService 落库三分支（一次扫掠一个事务）', () => {
         ],
       },
     ]);
-    h.handlers.onPointerDown!(h.at(0, 0)); // 单点圆 r=10 从头部擦
+    h.handlers.onPointerDown!(h.at(0, 0)); // 单点圆 r=16 从头部擦
     h.handlers.onPointerUp!();
     expect(h.removed).toHaveLength(0);
     expect(h.added).toHaveLength(0);
     const m = h.model('p1');
     expect(m.update).toHaveBeenCalledTimes(1);
     const pts = (m._calls[0] as { points: Array<[number, number]> }).points;
-    expect(pts[0]![0]).toBeCloseTo(10, 3); // 切割边界 = 精确交点（距圆心 r 处）
+    expect(pts[0]![0]).toBeCloseTo(16, 3); // 切割边界 = 精确交点（距圆心 r 处）
     expect(pts.at(-1)).toEqual([100, 0]);
     expect(h.history.stopCapturing).toHaveBeenCalledTimes(1);
   });
@@ -130,17 +130,17 @@ describe('eraserService 落库三分支（一次扫掠一个事务）', () => {
         ],
       },
     ]);
-    h.handlers.onPointerDown!(h.at(50, 0)); // 圆心居中 → [40,60] 被切走 → 两段
+    h.handlers.onPointerDown!(h.at(50, 0)); // 圆心居中 → [34,66] 被切走 → 两段
     h.handlers.onPointerUp!();
     const m = h.model('p1');
     expect(m.update).toHaveBeenCalledTimes(1);
     const first = (m._calls[0] as { points: Array<[number, number]> }).points;
     expect(first[0]).toEqual([0, 0]);
-    expect(first.at(-1)![0]).toBeCloseTo(40, 3);
+    expect(first.at(-1)![0]).toBeCloseTo(34, 3);
     expect(h.added).toHaveLength(1);
     expect(h.added[0]).toMatchObject({ type: 'PEN', color: '#111111', strokeWidth: 3 });
     const newPts = (h.added[0] as { points: Array<[number, number]> }).points;
-    expect(newPts[0]![0]).toBeCloseTo(60, 3);
+    expect(newPts[0]![0]).toBeCloseTo(66, 3);
     expect(newPts.at(-1)).toEqual([100, 0]);
     expect(h.removed).toHaveLength(0);
   });

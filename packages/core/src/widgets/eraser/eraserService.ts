@@ -15,7 +15,7 @@ import { isWidgetLocked } from '../../platform/selector/lockOps';
 /** 橡皮半径（屏幕像素，÷ vpScale 换算世界坐标——缩放下手感一致，通用口径）；
  *  方括号 [ ] 步进调整（参考同款，步进 4 见 keyboardService 分发处），
  *  MIN/MAX 钳制 */
-export const ERASER_RADIUS_DEFAULT_PX = 10;
+export const ERASER_RADIUS_DEFAULT_PX = 16;
 export const ERASER_RADIUS_MIN_PX = 4;
 export const ERASER_RADIUS_MAX_PX = 40;
 /** 大小五档（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单（圆点梯度图标，图标名
