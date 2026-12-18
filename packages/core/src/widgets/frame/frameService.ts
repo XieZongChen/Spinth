@@ -55,7 +55,15 @@ type FrameWidgetSnapshot = {
  */
 export class FrameService extends DragCreateServiceBase implements IFrameLookup {
   protected readonly scope = 'frame' as const;
-  protected readonly defaultSize = FRAME_DEFAULT_SIZE;
+  /** 当前创建预设可声明单击默认尺寸（BPMN 池）；拖拽几何始终来自指针，不读此值 */
+  protected override get defaultSize(): { width: number; height: number } {
+    const preset = this.createPreset as
+      | (((...args: never[]) => Partial<FrameData>) & {
+          defaultCreateSize?: { width: number; height: number };
+        })
+      | null;
+    return preset?.defaultCreateSize ?? FRAME_DEFAULT_SIZE;
+  }
   protected override readonly minDraftSize = FRAME_MIN_SIZE;
 
   /** 基类 history/selector 是 private——本类命令路径要直用，显式持引用 */

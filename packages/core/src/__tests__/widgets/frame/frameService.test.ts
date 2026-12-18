@@ -2,6 +2,12 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { FrameService } from '../../../widgets/frame/frameService';
 import { FRAME_DEFAULT_SIZE } from '../../../widgets/frame/frameGeometry';
+import {
+  BPMN_POOL_DEFAULT_SIZE,
+  BPMN_POOL_LANES_DEFAULT_SIZE,
+  BPMN_POOL_LANES_PRESET,
+  BPMN_POOL_PRESET,
+} from '../../../widgets/bpmn/bpmnOptions';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -193,6 +199,54 @@ describe('FrameService 创建工具（§4.1）', () => {
     create(10, 10, 320, 220);
     expect('title' in added[2]!).toBe(false);
     expect('fill' in added[2]!).toBe(false);
+  });
+
+  it('BPMN 池预设：单击用预设默认尺寸；拖拽 420×260 不被预设覆盖', () => {
+    const make = (preset: typeof BPMN_POOL_PRESET | typeof BPMN_POOL_LANES_PRESET) => {
+      const added: Array<Record<string, unknown>> = [];
+      const viewport = { vpScale$: { value: 1 }, setCursorMode: vi.fn() };
+      const selector = { setSelected: vi.fn() };
+      const engine = {
+        add: (w: Record<string, unknown>) => {
+          added.push(w);
+          return { id: String(w.id) };
+        },
+        genInitialOrder: () => 'a0',
+      };
+      const svc = new FrameService(
+        viewport as never,
+        engine as never,
+        { getAllVms: () => [] } as never,
+        selector as never,
+        { stopCapturing: vi.fn() } as never,
+        null,
+      );
+      svc.createPreset = preset;
+      const world = (x: number, y: number) => ({ world: { x, y, clone: () => ({ x, y }) } });
+      return { svc, added, viewport, selector, world };
+    };
+
+    const click = make(BPMN_POOL_LANES_PRESET);
+    click.svc.handlers.onPointerDown?.(click.world(300, 300) as never);
+    click.svc.handlers.onPointerUp?.(undefined as never);
+    expect(click.added[0]).toMatchObject({
+      width: BPMN_POOL_LANES_DEFAULT_SIZE.width,
+      height: BPMN_POOL_LANES_DEFAULT_SIZE.height,
+    });
+
+    const drag = make(BPMN_POOL_LANES_PRESET);
+    drag.svc.handlers.onPointerDown?.(drag.world(100, 100) as never);
+    drag.svc.handlers.onPointerMove?.(drag.world(520, 360) as never);
+    drag.svc.handlers.onPointerUp?.(undefined as never);
+    expect(drag.added[0]).toMatchObject({ x: 100, y: 100, width: 420, height: 260 });
+
+    const single = make(BPMN_POOL_PRESET);
+    single.svc.handlers.onPointerDown?.(single.world(300, 300) as never);
+    single.svc.handlers.onPointerUp?.(undefined as never);
+    expect(single.added[0]).toMatchObject({
+      width: BPMN_POOL_DEFAULT_SIZE.width,
+      height: BPMN_POOL_DEFAULT_SIZE.height,
+    });
   });
 
   it('预设置底（docs/04-widgets-and-diagrams/sequence-diagram.md）：有预设的 FRAME 创建即取「置底」键——在最底层；无预设的容器仍取 genInitialOrder', () => {

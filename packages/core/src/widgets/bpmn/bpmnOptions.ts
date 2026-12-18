@@ -90,19 +90,27 @@ export function isBpmnEndEvent(symbol: string | undefined): boolean {
 
 export const BPMN_TASK_DEFAULT_SIZE = { width: 140, height: 72 } as const;
 export const BPMN_TASK_MIN_SIZE = { width: 80, height: 48 } as const;
+export const BPMN_POOL_DEFAULT_SIZE = { width: 560, height: 220 } as const;
+export const BPMN_POOL_LANES_DEFAULT_SIZE = { width: 600, height: 320 } as const;
 
-export const BPMN_POOL_PRESET = (): Partial<FrameData> => ({
-  title: '池',
-  headerSide: 'left',
-  fill: 'solid',
-  color: '#ffffff',
-  borderColor: '#64748b',
-});
+export const BPMN_POOL_PRESET = Object.assign(
+  (): Partial<FrameData> => ({
+    title: '池',
+    headerSide: 'left',
+    fill: 'solid',
+    color: '#ffffff',
+    borderColor: '#64748b',
+  }),
+  { defaultCreateSize: BPMN_POOL_DEFAULT_SIZE },
+);
 
-export const BPMN_POOL_LANES_PRESET = (): Partial<FrameData> => ({
-  ...BPMN_POOL_PRESET(),
-  lanes: ['泳道 1', '泳道 2'],
-});
+export const BPMN_POOL_LANES_PRESET = Object.assign(
+  (): Partial<FrameData> => ({
+    ...BPMN_POOL_PRESET(),
+    lanes: ['泳道 1', '泳道 2'],
+  }),
+  { defaultCreateSize: BPMN_POOL_LANES_DEFAULT_SIZE },
+);
 
 /** 池预设按函数引用归属（BpmnService 只清自己写入的那一个） */
 export const BPMN_POOL_PRESETS: Readonly<Record<BpmnPoolKind, () => Partial<FrameData>>> = {
