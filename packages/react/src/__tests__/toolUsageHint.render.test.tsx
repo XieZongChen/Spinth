@@ -27,8 +27,8 @@ afterEach(() => {
 
 const hintEl = (): HTMLElement | null => host.querySelector<HTMLElement>('[data-spinth-tool-hint]');
 
-describe('ToolUsageHint 胶囊', () => {
-  it('闲置 cursor 不渲染；受限工具激活显示常态指引，普通生命线不显示', () => {
+describe('ToolUsageHint 警示胶囊', () => {
+  it('闲置 cursor 与受限工具激活的常态均不渲染；普通生命线也不渲染', () => {
     act(() => root.render(<ToolUsageHint />));
     expect(hintEl()).toBeNull();
     act(() =>
@@ -37,10 +37,7 @@ describe('ToolUsageHint 胶囊', () => {
         defaultToolOptions: { sequence: { kind: 'activation' } },
       }),
     );
-    expect(hintEl()?.textContent).toBe('激活条：在生命线虚线轴上点击或下拉放置激活条');
-    expect(hintEl()!.className).toContain('bg-surface');
-    expect(hintEl()!.className).toContain('text-ink-2');
-    expect(hintEl()!.className).not.toContain('bg-warning-soft');
+    expect(hintEl()).toBeNull();
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
@@ -50,7 +47,7 @@ describe('ToolUsageHint 胶囊', () => {
     expect(hintEl()).toBeNull();
   });
 
-  it('_hint.payload 触发警示态/announce，2600ms 后恢复；切回 cursor 清除', () => {
+  it('_hint.payload 触发警示态/announce，2600ms 后消失；切回 cursor 清除', () => {
     vi.useFakeTimers();
     const heard: string[] = [];
     const off = subscribeAnnouncements((text) => heard.push(text));
@@ -77,8 +74,7 @@ describe('ToolUsageHint 胶囊', () => {
     expect(heard).toContain('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
 
     act(() => vi.advanceTimersByTime(2600));
-    expect(hintEl()!.textContent).toBe('激活条：在生命线虚线轴上点击或下拉放置激活条');
-    expect(hintEl()!.className).not.toContain('bg-warning-soft');
+    expect(hintEl()).toBeNull();
 
     act(() =>
       useSpinthStore.setState({
@@ -111,7 +107,7 @@ describe('ToolUsageHint 胶囊', () => {
     act(() => root.render(<ToolUsageHint />));
     expect(hintEl()).toBeNull();
     expect(heard).toEqual([]);
-    // 切到受限工具也不会把那条历史 payload 当成新提示重播，只显示常态指引
+    // 切到受限工具也不会把那条历史 payload 当成新提示重播
     act(() =>
       useSpinthStore.setState({
         cursorMode: 'sequence',
@@ -121,7 +117,7 @@ describe('ToolUsageHint 胶囊', () => {
         },
       }),
     );
-    expect(hintEl()?.textContent).toBe('激活条：在生命线虚线轴上点击或下拉放置激活条');
+    expect(hintEl()).toBeNull();
     expect(heard).toEqual([]);
     off();
   });

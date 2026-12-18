@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { announce } from '../a11y/announcement';
 import { useSpinthStore } from '../store/spinthStore';
-import { findActiveToolUsageHint } from './diagramLibraryData';
 
 const WARNING_MS = 2600;
 
@@ -17,7 +16,7 @@ function parseHintPayload(raw: string | undefined): { text: string; at: number }
   }
 }
 
-/** 受限图元使用指引 + 误操作警示（chart library / 顶部胶囊共用 usageHint 事实源）。 */
+/** 受限图元误操作警示：常态使用指引由图表库底栏与卡片 title 承载。 */
 export function ToolUsageHint() {
   const cursorMode = useSpinthStore((s) => s.cursorMode);
   const editable = useSpinthStore((s) => s.editable);
@@ -65,20 +64,14 @@ export function ToolUsageHint() {
     [],
   );
 
-  const usage = editable ? findActiveToolUsageHint(cursorMode, toolOptions) : null;
   const activeWarning = cursorMode === 'cursor' ? null : warning;
-  if (!editable || (!activeWarning && !usage)) return null;
-  const warningMode = activeWarning !== null;
+  if (!editable || activeWarning === null) return null;
   return (
     <div
       data-spinth-tool-hint=""
-      className={`pointer-events-none fixed left-1/2 top-16 z-20 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border px-3 py-1.5 text-xs font-medium shadow-dock ${
-        warningMode
-          ? 'border-warning/40 bg-warning-soft text-warning'
-          : 'border-edge bg-surface text-ink-2'
-      }`}
+      className="pointer-events-none fixed left-1/2 top-16 z-20 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-warning/40 bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning shadow-dock"
     >
-      {warningMode ? activeWarning : `${usage!.label}：${usage!.hint}`}
+      {activeWarning}
     </div>
   );
 }
