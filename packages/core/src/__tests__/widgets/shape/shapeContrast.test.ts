@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../../common/contrast';
 import { setTextTheme } from '../../../platform/textEngine/theme';
 import {
@@ -10,12 +10,20 @@ import { SHAPE_PALETTE, TEXT_COLOR_PALETTE } from '../../../actionBarOptions';
 import {
   LIFELINE_HEAD_BORDER,
   LIFELINE_HEAD_COLOR,
+  lifelineHeadBorder,
+  lifelineHeadFill,
   lifelineLabelColor,
 } from '../../../widgets/sequence/lifelineGeometry';
-import { ACTIVATION_BORDER, ACTIVATION_FILL } from '../../../widgets/sequence/sequenceOps';
+import {
+  ACTIVATION_BORDER,
+  ACTIVATION_DARK_FILL,
+  ACTIVATION_FILL,
+} from '../../../widgets/sequence/sequenceOps';
 import { defaultTextColor } from '../../../platform/textEngine/theme';
 import { STICKY_COLOR_PALETTE, STICKY_TEXT_COLOR } from '../../../widgets/sticky/stickyVm';
 import { MIND_COLORS } from '../../../widgets/tree/kinds/mind/style';
+
+afterEach(() => setTextTheme('light'));
 
 /**
  * 对比度护栏（docs/04-widgets-and-diagrams/flowchart.md）：黑填充（#000000）配默认深字
@@ -128,22 +136,26 @@ describe('容器标题缺省色 vs 带底色（docs/04-widgets-and-diagrams/cont
 });
 
 describe('生命线配色（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
-  it('标签 / 描边色对白头框底 ≥ 4.5:1（写死配色，不随主题）', () => {
+  it('浅色配色逐值保持：白底深框，box / actor 标签均为 #333333', () => {
+    expect(lifelineHeadFill()).toBe(LIFELINE_HEAD_COLOR);
+    expect(lifelineHeadBorder()).toBe(LIFELINE_HEAD_BORDER);
+    expect(lifelineLabelColor(undefined)).toBe(LIFELINE_HEAD_BORDER);
+    expect(lifelineLabelColor('box')).toBe(LIFELINE_HEAD_BORDER);
+    expect(lifelineLabelColor('actor')).toBe(LIFELINE_HEAD_BORDER);
     expect(contrastRatio(LIFELINE_HEAD_BORDER, LIFELINE_HEAD_COLOR)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('actor 标签色 = 主题墨色（没有底框，直接压在画布上）：dark 下对画布底 #1b1b22 ≥ 4.5:1；矩形头标签色不随主题', () => {
-    expect(lifelineLabelColor(undefined)).toBe(LIFELINE_HEAD_BORDER);
+  it('深色配色：暗头底 + 主题浅墨，box / actor 标签与描边同源且高对比', () => {
     setTextTheme('dark');
-    try {
-      expect(lifelineLabelColor('actor')).toBe('#ededf2');
-      expect(contrastRatio(lifelineLabelColor('actor'), '#1b1b22')).toBeGreaterThanOrEqual(4.5);
-      // 常量 #333333 对暗色画布只有约 1.35:1——actor 标签曾写死这个色
-      expect(contrastRatio(LIFELINE_HEAD_BORDER, '#1b1b22')).toBeLessThan(1.5);
-      expect(lifelineLabelColor('box')).toBe(LIFELINE_HEAD_BORDER);
-    } finally {
-      setTextTheme('light');
-    }
+    expect(lifelineHeadFill()).toBe('#26262f');
+    expect(lifelineHeadBorder()).toBe(defaultTextColor());
+    expect(lifelineLabelColor('box')).toBe(defaultTextColor());
+    expect(lifelineLabelColor(undefined)).toBe(defaultTextColor());
+    expect(lifelineLabelColor('actor')).toBe(defaultTextColor());
+    expect(contrastRatio(lifelineLabelColor('box'), lifelineHeadFill())).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(contrastRatio(lifelineHeadBorder(), lifelineHeadFill())).toBeGreaterThanOrEqual(4.5);
   });
 
   it('轴色 = 主题墨色：dark 下对画布底 #1b1b22 ≥ 4.5:1', () => {
@@ -158,7 +170,13 @@ describe('生命线配色（docs/04-widgets-and-diagrams/sequence-diagram.md）'
 });
 
 describe('激活条配色（docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
-  it('描边色对白填充 ≥ 4.5:1（写死配色，绑定与否、明暗主题都相同）', () => {
+  it('浅色描边色对白填充 ≥ 4.5:1', () => {
     expect(contrastRatio(ACTIVATION_BORDER, ACTIVATION_FILL)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('深色暗底配主题浅描边 ≥ 4.5:1', () => {
+    setTextTheme('dark');
+    expect(ACTIVATION_DARK_FILL).toBe('#2f2f3a');
+    expect(contrastRatio(defaultTextColor(), ACTIVATION_DARK_FILL)).toBeGreaterThanOrEqual(4.5);
   });
 });

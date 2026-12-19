@@ -10,14 +10,14 @@ import { axisAnchorPoint, axisAnchorWithInset } from '../line/anchor/lineAxisAnc
 import {
   constrainLifelineResize,
   LIFELINE_ACTOR_STROKE,
-  LIFELINE_HEAD_BORDER,
-  LIFELINE_HEAD_COLOR,
   LIFELINE_LABEL_FONT_SIZE,
   lifelineActorFigure,
   lifelineAxis,
   lifelineAxisDashSegments,
   lifelineAxisHitHalf,
   lifelineAxisOf,
+  lifelineHeadBorder,
+  lifelineHeadFill,
   lifelineHeadHeight,
   lifelineHitTest,
   lifelineHitTestRect,
@@ -28,7 +28,7 @@ import {
 } from './lifelineGeometry';
 
 /**
- * 生命线视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：头区（box = 白底 + 1px 深描边的头框 +
+ * 生命线视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：头区（box = 主题头框 +
  * 居中单行标签；actor = 主题墨色的小人，标签在小人下方）+ 自头区底边到 bbox 底边的
  * 竖直虚线轴（色 = 主题墨色）。
  * 命中 = 头区 ∪ 轴带（§3.3），轴带半宽按屏幕 px 折算（getScale 构造注入，现算不
@@ -127,8 +127,8 @@ export class LifelineVm extends RectWidgetVm<LifelineData & IRect> {
           join: 'round',
         });
       } else {
-        this.g.rect(0, 0, next.width, headH).fill({ color: hexToNum(LIFELINE_HEAD_COLOR) });
-        this.g.setStrokeStyle({ width: 1, color: hexToNum(LIFELINE_HEAD_BORDER) });
+        this.g.rect(0, 0, next.width, headH).fill({ color: hexToNum(lifelineHeadFill()) });
+        this.g.setStrokeStyle({ width: 1, color: hexToNum(lifelineHeadBorder()) });
         this.g.rect(0, 0, next.width, headH).stroke();
       }
     }

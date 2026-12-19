@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
 import { BehaviorSubject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LifelineLabelEditor } from '../../../widgets/sequence/lifelineLabelEditor';
 import type { IEditSessionDescriptor, IEditingService, IPlainEditorStyle } from '../../../types';
 import {
   LIFELINE_HEAD_BORDER,
   LIFELINE_HEAD_COLOR,
+  lifelineHeadFill,
   LIFELINE_LABEL_LINE_HEIGHT,
   LIFELINE_LABEL_MAX_CHARS,
   LIFELINE_LABEL_PAD_X,
 } from '../../../widgets/sequence/lifelineGeometry';
 import { graphemes } from '../../../platform/textEngine/measure';
 import { setTextTheme } from '../../../platform/textEngine/theme';
+
+afterEach(() => setTextTheme('light'));
 
 /** 生命线标签 plain 编辑会话（docs/04-widgets-and-diagrams/sequence-diagram.md）：descriptor 语义、
  *  同值跳过、落库清洗（空白折一 / 截 64 字素）、空标签 keep、Enter 恒提交、
@@ -121,7 +124,7 @@ describe('LifelineLabelEditor（§3.7）', () => {
     expect(h.getDescriptor()!.getRect()).toEqual({ x: 108, y: 102, width: 104, height: 20 });
   });
 
-  it('编辑器底色：矩形头 = 头框白底；actor 头 = 透明（画布上的标签没有底，暗色主题下白块突兀）', () => {
+  it('编辑器底色：浅色矩形头 = 头框白底；actor 头 = 透明', () => {
     const box = makeHarness();
     box.editor.enterLabelEdit('l1');
     expect((box.getDescriptor()!.style as IPlainEditorStyle).background).toBe(LIFELINE_HEAD_COLOR);
@@ -133,21 +136,31 @@ describe('LifelineLabelEditor（§3.7）', () => {
     actor.editor.exitLabelEdit(false);
   });
 
-  it('编辑器字色与画布标签同源：actor 头随主题（dark #ededf2），矩形头恒 #333333', () => {
+  it('编辑器字色与画布标签同源：浅色 #333333，dark 下 box / actor 均 #ededf2', () => {
     const box = makeHarness();
     box.editor.enterLabelEdit('l1');
     expect((box.getDescriptor()!.style as IPlainEditorStyle).color).toBe(LIFELINE_HEAD_BORDER);
     box.editor.exitLabelEdit(false);
+    setTextTheme('dark');
+    box.editor.enterLabelEdit('l1');
+    expect((box.getDescriptor()!.style as IPlainEditorStyle).color).toBe('#ededf2');
+    box.editor.exitLabelEdit(false);
     const actor = makeHarness();
     actor.data.head = 'actor';
+    actor.editor.enterLabelEdit('l1');
+    expect((actor.getDescriptor()!.style as IPlainEditorStyle).color).toBe('#ededf2');
+    actor.editor.exitLabelEdit(false);
+  });
+
+  it('编辑器底色随主题：深色矩形头用 lifelineHeadFill() 的暗底，避免浅字白底', () => {
     setTextTheme('dark');
-    try {
-      actor.editor.enterLabelEdit('l1');
-      expect((actor.getDescriptor()!.style as IPlainEditorStyle).color).toBe('#ededf2');
-    } finally {
-      actor.editor.exitLabelEdit(false);
-      setTextTheme('light');
-    }
+    const box = makeHarness();
+    box.editor.enterLabelEdit('l1');
+    const style = box.getDescriptor()!.style as IPlainEditorStyle;
+    expect(lifelineHeadFill()).toBe('#26262f');
+    expect(style.background).toBe('#26262f');
+    expect(style.color).toBe('#ededf2');
+    box.editor.exitLabelEdit(false);
   });
 
   it('getRect 实时求值：落库 / 拖拽后跟随数据几何', () => {

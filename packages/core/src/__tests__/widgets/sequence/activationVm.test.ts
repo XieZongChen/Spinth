@@ -1,10 +1,20 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
-import { Point } from 'pixi.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Graphics, Point } from 'pixi.js';
 import { ActivationVm } from '../../../widgets/sequence/activationVm';
-import { ACTIVATION_HIT_PAD, ACTIVATION_WIDTH } from '../../../widgets/sequence/sequenceOps';
+import {
+  ACTIVATION_BORDER,
+  ACTIVATION_DARK_FILL,
+  ACTIVATION_FILL,
+  ACTIVATION_HIT_PAD,
+  ACTIVATION_WIDTH,
+} from '../../../widgets/sequence/sequenceOps';
 import type { IBaseModel, ActivationData } from '../../../types';
 import type { IRect } from '../../../common/geometry';
+import { defaultTextColor, setTextTheme } from '../../../platform/textEngine/theme';
+import { hexToNum } from '../../../common/color';
+
+afterEach(() => setTextTheme('light'));
 
 /**
  * 激活条视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：探针返回值、
@@ -113,6 +123,31 @@ describe('ActivationVm：命中与配色', () => {
     expect(vm.hitTestPoint(inside)).toBe(true);
     expect(vm.hitTestPoint(nearEdge)).toBe(true);
     expect(vm.hitTestPoint(far)).toBe(false);
+  });
+});
+
+describe('ActivationVm：深色主题配色与重绘', () => {
+  it('浅色保留原常量；同尺寸切 dark 后 refresh 立即使用暗底与主题浅描边', () => {
+    const fill = vi.spyOn(Graphics.prototype, 'fill');
+    const stroke = vi.spyOn(Graphics.prototype, 'setStrokeStyle');
+    try {
+      const { vm } = make();
+      vm.flushUpdate();
+      const colorsOf = (calls: unknown[][]): Array<number | undefined> =>
+        calls.map((c) => (c[0] as { color?: number } | undefined)?.color);
+      expect(colorsOf(fill.mock.calls)).toContain(hexToNum(ACTIVATION_FILL));
+      expect(colorsOf(stroke.mock.calls)).toContain(hexToNum(ACTIVATION_BORDER));
+
+      fill.mockClear();
+      stroke.mockClear();
+      setTextTheme('dark');
+      vm.refresh();
+      expect(colorsOf(fill.mock.calls)).toContain(hexToNum(ACTIVATION_DARK_FILL));
+      expect(colorsOf(stroke.mock.calls)).toContain(hexToNum(defaultTextColor()));
+    } finally {
+      fill.mockRestore();
+      stroke.mockRestore();
+    }
   });
 });
 

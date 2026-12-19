@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Graphics, Point, Rectangle, Text } from 'pixi.js';
 import { LifelineVm } from '../../../widgets/sequence/lifelineVm';
 import { hexToNum } from '../../../common/color';
@@ -14,6 +14,8 @@ import { setTextTheme } from '../../../platform/textEngine/theme';
 import { collectRouteObstacles } from '../../../widgets/line/route/lineRoute';
 import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
 import type { IRect } from '../../../common/geometry';
+
+afterEach(() => setTextTheme('light'));
 
 /**
  * LifelineVm 渲染 / 命中 / 探针（docs/04-widgets-and-diagrams/sequence-diagram.md，
@@ -140,7 +142,7 @@ describe('渲染（§3.6：头框 + 居中标签 + 竖直虚线轴）', () => {
     }
   });
 
-  it('actor 标签 fill 随主题（light #333333 / dark #ededf2）；矩形头标签恒 #333333（压在白底框上）', () => {
+  it('box / actor 标签 fill 随主题（light #333333 / dark #ededf2）', () => {
     const fillOf = (vm: LifelineVm): number => labelOf(vm)!.style.fill as number;
     const actor = new LifelineVm();
     actor.setState({ ...state, head: 'actor' });
@@ -153,9 +155,32 @@ describe('渲染（§3.6：头框 + 居中标签 + 竖直虚线轴）', () => {
       actor.refresh();
       box.refresh();
       expect(fillOf(actor)).toBe(hexToNum('#ededf2'));
-      expect(fillOf(box)).toBe(hexToNum('#333333'));
+      expect(fillOf(box)).toBe(hexToNum('#ededf2'));
     } finally {
       setTextTheme('light');
+    }
+  });
+
+  it('深色 box 头框填充 #26262f、描边 #ededf2；refresh 立即重绘', () => {
+    const fill = vi.spyOn(Graphics.prototype, 'fill');
+    const stroke = vi.spyOn(Graphics.prototype, 'setStrokeStyle');
+    try {
+      const vm = make();
+      fill.mockClear();
+      stroke.mockClear();
+      setTextTheme('dark');
+      vm.refresh();
+      const fillColors = fill.mock.calls.map(
+        (c) => (c[0] as { color?: number } | undefined)?.color,
+      );
+      const strokeColors = stroke.mock.calls.map(
+        (c) => (c[0] as { color?: number } | undefined)?.color,
+      );
+      expect(fillColors).toContain(hexToNum('#26262f'));
+      expect(strokeColors).toContain(hexToNum('#ededf2'));
+    } finally {
+      fill.mockRestore();
+      stroke.mockRestore();
     }
   });
 

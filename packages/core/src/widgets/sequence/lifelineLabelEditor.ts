@@ -11,10 +11,10 @@ import type {
 import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../base/plainWidgetEditor';
 import type { LifelineVm } from './lifelineVm';
 import {
-  LIFELINE_HEAD_COLOR,
   LIFELINE_LABEL_FONT_SIZE,
   LIFELINE_LABEL_LINE_HEIGHT,
   LIFELINE_LABEL_MAX_CHARS,
+  lifelineHeadFill,
   lifelineHeadRect,
   lifelineLabelColor,
   lifelineLabelLineEditRect,
@@ -89,8 +89,8 @@ export class LifelineLabelEditor {
           // 行高对齐 pixi 渲染（像素值 = 常量行高，倍数行高编辑瞬间重影）
           lineHeightPx: LIFELINE_LABEL_LINE_HEIGHT,
           color: lifelineLabelColor(data.head),
-          // 矩形头：编辑器 = 头框白底；actor 头：画布上的标签没有底，编辑器透明
-          background: data.head === 'actor' ? 'transparent' : LIFELINE_HEAD_COLOR,
+          // 矩形头：编辑器 = 当前主题的头框底；actor 头：画布上的标签没有底，编辑器透明
+          background: data.head === 'actor' ? 'transparent' : lifelineHeadFill(),
           fontWeight: '400',
           textAlign: 'center',
           paddingX: 0,

@@ -18,9 +18,10 @@ export const ACTIVATION_DEFAULT_DROP = 80;
 export const ACTIVATION_BIND_TOL = 6;
 /** 条身点击判定外扩（世界 px）：恒宽 10 的细条在低缩放下难点中 */
 export const ACTIVATION_HIT_PAD = 2;
-/** 填充 / 描边（写死配色，不随主题；#333333 对 #ffffff ≈ 12.6:1） */
+/** 浅色填充 / 描边（#333333 对 #ffffff ≈ 12.6:1）；深色由 VM 使用暗面与主题墨色 */
 export const ACTIVATION_FILL = '#ffffff';
 export const ACTIVATION_BORDER = '#333333';
+export const ACTIVATION_DARK_FILL = '#2f2f3a';
 
 /** 落点绑定判定（§5.1）：条中心线在容差内贴合某条生命线的轴，且与轴段有纵向
  *  重叠。hosts 由调用方按命中优先级排好（zOrder 降序）——多条命中取首个；无命中

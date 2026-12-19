@@ -11,7 +11,7 @@ import type { IPoint, IRect } from '../../common/geometry';
 import { rectsIntersect } from '../../common/geometry';
 import { truncateLabelToWidth } from '../../platform/textEngine/labelText';
 import { createCanvasMeasurer, type ITextStyleProps } from '../../platform/textEngine/measure';
-import { defaultTextColor } from '../../platform/textEngine/theme';
+import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import type { IAxisAnchor, ResizeDir } from '../../types/base';
 
@@ -39,11 +39,12 @@ export const LIFELINE_LABEL_LINE_HEIGHT = 20;
 /** 标签左右内边距 */
 export const LIFELINE_LABEL_PAD_X = 8;
 
-/** 标签色单源（渲染 / 编辑器 / 对比度护栏共用）：矩形头的标签压在白底头框上，取固定
- *  深色；actor 头不画框、标签直接落在画布上，取主题墨色——写死深色在暗色画布上只有
- *  约 1.35:1。浅色主题的墨色与固定深色同值，矩形头与浅色渲染逐字节不变 */
+/** 标签色单源（渲染 / 编辑器 / 对比度护栏共用）：浅色矩形头压在白底上取固定深色，
+ *  actor 与深色下的所有头取主题墨色。浅色主题的墨色与固定深色同值，逐字节不变。 */
 export function lifelineLabelColor(head?: LifelineHead): string {
-  return head === 'actor' ? defaultTextColor() : LIFELINE_HEAD_BORDER;
+  return head === 'actor' || currentTextTheme() === 'dark'
+    ? defaultTextColor()
+    : LIFELINE_HEAD_BORDER;
 }
 /** 轴命中半宽：屏幕 px，命中时折算世界值；折算后的世界值上限 */
 export const LIFELINE_AXIS_HIT_SCREEN = 6;
@@ -51,6 +52,15 @@ export const LIFELINE_AXIS_HIT_MAX = 24;
 /** 头框填充 / 描边（描边色即标签色：#333333 对 #ffffff ≈ 12.6:1） */
 export const LIFELINE_HEAD_COLOR = '#ffffff';
 export const LIFELINE_HEAD_BORDER = '#333333';
+
+/** 头框填充 / 描边随主题：浅色保持白底深框，深色取与画布暗面协调的暗底与主题墨色 */
+export function lifelineHeadFill(): string {
+  return currentTextTheme() === 'dark' ? '#26262f' : LIFELINE_HEAD_COLOR;
+}
+
+export function lifelineHeadBorder(): string {
+  return currentTextTheme() === 'dark' ? defaultTextColor() : LIFELINE_HEAD_BORDER;
+}
 /** 轴虚线 [实, 空]（世界 px） */
 export const LIFELINE_AXIS_DASH: readonly [number, number] = [6, 6];
 /** 宽度低于此值标签不画（头框放不下一个字） */

@@ -1,10 +1,16 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
 import { RectWidgetVm } from '../base/rectWidgetVm';
 import { hexToNum } from '../../common/color';
+import {
+  currentTextTheme,
+  defaultTextColor,
+  textThemeVersion,
+} from '../../platform/textEngine/theme';
 import type { IRect } from '../../common/geometry';
 import type { ActivationData, ResizeDir } from '../../types';
 import {
   ACTIVATION_BORDER,
+  ACTIVATION_DARK_FILL,
   ACTIVATION_FILL,
   ACTIVATION_HIT_PAD,
   constrainActivationResize,
@@ -12,7 +18,7 @@ import {
 
 /**
  * 激活条视图层（docs/04-widgets-and-diagrams/sequence-diagram.md）：贴在生命线轴上的细条，
- * 白底 + 1px 深描边，绑定与否外观相同。
+ * 浅色白底 + 深描边、深色暗底 + 浅描边，绑定与否外观相同。
  *
  * - 不作连线目标、豁免避障：消息只认轴，拉线拾取穿过条取到下层生命线。
  * - 锁宽缩放走 constrainResize 探针（预览 / 编辑框 / 选区框 / 落库同源）；吸附只沿
@@ -26,6 +32,8 @@ export class ActivationVm extends RectWidgetVm<ActivationData & IRect> {
   private readonly g = new Graphics();
   /** 已渲染过：之前 root 还在原点，世界矩形回落数据矩形 */
   private rendered = false;
+  /** 渲染时主题版本：纯平移不重画，但主题切换必须让同尺寸条也重绘 */
+  private renderedThemeVer = -1;
 
   constructor() {
     super({ id: '', type: 'ACTIVATION', zOrder: '', x: 0, y: 0, width: 0, height: 0 });
@@ -37,15 +45,28 @@ export class ActivationVm extends RectWidgetVm<ActivationData & IRect> {
     // 的 pivot 式约定：pivot = 中心、position = 中心，FrameVm 同款）——按「原点 = 中心」
     // 画条会被 pivot 再挪一次，整条偏 (−宽/2, −高/2)，而 getBounds / 命中读数据矩形
     // 照常正确，只有像素能发现
-    if (!this.rendered || prev.width !== next.width || prev.height !== next.height) {
+    const themeVer = textThemeVersion();
+    if (
+      !this.rendered ||
+      prev.width !== next.width ||
+      prev.height !== next.height ||
+      this.renderedThemeVer !== themeVer
+    ) {
       this.g.clear();
       if (next.width > 0 && next.height > 0) {
         const w = next.width;
         const h = next.height;
-        this.g.rect(0, 0, w, h).fill({ color: hexToNum(ACTIVATION_FILL) });
-        this.g.setStrokeStyle({ width: 1, color: hexToNum(ACTIVATION_BORDER) });
+        const dark = currentTextTheme() === 'dark';
+        this.g
+          .rect(0, 0, w, h)
+          .fill({ color: hexToNum(dark ? ACTIVATION_DARK_FILL : ACTIVATION_FILL) });
+        this.g.setStrokeStyle({
+          width: 1,
+          color: hexToNum(dark ? defaultTextColor() : ACTIVATION_BORDER),
+        });
         this.g.rect(0, 0, w, h).stroke();
       }
+      this.renderedThemeVer = themeVer;
     }
     this.rendered = true;
     this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
