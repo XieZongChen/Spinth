@@ -6,10 +6,11 @@ import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import { currentTextTheme, textThemeVersion } from '../../platform/textEngine/theme';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
-import type { IRect } from '../../common/geometry';
+import type { IPoint, IRect } from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { colorLabel } from '../../common/colorPalettes';
 import type { StickyData } from '../../types';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 
 /** 便签默认色（视觉规格：原「yellow」语义色的 hex） */
 export const STICKY_DEFAULT_COLOR = '#fff3b0';
@@ -197,6 +198,12 @@ export class StickyVm extends RectWidgetVm<StickyData & IRect> {
     }
     this.docDisplay.position.set(STICKY_PADDING, STICKY_PADDING);
     this.root.addChild(this.docDisplay);
+  }
+
+  /** 便签圆角即 hover 轮廓（与 STICKY_CORNER_RADIUS 同源）。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry {
+    const g = this.getHostGeom();
+    return { kind: 'rect', rect: g.rect, rotation: g.rotation, radius: STICKY_CORNER_RADIUS };
   }
 
   override dispose(): void {

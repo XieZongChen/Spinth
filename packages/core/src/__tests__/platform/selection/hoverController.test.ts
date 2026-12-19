@@ -5,7 +5,12 @@ import { getRenderId } from '../../../common/render';
 import { SELECTION_COLOR, SELECTION_RADIUS } from '../../../common/selectionStyle';
 import { HoverController } from '../../../platform/selection/hoverController';
 import type { HoverGeometry } from '../../../platform/selection/hoverVm';
-import type { CursorMode } from '../../../types';
+import type { CursorMode, ShapeType } from '../../../types';
+import { ShapeVm } from '../../../widgets/shape/shapeVm';
+import { StickyVm } from '../../../widgets/sticky/stickyVm';
+import { CompartmentVm } from '../../../widgets/compartment/compartmentVm';
+import { FrameVm } from '../../../widgets/frame/frameVm';
+import { FRAME_CORNER_RADIUS } from '../../../widgets/frame/frameGeometry';
 
 /**
  * 悬停轮廓编排（docs/03-render-and-interaction/selection-and-transform.md）：
@@ -348,5 +353,127 @@ describe('HoverController 显隐与绘制', () => {
     expect(poly).toHaveBeenCalledTimes(2);
     expect(roundRect).not.toHaveBeenCalled();
     h.controller.dispose();
+  });
+});
+
+describe('图元 VM getHoverGeometry：Shape 与容器类', () => {
+  function shapeHover(shapeType: ShapeType, rotation = 0): HoverGeometry | null {
+    const vm = new ShapeVm(null);
+    vm.setState({ shapeType, x: 10, y: 20, width: 100, height: 60, rotation, text: '' });
+    vm.flushUpdate();
+    return vm.getHoverGeometry();
+  }
+
+  it('ShapeVm：diamond / triangle-up / hexagon → poly，ellipse → ellipse', () => {
+    expect(shapeHover('diamond')).toEqual({
+      kind: 'poly',
+      points: [
+        { x: 60, y: 20 },
+        { x: 110, y: 50 },
+        { x: 60, y: 80 },
+        { x: 10, y: 50 },
+      ],
+    });
+    expect(shapeHover('triangle-up')).toEqual({
+      kind: 'poly',
+      points: [
+        { x: 60, y: 20 },
+        { x: 110, y: 80 },
+        { x: 10, y: 80 },
+      ],
+    });
+    expect(shapeHover('hexagon')).toEqual({
+      kind: 'poly',
+      points: [
+        { x: 35, y: 20 },
+        { x: 85, y: 20 },
+        { x: 110, y: 50 },
+        { x: 85, y: 80 },
+        { x: 35, y: 80 },
+        { x: 10, y: 50 },
+      ],
+    });
+    expect(shapeHover('ellipse')).toEqual({
+      kind: 'ellipse',
+      cx: 60,
+      cy: 50,
+      rx: 50,
+      ry: 30,
+      rotation: 0,
+    });
+  });
+
+  it('ShapeVm：round-rect / stadium 带圆角 rect，其余回落 null', () => {
+    expect(shapeHover('round-rect')).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 100, height: 60 },
+      rotation: 0,
+      radius: 12,
+    });
+    expect(shapeHover('stadium')).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 100, height: 60 },
+      rotation: 0,
+      radius: 30,
+    });
+    expect(shapeHover('rect')).toBeNull();
+  });
+
+  it('ShapeVm：旋转多边形的顶点绕中心旋转', () => {
+    const rotated = shapeHover('diamond', Math.PI / 2);
+    expect(rotated?.kind).toBe('poly');
+    if (rotated?.kind !== 'poly') return;
+    expect(rotated.points[0]!.x).toBeCloseTo(90);
+    expect(rotated.points[0]!.y).toBeCloseTo(50);
+    expect(rotated).not.toEqual(shapeHover('diamond'));
+  });
+
+  it('StickyVm / CompartmentVm / FrameVm：圆角与多泳道直角轮廓', () => {
+    const sticky = new StickyVm(null);
+    sticky.setState({ x: 10, y: 20, width: 100, height: 80, text: '' });
+    sticky.flushUpdate();
+    expect(sticky.getHoverGeometry()).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 100, height: 80 },
+      rotation: 0,
+      radius: 8,
+    });
+
+    const compartment = new CompartmentVm();
+    compartment.setState({ x: 10, y: 20, width: 200, height: 132 });
+    compartment.flushUpdate();
+    expect(compartment.getHoverGeometry()).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 200, height: 132 },
+      rotation: 0,
+      radius: 8,
+    });
+
+    const frame = new FrameVm();
+    frame.setState({ x: 10, y: 20, width: 300, height: 200 });
+    frame.flushUpdate();
+    expect(frame.getHoverGeometry()).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 300, height: 200 },
+      rotation: 0,
+      radius: FRAME_CORNER_RADIUS,
+    });
+
+    const lanes = new FrameVm();
+    lanes.setState({
+      x: 10,
+      y: 20,
+      width: 300,
+      height: 200,
+      headerSide: 'left',
+      lanes: ['A', 'B'],
+    });
+    lanes.flushUpdate();
+    expect(lanes.getHoverGeometry()).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 300, height: 200 },
+      rotation: 0,
+      radius: 0,
+    });
   });
 });

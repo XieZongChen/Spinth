@@ -17,7 +17,7 @@ import {
   textThemeVersion,
 } from '../../platform/textEngine/theme';
 import { createCanvasMeasurer } from '../../platform/textEngine/measure';
-import type { IRect } from '../../common/geometry';
+import type { IPoint, IRect } from '../../common/geometry';
 import type { FrameData } from '../../types';
 import {
   FRAME_CORNER_RADIUS,
@@ -35,6 +35,7 @@ import {
   truncateTitle,
 } from './frameGeometry';
 import { pointInRotatedRect } from '../../platform/rectEditor/rotateMath';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 
 /** 标题深色（浅带底自适应双态之一，docs/04-widgets-and-diagrams/containers-and-frames.md——SHAPE §16 同款） */
 const TITLE_DARK = '#333333';
@@ -318,6 +319,19 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       edgeWorld,
       this.state.lanes,
     );
+  }
+
+  /** 贴合池容器圆角；多泳道池严格直角，与 FrameVm 实际绘制同源。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry {
+    const s = this.state;
+    const layout = frameLaneLayout(s.width, s.height, s.headerSide ?? 'top', s.lanes, s.laneRatios);
+    const rect = this.getHostGeom().rect;
+    return {
+      kind: 'rect',
+      rect,
+      rotation: 0,
+      radius: layout ? 0 : Math.min(FRAME_CORNER_RADIUS, rect.width / 2, rect.height / 2),
+    };
   }
 }
 

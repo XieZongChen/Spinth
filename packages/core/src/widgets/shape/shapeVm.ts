@@ -2,7 +2,13 @@ import { Graphics } from 'pixi.js';
 import { RectWidgetVm, sameTypoFields } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { textThemeVersion } from '../../platform/textEngine/theme';
-import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
+import {
+  rotatePointAround,
+  type IHostGeom,
+  type IPoint,
+  type IRect,
+  type JoinDir,
+} from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { outlineAnchor } from './shapeOutline';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
@@ -10,9 +16,11 @@ import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { htmlToPlainText } from '../../platform/textEngine/plainText';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { ShapeData } from '../../types';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 // 纯几何单源抽离至 shapeGeometry（-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
 import { drawShapeGraphics } from './shapeGraphics';
+import { outlinePolyline } from './shapeOutlinePolylines';
 import { defaultTextColorForFill } from './shapeStyle';
 export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
 // 字色解析单源移至 shapeStyle（shapeBadge / 编辑器同源）；re-export 保旧 import 路径
@@ -181,6 +189,43 @@ export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
     const dx = local.x - cx;
     const dy = local.y - cy;
     return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+  }
+
+  /** 贴合当前形状的悬停轮廓（docs/03-render-and-interaction/selection-and-transform.md）：
+   *  多边形取既有轮廓折线并叠加 rect 原点/旋转；其余未列形状走 controller 的 rect fallback。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry | null {
+    const g = this.getHostGeom();
+    const { rect } = g;
+    const w = rect.width;
+    const h = rect.height;
+    const center = { x: rect.x + w / 2, y: rect.y + h / 2 };
+    switch (this.state.shapeType) {
+      case 'diamond':
+      case 'triangle-up':
+      case 'hexagon':
+        return {
+          kind: 'poly',
+          points: outlinePolyline(this.state.shapeType, w, h).map((p) => {
+            const world = { x: rect.x + p.x, y: rect.y + p.y };
+            return g.rotation === 0 ? world : rotatePointAround(world, center, g.rotation);
+          }),
+        };
+      case 'ellipse':
+        return {
+          kind: 'ellipse',
+          cx: center.x,
+          cy: center.y,
+          rx: w / 2,
+          ry: h / 2,
+          rotation: g.rotation,
+        };
+      case 'round-rect':
+        return { kind: 'rect', rect, rotation: g.rotation, radius: Math.min(12, w / 2, h / 2) };
+      case 'stadium':
+        return { kind: 'rect', rect, rotation: g.rotation, radius: Math.min(w, h) / 2 };
+      default:
+        return null;
+    }
   }
 
   /** 避障豁免（docs/04-widgets-and-diagrams/symbols-and-network.md）：无填充（fill 'none'）= 只描边

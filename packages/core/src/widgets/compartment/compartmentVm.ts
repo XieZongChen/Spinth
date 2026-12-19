@@ -1,6 +1,6 @@
 import { Container, Graphics, type Rectangle } from 'pixi.js';
 import { RectWidgetVm } from '../base/rectWidgetVm';
-import { rectsIntersect, type IRect } from '../../common/geometry';
+import { rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
 import type { CompartmentData, ResizeDir } from '../../types';
 import {
   constrainCompartmentResize,
@@ -14,6 +14,7 @@ import {
   type CompartmentEditingPart,
 } from './compartmentPaint';
 import { textThemeVersion } from '../../platform/textEngine/theme';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 
 /**
  * COMPARTMENT 视图层（docs/04-widgets-and-diagrams/uml-class-and-er.md）：外框/头区/分割线/ER 徽标走 Graphics，
@@ -75,6 +76,11 @@ export class CompartmentVm extends RectWidgetVm<CompartmentData & IRect> {
 
   override hitTestRect(r: Rectangle): boolean {
     return rectsIntersect(this.getBounds(), { x: r.x, y: r.y, width: r.width, height: r.height });
+  }
+
+  /** 与 compartmentPaint 的 roundRect 圆角一致，整张卡片为一个悬浮轮廓。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry {
+    return { kind: 'rect', rect: this.getLocalRect(), rotation: 0, radius: 8 };
   }
 
   constrainResize(start: IRect, next: IRect, dir: ResizeDir): IRect {
