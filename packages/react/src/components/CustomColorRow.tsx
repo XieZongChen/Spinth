@@ -94,7 +94,7 @@ export function CustomColorRow({
           }
         }}
         onKeyDown={onKeyDown}
-        className="h-6 w-16 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
+        className="h-6 w-14 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
       />
       <button
         type="button"

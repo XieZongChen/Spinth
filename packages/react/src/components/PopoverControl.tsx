@@ -233,7 +233,7 @@ export function PopoverControl({
                   >
                     {opt.swatch ? (
                       <span
-                        className={`h-[18px] w-[18px] rounded-full border border-ink/15 ${
+                        className={`h-3.5 w-3.5 rounded-full border border-ink/15 ${
                           active ? 'ring-2 ring-accent' : ''
                         }`}
                         style={{ backgroundColor: opt.swatch }}
@@ -251,8 +251,8 @@ export function PopoverControl({
               <div
                 className={
                   colorGrid
-                    ? 'grid grid-cols-6 justify-items-center gap-1'
-                    : 'flex items-center justify-center gap-1'
+                    ? 'grid grid-cols-6 justify-items-center gap-0.5'
+                    : 'flex items-center justify-center gap-0.5'
                 }
               >
                 {buttons}
