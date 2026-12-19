@@ -22,6 +22,10 @@ import {
 /** COMPARTMENT 的配色/绘制：样式解析（缺省派生、深浅底对比度）单源，
  *  VM 只负责生命周期与编辑态开关。 */
 
+/** 深色模式默认暗面与默认边框（与 app tokens --spinth-surface / border 同源） */
+const COMPARTMENT_DARK_FILL = '#26262f';
+const COMPARTMENT_DARK_BORDER = '#45454f';
+
 export type CompartmentEditingPart = 'header' | number | null;
 
 export interface ICompartmentColors {
@@ -38,12 +42,19 @@ export interface ICompartmentColors {
 }
 
 export function resolveCompartmentColors(data: CompartmentData): ICompartmentColors {
-  const fill = safeHex6(data.color, '#ffffff');
-  const border = safeHex6(data.borderColor, COMPARTMENT_BORDER);
+  const dark = currentTextTheme() === 'dark';
+  const resolvedFill = safeHex6(data.color, '#ffffff');
+  const fill =
+    dark && resolvedFill.toLowerCase() === '#ffffff' ? COMPARTMENT_DARK_FILL : resolvedFill;
+  const resolvedBorder = safeHex6(data.borderColor, COMPARTMENT_BORDER);
+  const border =
+    dark && resolvedBorder.toLowerCase() === COMPARTMENT_BORDER
+      ? COMPARTMENT_DARK_BORDER
+      : resolvedBorder;
   const headerBg = safeHex6(
     data.headerBg,
     data.variant === 'entity'
-      ? currentTextTheme() === 'dark'
+      ? dark
         ? COMPARTMENT_HEADER_BG_DARK
         : COMPARTMENT_HEADER_BG_LIGHT
       : fill,

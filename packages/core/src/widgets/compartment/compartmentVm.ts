@@ -13,6 +13,7 @@ import {
   renderCompartmentText,
   type CompartmentEditingPart,
 } from './compartmentPaint';
+import { textThemeVersion } from '../../platform/textEngine/theme';
 
 /**
  * COMPARTMENT 视图层（docs/04-widgets-and-diagrams/uml-class-and-er.md）：外框/头区/分割线/ER 徽标走 Graphics，
@@ -23,6 +24,8 @@ export class CompartmentVm extends RectWidgetVm<CompartmentData & IRect> {
   private readonly g = new Graphics();
   private readonly textLayer = new Container();
   private editingPart: CompartmentEditingPart = null;
+  /** 渲染时的主题版本：render 目前无快速路径；显式记账可保证未来加入缓存也不会吞主题切换 */
+  private renderedThemeVer = -1;
 
   constructor() {
     super({
@@ -52,6 +55,9 @@ export class CompartmentVm extends RectWidgetVm<CompartmentData & IRect> {
   }
 
   override render(_prev: CompartmentData & IRect, next: CompartmentData & IRect): void {
+    const themeVer = textThemeVersion();
+    const themeChanged = this.renderedThemeVer !== themeVer;
+    if (themeChanged) this.renderedThemeVer = themeVer;
     this.applyRootTransform(next.x, next.y, next.width, next.height, 0);
     this.root.scale.set(1);
     const layout = layoutCompartment(next, next.width, next.height);

@@ -1,11 +1,15 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   drawCompartmentFrame,
   renderCompartmentText,
+  resolveCompartmentColors,
 } from '../../../widgets/compartment/compartmentPaint';
 import { layoutCompartment } from '../../../widgets/compartment/compartmentLayout';
 import type { CompartmentData } from '../../../types';
+import { setTextTheme } from '../../../platform/textEngine/theme';
+
+afterEach(() => setTextTheme('light'));
 
 const data: CompartmentData = {
   id: 'c1',
@@ -118,5 +122,47 @@ describe('表头编辑保留构造型（docs/04-widgets-and-diagrams/uml-class-a
     const texts = layer.children.filter((c): c is Text => c instanceof Text).map((t) => t.text);
     expect(texts.some((t) => t.includes('«interface»'))).toBe(true);
     expect(texts.includes('User')).toBe(false);
+  });
+});
+
+describe('深色模式分栏默认配色（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
+  it('浅色模式解析结果逐字段保持原值', () => {
+    expect(resolveCompartmentColors(data)).toEqual({
+      fill: '#ffffff',
+      border: '#1f2937',
+      headerBg: '#eef2ff',
+      headerText: '#333333',
+      bodyText: '#333333',
+      muted: '#6b7280',
+      badgePkBg: '#fef3c7',
+      badgePkText: '#92400e',
+      badgeFkBg: '#e2e8f0',
+      badgeFkText: '#334155',
+    });
+  });
+
+  it('深色模式映射默认填充与边框，正文/表头文字按有效底色派生为浅字', () => {
+    setTextTheme('dark');
+    const plain = { ...data } as Partial<CompartmentData>;
+    delete plain.headerBg;
+    delete plain.borderColor;
+    expect(resolveCompartmentColors(plain as CompartmentData)).toMatchObject({
+      fill: '#26262f',
+      border: '#45454f',
+      headerBg: '#26262f',
+      headerText: '#ffffff',
+      bodyText: '#ffffff',
+      muted: '#cbd5e1',
+    });
+    // 显式等于常量的大小写变体也按默认边框处理
+    expect(resolveCompartmentColors({ ...data, borderColor: '#1F2937' }).border).toBe('#45454f');
+    // 用户显式彩色填充与边框保留
+    expect(
+      resolveCompartmentColors({ ...data, color: '#dbeafe', borderColor: '#2563eb' }),
+    ).toMatchObject({
+      fill: '#dbeafe',
+      border: '#2563eb',
+      bodyText: '#333333',
+    });
   });
 });
