@@ -23,17 +23,19 @@ export const SHAPE_PALETTE = [
   '#ffffff',
   '#000000',
 ];
-/** 形状边框色板（与线色板同源风格——「黑框 + 灰线」的经典流程图观感） */
+/** 形状边框色板（炭黑/纯黑/纯白 + 语义色 + 云岩灰/琥珀橙柔和边框） */
 export const SHAPE_BORDER_PALETTE = [
   '#1f2937',
   '#000000',
   '#ffffff',
+  '#64748b',
   '#2563eb',
   '#dc2626',
   '#059669',
+  '#d97706',
 ] as const;
-/** 形状描边宽档位（与连线线宽档位不必相等：形状 1 ↔ 线 2 是既有观感基线） */
-export const SHAPE_BORDER_WIDTH_OPTIONS: IActionBarOption[] = [1, 2, 4].map((n) => ({
+/** 形状描边宽档位（含 1.5 默认档） */
+export const SHAPE_BORDER_WIDTH_OPTIONS: IActionBarOption[] = [1, 1.5, 2, 4].map((n) => ({
   id: String(n),
   label: `${n} px`,
   text: String(n),

@@ -147,7 +147,7 @@ function buildBaseActionBarSchema(
             group: 'style',
             kind: 'popover',
             label: '边框宽',
-            value: String(data.borderWidth ?? 1),
+            value: String(data.borderWidth ?? 1.5),
             options: SHAPE_BORDER_WIDTH_OPTIONS,
           },
           // 任务标记（docs/04-widgets-and-diagrams/bpmn.md）：仅已有 badge 的 round-rect 出现——
@@ -155,7 +155,7 @@ function buildBaseActionBarSchema(
           ...badgeItem,
           // 图形内文字排版（docs/03-render-and-interaction/text-and-editing.md）：def.align 传 center——形状文字默认居中，
           // 触发钮显示正确档位；字号/行高档后 reflowHeight 经 autoHeight 重排
-          ...typoItems(data, { fontSize: 16, align: 'center', lineHeight: 1.5 }, true, true),
+          ...typoItems(data, { fontSize: 14, align: 'center', lineHeight: 1.5 }, true, true),
         ],
       };
     }

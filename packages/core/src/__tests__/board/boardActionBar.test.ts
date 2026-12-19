@@ -117,7 +117,7 @@ describe('buildActionBarSchema 单选分支', () => {
     );
     expect(s2?.items[0]?.value).toBe('rect');
     const byId = Object.fromEntries((s2?.items ?? []).map((i) => [i.id, i]));
-    expect(byId.fontSize?.value).toBe('16');
+    expect(byId.fontSize?.value).toBe('14');
     expect(byId.lineHeight?.value).toBe('1.5');
     expect(byId.align?.value).toBe('center');
     expect(byId.fontFamily?.value).toBe('sans');
@@ -145,16 +145,18 @@ describe('buildActionBarSchema 单选分支', () => {
       '#1f2937',
       '#000000',
       '#ffffff',
+      '#64748b',
       '#2563eb',
       '#dc2626',
       '#059669',
+      '#d97706',
     ]);
     expect(byId.borderWidth?.value).toBe('2');
-    expect((byId.borderWidth?.options ?? []).map((o) => o.id)).toEqual(['1', '2', '4']);
+    expect((byId.borderWidth?.options ?? []).map((o) => o.id)).toEqual(['1', '1.5', '2', '4']);
     // 无填充态：填充 value 如实 = 'none'（触发钮显示「无填充」图标——data.color
     // 保留旧值只是渲染不读，UI 不得说谎）
     expect(byId.color?.value).toBe('none');
-    // 缺省：边框色空串（未写过 = 派生色）+ 触发钮派生色点、边框宽回落 1
+    // 缺省：边框色空串（未写过 = 派生色）+ 触发钮派生色点、边框宽回落 1.5
     const s2 = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'SHAPE' }, data: {} }),
       () => 0,
@@ -163,7 +165,7 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(byId2.borderColor?.value).toBe('');
     // 派生色点 = darkenHex(默认填充 #e8f0fb, 0.25) = #aeb4bc（shapeStyle 同式）
     expect(byId2.borderColor?.displaySwatch).toBe('#aeb4bc');
-    expect(byId2.borderWidth?.value).toBe('1');
+    expect(byId2.borderWidth?.value).toBe('1.5');
     // 显式 borderColor 时 value 命中选项、无需兜底色点
     const s3 = buildActionBarSchema(
       makeHost({

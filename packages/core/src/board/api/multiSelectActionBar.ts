@@ -21,7 +21,7 @@ type WidgetType = string;
 const SHAPE_SET = new Set(['SHAPE', 'FRAME']);
 const TEXT_CAPABLE = new Set(['SHAPE', 'STICKY', 'TEXT', 'LINE']);
 
-const FONT_DEFAULTS: Record<string, string> = { SHAPE: '16', STICKY: '15', TEXT: '16', LINE: '12' };
+const FONT_DEFAULTS: Record<string, string> = { SHAPE: '14', STICKY: '15', TEXT: '16', LINE: '12' };
 
 function sameValue(values: string[]): string {
   if (values.length === 0) return '';

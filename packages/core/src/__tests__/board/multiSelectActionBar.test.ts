@@ -98,14 +98,18 @@ describe('buildMultiSelectItems（公共样式交集）', () => {
     ).toBe('');
   });
 
-  it('缺省字号回落控件真实默认：SHAPE+TEXT 16、SHAPE+STICKY Mixed', () => {
+  it('缺省字号回落控件真实默认：SHAPE+SHAPE 14、SHAPE+TEXT 与 SHAPE+STICKY 均 Mixed', () => {
     const host = hostOf({
       s: { type: 'SHAPE', color: '#e8f0fb', fill: 'solid' },
+      s2: { type: 'SHAPE', color: '#d1fae5', fill: 'solid' },
       t: { type: 'TEXT', color: '#1f2937' },
       st: { type: 'STICKY', color: '#fff3b0' },
     });
+    expect(
+      buildMultiSelectItems(host, ['s', 's2'], 2).find((i) => i.id === 'fontSize')?.value,
+    ).toBe('14');
     expect(buildMultiSelectItems(host, ['s', 't'], 2).find((i) => i.id === 'fontSize')?.value).toBe(
-      '16',
+      '',
     );
     expect(
       buildMultiSelectItems(host, ['s', 'st'], 2).find((i) => i.id === 'fontSize')?.value,

@@ -50,7 +50,7 @@ export const ShapeSchema = z.object({
    *  「删除字段」写路径的语义未定义）；fill 'none' = 只描边不填充，命中
    *  语义不变（bbox 命中） */
   borderColor: z.string().optional(),
-  /** 描边宽（档位 1/2/4，SHAPE_BORDER_WIDTH_OPTIONS 单源）；缺失 = 1 */
+  /** 描边宽（档位 1/1.5/2/4，SHAPE_BORDER_WIDTH_OPTIONS 单源）；缺失 = 1.5 */
   borderWidth: z.number().optional(),
   /** 填充态：'solid'（缺省）= 填充 color；'none' = 无填充标注框 */
   fill: z.enum(['solid', 'none']).optional(),
