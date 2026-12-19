@@ -22,9 +22,9 @@ export type LifelineHead = 'box' | 'actor';
 
 /** box 头高（世界 px） */
 export const LIFELINE_HEAD_HEIGHT = 36;
-/** actor 头区高（小人 44 + 4px 留白 + 28px 标签带 + 4px 留白） */
+/** actor 头区高（头图 + 28px 标签带与留白共 80px） */
 export const LIFELINE_ACTOR_HEAD_HEIGHT = 80;
-/** actor 小人总高（世界 px；自头区顶起，以轴为中线）与线宽 */
+/** actor 小人基准高（世界 px；两腿从该高度继续下延 2px）与线宽 */
 export const LIFELINE_ACTOR_HEIGHT = 44;
 export const LIFELINE_ACTOR_STROKE = 2;
 /** 单击创建默认尺寸 */
@@ -74,8 +74,8 @@ export function lifelineHeadHeight(head?: LifelineHead): number {
 }
 
 /** actor 小人（§3.6）：头圆 + 躯干 + 两臂 + 两腿。局部系原点 = 头区左上；x 相对给定
- *  宽度取中（= 轴），不随控件宽高缩放——头圆 / 躯干 / 两臂全在标签带顶（36）之上，
- *  带内只有两腿的末端，标签文字（带内垂直居中）落在脚下方 */
+ *  宽度取中（= 轴），不随控件宽高缩放——整体下移 2px 后头圆描边顶缘落在 y=1，
+ *  两腿下端到 y=46，与 y=48 起的标签带留 2px；标签文字（带内垂直居中）落在脚下方。 */
 export interface ILifelineActorFigure {
   head: { cx: number; cy: number; r: number };
   /** 躯干 / 左臂 / 右臂 / 左腿 / 右腿（各一条线段，世界 px） */
@@ -85,13 +85,13 @@ export interface ILifelineActorFigure {
 export function lifelineActorFigure(width: number): ILifelineActorFigure {
   const cx = width / 2;
   return {
-    head: { cx, cy: 7, r: 7 },
+    head: { cx, cy: 9, r: 7 },
     strokes: [
-      [cx, 14, cx, 28],
-      [cx, 16, cx - 11, 26],
-      [cx, 16, cx + 11, 26],
-      [cx, 28, cx - 9, LIFELINE_ACTOR_HEIGHT],
-      [cx, 28, cx + 9, LIFELINE_ACTOR_HEIGHT],
+      [cx, 16, cx, 30],
+      [cx, 18, cx - 11, 28],
+      [cx, 18, cx + 11, 28],
+      [cx, 30, cx - 9, LIFELINE_ACTOR_HEIGHT + 2],
+      [cx, 30, cx + 9, LIFELINE_ACTOR_HEIGHT + 2],
     ],
   };
 }

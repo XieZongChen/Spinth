@@ -3,6 +3,7 @@ import type { IRect } from '../../../common/geometry';
 import {
   LIFELINE_ACTOR_HEAD_HEIGHT,
   LIFELINE_ACTOR_HEIGHT,
+  LIFELINE_ACTOR_STROKE,
   LIFELINE_HEAD_HEIGHT,
   LIFELINE_LABEL_MIN_WIDTH,
   LIFELINE_MIN_HEIGHT,
@@ -205,16 +206,23 @@ describe('生命线几何：标签区', () => {
 });
 
 describe('actor 小人几何（§3.6）', () => {
-  it('以轴为中线、自头区顶起总高 44：头圆 r 7、躯干 / 两臂 / 两腿五笔', () => {
+  it('下移 2px 避压顶：头圆 cy 9 / r 7，躯干 / 两臂 / 两腿五笔下延到 y=46', () => {
     const f = lifelineActorFigure(120);
-    expect(f.head).toEqual({ cx: 60, cy: 7, r: 7 });
+    expect(f.head).toEqual({ cx: 60, cy: 9, r: 7 });
     expect(f.strokes).toHaveLength(5);
-    // 躯干自头圆底到胯
-    expect(f.strokes[0]).toEqual([60, 14, 60, 28]);
-    expect(Math.max(...f.strokes.map(([, , , y2]) => y2))).toBe(LIFELINE_ACTOR_HEIGHT);
+    expect(f.strokes).toEqual([
+      [60, 16, 60, 30],
+      [60, 18, 49, 28],
+      [60, 18, 71, 28],
+      [60, 30, 51, LIFELINE_ACTOR_HEIGHT + 2],
+      [60, 30, 69, LIFELINE_ACTOR_HEIGHT + 2],
+    ]);
+    expect(Math.max(...f.strokes.map(([, , , y2]) => y2))).toBe(LIFELINE_ACTOR_HEIGHT + 2);
+    // 2px 描边的外缘在 y=1，不越出 actor 头区顶。
+    expect(f.head.cy - f.head.r - LIFELINE_ACTOR_STROKE / 2).toBe(1);
   });
 
-  it('左右对称；全部落在 [0, 44] × [0, 宽] 内（最小宽 60 也放得下）', () => {
+  it('左右对称；全部落在 [0, 46] × [0, 宽] 内（最小宽 60 也放得下）', () => {
     for (const w of [120, LIFELINE_MIN_WIDTH]) {
       const f = lifelineActorFigure(w);
       const cx = w / 2;
@@ -229,17 +237,18 @@ describe('actor 小人几何（§3.6）', () => {
         }
         for (const y of [y1, y2]) {
           expect(y).toBeGreaterThanOrEqual(0);
-          expect(y).toBeLessThanOrEqual(LIFELINE_ACTOR_HEIGHT);
+          expect(y).toBeLessThanOrEqual(LIFELINE_ACTOR_HEIGHT + 2);
         }
       }
     }
   });
 
-  it('小人脚底与标签带顶留 4px，标签带底与头区底边留 4px', () => {
+  it('小人脚底与标签带顶留 2px，标签带底与头区底边留 4px', () => {
     const f = lifelineActorFigure(120);
     const band = lifelineLabelRect(120, 'actor');
-    expect(band.y).toBe(LIFELINE_ACTOR_HEIGHT + 4);
-    expect(band.y - LIFELINE_ACTOR_HEIGHT).toBe(4);
+    const foot = Math.max(...f.strokes.map(([, , , y2]) => y2));
+    expect(foot).toBe(LIFELINE_ACTOR_HEIGHT + 2);
+    expect(band.y - foot).toBe(2);
     expect(LIFELINE_ACTOR_HEAD_HEIGHT - (band.y + band.height)).toBe(4);
     expect(f.head.cy + f.head.r).toBeLessThanOrEqual(band.y);
     expect(f.strokes.slice(0, 3).every(([, y1, , y2]) => y1 <= band.y && y2 <= band.y)).toBe(true);

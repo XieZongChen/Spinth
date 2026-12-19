@@ -99,7 +99,7 @@ describe('渲染（§3.6：头框 + 居中标签 + 竖直虚线轴）', () => {
       vm.flushUpdate();
       expect(rectSpy).not.toHaveBeenCalled();
       expect(circleSpy).toHaveBeenCalledTimes(1);
-      expect(circleSpy.mock.calls[0]!.slice(0, 3)).toEqual([60, 7, 7]); // 圆心在轴上
+      expect(circleSpy.mock.calls[0]!.slice(0, 3)).toEqual([60, 9, 7]); // 圆心在轴上，下移 2px 防压顶
       expect(labelOf(vm)?.y).toBe(48 + 14);
     } finally {
       rectSpy.mockRestore();
