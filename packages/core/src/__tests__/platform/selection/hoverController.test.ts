@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { getRenderId } from '../../../common/render';
-import { SELECTION_RADIUS } from '../../../common/selectionStyle';
+import { SELECTION_COLOR, SELECTION_RADIUS } from '../../../common/selectionStyle';
 import { HoverController } from '../../../platform/selection/hoverController';
+import type { HoverGeometry } from '../../../platform/selection/hoverVm';
 import type { CursorMode } from '../../../types';
 
 /**
@@ -40,6 +41,8 @@ function makeHarness() {
   };
   const rect = { x: 10, y: 20, width: 100, height: 50 };
   let outline: Array<{ x: number; y: number }> | null = null;
+  let hoverGeometry: HoverGeometry | null | undefined;
+  const hoverWorlds: Array<{ x: number; y: number }> = [];
   const vm = {
     id: 'w1',
     get type() {
@@ -51,6 +54,10 @@ function makeHarness() {
       },
     },
     getLocalRect: () => ({ ...rect }),
+    getHoverGeometry: (world: { x: number; y: number }) => {
+      hoverWorlds.push({ ...world });
+      return hoverGeometry;
+    },
     getSelectionOutline: () => outline,
   };
   let observer: ((world: { x: number; y: number } | null) => void) | null = null;
@@ -102,6 +109,10 @@ function makeHarness() {
     setOutline: (next: Array<{ x: number; y: number }> | null) => {
       outline = next;
     },
+    setHoverGeometry: (next: HoverGeometry | null | undefined) => {
+      hoverGeometry = next;
+    },
+    hoverWorlds,
     move: (x = 50, y = 40) => observer?.({ x, y }),
     leave: () => observer?.(null),
   };
@@ -114,7 +125,7 @@ describe('HoverController 显隐与绘制', () => {
     vi.restoreAllMocks();
   });
 
-  it('cursor 模式未选中命中：出现 1px/scale、alpha 0.65、零填充的圆角框', () => {
+  it('cursor 模式未选中命中：出现 1.5px/scale、alpha 0.78、零填充的圆角框', () => {
     const roundRect = vi.spyOn(Graphics.prototype, 'roundRect');
     const fill = vi.spyOn(Graphics.prototype, 'fill');
     const stroke = vi.spyOn(Graphics.prototype, 'stroke');
@@ -124,7 +135,7 @@ describe('HoverController 显隐与绘制', () => {
     expect(graphicsOf(h.optionLayer).visible).toBe(true);
     expect(roundRect).toHaveBeenCalledWith(10, 20, 100, 50, SELECTION_RADIUS);
     expect(fill).not.toHaveBeenCalled();
-    expect(stroke).toHaveBeenCalledWith({ width: 1, color: 0x2878ff, alpha: 0.65 });
+    expect(stroke).toHaveBeenCalledWith({ width: 1.5, color: SELECTION_COLOR, alpha: 0.78 });
     h.controller.dispose();
   });
 
@@ -218,21 +229,108 @@ describe('HoverController 显隐与绘制', () => {
     expect(roundRect).toHaveBeenCalledTimes(1);
     h.vpScale$.next(2);
     expect(roundRect).toHaveBeenCalledTimes(2);
-    expect(stroke).toHaveBeenLastCalledWith({ width: 0.5, color: 0x2878ff, alpha: 0.65 });
+    expect(stroke).toHaveBeenLastCalledWith({ width: 0.75, color: SELECTION_COLOR, alpha: 0.78 });
     h.controller.dispose();
   });
 
-  it('LINE 不画 bbox；轮廓探针画多边形；旋转件画旋转四边形', () => {
+  it('未选中 LINE 通过 getHoverGeometry(path) 触发路径高亮', () => {
+    const path = [
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+      { x: 40, y: 30 },
+    ];
+    const stroke = vi.spyOn(Graphics.prototype, 'stroke');
+    const h = makeHarness();
+    h.state.type = 'LINE';
+    h.setHoverGeometry({ kind: 'path', points: path });
+    h.move();
+    expect(h.controller.hoveredId).toBe('w1');
+    expect(h.hoverWorlds.at(-1)).toEqual({ x: 50, y: 40 });
+    expect(stroke).toHaveBeenLastCalledWith({
+      width: 2.5,
+      color: SELECTION_COLOR,
+      alpha: 0.45,
+      cap: 'round',
+      join: 'round',
+    });
+    h.controller.dispose();
+  });
+
+  it('getHoverGeometry 支持 rect radius / poly / ellipse / path 四原语', () => {
+    const roundRect = vi.spyOn(Graphics.prototype, 'roundRect');
+    const poly = vi.spyOn(Graphics.prototype, 'poly');
+    const ellipse = vi.spyOn(Graphics.prototype, 'ellipse');
+    const moveTo = vi.spyOn(Graphics.prototype, 'moveTo');
+    const lineTo = vi.spyOn(Graphics.prototype, 'lineTo');
+    const h = makeHarness();
+    h.setHoverGeometry({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 100, height: 50 },
+      rotation: 0,
+      radius: 12,
+    });
+    h.move();
+    expect(roundRect).toHaveBeenLastCalledWith(10, 20, 100, 50, 12);
+
+    h.setHoverGeometry({
+      kind: 'poly',
+      points: [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+        { x: 0, y: 10 },
+      ],
+    });
+    h.move();
+    expect(poly).toHaveBeenLastCalledWith([0, 0, 10, 0, 0, 10]);
+
+    h.setHoverGeometry({ kind: 'ellipse', cx: 30, cy: 40, rx: 8, ry: 5, rotation: 0 });
+    h.move();
+    expect(ellipse).toHaveBeenLastCalledWith(30, 40, 8, 5);
+
+    h.setHoverGeometry({
+      kind: 'path',
+      points: [
+        { x: 1, y: 2 },
+        { x: 10, y: 20 },
+        { x: 30, y: 5 },
+      ],
+    });
+    h.move();
+    expect(moveTo).toHaveBeenLastCalledWith(1, 2);
+    expect(lineTo).toHaveBeenCalledWith(10, 20);
+    expect(lineTo).toHaveBeenCalledWith(30, 5);
+    h.controller.dispose();
+  });
+
+  it('旋转 ellipse 采样成闭合多边形；旋转 rect 继续用旋转四边形', () => {
+    const poly = vi.spyOn(Graphics.prototype, 'poly');
+    const ellipse = vi.spyOn(Graphics.prototype, 'ellipse');
+    const roundRect = vi.spyOn(Graphics.prototype, 'roundRect');
+    const h = makeHarness();
+    h.setHoverGeometry({ kind: 'ellipse', cx: 30, cy: 40, rx: 8, ry: 5, rotation: Math.PI / 2 });
+    h.move();
+    expect(ellipse).not.toHaveBeenCalled();
+    expect(poly).toHaveBeenCalledTimes(1);
+    expect(poly.mock.calls[0]![0]).toHaveLength(64);
+
+    h.state.rotation = Math.PI / 2;
+    h.setHoverGeometry({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 100, height: 50 },
+      rotation: Math.PI / 2,
+      radius: 12,
+    });
+    h.move();
+    expect(roundRect).not.toHaveBeenCalled();
+    expect(poly).toHaveBeenCalledTimes(2);
+    h.controller.dispose();
+  });
+
+  it('getHoverGeometry 返回 null / 未实现：依次回落 getSelectionOutline 与 localRect 旋转四边形', () => {
     const poly = vi.spyOn(Graphics.prototype, 'poly');
     const roundRect = vi.spyOn(Graphics.prototype, 'roundRect');
     const h = makeHarness();
-    h.state.type = 'LINE';
-    h.move();
-    expect(h.controller.hoveredId).toBeNull();
-    expect(poly).not.toHaveBeenCalled();
-    expect(roundRect).not.toHaveBeenCalled();
-
-    h.state.type = 'LIFELINE';
+    h.setHoverGeometry(null);
     h.setOutline([
       { x: 0, y: 0 },
       { x: 10, y: 0 },
@@ -243,6 +341,7 @@ describe('HoverController 显隐与绘制', () => {
     expect(poly).toHaveBeenCalledTimes(1);
     expect(roundRect).not.toHaveBeenCalled();
 
+    h.setHoverGeometry(undefined);
     h.setOutline(null);
     h.state.rotation = Math.PI / 2;
     h.move();

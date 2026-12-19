@@ -1,6 +1,6 @@
 import { Point } from 'pixi.js';
 import { Disposable } from '../../base/disposable';
-import type { IPoint } from '../../common/geometry';
+import type { IPoint, IRect } from '../../common/geometry';
 import type {
   CursorMode,
   IEditingService,
@@ -9,6 +9,14 @@ import type {
   IVmEngineService,
 } from '../../types';
 import { HoverVm, type HoverGeometry } from './hoverVm';
+
+/** 图元可选的悬停几何窄面（不进入公共 types：VM 按需实现，平台只读调用）。 */
+interface IHoverGeometryTarget {
+  root: { rotation: number };
+  getLocalRect(): IRect;
+  getSelectionOutline?(): IPoint[] | null;
+  getHoverGeometry?(world: IPoint): HoverGeometry | null;
+}
 
 /** Hover 宿主窄契约（组合根显式注入；单测可完全桩化） */
 export interface IHoverHost {
@@ -84,19 +92,17 @@ export class HoverController extends Disposable {
       return;
     }
     const top = this.host.vmEngine.getVmByPoint(new Point(this.lastWorld.x, this.lastWorld.y))[0];
-    if (!top || top.type === 'LINE' || this.host.selector.selected$.value.includes(top.id)) {
+    if (!top || this.host.selector.selected$.value.includes(top.id)) {
       this.hide();
       return;
     }
     this.currentId = top.id;
-    vm.show(this.geometryOf(top));
+    vm.show(this.geometryOf(top, this.lastWorld));
   }
 
-  private geometryOf(top: {
-    getLocalRect(): { x: number; y: number; width: number; height: number };
-    root: { rotation: number };
-    getSelectionOutline?(): IPoint[] | null;
-  }): HoverGeometry {
+  private geometryOf(top: IHoverGeometryTarget, world: IPoint): HoverGeometry {
+    const own = top.getHoverGeometry?.(world) ?? null;
+    if (own) return own;
     const outline = top.getSelectionOutline?.() ?? null;
     if (outline && outline.length >= 3) return { kind: 'poly', points: outline };
     return { kind: 'rect', rect: top.getLocalRect(), rotation: top.root.rotation };
