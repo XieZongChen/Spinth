@@ -18,12 +18,15 @@ test('常驻二级菜单：工具坞点击激活 → 切默认型 → 建件随�
       ).__spinth.cursorMode$.getValue(),
     );
 
-  // 1. 工具坞 UI 点击激活形状工具（首例 toolbar 点击路径）→ 面板常驻现身、当前默认 rect 选中
+  // 1. 工具坞 UI 点击激活形状工具（首例 toolbar 点击路径）→ 面板常驻现身、当前默认 round-rect 选中
   await expect(flyout).toBeHidden(); // 未激活不显示
   await shapeBtn().click();
   await expect.poll(mode).toBe('shape');
   await expect(flyout).toBeVisible();
-  await expect(flyout.locator('button[aria-checked="true"]')).toHaveAttribute('aria-label', '矩形');
+  await expect(flyout.locator('button[aria-checked="true"]')).toHaveAttribute(
+    'aria-label',
+    '圆角矩形',
+  );
   // 型数单源断言（__debug.shapeTypeOptions 探针 = SHAPE_TYPE_OPTIONS 同源——20 型
   // 扩展批起随 core 常量自动增长；E2E 不能直 import @spinth/core：barrel 会把 pixi
   // 拉进 playwright 转译链炸 ESM 互操作）

@@ -79,8 +79,8 @@ test('line 常驻二级菜单：默认线型切换 + 双创建链（工具拉线
   await page.mouse.down();
   await page.mouse.up();
   await page.waitForTimeout(400);
-  // quick-add 产物：新 LINE + 新 SHAPE，线型/线宽走会话默认 STRAIGHT:2
-  await expect.poll(lineOf).toBe('STRAIGHT:2');
+  // quick-add 产物：新 LINE + 新 SHAPE，线型/线宽走会话默认 STRAIGHT:1.5
+  await expect.poll(lineOf).toBe('STRAIGHT:1.5');
 });
 
 test('line 线宽：flyout 第二组切档建件随宽 + ActionBar 改宽 undo 单步（线宽笔宽批）', async ({
@@ -102,9 +102,9 @@ test('line 线宽：flyout 第二组切档建件随宽 + ActionBar 改宽 undo �
       return l?.strokeWidth ?? 0;
     });
 
-  // 1. 'l' → 切宽 8 → 聚合探针 width=8 → 拉一条线 strokeWidth=8 落库（双创建链之一）
+  // 1. 'l' → 切宽 4 → 聚合探针 width=4 → 拉一条线 strokeWidth=4 落库（双创建链之一）
   await page.keyboard.press('l');
-  await flyout.locator('button[aria-label="8 像素线宽"]').click();
+  await flyout.locator('button[aria-label="4 像素线宽"]').click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -118,22 +118,22 @@ test('line 线宽：flyout 第二组切档建件随宽 + ActionBar 改宽 undo �
           ).__spinthDebug.__debug.defaultToolOptions['line']?.['width'],
       ),
     )
-    .toBe('8');
+    .toBe('4');
   await page.mouse.move(400, 350);
   await page.mouse.down();
   await page.mouse.move(600, 350, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(lineWidthOf).toBe(8);
+  await expect.poll(lineWidthOf).toBe(4);
 
-  // 2. 选中该线 → ActionBar 线宽 popover 改 4 → 落库 4 → undo 单步回 8
+  // 2. 选中该线 → ActionBar 线宽 popover 改 2 → 落库 2 → undo 单步回 4
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
   await page.mouse.click(500, 350); // 水平线中段 world (500,350)
   await page.waitForTimeout(250);
   const bar = page.locator('[data-spinth-action-bar]');
   await bar.locator('button[aria-label="线宽"]').click();
-  await page.locator('[data-spinth-popover-panel] button[aria-label="4 像素线宽"]').click();
-  await expect.poll(lineWidthOf).toBe(4);
+  await page.locator('[data-spinth-popover-panel] button[aria-label="2 像素线宽"]').click();
+  await expect.poll(lineWidthOf).toBe(2);
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(lineWidthOf).toBe(8);
+  await expect.poll(lineWidthOf).toBe(4);
 });

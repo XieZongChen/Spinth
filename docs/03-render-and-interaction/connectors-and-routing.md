@@ -24,7 +24,7 @@ const LineArrowSchema = z.enum([
 // startNodeId / endNodeId, startJoin / endJoin ('top' | 'right' | 'bottom' | 'left')
 // startPort / endPort (0..1，缺省 0.5 边中点)
 // lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE'（新线默认 ELBOWED）, pinned: boolean
-// color, strokeWidth (1/2/4/8), dashed, startArrow (none), endArrow (arrow)
+// color (默认 #64748b), strokeWidth (1/1.5/2/4，默认 1.5), dashed, startArrow (none), endArrow (新建默认 solid，schema 兜底 arrow)
 // text, textRatio (0..1，缺省 0.5), textSide?: 'above' | 'below'
 // startLabel?: string, endLabel?: string, fontSize?, textColor?
 ```

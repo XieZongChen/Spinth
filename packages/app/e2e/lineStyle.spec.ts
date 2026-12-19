@@ -196,7 +196,7 @@ test('ActionBar 线型/箭头切换——折线与菱形落库 + undo 回退', a
   // 单事务落库 + stopCapturing → undo 一步回退菱形（ControlOrMeta 平台映射键）
   await page.keyboard.press('ControlOrMeta+z');
   await page.waitForTimeout(250);
-  expect((await lineStyle(page)).endArrow).toBe('arrow');
+  expect((await lineStyle(page)).endArrow).toBe('solid');
 });
 
 test('箭头族：十一项面板、模型落库、undo/redo、刷新持久化', async ({ page }) => {
@@ -226,7 +226,7 @@ test('箭头族：十一项面板、模型落库、undo/redo、刷新持久化',
   // undo 一步回退终点箭头；redo 恢复（每次选项 = 单事务 + stopCapturing）
   await page.keyboard.press('ControlOrMeta+z');
   await page.waitForTimeout(250);
-  expect((await lineDoc(page)).endArrow).toBe('arrow');
+  expect((await lineDoc(page)).endArrow).toBe('solid');
   await page.keyboard.press('ControlOrMeta+Shift+z');
   await page.waitForTimeout(250);
   expect((await lineDoc(page)).endArrow).toBe('hollow-diamond');

@@ -48,7 +48,7 @@
 ### 4.1 形状（`SHAPE`）
 
 - **20 型单源清单**：`SHAPE_TYPE_OPTIONS` 定义 4 基础型（矩形、圆角矩形、椭圆、菱形）与 16 流程/工程扩展型；绘制几何、内接文本框（`insetRectOf`）与非矩形轮廓锚点（`outlineAnchor`）共享 `shapeMetrics.ts` 参数单源。
-- **样式体系（optional 零迁移）**：`color`（填充色，10 色柔和语义色板：云蓝/薄荷绿/樱花粉/奶油黄/薰衣草紫/柔杏橙/晴青蓝/暖云灰/纯白/纯黑）、`fill`（`solid | none`）、`borderColor`（缺省 `darkenHex(color, 0.25)`，可自定义 `#RRGGBB`）、`borderWidth`（`1 / 2 / 4`）、`borderStyle`（`solid | dashed | none`），由 `shapeStyle.resolveShapeStyle` 统一解析。无填充形状自动豁免连线避障障碍（`isRouteObstacle() === false`）。所有内置色板 tooltip/aria 使用中文语义名，无映射的自定义色回落 hex。
+- **样式体系（optional 零迁移）**：`color`（填充色，10 色柔和语义色板：云蓝/薄荷绿/樱花粉/奶油黄/薰衣草紫/柔杏橙/晴青蓝/暖云灰/纯白/纯黑）、`fill`（`solid | none`）、`borderColor`（缺省 `darkenHex(color, 0.18)`，纯白特判 `#cbd5e1`，可自定义 `#RRGGBB`）、`borderWidth`（`1 / 2 / 4`，缺省 `1.5`）、`borderStyle`（`solid | dashed | none`），由 `shapeStyle.resolveShapeStyle` 统一解析；实体填充卡片附带纯矢量轻投影，默认初始创建型为 `round-rect`（圆角上限 `12px`，默认尺寸 `140×72`，默认字号 `14px`）。无填充形状自动豁免连线避障障碍（`isRouteObstacle() === false`）。所有内置色板 tooltip/aria 使用中文语义名，无映射的自定义色回落 hex。
 - **自适应文字色与撑高**：默认文字色按填充亮度自适应（浅填 `#333333`、深填 `#ffffff`、无填充跟随主题默认，显式 `textColor` 恒优先）；`autoHeight` 默认开启（只撑不缩，手动改高后关闭）。
 - **BPMN 任务/子流程角标**：optional `badge`（`bpmn-user | bpmn-service | bpmn-subprocess`），由 `shapeBadge.ts` 绘制纯描边角标（框小于 `48×36` 时隐藏），仅在 `round-rect` 且带 `badge` 时在 ActionBar 展示「任务标记」切换项。
 
