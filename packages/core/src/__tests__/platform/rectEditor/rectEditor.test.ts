@@ -673,6 +673,23 @@ describe('1.6 resizeRotatedRect：旋转态对侧锚定（resizeMath 纯函数�
     expect(h.svc.__editorFrame).not.toBeNull();
   });
 
+  it('editingProbe 为真时 refreshSelection 隐藏编辑框与旋转热区，退回后恢复', () => {
+    const h = makeHarness();
+    h.selected$.next(['w1']);
+    expect(h.svc.__editorFrame).not.toBeNull();
+    expect(h.svc.__rotateHandle).not.toBeNull();
+
+    h.svc.editingProbe = () => true;
+    h.svc.refreshSelection();
+    expect(h.svc.__editorFrame).toBeNull();
+    expect(h.svc.__rotateHandle).toBeNull();
+
+    h.svc.editingProbe = () => false;
+    h.svc.refreshSelection();
+    expect(h.svc.__editorFrame).not.toBeNull();
+    expect(h.svc.__rotateHandle?.visible).toBe(true);
+  });
+
   it('θ=0 等价锁：输出与 resizeRect 逐字段全等', () => {
     const start = { x: 10, y: 20, width: 100, height: 80 };
     for (const dir of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const) {
