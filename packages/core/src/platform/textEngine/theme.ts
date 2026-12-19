@@ -26,9 +26,14 @@ export function defaultTextColor(): string {
   return currentTheme === 'dark' ? '#ededf2' : '#333333';
 }
 
-/** LINE 线上文字默认色（dark 用灰一档的 --spinth-text-2 同源） */
+/** LINE 线上文字默认色（浅 slate-700 / 深 slate-300，双主题对比度均 > 10:1） */
 export function defaultLineTextColor(): string {
-  return currentTheme === 'dark' ? '#a6a6b3' : '#1f2937';
+  return currentTheme === 'dark' ? '#cbd5e1' : '#334155';
+}
+
+/** 画布默认底色（与 app tokens --spinth-canvas 同源，供线上标签轻胶囊底衬消费） */
+export function defaultCanvasBgColor(): string {
+  return currentTheme === 'dark' ? '#1b1b22' : '#f8f9fa';
 }
 
 /** 当前主题（非文字专用控件做主题适配底色时读取） */

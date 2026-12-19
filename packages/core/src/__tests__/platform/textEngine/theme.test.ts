@@ -3,6 +3,7 @@ import {
   setTextTheme,
   defaultTextColor,
   defaultLineTextColor,
+  defaultCanvasBgColor,
   textThemeVersion,
 } from '../../../platform/textEngine/theme';
 
@@ -19,12 +20,14 @@ describe('textEngine/theme（docs/03-render-and-interaction/text-and-editing.md 
     expect(textThemeVersion()).toBe(v0 + 2);
   });
 
-  it('双态取色：dark 用 tokens 同源浅色，light 用原默认；复位保证测试隔离', () => {
+  it('双态取色：dark 用高对比浅灰与暗画布底，light 用柔和深灰与浅画布底；复位保证测试隔离', () => {
     setTextTheme('dark');
     expect(defaultTextColor()).toBe('#ededf2');
-    expect(defaultLineTextColor()).toBe('#a6a6b3');
+    expect(defaultLineTextColor()).toBe('#cbd5e1');
+    expect(defaultCanvasBgColor()).toBe('#1b1b22');
     setTextTheme('light');
     expect(defaultTextColor()).toBe('#333333');
-    expect(defaultLineTextColor()).toBe('#1f2937');
+    expect(defaultLineTextColor()).toBe('#334155');
+    expect(defaultCanvasBgColor()).toBe('#f8f9fa');
   });
 });

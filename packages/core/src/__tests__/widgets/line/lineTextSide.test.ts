@@ -157,8 +157,8 @@ describe('computeLineTextKnockout（镂空 vs 文字盒）', () => {
     );
     expect(r.hasText).toBe(true);
     expect(r.textAnchor).toEqual({ x: 50, y: 0 });
-    expect(plain(r.knockout)).toEqual({ x: 16, y: -12.4, width: 68, height: 24.8 });
-    expect(r.textBox).toEqual({ x: 16, y: -12.4, width: 68, height: 24.8 });
+    expect(plain(r.knockout)).toEqual({ x: 13, y: -11.4, width: 74, height: 22.8 });
+    expect(r.textBox).toEqual({ x: 13, y: -11.4, width: 74, height: 22.8 });
   });
 
   it('above：不切线（knockout 为空），文字盒 = 字形盒、在线上方（盒底离线一个内边距）', () => {

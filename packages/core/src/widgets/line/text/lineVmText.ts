@@ -16,8 +16,11 @@ export const LINE_TEXT_FONT_SIZE = 12;
  *  （ensureTextNode 经 fontSize×此值换算像素）同源消费；此前渲染未设行高按 1.0
  *  倍度量，编辑/退出两态文字高度跳变（批 lineHeight 顺修同源） */
 export const LINE_TEXT_LINE_HEIGHT = 1.4;
-/** 镂空矩形相对文字 bbox 的外扩（视觉规格：文字四周留白） */
+/** 侧别文字与线的垂直间距（above / below） */
 export const KNOCKOUT_PADDING = 4;
+/** 骑线文字镂空与轻胶囊底衬的非对称呼吸边距（左右更宽，断线头不贴字） */
+export const KNOCKOUT_PAD_X = 7;
+export const KNOCKOUT_PAD_Y = 3;
 
 /** 常驻文字节点工厂（anchor 居中；默认主题色——具体样式由 applyLineTextStyle
  *  按 per-实例 override 覆盖）。Text 实例常驻复用（文字不变只挪位置，节点拖拽
@@ -173,11 +176,12 @@ export function computeLineTextKnockout(
   } else if (hasText) {
     applyLineTextStyle(opts.textNode, plain, style);
     textAnchor = textAnchorOf(pts, anchorStyle, opts.textNode.height);
-    const pad = offLine ? 0 : KNOCKOUT_PADDING;
+    const padX = offLine ? 0 : KNOCKOUT_PAD_X;
+    const padY = offLine ? 0 : KNOCKOUT_PAD_Y;
     textBox = centeredBox(
       textAnchor,
-      opts.textNode.width + pad * 2,
-      opts.textNode.height + pad * 2,
+      opts.textNode.width + padX * 2,
+      opts.textNode.height + padY * 2,
     );
   }
   const knockout =

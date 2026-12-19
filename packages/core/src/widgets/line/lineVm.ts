@@ -23,6 +23,7 @@ import {
 } from './text/lineEndLabel';
 import { hitTestLineEndLabel, hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
+import { defaultCanvasBgColor } from '../../platform/textEngine/theme';
 import type { ISequenceLookup, LineData } from '../../types';
 import type { HoverGeometry } from '../../platform/selection/hoverVm';
 import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './anchor/lineAxisMessage';
@@ -210,6 +211,12 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       drawLineArrow(this.g, vpts[1]!, vpts[0]!, style.startArrow, style.strokeWidth, arrowColor);
     }
 
+    if (knockout && hasText && !this._textEditing) {
+      // 骑线文字轻胶囊底衬（与画布底同色半透明，跨容器边框/泳道线时保持文字清晰可读）
+      this.g
+        .roundRect(knockout.x, knockout.y, knockout.width, knockout.height, 4)
+        .fill({ color: hexToNum(defaultCanvasBgColor()), alpha: 0.92 });
+    }
     if (textAnchor) {
       textNode.position.set(textAnchor.x, textAnchor.y);
     }
