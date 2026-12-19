@@ -3,6 +3,7 @@ import { LineGraphicsOverlay } from '../hover/lineGraphicsOverlay';
 import { CORNER_HANDLE_SCREEN } from './lineHandles';
 import { capsuleAnchors, type IPt } from '../route/lineMath';
 import type { IRect } from '../../../common/geometry';
+import { SELECTION_COLOR } from '../../../common/selectionStyle';
 
 /**
  * 线段中点手柄（docs/03-render-and-interaction/connectors-and-routing.md，参考同款）：单选连线时的蓝色胶囊
@@ -15,7 +16,6 @@ import type { IRect } from '../../../common/geometry';
 
 const SEG_HANDLE_LEN = 24;
 const SEG_HANDLE_THICK = 6;
-const SEG_COLOR = 0x2878ff;
 const HOVER_SCALE = 1.25;
 
 export class LineSegmentHandles extends LineGraphicsOverlay {
@@ -38,11 +38,23 @@ export class LineSegmentHandles extends LineGraphicsOverlay {
   ): void {
     const s = scale || 1;
     this.g.clear();
+    // 整线柔和底光：先于拐点方块与胶囊绘制，不改变原有手柄的层级与命中。
+    if (pts.length >= 2) {
+      this.g.moveTo(pts[0]!.x, pts[0]!.y);
+      for (let i = 1; i < pts.length; i++) this.g.lineTo(pts[i]!.x, pts[i]!.y);
+      this.g.stroke({
+        width: 4 / s,
+        color: SELECTION_COLOR,
+        alpha: 0.28,
+        cap: 'round',
+        join: 'round',
+      });
+    }
     if (corners && corners.length > 0) {
       // 拐点方块：先画（层序在胶囊之下——拐点是更小的精操作目标）
       const half = CORNER_HANDLE_SCREEN / 2 / s;
       for (const c of corners) {
-        this.g.rect(c.x - half, c.y - half, half * 2, half * 2).fill({ color: SEG_COLOR });
+        this.g.rect(c.x - half, c.y - half, half * 2, half * 2).fill({ color: SELECTION_COLOR });
       }
     }
     capsuleAnchors(pts, s, knockout, anchored).forEach(({ geom }, i) => {
@@ -63,7 +75,7 @@ export class LineSegmentHandles extends LineGraphicsOverlay {
         .lineTo(c2.x - nx * r, c2.y - ny * r)
         .lineTo(c1.x - nx * r, c1.y - ny * r)
         .closePath();
-      this.g.fill({ color: SEG_COLOR });
+      this.g.fill({ color: SELECTION_COLOR });
     });
     this.reveal();
   }
