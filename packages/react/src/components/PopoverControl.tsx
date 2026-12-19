@@ -224,7 +224,11 @@ export function PopoverControl({
                       else closeAndRefocus();
                     }}
                     className={`flex items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
-                      item.allowCustomColor || opt.swatch ? 'h-6 w-6' : 'h-7 w-7'
+                      item.allowCustomColor || opt.swatch
+                        ? 'h-6 w-6'
+                        : opt.text !== undefined
+                          ? 'h-7 min-w-7 px-2 whitespace-nowrap'
+                          : 'h-7 w-7'
                     } ${
                       active
                         ? 'bg-accent-soft text-accent-ink'
