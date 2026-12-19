@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Graphics, Text } from 'pixi.js';
 import {
   FrameVm,
   resolveFrameBorderColor,
+  resolveFrameFillColor,
   resolveFrameTitleColor,
 } from '../../../widgets/frame/frameVm';
 import { setTextTheme } from '../../../platform/textEngine/theme';
+import { contrastRatio } from '../../../common/contrast';
+import { hexToNum } from '../../../common/color';
+
+afterEach(() => setTextTheme('light'));
 
 /** FrameVm 渲染行为（docs/04-widgets-and-diagrams/containers-and-frames.md 编辑早退） */
 
@@ -221,6 +226,46 @@ describe('resolveFrameTitleColor（§5.4 双态护栏单源）', () => {
     expect(resolveFrameTitleColor({ color: '#ffffff' })).toBe('#333333');
     expect(resolveFrameTitleColor({ color: '#0f172a' })).toBe('#ffffff');
     expect(resolveFrameTitleColor({ fill: 'none', color: '#ffffff' })).toBe('#333333'); // light 主题
+  });
+});
+
+describe('深色模式容器默认填充与标题对比（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
+  it('浅色模式原样返回 data.color', () => {
+    for (const color of ['#ffffff', '#F8FAFC', '#f1f5f9', '#dbeafe']) {
+      expect(resolveFrameFillColor({ color })).toBe(color);
+    }
+  });
+
+  it('深色模式只把默认浅中性底映射为暗面，显式彩色保留', () => {
+    setTextTheme('dark');
+    for (const color of ['#ffffff', '#F8FAFC', '#F1F5F9']) {
+      expect(resolveFrameFillColor({ color })).toBe('#26262f');
+    }
+    expect(resolveFrameFillColor({ color: '#dbeafe' })).toBe('#dbeafe');
+  });
+
+  it('深色默认底标题改用浅字，且绘制填充与标题对比都走有效填充色', () => {
+    const fill = vi.spyOn(Graphics.prototype, 'fill');
+    try {
+      const vm = new FrameVm();
+      vm.setState({ ...state });
+      vm.flushUpdate();
+      fill.mockClear();
+
+      setTextTheme('dark');
+      vm.refresh();
+      const fillColors = fill.mock.calls.map((c) => {
+        const arg = c[0] as { color?: number } | number | undefined;
+        return typeof arg === 'object' && arg ? arg.color : arg;
+      });
+      expect(fillColors).toContain(hexToNum('#26262f'));
+      expect(titleOf(vm)?.style.fill).toBe(hexToNum('#ffffff'));
+      expect(resolveFrameTitleColor({ color: '#ffffff' })).toBe('#ffffff');
+      expect(contrastRatio('#ffffff', '#26262f')).toBeGreaterThanOrEqual(4.5);
+      vm.dispose();
+    } finally {
+      fill.mockRestore();
+    }
   });
 });
 describe('编辑首帧底板保活（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {

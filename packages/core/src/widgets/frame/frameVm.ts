@@ -39,6 +39,9 @@ import { pointInRotatedRect } from '../../platform/rectEditor/rotateMath';
 /** 标题深色（浅带底自适应双态之一，docs/04-widgets-and-diagrams/containers-and-frames.md——SHAPE §16 同款） */
 const TITLE_DARK = '#333333';
 const TITLE_LIGHT = '#ffffff';
+/** 深色模式把默认浅中性底替换为与 --spinth-surface 同源的暗面 */
+const FRAME_DARK_SURFACE = '#26262f';
+const FRAME_LIGHT_NEUTRAL_FILLS = new Set(['#ffffff', '#f8fafc', '#f1f5f9']);
 
 /**
  * 容器控件视图层（docs/04-widgets-and-diagrams/containers-and-frames.md）：背景 + 边框 + 标题带（与底
@@ -168,11 +171,12 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
     const h = next.height;
     const radius = Math.min(FRAME_CORNER_RADIUS, w / 2, h / 2);
     const fill = next.fill !== 'none';
+    const fillColor = resolveFrameFillColor(next);
 
     this.g.clear();
     if (layout) {
       // 多泳道 BPMN 池：严格直角 rect，不走圆角卡片
-      if (fill) this.g.rect(0, 0, w, h).fill({ color: hexToNum(next.color) });
+      if (fill) this.g.rect(0, 0, w, h).fill({ color: hexToNum(fillColor) });
       if (next.borderStyle === 'solid') {
         this.g.rect(0, 0, w, h).stroke({ width: borderWidth, color: strokeColor });
       } else {
@@ -180,7 +184,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       }
       drawFrameLaneSeparators(this.g, layout, w, h, strokeColor);
     } else {
-      if (fill) drawFrameBody(this.g, w, h, radius, hexToNum(next.color));
+      if (fill) drawFrameBody(this.g, w, h, radius, hexToNum(fillColor));
       if (fill) drawFrameHeaderTint(this.g, side, w, h, radius);
       drawFrameSeparator(this.g, side, w, h, strokeColor, radius);
       drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, radius);
@@ -328,7 +332,16 @@ export function resolveFrameTitleColor(data: {
 }): string {
   if (isHex6(data.titleColor)) return data.titleColor;
   if (data.fill === 'none' || !data.color) return defaultTextColor();
-  return contrastTextOn(data.color, TITLE_DARK, TITLE_LIGHT);
+  return contrastTextOn(resolveFrameFillColor(data), TITLE_DARK, TITLE_LIGHT);
+}
+
+/** 容器的有效填充色（docs/04-widgets-and-diagrams/containers-and-frames.md）：浅色模式原样
+ *  返回实例色；深色模式仅把默认浅中性底替换为暗面，用户显式彩色保持不变。 */
+export function resolveFrameFillColor(data: Pick<FrameData, 'color'>): string {
+  if (currentTextTheme() !== 'dark') return data.color;
+  return FRAME_LIGHT_NEUTRAL_FILLS.has(data.color.trim().toLowerCase())
+    ? FRAME_DARK_SURFACE
+    : data.color;
 }
 
 /** 边框缺省色（明暗自适应；ActionBar 派生色点与渲染共用） */
