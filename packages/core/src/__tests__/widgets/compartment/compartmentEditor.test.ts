@@ -77,6 +77,7 @@ describe('CompartmentEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md�
       width: expectRect.width,
       height: expectRect.height,
     });
+    expect((d.style as { background: string }).background).toBe('transparent');
     expect(d.emptyTextPolicy).toBe('keep');
     d.onCommit('Account');
     expect(h.updates).toEqual([{ header: 'Account' }]);
@@ -101,12 +102,18 @@ describe('CompartmentEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md�
     const d = h.descriptors[0]!;
     expect(d.nodeKey).toBe('section:0');
     expect(d.getContent()).toBe('- id');
+    const sectionRect = layoutCompartment(h.data as never, 200, 132).sectionRects[0]!;
     expect(d.getRect()).toEqual({
-      x: 10,
-      y: 20 + 32,
-      width: 200,
-      height: 1 * SECTION_LINE_H + 8,
+      x: 10 + sectionRect.x + 2,
+      y: 20 + sectionRect.y,
+      width: sectionRect.width - 4,
+      height: sectionRect.height,
     });
+    const sectionStyle = d.style as { background: string; paddingX: number };
+    expect(sectionStyle.background).toBe('transparent');
+    expect(sectionStyle.paddingX).toBe(6);
+    // 2px 内缩 + 6px padding 与画布原 8px 起点同值
+    expect(d.getRect().x + sectionStyle.paddingX).toBe(10 + sectionRect.x + 8);
     d.onCommit('- id\n- name');
     expect(h.updates[0]).toEqual({ sections: ['- id\n- name', '+ save()'] });
     const key = (over: Partial<KeyboardEvent>): boolean =>
@@ -151,11 +158,15 @@ describe('CompartmentEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md�
       fontSize: number;
       lineHeightPx: number;
       maxWidth: number;
+      background: string;
+      paddingX: number;
     };
     const sectionStyle = h.descriptors[1]!.style as {
       fontSize: number;
       lineHeightPx: number;
       maxWidth: number;
+      background: string;
+      paddingX: number;
     };
     expect(headerStyle.fontSize).toBe(13);
     expect(headerStyle.lineHeightPx).toBe(HEADER_TEXT_H);
@@ -164,5 +175,9 @@ describe('CompartmentEditor（docs/04-widgets-and-diagrams/uml-class-and-er.md�
     // 整栏宽（border-box 已含 padding，不再 -16 双扣）
     expect(headerStyle.maxWidth).toBe(200);
     expect(sectionStyle.maxWidth).toBe(200);
+    expect(headerStyle.background).toBe('transparent');
+    expect(sectionStyle.background).toBe('transparent');
+    expect(headerStyle.paddingX).toBe(0);
+    expect(sectionStyle.paddingX).toBe(6);
   });
 });

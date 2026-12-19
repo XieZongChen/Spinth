@@ -62,7 +62,12 @@ export class CompartmentEditor {
           }
           const index = Math.min(part, Math.max(0, layout.sectionRects.length - 1));
           const r = layout.sectionRects[index]!;
-          return { x: d.x + r.x, y: d.y + r.y, width: r.width, height: r.height };
+          return {
+            x: d.x + r.x + 2,
+            y: d.y + r.y,
+            width: Math.max(0, r.width - 4),
+            height: r.height,
+          };
         },
         getContent: () => {
           const d = this.data(id);
@@ -75,12 +80,11 @@ export class CompartmentEditor {
           color: isHeader
             ? resolveCompartmentColors(data).headerText
             : resolveCompartmentColors(data).bodyText,
-          background: isHeader
-            ? resolveCompartmentColors(data).headerBg
-            : resolveCompartmentColors(data).fill,
+          // 对应栏 PIXI 文字已隐藏：透明层直接透出卡片/ER 表头底色，并兼容深色主题。
+          background: 'transparent',
           fontWeight: isHeader ? '600' : '400',
           textAlign: isHeader ? 'center' : 'left',
-          paddingX: isHeader ? 0 : 8,
+          paddingX: isHeader ? 0 : 6,
           paddingY: isHeader ? 0 : 4,
           maxWidth: Math.max(0, data.width),
         },
