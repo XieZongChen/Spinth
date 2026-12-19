@@ -147,6 +147,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.editingService.initialize({ editable: config.editable !== false });
   // 编辑会话闸门（docs/03-render-and-interaction/selection-and-transform.md S7）：进会话即停滚屏（订阅随服务
   // 生命周期，同下方 toolOption/resizeMove 订阅先例）
+  // 文本编辑会话进入/退出：即时收起或恢复选框/旋转/快捷连接点装饰
   sdk.editingService.session$.subscribe(() => {
     sdk.edgeScroll?.stop();
     sdk.rectEditor?.refreshSelection();
@@ -227,6 +228,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
     sdk.history!,
     sdk.editingService!,
   );
+  // 任一图元编辑中：两个选区装饰服务共用同一探针
   const editingProbe = () => Boolean(sdk.editingService?.editingWidgetId);
   sdk.rectEditor.editingProbe = editingProbe;
   sdk.lineService.editingProbe = editingProbe;

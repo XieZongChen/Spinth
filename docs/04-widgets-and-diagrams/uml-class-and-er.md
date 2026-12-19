@@ -38,7 +38,7 @@ UML 类图与 ER 图建立在两项跨图种连线底座与一个分栏控件之
 
 ### 2.3 逐栏编辑与 ActionBar
 
-- **逐栏编辑（`compartmentEditor.ts`）**：再点已选中控件（双击第二拍）按 `hitCompartmentPart` 命中栏进入 `EditingService` `plain` 内核（`nodeKey: 'header'` 或 `'section:i'`）——`header` 单行 `Enter` 提交；`section:i` 多行 `Enter` 换行、`Cmd/Ctrl+Enter` 或点外提交、`Esc` 丢弃；编辑期隐藏对应栏画布文字防重影；空栏保留。
+- **逐栏编辑（`compartmentEditor.ts`）**：再点已选中控件（双击第二拍）按 `hitCompartmentPart` 命中栏进入 `EditingService` `plain` 内核（`nodeKey: 'header'` 或 `'section:i'`）——`header` 单行 `Enter` 提交；`section:i` 多行 `Enter` 换行、`Cmd/Ctrl+Enter` 或点外提交、`Esc` 丢弃；编辑期隐藏对应栏画布文字防重影，编辑框透明底直接透出卡片背景与 ER 标题底纹；`section` 编辑框左右各内缩 2px、`paddingX` 为 6（`2 + 6 = 8`，保持文字水平起点并避开 1.5px 边框）；空栏保留。
 - **ActionBar（`compartmentActionBar.ts`）**：提供变体切换（类 / 实体）、构造型（仅 `class`：无 / `interface` / `abstract` / `enum`）、分栏数（`class` 1~3 栏）、背景色与边框色。切换变体或减少分栏时将合并栏内容以换行并入保留栏，**绝不丢用户文本**。
 
 ## 3. 关系箭头语义与两端多重性

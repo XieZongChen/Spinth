@@ -135,7 +135,7 @@ export class LineHoverOverlay extends Disposable {
     // 统一先收线手柄（选中目标切换残留的根因修复：非 LINE 分支此前漏 hide，
     // 选中线后点/拖别的元素——线端点圆+段条残留在画布上）
     this.hideHandles();
-    // 文字编辑会话：手柄保持全收（编辑器接管交互；打字落库触发的
+    // 图元文字编辑会话：手柄与连接点保持全收（编辑器接管交互；打字落库触发的
     // onStateChanged$ 不得把手柄 show 回来——编辑框内
     // 胶囊/端点压字）。恢复由 exitEdit 负责
     if (this.host.isEditing()) {
