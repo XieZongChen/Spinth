@@ -25,7 +25,7 @@ const LineArrowSchema = z.enum([
 // startPort / endPort (0..1，缺省 0.5 边中点)
 // lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE'（新线默认 ELBOWED）, pinned: boolean
 // color, strokeWidth (1/2/4/8), dashed, startArrow (none), endArrow (arrow)
-// text, textRatio (0..1), textSide?: 'above' | 'below'
+// text, textRatio (0..1，缺省 0.5), textSide?: 'above' | 'below'
 // startLabel?: string, endLabel?: string, fontSize?, textColor?
 ```
 
@@ -82,7 +82,7 @@ const LineArrowSchema = z.enum([
 
 ### 5.1 中部文字与侧别（`text` / `textRatio` / `textSide`）
 
-- **入口与交互**：双击线身按双击位置反算 `textRatio` 进入 TipTap 编辑（空退出只清文字不删线；`pinned` 折线双击内部拐点改为恢复自动路由，见 §3.1）；按住已有文字沿路径拖动可实时更新 `textRatio`（钳制 `0.05..0.95`，松手单事务落库）。中部文字在画布按纯文本渲染，画布与编辑框统一按 `220px` 自动折行，不提供富文本格式条。
+- **入口与交互**：双击线身按双击位置反算 `textRatio` 进入 TipTap 编辑（空退出只清文字不删线；`pinned` 折线双击内部拐点改为恢复自动路由，见 §3.1）；按住已有文字沿路径拖动可实时更新 `textRatio`（钳制 `0.05..0.95`，松手单事务落库）。缺失或非有限的 `textRatio` 按 `0.5` 路径中点定位，画布与编辑框同源。中部文字在画布按纯文本渲染，画布与编辑框统一按 `220px` 自动折行，不提供富文本格式条。
 - **骑线镂空（缺省 `textSide === undefined`）**：非编辑态按文字 bbox + 4px padding、编辑态按实时编辑器框经 `slicePathExcludingRect` 分段镂空线身（不切箭头）；虚线同理按 `slicePathByDash` 保持跨拐点相位连续。
 - **侧别定位（`textSide: 'above' | 'below'`）**：不切线，由 `textAnchorOf(pts, style, boxHeight)` 沿视觉上方左侧法向（路径朝左时自动翻转）偏移 `boxHeight / 2 + 4px`；渲染、编辑框与命中三处同源（时序图消息默认 `above`）。
 

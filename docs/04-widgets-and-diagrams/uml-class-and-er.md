@@ -19,7 +19,7 @@ UML 类图与 ER 图建立在两项跨图种连线底座与一个分栏控件之
   - `stereotype?: string`（可选构造型，如 `interface` / `abstract` / `enum`，渲染为 `«interface»`）；
   - `header: string`（类名 / 实体表名）；
   - `sections: string[]`（每栏为多行纯文本；`class` 默认 2 栏 `[属性, 方法]`，`entity` 默认 1 栏 `[字段列表]`）；
-  - 样式与撑高：`color`（默认 `#ffffff`）、`headerBg?`、`borderColor`（默认 `#1f2937`）、`borderWidth`（默认 `1.5`）、`autoHeight?`（缺省 true）；
+  - 样式与撑高：`color`（默认 `#ffffff`）、`headerBg?`、`borderColor`（默认 `#1f2937`）、`borderWidth`（默认 `1.5`）、`autoHeight?`（缺省 true）；深色模式把默认填充映射为 `#26262f`、默认边框映射为 `#45454f`，显式彩色与 `headerBg` 保留，正文/表头文字色仍按有效底色派生；
   - 集成标记：`groupId?`、`parentId?`。
 - **能力位**：可选中、移动、缩放（`constrainResize` 守下限 `140 × 72`）、编组、参考线；`editable: false`（逐栏走自有 `plain` 会话，不经富文本通道）；不旋转、不锁比例、不可擦除。
 - **Quick-Add 续建**：从类框连接点生长出同宽双空栏类框（连线开放箭头），从实体表生长出同宽 ER 表（`table_name` + `PK id : bigint`，连线 ER `1:N` 鸦爪），尺寸与样式继承源（详见 [connectors-and-routing.md](../03-render-and-interaction/connectors-and-routing.md) §6.2）。

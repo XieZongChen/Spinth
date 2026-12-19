@@ -49,7 +49,7 @@ export function lifelineLabelColor(head?: LifelineHead): string {
 /** 轴命中半宽：屏幕 px，命中时折算世界值；折算后的世界值上限 */
 export const LIFELINE_AXIS_HIT_SCREEN = 6;
 export const LIFELINE_AXIS_HIT_MAX = 24;
-/** 头框填充 / 描边（描边色即标签色：#333333 对 #ffffff ≈ 12.6:1） */
+/** 浅色头框常量（深色由 lifelineHeadFill / lifelineHeadBorder 映射；#333333 对 #ffffff ≈ 12.6:1） */
 export const LIFELINE_HEAD_COLOR = '#ffffff';
 export const LIFELINE_HEAD_BORDER = '#333333';
 
