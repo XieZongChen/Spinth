@@ -177,7 +177,11 @@ export class FrameTitleEditor {
     const d = this.frameData(id);
     if (!d) return { x: 0, y: 0, width: 0, height: 0 };
     const tr = this.localTitleRect(d, laneIndex);
-    return { x: d.x + tr.x, y: d.y + tr.y, width: tr.width, height: tr.height };
+    // 渲染标题以 (0, 0.5) 锚在带中心；编辑盒也必须只占一行高并垂直居中，
+    // 否则 plain textarea 从带顶起排，进入编辑会与画布字错位。
+    const lineH = Math.min(tr.height, FRAME_TITLE_LINE_HEIGHT);
+    const offsetY = Math.max(0, (tr.height - lineH) / 2);
+    return { x: d.x + tr.x, y: d.y + tr.y + offsetY, width: tr.width, height: lineH };
   }
 
   private titleStyle(d: FrameData & IRect, rect: IRect): IPlainEditorStyle {

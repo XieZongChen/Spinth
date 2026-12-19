@@ -131,6 +131,20 @@ describe('FrameTitleEditor（§4.10）', () => {
     expect(h.vmCalls).toEqual(['lane:1']);
   });
 
+  it('180px 高泳道表头：单行编辑盒垂直居中，高为 FRAME_TITLE_LINE_HEIGHT', () => {
+    const h = makeHarness();
+    h.data.headerSide = 'left';
+    h.data.height = 360;
+    h.data.lanes = ['销售', '财务'];
+    expect(h.editor.enterLaneEdit('f1', 0)).toBe(true);
+    expect(h.getDescriptor()!.getRect()).toEqual({
+      x: 198,
+      y: 50 + (180 - FRAME_TITLE_LINE_HEIGHT) / 2,
+      width: 68,
+      height: FRAME_TITLE_LINE_HEIGHT,
+    });
+  });
+
   it('泳道标题提交：只改该道、同值跳过、退出切一次撤销窗', () => {
     const h = makeHarness();
     h.data.headerSide = 'left';
