@@ -32,6 +32,18 @@ describe('线上文字定位（docs/03-render-and-interaction/connectors-and-rou
     expect(pointAtRatio(L_SHAPE, -1).point).toEqual({ x: 0, y: 0 });
     expect(pointAtRatio(L_SHAPE, 2).point).toEqual({ x: 100, y: 100 });
   });
+  it('ratio 缺失或 NaN 回落中点，不向编辑框传播 NaN', () => {
+    const pts: IPt[] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ];
+    for (const ratio of [undefined as unknown as number, Number.NaN]) {
+      const { point, dir } = pointAtRatio(pts, ratio);
+      expect(point).toEqual({ x: 50, y: 0 });
+      expect(Number.isFinite(point.x) && Number.isFinite(point.y)).toBe(true);
+      expect(Number.isFinite(dir.x) && Number.isFinite(dir.y)).toBe(true);
+    }
+  });
 });
 
 describe('镂空与虚线切分', () => {

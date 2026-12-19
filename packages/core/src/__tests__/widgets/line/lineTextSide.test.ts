@@ -311,6 +311,13 @@ describe('LineTextEditor.getRect（编辑框跟随侧别）', () => {
     expect(h.descriptor().getRect()).toEqual({ x: 50, y: 0, width: 0, height: 0 });
   });
 
+  it('Yjs 原始 map 缺 textRatio：双击进入编辑时编辑框回落连线中点', () => {
+    const h = makeEditor({ points, text: '登录' });
+    const rect = h.descriptor().getRect();
+    expect(rect).toEqual({ x: 50, y: 0, width: 0, height: 0 });
+    expect(Number.isFinite(rect.x) && Number.isFinite(rect.y)).toBe(true);
+  });
+
   it('above：编辑框中心在线上方，偏移按编辑器框高（onFrameChange 喂入的高度）', () => {
     const h = makeEditor({ points, text: '登录', textRatio: 0.5, textSide: 'above' });
     // 首帧还没有框高：先按 0 高落位（框贴线），收到框高后上移——与 vm 侧同一盒高

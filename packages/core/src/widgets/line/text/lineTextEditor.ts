@@ -71,7 +71,8 @@ export class LineTextEditor extends Disposable {
     const pts = toPoints(data.points);
     const plain = htmlToPlainText(data.text || '');
     // 会话局部状态（闭包隔离：begin 抢占旧会话的 onExit 不波及本次）
-    let ratio = data.textRatio;
+    let ratio =
+      typeof data.textRatio === 'number' && Number.isFinite(data.textRatio) ? data.textRatio : 0.5;
     let pendingRatio: number | null = null;
     // 编辑器框实测高（onFrameChange 喂入）：侧别文字的编辑框离线 = 框高 / 2 + 留隙，
     // 与 pixi 渲染同一锚点单源——用文字高会让编辑框（比文字 bbox 高一圈）压线
