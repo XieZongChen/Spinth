@@ -267,6 +267,54 @@ describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
     expect(h.overlay.getDebugState().anchors).toHaveLength(4);
     h.dispose();
   });
+
+  it('从图形直接切选连线：清掉四向点与 ghost 预览', () => {
+    const shape = { ...shapeVm('s1'), onStateChanged$: new Subject<void>() };
+    const line = {
+      id: 'line1',
+      type: 'LINE',
+      state: {
+        points: [
+          [0, 0],
+          [100, 0],
+        ],
+        lineType: 'STRAIGHT',
+      },
+      root: { position: { x: 0, y: 0 } },
+      knockoutRectDebug: null,
+      onStateChanged$: new Subject<void>(),
+    };
+    const overlay = new LineHoverOverlay(
+      { optionLayer: new Container(), vpScale$: { value: 1 } } as never,
+      {
+        getVmById: (id: string) => (id === 's1' ? shape : id === 'line1' ? line : undefined),
+      } as never,
+      { selected$: new BehaviorSubject<string[]>(['s1']) } as never,
+      {
+        isSessionBusy: () => false,
+        isEditing: () => false,
+        isDrawing: () => false,
+        quickAddPlanFor: () => ({ kind: 'connect', route: [] }),
+      } as never,
+    );
+    overlay.refreshHandles(['s1']);
+    expect(overlay.getDebugState().anchors).toHaveLength(4);
+    // 让前一个图形的 ghost 实际可见，防止“本来就没显示”让断言假通过
+    (
+      overlay as unknown as {
+        ghostPreview: { showRoute(pts: Array<{ x: number; y: number }>): void };
+      }
+    ).ghostPreview.showRoute([
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ]);
+    expect(overlay.getDebugState().ghostVisible).toBe(true);
+
+    overlay.refreshHandles(['line1']);
+    expect(overlay.getDebugState().anchors).toBeNull();
+    expect(overlay.getDebugState().ghostVisible).toBe(false);
+    (overlay as unknown as { indicator: LineAnchorIndicator }).indicator.destroy();
+  });
 });
 
 describe('maybeAnchorGrab：选中轴宿主时点击连接点位置不触发 quick-add', () => {

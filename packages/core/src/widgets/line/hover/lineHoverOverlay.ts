@@ -149,6 +149,8 @@ export class LineHoverOverlay extends Disposable {
       return;
     }
     if (first.type === 'LINE') {
+      // 从图形切到连线：先清掉上一轮四向连接点 / hover 快照 / 幽灵预览，再由所选线重画手柄
+      this.hideAll();
       // 单选连线：端点手柄（拖拽重锚定/解绑）+ 段中点手柄（选中态复刻）；
       // 模型几何变化（落库 / 微移 / undo）→ 手柄跟随
       const lvm = first as LineVm;
