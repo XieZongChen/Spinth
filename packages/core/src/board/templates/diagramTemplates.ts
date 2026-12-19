@@ -14,9 +14,10 @@ function line(
     zOrder: z(),
     points,
     startArrow: 'none',
-    endArrow: 'arrow',
+    endArrow: 'solid',
     lineType: 'STRAIGHT',
-    strokeWidth: 2,
+    color: '#64748b',
+    strokeWidth: 1.5,
     ...extra,
   } as IWidgetData;
 }
@@ -41,8 +42,9 @@ function shape(
     width,
     height,
     text,
-    color: '#e8f0fb',
-    borderColor: '#1f2937',
+    color: '#eff6ff',
+    borderColor: '#93c5fd',
+    borderWidth: 1.5,
     ...extra,
   } as IWidgetData;
 }
@@ -72,22 +74,23 @@ function anchorLine(
 
 function sequence(z: Z): IWidgetData[] {
   const lifelines = [
-    { id: genId(), x: 180, label: '客户端' },
-    { id: genId(), x: 500, label: '网关' },
+    { id: genId(), x: 140, label: '客户端' },
+    { id: genId(), x: 480, label: 'API 网关' },
     { id: genId(), x: 820, label: '订单服务' },
   ];
   const client = lifelines[0]!;
   const gateway = lifelines[1]!;
   const order = lifelines[2]!;
-  const axis = (l: (typeof lifelines)[number]): number => l.x + 60;
+  const headW = 132;
+  const axis = (l: (typeof lifelines)[number]): number => l.x + headW / 2;
   const nodes: IWidgetData[] = lifelines.map((l) => ({
     id: l.id,
     type: 'LIFELINE',
     zOrder: z(),
     x: l.x,
-    y: 100,
-    width: 120,
-    height: 380,
+    y: 80,
+    width: headW,
+    height: 420,
     label: l.label,
   })) as IWidgetData[];
   const activation = (lifelineId: string, x: number, y: number, height: number): IWidgetData =>
@@ -102,8 +105,8 @@ function sequence(z: Z): IWidgetData[] {
       height,
     }) as IWidgetData;
   nodes.push(
-    activation(gateway.id, axis(gateway) - 7, 200, 160),
-    activation(order.id, axis(order) - 7, 245, 70),
+    activation(gateway.id, axis(gateway) - 7, 190, 220),
+    activation(order.id, axis(order) - 7, 245, 110),
   );
   const message = (
     start: (typeof lifelines)[number],
@@ -111,7 +114,7 @@ function sequence(z: Z): IWidgetData[] {
     y: number,
     extra: Record<string, unknown> = {},
   ): IWidgetData => {
-    const port = Number(((y - 136) / 344).toFixed(4));
+    const port = Number(((y - 116) / 384).toFixed(4));
     const forward = axis(start) < axis(end);
     return line(
       z,
@@ -132,14 +135,24 @@ function sequence(z: Z): IWidgetData[] {
     );
   };
   nodes.push(
-    message(client, gateway, 200, { text: '<p>HTTP 请求</p>', textSide: 'above' }),
-    message(gateway, order, 245, { text: '<p>创建订单</p>', textSide: 'above' }),
-    message(order, gateway, 315, {
-      dashed: true,
-      text: '<p>订单号</p>',
+    message(client, gateway, 190, { text: '<p>POST /api/orders</p>', textSide: 'above' }),
+    message(gateway, order, 245, {
+      color: '#2563eb',
+      text: '<p>createOrder(payload)</p>',
       textSide: 'above',
     }),
-    message(gateway, client, 360, { dashed: true, text: '<p>响应</p>', textSide: 'above' }),
+    message(order, gateway, 355, {
+      dashed: true,
+      endArrow: 'arrow',
+      text: '<p>orderId · 201</p>',
+      textSide: 'above',
+    }),
+    message(gateway, client, 410, {
+      dashed: true,
+      endArrow: 'arrow',
+      text: '<p>201 Created</p>',
+      textSide: 'above',
+    }),
   );
   return nodes;
 }
@@ -151,11 +164,13 @@ function umlEr(z: Z): IWidgetData[] {
     zOrder: z(),
     variant: 'entity',
     header: 'User',
+    headerBg: '#eff6ff',
+    borderColor: '#93c5fd',
     sections: ['PK id: int\nname: string\nemail: string'],
-    x: 100,
-    y: 140,
-    width: 200,
-    height: 136,
+    x: 80,
+    y: 120,
+    width: 220,
+    height: 144,
   } as IWidgetData;
   const orders = {
     id: genId(),
@@ -163,11 +178,13 @@ function umlEr(z: Z): IWidgetData[] {
     zOrder: z(),
     variant: 'entity',
     header: 'Order',
+    headerBg: '#ecfdf5',
+    borderColor: '#6ee7b7',
     sections: ['PK id: int\nFK user_id: int\ntotal: decimal'],
-    x: 430,
-    y: 130,
-    width: 200,
-    height: 136,
+    x: 420,
+    y: 120,
+    width: 220,
+    height: 144,
   } as IWidgetData;
   const items = {
     id: genId(),
@@ -175,11 +192,13 @@ function umlEr(z: Z): IWidgetData[] {
     zOrder: z(),
     variant: 'class',
     header: 'OrderItem',
+    headerBg: '#f5f3ff',
+    borderColor: '#c4b5fd',
     sections: ['+ id: int\n+ order_id: int\n+ price: decimal', '+ subtotal(): decimal'],
     x: 760,
-    y: 130,
-    width: 210,
-    height: 156,
+    y: 110,
+    width: 230,
+    height: 164,
   } as IWidgetData;
   return [
     users,
@@ -202,12 +221,12 @@ function bpmn(z: Z): IWidgetData[] {
     title: '订单审批',
     headerSide: 'left',
     lanes: ['客户', '审批组'],
-    x: 80,
-    y: 120,
-    width: 960,
-    height: 360,
+    x: 60,
+    y: 100,
+    width: 1020,
+    height: 400,
     color: '#f8fafc',
-    borderColor: '#64748b',
+    borderColor: '#94a3b8',
     borderStyle: 'solid',
   } as IWidgetData;
   const start = {
@@ -217,26 +236,46 @@ function bpmn(z: Z): IWidgetData[] {
     symbol: 'bpmn-start-event',
     label: '开始',
     x: 290,
-    y: 190,
+    y: 180,
     width: 40,
     height: 40,
     parentId: pool.id,
   } as IWidgetData;
-  const submit = shape(z, 'round-rect', 390, 180, 160, 60, '<p>提交订单</p>', {
-    badge: 'bpmn-user',
-    parentId: pool.id,
-  });
-  const approve = shape(z, 'round-rect', 590, 360, 160, 60, '<p>审批订单</p>', {
-    badge: 'bpmn-user',
-    parentId: pool.id,
-  });
+  const submit = shape(
+    z,
+    'round-rect',
+    410,
+    164,
+    168,
+    72,
+    '<p><strong>提交订单</strong></p><p>填写商品与收货信息</p>',
+    {
+      badge: 'bpmn-user',
+      parentId: pool.id,
+    },
+  );
+  const approve = shape(
+    z,
+    'round-rect',
+    620,
+    364,
+    168,
+    72,
+    '<p><strong>审批订单</strong></p><p>校验额度与风控</p>',
+    {
+      color: '#f5f3ff',
+      borderColor: '#c4b5fd',
+      badge: 'bpmn-user',
+      parentId: pool.id,
+    },
+  );
   const gateway = {
     id: genId(),
     type: 'SYMBOL',
     zOrder: z(),
     symbol: 'bpmn-gateway-exclusive',
-    x: 800,
-    y: 365,
+    x: 860,
+    y: 375,
     width: 50,
     height: 50,
     parentId: pool.id,
@@ -247,8 +286,8 @@ function bpmn(z: Z): IWidgetData[] {
     zOrder: z(),
     symbol: 'bpmn-end-event',
     label: '通过',
-    x: 920,
-    y: 370,
+    x: 980,
+    y: 380,
     width: 40,
     height: 40,
     parentId: pool.id,
@@ -263,10 +302,11 @@ function bpmn(z: Z): IWidgetData[] {
     anchorLine(z, start.id!, submit.id!),
     anchorLine(z, submit.id!, approve.id!, { startJoin: 'bottom', endJoin: 'top' }),
     anchorLine(z, approve.id!, gateway.id!),
-    anchorLine(z, gateway.id!, end.id!, { text: '<p>通过</p>' }),
+    anchorLine(z, gateway.id!, end.id!, { color: '#059669', text: '<p>通过</p>' }),
     anchorLine(z, gateway.id!, submit.id!, {
       startJoin: 'top',
       endJoin: 'right',
+      color: '#dc2626',
       text: '<p>退回修改</p>',
     }),
   ];

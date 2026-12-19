@@ -24,8 +24,9 @@ function shape(
     width,
     height,
     text,
-    color: '#e8f0fb',
-    borderColor: '#1f2937',
+    color: '#eff6ff',
+    borderColor: '#93c5fd',
+    borderWidth: 1.5,
     ...extra,
   } as IWidgetData;
 }
@@ -51,16 +52,58 @@ function wire(
     startJoin,
     endJoin,
     lineType: 'ELBOWED',
+    color: '#64748b',
+    strokeWidth: 1.5,
+    startArrow: 'none',
+    endArrow: 'solid',
     ...extra,
   } as IWidgetData;
 }
 
 function flowchart(z: Z): IWidgetData[] {
-  const start = shape(z, 'stadium', 80, 140, 120, 60, '<p>开始</p>');
-  const submit = shape(z, 'rect', 260, 140, 140, 60, '<p>提交审批</p>');
-  const decision = shape(z, 'diamond', 460, 120, 150, 100, '<p>金额 &gt; 1 万？</p>');
-  const approve = shape(z, 'round-rect', 680, 50, 130, 60, '<p>通过</p>', { color: '#d1fae5' });
-  const reject = shape(z, 'round-rect', 680, 230, 130, 60, '<p>驳回</p>', { color: '#fee2e2' });
+  const start = shape(z, 'stadium', 60, 172, 120, 56, '<p><strong>发起申请</strong></p>', {
+    color: '#eef2ff',
+    borderColor: '#a5b4fc',
+  });
+  const submit = shape(
+    z,
+    'round-rect',
+    260,
+    164,
+    168,
+    72,
+    '<p><strong>提交审批</strong></p><p>填写事由与金额</p>',
+  );
+  const decision = shape(
+    z,
+    'diamond',
+    508,
+    146,
+    164,
+    108,
+    '<p><strong>金额 &gt; 1 万？</strong></p>',
+    { color: '#fffbeb', borderColor: '#fcd34d' },
+  );
+  const approve = shape(
+    z,
+    'round-rect',
+    760,
+    76,
+    156,
+    72,
+    '<p><strong>审批通过</strong></p><p>归档并触发放款</p>',
+    { color: '#ecfdf5', borderColor: '#6ee7b7' },
+  );
+  const reject = shape(
+    z,
+    'round-rect',
+    760,
+    252,
+    156,
+    72,
+    '<p><strong>驳回修改</strong></p><p>退回申请人补充</p>',
+    { color: '#fef2f2', borderColor: '#fca5a5' },
+  );
   return [
     start,
     submit,
@@ -69,8 +112,17 @@ function flowchart(z: Z): IWidgetData[] {
     reject,
     { ...(wire(z, start.id!, submit.id!, 'right', 'left') as object), text: '<p></p>' },
     { ...(wire(z, submit.id!, decision.id!, 'right', 'left') as object), text: '<p></p>' },
-    { ...(wire(z, decision.id!, approve.id!, 'right', 'left') as object), text: '<p>是</p>' },
-    { ...(wire(z, decision.id!, reject.id!, 'right', 'left') as object), text: '<p>否</p>' },
+    {
+      ...(wire(z, decision.id!, approve.id!, 'top', 'left', { color: '#059669' }) as object),
+      text: '<p>符合条件</p>',
+    },
+    {
+      ...(wire(z, decision.id!, reject.id!, 'bottom', 'left', {
+        color: '#dc2626',
+        dashed: true,
+      }) as object),
+      text: '<p>退回重填</p>',
+    },
   ] as IWidgetData[];
 }
 

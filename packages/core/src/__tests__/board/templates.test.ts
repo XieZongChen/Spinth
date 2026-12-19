@@ -130,4 +130,39 @@ describe('6 类专业图模板', () => {
     expect(children.every((w) => (w.x ?? 0) >= (pool.x ?? 0) + 176)).toBe(true);
     expect(validateBpmnDiagram(widgets as unknown as IBpmnWidgetSnapshot[])).toEqual([]);
   });
+
+  it('构图与视觉契约：全模板无炭黑硬边框 #1f2937，非容器节点互不重叠', () => {
+    for (const id of IDS) {
+      const widgets = buildTemplateWidgets(id, z) as unknown as Array<{
+        type: string;
+        borderColor?: string;
+        x?: number;
+        y?: number;
+        width?: number;
+        height?: number;
+      }>;
+      for (const w of widgets) {
+        expect(w.borderColor?.toLowerCase(), id).not.toBe('#1f2937');
+      }
+      const boxes = widgets.filter(
+        (w) =>
+          w.type === 'SHAPE' ||
+          w.type === 'COMPARTMENT' ||
+          w.type === 'SYMBOL' ||
+          w.type === 'LIFELINE',
+      );
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i]!;
+          const b = boxes[j]!;
+          const overlap =
+            a.x! < b.x! + b.width! &&
+            a.x! + a.width! > b.x! &&
+            a.y! < b.y! + b.height! &&
+            a.y! + a.height! > b.y!;
+          expect(overlap, `${id}: box ${i} overlaps box ${j}`).toBe(false);
+        }
+      }
+    }
+  });
 });
