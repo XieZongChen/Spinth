@@ -37,7 +37,7 @@ const LineArrowSchema = z.enum([
   - `SymbolVm` 锚点限定在**图形区四边**，不落入下方标签带；
   - 传入权威 `geom` 时绕过未刷新 VM 投影，防止几何命令后急切重路由产生幻影撤销项。
 - **轴锚定与条边让位**：生命线（`LIFELINE`）实现 `getAxisAnchor` 探针，四边 join 的 `t` 均为轴上高度比例（4 位小数精度）；当该高度存在绑定激活条时，锚点 x 额外让出条半宽使箭尖紧贴条边，否则停在轴边留隙处（详见 [sequence-diagram.md](../04-widgets-and-diagrams/sequence-diagram.md)）。
-- **同边多线策略**：同一锚边（含出/入两向）的多条线默认共享 `t = 0.5` 中点引出；需要分开时手动拖动端点写入显式 `startPort / endPort`。
+- **同边多线自动分散（`linePortSpread.ts`）**：同一锚边（含出/入两向，且锚边长 `>= 48px`）上未显式写入 `startPort / endPort` 的多条非自环连线，在路由求值期按对端正交中心坐标升序动态分配均匀槽位（距角点留出安全边距，防叠箭头并消除交叉）；显式拖动端点写入的 `port` 与轴宿主（`LIFELINE`）豁免，单线自动回正中 `0.5`，不污染 Yjs 字段。
 - **悬停与连线拾取**：`isConnectionTarget() === false` 的控件（如 `ACTIVATION`）透传给下层宿主；悬停普通控件显示四向轮廓外移连接点（外移 24 屏幕 px，与真实锚点同源），悬停轴宿主在轴上指针高度显示单点（且无 quick-add 资格）。
 - **节点移动与删除联动**：宿主状态变更经微任务合并重算关联线；拖离宿主将 `nodeId/join` 置 null 转为自由端；删除宿主节点时同捕获窗内将对应端解绑且保持原 `points`（形成断头线，可经右键「清理悬空连线」一键单事务删除）。
 - **拖拽 / 缩放期实时跟随**：拖动（含容器级联子元素——移动集合取 `selector.previewIds`）与缩放（单选、多选一致）期间，锚定线按预览几何重算、只重绘视觉（零 Yjs 写）；松手由 `reattach` / `onResizeCommitted` 写入真值并覆盖预览，与手势同一次撤销。
@@ -51,7 +51,7 @@ const LineArrowSchema = z.enum([
 
 1. **走廊生成与择优**：两端沿 `join` 法向按三级 margin（30 / 60 / 90）生成走廊点，构建两轴交点与同侧对开中线走廊候选；过滤穿过两端节点及第三方障碍的候选（内缩 0.5 判交，锚点边界放行）；按「不穿障碍 > 拐点最少 > 总长最短」择优，全阻挡时退回首候选保证连通。
 2. **第三方障碍采集（`collectRouteObstacles` 单源）**：取两端点外扩 `OBSTACLE_PAD = 120` 内的候选，排除 `LINE` / `PEN`、两端节点以及 `isRouteObstacle() === false` 的豁免项（无填充 `SHAPE` 区域框、`LIFELINE`、`ACTIVATION`），旋转件取保守外接矩形，按中心距取前 `MAX_OBSTACLES = 32`；五路（跟随/重路由/预览/拉线/端点拖拽）共用。
-3. **路径整形与圆角**：`mergeCollinear` 清理共线邻点，`absorbTinyJogs` 吸收内部微小抖动拐，逐拐点绘制 `R14` 二次贝塞尔圆角。
+3. **路径整形与圆角**：`mergeCollinear` 清理共线邻点，`absorbTinyJogs` 吸收内部微小抖动拐，逐拐点绘制 `R10` 二次贝塞尔圆角。
 4. **切回 `ELBOWED`**：从直线/曲线切回折线时，在同事务内按当前两端锚点全路径重路由（自由线不重路由）；切到直线/曲线不改 `points`。
 5. **`pinned` 正交保形（`routePinnedElbow`）**：用户手滑段/拐点后落 `pinned: true`；锚定宿主移动时按用户通道保形——两端重贴锚点，起点侧只沿通道轴滑动首拐点、终点侧对称，中间手滑通道坐标逐字节保留；首段轴与 join 法向异轴（宿主旋转 90°）时先沿法向外伸 `NODE_MARGIN` 走廊段再垂直接入通道。任一前提被破坏（结果含斜段、首/末段与 join 法向点积 `<= 0`、进入段短于 20、路径穿过宿主内部）即回退自动路由，并在同一 `model.update` 写 `points + pinned: false`（与拖拽落库为同一步撤销）；手势预览期只换视觉。`pinKeepMiddle` 保留为历史导出，不再参与跟随。
 6. **恢复自动路由入口**：单选「`ELBOWED` ∧ `pinned` ∧ 已锚定」的线，线型面板追加「恢复自动路由」项（复用 `updateSelectedStyle` 通道，`styleCommands` 分流到 `rerouteLine`）；双击线内部拐点（8 屏幕 px 容差）同样单事务重路由并刷新手柄，都不打开文字编辑器。
@@ -83,7 +83,7 @@ const LineArrowSchema = z.enum([
 ### 5.1 中部文字与侧别（`text` / `textRatio` / `textSide`）
 
 - **入口与交互**：双击线身按双击位置反算 `textRatio` 进入 TipTap 编辑（空退出只清文字不删线；`pinned` 折线双击内部拐点改为恢复自动路由，见 §3.1）；按住已有文字沿路径拖动可实时更新 `textRatio`（钳制 `0.05..0.95`，松手单事务落库）。缺失或非有限的 `textRatio` 按 `0.5` 路径中点定位，画布与编辑框同源。中部文字在画布按纯文本渲染，画布与编辑框统一按 `220px` 自动折行，不提供富文本格式条。
-- **骑线镂空（缺省 `textSide === undefined`）**：非编辑态按文字 bbox + 4px padding、编辑态按实时编辑器框经 `slicePathExcludingRect` 分段镂空线身（不切箭头）；虚线同理按 `slicePathByDash` 保持跨拐点相位连续。
+- **骑线镂空与轻胶囊底衬（缺省 `textSide === undefined`）**：非编辑态按文字 bbox 外扩非对称呼吸边距（左右 `7px`、上下 `3px`）并绘制画布同色半透明圆角胶囊底衬（跨容器边框/泳道线保持清晰），编辑态按实时编辑器框经 `slicePathExcludingRect` 分段镂空线身（不切箭头）；虚线同理按 `slicePathByDash` 保持跨拐点相位连续。默认字色浅色 `#334155` / 深色 `#cbd5e1`。
 - **侧别定位（`textSide: 'above' | 'below'`）**：不切线，由 `textAnchorOf(pts, style, boxHeight)` 沿视觉上方左侧法向（路径朝左时自动翻转）偏移 `boxHeight / 2 + 4px`；渲染、编辑框与命中三处同源（时序图消息默认 `above`）。
 
 ### 5.2 两端标签 / 多重性（`startLabel` / `endLabel`）
@@ -105,14 +105,14 @@ const LineArrowSchema = z.enum([
 
 目标控件的类型、尺寸与连线样式由纯函数 `resolveQuickAddSpec`（`quickAddProviders.ts`）按源控件数据单源决定，`targetSize` 同时驱动幽灵矩形与落库尺寸（预览即结果）：
 
-| 源控件                                        | 目标控件                                                                                                                                                                                                               | 连线样式                       |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 普通 `SHAPE`（显式样式）                      | 同尺寸 `SHAPE`，完整继承 `color / fill / borderColor / borderWidth / borderStyle / fontSize / textColor`；`rect` / `round-rect` 继承形状类型，菱形/椭圆/胶囊等特殊型回落 `rect`（无显式 `color` 时保持默认 `#e8f0fb`） | 开放箭头                       |
-| BPMN 事件/网关/任务                           | `140×72` 白底深框圆角任务（`round-rect`，不复制 badge）                                                                                                                                                                | 顺序流（实线 `solid`）         |
-| UML 类框（`COMPARTMENT.variant === 'class'`） | 同宽双空栏类框（`header: 'Class'`、`sections: ['', '']`，继承底色/边框）                                                                                                                                               | 开放箭头                       |
-| ER 实体表（`variant === 'entity'`）           | 同宽 ER 表（`header: 'table_name'`、`sections: ['PK id : bigint']`，继承底色/表头色）                                                                                                                                  | ER `1:N`（`er-one → er-many`） |
-| 网络 `SYMBOL`                                 | 同尺寸同种类符号（继承 `color`，标签留空）                                                                                                                                                                             | 开放箭头                       |
-| `STICKY`                                      | 同尺寸同底色便签（文本留空）                                                                                                                                                                                           | 开放箭头                       |
+| 源控件                                        | 目标控件                                                                                                                                                                                                                     | 连线样式                       |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 普通 `SHAPE`（显式样式）                      | 同尺寸 `SHAPE`，完整继承 `color / fill / borderColor / borderWidth / borderStyle / fontSize / textColor`；`rect` / `round-rect` 继承形状类型，菱形/椭圆/胶囊等特殊型回落 `round-rect`（无显式 `color` 时保持默认 `#e8f0fb`） | 实心箭头                       |
+| BPMN 事件/网关/任务                           | `140×72` 白底柔和灰框圆角任务（`round-rect`，不复制 badge）                                                                                                                                                                  | 顺序流（实线 `solid`）         |
+| UML 类框（`COMPARTMENT.variant === 'class'`） | 同宽双空栏类框（`header: 'Class'`、`sections: ['', '']`，继承底色/边框）                                                                                                                                                     | 开放箭头                       |
+| ER 实体表（`variant === 'entity'`）           | 同宽 ER 表（`header: 'table_name'`、`sections: ['PK id : bigint']`，继承底色/表头色）                                                                                                                                        | ER `1:N`（`er-one → er-many`） |
+| 网络 `SYMBOL`                                 | 同尺寸同种类符号（继承 `color`，标签留空）                                                                                                                                                                                   | 开放箭头                       |
+| `STICKY`                                      | 同尺寸同底色便签（文本留空）                                                                                                                                                                                                 | 开放箭头                       |
 
 - **结束事件不出出边 Quick-Add 点**（`SymbolVm.canQuickAdd()` 读 `BPMN_NO_OUTGOING_QUICK_ADD`）：`bpmn-end-event` 没有后续活动，仍可手动拉关联/消息虚线。
 - **键盘四向连续建图**：单选具备 Quick-Add 资格的未锁定控件时，`Mod+Alt+方向键` 从对应边触发同一条管线（建线 + 建/连件 + 选中 + 视口边缘跟随），与点击连接点共用 `targetSize` 与落定收口；`Enter` 进文字编辑、`Esc` 退回选中态即可纯键盘连续出图。

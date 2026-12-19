@@ -121,15 +121,17 @@ test('F-1 白底黑框：填充/边框色/边框宽落库 + 无填充两态 + �
   expect((await dl).suggestedFilename()).toBe('spinth-selection.png');
 });
 
-test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 全部 0.5 单点引出（不自动错开）', async ({ page }) => {
+test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 自动均匀分散为 3 个独立端口（防叠箭头）', async ({
+  page,
+}) => {
   await page.goto(`/?doc=e2e-fc-spread-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 450, 350); // A 世界 (390,310,120,80)
-  await createRect(page, 850, 350); // B 世界 (790,310,120,80)
+  await createRect(page, 450, 350); // A 世界 (380,314,140,72)
+  await createRect(page, 850, 350); // B 世界 (780,314,140,72)
   await page.getByRole('button', { name: /连线/ }).click();
   // 起止压在 A 右缘/B 左缘中点附近（join 固定 right/left——同边分组的键）
   for (let i = 0; i < 3; i++) {
-    await drawLine(page, 505, 350, 795, 350);
+    await drawLine(page, 515, 350, 785, 350);
   }
   const ls = await linesOf(page);
   expect(ls).toHaveLength(3);
@@ -139,13 +141,14 @@ test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 全部 0.5 单点引
     expect(l.startNodeId).not.toBeNull();
     expect(l.endNodeId).not.toBeNull();
   }
-  // 决策 B：自动错开取消——A 右缘 x=510、y = 310 + 80×0.5 = 350
-  // 三条线共享同一起笔/落点（允许重叠；需要分开时手动拖端点写显式 port）
+  // 三条同边线自动分散为 t = 0.25 / 0.5 / 0.75（y = 332 / 350 / 368），互不重叠
+  const startYs = ls.map((l) => Math.round(l.points[0]![1])).sort((a, b) => a - b);
+  const endYs = ls.map((l) => Math.round(l.points[l.points.length - 1]![1])).sort((a, b) => a - b);
+  expect(startYs).toEqual([332, 350, 368]);
+  expect(endYs).toEqual([332, 350, 368]);
   for (const l of ls) {
-    expect(l.points[0]![0]).toBeCloseTo(510, 0);
-    expect(l.points[0]![1]).toBeCloseTo(350, 0);
-    expect(l.points[l.points.length - 1]![0]).toBeCloseTo(790, 0); // B 左缘
-    expect(l.points[l.points.length - 1]![1]).toBeCloseTo(350, 0);
+    expect(l.points[0]![0]).toBeCloseTo(520, 0); // A 右缘
+    expect(l.points[l.points.length - 1]![0]).toBeCloseTo(780, 0); // B 左缘
   }
 });
 
