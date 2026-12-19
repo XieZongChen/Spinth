@@ -59,7 +59,7 @@ export function CustomColorRow({
   const valid = isHexColor(draft);
 
   return (
-    <div className="flex w-full items-center gap-1.5 border-t border-edge pt-1.5">
+    <div className="flex w-full items-center gap-1 border-t border-edge pt-1.5">
       <input
         type="color"
         aria-label="自定义颜色"
@@ -72,11 +72,11 @@ export function CustomColorRow({
             onPreview(hex);
           }
         }}
-        className="h-7 w-7 cursor-pointer rounded border border-edge bg-transparent p-0"
+        className="h-6 w-6 shrink-0 cursor-pointer rounded border border-edge bg-transparent p-0"
       />
       <input
         type="text"
-        size={8}
+        size={7}
         aria-label="输入十六进制色值"
         aria-invalid={draft.length > 0 && !valid}
         placeholder="#RRGGBB"
@@ -94,13 +94,13 @@ export function CustomColorRow({
           }
         }}
         onKeyDown={onKeyDown}
-        className="h-7 w-20 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
+        className="h-6 w-16 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
       />
       <button
         type="button"
         aria-label="确认颜色"
         onClick={() => commit(draft)}
-        className="h-7 rounded-md border border-edge bg-surface-hover px-2.5 text-xs font-semibold text-ink transition duration-100 hover:bg-surface-glass-hover active:scale-95"
+        className="h-6 shrink-0 rounded-md border border-edge bg-surface-hover px-2 text-xs font-semibold text-ink transition duration-100 hover:bg-surface-glass-hover active:scale-95"
       >
         确定
       </button>
