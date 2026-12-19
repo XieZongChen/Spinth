@@ -64,9 +64,10 @@ describe('默认字色自适应（defaultTextColorForFill）', () => {
       const dark = defaultTextColorForFill('none', '#000000');
       expect(dark).toBe('#ededf2'); // #333333 on #1b1b22 仅 1.36:1
       expect(contrastRatio(dark, '#1b1b22')).toBeGreaterThanOrEqual(4.5); // 深画布 AA
-      // 实色填充不主题化（填充色是实例数据）
+      // 内置浅语义色在暗色模式下投影为暗面，字色自动翻白；自定义非内置浅色原样保留
       expect(defaultTextColorForFill('solid', '#000000')).toBe('#ffffff');
-      expect(defaultTextColorForFill('solid', '#e8f0fb')).toBe(SHAPE_TEXT_COLOR);
+      expect(defaultTextColorForFill('solid', '#e8f0fb')).toBe('#ffffff');
+      expect(defaultTextColorForFill('solid', '#f5e6d3')).toBe(SHAPE_TEXT_COLOR);
     } finally {
       setTextTheme('light'); // 复位保证测试隔离（theme.test 同款）
     }

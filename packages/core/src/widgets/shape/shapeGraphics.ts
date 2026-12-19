@@ -2,6 +2,7 @@ import { Graphics } from 'pixi.js';
 import { hexToNum } from '../../common/color';
 import { DASH_LENGTH, drawDashedRect } from '../../common/dashedStroke';
 import type { IRect } from '../../common/geometry';
+import { currentTextTheme } from '../../platform/textEngine/theme';
 import type { ShapeData } from '../../types';
 import { drawShapeDetails, drawShapePath } from './shapePath';
 import { defaultTextColorForFill, resolveShapeStyle } from './shapeStyle';
@@ -10,17 +11,23 @@ import { drawShapeBadge } from './shapeBadge';
 /** 图形底板绘制（自 shapeVm 抽出，保 < 400 行铁律）：路径/填充/描边/细节线/角标，
  *  纯 Graphics、无文字节点——编辑期只跳过文字重建，本函数仍按样式键重绘。 */
 
-/** 实体卡片纯矢量轻投影（零 BlurFilter 开销，与手柄同款轻层次） */
+/** 实体卡片纯矢量轻投影（零 BlurFilter 开销，浅/深双主题同有层次） */
 export const SHAPE_SHADOW_OFFSET_Y = 2;
 export const SHAPE_SHADOW_COLOR = 0x0f172a;
 export const SHAPE_SHADOW_ALPHA = 0.06;
+export const SHAPE_SHADOW_DARK_COLOR = 0x000000;
+export const SHAPE_SHADOW_DARK_ALPHA = 0.28;
 
 /** 绘制实体卡片底影（无填充标注框不画投影，保持干净） */
 export function drawShapeShadow(g: Graphics, s: ShapeData & IRect): void {
   g.clear();
   if (s.fill === 'none') return;
   drawShapePath(g, s.shapeType, s.width, s.height);
-  g.fill({ color: SHAPE_SHADOW_COLOR, alpha: SHAPE_SHADOW_ALPHA });
+  const dark = currentTextTheme() === 'dark';
+  g.fill({
+    color: dark ? SHAPE_SHADOW_DARK_COLOR : SHAPE_SHADOW_COLOR,
+    alpha: dark ? SHAPE_SHADOW_DARK_ALPHA : SHAPE_SHADOW_ALPHA,
+  });
 }
 
 export function drawShapeGraphics(g: Graphics, s: ShapeData & IRect): void {

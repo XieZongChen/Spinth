@@ -29,8 +29,9 @@ describe('editStyleOf SHAPE 字色单源（与渲染 defaultTextColorForFill 对
       expect(editStyleOf('SHAPE', { fill: 'none', color: '#000000' }).color).toBe('#ededf2');
       // 缺 color 的防御分支同样随主题默认（运行时 model 恒有 color，不可达兜底）
       expect(editStyleOf('SHAPE', {}).color).toBe('#ededf2');
-      // 实色填充不主题化（填充色是实例数据）
-      expect(editStyleOf('SHAPE', { fill: 'solid', color: '#e8f0fb' }).color).toBe('#333333');
+      // 内置浅语义色在暗色模式下投影为暗面，编辑器字色同步翻白；自定义非内置浅色原样保留
+      expect(editStyleOf('SHAPE', { fill: 'solid', color: '#e8f0fb' }).color).toBe('#ffffff');
+      expect(editStyleOf('SHAPE', { fill: 'solid', color: '#f5e6d3' }).color).toBe('#333333');
     } finally {
       setTextTheme('light');
     }

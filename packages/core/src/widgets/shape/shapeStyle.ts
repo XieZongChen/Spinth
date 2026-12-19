@@ -1,5 +1,6 @@
 import { darkenHex, hexToNum } from '../../common/color';
 import { contrastTextOn } from '../../common/contrast';
+import { darkSurfaceOf, resolveThemeBorder, resolveThemeFill } from '../../common/darkSurface';
 import { defaultTextColor } from '../../platform/textEngine/theme';
 
 /**
@@ -31,7 +32,7 @@ export function defaultTextColorForFill(
   color: string | undefined,
 ): string {
   if (fill === 'none' || !color) return defaultTextColor();
-  return contrastTextOn(color, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR);
+  return contrastTextOn(resolveThemeFill(color), SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR);
 }
 
 export interface IResolvedShapeStyle {
@@ -54,16 +55,20 @@ export function resolveShapeStyle(data: {
   borderWidth?: number;
   fill?: 'solid' | 'none';
 }): IResolvedShapeStyle {
-  return {
-    fill: data.fill !== 'none',
-    fillColor: hexToNum(data.color),
-    // borderColor 一旦写入即固定——「自动（随填充）」不提供还原选项（§4.2 拍板：
-    // 避免「删除字段」写路径的语义未定义）；缺省按填充色柔和派生，纯白特判柔和灰
-    strokeColor: data.borderColor
-      ? hexToNum(data.borderColor)
+  const darkPair = darkSurfaceOf(data.color);
+  const fillHex = darkPair?.fill ?? data.color;
+  // borderColor 一旦写入即固定；深色模式对内置浅色边框做柔和映射，缺省时优先取暗色材质配对边框
+  const strokeColor = data.borderColor
+    ? hexToNum(resolveThemeBorder(data.borderColor))
+    : darkPair
+      ? hexToNum(darkPair.border)
       : data.color.toLowerCase() === '#ffffff'
         ? SHAPE_WHITE_BORDER_COLOR
-        : darkenHex(data.color, SHAPE_DERIVED_BORDER_DARKEN),
+        : darkenHex(data.color, SHAPE_DERIVED_BORDER_DARKEN);
+  return {
+    fill: data.fill !== 'none',
+    fillColor: hexToNum(fillHex),
+    strokeColor,
     strokeWidth: data.borderWidth ?? SHAPE_DEFAULT_STROKE_WIDTH,
     dashed: data.borderStyle === 'dashed',
   };
