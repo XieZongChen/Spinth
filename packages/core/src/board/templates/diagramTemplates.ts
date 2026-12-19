@@ -235,10 +235,10 @@ function bpmn(z: Z): IWidgetData[] {
     zOrder: z(),
     symbol: 'bpmn-start-event',
     label: '开始',
-    x: 290,
-    y: 180,
-    width: 40,
-    height: 40,
+    x: 282,
+    y: 182,
+    width: 56,
+    height: 62,
     parentId: pool.id,
   } as IWidgetData;
   const submit = shape(
@@ -274,10 +274,10 @@ function bpmn(z: Z): IWidgetData[] {
     type: 'SYMBOL',
     zOrder: z(),
     symbol: 'bpmn-gateway-exclusive',
-    x: 860,
-    y: 375,
-    width: 50,
-    height: 50,
+    x: 856,
+    y: 378,
+    width: 56,
+    height: 70,
     parentId: pool.id,
   } as IWidgetData;
   const end = {
@@ -286,10 +286,10 @@ function bpmn(z: Z): IWidgetData[] {
     zOrder: z(),
     symbol: 'bpmn-end-event',
     label: '通过',
-    x: 980,
-    y: 380,
-    width: 40,
-    height: 40,
+    x: 976,
+    y: 382,
+    width: 56,
+    height: 62,
     parentId: pool.id,
   } as IWidgetData;
   return [

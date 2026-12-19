@@ -118,6 +118,16 @@ describe('6 类专业图模板', () => {
     const centers = children.map((w) => w.y + w.height / 2);
     expect(centers.some((y) => y < 300)).toBe(true);
     expect(centers.some((y) => y > 300)).toBe(true);
+    // SYMBOL 锚点位于图形区（高度扣除 26px 标签带）中心，须与同行 SHAPE 垂直中心严格对齐
+    const bySym = (sym: string) =>
+      widgets.find((w) => (w as unknown as { symbol?: string }).symbol === sym)!;
+    const shapes = widgets.filter((w) => w.type === 'SHAPE');
+    const glyphCenterY = (w: { y: number; height: number }) => w.y + (w.height - 26) / 2;
+    expect(glyphCenterY(bySym('bpmn-start-event'))).toBe(shapes[0]!.y + shapes[0]!.height / 2);
+    expect(glyphCenterY(bySym('bpmn-gateway-exclusive'))).toBe(
+      shapes[1]!.y + shapes[1]!.height / 2,
+    );
+    expect(glyphCenterY(bySym('bpmn-end-event'))).toBe(shapes[1]!.y + shapes[1]!.height / 2);
   });
 
   it('bpmn：节点避开双列表头且经 BPMN 校验返回 0 告警', () => {
