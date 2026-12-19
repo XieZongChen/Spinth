@@ -138,7 +138,10 @@ export class LineHoverOverlay extends Disposable {
     // 文字编辑会话：手柄保持全收（编辑器接管交互；打字落库触发的
     // onStateChanged$ 不得把手柄 show 回来——编辑框内
     // 胶囊/端点压字）。恢复由 exitEdit 负责
-    if (this.host.isEditing()) return;
+    if (this.host.isEditing()) {
+      this.hideAll();
+      return;
+    }
     if (ids.length !== 1 || this.host.isDrawing()) {
       this.hideAll();
       return;

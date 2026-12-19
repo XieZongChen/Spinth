@@ -219,6 +219,7 @@ describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
     };
     let locked = false;
     let busy = false;
+    let editing = false;
     const selector = { selected$: new BehaviorSubject<string[]>(['s1']) };
     const overlay = new LineHoverOverlay(
       { optionLayer: new Container(), vpScale$: { value: 1 } } as never,
@@ -226,7 +227,7 @@ describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
       selector as never,
       {
         isSessionBusy: () => busy,
-        isEditing: () => false,
+        isEditing: () => editing,
         isDrawing: () => false,
         isLocked: () => locked,
         quickAddPlanFor: () => ({ kind: 'connect', route: [] }),
@@ -237,6 +238,7 @@ describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
       state$,
       setLocked: (v: boolean) => (locked = v),
       setBusy: (v: boolean) => (busy = v),
+      setEditing: (v: boolean) => (editing = v),
       dispose: () => (overlay as unknown as { indicator: LineAnchorIndicator }).indicator.destroy(),
     };
   }
@@ -264,6 +266,20 @@ describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
     expect(h.overlay.getDebugState().ghostVisible).toBe(false);
     h.setBusy(false);
     h.state$.next();
+    expect(h.overlay.getDebugState().anchors).toHaveLength(4);
+    h.dispose();
+  });
+
+  it('编辑态收起四向点，退出编辑后恢复四点', () => {
+    const h = makeQuickOverlay();
+    h.overlay.refreshHandles(['s1']);
+    expect(h.overlay.getDebugState().anchors).toHaveLength(4);
+    h.setEditing(true);
+    h.overlay.refreshHandles(['s1']);
+    expect(h.overlay.getDebugState().anchors).toBeNull();
+    expect(h.overlay.getDebugState().ghostVisible).toBe(false);
+    h.setEditing(false);
+    h.overlay.refreshHandles(['s1']);
     expect(h.overlay.getDebugState().anchors).toHaveLength(4);
     h.dispose();
   });
