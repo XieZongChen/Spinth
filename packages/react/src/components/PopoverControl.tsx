@@ -223,7 +223,7 @@ export function PopoverControl({
                       if (opt.action === true) onOpenChange(false);
                       else closeAndRefocus();
                     }}
-                    className={`flex h-7 items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
                       active
                         ? 'bg-accent-soft text-accent-ink'
                         : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
