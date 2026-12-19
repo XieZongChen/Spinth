@@ -130,7 +130,7 @@ export function ContextMenuPanel({
     },
     {
       label: '复制样式',
-      icon: 'pipette',
+      icon: 'paint-roller',
       hint: '⌥⌘C',
       disabled: selectedCount !== 1,
       action: () => {

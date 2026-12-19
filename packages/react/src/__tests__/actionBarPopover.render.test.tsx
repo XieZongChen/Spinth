@@ -523,7 +523,13 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     const copySchema: IActionBarSchema = {
       type: 'SHAPE',
       items: [
-        { id: 'copyStyle', kind: 'action', label: '复制样式', icon: 'pipette', group: 'action' },
+        {
+          id: 'copyStyle',
+          kind: 'action',
+          label: '复制样式',
+          icon: 'paint-roller',
+          group: 'action',
+        },
       ],
     };
     setState({
