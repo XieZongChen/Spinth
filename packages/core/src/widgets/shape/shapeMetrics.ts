@@ -39,9 +39,9 @@ export const DOCUMENT_WAVE_CLAMP = 0.15;
 export const PREDEFINED_BAND_MAX = 12;
 export const PREDEFINED_BAND_RATIO = 0.1;
 
-/** round-rect 圆角（比例封顶 + 绝对上限） */
-export const CORNER_RADIUS_RATIO = 0.2;
-export const CORNER_RADIUS_MAX = 32;
+/** round-rect 圆角（比例封顶 + 绝对上限：12px 工程卡片圆角） */
+export const CORNER_RADIUS_RATIO = 0.16;
+export const CORNER_RADIUS_MAX = 12;
 
 // —— 派生钳制（绘制与内接两处共用的「小形状钳制」语义） ——
 

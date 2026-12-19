@@ -22,10 +22,10 @@ function makeService() {
 }
 
 describe('ShapeService 默认型（会话级工具参数）', () => {
-  it('默认 rect；流初值同步', () => {
+  it('默认 round-rect；流初值同步', () => {
     const { svc } = makeService();
-    expect(svc.defaultShapeType).toBe('rect');
-    expect(svc.defaultShapeType$.value).toBe('rect');
+    expect(svc.defaultShapeType).toBe('round-rect');
+    expect(svc.defaultShapeType$.value).toBe('round-rect');
   });
 
   it('setDefaultShapeType：字段 + 流 + createWidget 落库全链生效', () => {
@@ -44,8 +44,8 @@ describe('ShapeService 默认型（会话级工具参数）', () => {
     const { svc } = makeService();
     const next = vi.fn();
     const sub = svc.defaultShapeType$.subscribe(next);
-    expect(next).toHaveBeenCalledTimes(1); // BehaviorSubject 订阅即发初值 'rect'
-    svc.setDefaultShapeType('rect'); // 同值
+    expect(next).toHaveBeenCalledTimes(1); // BehaviorSubject 订阅即发初值 'round-rect'
+    svc.setDefaultShapeType('round-rect'); // 同值
     expect(next).toHaveBeenCalledTimes(1); // 早退不重发
     svc.setDefaultShapeType('diamond'); // 真变更
     expect(next).toHaveBeenCalledTimes(2);
@@ -56,6 +56,6 @@ describe('ShapeService 默认型（会话级工具参数）', () => {
   it('非法值：zod 校验抛错且不污染状态', () => {
     const { svc } = makeService();
     expect(() => svc.setDefaultShapeType('not-a-shape' as never)).toThrow();
-    expect(svc.defaultShapeType).toBe('rect');
+    expect(svc.defaultShapeType).toBe('round-rect');
   });
 });

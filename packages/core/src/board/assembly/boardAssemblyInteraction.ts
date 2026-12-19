@@ -246,7 +246,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.lineService.defaultStrokeWidth$.subscribe((v) =>
     sdk.syncToolOption('line', 'width', String(v)),
   );
-  sdk.lineService.quickAddShapeTypeProbe = () => sdk.shapeService?.defaultShapeType ?? 'rect';
+  sdk.lineService.quickAddShapeTypeProbe = () => sdk.shapeService?.defaultShapeType ?? 'round-rect';
   // 容器内 quick-add（docs/04-widgets-and-diagrams/containers-and-frames.md）：新件继承父容器归属，
   // 超出内容区时同捕获窗撑大父容器（FrameService 单层归属 + I3 层级钳制）
   sdk.lineService.quickAddParentProbe = (id) => sdk.frame?.liveFrameOf(id) ?? null;

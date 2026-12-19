@@ -10,7 +10,7 @@ export const OUTLINE_MODES: ReadonlySet<string> = new Set([
 /** 1:1 放置幽灵的基准世界尺寸（与 core 创建默认值同源） */
 const BASE: Record<string, { width: number; height: number }> = {
   sticky: { width: 180, height: 180 },
-  shape: { width: 120, height: 80 },
+  shape: { width: 140, height: 72 },
   frame: { width: 320, height: 220 },
   mind: { width: 140, height: 44 },
   org: { width: 140, height: 52 },

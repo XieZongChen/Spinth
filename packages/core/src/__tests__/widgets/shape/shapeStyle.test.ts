@@ -1,19 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { darkenHex } from '../../../common/color';
-import { resolveShapeStyle } from '../../../widgets/shape/shapeStyle';
+import {
+  resolveShapeStyle,
+  SHAPE_DEFAULT_STROKE_WIDTH,
+  SHAPE_DERIVED_BORDER_DARKEN,
+  SHAPE_WHITE_BORDER_COLOR,
+} from '../../../widgets/shape/shapeStyle';
 
-/** 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：缺省 = 旧行为逐字节等价 */
+/** 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md） */
 
 describe('resolveShapeStyle 缺省（老文档零迁移）', () => {
-  it('无新字段：边框色 = darkenHex(color,0.25)、宽 1、恒填充、实线', () => {
+  it('无新字段：边框色 = darkenHex(color,0.18)、宽 1.5、恒填充、实线', () => {
     const s = resolveShapeStyle({ color: '#e8f0fb', borderStyle: 'solid' });
     expect(s).toEqual({
       fill: true,
       fillColor: 0xe8f0fb,
-      strokeColor: darkenHex('#e8f0fb', 0.25),
-      strokeWidth: 1,
+      strokeColor: darkenHex('#e8f0fb', SHAPE_DERIVED_BORDER_DARKEN),
+      strokeWidth: SHAPE_DEFAULT_STROKE_WIDTH,
       dashed: false,
     });
+  });
+
+  it('纯白填充无显式 borderColor：特判柔和灰 slate-300 避免脏灰', () => {
+    const s = resolveShapeStyle({ color: '#ffffff', borderStyle: 'solid' });
+    expect(s.strokeColor).toBe(SHAPE_WHITE_BORDER_COLOR);
   });
 
   it('borderStyle dashed → dashed（宽/色仍独立可配）', () => {

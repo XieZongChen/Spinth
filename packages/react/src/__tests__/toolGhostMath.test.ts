@@ -12,10 +12,10 @@ describe('computeGhostGeometry（1:1 幽灵）', () => {
     });
     expect(computeGhostGeometry('shape', 1)).toEqual({
       kind: 'outline',
-      width: 120,
-      height: 80,
-      offsetX: -60,
-      offsetY: -40,
+      width: 140,
+      height: 72,
+      offsetX: -70,
+      offsetY: -36,
     });
     expect(computeGhostGeometry('frame', 1)).toMatchObject({ width: 320, height: 220 });
     expect(computeGhostGeometry('mind', 1)).toMatchObject({ width: 140, height: 44 });
@@ -24,20 +24,20 @@ describe('computeGhostGeometry（1:1 幽灵）', () => {
 
   it('2x / 0.5x 等比缩放，偏移始终减半宽高', () => {
     const twice = computeGhostGeometry('shape', 2);
-    expect(twice).toMatchObject({ width: 240, height: 160, offsetX: -120, offsetY: -80 });
+    expect(twice).toMatchObject({ width: 280, height: 144, offsetX: -140, offsetY: -72 });
     const half = computeGhostGeometry('shape', 0.5);
-    expect(half).toMatchObject({ width: 60, height: 40, offsetX: -30, offsetY: -20 });
+    expect(half).toMatchObject({ width: 70, height: 36, offsetX: -35, offsetY: -18 });
   });
 
   it('0.05x 短边抬到 28；8x 长边压到 480，比例不变', () => {
     const tiny = computeGhostGeometry('shape', 0.05);
     expect(tiny.height).toBeCloseTo(28, 6);
-    expect(tiny.width).toBeCloseTo(42, 6);
-    expect(tiny.width! / tiny.height!).toBeCloseTo(1.5, 6);
+    expect(tiny.width).toBeCloseTo((140 / 72) * 28, 6);
+    expect(tiny.width! / tiny.height!).toBeCloseTo(140 / 72, 6);
 
     const huge = computeGhostGeometry('shape', 8);
     expect(huge.width).toBeCloseTo(480, 6);
-    expect(huge.height).toBeCloseTo(320, 6);
+    expect(huge.height).toBeCloseTo((72 / 140) * 480, 6);
   });
 
   it('badge 工具固定 32×32 + (14,14)；未知模式同 badge', () => {

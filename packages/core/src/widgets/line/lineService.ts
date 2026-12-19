@@ -51,7 +51,7 @@ export class LineService extends Disposable {
 
   /** quick-add 落新形状的默认型读法（组合根注入 ShapeService 会话态——
    *  消 quick-add 硬编码 'rect' 与工具坞默认型的漂移，busyProbe 同模式） */
-  quickAddShapeTypeProbe: () => ShapeType = () => 'rect';
+  quickAddShapeTypeProbe: () => ShapeType = () => 'round-rect';
 
   /** quick-add 归属探针（docs/04-widgets-and-diagrams/containers-and-frames.md）：源件的存活父容器 id */
   quickAddParentProbe: (srcId: string) => string | null = () => null;

@@ -291,15 +291,16 @@ describe('编辑首帧底板保活（docs/03-render-and-interaction/text-and-edi
     vm.setState({ ...state });
     vm.setTextEditing(true);
     vm.flushUpdate();
-    expect(clear).toHaveBeenCalledTimes(1);
+    // 每次 drawBg 重画 shadowGraphics + shapeGraphics 两块 Graphics（各 clear 一次）
+    expect(clear).toHaveBeenCalledTimes(2);
     expect(docOf(vm)).toBeUndefined();
     vm.setState({ borderColor: '#000000' });
     vm.flushUpdate();
-    expect(clear).toHaveBeenCalledTimes(2);
+    expect(clear).toHaveBeenCalledTimes(4);
     expect(docOf(vm)).toBeUndefined();
     vm.setState({ text: '<p>编辑期文字</p>' });
     vm.flushUpdate();
-    expect(clear).toHaveBeenCalledTimes(2);
+    expect(clear).toHaveBeenCalledTimes(4);
     expect(docOf(vm)).toBeUndefined();
     clear.mockRestore();
   });

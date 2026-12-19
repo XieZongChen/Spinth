@@ -15,7 +15,7 @@ describe('boardDevTools DEV 调试入口', () => {
     expect(api.__debug.modelCount).toBe(0);
     expect(api.__debug.vmStates).toEqual([]);
     expect(api.__debug.canvasCount).toBe(0);
-    expect(api.__debug.defaultShapeType).toBe('rect');
+    expect(api.__debug.defaultShapeType).toBe('round-rect');
     expect(api.__debug.editingWidgetId).toBeNull();
   });
 

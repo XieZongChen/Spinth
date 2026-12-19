@@ -108,7 +108,7 @@ describe('textService descriptor 工厂（docs/03-render-and-interaction/text-an
     const d = h.descriptors[0]!;
     // keep：空文本不删形状（LINE 同语义——与 TEXT/STICKY 的 delete-widget 分流）
     expect(d.emptyTextPolicy).toBe('keep');
-    expect(d.style).toMatchObject({ fontSize: 16, lineHeight: 1.5, textAlign: 'center' });
+    expect(d.style).toMatchObject({ fontSize: 14, lineHeight: 1.5, textAlign: 'center' });
     // 编辑框 anchor center：x/y = 图形中心（bounds 240×60 → (120,30)）、宽 = ellipse
     // 内接宽（240/√2，与画布换行 maxWidth 同源）；内容对称生长 = 打字中途实时居中
     expect(d.getRect()).toMatchObject({ x: 120, y: 30, width: 240 / Math.SQRT2 });
@@ -193,9 +193,10 @@ describe('textService styleWatch 防回环（docs/03-render-and-interaction/text
 });
 
 describe('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）', () => {
-  // 椭圆 240×60：node 垫片测宽 9.6px/字（16×0.6），20 字 = 192 > 内接宽
-  // 240/√2 ≈ 169.7 → 折 2 行 → 文字高 2×24 = 48 → 撑高公式 48×√2 ≈ 67.88 > 60
-  const tallText = '<p>一二三四五六七八九十一二三四五六七八九十</p>';
+  // 椭圆 240×60：node 垫片测宽 8.4px/字（14×0.6），42 字 = 352.8 > 2×内接宽
+  // 240/√2 ≈ 169.7 → 折 3 行 → 文字高 3×21 = 63 → 撑高公式 63×√2 ≈ 89.1 > 60
+  const tallText =
+    '<p>一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二</p>';
 
   it('autoHeight 开：长文撑到公式高度（text+height 一个事务内）', () => {
     const h = makeHarness();
@@ -207,7 +208,7 @@ describe('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md�
     h.svc.enterEdit('w1');
     h.descriptors[0]!.onCommit(tallText);
     expect(h.model.update).toHaveBeenCalledWith({ text: tallText });
-    expect(h.model.updateRect).toHaveBeenCalledWith({ height: 67.88 });
+    expect(h.model.updateRect).toHaveBeenCalledWith({ height: 89.1 });
   });
 
   it('只撑不缩：短文公式值 < 当前高 → 只落 text 不写高（既有 SHAPE 用例语义收口）', () => {
@@ -266,7 +267,7 @@ describe('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md�
     });
     h.svc.reflowHeight('w1');
     expect(h.model.update).toHaveBeenCalledWith({ text: tallText });
-    expect(h.model.updateRect).toHaveBeenCalledWith({ height: 67.88 });
+    expect(h.model.updateRect).toHaveBeenCalledWith({ height: 89.1 });
 
     const h2 = makeHarness();
     (h2.vm as unknown as { type: string }).type = 'SHAPE';

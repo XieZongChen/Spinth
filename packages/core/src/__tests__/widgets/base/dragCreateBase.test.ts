@@ -124,7 +124,7 @@ describe('拖拽创建基类：处理器对象是只读属性 handlers', () => {
 });
 
 describe('拖拽创建基类：单击与拖拽画图的分界（10 屏幕 px）', () => {
-  it('单击滑移 8px：不建草稿，按单击落默认 120×80，以按下点为中心、工具保持、不选中', () => {
+  it('单击滑移 8px：不建草稿，按单击落默认 140×72，以按下点为中心、工具保持、不选中', () => {
     const h = makeHarness();
     h.handlers.onPointerDown!(at(300, 200));
     h.handlers.onPointerMove!(at(308, 200)); // 滑移 8px < 10
@@ -132,7 +132,7 @@ describe('拖拽创建基类：单击与拖拽画图的分界（10 屏幕 px）'
     h.handlers.onPointerUp!(at(308, 200));
     expect(h.added).toHaveLength(1);
     // 以按下点 (300,200) 为中心——不是松手点 (308,200)
-    expect(h.added[0]).toMatchObject({ x: 240, y: 160, width: 120, height: 80 });
+    expect(h.added[0]).toMatchObject({ x: 230, y: 164, width: 140, height: 72 });
     expect(h.history.stopCapturing).toHaveBeenCalledTimes(1);
     expect(h.selector.setSelected).not.toHaveBeenCalled();
     expect(h.viewport.setCursorMode).not.toHaveBeenCalled();

@@ -10,8 +10,8 @@ import type {
 } from '../../types';
 
 /** 单击创建默认尺寸 / 拖拽创建（docs/04-widgets-and-diagrams/widget-system.md Service 交互层）；三段流在基类 */
-const DEFAULT_WIDTH = 120;
-const DEFAULT_HEIGHT = 80;
+const DEFAULT_WIDTH = 140;
+const DEFAULT_HEIGHT = 72;
 /** 拖拽草稿的最小边（视觉规格） */
 const MIN_SIZE = 8;
 
@@ -57,8 +57,8 @@ export class ShapeService extends DragCreateServiceBase {
 
   /** 工具默认创建型（会话级工具参数，eraserSize 同族——不落库不持久化）：
    *  工具坞常驻二级菜单写、createWidget 与 ToolGhost 图标读 */
-  private defaultType: ShapeType = 'rect';
-  readonly defaultShapeType$ = new BehaviorSubject<ShapeType>('rect');
+  private defaultType: ShapeType = 'round-rect';
+  readonly defaultShapeType$ = new BehaviorSubject<ShapeType>('round-rect');
 
   constructor(
     viewport: IViewportService,

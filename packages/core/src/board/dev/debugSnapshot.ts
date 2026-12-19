@@ -122,7 +122,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     textRender: d.textRender?.stats ?? { registered: 0, snapshot: 0, text: 0 },
     culledCount: d.culling?.culledCount ?? 0,
     selectedIds: [...(d.selector?.selected$.value ?? [])],
-    defaultShapeType: d.shapeService?.defaultShapeType ?? 'rect',
+    defaultShapeType: d.shapeService?.defaultShapeType ?? 'round-rect',
     defaultToolOptions: { ...d.defaultToolOptions },
     eraserRadius: d.eraserService?.currentRadiusPx ?? 10,
     lineAnchors: line?.anchors ?? null,

@@ -19,15 +19,15 @@ import type { ShapeData } from '../../types';
 import type { HoverGeometry } from '../../platform/selection/hoverVm';
 // 纯几何单源抽离至 shapeGeometry（-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
-import { drawShapeGraphics } from './shapeGraphics';
+import { drawShapeGraphics, drawShapeShadow, SHAPE_SHADOW_OFFSET_Y } from './shapeGraphics';
 import { outlinePolyline } from './shapeOutlinePolylines';
 import { defaultTextColorForFill } from './shapeStyle';
 export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
 // 字色解析单源移至 shapeStyle（shapeBadge / 编辑器同源）；re-export 保旧 import 路径
 export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR } from './shapeStyle';
 
-/** 图形内文字（视觉规格：水平+垂直居中、不随形状缩放——resize 只重排换行） */
-export const SHAPE_TEXT_FONT_SIZE = 16;
+/** 图形内文字（视觉规格：14px 卡片舒适字号，水平+垂直居中、不随形状缩放——resize 只重排换行） */
+export const SHAPE_TEXT_FONT_SIZE = 14;
 export const SHAPE_LINE_HEIGHT = 1.5;
 /** 排版解析（docs/03-render-and-interaction/text-and-editing.md per-实例：override → 图形常量默认；实色填充的字色
  *  不主题化——填充色是实例数据，无填充字色随主题（theme.ts 环境通道）；
@@ -59,6 +59,7 @@ export function resolveShapeTextStyle(state: {
  * 渲染 = f(state)；root.position 承载平移（拖拽反馈直接改 position，松手经 Model 写回）。
  */
 export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
+  private readonly shadowGraphics = new Graphics();
   private readonly shapeGraphics = new Graphics();
   private docDisplay: DocDisplay | null = null;
   /** 编辑态开关（descriptor onEnter/onExit 闭包直调，TEXT/STICKY 同模式）：进编辑
@@ -110,7 +111,9 @@ export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
       width: 0,
       height: 0,
     });
-    this.root.addChild(this.shapeGraphics);
+    this.shadowGraphics.position.set(0, SHAPE_SHADOW_OFFSET_Y);
+    this.shadowGraphics.eventMode = 'none';
+    this.root.addChild(this.shadowGraphics, this.shapeGraphics);
   }
 
   override render(prev: ShapeData & IRect, next: ShapeData & IRect): void {
@@ -137,6 +140,7 @@ export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
       fastPath: sameText && (!hasText || this.docDisplay !== null),
       rotation: next.rotation ?? 0,
       drawBg: () => {
+        drawShapeShadow(this.shadowGraphics, next);
         drawShapeGraphics(this.shapeGraphics, next);
         this.bgRendered = true;
         this.renderedThemeVer = themeVer;
@@ -172,7 +176,7 @@ export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
     this.docDisplay = new DocDisplay(view, textStyle, this.textRender);
     this.docDisplay.position.set(inset.x, inset.y + Math.max((inset.height - view.height) / 2, 0));
     for (const c of [...this.root.children]) {
-      if (c !== this.shapeGraphics) c.destroy();
+      if (c !== this.shapeGraphics && c !== this.shadowGraphics) c.destroy();
     }
     this.root.addChild(this.docDisplay);
   }

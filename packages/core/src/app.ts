@@ -196,7 +196,7 @@ export class BoardSDK implements IBoardCommandHost {
   // ---------- 会话态查询与写通道（直读服务字段，不走委托基类） ----------
 
   get defaultShapeType(): ShapeType {
-    return this.shapeService?.defaultShapeType ?? 'rect';
+    return this.shapeService?.defaultShapeType ?? 'round-rect';
   }
 
   /** 工具默认参数聚合表（各 service 会话态流合成；docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）——

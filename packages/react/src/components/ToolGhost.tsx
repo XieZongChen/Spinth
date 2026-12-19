@@ -109,7 +109,7 @@ export function ToolGhost() {
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
 
   const def = GHOST_TOOLS[cursorMode];
-  const shapeType = toolOptions['shape']?.type ?? 'rect';
+  const shapeType = toolOptions['shape']?.type ?? 'round-rect';
   const hidden = (cursorMode === 'mind' || cursorMode === 'org') && suppressed;
   const isOutline = OUTLINE_MODES.has(cursorMode);
 

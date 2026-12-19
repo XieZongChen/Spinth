@@ -59,7 +59,11 @@ export class BoardOutputs {
 
   /** 形状工具默认创建型（会话级，docs/04-widgets-and-diagrams/widget-system.md 形状默认型小节；工具坞二级菜单消费） */
   get defaultShapeType$(): BehaviorSubject<ShapeType> {
-    return this.bs<ShapeType>('shapeType', 'rect', () => this.host.shapeService?.defaultShapeType$);
+    return this.bs<ShapeType>(
+      'shapeType',
+      'round-rect',
+      () => this.host.shapeService?.defaultShapeType$,
+    );
   }
 
   get vpScale$(): BehaviorSubject<number> {

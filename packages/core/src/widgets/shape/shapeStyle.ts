@@ -11,8 +11,12 @@ import { defaultTextColor } from '../../platform/textEngine/theme';
  * defaultTextColorForFill 亦被 ActionBar / 编辑器同源复用。
  */
 
-/** 缺省描边宽（渲染视觉规格——历史恒 1，流程图批暴露档位 1/2/4） */
-export const SHAPE_DEFAULT_STROKE_WIDTH = 1;
+/** 缺省描边宽（渲染视觉规格：1.5px 精细工程卡片描边，ActionBar 档位 1/2/4 仍可覆盖） */
+export const SHAPE_DEFAULT_STROKE_WIDTH = 1.5;
+
+/** 缺省边框派生系数（相对填充色压暗 18%）；纯白填充特判柔和灰 slate-300 避免脏灰 */
+export const SHAPE_DERIVED_BORDER_DARKEN = 0.18;
+export const SHAPE_WHITE_BORDER_COLOR = 0xcbd5e1;
 
 /** 图形内文字默认色 / 深填充上的浅色（docs/04-widgets-and-diagrams/flowchart.md） */
 export const SHAPE_TEXT_COLOR = '#333333';
@@ -54,8 +58,12 @@ export function resolveShapeStyle(data: {
     fill: data.fill !== 'none',
     fillColor: hexToNum(data.color),
     // borderColor 一旦写入即固定——「自动（随填充）」不提供还原选项（§4.2 拍板：
-    // 避免「删除字段」写路径的语义未定义）
-    strokeColor: data.borderColor ? hexToNum(data.borderColor) : darkenHex(data.color, 0.25),
+    // 避免「删除字段」写路径的语义未定义）；缺省按填充色柔和派生，纯白特判柔和灰
+    strokeColor: data.borderColor
+      ? hexToNum(data.borderColor)
+      : data.color.toLowerCase() === '#ffffff'
+        ? SHAPE_WHITE_BORDER_COLOR
+        : darkenHex(data.color, SHAPE_DERIVED_BORDER_DARKEN),
     strokeWidth: data.borderWidth ?? SHAPE_DEFAULT_STROKE_WIDTH,
     dashed: data.borderStyle === 'dashed',
   };

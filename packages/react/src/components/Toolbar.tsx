@@ -100,7 +100,7 @@ export function Toolbar() {
     wrap: false,
   });
 
-  const shapeCur = toolOptions['shape']?.type ?? 'rect';
+  const shapeCur = toolOptions['shape']?.type ?? 'round-rect';
   const shapeOpt = SHAPE_TYPE_OPTIONS.find((o) => o.id === shapeCur) ?? SHAPE_TYPE_OPTIONS[0]!;
   const shapeDef: ToolDef = {
     id: 'shape',
