@@ -368,10 +368,11 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
       ],
     };
     setState({ actionBar: { schema: colorSchema, bounds } });
-    // 同结构签名下仅切换 allowCustomColor：面板保持打开并即时换成 flex-wrap
+    // 同结构签名下仅切换 allowCustomColor：面板保持打开并即时切为纵向堆叠 + 6 列色块网格
     const flexPanel = host.querySelector('[data-spinth-popover-panel]')!;
-    expect(flexPanel.className).toContain('flex-wrap');
+    expect(flexPanel.className).toContain('flex-col');
     expect(flexPanel.className).not.toContain('grid-cols-5');
+    expect(flexPanel.querySelector('.grid-cols-6')).not.toBeNull();
   });
 
   it('触发器靠底边时翻到上方，窗口 resize 后按新几何重算', () => {

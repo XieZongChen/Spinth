@@ -116,7 +116,12 @@ export function PopoverControl({
     };
     place();
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
+    ro?.observe(panel);
+    return () => {
+      window.removeEventListener('resize', place);
+      ro?.disconnect();
+    };
   }, [open, item.id, barPlacement]);
   // 收起时复位（下次展开先用 CSS 居中初值，避免闪旧位移）
   useEffect(() => {
@@ -129,7 +134,9 @@ export function PopoverControl({
     }
   }, [open]);
 
-  const useGrid = !item.allowCustomColor && (item.options?.length ?? 0) > 8;
+  const optCount = item.options?.length ?? 0;
+  const useGrid = !item.allowCustomColor && optCount > 8;
+  const colorGrid = item.allowCustomColor && optCount > 6;
 
   return (
     <div ref={rootRef} className="relative" data-spinth-popover={item.id}>
@@ -183,58 +190,75 @@ export function PopoverControl({
             onKeyDown(e);
           }}
           onFocus={onFocus}
-          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] gap-1 rounded-xl border px-2 py-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
+          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] rounded-xl border px-2 py-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
             panelPos.placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
           } ${
-            useGrid
-              ? 'grid grid-cols-5 justify-items-center'
-              : 'flex flex-wrap items-center justify-center'
+            item.allowCustomColor
+              ? 'flex flex-col gap-1.5'
+              : useGrid
+                ? 'grid grid-cols-5 justify-items-center gap-1'
+                : 'flex flex-wrap items-center justify-center gap-1'
           }`}
           style={panelPos.left === null ? undefined : { left: panelPos.left }}
         >
-          {item.options?.map((opt) => {
-            const active = opt.id === current;
-            return (
-              <Tooltip key={opt.id} label={opt.label}>
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  aria-disabled={opt.disabled === true}
-                  aria-label={opt.label}
-                  data-roving-item=""
-                  tabIndex={-1}
-                  disabled={opt.disabled === true}
-                  onClick={() => {
-                    if (opt.disabled === true) return;
-                    onPick(item.id, opt.id);
-                    // 打开编辑会话的选项：关闭面板但不回焦触发钮——回焦会
-                    // blur 刚 focus 的 plain 编辑器，会话立即提交退出
-                    if (opt.action === true) onOpenChange(false);
-                    else closeAndRefocus();
-                  }}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
-                    active
-                      ? 'bg-accent-soft text-accent-ink'
-                      : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
-                  }`}
-                >
-                  {opt.swatch ? (
-                    <span
-                      className={`h-4 w-4 rounded-full border border-ink/15 ${
-                        active ? 'ring-2 ring-accent' : ''
-                      }`}
-                      style={{ backgroundColor: opt.swatch }}
-                    />
-                  ) : opt.text !== undefined ? (
-                    <span className="text-xs font-semibold tabular-nums">{opt.text}</span>
-                  ) : (
-                    <Icon name={iconNameOf(opt.icon)} size={16} strokeWidth={2} />
-                  )}
-                </button>
-              </Tooltip>
+          {(() => {
+            const buttons = item.options?.map((opt) => {
+              const active = opt.id === current;
+              return (
+                <Tooltip key={opt.id} label={opt.label}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    aria-disabled={opt.disabled === true}
+                    aria-label={opt.label}
+                    data-roving-item=""
+                    tabIndex={-1}
+                    disabled={opt.disabled === true}
+                    onClick={() => {
+                      if (opt.disabled === true) return;
+                      onPick(item.id, opt.id);
+                      // 打开编辑会话的选项：关闭面板但不回焦触发钮——回焦会
+                      // blur 刚 focus 的 plain 编辑器，会话立即提交退出
+                      if (opt.action === true) onOpenChange(false);
+                      else closeAndRefocus();
+                    }}
+                    className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
+                      active
+                        ? 'bg-accent-soft text-accent-ink'
+                        : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
+                    }`}
+                  >
+                    {opt.swatch ? (
+                      <span
+                        className={`h-4 w-4 rounded-full border border-ink/15 ${
+                          active ? 'ring-2 ring-accent' : ''
+                        }`}
+                        style={{ backgroundColor: opt.swatch }}
+                      />
+                    ) : opt.text !== undefined ? (
+                      <span className="text-xs font-semibold tabular-nums">{opt.text}</span>
+                    ) : (
+                      <Icon name={iconNameOf(opt.icon)} size={16} strokeWidth={2} />
+                    )}
+                  </button>
+                </Tooltip>
+              );
+            });
+            return item.allowCustomColor ? (
+              <div
+                className={
+                  colorGrid
+                    ? 'grid grid-cols-6 justify-items-center gap-1'
+                    : 'flex items-center justify-center gap-1'
+                }
+              >
+                {buttons}
+              </div>
+            ) : (
+              buttons
             );
-          })}
+          })()}
           {item.allowCustomColor && (
             <Suspense fallback={null}>
               <CustomColorRow

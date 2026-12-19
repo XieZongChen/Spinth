@@ -59,7 +59,7 @@ export function CustomColorRow({
   const valid = isHexColor(draft);
 
   return (
-    <div className="mt-1 flex basis-full items-center gap-1 border-t border-edge pt-1.5">
+    <div className="flex w-full items-center gap-1.5 border-t border-edge pt-1.5">
       <input
         type="color"
         aria-label="自定义颜色"
@@ -93,7 +93,7 @@ export function CustomColorRow({
           }
         }}
         onKeyDown={onKeyDown}
-        className="h-7 w-20 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
+        className="h-7 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
       />
       <button
         type="button"
