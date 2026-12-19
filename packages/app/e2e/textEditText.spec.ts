@@ -16,6 +16,8 @@ test('TEXT：工具创建即进编辑 → 输入 Esc 退出落库 → 重进编�
   await expect(editor).toHaveCSS('opacity', '1');
 
   await page.keyboard.type('spinth 文字');
+  await expect(editor.locator('p').first()).toHaveCSS('margin-top', '0px');
+  await expect(editor.locator('p').first()).toHaveCSS('margin-bottom', '0px');
   await page.keyboard.press('Escape');
   // 落库（Esc = flush 退出）：text 字段含输入内容
   await expect

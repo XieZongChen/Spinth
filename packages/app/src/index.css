@@ -132,6 +132,11 @@
      marker 放进 <p> 前的独立匿名行盒，符号与文字折成两行。改为在首段生成
      行内 ::before 前缀，<p> 保持 display:block，符号与首行同一行盒并随
      text-align 对齐；只有 LI 首段带前缀，与 htmlDoc.listToParas 同口径。 */
+  /* DOM 段落必须与 measureDoc 的同段行距一致：显式清掉浏览器/ProseMirror 的段落外边距 */
+  #spinth-text-layer p {
+    margin: 0;
+  }
+
   #spinth-text-layer ul,
   #spinth-text-layer ol {
     list-style: none;
