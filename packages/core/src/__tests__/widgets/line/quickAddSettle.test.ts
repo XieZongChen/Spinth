@@ -362,27 +362,20 @@ describe('quick-add 同边两线 + 删除目标形状（用户场景单测化）
     const l1 = bench.lines.get('L1')!;
     expect(ptsOf(l1)[0]).toEqual([220, 140]); // t=0.5（A 右边中点）
 
-    // 第二次：同边分支 → B 单点；onSettled → reattachAll 对两条同值零写
+    // 第二次：同边分支 → 自动按对端 Y 排序分散端口（L2 在上方取 1/3、L1 在下方取 2/3）
     addDraft(bench, 'L2');
     bench.qa.quickAddConnectedShape('L2');
     const l2 = bench.lines.get('L2')!;
-    // 两条都停在中点 0.5（y=100+0.5×80=140），不再分槽
-    expect(ptsOf(l1)[0]).toEqual([220, 140]);
-    expect(ptsOf(l2)[0]).toEqual([220, 140]);
+    expect(ptsOf(l2)[0]).toEqual([220, 126.66]);
+    expect(ptsOf(l1)[0]).toEqual([220, 153.34]);
     const l1Calls = l1.model.update.mock.calls.length;
-    const l2Calls = l2.model.update.mock.calls.length;
-    expect(l1Calls).toBe(1); // 仅 quickAdd 自身写；重排 samePoints 零写
-    expect(l2Calls).toBe(1);
 
-    // 删除 S1（L1 的终点）→ L1 解绑悬空（跳过重写、points 原位）；L2 固定
-    // 0.5 中点 → samePoints 零写——不再跳槽重路由扭结
+    // 删除 S1（L1 的终点）→ L1 解绑悬空（points 原位）；L2 成为唯一在线，自动回中点 0.5
     const l1PointsBefore = (l1.store.data.points as number[][]).map((p) => [...p]);
-    const l2PointsBefore = (l2.store.data.points as number[][]).map((p) => [...p]);
     bench.follow.unbindFrom([s1]);
     expect(l1.store.data.endNodeId).toBeNull();
     expect(l1.store.data.points).toEqual(l1PointsBefore);
-    expect(l2.store.data.points).toEqual(l2PointsBefore);
+    expect(ptsOf(l2)[0]).toEqual([220, 140]);
     expect(l1.model.update.mock.calls.length).toBe(l1Calls + 1); // 仅解绑 patch 一次
-    expect(l2.model.update.mock.calls.length).toBe(l2Calls); // 零重排写（幸存线不扭）
   });
 });

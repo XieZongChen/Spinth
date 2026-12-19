@@ -16,6 +16,8 @@ import {
   type ILineRouteOutcome,
   type IMovingObstacle,
 } from './lineRouteSolver';
+import { isAxisHost } from './lineAxisAnchor';
+import { computeEdgePortSlots, type IEdgePortSlots } from './linePortSpread';
 
 /** points 内容级同值判定（reattach 幂等守卫） */
 function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boolean {
@@ -99,8 +101,9 @@ export class LineAnchorFollow extends Disposable {
    *  宿主几何 = IHostGeom（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——旋转宿主锚点随边中点转）。
    *  被移动件不是本线端点时按第三方障碍做被动避障重算（挡进/让开避障查询盒）。 */
   reattach(nodeId: string, geom: IHostGeom): void {
-    // 同边多线已改单点引出（B）；这里只算自环嵌套档
-    const loops = this.selfLoopSpans();
+    const { loops, portSlots } = this.routeContext(undefined, (id) =>
+      id === nodeId ? geom : (this.vmEngine.getVmById(id)?.getHostGeom() ?? null),
+    );
     const movingVm = this.vmEngine.getVmById(nodeId);
     const movingRect = movingVm ? routeObstacleRect(movingVm, geom) : null;
     // 当帧权威 AABB（落库 geom，非 VM 滞后投影）：急切相与微任务相必须算出同一路由
@@ -118,6 +121,7 @@ export class LineAnchorFollow extends Disposable {
             data.startNodeId === nodeId ? geom : null,
             data.endNodeId === nodeId ? geom : null,
             loops,
+            portSlots,
           )
         : computeObstacleRoute(this.routeDeps, data, movingObstacles, loops);
       // points 同值跳过（内容级——数组引用永不相等，Object.is 跳过失效）：
@@ -134,7 +138,7 @@ export class LineAnchorFollow extends Disposable {
    * 守卫保证无位移的线零写入（无幻影事务）。skip = 不参与者（刚解绑的悬空线等）。
    */
   private respreadLines(skip: (id: string) => boolean): void {
-    const loops = this.selfLoopSpans();
+    const { loops, portSlots } = this.routeContext(skip);
     for (const vm of this.vmEngine.getAllVms()) {
       if (vm.type !== 'LINE' || skip(vm.id)) continue;
       const model = this.engine.getModelById(vm.id);
@@ -147,7 +151,7 @@ export class LineAnchorFollow extends Disposable {
       const endGeom = data.endNodeId
         ? (this.vmEngine.getVmById(data.endNodeId)?.getHostGeom() ?? null)
         : null;
-      const outcome = computeLineRoute(this.routeDeps, data, startGeom, endGeom, loops);
+      const outcome = computeLineRoute(this.routeDeps, data, startGeom, endGeom, loops, portSlots);
       if (outcome) this.writeOutcome(model, data, outcome);
     }
   }
@@ -168,12 +172,14 @@ export class LineAnchorFollow extends Disposable {
     if (!data.startNodeId && !data.endNodeId) return;
     const geomOf = (nodeId: string | null): IHostGeom | null =>
       nodeId ? (this.vmEngine.getVmById(nodeId)?.getHostGeom() ?? null) : null;
+    const { loops, portSlots } = this.routeContext();
     const outcome = computeLineRoute(
       this.routeDeps,
       data,
       geomOf(data.startNodeId),
       geomOf(data.endNodeId),
-      this.selfLoopSpans(),
+      loops,
+      portSlots,
     );
     if (outcome) this.writeOutcome(model, data, outcome);
   }
@@ -210,7 +216,7 @@ export class LineAnchorFollow extends Disposable {
       const rect = vm ? routeObstacleRect(vm, vm.getHostGeom()) : null;
       if (rect) movingObstacles.push({ id, rect });
     }
-    const loops = this.selfLoopSpans();
+    const { loops, portSlots } = this.routeContext();
     for (const lvm of this.vmEngine.getAllVms()) {
       if (lvm.type !== 'LINE') continue;
       const model = this.engine.getModelById(lvm.id);
@@ -230,7 +236,7 @@ export class LineAnchorFollow extends Disposable {
         const endGeom = endMoving
           ? (this.vmEngine.getVmById(data.endNodeId!)?.getHostGeom() ?? null)
           : null;
-        outcome = computeLineRoute(this.routeDeps, data, startGeom, endGeom, loops);
+        outcome = computeLineRoute(this.routeDeps, data, startGeom, endGeom, loops, portSlots);
         if (!outcome) continue;
       }
       (lvm as LineVm).previewRoute(outcome.points.map((p) => ({ x: p[0], y: p[1] })));
@@ -238,14 +244,20 @@ export class LineAnchorFollow extends Disposable {
     }
   };
 
-  /**
-   * 同边自环嵌套档（docs/04-widgets-and-diagrams/flowchart.md）——算法本体在
-   * lineSelfLoopSpan（纯函数域供绘制/端点预览共享同源分配，预览不传自环档会出现
-   * 「拖拽中内环、松手跳外环」）。同边多线自动错开已取消（决策 B：默认 0.5 单点，
-   * 显式 port 手动分开）。
-   */
-  private selfLoopSpans(): ISelfLoopSpans {
-    return computeSelfLoopSpans(collectLineDatas(this.engine, this.vmEngine));
+  private routeContext(
+    skip?: (id: string) => boolean,
+    geomOf?: (nodeId: string) => IHostGeom | null,
+  ): { loops: ISelfLoopSpans; portSlots: IEdgePortSlots } {
+    const raw = collectLineDatas(this.engine, this.vmEngine);
+    const lines = skip ? raw.filter((l) => !skip(l.id)) : raw;
+    const resolveGeom =
+      geomOf ?? ((id: string) => this.vmEngine.getVmById(id)?.getHostGeom() ?? null);
+    return {
+      loops: computeSelfLoopSpans(lines),
+      portSlots: computeEdgePortSlots(lines, resolveGeom, (id) =>
+        isAxisHost(this.vmEngine.getVmById(id)),
+      ),
+    };
   }
 
   /** 单次 update 落库重算结果（points / pinned 复位 / join 翻面 同写；同值零写） */
@@ -291,12 +303,14 @@ export class LineAnchorFollow extends Disposable {
     // 路由与锚定跟随同源（computeLineRoute）：自环分支与同边多自环嵌套跨度一并
     // 生效。按 pinned:false 计算：切回 ELBOWED = 自动路由接管
     // （docs/03-render-and-interaction/connectors-and-routing.md）
+    const { loops, portSlots } = this.routeContext();
     const outcome = computeLineRoute(
       this.routeDeps,
       { ...data, pinned: false },
       startGeom,
       endGeom,
-      this.selfLoopSpans(),
+      loops,
+      portSlots,
     );
     if (!outcome) return;
     // 同值守卫（reattach 同款）：两端没漂移时路由不变，writeOutcome 零写；

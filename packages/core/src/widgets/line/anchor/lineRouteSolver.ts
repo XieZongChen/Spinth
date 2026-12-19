@@ -21,6 +21,7 @@ import {
 } from '../route/lineFollowPolicy';
 import type { ISelfLoopSpans } from '../route/lineSelfLoopSpan';
 import { isAxisHost } from './lineAxisAnchor';
+import { EMPTY_PORT_SLOTS, type IEdgePortSlots } from './linePortSpread';
 
 /**
  * 单线重算（docs/03-render-and-interaction/connectors-and-routing.md）：pinned 正交保形、
@@ -134,23 +135,26 @@ function autoRoute(
   loops: ISelfLoopSpans,
   extraObstacles: IRect[] = [],
   obstacleOverrides?: ReadonlyMap<string, IRect | null>,
+  portSlots: IEdgePortSlots = EMPTY_PORT_SLOTS,
 ): ILineRouteOutcome {
   const joins = flipJoins(deps, data, geoms.start, geoms.end);
   const startJoin = joins?.startJoin ?? data.startJoin;
   const endJoin = joins?.endJoin ?? data.endJoin;
+  const startT = data.startPort ?? portSlots.startPort.get(data.id) ?? 0.5;
+  const endT = data.endPort ?? portSlots.endPort.get(data.id) ?? 0.5;
   const startAnchor = anchorOfNode(
     deps,
     data.startNodeId,
     geoms.passedStart ?? (joins ? geoms.start : null),
     startJoin,
-    data.startPort ?? 0.5,
+    startT,
   );
   const endAnchor = anchorOfNode(
     deps,
     data.endNodeId,
     geoms.passedEnd ?? (joins ? geoms.end : null),
     endJoin,
-    data.endPort ?? 0.5,
+    endT,
   );
   const pts = toPoints(data.points);
   const route = routeAnchoredElbow({
@@ -182,11 +186,12 @@ export function computeLineRoute(
   startGeom: IHostGeom | null,
   endGeom: IHostGeom | null,
   loops: ISelfLoopSpans,
+  portSlots: IEdgePortSlots = EMPTY_PORT_SLOTS,
 ): ILineRouteOutcome | null {
   if (!startGeom && !endGeom) return null;
-  // 有效沿边参数：显式 port 优先；缺省 0.5（单点引出）
-  const startT = data.startPort ?? 0.5;
-  const endT = data.endPort ?? 0.5;
+  // 有效沿边参数：显式 port 优先；其次同边自动分散槽位；缺省 0.5
+  const startT = data.startPort ?? portSlots.startPort.get(data.id) ?? 0.5;
+  const endT = data.endPort ?? portSlots.endPort.get(data.id) ?? 0.5;
   const pts = toPoints(data.points);
 
   if (data.lineType !== 'ELBOWED') {
@@ -237,6 +242,9 @@ export function computeLineRoute(
     data,
     { passedStart: startGeom, passedEnd: endGeom, start: startGeomR, end: endGeomR },
     loops,
+    [],
+    undefined,
+    portSlots,
   );
 }
 
