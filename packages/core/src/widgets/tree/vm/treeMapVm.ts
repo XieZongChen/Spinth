@@ -1,7 +1,12 @@
 import { Graphics, Point } from 'pixi.js';
 import { BaseWidgetVm } from '../../../base/baseWidgetVm';
 import { markRender } from '../../../common/render';
-import { rectContainsPoint, rectsIntersect, type IRect } from '../../../common/geometry';
+import {
+  rectContainsPoint,
+  rectsIntersect,
+  type IPoint,
+  type IRect,
+} from '../../../common/geometry';
 import type { IWidgetData, MindMapData, OrgChartData } from '../../../types';
 import type { TreeOrientation } from '../../../types/tree';
 import { TreeNodeModel } from '../model/treeNodeModel';
@@ -13,6 +18,7 @@ import type { TreeMapModel } from '../model/treeMapModel';
 import type { ITreeKind } from '../registry';
 import { mindKind } from '../kinds/mind';
 import { orgKind } from '../kinds/org';
+import type { HoverGeometry } from '../../../platform/selection/hoverVm';
 
 /**
  * 树形图整图视图基类（docs/04-widgets-and-diagrams/tree-diagrams.md，编排决策；docs/04-widgets-and-diagrams/tree-diagrams.md）：
@@ -248,6 +254,20 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
       if (rectContainsPoint(vm.rect, { x: lx, y: ly })) return vm;
     }
     return null;
+  }
+
+  /** 未选中树图的 Hover 只贴合指针命中的单节点，而非整图 bbox；无 world 时不猜节点。 */
+  getHoverGeometry(world?: IPoint): HoverGeometry | null {
+    if (!world) return null;
+    const node = this.hitNode(world as never);
+    if (!node) return null;
+    const r = node.rect;
+    return {
+      kind: 'rect',
+      rect: { x: this.root.x + r.x, y: this.root.y + r.y, width: r.width, height: r.height },
+      rotation: 0,
+      radius: node.presentation.radius,
+    };
   }
 
   /** 节点徽标命中（点击折叠徽标 = 展开——selector 经 hitToggle 消费）。

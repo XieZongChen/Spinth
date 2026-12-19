@@ -16,6 +16,7 @@ import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/d
 import type { SymbolData } from '../../types';
 import { SYMBOL_GLYPHS, type SymbolKind } from './symbolGlyphs.generated';
 import { isBpmnEndEvent } from '../bpmn/bpmnOptions';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 import {
   containFitGlyph,
   resolveSymbolColor,
@@ -218,5 +219,40 @@ export class SymbolVm extends RectWidgetVm<SymbolData & IRect> {
   override getAnchorPoint(join: JoinDir, t: number, geom?: IHostGeom): IPoint {
     const g = geom ?? this.getHostGeom();
     return symbolGlyphAnchor(g.rect, join, t);
+  }
+
+  /** BPMN 事件/网关贴合图标本身的 SVG 轮廓；其余符号按控件整框圆角。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry {
+    const r = this.getHostGeom().rect;
+    const glyph = symbolGlyphRect(r.width, r.height);
+    const fit = containFitGlyph(glyph);
+    const x = r.x + fit.x;
+    const y = r.y + fit.y;
+    const s = fit.scale;
+    if (
+      this.state.symbol === 'bpmn-start-event' ||
+      this.state.symbol === 'bpmn-intermediate-event' ||
+      this.state.symbol === 'bpmn-end-event'
+    ) {
+      const radius = (this.state.symbol === 'bpmn-end-event' ? 19.5 : 20.5) * s;
+      return { kind: 'ellipse', cx: x + 24 * s, cy: y + 24 * s, rx: radius, ry: radius };
+    }
+    if (
+      this.state.symbol === 'bpmn-gateway-exclusive' ||
+      this.state.symbol === 'bpmn-gateway-parallel' ||
+      this.state.symbol === 'bpmn-gateway-inclusive'
+    ) {
+      const diamond: ReadonlyArray<readonly [number, number]> = [
+        [24, 3.5],
+        [44.5, 24],
+        [24, 44.5],
+        [3.5, 24],
+      ];
+      return {
+        kind: 'poly',
+        points: diamond.map(([vx, vy]) => ({ x: x + vx * s, y: y + vy * s })),
+      };
+    }
+    return { kind: 'rect', rect: r, rotation: 0, radius: 8 };
   }
 }

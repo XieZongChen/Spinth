@@ -5,10 +5,12 @@ import {
   rectsIntersect,
   sqDistToSegment,
   translatePoints,
+  type IPoint,
   type IRect,
 } from '../../common/geometry';
 import type { PenData } from '../../types';
 import type { PenModel } from './penModel';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 
 function asPoints(v: unknown): Array<[number, number]> {
   return Array.isArray(v) ? (v as Array<[number, number]>) : [];
@@ -116,6 +118,15 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
       width: Math.max(...xs) - minX,
       height: Math.max(...ys) - minY,
     };
+  }
+
+  /** 未选中画笔的 Hover 贴合世界坐标采样点列（含拖拽预览 root 偏移）。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry | null {
+    const points = asPoints(this.state.points).map(([x, y]) => ({
+      x: x + this.root.x,
+      y: y + this.root.y,
+    }));
+    return points.length >= 2 ? { kind: 'path', points } : null;
   }
 
   /** points 世界坐标型：root 钉原点，平移量即 root 偏移（禁止用 init.x——那是 points bbox 原点） */

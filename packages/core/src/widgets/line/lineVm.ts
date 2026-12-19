@@ -1,7 +1,7 @@
 import { Graphics, Point, Rectangle, Text } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
 import { hexToNum } from '../../common/color';
-import { rectsIntersect, type IRect } from '../../common/geometry';
+import { rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
 import {
   effectivePath,
   insetEnds,
@@ -11,7 +11,7 @@ import {
   slicePathExcludingRect,
   type IPt,
 } from './route/lineMath';
-import { toPoints } from './route/linePath';
+import { effectiveLinePts, toPoints } from './route/linePath';
 import { arrowTailInset, drawLineArrow } from './route/lineArrowGeom';
 import { strokeLinePath } from './route/lineStroke';
 import { computeLineTextKnockout, createLineTextNode } from './text/lineVmText';
@@ -24,6 +24,7 @@ import {
 import { hitTestLineEndLabel, hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
 import type { ISequenceLookup, LineData } from '../../types';
+import type { HoverGeometry } from '../../platform/selection/hoverVm';
 import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './anchor/lineAxisMessage';
 
 // 线上文字常量单源在 lineVmText（编辑 DOM 与渲染同源消费）；此处 re-export
@@ -273,6 +274,15 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       width: Math.max(...xs) - minX,
       height: Math.max(...ys) - minY + labelLift,
     };
+  }
+
+  /** 未选中连线的 Hover 贴合完整有效路径（含 STRAIGHT 残点折叠与预览 root 偏移）。 */
+  getHoverGeometry(_world?: IPoint): HoverGeometry | null {
+    const points = effectiveLinePts(this.state).map((p) => ({
+      x: p.x + this.root.x,
+      y: p.y + this.root.y,
+    }));
+    return points.length >= 2 ? { kind: 'path', points } : null;
   }
 
   /** 轴消息探针（docs/04-widgets-and-diagrams/sequence-diagram.md）：两端都锚在生命线轴上、可沿轴平移

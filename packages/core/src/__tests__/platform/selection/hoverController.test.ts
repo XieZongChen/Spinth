@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -11,6 +12,10 @@ import { StickyVm } from '../../../widgets/sticky/stickyVm';
 import { CompartmentVm } from '../../../widgets/compartment/compartmentVm';
 import { FrameVm } from '../../../widgets/frame/frameVm';
 import { FRAME_CORNER_RADIUS } from '../../../widgets/frame/frameGeometry';
+import { SymbolVm } from '../../../widgets/symbol/symbolVm';
+import { LineVm } from '../../../widgets/line/lineVm';
+import { PenVm } from '../../../widgets/pen/penVm';
+import { MindMapVm } from '../../../widgets/tree/vm/treeMapVm';
 
 /**
  * 悬停轮廓编排（docs/03-render-and-interaction/selection-and-transform.md）：
@@ -353,6 +358,125 @@ describe('HoverController 显隐与绘制', () => {
     expect(poly).toHaveBeenCalledTimes(2);
     expect(roundRect).not.toHaveBeenCalled();
     h.controller.dispose();
+  });
+});
+
+describe('图元 VM getHoverGeometry：Symbol / Line / Pen / TreeMap', () => {
+  function symbolHover(symbol: string): HoverGeometry {
+    const vm = new SymbolVm(null);
+    vm.setState({ symbol, x: 10, y: 20, width: 100, height: 126, label: '' });
+    vm.flushUpdate();
+    return vm.getHoverGeometry();
+  }
+
+  it('SymbolVm：BPMN 事件贴合图标圆，网关贴合图标菱形', () => {
+    const s = 100 / 48;
+    expect(symbolHover('bpmn-start-event')).toEqual({
+      kind: 'ellipse',
+      cx: 60,
+      cy: 70,
+      rx: 20.5 * s,
+      ry: 20.5 * s,
+    });
+    expect(symbolHover('bpmn-end-event')).toEqual({
+      kind: 'ellipse',
+      cx: 60,
+      cy: 70,
+      rx: 19.5 * s,
+      ry: 19.5 * s,
+    });
+    expect(symbolHover('bpmn-gateway-exclusive')).toEqual({
+      kind: 'poly',
+      points: [
+        { x: 10 + 24 * s, y: 20 + 3.5 * s },
+        { x: 10 + 44.5 * s, y: 20 + 24 * s },
+        { x: 10 + 24 * s, y: 20 + 44.5 * s },
+        { x: 10 + 3.5 * s, y: 20 + 24 * s },
+      ],
+    });
+    expect(symbolHover('net-server')).toEqual({
+      kind: 'rect',
+      rect: { x: 10, y: 20, width: 100, height: 126 },
+      rotation: 0,
+      radius: 8,
+    });
+  });
+
+  it('LineVm：跟随有效路径与 root 预览偏移；PenVm：跟随采样点与偏移', () => {
+    const line = new LineVm();
+    line.setState({
+      points: [
+        [10, 20],
+        [60, 90],
+        [100, 50],
+      ],
+      lineType: 'STRAIGHT',
+      text: '',
+    });
+    line.flushUpdate();
+    expect(line.getHoverGeometry()).toEqual({
+      kind: 'path',
+      points: [
+        { x: 10, y: 20 },
+        { x: 100, y: 50 },
+      ],
+    });
+    line.root.position.set(5, 7);
+    expect(line.getHoverGeometry()).toEqual({
+      kind: 'path',
+      points: [
+        { x: 15, y: 27 },
+        { x: 105, y: 57 },
+      ],
+    });
+
+    const pen = new PenVm();
+    pen.setState({
+      points: [
+        [10, 20],
+        [30, 40],
+        [50, 60],
+      ],
+    });
+    pen.flushUpdate();
+    expect(pen.getHoverGeometry()).toEqual({
+      kind: 'path',
+      points: [
+        { x: 10, y: 20 },
+        { x: 30, y: 40 },
+        { x: 50, y: 60 },
+      ],
+    });
+    pen.root.position.set(3, 4);
+    expect(pen.getHoverGeometry()?.kind).toBe('path');
+    if (pen.getHoverGeometry()?.kind !== 'path') return;
+    expect(pen.getHoverGeometry()).toEqual({
+      kind: 'path',
+      points: [
+        { x: 13, y: 24 },
+        { x: 33, y: 44 },
+        { x: 53, y: 64 },
+      ],
+    });
+  });
+
+  it('TreeMapVm：命中节点返回该节点世界矩形与 presentation.radius，未命中/缺 world → null', () => {
+    const vm = new MindMapVm();
+    vm.root.position.set(100, 200);
+    const node = {
+      visible: true,
+      rect: { x: 10, y: 20, width: 80, height: 30 },
+      presentation: { radius: 12 },
+    };
+    (vm as unknown as { nodeVms: Map<string, unknown> }).nodeVms.set('n1', node);
+    expect(vm.getHoverGeometry({ x: 120, y: 230 })).toEqual({
+      kind: 'rect',
+      rect: { x: 110, y: 220, width: 80, height: 30 },
+      rotation: 0,
+      radius: 12,
+    });
+    expect(vm.getHoverGeometry({ x: 900, y: 900 })).toBeNull();
+    expect(vm.getHoverGeometry()).toBeNull();
   });
 });
 
