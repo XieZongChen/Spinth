@@ -76,6 +76,7 @@ export function CustomColorRow({
       />
       <input
         type="text"
+        size={8}
         aria-label="输入十六进制色值"
         aria-invalid={draft.length > 0 && !valid}
         placeholder="#RRGGBB"
@@ -93,7 +94,7 @@ export function CustomColorRow({
           }
         }}
         onKeyDown={onKeyDown}
-        className="h-7 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
+        className="h-7 w-20 min-w-0 flex-1 rounded-md border border-edge bg-surface px-1.5 text-xs text-ink outline-none focus:border-accent aria-[invalid=true]:border-danger"
       />
       <button
         type="button"
