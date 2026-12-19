@@ -149,7 +149,7 @@ describe('quickAddInDirection：建线 + 建件 + 选中 + 单捕获窗', () => 
       type: 'LINE',
       startNodeId: 'src',
       startArrow: 'none',
-      endArrow: 'arrow',
+      endArrow: 'solid',
     });
     expect(node).toMatchObject({ type: 'SHAPE', color: '#ffffff', borderColor: '#000000' });
     // 落位：源右缘 anchor(220,140) + GAP 110 → 新件中心 x=330

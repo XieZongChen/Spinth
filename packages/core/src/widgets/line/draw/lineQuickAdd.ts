@@ -178,10 +178,10 @@ export class LineQuickAdd extends Disposable {
       endNodeId: null,
       startJoin: join,
       endJoin: null,
-      color: '#4b5563',
+      color: '#64748b',
       strokeWidth: this.deps.getDefaultStrokeWidth(),
       startArrow: 'none',
-      endArrow: 'arrow',
+      endArrow: 'solid',
       // 多态连线样式（源控件决定：BPMN 顺序流实心三角 / ER 1:N 鸦爪 / 普通开放箭头）
       ...this.specOf(targetId).lineStyle,
       // 会话默认线型/线宽（宿主注入——与 line 工具拉线同源）
@@ -239,8 +239,8 @@ export class LineQuickAdd extends Disposable {
     const sb = this.vmEngine.getVmById(s.nodeId)?.getBounds() ?? {
       x: s.point.x,
       y: s.point.y,
-      width: 120,
-      height: 80,
+      width: 140,
+      height: 72,
     };
     const plan = this.plan(s.nodeId, sb, s.point, s.join, lineId);
     if (plan.kind === 'connect') {

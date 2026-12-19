@@ -346,8 +346,9 @@ export const SVG_ICONS = {
   'shape-trapezoid-down': svgIcon(<path d="M4 6 H20 L16 18 H8 Z" />),
   'shape-delay': svgIcon(<path d="M5 6 V18 H12 A6 6 0 0 0 12 6 Z" />),
   'shape-off-page': svgIcon(<path d="M5 6 H19 V14 L12 19 L5 14 Z" />),
-  // 线宽四档（粗细横线示意，stroke-width 与档位值近似映射）
+  // 线宽档位（粗细横线示意，stroke-width 与档位值近似映射）
   'line-width-1': lineWidthIcon(1),
+  'line-width-1.5': lineWidthIcon(1.5),
   'line-width-2': lineWidthIcon(2),
   'line-width-4': lineWidthIcon(3.5),
   'line-width-8': lineWidthIcon(5.5),

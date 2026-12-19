@@ -44,16 +44,16 @@ describe('LineService 默认线型（会话级工具参数）', () => {
 });
 
 describe('LineService 默认线宽（会话级工具参数，线宽笔宽批）', () => {
-  it('默认 2；四档 1/2/4/8 档位制（sticky 色板外拒绝先例——非法值静默拒绝）', () => {
+  it('默认 1.5；四档 1/1.5/2/4 档位制（sticky 色板外拒绝先例——非法值静默拒绝）', () => {
     const svc = makeService();
-    expect(svc.defaultStrokeWidth).toBe(2);
-    expect(svc.defaultStrokeWidth$.value).toBe(2);
+    expect(svc.defaultStrokeWidth).toBe(1.5);
+    expect(svc.defaultStrokeWidth$.value).toBe(1.5);
     const next = vi.fn();
     const sub = svc.defaultStrokeWidth$.subscribe(next);
-    svc.setDefaultStrokeWidth(8);
-    expect(svc.defaultStrokeWidth).toBe(8);
-    expect(next).toHaveBeenLastCalledWith(8);
-    svc.setDefaultStrokeWidth(2); // 同值早退
+    svc.setDefaultStrokeWidth(4);
+    expect(svc.defaultStrokeWidth).toBe(4);
+    expect(next).toHaveBeenLastCalledWith(4);
+    svc.setDefaultStrokeWidth(2);
     svc.setDefaultStrokeWidth(3 as never); // 非档位——静默拒绝不污染
     svc.setDefaultStrokeWidth(NaN as never);
     expect(svc.defaultStrokeWidth).toBe(2);

@@ -59,9 +59,9 @@ export class LineService extends Disposable {
   /** quick-add 落进父容器：写归属 + 钳制 zOrder + 超出内容区时撑大容器（并入同一捕获窗） */
   quickAddAdoptProbe: (parentId: string, childId: string, rect: IRect) => void = () => {};
 
-  /** 工具默认线宽（会话级，docs/04-widgets-and-diagrams/widget-system.md）：四档 1/2/4/8，默认 2——双创建链共享 */
-  private defaultWidth = 2;
-  readonly defaultStrokeWidth$ = new BehaviorSubject<number>(2);
+  /** 工具默认线宽（会话级，docs/04-widgets-and-diagrams/widget-system.md）：四档 1/1.5/2/4，默认 1.5——双创建链共享 */
+  private defaultWidth = 1.5;
+  readonly defaultStrokeWidth$ = new BehaviorSubject<number>(1.5);
 
   get defaultStrokeWidth(): number {
     return this.defaultWidth;

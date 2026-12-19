@@ -19,6 +19,7 @@ export const COLOR_LABELS: Record<string, string> = {
   '#000000': '纯黑',
   '#f9fafb': '雾白',
   '#4b5563': '石板灰',
+  '#64748b': '云岩灰',
   '#1f2937': '炭黑',
   '#2563eb': '钴蓝',
   '#dc2626': '朱红',

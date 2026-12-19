@@ -121,6 +121,7 @@ const ICON_NAMES: readonly IconName[] = [
   'shape-delay',
   'shape-off-page',
   'line-width-1',
+  'line-width-1.5',
   'line-width-2',
   'line-width-4',
   'line-width-8',
@@ -192,9 +193,9 @@ function renderIcons(names: readonly IconName[]): SVGSVGElement[] {
 }
 
 describe('Icon 注册表 golden', () => {
-  it('语义名清单逐字不变（147 个）', () => {
-    expect(ICON_NAMES).toHaveLength(147);
-    expect(new Set(ICON_NAMES).size).toBe(147); // 无重名
+  it('语义名清单逐字不变（148 个）', () => {
+    expect(ICON_NAMES).toHaveLength(148);
+    expect(new Set(ICON_NAMES).size).toBe(148); // 无重名
   });
 
   it('每个语义名都渲染出带绘制内容的装饰性 svg', () => {

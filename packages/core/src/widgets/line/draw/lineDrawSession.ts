@@ -181,10 +181,10 @@ export class LineDrawSession extends Disposable {
       endNodeId: null,
       startJoin: join,
       endJoin: null,
-      color: '#4b5563',
+      color: '#64748b',
       strokeWidth: this.host.getDefaultStrokeWidth(),
       startArrow: 'none',
-      endArrow: 'arrow',
+      endArrow: 'solid',
       // 新线线型/线宽读会话默认（初始 ELBOWED——拍板：现代白板默认正交折线；
       // 两端同轴时路由自然退化为直线；工具坞二级菜单可切，docs/04-widgets-and-diagrams/widget-system.md 会话态优先）
       lineType: this.host.getDefaultLineType(),

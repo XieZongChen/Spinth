@@ -62,10 +62,10 @@ export const BPMN_TASK_PAYLOAD: Record<string, unknown> = {
 };
 /** BPMN 顺序流（实线实心三角；与 bpmn smartFlow 单源） */
 export const BPMN_SEQ_FLOW_LINE_STYLE: QuickAddLineStyle = BPMN_SEQ_FLOW_STYLE;
-/** UML 关系 / 普通流程图连线（开放箭头） */
+/** UML 关系 / 普通流程图连线（紧凑实心箭头） */
 export const DEFAULT_ARROW_LINE_STYLE: QuickAddLineStyle = {
   startArrow: 'none',
-  endArrow: 'arrow',
+  endArrow: 'solid',
 };
 /** ER 关系 1:N（鸦爪） */
 export const ER_ONE_TO_MANY_LINE_STYLE: QuickAddLineStyle = {

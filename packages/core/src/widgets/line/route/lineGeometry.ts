@@ -10,8 +10,8 @@ import type { IPt } from './lineMathTypes';
  *  单源在此（route/selfLoop/lineHandles 共用；lineRoute 与 lineRouteSelfLoop
  *  互相 re-export，常量放任一侧都会成模块环） */
 export const NODE_MARGIN = 30;
-/** ELBOWED 拐角圆角半径（参考视频量级 15-25px，docs/03-render-and-interaction/connectors-and-routing.md） */
-export const ELBOW_RADIUS = 14;
+/** ELBOWED 拐角圆角半径（与 SHAPE 12px / FRAME 10px 圆角体系同频，docs/03-render-and-interaction/connectors-and-routing.md） */
+export const ELBOW_RADIUS = 10;
 
 function centerOf(rect: IRect): IPt {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };

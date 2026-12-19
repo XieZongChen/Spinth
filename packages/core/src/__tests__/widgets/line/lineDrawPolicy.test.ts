@@ -240,10 +240,10 @@ describe('策略缺省：原路径（S8 逐字节不变）', () => {
       endNodeId: null,
       startJoin: 'top',
       endJoin: null,
-      color: '#4b5563',
+      color: '#64748b',
       strokeWidth: 2,
       startArrow: 'none',
-      endArrow: 'arrow',
+      endArrow: 'solid',
       lineType: 'ELBOWED',
     });
     expect('startPort' in data).toBe(false);
@@ -259,7 +259,7 @@ describe('策略缺省：原路径（S8 逐字节不变）', () => {
       startJoin: 'right',
       startPort: 0.3388,
       lineType: 'ELBOWED',
-      endArrow: 'arrow',
+      endArrow: 'solid',
     });
     expect(data.points).toEqual([
       [255, 299.98],
