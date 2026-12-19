@@ -10,15 +10,17 @@ import {
 /** 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md） */
 
 describe('resolveShapeStyle 缺省（老文档零迁移）', () => {
-  it('无新字段：边框色 = darkenHex(color,0.18)、宽 1.5、恒填充、实线', () => {
+  it('无新字段：内置浅语义色边框走柔和同色系（#e8f0fb → #93c5fd），自定义色仍压暗 18%', () => {
     const s = resolveShapeStyle({ color: '#e8f0fb', borderStyle: 'solid' });
     expect(s).toEqual({
       fill: true,
       fillColor: 0xe8f0fb,
-      strokeColor: darkenHex('#e8f0fb', SHAPE_DERIVED_BORDER_DARKEN),
+      strokeColor: 0x93c5fd,
       strokeWidth: SHAPE_DEFAULT_STROKE_WIDTH,
       dashed: false,
     });
+    const custom = resolveShapeStyle({ color: '#d8e4c8', borderStyle: 'solid' });
+    expect(custom.strokeColor).toBe(darkenHex('#d8e4c8', SHAPE_DERIVED_BORDER_DARKEN));
   });
 
   it('纯白填充无显式 borderColor：特判柔和灰 slate-300 避免脏灰', () => {

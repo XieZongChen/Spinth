@@ -163,8 +163,8 @@ describe('buildActionBarSchema 单选分支', () => {
     );
     const byId2 = Object.fromEntries((s2?.items ?? []).map((i) => [i.id, i]));
     expect(byId2.borderColor?.value).toBe('');
-    // 派生色点 = darkenHex(默认填充 #e8f0fb, 0.25) = #aeb4bc（shapeStyle 同式）
-    expect(byId2.borderColor?.displaySwatch).toBe('#aeb4bc');
+    // 派生色点 = derivedBorderHexForFill(默认填充 #e8f0fb) = #93c5fd（shapeStyle 同源）
+    expect(byId2.borderColor?.displaySwatch).toBe('#93c5fd');
     expect(byId2.borderWidth?.value).toBe('1.5');
     // 显式 borderColor 时 value 命中选项、无需兜底色点
     const s3 = buildActionBarSchema(

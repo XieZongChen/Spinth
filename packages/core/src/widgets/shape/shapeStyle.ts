@@ -15,9 +15,39 @@ import { defaultTextColor } from '../../platform/textEngine/theme';
 /** 缺省描边宽（渲染视觉规格：1.5px 精细工程卡片描边，ActionBar 档位 1/2/4 仍可覆盖） */
 export const SHAPE_DEFAULT_STROKE_WIDTH = 1.5;
 
-/** 缺省边框派生系数（相对填充色压暗 18%）；纯白填充特判柔和灰 slate-300 避免脏灰 */
+/** 缺省边框派生系数（非内置自定义填充色按 18% 压暗）；内置浅色填充走高明度柔和语义边框 */
 export const SHAPE_DERIVED_BORDER_DARKEN = 0.18;
 export const SHAPE_WHITE_BORDER_COLOR = 0xcbd5e1;
+
+const LIGHT_SEMANTIC_BORDERS: Readonly<Record<string, string>> = {
+  '#e8f0fb': '#93c5fd',
+  '#eff6ff': '#93c5fd',
+  '#eef2ff': '#a5b4fc',
+  '#d1fae5': '#6ee7b7',
+  '#ecfdf5': '#6ee7b7',
+  '#fde8e8': '#fca5a5',
+  '#fef2f2': '#fca5a5',
+  '#fee2e2': '#fca5a5',
+  '#fef3c7': '#fcd34d',
+  '#fffbeb': '#fcd34d',
+  '#ede9fe': '#c4b5fd',
+  '#f5f3ff': '#c4b5fd',
+  '#ffedd5': '#fdba74',
+  '#cffafe': '#67e8f9',
+  '#f1f5f9': '#cbd5e1',
+  '#f8fafc': '#cbd5e1',
+  '#ffffff': '#cbd5e1',
+};
+
+/** 缺省边框派生单源（渲染与 ActionBar displaySwatch 共用）：
+ *  暗色下取同色相暗面配对边框；浅色下内置浅语义色取同色系清透柔和边框，其余压暗 18%。 */
+export function derivedBorderHexForFill(fillHex: string): string {
+  const darkPair = darkSurfaceOf(fillHex);
+  if (darkPair) return darkPair.border;
+  const semantic = LIGHT_SEMANTIC_BORDERS[fillHex.trim().toLowerCase()];
+  if (semantic) return semantic;
+  return `#${darkenHex(fillHex, SHAPE_DERIVED_BORDER_DARKEN).toString(16).padStart(6, '0')}`;
+}
 
 /** 图形内文字默认色 / 深填充上的浅色（docs/04-widgets-and-diagrams/flowchart.md） */
 export const SHAPE_TEXT_COLOR = '#333333';
@@ -57,14 +87,10 @@ export function resolveShapeStyle(data: {
 }): IResolvedShapeStyle {
   const darkPair = darkSurfaceOf(data.color);
   const fillHex = darkPair?.fill ?? data.color;
-  // borderColor 一旦写入即固定；深色模式对内置浅色边框做柔和映射，缺省时优先取暗色材质配对边框
+  // borderColor 一旦写入即固定；缺省走 derivedBorderHexForFill（跟随填充色 + 深浅主题同源）
   const strokeColor = data.borderColor
     ? hexToNum(resolveThemeBorder(data.borderColor))
-    : darkPair
-      ? hexToNum(darkPair.border)
-      : data.color.toLowerCase() === '#ffffff'
-        ? SHAPE_WHITE_BORDER_COLOR
-        : darkenHex(data.color, SHAPE_DERIVED_BORDER_DARKEN);
+    : hexToNum(derivedBorderHexForFill(data.color));
   return {
     fill: data.fill !== 'none',
     fillColor: hexToNum(fillHex),

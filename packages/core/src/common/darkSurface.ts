@@ -48,6 +48,8 @@ const DARK_BORDERS: Readonly<Record<string, string>> = {
   '#fca5a5': '#f87171',
   '#fcd34d': '#fbbf24',
   '#c4b5fd': '#a78bfa',
+  '#fdba74': '#fb923c',
+  '#67e8f9': '#22d3ee',
   '#cbd5e1': '#475569',
 };
 

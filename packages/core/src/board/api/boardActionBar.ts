@@ -25,7 +25,7 @@ import {
   TEXT_COLOR_PALETTE,
   typoItems,
 } from '../../actionBarOptions';
-import { darkenHex, numToHex } from '../../common/color';
+import { derivedBorderHexForFill } from '../../widgets/shape/shapeStyle';
 import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { lineActionBarItems } from '../../widgets/line/lineActionBar';
 import { axisMessageKind } from '../../widgets/line/anchor/lineAxisMessage';
@@ -125,19 +125,15 @@ function buildBaseActionBarSchema(
             label: '边框色',
             value: String(data.borderColor ?? ''),
             allowCustomColor: true,
-            // 未写过 borderColor = 渲染派生色（darkenHex(color,0.25)，shapeStyle
-            // 单源同式）——触发钮显示派生色点而非 fallback 灰点；面板仍无
-            // 「自动」选项（§22.1 拍板不提供还原入口）
+            // 未写过 borderColor = 渲染派生色（derivedBorderHexForFill 与 shapeStyle
+            // 同源）——触发钮显示派生色点而非 fallback 灰点；面板仍无「自动」选项
             ...(data.borderColor
               ? {}
               : {
-                  displaySwatch: numToHex(
-                    darkenHex(
-                      typeof data.color === 'string' && data.color.startsWith('#')
-                        ? data.color
-                        : '#e8f0fb',
-                      0.25,
-                    ),
+                  displaySwatch: derivedBorderHexForFill(
+                    typeof data.color === 'string' && data.color.startsWith('#')
+                      ? data.color
+                      : '#e8f0fb',
                   ),
                 }),
             options: swatches(SHAPE_BORDER_PALETTE),
