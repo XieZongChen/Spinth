@@ -514,3 +514,54 @@ test('SHAPE 无填充编辑器字色随主题（dark → #ededf2，docs/04-widge
   await expect(editor).toHaveCSS('opacity', '1');
   await expect(editor).toHaveCSS('color', 'rgb(237, 237, 242)');
 });
+
+test('编辑态收起选框手柄、旋转热区与 Quick-Add 蓝点，退出后恢复', async ({ page }) => {
+  await page.goto(`/?doc=e2e-edit-chrome-${Date.now()}`);
+  await waitForSynced(page);
+  await page.keyboard.press('r');
+  await page.mouse.move(560, 300);
+  await page.mouse.down();
+  await page.mouse.move(680, 380, { steps: 4 });
+  await page.mouse.up();
+
+  const chrome = () =>
+    page.evaluate(() => {
+      const d = (
+        window as unknown as {
+          __spinthDebug: {
+            __debug: {
+              editorFrame: { x: number; y: number; width: number; height: number } | null;
+              rotateHandle: { x: number; y: number; visible: boolean } | null;
+              lineAnchors: Array<{ x: number; y: number }> | null;
+            };
+          };
+        }
+      ).__spinthDebug.__debug;
+      return {
+        editorFrame: d.editorFrame,
+        rotateHandle: d.rotateHandle,
+        lineAnchors: d.lineAnchors,
+      };
+    });
+
+  const c = await centerOf(page, 'SHAPE');
+  await page.mouse.click(c.x, c.y);
+  await expect.poll(async () => (await chrome()).editorFrame).not.toBeNull();
+  expect((await chrome()).rotateHandle?.visible).toBe(true);
+  expect((await chrome()).lineAnchors).toHaveLength(4);
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCSS(
+    'opacity',
+    '1',
+  );
+  expect(await chrome()).toEqual({ editorFrame: null, rotateHandle: null, lineAnchors: null });
+
+  await page.locator('#spinth-text-layer [contenteditable="true"]').focus();
+  await page.keyboard.type('编辑态');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#spinth-text-layer [contenteditable="true"]')).toHaveCount(0);
+  await expect.poll(async () => (await chrome()).editorFrame).not.toBeNull();
+  expect((await chrome()).rotateHandle?.visible).toBe(true);
+  expect((await chrome()).lineAnchors).toHaveLength(4);
+});
