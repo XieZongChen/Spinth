@@ -79,8 +79,8 @@ describe('FrameTitleEditor（§4.10）', () => {
     expect(d.nodeKey).toBe('title');
     expect(d.emptyTextPolicy).toBe('keep');
     expect(d.getContent()).toBe('审批');
-    // 标题文字区（世界）：top 带内 PAD 10 + 垂直居中 (28-18)/2 = 5 → y = 50+5
-    expect(d.getRect()).toEqual({ x: 110, y: 55, width: 300, height: 18 });
+    // 标题文字区（世界）：top 带内 INSET 19 + 垂直居中 (28-18)/2 = 5 → y = 50+5
+    expect(d.getRect()).toEqual({ x: 119, y: 55, width: 291, height: 18 });
     const style = d.style as {
       fontSize: number;
       lineHeightPx: number;
@@ -103,8 +103,8 @@ describe('FrameTitleEditor（§4.10）', () => {
     h.data.headerSide = 'left';
     h.editor.enterTitleEdit('f1');
     const d = h.getDescriptor()!;
-    // (220-18)/2 = 101 → y = 50+101；x = 100+10；宽 112-20 = 92
-    expect(d.getRect()).toEqual({ x: 110, y: 151, width: 92, height: 18 });
+    // (220-18)/2 = 101 → y = 50+101；x = 100+19；宽 112-29 = 83
+    expect(d.getRect()).toEqual({ x: 119, y: 151, width: 83, height: 18 });
   });
 
   it('多泳道池标题 getRect：poolTitleRect（88 列宽）+ d.x/d.y', () => {

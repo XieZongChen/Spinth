@@ -1,7 +1,14 @@
 import type { Graphics } from 'pixi.js';
 import { DASH_LENGTH, drawDashedLine } from '../../common/dashedStroke';
 import type { IFrameLaneLayout } from './frameGeometry';
-import { FRAME_HEADER_LEFT, FRAME_HEADER_TOP } from './frameGeometry';
+import {
+  FRAME_HEADER_ACCENT_H,
+  FRAME_HEADER_ACCENT_W,
+  FRAME_HEADER_LEFT,
+  FRAME_HEADER_TOP,
+  FRAME_PAD_X,
+  FRAME_TITLE_MIN_SIZE,
+} from './frameGeometry';
 
 export function drawFrameBody(
   g: Graphics,
@@ -50,7 +57,7 @@ export function drawFrameHeaderTint(
   // 仅外侧两角圆角；贴分隔线的内侧两角保持直角，避免弧形缺口
   if (side === 'top') {
     if (band >= h) {
-      g.roundRect(0, 0, w, band, r).fill({ color: 0x0f172a, alpha: 0.025 });
+      g.roundRect(0, 0, w, band, r).fill({ color: 0x0f172a, alpha: 0.045 });
       return;
     }
     g.moveTo(0, band)
@@ -60,11 +67,11 @@ export function drawFrameHeaderTint(
       .quadraticCurveTo(w, 0, w, r)
       .lineTo(w, band)
       .closePath()
-      .fill({ color: 0x0f172a, alpha: 0.025 });
+      .fill({ color: 0x0f172a, alpha: 0.045 });
     return;
   }
   if (band >= w) {
-    g.roundRect(0, 0, band, h, r).fill({ color: 0x0f172a, alpha: 0.025 });
+    g.roundRect(0, 0, band, h, r).fill({ color: 0x0f172a, alpha: 0.045 });
     return;
   }
   g.moveTo(band, 0)
@@ -74,7 +81,26 @@ export function drawFrameHeaderTint(
     .quadraticCurveTo(0, h, r, h)
     .lineTo(band, h)
     .closePath()
-    .fill({ color: 0x0f172a, alpha: 0.025 });
+    .fill({ color: 0x0f172a, alpha: 0.045 });
+}
+
+/** 标题带左侧克制归属竖条（仅非多泳道容器，一眼区隔分组域与普通卡片） */
+export function drawFrameHeaderAccent(
+  g: Graphics,
+  side: 'top' | 'left',
+  w: number,
+  h: number,
+  color: number,
+): void {
+  if (w < FRAME_TITLE_MIN_SIZE || h < FRAME_TITLE_MIN_SIZE) return;
+  const bandH = side === 'top' ? Math.min(FRAME_HEADER_TOP, h) : h;
+  const pillH = Math.min(FRAME_HEADER_ACCENT_H, bandH - 6);
+  if (pillH <= 0) return;
+  const y = (bandH - pillH) / 2;
+  g.roundRect(FRAME_PAD_X, y, FRAME_HEADER_ACCENT_W, pillH, FRAME_HEADER_ACCENT_W / 2).fill({
+    color,
+    alpha: 0.85,
+  });
 }
 
 /** 标题带分隔线：圆角容器从直边起止，避免压过弧角 */
@@ -92,7 +118,7 @@ export function drawFrameSeparator(
   const total = side === 'top' ? h : w;
   const d = Math.min(band, total - band);
   const inset = d < r ? r - Math.sqrt(Math.max(0, r * r - (r - d) * (r - d))) : 0;
-  g.setStrokeStyle({ width: 1, color, alpha: 0.65 });
+  g.setStrokeStyle({ width: 1, color, alpha: 0.45 });
   if (side === 'top')
     g.moveTo(inset, band)
       .lineTo(w - inset, band)

@@ -24,17 +24,17 @@ describe('frameGeometry 标题带（§3.2）', () => {
     expect(frameHeaderRect(60, 200, 'left')).toEqual({ x: 0, y: 0, width: 60, height: 200 });
   });
 
-  it('标题可用宽：top = w − 2×PAD；left = 112 − 2×PAD；下限 0', () => {
-    expect(frameTitleWidth(320, 220, 'top')).toBe(300);
-    expect(frameTitleWidth(320, 220, 'left')).toBe(92);
+  it('标题可用宽：top = w − INSET − PAD；left = 112 − INSET − PAD；下限 0', () => {
+    expect(frameTitleWidth(320, 220, 'top')).toBe(291);
+    expect(frameTitleWidth(320, 220, 'left')).toBe(83);
     expect(frameTitleWidth(10, 100, 'top')).toBe(0);
   });
 
-  it('标题文字矩形：带内左内边距 + 垂直居中（top 与 left 同口径）', () => {
+  it('标题文字矩形：归属竖条右侧起 + 垂直居中（top 与 left 同口径）', () => {
     const top = frameTitleRect(320, 220, 'top');
-    expect(top).toEqual({ x: 10, y: (28 - 18) / 2, width: 300, height: 18 });
+    expect(top).toEqual({ x: 19, y: (28 - 18) / 2, width: 291, height: 18 });
     const left = frameTitleRect(320, 220, 'left');
-    expect(left).toEqual({ x: 10, y: (220 - 18) / 2, width: 92, height: 18 });
+    expect(left).toEqual({ x: 19, y: (220 - 18) / 2, width: 83, height: 18 });
   });
 
   it('矮容器标题行高随带钳制（band.height < 行高时占满带）', () => {

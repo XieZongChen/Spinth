@@ -144,7 +144,7 @@ describe('FrameService 创建工具（§4.1）', () => {
     expect(added[0]).toMatchObject({
       type: 'FRAME',
       zOrder: 'a0',
-      color: '#ffffff',
+      color: '#f8fafc',
       borderStyle: 'solid',
       x: 100,
       y: 50,
@@ -182,7 +182,7 @@ describe('FrameService 创建工具（§4.1）', () => {
     expect(added[0]).toMatchObject({
       type: 'FRAME',
       zOrder: 'a0',
-      color: '#ffffff',
+      color: '#f8fafc',
       x: 100,
       y: 50,
       width: 320,

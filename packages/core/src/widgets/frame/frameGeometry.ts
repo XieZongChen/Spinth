@@ -17,8 +17,14 @@ export const FRAME_POOL_HEADER_WIDTH = 88;
 export const FRAME_LANE_HEADER_WIDTH = 88;
 /** 泳道名单项上限（与 FrameSchema.lanes 的 z.string().max(64) 同源） */
 export const FRAME_LANE_TITLE_MAX_CHARS = 64;
-/** 标题左内边距（渲染与编辑同源） */
+/** 标题左内边距（归属竖条起点） */
 export const FRAME_PAD_X = 10;
+/** 单表头容器标题左侧归属竖条（ownership spine）尺寸与间距 */
+export const FRAME_HEADER_ACCENT_W = 3;
+export const FRAME_HEADER_ACCENT_H = 12;
+export const FRAME_HEADER_ACCENT_GAP = 6;
+/** 标题文字左起偏移（左内边距 + 归属竖条 + 间距；渲染与编辑单源） */
+export const FRAME_TITLE_INSET = FRAME_PAD_X + FRAME_HEADER_ACCENT_W + FRAME_HEADER_ACCENT_GAP;
 /** 标题字号 */
 export const FRAME_TITLE_FONT = 13;
 /** 标题像素行高（单行 1.4 倍——编辑器 lineHeightPx 与渲染共用） */
@@ -31,7 +37,7 @@ export const FRAME_HIT_EDGE_MAX = 32;
 export const FRAME_DEFAULT_SIZE = { width: 320, height: 220 };
 /** 拖拽草稿 / resize 软下限（再低只退化不禁止） */
 export const FRAME_MIN_SIZE = { width: 40, height: 40 };
-export const FRAME_DEFAULT_COLOR = '#ffffff';
+export const FRAME_DEFAULT_COLOR = '#f8fafc';
 export const FRAME_DEFAULT_BORDER = '#cbd5e1';
 export const FRAME_DEFAULT_BORDER_DARK = '#475569';
 /** 常规单表头容器圆角（多泳道 BPMN 池保持直角） */
@@ -49,20 +55,20 @@ export function frameHeaderRect(w: number, h: number, side: 'top' | 'left'): IRe
     : { x: 0, y: 0, width: Math.min(FRAME_HEADER_LEFT, w), height: h };
 }
 
-/** 标题文字可用宽（top = w − 2×PAD；left = 112 − 2×PAD；下限 0） */
+/** 标题文字可用宽（top = w − INSET − PAD；left = 112 − INSET − PAD；下限 0） */
 export function frameTitleWidth(w: number, h: number, side: 'top' | 'left'): number {
   void h;
-  const usable = (side === 'top' ? w : FRAME_HEADER_LEFT) - FRAME_PAD_X * 2;
+  const usable = (side === 'top' ? w : FRAME_HEADER_LEFT) - FRAME_TITLE_INSET - FRAME_PAD_X;
   return Math.max(usable, 0);
 }
 
-/** 标题文字矩形（局部系）：带内左侧内边距 + 垂直居中（left 侧同样垂直居中，
+/** 标题文字矩形（局部系）：归属竖条右侧起 + 垂直居中（left 侧同样垂直居中，
  *  不贴顶——§3.2）。供渲染定位与 plain 编辑器 getRect 共用 */
 export function frameTitleRect(w: number, h: number, side: 'top' | 'left'): IRect {
   const band = frameHeaderRect(w, h, side);
   const lineH = Math.min(FRAME_TITLE_LINE_HEIGHT, band.height);
   return {
-    x: band.x + FRAME_PAD_X,
+    x: band.x + FRAME_TITLE_INSET,
     y: band.y + (band.height - lineH) / 2,
     width: frameTitleWidth(w, h, side),
     height: lineH,

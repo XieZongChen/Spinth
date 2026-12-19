@@ -6,6 +6,7 @@ import { CANVAS_FONT_SANS } from '../../common/font';
 import {
   drawFrameBody,
   drawFrameBorder,
+  drawFrameHeaderAccent,
   drawFrameHeaderTint,
   drawFrameLaneSeparators,
   drawFrameSeparator,
@@ -187,6 +188,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
     } else {
       if (fill) drawFrameBody(this.g, w, h, radius, hexToNum(fillColor));
       if (fill) drawFrameHeaderTint(this.g, side, w, h, radius);
+      drawFrameHeaderAccent(this.g, side, w, h, strokeColor);
       drawFrameSeparator(this.g, side, w, h, strokeColor, radius);
       drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, radius);
     }

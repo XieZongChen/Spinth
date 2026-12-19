@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawFrameBorder } from '../../../widgets/frame/framePaint';
+import { drawFrameBorder, drawFrameHeaderAccent } from '../../../widgets/frame/framePaint';
 
 /** FRAME 边框缺省口径（FrameSchema 默认 solid）：engine.add 直写不会补 schema 缺省，
  *  旧实现 undefined 落虚线分支——新建容器缺键时必须是实线。 */
@@ -21,6 +21,10 @@ function stubG() {
     },
     stroke: () => {
       calls.push('stroke');
+      return g;
+    },
+    fill: () => {
+      calls.push('fill');
       return g;
     },
     setStrokeStyle: () => {
@@ -50,5 +54,15 @@ describe('drawFrameBorder 缺省样式兜底', () => {
     const d = stubG();
     drawFrameBorder(d.g as never, 100, 60, 'none', 1.5, 0, 8);
     expect(d.calls).toEqual([]);
+  });
+
+  it('drawFrameHeaderAccent：正常尺寸画圆角竖条；超小退化不画', () => {
+    const a = stubG();
+    drawFrameHeaderAccent(a.g as never, 'top', 200, 120, 0xcbd5e1);
+    expect(a.calls).toEqual(['roundRect', 'fill']);
+
+    const tiny = stubG();
+    drawFrameHeaderAccent(tiny.g as never, 'top', 16, 16, 0xcbd5e1);
+    expect(tiny.calls).toEqual([]);
   });
 });
