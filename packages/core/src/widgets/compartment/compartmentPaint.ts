@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { hexToNum, safeHex6 } from '../../common/color';
 import { contrastTextOn } from '../../common/contrast';
+import { resolveThemeBorder, resolveThemeFill } from '../../common/darkSurface';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
 import type { CompartmentData } from '../../types';
@@ -45,13 +46,15 @@ export function resolveCompartmentColors(data: CompartmentData): ICompartmentCol
   const dark = currentTextTheme() === 'dark';
   const resolvedFill = safeHex6(data.color, '#ffffff');
   const fill =
-    dark && resolvedFill.toLowerCase() === '#ffffff' ? COMPARTMENT_DARK_FILL : resolvedFill;
+    dark && resolvedFill.toLowerCase() === '#ffffff'
+      ? COMPARTMENT_DARK_FILL
+      : resolveThemeFill(resolvedFill);
   const resolvedBorder = safeHex6(data.borderColor, COMPARTMENT_BORDER);
   const border =
     dark && resolvedBorder.toLowerCase() === COMPARTMENT_BORDER
       ? COMPARTMENT_DARK_BORDER
-      : resolvedBorder;
-  const headerBg = safeHex6(
+      : resolveThemeBorder(resolvedBorder);
+  const rawHeaderBg = safeHex6(
     data.headerBg,
     data.variant === 'entity'
       ? dark
@@ -59,6 +62,7 @@ export function resolveCompartmentColors(data: CompartmentData): ICompartmentCol
         : COMPARTMENT_HEADER_BG_LIGHT
       : fill,
   );
+  const headerBg = data.headerBg ? resolveThemeFill(rawHeaderBg) : rawHeaderBg;
   const bodyText = contrastTextOn(fill);
   return {
     fill,

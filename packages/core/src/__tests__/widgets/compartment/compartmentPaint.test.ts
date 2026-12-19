@@ -156,13 +156,27 @@ describe('深色模式分栏默认配色（docs/04-widgets-and-diagrams/uml-clas
     });
     // 显式等于常量的大小写变体也按默认边框处理
     expect(resolveCompartmentColors({ ...data, borderColor: '#1F2937' }).border).toBe('#45454f');
-    // 用户显式彩色填充与边框保留
+    // 用户显式非内置彩色填充与边框保留
     expect(
       resolveCompartmentColors({ ...data, color: '#dbeafe', borderColor: '#2563eb' }),
     ).toMatchObject({
       fill: '#dbeafe',
       border: '#2563eb',
       bodyText: '#333333',
+    });
+    // 内置浅语义头区与柔和浅边框（如 uml-er 模板）投影为暗色材质，表头字色同步翻白
+    expect(
+      resolveCompartmentColors({
+        ...data,
+        variant: 'entity',
+        headerBg: '#eff6ff',
+        borderColor: '#93c5fd',
+      }),
+    ).toMatchObject({
+      fill: '#26262f',
+      headerBg: '#1e2a3d',
+      headerText: '#ffffff',
+      border: '#60a5fa',
     });
   });
 });
