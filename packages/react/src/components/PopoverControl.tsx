@@ -223,13 +223,7 @@ export function PopoverControl({
                       if (opt.action === true) onOpenChange(false);
                       else closeAndRefocus();
                     }}
-                    className={`flex items-center justify-center rounded-md transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
-                      item.allowCustomColor || opt.swatch
-                        ? 'h-6 w-6'
-                        : opt.text !== undefined
-                          ? 'h-7 min-w-7 px-2 whitespace-nowrap'
-                          : 'h-7 w-7'
-                    } ${
+                    className={`flex h-7 items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
                       active
                         ? 'bg-accent-soft text-accent-ink'
                         : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -255,8 +249,8 @@ export function PopoverControl({
               <div
                 className={
                   colorGrid
-                    ? 'grid grid-cols-6 justify-items-center gap-0.5'
-                    : 'flex items-center justify-center gap-0.5'
+                    ? 'grid grid-cols-6 justify-items-center gap-1'
+                    : 'flex items-center justify-center gap-1'
                 }
               >
                 {buttons}

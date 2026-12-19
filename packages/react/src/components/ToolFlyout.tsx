@@ -140,9 +140,7 @@ export function ToolFlyout({
                     data-roving-item=""
                     tabIndex={-1}
                     onClick={() => grp.onPick(o.id)}
-                    className={`flex h-8 items-center justify-center rounded-lg transition-colors duration-100 ${
-                      o.text !== undefined ? 'min-w-8 px-2 whitespace-nowrap' : 'w-8'
-                    } ${
+                    className={`flex h-8 items-center justify-center rounded-lg px-2 whitespace-nowrap transition-colors duration-100 ${
                       checked
                         ? checkedClass
                         : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
