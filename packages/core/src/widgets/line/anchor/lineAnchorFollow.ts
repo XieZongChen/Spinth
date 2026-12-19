@@ -108,6 +108,7 @@ export class LineAnchorFollow extends Disposable {
     const movingRect = movingVm ? routeObstacleRect(movingVm, geom) : null;
     // 当帧权威 AABB（落库 geom，非 VM 滞后投影）：急切相与微任务相必须算出同一路由
     const movingObstacles: IMovingObstacle[] = movingRect ? [{ id: nodeId, rect: movingRect }] : [];
+    let joinFlipped = false;
     for (const vm of this.vmEngine.getAllVms()) {
       if (vm.type !== 'LINE') continue;
       const model = this.engine.getModelById(vm.id);
@@ -127,8 +128,18 @@ export class LineAnchorFollow extends Disposable {
       // points 同值跳过（内容级——数组引用永不相等，Object.is 跳过失效）：
       // 几何命令（对齐/分布）在事务后急切 reattach，onStateChanged$ 微任务相
       // 会以相同输入重入——不拦会写出幻影事务（视觉无变化却多吃一步 undo）
-      if (outcome) this.writeOutcome(model, data, outcome);
+      if (outcome) {
+        if (
+          outcome.joins &&
+          (data.startJoin !== outcome.joins.startJoin || data.endJoin !== outcome.joins.endJoin)
+        ) {
+          joinFlipped = true;
+        }
+        this.writeOutcome(model, data, outcome);
+      }
     }
+    // 任一线发生锚边翻面后，原边与目标边的端口分组拓扑变化：立即重算全量槽位（samePoints 同值零写）
+    if (joinFlipped) this.respreadLines(() => false);
   }
 
   /**

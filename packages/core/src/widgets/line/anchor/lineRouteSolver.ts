@@ -140,8 +140,9 @@ function autoRoute(
   const joins = flipJoins(deps, data, geoms.start, geoms.end);
   const startJoin = joins?.startJoin ?? data.startJoin;
   const endJoin = joins?.endJoin ?? data.endJoin;
-  const startT = data.startPort ?? portSlots.startPort.get(data.id) ?? 0.5;
-  const endT = data.endPort ?? portSlots.endPort.get(data.id) ?? 0.5;
+  // 翻面后锚边已换到对侧，翻面前按旧 join 算出的动态槽位作废（显式 port 仍优先）
+  const startT = data.startPort ?? (joins ? 0.5 : (portSlots.startPort.get(data.id) ?? 0.5));
+  const endT = data.endPort ?? (joins ? 0.5 : (portSlots.endPort.get(data.id) ?? 0.5));
   const startAnchor = anchorOfNode(
     deps,
     data.startNodeId,

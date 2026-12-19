@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import type { IHostGeom } from '../../../common/geometry';
+import { describe, expect, it, vi } from 'vitest';
+import { bboxAnchor, type IHostGeom, type IRect, type JoinDir } from '../../../common/geometry';
 import type { ILineAnchorData } from '../../../widgets/line/draw/lineQuickAdd';
 import { computeEdgePortSlots } from '../../../widgets/line/anchor/linePortSpread';
+import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
 
 function line(id: string, patch: Partial<ILineAnchorData>): ILineAnchorData & { id: string } {
   return {
@@ -118,5 +119,104 @@ describe('computeEdgePortSlots 同边多连线自动分散', () => {
     expect(slots.endPort.get('p1')).toBeDefined();
     expect(slots.endPort.get('p2')).toBeDefined();
     expect(slots.endPort.get('p1')).not.toBe(slots.endPort.get('p2'));
+  });
+
+  it('锚边翻面回归：翻离共享边后，翻面线与留守单线均回正中 0.5（不残留旧边槽位）', () => {
+    const nodeRects = new Map<string, IRect>([
+      ['A', { x: 60, y: 172, width: 120, height: 56 }],
+      ['B', { x: 260, y: 164, width: 168, height: 72 }],
+      ['C', { x: 508, y: 146, width: 164, height: 108 }],
+    ]);
+    // 复现临时翻面态：L1 曾被翻到 A.left -> B.right，与 L2 (B.right -> C.left) 同在 B.right
+    const lineStore = new Map<string, Record<string, unknown>>([
+      [
+        'L1',
+        {
+          id: 'L1',
+          type: 'LINE',
+          startNodeId: 'A',
+          startJoin: 'left',
+          endNodeId: 'B',
+          endJoin: 'right',
+          lineType: 'ELBOWED',
+          pinned: false,
+          points: [
+            [60, 200],
+            [30, 200],
+            [30, 0],
+            [0, 0],
+          ],
+        },
+      ],
+      [
+        'L2',
+        {
+          id: 'L2',
+          type: 'LINE',
+          startNodeId: 'B',
+          startJoin: 'right',
+          endNodeId: 'C',
+          endJoin: 'left',
+          lineType: 'ELBOWED',
+          pinned: false,
+          points: [
+            [428, 200],
+            [508, 200],
+          ],
+        },
+      ],
+    ]);
+    const shapeModels = new Map<string, Record<string, unknown>>([
+      ['A', { id: 'A', type: 'SHAPE', shapeType: 'stadium' }],
+      ['B', { id: 'B', type: 'SHAPE', shapeType: 'round-rect' }],
+      ['C', { id: 'C', type: 'SHAPE', shapeType: 'diamond' }],
+    ]);
+    const makeModel = (store: Map<string, Record<string, unknown>>, id: string) => ({
+      toJSON: () => store.get(id),
+      update: vi.fn((patch: Record<string, unknown>) => {
+        store.set(id, { ...store.get(id), ...patch });
+      }),
+    });
+    const engine = {
+      getModelById: (id: string) =>
+        lineStore.has(id)
+          ? makeModel(lineStore, id)
+          : shapeModels.has(id)
+            ? makeModel(shapeModels, id)
+            : undefined,
+    };
+    const shapeVm = (id: string) => ({
+      id,
+      type: 'SHAPE',
+      getHostGeom: (): IHostGeom => ({ rect: nodeRects.get(id)!, rotation: 0 }),
+      getAnchorPoint: (join: JoinDir, t = 0.5, g?: IHostGeom) =>
+        bboxAnchor((g ?? { rect: nodeRects.get(id)! }).rect, join, t, 0),
+    });
+    const vmMap = new Map<string, unknown>([
+      ['A', shapeVm('A')],
+      ['B', shapeVm('B')],
+      ['C', shapeVm('C')],
+      ['L1', { id: 'L1', type: 'LINE' }],
+      ['L2', { id: 'L2', type: 'LINE' }],
+    ]);
+    const vmEngine = {
+      getVmById: (id: string) => vmMap.get(id),
+      getAllVms: () => [...vmMap.values()],
+      getVmsInRect: () => [],
+    };
+    const follow = new LineAnchorFollow(engine as never, vmEngine as never, {} as never);
+
+    // B 落位后 reattach：L1 从 B.right 翻回 A.right -> B.left；两条线各自独占一边，均应直线居中 y=200
+    follow.reattach('B', { rect: nodeRects.get('B')!, rotation: 0 });
+    expect(lineStore.get('L1')!.startJoin).toBe('right');
+    expect(lineStore.get('L1')!.endJoin).toBe('left');
+    expect(lineStore.get('L1')!.points).toEqual([
+      [180, 200],
+      [260, 200],
+    ]);
+    expect(lineStore.get('L2')!.points).toEqual([
+      [428, 200],
+      [508, 200],
+    ]);
   });
 });
