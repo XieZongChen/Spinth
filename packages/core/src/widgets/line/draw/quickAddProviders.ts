@@ -47,16 +47,17 @@ export interface IQuickAddSpec {
 
 const DEFAULT_SHAPE_FILL = '#e8f0fb';
 const WHITE = '#ffffff';
-const INK = '#1f2937';
+const SOFT_BORDER = '#64748b';
+const COMPARTMENT_SOFT_BORDER = '#94a3b8';
 /** 与 StickyVm.STICKY_DEFAULT_COLOR 同值（纯模块不反向依赖 PIXI VM） */
 const STICKY_DEFAULT_COLOR = '#fff3b0';
 
-/** BPMN 普通任务（顺序流的下一个活动）：白底深框圆角任务 */
+/** BPMN 普通任务（顺序流的下一个活动）：白底柔和灰框圆角任务 */
 export const BPMN_TASK_PAYLOAD: Record<string, unknown> = {
   type: 'SHAPE',
   shapeType: 'round-rect',
   color: WHITE,
-  borderColor: INK,
+  borderColor: SOFT_BORDER,
   borderWidth: 1.5,
   borderStyle: 'solid',
 };
@@ -94,7 +95,7 @@ function shapePayload(
   const inheritRect = src.shapeType === 'rect' || src.shapeType === 'round-rect';
   const payload: Record<string, unknown> = {
     type: 'SHAPE',
-    shapeType: inheritRect ? src.shapeType : 'rect',
+    shapeType: inheritRect ? src.shapeType : 'round-rect',
     color: src.color ?? DEFAULT_SHAPE_FILL,
     borderStyle: src.borderStyle ?? 'solid',
   };
@@ -119,7 +120,7 @@ function compartmentSpec(src: IQuickAddSource): IQuickAddSpec {
     header: entity ? 'table_name' : 'Class',
     sections: entity ? ['PK id : bigint'] : ['', ''],
     color: src.color ?? WHITE,
-    borderColor: src.borderColor ?? INK,
+    borderColor: src.borderColor ?? COMPARTMENT_SOFT_BORDER,
     borderWidth: src.borderWidth ?? 1.5,
   };
   if (src.headerBg !== undefined) payload.headerBg = src.headerBg;
@@ -138,10 +139,10 @@ export function resolveQuickAddSpec(
   if (!src) {
     return shapePayload(
       { shapeType: defaultShapeType, color: DEFAULT_SHAPE_FILL },
-      { width: 120, height: 80 },
+      { width: 140, height: 72 },
     );
   }
-  const sourceSize = sizeOf(src, { width: 120, height: 80 });
+  const sourceSize = sizeOf(src, { width: 140, height: 72 });
   if (isBpmnQuickAddSource(src)) {
     return {
       payload: { ...BPMN_TASK_PAYLOAD },
@@ -172,7 +173,7 @@ export function resolveQuickAddSpec(
     default:
       return shapePayload(
         { shapeType: defaultShapeType, color: DEFAULT_SHAPE_FILL },
-        sizeOf(src, { width: 120, height: 80 }),
+        sizeOf(src, { width: 140, height: 72 }),
       );
   }
 }

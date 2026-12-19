@@ -4,8 +4,8 @@ import { insetRectOf, shapeHeightFromTextHeight } from '../../../widgets/shape/s
 /** 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：内接矩形数学（形状变体全覆盖） */
 
 describe('insetRectOf 文字内接矩形（四型数学，既有设计 shapeTextCompute 行为）', () => {
-  it('rect/round-rect：四边 padding', () => {
-    expect(insetRectOf('rect', 120, 80)).toEqual({ x: 15, y: 15, width: 90, height: 50 });
+  it('rect/round-rect：水平 14 / 垂直 10 内边距', () => {
+    expect(insetRectOf('rect', 120, 80)).toEqual({ x: 14, y: 10, width: 92, height: 60 });
     expect(insetRectOf('round-rect', 120, 80)).toEqual(insetRectOf('rect', 120, 80));
   });
 
@@ -66,22 +66,22 @@ describe('parallelogram-left（12 型扩展 docs/04-widgets-and-diagrams/widget-
 describe('eng-database 圆柱（12 型扩展 docs/04-widgets-and-diagrams/widget-system.md）', () => {
   it('insetRectOf：两椭圆头之间（大形状 e=54 饱和；小形状 h×0.3 钳制）', () => {
     const big = insetRectOf('eng-database', 200, 300); // 300×0.3=90 > 54 → e=54
-    expect(big).toEqual({ x: 15, y: 69, width: 170, height: 162 });
+    expect(big).toEqual({ x: 14, y: 64, width: 172, height: 172 });
     const small = insetRectOf('eng-database', 120, 80); // 80×0.3=24 → e=24
-    expect(small).toEqual({ x: 15, y: 39, width: 90, height: 2 });
+    expect(small).toEqual({ x: 14, y: 34, width: 92, height: 12 });
   });
 
-  it('撑高公式 = textH+108+30（两头 54 + 上下 padding）', () => {
-    expect(shapeHeightFromTextHeight('eng-database', 60)).toBe(198);
+  it('撑高公式 = textH+108+20（两头 54 + 上下 padY）', () => {
+    expect(shapeHeightFromTextHeight('eng-database', 60)).toBe(188);
   });
 });
 
 describe('eng-queue 滚筒（12 型扩展 docs/04-widgets-and-diagrams/widget-system.md）', () => {
   it('insetRectOf：两端之间矩形身（端宽钳制同步；y=20 视觉边距）', () => {
     const r = insetRectOf('eng-queue', 200, 100); // 200×0.3=60 > 54 → e=54
-    expect(r).toEqual({ x: 69, y: 20, width: 62, height: 60 });
+    expect(r).toEqual({ x: 68, y: 20, width: 64, height: 60 });
     const small = insetRectOf('eng-queue', 120, 80); // 120×0.3=36 → e=36
-    expect(small).toEqual({ x: 51, y: 20, width: 18, height: 40 });
+    expect(small).toEqual({ x: 50, y: 20, width: 20, height: 40 });
   });
 
   it('撑高公式 = textH+40（纵向只有视觉边距）', () => {
@@ -90,90 +90,89 @@ describe('eng-queue 滚筒（12 型扩展 docs/04-widgets-and-diagrams/widget-sy
 });
 
 describe('stadium 起止胶囊（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：左右各让半端帽；撑高 textH+30', () => {
-    expect(insetRectOf('stadium', 120, 80)).toEqual({ x: 20, y: 15, width: 80, height: 50 });
-    expect(shapeHeightFromTextHeight('stadium', 60)).toBe(90);
+  it('insetRectOf：左右各让半端帽；撑高 textH+20', () => {
+    expect(insetRectOf('stadium', 120, 80)).toEqual({ x: 20, y: 10, width: 80, height: 60 });
+    expect(shapeHeightFromTextHeight('stadium', 60)).toBe(80);
   });
 });
 
 describe('document 文档（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：底部让波浪 c；撑高 textH+48（波 18 + padding 30）', () => {
-    expect(insetRectOf('document', 120, 80)).toEqual({ x: 15, y: 15, width: 90, height: 38 }); // c=min(18,12)=12 → 80-30-12
-    expect(shapeHeightFromTextHeight('document', 60)).toBe(108);
+  it('insetRectOf：底部让波浪 c；撑高 textH+38（波 18 + padY 20）', () => {
+    expect(insetRectOf('document', 120, 80)).toEqual({ x: 14, y: 10, width: 92, height: 48 }); // c=min(18,12)=12 → 80-20-12
+    expect(shapeHeightFromTextHeight('document', 60)).toBe(98);
   });
 });
 
 describe('hexagon 六边形（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：左右各让斜宽 c；撑高 textH+30', () => {
-    expect(insetRectOf('hexagon', 120, 80)).toEqual({ x: 30, y: 15, width: 60, height: 50 }); // c=min(30,40)=30
-    expect(shapeHeightFromTextHeight('hexagon', 60)).toBe(90);
+  it('insetRectOf：左右各让斜宽 c；撑高 textH+20', () => {
+    expect(insetRectOf('hexagon', 120, 80)).toEqual({ x: 30, y: 10, width: 60, height: 60 }); // c=min(30,40)=30
+    expect(shapeHeightFromTextHeight('hexagon', 60)).toBe(80);
   });
 });
 
 describe('predefined-process 子过程（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：左右各让双竖线带 d；撑高 textH+30', () => {
+  it('insetRectOf：左右各让双竖线带 d；撑高 textH+20', () => {
     expect(insetRectOf('predefined-process', 120, 80)).toEqual({
-      x: 27,
-      y: 15,
-      width: 66,
-      height: 50,
+      x: 26,
+      y: 10,
+      width: 68,
+      height: 60,
     }); // d=min(12,12)=12
-    expect(shapeHeightFromTextHeight('predefined-process', 60)).toBe(90);
+    expect(shapeHeightFromTextHeight('predefined-process', 60)).toBe(80);
   });
 });
 
 describe('trapezoid-down 下梯形（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('内接与公式与上梯形同款（镜像只影响绘制）；撑高 textH+30', () => {
+  it('内接与公式与上梯形同款（镜像只影响绘制）；撑高 textH+20', () => {
     expect(insetRectOf('trapezoid-down', 120, 80)).toEqual(insetRectOf('trapezoid-up', 120, 80));
-    expect(shapeHeightFromTextHeight('trapezoid-down', 60)).toBe(90);
+    expect(shapeHeightFromTextHeight('trapezoid-down', 60)).toBe(80);
   });
 });
 
 describe('delay 延迟 D 形（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：右侧让弧侵食 h/4；撑高 textH+30', () => {
-    expect(insetRectOf('delay', 120, 80)).toEqual({ x: 15, y: 15, width: 70, height: 50 }); // 120-30-80/4
-    expect(shapeHeightFromTextHeight('delay', 60)).toBe(90);
+  it('insetRectOf：右侧让弧侵食 h/4；撑高 textH+20', () => {
+    expect(insetRectOf('delay', 120, 80)).toEqual({ x: 14, y: 10, width: 72, height: 60 }); // 120-28-80/4
+    expect(shapeHeightFromTextHeight('delay', 60)).toBe(80);
   });
 
   it('侵蚀钳半宽：极端扁高下 inset 收敛不再无界收窄', () => {
-    // 无钳制时 h=500 → 侵食 125 → 宽 120-30-125=-35（钳 1px 细条，正反馈发散）
-    const half = (120 - 30) / 2; // 45
+    const half = (120 - 28) / 2; // 46
     expect(insetRectOf('delay', 120, 500).width).toBeCloseTo(half, 6);
     expect(insetRectOf('delay', 120, 1000).width).toBeCloseTo(half, 6); // 两轮 reflow 后稳定
-    expect(insetRectOf('delay', 60, 240).width).toBeCloseTo(15, 6); // 小形状：min(60,15)=15
+    expect(insetRectOf('delay', 60, 240).width).toBeCloseTo(16, 6); // 小形状：min(60,16)=16
   });
 });
 
 describe('off-page 页连接（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：底部让尖区 c；撑高 textH+65（35+30）', () => {
-    expect(insetRectOf('off-page', 120, 80)).toEqual({ x: 15, y: 15, width: 90, height: 22 }); // c=min(28,35)=28 → 80-30-28
-    expect(shapeHeightFromTextHeight('off-page', 60)).toBe(125);
+  it('insetRectOf：底部让尖区 c；撑高 textH+55（35+20）', () => {
+    expect(insetRectOf('off-page', 120, 80)).toEqual({ x: 14, y: 10, width: 92, height: 32 }); // c=min(28,35)=28 → 80-20-28
+    expect(shapeHeightFromTextHeight('off-page', 60)).toBe(115);
   });
 });
 
 describe('trapezoid-up 上梯形（流程图八型 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：左右各让半腰 c/2；撑高 textH+30', () => {
-    expect(insetRectOf('trapezoid-up', 120, 80)).toEqual({ x: 27, y: 15, width: 66, height: 50 }); // c=min(24,40)=24 → x=15+12
-    expect(shapeHeightFromTextHeight('trapezoid-up', 60)).toBe(90);
+  it('insetRectOf：左右各让半腰 c/2；撑高 textH+20', () => {
+    expect(insetRectOf('trapezoid-up', 120, 80)).toEqual({ x: 26, y: 10, width: 68, height: 60 }); // c=min(24,40)=24 → x=14+12
+    expect(shapeHeightFromTextHeight('trapezoid-up', 60)).toBe(80);
   });
 });
 
 describe('eng-file 缺角页（12 型扩展 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：折角下方矩形（f 钳制同步）；撑高 textH+50+30', () => {
+  it('insetRectOf：折角下方矩形（f 钳制同步）；撑高 textH+50+20', () => {
     const r = insetRectOf('eng-file', 200, 150); // 200×0.3=60 > 50 → f=50
-    expect(r).toEqual({ x: 15, y: 65, width: 170, height: 70 });
+    expect(r).toEqual({ x: 14, y: 60, width: 172, height: 80 });
     const small = insetRectOf('eng-file', 120, 80); // 120×0.3=36 → f=36
-    expect(small).toEqual({ x: 15, y: 51, width: 90, height: 14 });
-    expect(shapeHeightFromTextHeight('eng-file', 60)).toBe(140);
+    expect(small).toEqual({ x: 14, y: 46, width: 92, height: 24 });
+    expect(shapeHeightFromTextHeight('eng-file', 60)).toBe(130);
   });
 });
 
 describe('eng-folder 文件夹（12 型扩展 docs/04-widgets-and-diagrams/widget-system.md）', () => {
-  it('insetRectOf：标签页下方矩形（t 钳制同步）；撑高 textH+40+30', () => {
+  it('insetRectOf：标签页下方矩形（t 钳制同步）；撑高 textH+40+20', () => {
     const r = insetRectOf('eng-folder', 200, 160); // 160×0.25=40 → t=40（恰饱和）
-    expect(r).toEqual({ x: 15, y: 55, width: 170, height: 90 });
+    expect(r).toEqual({ x: 14, y: 50, width: 172, height: 100 });
     const small = insetRectOf('eng-folder', 120, 80); // 80×0.25=20 → t=20
-    expect(small).toEqual({ x: 15, y: 35, width: 90, height: 30 });
-    expect(shapeHeightFromTextHeight('eng-folder', 60)).toBe(130);
+    expect(small).toEqual({ x: 14, y: 30, width: 92, height: 40 });
+    expect(shapeHeightFromTextHeight('eng-folder', 60)).toBe(120);
   });
 });

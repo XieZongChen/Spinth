@@ -78,8 +78,8 @@ describe('quickAddPlan 决策树（docs/03-render-and-interaction/connectors-and
     ]);
     const plan = qa.plan('src', SB, { x: 220, y: 140 }, 'right', null);
     if (plan.kind !== 'create') throw new Error('期望 create');
-    // stagger=1 → off = -(height+70) = -150：中心 y 上移一整个卡位（先上）
-    expect(plan.rect.y + plan.rect.height / 2).toBeCloseTo(140 - 150, 5);
+    // stagger=1 → off = -(height+70) = -142（兜底卡高 72）：中心 y 上移一整个卡位（先上）
+    expect(plan.rect.y + plan.rect.height / 2).toBeCloseTo(140 - 142, 5);
   });
 
   it('落位被无连线孤立元素占：只连线（connect），不建新形状', () => {

@@ -242,7 +242,7 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
       type: 'SHAPE',
       shapeType: 'round-rect',
       color: '#ffffff',
-      borderColor: '#1f2937',
+      borderColor: '#64748b',
       borderWidth: 1.5,
       width: 140,
       height: 72,

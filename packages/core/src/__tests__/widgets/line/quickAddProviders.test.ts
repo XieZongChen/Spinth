@@ -17,11 +17,11 @@ import { BRANCH_STAGGER_GAP } from '../../../widgets/line/handles/lineHandles';
  *  源控件 → 目标 payload / 尺寸 / 连线样式的单一真值表；plan 预览尺寸同源 */
 
 describe('resolveQuickAddSpec：普通 SHAPE', () => {
-  it('无显式样式：保持既有默认 #e8f0fb + 源尺寸 + 开放箭头（旧用例零迁移）', () => {
+  it('无显式样式：保持既有默认 #e8f0fb + 源尺寸 + 实心箭头', () => {
     const spec = resolveQuickAddSpec({ type: 'SHAPE', width: 140, height: 72 }, 'rect');
     expect(spec.payload).toEqual({
       type: 'SHAPE',
-      shapeType: 'rect',
+      shapeType: 'round-rect',
       color: '#e8f0fb',
       borderStyle: 'solid',
     });
@@ -58,13 +58,13 @@ describe('resolveQuickAddSpec：普通 SHAPE', () => {
     expect(spec.targetSize).toEqual({ width: 160, height: 80 });
   });
 
-  it('圆角继承、特殊形状（菱形/椭圆/胶囊）回落rect；无填充继承 fill:none', () => {
+  it('圆角继承、特殊形状（菱形/椭圆/胶囊）回落 round-rect；无填充继承 fill:none', () => {
     expect(
       resolveQuickAddSpec({ type: 'SHAPE', shapeType: 'round-rect' }, 'rect').payload.shapeType,
     ).toBe('round-rect');
     for (const shapeType of ['diamond', 'ellipse', 'stadium']) {
       expect(resolveQuickAddSpec({ type: 'SHAPE', shapeType }, 'rect').payload.shapeType).toBe(
-        'rect',
+        'round-rect',
       );
     }
     expect(
@@ -140,7 +140,7 @@ describe('resolveQuickAddSpec：UML 类图 / ER 图', () => {
       sections: ['PK id : bigint'],
       headerBg: '#eef2ff',
       color: '#ffffff',
-      borderColor: '#1f2937',
+      borderColor: '#94a3b8',
       borderWidth: 1.5,
     });
     expect(spec.lineStyle).toEqual(ER_ONE_TO_MANY_LINE_STYLE);
@@ -183,7 +183,7 @@ describe('resolveQuickAddSpec：网络符号 / 便签 / 兜底', () => {
     expect(spec.targetSize).toEqual({ width: 90, height: 30 });
     const missing = resolveQuickAddSpec(undefined, 'rect');
     expect(missing.payload.shapeType).toBe('rect');
-    expect(missing.targetSize).toEqual({ width: 120, height: 80 });
+    expect(missing.targetSize).toEqual({ width: 140, height: 72 });
   });
 });
 

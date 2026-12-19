@@ -20,8 +20,11 @@ import {
   trapezoidWaist,
 } from './shapeMetrics';
 
-/** rect/round 文字内边距（ellipse/diamond 走 insetRectOf 专式内接） */
-export const SHAPE_TEXT_PADDING = 15;
+/** 卡片水平/垂直文字内边距（水平舒展 14px、垂直紧凑 10px，140×72 卡片双行不挤） */
+export const SHAPE_TEXT_PAD_X = 14;
+export const SHAPE_TEXT_PAD_Y = 10;
+/** 兼容导出：水平内边距别名 */
+export const SHAPE_TEXT_PADDING = SHAPE_TEXT_PAD_X;
 
 /** 文字区域内接矩形（渲染 maxWidth 与编辑框 getRect 两处同源；既有设计
  *  shapeTextCompute 行为：rect/round 四边 padding、ellipse 内接矩形
@@ -53,19 +56,19 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
     // 圆柱：两椭圆头之间的矩形身（头高钳制与绘制同步）
     const e = Math.min(CYLINDER_HEAD_FULL, h * 0.3);
     return {
-      x: SHAPE_TEXT_PADDING,
-      y: e + SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2, 1),
-      height: Math.max(h - e * 2 - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X,
+      y: e + SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2, 1),
+      height: Math.max(h - e * 2 - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'eng-queue') {
     // 滚筒：两端椭圆之间的矩形身（端宽钳制同步；纵向 20 视觉边距——端椭圆弧不顶边）
     const e = Math.min(CYLINDER_HEAD_FULL, w * 0.3);
     return {
-      x: e + SHAPE_TEXT_PADDING,
+      x: e + SHAPE_TEXT_PAD_X,
       y: 20,
-      width: Math.max(w - e * 2 - SHAPE_TEXT_PADDING * 2, 1),
+      width: Math.max(w - e * 2 - SHAPE_TEXT_PAD_X * 2, 1),
       height: Math.max(h - 40, 1),
     };
   }
@@ -73,10 +76,10 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
     // 缺角页：折角下方矩形（既有设计 y=55 起——即 f+5；spinth 取 f+padding 对称）
     const f = fileFold(w);
     return {
-      x: SHAPE_TEXT_PADDING,
-      y: f + SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2, 1),
-      height: Math.max(h - f - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X,
+      y: f + SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2, 1),
+      height: Math.max(h - f - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'stadium') {
@@ -84,60 +87,60 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
     const capR = Math.min(w, h) / 2;
     return {
       x: capR / 2,
-      y: SHAPE_TEXT_PADDING,
+      y: SHAPE_TEXT_PAD_Y,
       width: Math.max(w - capR, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'off-page') {
     // 页连接：底部让尖区 c（与绘制同步钳制，上限 35 单源于撑高公式）
     const c = offPageTip(h);
     return {
-      x: SHAPE_TEXT_PADDING,
-      y: SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2 - c, 1),
+      x: SHAPE_TEXT_PAD_X,
+      y: SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2 - c, 1),
     };
   }
   if (shapeType === 'delay') {
     // D 形：右侧让弧侵食（h/4 近似）。**侵蚀钳半宽**（无界侵蚀 ×
     // autoHeight 只撑不缩 → 正反馈发散——120 宽 50 字撑到 h=1230、inset 压到 1px）
-    const erode = Math.min(h / 4, (w - SHAPE_TEXT_PADDING * 2) / 2);
+    const erode = Math.min(h / 4, (w - SHAPE_TEXT_PAD_X * 2) / 2);
     return {
-      x: SHAPE_TEXT_PADDING,
-      y: SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2 - erode, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X,
+      y: SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2 - erode, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'trapezoid-down') {
     // 下梯形：与上梯形同款内接（镜像只影响绘制）
     const c = trapezoidWaist(w);
     return {
-      x: SHAPE_TEXT_PADDING + c / 2,
-      y: SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2 - c, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X + c / 2,
+      y: SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2 - c, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'trapezoid-up') {
     // 上梯形：顶边窄——左右各让半腰（c/2 均值近似）
     const c = trapezoidWaist(w);
     return {
-      x: SHAPE_TEXT_PADDING + c / 2,
-      y: SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2 - c, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X + c / 2,
+      y: SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2 - c, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'predefined-process') {
     // 子过程：左右各让双竖线带 d（与绘制同步钳制）
     const d = predefinedBand(w);
     return {
-      x: SHAPE_TEXT_PADDING + d,
-      y: SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2 - d * 2, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X + d,
+      y: SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2 - d * 2, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'hexagon') {
@@ -145,41 +148,41 @@ export function insetRectOf(shapeType: ShapeType, w: number, h: number): IRect {
     const c = hexagonSlant(w, h);
     return {
       x: c,
-      y: SHAPE_TEXT_PADDING,
+      y: SHAPE_TEXT_PAD_Y,
       width: Math.max(w - c * 2, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   if (shapeType === 'document') {
     // 文档：底部让波浪 c（与绘制同步钳制）
     const c = documentWave(h);
     return {
-      x: SHAPE_TEXT_PADDING,
-      y: SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2, 1),
-      height: Math.max(h - SHAPE_TEXT_PADDING * 2 - c, 1),
+      x: SHAPE_TEXT_PAD_X,
+      y: SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2, 1),
+      height: Math.max(h - SHAPE_TEXT_PAD_Y * 2 - c, 1),
     };
   }
   if (shapeType === 'eng-folder') {
     // 文件夹：标签页下方矩形（t 钳制同步）
     const t = folderTab(h);
     return {
-      x: SHAPE_TEXT_PADDING,
-      y: t + SHAPE_TEXT_PADDING,
-      width: Math.max(w - SHAPE_TEXT_PADDING * 2, 1),
-      height: Math.max(h - t - SHAPE_TEXT_PADDING * 2, 1),
+      x: SHAPE_TEXT_PAD_X,
+      y: t + SHAPE_TEXT_PAD_Y,
+      width: Math.max(w - SHAPE_TEXT_PAD_X * 2, 1),
+      height: Math.max(h - t - SHAPE_TEXT_PAD_Y * 2, 1),
     };
   }
   return {
-    x: SHAPE_TEXT_PADDING,
-    y: SHAPE_TEXT_PADDING,
-    width: Math.max(w - SHAPE_TEXT_PADDING * 2, 1),
-    height: Math.max(h - SHAPE_TEXT_PADDING * 2, 1),
+    x: SHAPE_TEXT_PAD_X,
+    y: SHAPE_TEXT_PAD_Y,
+    width: Math.max(w - SHAPE_TEXT_PAD_X * 2, 1),
+    height: Math.max(h - SHAPE_TEXT_PAD_Y * 2, 1),
   };
 }
 
 /** autoHeight 撑高公式（docs/03-render-and-interaction/text-and-editing.md，拍板；与 insetRectOf 单源同
- *  居——公式保证「该文字高度在内接几何下放得下」）：rect/round = textH+2×padding；
+ *  居——公式保证「该文字高度在内接几何下放得下」）：rect/round = textH+2×padY；
  *  ellipse = textH×√2（insetRectOf 的 h/√2 内接反解，弃既有设计保守值 ×2）；
  *  diamond = textH×2（半高箱 h/2 ≥ textH 反解，两口径等价）。消费侧只撑不缩。 */
 export function shapeHeightFromTextHeight(shapeType: ShapeType, textH: number): number {
@@ -190,22 +193,22 @@ export function shapeHeightFromTextHeight(shapeType: ShapeType, textH: number): 
   if (shapeType === 'parallelogram-right' || shapeType === 'parallelogram-left')
     return Math.round(textH * 1.25 * 100) / 100; // 0.8h ≥ textH 反解（既有设计 /0.8 同值）
   if (shapeType === 'eng-database')
-    return Math.round((textH + CYLINDER_HEAD_FULL * 2 + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 两头 54×2 + 上下 padding
+    return Math.round((textH + CYLINDER_HEAD_FULL * 2 + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 两头 54×2 + 上下 padding
   if (shapeType === 'eng-queue') return Math.round((textH + 40) * 100) / 100; // 纵向只有 20×2 视觉边距
   if (shapeType === 'eng-file')
-    return Math.round((textH + FILE_FOLD_MAX + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 折角 50 + 上下 padding
+    return Math.round((textH + FILE_FOLD_MAX + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 折角 50 + 上下 padding
   if (shapeType === 'eng-folder')
-    return Math.round((textH + FOLDER_TAB_MAX + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 标签页 40 + 上下 padding
-  if (shapeType === 'stadium') return Math.round((textH + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 上下 padding（端帽只吃水平）
+    return Math.round((textH + FOLDER_TAB_MAX + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 标签页 40 + 上下 padding
+  if (shapeType === 'stadium') return Math.round((textH + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 上下 padding（端帽只吃水平）
   if (shapeType === 'document')
-    return Math.round((textH + DOCUMENT_WAVE_MAX + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 波浪 18 + 上下 padding
-  if (shapeType === 'hexagon') return Math.round((textH + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 斜宽只吃水平
+    return Math.round((textH + DOCUMENT_WAVE_MAX + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 波浪 18 + 上下 padding
+  if (shapeType === 'hexagon') return Math.round((textH + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 斜宽只吃水平
   if (shapeType === 'predefined-process')
-    return Math.round((textH + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 竖线带只吃水平
+    return Math.round((textH + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 竖线带只吃水平
   if (shapeType === 'trapezoid-up' || shapeType === 'trapezoid-down')
-    return Math.round((textH + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 腰斜只吃水平
-  if (shapeType === 'delay') return Math.round((textH + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 半圆只吃水平
+    return Math.round((textH + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 腰斜只吃水平
+  if (shapeType === 'delay') return Math.round((textH + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 半圆只吃水平
   if (shapeType === 'off-page')
-    return Math.round((textH + OFFPAGE_TIP_MAX + SHAPE_TEXT_PADDING * 2) * 100) / 100; // 尖区 35（未钳制口径）+ 上下 padding
-  return Math.round((textH + SHAPE_TEXT_PADDING * 2) * 100) / 100;
+    return Math.round((textH + OFFPAGE_TIP_MAX + SHAPE_TEXT_PAD_Y * 2) * 100) / 100; // 尖区 35（未钳制口径）+ 上下 padding
+  return Math.round((textH + SHAPE_TEXT_PAD_Y * 2) * 100) / 100;
 }
