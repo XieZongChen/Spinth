@@ -2,7 +2,7 @@ import { Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { ShapeBadgeSchema, ShapeSchema } from '../../../types';
 import { drawShapeBadge, shapeBadgeGeometry } from '../../../widgets/shape/shapeBadge';
-import { updateSelectedStyle } from '../../../styleCommands';
+import { updateSelectedStyle } from '../../../board/commands/styleCommands';
 import { buildActionBarSchema } from '../../../board/api/boardActionBar';
 import type { IActionBarHost, IBoardCommandHost } from '../../../board/api/boardHost';
 

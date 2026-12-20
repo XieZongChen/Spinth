@@ -8,7 +8,7 @@ import {
   type TreeWidgetType,
   ShapeSchema,
 } from '../../types/widget';
-import { WIDGET_RUNTIME } from '../../widgetRuntime';
+import { WIDGET_RUNTIME } from '../../board/assembly/widgetRuntime';
 import type { IRect } from '../../common/geometry';
 
 /**

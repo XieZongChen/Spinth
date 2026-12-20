@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BoardSDK } from '../../app';
+import { BoardSDK } from '../../board/boardSdk';
 import { createBoard } from '../../createBoard';
 import { getBoardRuntime } from '../../board/api/boardRuntime';
 import type { BoardPublicApi } from '../../board/api/boardPublicApi';

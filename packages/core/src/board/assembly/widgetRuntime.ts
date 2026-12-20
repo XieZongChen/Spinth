@@ -12,35 +12,35 @@
  * （selector 先于 refLine、editingService 先于 textService 等）——手工装配
  * 的显式时序是语义，强行注册化是伪收益（docs/04-widgets-and-diagrams/widget-system.md）。
  */
-import { token, type ServiceRegistry, type Token } from './platform/registry/serviceRegistry';
-import type { IBaseModel, IBaseWidgetVm, ISequenceLookup } from './types';
-import type { DataProcessor } from './base/dataProcessor';
+import { token, type ServiceRegistry, type Token } from '../../platform/registry/serviceRegistry';
+import type { IBaseModel, IBaseWidgetVm, ISequenceLookup } from '../../types';
+import type { DataProcessor } from '../../base/dataProcessor';
 import { Tokens } from './tokens';
-import { WIDGET_REGISTRY } from './types/widget';
-import { ShapeModel } from './widgets/shape/shapeModel';
-import { ShapeVm } from './widgets/shape/shapeVm';
-import { TextModel } from './widgets/text/textModel';
-import { TextVm } from './widgets/text/textVm';
-import { LineModel } from './widgets/line/lineModel';
-import { LineVm } from './widgets/line/lineVm';
-import { PenModel } from './widgets/pen/penModel';
-import { PenVm } from './widgets/pen/penVm';
-import { StickyModel } from './widgets/sticky/stickyModel';
-import { StickyVm } from './widgets/sticky/stickyVm';
-import { ImageModel } from './widgets/image/imageModel';
-import { ImageVm } from './widgets/image/imageVm';
-import { SymbolModel } from './widgets/symbol/symbolModel';
-import { SymbolVm } from './widgets/symbol/symbolVm';
-import { FrameModel } from './widgets/frame/frameModel';
-import { FrameVm } from './widgets/frame/frameVm';
-import { LifelineModel } from './widgets/sequence/lifelineModel';
-import { LifelineVm } from './widgets/sequence/lifelineVm';
-import { ActivationModel } from './widgets/sequence/activationModel';
-import { ActivationVm } from './widgets/sequence/activationVm';
-import { CompartmentModel } from './widgets/compartment/compartmentModel';
-import { CompartmentVm } from './widgets/compartment/compartmentVm';
-import { MindMapModel, OrgChartModel } from './widgets/tree/model/treeMapModel';
-import { MindMapVm, OrgChartVm } from './widgets/tree/vm/treeMapVm';
+import { WIDGET_REGISTRY } from '../../types/widget';
+import { ShapeModel } from '../../widgets/shape/shapeModel';
+import { ShapeVm } from '../../widgets/shape/shapeVm';
+import { TextModel } from '../../widgets/text/textModel';
+import { TextVm } from '../../widgets/text/textVm';
+import { LineModel } from '../../widgets/line/lineModel';
+import { LineVm } from '../../widgets/line/lineVm';
+import { PenModel } from '../../widgets/pen/penModel';
+import { PenVm } from '../../widgets/pen/penVm';
+import { StickyModel } from '../../widgets/sticky/stickyModel';
+import { StickyVm } from '../../widgets/sticky/stickyVm';
+import { ImageModel } from '../../widgets/image/imageModel';
+import { ImageVm } from '../../widgets/image/imageVm';
+import { SymbolModel } from '../../widgets/symbol/symbolModel';
+import { SymbolVm } from '../../widgets/symbol/symbolVm';
+import { FrameModel } from '../../widgets/frame/frameModel';
+import { FrameVm } from '../../widgets/frame/frameVm';
+import { LifelineModel } from '../../widgets/sequence/lifelineModel';
+import { LifelineVm } from '../../widgets/sequence/lifelineVm';
+import { ActivationModel } from '../../widgets/sequence/activationModel';
+import { ActivationVm } from '../../widgets/sequence/activationVm';
+import { CompartmentModel } from '../../widgets/compartment/compartmentModel';
+import { CompartmentVm } from '../../widgets/compartment/compartmentVm';
+import { MindMapModel, OrgChartModel } from '../../widgets/tree/model/treeMapModel';
+import { MindMapVm, OrgChartVm } from '../../widgets/tree/vm/treeMapVm';
 
 interface IWidgetRuntimeEntry {
   modelToken: Token<IBaseModel>;

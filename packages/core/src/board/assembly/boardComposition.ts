@@ -1,5 +1,5 @@
 import type { IBoardConfig } from '../api/boardConfig';
-import type { BoardSDK } from '../../app';
+import type { BoardSDK } from '../boardSdk';
 import { assembleCore } from './boardAssemblyCore';
 import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';

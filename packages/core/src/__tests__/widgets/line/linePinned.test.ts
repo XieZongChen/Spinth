@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { pinKeepMiddle } from '../../../widgets/line/route/lineMath';
 import { lineActionBarItems } from '../../../widgets/line/lineActionBar';
 import { LINE_TYPE_OPTIONS } from '../../../widgets/line/lineOptions';
-import { updateSelectedStyle } from '../../../styleCommands';
+import { updateSelectedStyle } from '../../../board/commands/styleCommands';
 import type { IBoardCommandHost } from '../../../board/api/boardHost';
 
 /** pinned 路由（docs/03-render-and-interaction/connectors-and-routing.md）：两端锚点重贴、中间拐点保持，U 形不丢 */

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { ServiceRegistry } from '../../platform/registry/serviceRegistry';
-import { Tokens } from '../../tokens';
-import { WIDGET_RUNTIME } from '../../widgetRuntime';
+import { Tokens } from '../../board/assembly/tokens';
+import { WIDGET_RUNTIME } from '../../board/assembly/widgetRuntime';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { HistoryService } from '../../platform/history/historyService';
 import type { IBaseModel } from '../../types';

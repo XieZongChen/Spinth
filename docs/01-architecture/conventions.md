@@ -22,7 +22,7 @@
 packages/core/src/
 ├── types/        契约层：I*Service / I*Vm / I*Model + zod schema（接口先行）
 ├── base/         Disposable、BaseVm、BaseWidgetVm、BaseModel、DataProcessor、yRect
-├── board/        api/（门面、宿主契约、公共投影）· assembly/（组合根与销毁）· dev/ · templates/
+├── board/        boardSdk.ts · api/（门面、宿主契约、公共投影）· assembly/（组合根、tokens、widgetRuntime 与销毁）· commands/ · dev/ · templates/
 ├── mermaid/      离线 Mermaid 解析、布局（@dagrejs/dagre）、样式优化与导出（按需懒加载）
 ├── platform/     横向平台服务（dataEngine / vmEngine / viewport / selector / selection / refLine /
 │                 rectEditor / textEngine / clipboard / keyboard / history / layer / minimap /

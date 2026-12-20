@@ -14,7 +14,7 @@
 控件注册收敛为两张单源表（组合根装配）：
 
 - **`WIDGET_REGISTRY`**（`packages/core/src/types/widgets/capabilities.ts`，经 `types/widget.ts` 统一导出）：声明全部 13 类控件的 `family`（`'widget' | 'tree'`）、`schema` 与静态 `capabilities`，`WidgetDataUnion` 从此表自动派生。
-- **`WIDGET_RUNTIME`**（`packages/core/src/widgetRuntime.ts`）：组合根层单源映射各控件的 Model/Vm token 与工厂，类型层不反向依赖控件实现。
+- **`WIDGET_RUNTIME`**（`packages/core/src/board/assembly/widgetRuntime.ts`）：组合根层单源映射各控件的 Model/Vm token 与工厂，类型层不反向依赖控件实现。
 
 | 控件类型      | family | 旋转 | 编组 | 缩放            | 富文本编辑通道       | 参考线 | 橡皮 | 专题设计                                                                            |
 | ------------- | ------ | ---- | ---- | --------------- | -------------------- | ------ | ---- | ----------------------------------------------------------------------------------- |

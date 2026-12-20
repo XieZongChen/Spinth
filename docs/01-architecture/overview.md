@@ -51,13 +51,13 @@ PIXI 舞台                         diff → render() → markRender()
 
 ## 4. 组合根与模块分层（`@spinth/core`）
 
-`BoardSDK` 内部按组合根与职责模块拆分为单职责文件（分布于 `packages/core/src/board/{api,assembly,dev,templates}/` 及 `packages/core/src/` 根入口）：
+`BoardSDK` 内部按组合根与职责模块拆分为单职责文件（分布于 `packages/core/src/board/{api,assembly,commands,dev,templates}/` 及 `board/boardSdk.ts`）：
 
 - **宿主窄契约（`board/api/boardHost.ts`）**：定义 `IBoardServices` 及按用途 `Pick` 的窄子集（`IBoardCommandHost`、`IBoardStreamHost`、`IBoardQueryHost`、`IActionBarHost`、`IBoardTeardownHost`、`IBoardProjectHost`、`IBoardMermaidHost`、`IBoardDebugHost`），消除 `any` 传递并避免循环依赖。
 - **装配与销毁（`board/assembly/boardComposition.ts`、`boardAssembly*.ts`、`boardTeardown.ts`）**：通过 `ServiceRegistry` 显式构造注入，禁止全局单例与装饰器 DI。销毁顺序为语义契约：先退出编辑会话，再注销视图/服务，纹理缓存晚于 `vmEngine`，`assetStore` 最后关闭。
 - **输出流、查询与门面（`board/api/boardStreams.ts`、`boardQueries.ts`、`boardActionBar.ts`、`boardProject.ts`、`boardMermaid.ts`、`boardPublicApi.ts`）**：`BoardOutputs` 统一管理对外 rxjs 输出流及组装前兜底；`buildActionBarSchema` 产出纯数据 schema；查询方法全部纯函数化；`boardMermaid.ts` 按需动态加载 `mermaid/` 子域。
-- **命令拆分（`board/api/boardCommands.ts` 与根下 `alignCommands.ts`、`exportCommand.ts`、`styleCommands.ts`）**：几何对齐/微移、PNG 导出、选中样式分发各自独立。
-- **单源运行时注册表（`widgetRuntime.ts`）**：合并 widget 的 token 与 Model/Vm 工厂，类型层 `types/` 不反向 import `widgets/`。
+- **命令拆分（`board/api/boardCommands.ts` 与 `board/commands/{alignCommands,exportCommand,styleCommands}.ts`）**：几何对齐/微移、PNG 导出、选中样式分发各自独立。
+- **单源运行时注册表（`board/assembly/widgetRuntime.ts`）**：合并 widget 的 token 与 Model/Vm 工厂，类型层 `types/` 不反向 import `widgets/`。
 
 ## 5. 运行时公共面与调试边界
 

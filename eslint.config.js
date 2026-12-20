@@ -79,7 +79,6 @@ export default tseslint.config(
                 '../board/**',
                 '../mermaid',
                 '../mermaid/**',
-                '../app',
               ],
               message:
                 'core 分层约束：types / common / utils 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
@@ -113,7 +112,6 @@ export default tseslint.config(
                 '../../board/**',
                 '../../mermaid',
                 '../../mermaid/**',
-                '../../app',
                 '../../../base',
                 '../../../base/**',
                 '../../../platform',
@@ -124,7 +122,6 @@ export default tseslint.config(
                 '../../../board/**',
                 '../../../mermaid',
                 '../../../mermaid/**',
-                '../../../app',
               ],
               message:
                 'core 分层约束：types / common / utils 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
@@ -152,9 +149,6 @@ export default tseslint.config(
                 '**/board/**',
                 '**/mermaid',
                 '**/mermaid/**',
-                '../app',
-                '../../app',
-                '../../../app',
               ],
               message:
                 'core 分层约束：base 禁止依赖 platform / widgets / board（见 docs/01-architecture/conventions.md）',
@@ -180,9 +174,6 @@ export default tseslint.config(
                 '**/board/**',
                 '**/mermaid',
                 '**/mermaid/**',
-                '../app',
-                '../../app',
-                '../../../app',
               ],
               message:
                 'core 分层约束：platform 禁止依赖 widgets / board（见 docs/01-architecture/conventions.md）',
@@ -201,15 +192,7 @@ export default tseslint.config(
           patterns: [
             CORE_UI_FRAMEWORK_IMPORT,
             {
-              group: [
-                '**/board',
-                '**/board/**',
-                '**/mermaid',
-                '**/mermaid/**',
-                '../app',
-                '../../app',
-                '../../../app',
-              ],
+              group: ['**/board', '**/board/**', '**/mermaid', '**/mermaid/**'],
               message:
                 'core 分层约束：widgets 禁止依赖 board / 组合根（见 docs/01-architecture/conventions.md）',
             },

@@ -1,4 +1,4 @@
-import { BoardSDK } from './app';
+import { BoardSDK } from './board/boardSdk';
 import { projectBoardPublicApi, type BoardPublicApi } from './board/api/boardPublicApi';
 import { registerBoardRuntime } from './board/api/boardRuntime';
 

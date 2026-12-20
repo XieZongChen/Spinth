@@ -11,8 +11,8 @@ import {
   nudgeSelected as nudgeSelectedImpl,
   collectCollapsedParticipants as collectCollapsedParticipantsImpl,
   type IAlignParticipant,
-} from '../../alignCommands';
-import { exportPNG as exportPNGImpl } from '../../exportCommand';
+} from '../commands/alignCommands';
+import { exportPNG as exportPNGImpl } from '../commands/exportCommand';
 import { danglingLineIds } from '../../widgets/line/linePrune';
 import { filterUnlockedIds } from '../../platform/selector/lockOps';
 

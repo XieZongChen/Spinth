@@ -20,7 +20,7 @@ import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollSer
 import { ViewportService } from '../../platform/viewport/viewportService';
 import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
 import { HoverController } from '../../platform/selection/hoverController';
-import type { BoardSDK } from '../../app';
+import type { BoardSDK } from '../boardSdk';
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardOutputs } from '../api/boardStreams';
 

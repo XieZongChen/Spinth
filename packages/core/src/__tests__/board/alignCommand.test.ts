@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { BoardSDK } from '../../app';
-import { nudgeSelected } from '../../alignCommands';
+import { BoardSDK } from '../../board/boardSdk';
+import { nudgeSelected } from '../../board/commands/alignCommands';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { BoardSDK } from '../../app';
+import { BoardSDK } from '../../board/boardSdk';
 import {
   BOARD_PUBLIC_MEMBERS,
   projectBoardPublicApi,

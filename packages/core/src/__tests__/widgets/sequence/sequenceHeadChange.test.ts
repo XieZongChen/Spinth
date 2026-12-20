@@ -7,10 +7,10 @@ import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow'
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
 import { ServiceRegistry, type Token } from '../../../platform/registry/serviceRegistry';
-import { Tokens } from '../../../tokens';
-import { WIDGET_RUNTIME } from '../../../widgetRuntime';
+import { Tokens } from '../../../board/assembly/tokens';
+import { WIDGET_RUNTIME } from '../../../board/assembly/widgetRuntime';
 import { createEngineForTest } from '../../helpers/createEngineForTest';
-import { updateSelectedStyle } from '../../../styleCommands';
+import { updateSelectedStyle } from '../../../board/commands/styleCommands';
 import { axisPortFor } from '../../../widgets/line/anchor/lineAxisAnchor';
 import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
 import type { IBaseWidgetVm } from '../../../types';

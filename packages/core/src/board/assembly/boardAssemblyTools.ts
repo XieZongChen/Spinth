@@ -18,9 +18,9 @@ import { BpmnService } from '../../widgets/bpmn/bpmnService';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 import { countDanglingLines } from '../../widgets/line/linePrune';
 import { ViewportService } from '../../platform/viewport/viewportService';
-import { Tokens } from '../../tokens';
+import { Tokens } from './tokens';
 import type { IBoardConfig } from '../api/boardConfig';
-import type { BoardSDK } from '../../app';
+import type { BoardSDK } from '../boardSdk';
 
 /**
  * 装配阶段 10：工具与外围服务（docs/01-architecture/conventions.md 顺序契约步骤 10，

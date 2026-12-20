@@ -1,80 +1,80 @@
 import { BehaviorSubject, Subject } from 'rxjs';
-import type { IRect } from './common/geometry';
-import { ServiceRegistry } from './platform/registry/serviceRegistry';
-import { DataEngineService } from './platform/dataEngine/dataEngineService';
-import type { GroupService } from './platform/selector/groupService';
-import type { HoverController } from './platform/selection/hoverController';
-import { BoardCommands } from './board/api/boardCommands';
-import { BoardOutputs } from './board/api/boardStreams';
-import { composeBoard } from './board/assembly/boardComposition';
-import { RectEditorService } from './platform/rectEditor/rectEditorService';
-import { RefLineService } from './platform/refLine/refLineService';
-import type { EdgeAutoScrollService } from './platform/viewport/edgeAutoScrollService';
-import { GridSnapService } from './platform/viewport/gridSnapService';
-import { LayerService } from './platform/layer/layerService';
-import { KeyboardService } from './platform/keyboard/keyboardService';
-import { ClipboardService } from './platform/clipboard/clipboardService';
-import type { DuplicateService } from './platform/clipboard/duplicateService';
-import { ShapeService } from './widgets/shape/shapeService';
-import { SymbolService } from './widgets/symbol/symbolService';
-import { FrameService } from './widgets/frame/frameService';
-import { CompartmentService } from './widgets/compartment/compartmentService';
-import { UmlService } from './widgets/uml/umlService';
-import { BpmnService } from './widgets/bpmn/bpmnService';
-import { LifelineService } from './widgets/sequence/lifelineService';
-import { SequenceService } from './widgets/sequence/sequenceService';
-import { TextService } from './widgets/text/textService';
-import { EditingService } from './platform/textEngine/editingService';
-import { SelectorDblClick } from './platform/selector/selectorDblClick';
-import { LineService } from './widgets/line/lineService';
-import { PenService } from './widgets/pen/penService';
-import { EraserService } from './widgets/eraser/eraserService';
-import { StickyService } from './widgets/sticky/stickyService';
-import { ImageService } from './widgets/image/imageService';
-import { AssetStore } from './platform/dataEngine/assetStore';
-import type { IAssetMaintenanceStats } from './platform/dataEngine/assetMigration';
-import { ImageTextureCache } from './widgets/image/imageTextureCache';
-import { ProjectFileService } from './platform/projectFile/projectFileService';
-import { StorageStatusService } from './platform/storage/storageStatusService';
-import { TreeService } from './widgets/tree/service/treeService';
-import { ContextMenuService } from './platform/contextMenu/contextMenuService';
-import type { AwarenessService } from './platform/awareness/awarenessService';
-import type { AwarenessVm } from './platform/awareness/awarenessVm';
-import { NetworkService } from './platform/network/networkService';
-import { TextRenderService } from './platform/textEngine/textRenderService';
-import { SpatialIndex } from './platform/spatial/spatialIndex';
-import { CullingService } from './platform/spatial/cullingService';
+import type { IRect } from '../common/geometry';
+import { ServiceRegistry } from '../platform/registry/serviceRegistry';
+import { DataEngineService } from '../platform/dataEngine/dataEngineService';
+import type { GroupService } from '../platform/selector/groupService';
+import type { HoverController } from '../platform/selection/hoverController';
+import { BoardCommands } from './api/boardCommands';
+import { BoardOutputs } from './api/boardStreams';
+import { composeBoard } from './assembly/boardComposition';
+import { RectEditorService } from '../platform/rectEditor/rectEditorService';
+import { RefLineService } from '../platform/refLine/refLineService';
+import type { EdgeAutoScrollService } from '../platform/viewport/edgeAutoScrollService';
+import { GridSnapService } from '../platform/viewport/gridSnapService';
+import { LayerService } from '../platform/layer/layerService';
+import { KeyboardService } from '../platform/keyboard/keyboardService';
+import { ClipboardService } from '../platform/clipboard/clipboardService';
+import type { DuplicateService } from '../platform/clipboard/duplicateService';
+import { ShapeService } from '../widgets/shape/shapeService';
+import { SymbolService } from '../widgets/symbol/symbolService';
+import { FrameService } from '../widgets/frame/frameService';
+import { CompartmentService } from '../widgets/compartment/compartmentService';
+import { UmlService } from '../widgets/uml/umlService';
+import { BpmnService } from '../widgets/bpmn/bpmnService';
+import { LifelineService } from '../widgets/sequence/lifelineService';
+import { SequenceService } from '../widgets/sequence/sequenceService';
+import { TextService } from '../widgets/text/textService';
+import { EditingService } from '../platform/textEngine/editingService';
+import { SelectorDblClick } from '../platform/selector/selectorDblClick';
+import { LineService } from '../widgets/line/lineService';
+import { PenService } from '../widgets/pen/penService';
+import { EraserService } from '../widgets/eraser/eraserService';
+import { StickyService } from '../widgets/sticky/stickyService';
+import { ImageService } from '../widgets/image/imageService';
+import { AssetStore } from '../platform/dataEngine/assetStore';
+import type { IAssetMaintenanceStats } from '../platform/dataEngine/assetMigration';
+import { ImageTextureCache } from '../widgets/image/imageTextureCache';
+import { ProjectFileService } from '../platform/projectFile/projectFileService';
+import { StorageStatusService } from '../platform/storage/storageStatusService';
+import { TreeService } from '../widgets/tree/service/treeService';
+import { ContextMenuService } from '../platform/contextMenu/contextMenuService';
+import type { AwarenessService } from '../platform/awareness/awarenessService';
+import type { AwarenessVm } from '../platform/awareness/awarenessVm';
+import { NetworkService } from '../platform/network/networkService';
+import { TextRenderService } from '../platform/textEngine/textRenderService';
+import { SpatialIndex } from '../platform/spatial/spatialIndex';
+import { CullingService } from '../platform/spatial/cullingService';
 import type {
   IProjectExportOptions,
   IProjectExportResult,
   IProjectImportOptions,
   IProjectImportResult,
-} from './types/projectFile';
+} from '../types/projectFile';
 import type {
   IMermaidExportOptions,
   IMermaidExportResult,
   IMermaidImportOptions,
   IMermaidImportResult,
   IMermaidPreviewResult,
-} from './types/mermaid';
-import type { IBoardCommandHost } from './board/api/boardHost';
-import type { IBoardConfig } from './board/api/boardConfig';
-import { buildActionBarSchema } from './board/api/boardActionBar';
-import { updateSelectedStyle as updateSelectedStyleImpl } from './styleCommands';
+} from '../types/mermaid';
+import type { IBoardCommandHost } from './api/boardHost';
+import type { IBoardConfig } from './api/boardConfig';
+import { buildActionBarSchema } from './api/boardActionBar';
+import { updateSelectedStyle as updateSelectedStyleImpl } from './commands/styleCommands';
 import {
   getSelectionBounds as getSelectionBoundsImpl,
   getMindAddButtons as getMindAddButtonsImpl,
   getTreeAddButtons as getTreeAddButtonsImpl,
   toScreenPoint as toScreenPointImpl,
-} from './board/api/boardQueries';
-import { disposeBoard } from './board/assembly/boardTeardown';
-import { BoardStyleBrush } from './board/api/boardStyleBrush';
-import { collectMinimapItems } from './platform/minimap/minimapItems';
-import { toggleLockSelection } from './platform/selector/lockOps';
+} from './api/boardQueries';
+import { disposeBoard } from './assembly/boardTeardown';
+import { BoardStyleBrush } from './api/boardStyleBrush';
+import { collectMinimapItems } from '../platform/minimap/minimapItems';
+import { toggleLockSelection } from '../platform/selector/lockOps';
 import {
   exportProject as exportProjectImpl,
   importProject as importProjectImpl,
-} from './board/api/boardProject';
+} from './api/boardProject';
 import type {
   IActionBarSchema,
   IHistoryService,
@@ -85,7 +85,7 @@ import type {
   IViewportService,
   IVmEngineService,
   IFrameLookup,
-} from './types';
+} from '../types';
 
 /**
  * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
@@ -260,7 +260,7 @@ export class BoardSDK implements IBoardCommandHost {
   }
 
   /** 小地图快照（只读；不写 Yjs、不泄漏 VM/Model） */
-  getMinimapItems(): readonly import('./types').IMinimapItem[] {
+  getMinimapItems(): readonly import('../types').IMinimapItem[] {
     return collectMinimapItems(this.vmEngine, this.engine);
   }
 
@@ -316,19 +316,19 @@ export class BoardSDK implements IBoardCommandHost {
 
   /** 实时校验并预览 Mermaid 源码摘要（只读，按需懒加载） */
   async previewMermaid(source: string): Promise<IMermaidPreviewResult> {
-    const mod = await import('./board/api/boardMermaid');
+    const mod = await import('./api/boardMermaid');
     return mod.previewMermaid(source);
   }
 
   /** 导入 Mermaid 文本到当前画布（单事务落库、自动布局与 Spinth 样式优化） */
   async importMermaid(source: string, opts?: IMermaidImportOptions): Promise<IMermaidImportResult> {
-    const mod = await import('./board/api/boardMermaid');
+    const mod = await import('./api/boardMermaid');
     return mod.importMermaid(this, source, opts);
   }
 
   /** 导出当前选区或画布为 Mermaid 文本（纯读，只读态允许） */
   async exportMermaid(opts?: IMermaidExportOptions): Promise<IMermaidExportResult> {
-    const mod = await import('./board/api/boardMermaid');
+    const mod = await import('./api/boardMermaid');
     return mod.exportMermaid(this, opts);
   }
 

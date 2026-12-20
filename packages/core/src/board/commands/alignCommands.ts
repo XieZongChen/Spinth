@@ -4,18 +4,18 @@
  * 单事务批量位移。BoardCommands 同名方法一行委托至此；公开签名与编排时序
  * 零变化（alignCommand.test 的时序断言是护栏）。
  */
-import type { IBoardCommandHost } from './board/api/boardHost';
-import type { IHostGeom, IRect } from './common/geometry';
-import { translatePoints } from './common/geometry';
+import type { IBoardCommandHost } from '../api/boardHost';
+import type { IHostGeom, IRect } from '../../common/geometry';
+import { translatePoints } from '../../common/geometry';
 import {
   computeAlignDeltas,
   computeDistributeDeltas,
   type AlignMode,
   type DistributeAxis,
   type IDelta,
-} from './platform/selector/alignOps';
-import { collapseGroupParticipants, type ICollapsedPart } from './platform/selector/groupOps';
-import { filterUnlockedIds } from './platform/selector/lockOps';
+} from '../../platform/selector/alignOps';
+import { collapseGroupParticipants, type ICollapsedPart } from '../../platform/selector/groupOps';
+import { filterUnlockedIds } from '../../platform/selector/lockOps';
 
 /** 对齐/分布参与项（docs/03-render-and-interaction/selection-and-transform.md）——自 boardCommands.ts 迁入（命令区私有契约）；
  *  linePoints 仅自由线携带（落库分流标记）。localRect/rotation 是 reattach

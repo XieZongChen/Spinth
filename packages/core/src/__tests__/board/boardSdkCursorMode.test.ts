@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { BoardSDK } from '../../app';
+import { BoardSDK } from '../../board/boardSdk';
 
 /**
  * 回归（实测）：app.setCursorMode 无条件 setSelected([])

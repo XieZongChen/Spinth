@@ -1,7 +1,7 @@
 import type { Token } from '../../platform/registry/serviceRegistry';
 import type { IBaseModel, IBaseWidgetVm } from '../../types';
-import { Tokens } from '../../tokens';
-import { WIDGET_RUNTIME } from '../../widgetRuntime';
+import { Tokens } from './tokens';
+import { WIDGET_RUNTIME } from './widgetRuntime';
 import { ViewportService } from '../../platform/viewport/viewportService';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { VmEngineService } from '../../platform/vmEngine/vmEngineService';
@@ -10,7 +10,7 @@ import { ImageVm } from '../../widgets/image/imageVm';
 import { ImageTextureCache, browserImageCodec } from '../../widgets/image/imageTextureCache';
 import { SpatialIndex } from '../../platform/spatial/spatialIndex';
 import { AssetStore, assetIdOf, isAssetSrc } from '../../platform/dataEngine/assetStore';
-import type { BoardSDK } from '../../app';
+import type { BoardSDK } from '../boardSdk';
 
 /**
  * 装配阶段 1：同步构造（docs/01-architecture/conventions.md 顺序契约步骤 1）。

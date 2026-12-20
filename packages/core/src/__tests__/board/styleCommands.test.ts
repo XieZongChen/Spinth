@@ -2,7 +2,7 @@
  *  线型没变不触发。宿主用最小桩——只验证调用次序与事务嵌套深度 */
 import { describe, expect, it, vi } from 'vitest';
 import type { IBoardCommandHost } from '../../board/api/boardHost';
-import { updateSelectedStyle } from '../../styleCommands';
+import { updateSelectedStyle } from '../../board/commands/styleCommands';
 
 function makeHost(
   current: string,

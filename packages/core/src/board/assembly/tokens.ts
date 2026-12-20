@@ -1,7 +1,7 @@
-import { token } from './platform/registry/serviceRegistry';
-import type { ISequenceLookup, IViewportService } from './types';
-import type { DataProcessor } from './base/dataProcessor';
-import type { ITextRenderService } from './platform/textEngine/docDisplay';
+import { token } from '../../platform/registry/serviceRegistry';
+import type { ISequenceLookup, IViewportService } from '../../types';
+import type { DataProcessor } from '../../base/dataProcessor';
+import type { ITextRenderService } from '../../platform/textEngine/docDisplay';
 
 /** 全部 DI **服务** token 的唯一登记处（组合根与消费方共用；docs/04-widgets-and-diagrams/widget-system.md）。
  *  控件 Model/Vm token 不在此：单源在 widgetRuntime.ts 的 WIDGET_RUNTIME

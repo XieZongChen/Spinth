@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { BoardSDK } from '../../app';
+import { BoardSDK } from '../../board/boardSdk';
 
 /** 全选/复写命令面（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：只读守卫、空画布 no-op、转发。 */
 

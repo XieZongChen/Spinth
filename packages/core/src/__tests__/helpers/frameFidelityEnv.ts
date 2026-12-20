@@ -4,8 +4,8 @@ import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { DataProcessor } from '../../base/dataProcessor';
 import { ServiceRegistry, type Token } from '../../platform/registry/serviceRegistry';
 import { HistoryService } from '../../platform/history/historyService';
-import { Tokens } from '../../tokens';
-import { WIDGET_RUNTIME } from '../../widgetRuntime';
+import { Tokens } from '../../board/assembly/tokens';
+import { WIDGET_RUNTIME } from '../../board/assembly/widgetRuntime';
 import { FrameService } from '../../widgets/frame/frameService';
 import type { IBaseModel, IDataEngineService, IVmEngineService } from '../../types';
 

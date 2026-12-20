@@ -7,9 +7,9 @@ import { composeCascadeLookup } from '../../../widgets/sequence/sequenceCascade'
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
 import { ServiceRegistry, type Token } from '../../../platform/registry/serviceRegistry';
-import { Tokens } from '../../../tokens';
-import { WIDGET_RUNTIME } from '../../../widgetRuntime';
-import { nudgeSelected } from '../../../alignCommands';
+import { Tokens } from '../../../board/assembly/tokens';
+import { WIDGET_RUNTIME } from '../../../board/assembly/widgetRuntime';
+import { nudgeSelected } from '../../../board/commands/alignCommands';
 import { createEngineForTest } from '../../helpers/createEngineForTest';
 import type { IBaseWidgetVm } from '../../../types';
 import type { IRect } from '../../../common/geometry';

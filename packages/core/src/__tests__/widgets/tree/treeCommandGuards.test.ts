@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { BoardSDK } from '../../../app';
+import { BoardSDK } from '../../../board/boardSdk';
 
 /**
  * 树命令层守卫单测（/，docs/04-widgets-and-diagrams/tree-diagrams.md）：
