@@ -6,7 +6,7 @@ import {
   hasLockedInSelection,
 } from '../../platform/selector/lockOps';
 
-/** ActionBar 效率动作追加（锁定/格式刷）：LINE 一级栏已接近 480px，走右键/快捷键。 */
+/** ActionBar 效率动作追加（锁定/格式刷）：LINE 省略格式刷保持栏宽紧凑，锁定入口全类型统一提供。 */
 export function decorateEfficiencyItems(
   schema: IActionBarSchema,
   ids: string[],
@@ -54,14 +54,14 @@ export function decorateEfficiencyItems(
         group: 'action',
       });
     }
-    items.push({
-      id: 'toggleLock',
-      kind: 'action',
-      label: hasLockedInSelection(host.engine, ids) ? '锁定全部' : '锁定',
-      shortcut: '⇧⌘L',
-      icon: 'lock',
-      group: 'action',
-    });
   }
+  items.push({
+    id: 'toggleLock',
+    kind: 'action',
+    label: hasLockedInSelection(host.engine, ids) ? '锁定全部' : '锁定',
+    shortcut: '⇧⌘L',
+    icon: 'lock',
+    group: 'action',
+  });
   return { ...schema, items };
 }

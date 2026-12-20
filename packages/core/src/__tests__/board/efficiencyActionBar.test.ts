@@ -18,9 +18,14 @@ describe('decorateEfficiencyItems · 复制样式图标', () => {
     expect(out.items.find((item) => item.id === 'pasteStyle')).toBeUndefined();
   });
 
-  it('LINE 不追加 copyStyle', () => {
+  it('LINE 不追加 copyStyle，但提供锁定入口', () => {
     const out = decorateEfficiencyItems({ type: 'LINE', items: [] }, ['l1'], host());
     expect(out.items.some((item) => item.id === 'copyStyle')).toBe(false);
+    expect(out.items.find((item) => item.id === 'toggleLock')).toMatchObject({
+      label: '锁定',
+      shortcut: '⇧⌘L',
+      icon: 'lock',
+    });
   });
 
   it('锁定与全锁解锁均附带 ⇧⌘L 快捷键提示', () => {
