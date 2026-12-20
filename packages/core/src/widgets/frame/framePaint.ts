@@ -168,3 +168,29 @@ export function drawFrameLaneSeparators(
     g.moveTo(x, topBand).lineTo(x, h).stroke();
   }
 }
+
+/** 锁定容器标题栏常驻小锁图标（位于标题带内，未选中也可见；点标题栏即可选中解锁） */
+export function drawFrameLockIcon(
+  g: Graphics,
+  side: 'top' | 'left',
+  w: number,
+  h: number,
+  color: number,
+): void {
+  if (w < FRAME_TITLE_MIN_SIZE || h < FRAME_TITLE_MIN_SIZE) return;
+  const iconW = 9;
+  const bodyH = 6.5;
+  const shackleH = 3.5;
+  const totalH = bodyH + shackleH;
+  const x = side === 'top' ? w - FRAME_PAD_X - iconW : (Math.min(FRAME_HEADER_LEFT, w) - iconW) / 2;
+  const y =
+    side === 'top'
+      ? (Math.min(FRAME_HEADER_TOP, h) - totalH) / 2 + shackleH
+      : FRAME_PAD_X + shackleH;
+  g.roundRect(x, y, iconW, bodyH, 1.5).fill({ color, alpha: 0.65 });
+  g.moveTo(x + iconW * 0.22, y)
+    .lineTo(x + iconW * 0.22, y - shackleH * 0.55)
+    .arc(x + iconW * 0.5, y - shackleH * 0.55, iconW * 0.28, Math.PI, 0, false)
+    .lineTo(x + iconW * 0.78, y)
+    .stroke({ width: 1.35, color, alpha: 0.65 });
+}

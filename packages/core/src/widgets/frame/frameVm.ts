@@ -9,6 +9,7 @@ import {
   drawFrameHeaderAccent,
   drawFrameHeaderTint,
   drawFrameLaneSeparators,
+  drawFrameLockIcon,
   drawFrameSeparator,
 } from './framePaint';
 import { contrastTextOn } from '../../common/contrast';
@@ -127,6 +128,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       prev.borderWidth === next.borderWidth &&
       prev.borderStyle === next.borderStyle &&
       prev.headerSide === next.headerSide &&
+      prev.locked === next.locked &&
       // 背景分割线只依赖泳道数量与比例；标题逐字变化只重建文字（sameText），不重画 Graphics
       (prev.lanes?.length ?? 0) === (next.lanes?.length ?? 0) &&
       frameLaneRatiosEqual(prev.laneRatios, next.laneRatios) &&
@@ -191,6 +193,9 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
       drawFrameHeaderAccent(this.g, side, w, h, strokeColor);
       drawFrameSeparator(this.g, side, w, h, strokeColor, radius);
       drawFrameBorder(this.g, w, h, next.borderStyle, borderWidth, strokeColor, radius);
+    }
+    if (next.locked) {
+      drawFrameLockIcon(this.g, side, w, h, hexToNum(resolveFrameTitleColor(next)));
     }
   }
 
