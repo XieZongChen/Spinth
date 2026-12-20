@@ -80,6 +80,57 @@ describe('mermaid/exporter & round-trip', () => {
     }
   });
 
+  it('round-trips classDiagram and erDiagram', () => {
+    const classSrc = `
+      classDiagram
+        class Order {
+          <<entity>>
+          +int id
+          +pay() bool
+        }
+        class OrderItem {
+          +int qty
+        }
+        Order "1" *-- "0..*" OrderItem : 包含
+    `;
+    const clsFirst = buildMermaidImportWidgets(classSrc, zSeq());
+    const clsExported = exportMermaidFromWidgets(clsFirst.widgets);
+    expect(clsExported.diagramType).toBe('class');
+    expect(clsExported.code).toContain('<<entity>>');
+    expect(clsExported.code).toContain('*--');
+
+    const clsReparsed = parseMermaidToIr(clsExported.code);
+    expect(clsReparsed.kind).toBe('class');
+    if (clsReparsed.kind === 'class') {
+      expect(clsReparsed.classes).toHaveLength(2);
+      expect(clsReparsed.relations).toHaveLength(1);
+    }
+
+    const erSrc = `
+      erDiagram
+        USER {
+          int id PK
+          string email
+        }
+        ORDER {
+          int id PK
+          int user_id FK
+        }
+        USER ||--o{ ORDER : places
+    `;
+    const erFirst = buildMermaidImportWidgets(erSrc, zSeq());
+    const erExported = exportMermaidFromWidgets(erFirst.widgets);
+    expect(erExported.diagramType).toBe('er');
+    expect(erExported.code).toContain('||--o{');
+
+    const erReparsed = parseMermaidToIr(erExported.code);
+    expect(erReparsed.kind).toBe('er');
+    if (erReparsed.kind === 'er') {
+      expect(erReparsed.entities).toHaveLength(2);
+      expect(erReparsed.relations).toHaveLength(1);
+    }
+  });
+
   it('reports WIDGET_OMITTED_ON_EXPORT for unsupported widgets like STICKY/PEN', () => {
     const src = 'flowchart TD\n  A[甲] --> B[乙]';
     const mapped = buildMermaidImportWidgets(src, zSeq());
