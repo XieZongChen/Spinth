@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** 支持的 Mermaid 图种（一期实现 flowchart / sequence / mindmap；class / er 预留） */
+/** 支持的 Mermaid 图种（docs/02-data-and-storage/mermaid-interop.md） */
 export const MermaidDiagramTypeSchema = z.enum(['flowchart', 'sequence', 'mindmap', 'class', 'er']);
 export type MermaidDiagramType = z.infer<typeof MermaidDiagramTypeSchema>;
 

@@ -22,7 +22,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   // 生命周期
   'initialize',
   'dispose',
-  // 输出流（21）
+  // 输出流（22）
   'widgetsChanged$',
   'cursorMode$',
   'defaultShapeType$',
@@ -54,7 +54,7 @@ export const BOARD_PUBLIC_MEMBERS = [
   'getTreeAddButtons',
   'getActionBarSchema',
   'getMinimapItems',
-  // 命令（45）
+  // 命令（53）
   'setTheme',
   'setCursorMode',
   'setDefaultShapeType',

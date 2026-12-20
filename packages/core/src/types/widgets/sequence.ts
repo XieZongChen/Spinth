@@ -12,7 +12,7 @@ export const LifelineSchema = z.object({
   zOrder: z.string(),
   /** 参与者名（纯文本单行，非 HTML——plain 内核编辑；落库截断 ≤64 字素）；空串 = 只有头框 */
   label: z.string().default(''),
-  /** 头部样式：box（缺省，矩形头框，头区高 36）/ actor（小人，头区高 72）。切换经
+  /** 头部样式：box（缺省，矩形头框，头区高 36）/ actor（小人，头区高 80）。切换经
    *  `updateSelectedStyle({ head })`：同一事务内重写消息端口并重判激活条绑定 */
   head: z.enum(['box', 'actor']).optional(),
   ...GroupIdField,

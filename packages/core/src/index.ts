@@ -7,7 +7,7 @@
 import './common/zodRuntime';
 
 // 唯一公开构造入口：返回 BOARD_PUBLIC_MEMBERS 冻结投影（docs/01-architecture/overview.md
-// §3.4）；内部组合根类 BoardSDK 不导出（core 单测与 friend 装配走 src/app.ts）
+// §5.1）；内部组合根类 BoardSDK 不导出（core 单测与 friend 装配走 src/app.ts）
 export { createBoard } from './createBoard';
 export type { IBoardConfig } from './board/api/boardConfig';
 export type { ISyncProvider, ISyncProviderFactory } from './platform/dataEngine/syncProvider';
