@@ -1,8 +1,9 @@
 /**
- * BoardSDK 销毁序列唯一真源（docs/01-architecture/overview.md）——自 app.ts dispose()
- * 逐行照搬（顺序即语义：编辑会话先收口、纹理晚于 vmEngine、assetStore 最后关）。
- * 不允许「顺手整理」：diff 只允许文件位置变化，不允许行序变化；
- * boardSdkDispose.test 的幂等断言是护栏。
+ * BoardSDK 销毁序列唯一真源（docs/01-architecture/overview.md）。
+ * 顺序即语义（按依赖逆序分三段）：
+ * 1. 编辑会话先收口（flush 尾字）+ 取消 idle 预取；
+ * 2. 外围订阅、工具与交互服务先于引擎释放（bpmn 先于 uml；滚屏/悬停/双击/复写/手势先于 selector）；
+ * 3. 核心引擎与资产层收尾（vmEngine → imageTextures → assetStore.close → engine → viewport → gridSnap → registry）。
  */
 import type { IBoardTeardownHost } from '../api/boardHost';
 
@@ -11,10 +12,22 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   // disposed 标志一刀切（重复 dispose 各服务是未定义行为）
   if (host.disposed) return;
   host.disposed = true;
-  // 编辑会话先收口（flush 尾字——先于服务拆序，避免 detach 依赖已拆组件）
+
+  // 1. 编辑会话先收口（flush 尾字——先于服务拆序，避免 detach 依赖已拆组件）
   host.editingService?.exitActive();
   host.cancelRichEditorPrefetch?.();
   host.cancelRichEditorPrefetch = null;
+
+  // 2. 工具、外围服务与横切订阅（均早于核心引擎释放）
+  host.gestureMoveDispose?.(); // 手势预览订阅先于 selector / rectEditor 释放
+  host.gestureMoveDispose = null;
+  host.viewportPersist?.dispose(); // 视口持久化尾帧刷盘与退订（先于 viewport 释放）
+  host.viewportPersist = null;
+  host.cullingForgetSub?.unsubscribe(); // 退订 engine.onModelRemoved$（先于 culling / engine）
+  host.gridSnapPersistSub?.unsubscribe(); // 退订 gridSnap$（先于 gridSnap）
+  host.bpmn?.dispose(); // BPMN 工具（包装 UML 探针，必须先于 uml 摘链）
+  host.uml?.dispose();
+  host.compartment?.dispose();
   host.projectFile?.dispose();
   host.storageStatus?.dispose();
   host.keyboard?.dispose();
@@ -48,22 +61,14 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.duplicate?.dispose(); // 选区订阅先于 selector 释放
   host.selector?.dispose();
   host.history?.dispose();
+
+  // 3. 核心引擎、纹理租约与存储收尾
   host.vmEngine?.dispose(); // 只退订（不逐 VM dispose）——缓存销毁必须自洽
   host.imageTextures?.dispose(); // 无条件销毁全部缓存纹理 + 归还 URL 租约
-  host.assetStore?.close(); // 晚于纹理租约归还（revoke 配对完整；已核实
-  //   projectFile/storageStatus/imageService 的 dispose 均不依赖本库仍打开）
+  host.assetStore?.close(); // 晚于纹理租约归还（revoke 配对完整）
   host.engine?.dispose();
   host.viewport?.dispose(); // 最后销毁 renderer
   host.gridSnap?.dispose(); // 视图偏好服务（BehaviorSubject 终结）
   host.registry.dispose();
-  host.cullingForgetSub?.unsubscribe();
-  host.gridSnapPersistSub?.unsubscribe();
-  host.compartment?.dispose(); // 分栏控件（末尾追加，不改既有行序）
-  host.bpmn?.dispose(); // BPMN 工具（包装 UML 探针，必须先于 uml 摘链）
-  host.uml?.dispose(); // UML / ER 工具（末尾追加，不改既有行序）
-  host.viewportPersist?.dispose(); // 视口持久化尾帧刷盘与退订（末尾追加，不改既有行序）
-  host.viewportPersist = null;
-  host.gestureMoveDispose?.();
-  host.gestureMoveDispose = null;
   host.initialized = false;
 }

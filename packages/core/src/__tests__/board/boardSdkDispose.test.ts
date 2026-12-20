@@ -86,4 +86,33 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     expect(lifelineDispose).toHaveBeenCalledTimes(1);
     expect(sequenceDispose).toHaveBeenCalledTimes(1);
   });
+
+  it('工具与订阅（bpmn/uml/compartment/viewportPersist）均早于 engine 与 viewport 销毁，且 bpmn 先于 uml', () => {
+    const sdk = new BoardSDK();
+    const w = sdk as unknown as Record<string, unknown>;
+    const order: string[] = [];
+    const mark = (name: string) => vi.fn(() => order.push(name));
+    w.registry = { dispose: mark('registry') };
+    w.bpmn = { dispose: mark('bpmn') };
+    w.uml = { dispose: mark('uml') };
+    w.compartment = { dispose: mark('compartment') };
+    w.viewportPersist = { dispose: mark('viewportPersist') };
+    w.vmEngine = { dispose: mark('vmEngine') };
+    w.imageTextures = { dispose: mark('imageTextures') };
+    w.assetStore = { close: mark('assetStore') };
+    w.engine = { dispose: mark('engine') };
+    w.viewport = { dispose: mark('viewport') };
+
+    sdk.dispose();
+
+    expect(order.indexOf('bpmn')).toBeLessThan(order.indexOf('uml'));
+    for (const tool of ['bpmn', 'uml', 'compartment', 'viewportPersist']) {
+      expect(order.indexOf(tool)).toBeLessThan(order.indexOf('engine'));
+      expect(order.indexOf(tool)).toBeLessThan(order.indexOf('viewport'));
+    }
+    expect(order.indexOf('vmEngine')).toBeLessThan(order.indexOf('imageTextures'));
+    expect(order.indexOf('imageTextures')).toBeLessThan(order.indexOf('assetStore'));
+    expect(order.indexOf('engine')).toBeLessThan(order.indexOf('viewport'));
+    expect(order.indexOf('viewport')).toBeLessThan(order.indexOf('registry'));
+  });
 });
