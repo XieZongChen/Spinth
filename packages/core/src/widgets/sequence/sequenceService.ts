@@ -10,7 +10,7 @@ import type {
   IVmEngineService,
   LifelineData,
 } from '../../types';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
 import {
   isAxisHost,

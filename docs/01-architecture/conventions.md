@@ -13,7 +13,7 @@
 补充约束：
 
 - `@spinth/react` 内所有图标统一经 `components/Icon.tsx` 的语义名注册表消费，仅 `components/icons/lucideIcons.tsx` 豁免直接导入 `lucide-react`。
-- `@spinth/core` 内部分层同样由 `eslint.config.js` 的 `no-restricted-imports` 强制单向：`types / common / utils` ← `base`（含 `DataProcessor`、`yRect` 数据写入原语）← `platform` ← `widgets` ← `board`（组合根与门面）。下层禁止反向导入上层（含 `import type`）。
+- `@spinth/core` 内部分层同样由 `eslint.config.js` 的 `no-restricted-imports` 强制单向：`types / common` ← `base`（含 `DataProcessor`、`yRect` 数据写入原语）← `platform` ← `widgets` ← `board`（组合根与门面）。下层禁止反向导入上层（含 `import type`）。
 - 新增依赖前必须明确归属层级；越层导入视为架构错误。
 
 ## 2. 目录结构与文件规模
@@ -29,8 +29,7 @@ packages/core/src/
 │                 registry / spatial / storage / projectFile / tabSession / contextMenu / network / awareness）
 ├── widgets/      控件三件套与基类（base / shape / sticky / text / line / pen / image / symbol /
 │                 frame / sequence / compartment / uml / bpmn / tree / eraser）
-├── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle）
-└── utils/        业务无关纯函数（id / deepDiff）
+└── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle / id / deepDiff）
 
 packages/react/src/
 ├── store/        spinthStore（只读镜像）+ bridge（流订阅）+ commands（命令转发）

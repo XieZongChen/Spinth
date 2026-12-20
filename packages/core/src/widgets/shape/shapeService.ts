@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import { ShapeTypeSchema, type IActionBarOption, type ShapeType } from '../../types';
 import type {
   IDataEngineService,

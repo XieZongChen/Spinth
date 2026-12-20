@@ -1,7 +1,7 @@
 import { Container, Point, Rectangle } from 'pixi.js';
 import type * as Y from 'yjs';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { deepDiff } from '../utils/deepDiff';
+import { deepDiff } from '../common/deepDiff';
 import {
   bboxAnchor,
   type IHostGeom,

@@ -1,5 +1,5 @@
 import type { IWidgetData, TemplateId } from '../../types';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 
 type Z = () => string;
 

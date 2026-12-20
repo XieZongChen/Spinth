@@ -1,4 +1,4 @@
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import type {
   IDataEngineService,
   IFrameLookup,

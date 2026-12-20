@@ -3,7 +3,7 @@ import type { IActionBarOption } from '../../types';
 import { Disposable } from '../../base/disposable';
 import { colorLabel } from '../../common/colorPalettes';
 import { isHex6 } from '../../common/color';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import type {
   IDataEngineService,
   IHistoryService,

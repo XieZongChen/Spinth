@@ -1,6 +1,6 @@
 import type { IWidgetData, TemplateId } from '../../types';
 import type { ITreeNodeSpec } from '../../types/tree';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 
 type Z = () => string;
 

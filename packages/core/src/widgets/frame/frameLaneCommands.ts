@@ -1,7 +1,7 @@
 import type { FrameData, IDataEngineService, IHistoryService, ISelectorService } from '../../types';
 import type { IRect } from '../../common/geometry';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import { frameLaneRatiosEqual } from './frameGeometry';
 import {
   appendLanePatch,

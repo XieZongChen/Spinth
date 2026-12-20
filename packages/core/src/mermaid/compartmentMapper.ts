@@ -1,6 +1,6 @@
 import type { IWidgetData } from '../types';
 import type { IMermaidImportOptions } from '../types/mermaid';
-import { genId } from '../utils/id';
+import { genId } from '../common/id';
 import { type IClassDiagramIr, type IErDiagramIr, escapeHtmlForWidget } from './ir';
 import { layoutCompartments } from './layout/compartmentLayout';
 import type { IMappedMermaidWidgets } from './mapper';

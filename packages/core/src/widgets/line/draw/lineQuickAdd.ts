@@ -1,6 +1,6 @@
 import { Disposable } from '../../../base/disposable';
 import { armWindowPointerGesture } from '../../../common/windowPointerGesture';
-import { genId } from '../../../utils/id';
+import { genId } from '../../../common/id';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 import type {
   IDataEngineService,

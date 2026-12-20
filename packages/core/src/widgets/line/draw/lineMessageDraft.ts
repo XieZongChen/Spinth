@@ -1,4 +1,4 @@
-import { genId } from '../../../utils/id';
+import { genId } from '../../../common/id';
 import type { IDataEngineService, IVmEngineService, LineType } from '../../../types';
 import type { IAxisAnchor } from '../../../types/base';
 import type { IHostGeom, IPoint } from '../../../common/geometry';

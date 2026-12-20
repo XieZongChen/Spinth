@@ -1,7 +1,7 @@
 import type { IWidgetData } from '../types';
 import type { IMermaidImportOptions, IMermaidWarning } from '../types/mermaid';
 import type { ITreeNodeSpec } from '../types/tree';
-import { genId } from '../utils/id';
+import { genId } from '../common/id';
 import {
   type IFlowchartIr,
   type IMindmapIr,

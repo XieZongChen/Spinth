@@ -1,5 +1,5 @@
 import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import type {
   IDataEngineService,
   IHistoryService,

@@ -48,7 +48,7 @@ export default tseslint.config(
   },
 
   // ---- packages/core：框架无关 SDK 与内部分层 ----
-  // 依赖方向严格单向：types / common / utils ← base ← platform ← widgets ← board（+ mermaid）
+  // 依赖方向严格单向：types / common ← base ← platform ← widgets ← board（+ mermaid）
   {
     files: ['packages/core/**/*.ts'],
     rules: {
@@ -56,11 +56,7 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'packages/core/src/types/*.ts',
-      'packages/core/src/common/*.ts',
-      'packages/core/src/utils/*.ts',
-    ],
+    files: ['packages/core/src/types/*.ts', 'packages/core/src/common/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -81,7 +77,7 @@ export default tseslint.config(
                 '../mermaid/**',
               ],
               message:
-                'core 分层约束：types / common / utils 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：types / common 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -89,11 +85,7 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'packages/core/src/types/*/**/*.ts',
-      'packages/core/src/common/*/**/*.ts',
-      'packages/core/src/utils/*/**/*.ts',
-    ],
+    files: ['packages/core/src/types/*/**/*.ts', 'packages/core/src/common/*/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -124,7 +116,7 @@ export default tseslint.config(
                 '../../../mermaid/**',
               ],
               message:
-                'core 分层约束：types / common / utils 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：types / common 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },

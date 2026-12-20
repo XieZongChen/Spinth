@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { TYPES_WHERE } from '../../types';
 import { Disposable } from '../../base/disposable';
-import { genId } from '../../utils/id';
+import { genId } from '../../common/id';
 import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
 import type {
   IDataEngineService,
