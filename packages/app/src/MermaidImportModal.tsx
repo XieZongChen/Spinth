@@ -205,7 +205,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
           onChange={(e) => setSource(e.target.value)}
           spellCheck={false}
           rows={10}
-          placeholder="粘贴 Mermaid 代码（支持 flowchart / sequenceDiagram / mindmap，或含 ```mermaid 的 Markdown）"
+          placeholder="粘贴 Mermaid 代码（支持 flowchart / sequenceDiagram / mindmap / classDiagram / erDiagram，或含 ```mermaid 的 Markdown）"
           className="mt-3 w-full flex-1 resize-y rounded-xl border border-edge bg-canvas p-3 font-mono text-xs leading-5 text-ink focus:border-accent-fill focus:outline-none"
         />
 
@@ -233,7 +233,9 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
           </div>
 
           <div className="flex flex-col justify-between gap-2">
-            {preview?.diagramType === 'flowchart' && (
+            {(preview?.diagramType === 'flowchart' ||
+              preview?.diagramType === 'class' ||
+              preview?.diagramType === 'er') && (
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="spinth-mermaid-dir" className="text-xs font-medium text-ink-2">
                   布局方向

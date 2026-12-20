@@ -104,3 +104,42 @@ test('Mermaid 时序图与思维导图导入与导出', async ({ page }) => {
     page.getByRole('dialog', { name: '导出 Mermaid' }).getByLabel('导出的 Mermaid 代码'),
   ).toHaveValue(/mindmap/);
 });
+
+test('Mermaid 类图与 ER 图导入与导出', async ({ page }) => {
+  await page.goto(`/?doc=e2e-mermaid-class-${Date.now()}`);
+  await ready(page);
+
+  await openProjectMenu(page);
+  await page.getByRole('menuitem', { name: '导入 Mermaid…' }).click();
+  const classDialog = page.getByRole('dialog', { name: '导入 Mermaid' });
+  await classDialog.getByRole('button', { name: '类图示例' }).click();
+  await expect(classDialog.getByRole('status')).toContainText('类图');
+  await classDialog.getByRole('button', { name: '导入到画布' }).click();
+  await expect(classDialog).toBeHidden();
+
+  await expect.poll(() => getModelCount(page)).toBe(5);
+
+  await openProjectMenu(page);
+  await page.getByRole('menuitem', { name: '导出 Mermaid…' }).click();
+  await expect(
+    page.getByRole('dialog', { name: '导出 Mermaid' }).getByLabel('导出的 Mermaid 代码'),
+  ).toHaveValue(/classDiagram/);
+
+  await page.goto(`/?doc=e2e-mermaid-er-${Date.now()}`);
+  await ready(page);
+  await openProjectMenu(page);
+  await page.getByRole('menuitem', { name: '导入 Mermaid…' }).click();
+  const erDialog = page.getByRole('dialog', { name: '导入 Mermaid' });
+  await erDialog.getByRole('button', { name: 'ER 图示例' }).click();
+  await expect(erDialog.getByRole('status')).toContainText('ER 图');
+  await erDialog.getByRole('button', { name: '导入到画布' }).click();
+  await expect(erDialog).toBeHidden();
+
+  await expect.poll(() => getModelCount(page)).toBe(5);
+
+  await openProjectMenu(page);
+  await page.getByRole('menuitem', { name: '导出 Mermaid…' }).click();
+  await expect(
+    page.getByRole('dialog', { name: '导出 Mermaid' }).getByLabel('导出的 Mermaid 代码'),
+  ).toHaveValue(/erDiagram/);
+});
