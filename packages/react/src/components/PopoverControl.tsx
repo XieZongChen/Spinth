@@ -160,7 +160,7 @@ export function PopoverControl({
         >
           {currentSwatch ? (
             <span
-              className="h-3.5 w-3.5 rounded-full border border-ink/15"
+              className="h-3.5 w-3.5 rounded border border-ink/15"
               style={{ backgroundColor: currentSwatch }}
             />
           ) : curOpt?.text !== undefined ? (
@@ -231,7 +231,7 @@ export function PopoverControl({
                   >
                     {opt.swatch ? (
                       <span
-                        className={`h-3.5 w-3.5 rounded-full border border-ink/15 ${
+                        className={`h-3.5 w-3.5 rounded border border-ink/15 ${
                           active ? 'ring-2 ring-accent' : ''
                         }`}
                         style={{ backgroundColor: opt.swatch }}

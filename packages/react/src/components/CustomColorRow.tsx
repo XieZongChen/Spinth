@@ -72,7 +72,7 @@ export function CustomColorRow({
             onPreview(hex);
           }
         }}
-        className="h-6 w-6 shrink-0 cursor-pointer rounded border border-edge bg-transparent p-0"
+        className="h-6 w-6 shrink-0 cursor-pointer rounded-md border border-edge bg-transparent p-0"
       />
       <input
         type="text"
