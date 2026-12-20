@@ -121,13 +121,21 @@ export async function importMermaid(
   const createdIds = built.widgets.map((w) => w.id);
   if (options.focusAfterImport !== false && createdIds.length > 0) {
     host.selector?.setSelected(createdIds);
-    if (wasEmpty) {
-      host.viewport?.zoomToFit();
+    const focusViewport = (): void => {
+      if (wasEmpty) {
+        host.viewport?.zoomToFit();
+      } else {
+        host.viewport?.panToWorld(
+          built.bounds.x + built.bounds.width / 2,
+          built.bounds.y + built.bounds.height / 2,
+        );
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      // 等 VmEngine 微任务合批完成并刷新新图元边界后再居中适应视口
+      requestAnimationFrame(() => requestAnimationFrame(focusViewport));
     } else {
-      host.viewport?.panToWorld(
-        built.bounds.x + built.bounds.width / 2,
-        built.bounds.y + built.bounds.height / 2,
-      );
+      focusViewport();
     }
   }
 

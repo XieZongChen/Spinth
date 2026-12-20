@@ -1,3 +1,7 @@
+import {
+  LIFELINE_ACTOR_HEAD_HEIGHT,
+  LIFELINE_HEAD_HEIGHT,
+} from '../../widgets/sequence/lifelineGeometry';
 import type { ISequenceIr } from '../ir';
 import type { IRectBox } from './flowchartLayout';
 import { estimateTextLineWidth, measureLifelineWidth } from './measureNode';
@@ -35,8 +39,8 @@ const FIRST_MSG_OFFSET = 44;
 const MSG_ROW_STEP = 56;
 const BOTTOM_TAIL = 64;
 const ACTIVATION_WIDTH = 14;
-const HEAD_HEIGHT_BOX = 36;
-const HEAD_HEIGHT_ACTOR = 72;
+const HEAD_HEIGHT_BOX = LIFELINE_HEAD_HEIGHT;
+const HEAD_HEIGHT_ACTOR = LIFELINE_ACTOR_HEAD_HEIGHT;
 
 export function layoutSequence(ir: ISequenceIr): ISequenceLayoutResult {
   const widths = ir.participants.map((p) => measureLifelineWidth(p.label));

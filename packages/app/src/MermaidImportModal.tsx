@@ -120,14 +120,14 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
     >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="spinth-mermaid-import-title"
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-edge bg-surface-panel p-5 text-ink shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-edge bg-surface p-5 text-ink shadow-pop"
       >
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -185,7 +185,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
           spellCheck={false}
           rows={10}
           placeholder="粘贴 Mermaid 代码（支持 flowchart / sequenceDiagram / mindmap，或含 ```mermaid 的 Markdown）"
-          className="mt-3 w-full flex-1 resize-y rounded-xl border border-edge bg-surface-canvas p-3 font-mono text-xs leading-5 text-ink focus:border-accent-fill focus:outline-none"
+          className="mt-3 w-full flex-1 resize-y rounded-xl border border-edge bg-canvas p-3 font-mono text-xs leading-5 text-ink focus:border-accent-fill focus:outline-none"
         />
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">

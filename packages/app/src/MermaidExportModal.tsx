@@ -90,14 +90,14 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
     >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="spinth-mermaid-export-title"
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-edge bg-surface-panel p-5 text-ink shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-edge bg-surface p-5 text-ink shadow-pop"
       >
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -119,29 +119,32 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
-            {(
-              [
-                { id: 'auto', label: hasSelection ? '自动（当前选区）' : '自动（整张画布）' },
-                { id: 'all', label: '整张画布' },
-                ...(hasSelection ? [{ id: 'selection' as const, label: '仅当前选区' }] : []),
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={scope === opt.id}
-                onClick={() => setScope(opt.id)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                  scope === opt.id
-                    ? 'border-accent-fill bg-accent-fill/12 text-accent-ink'
-                    : 'border-edge bg-surface-glass text-ink-2 hover:bg-surface-glass-hover'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          {hasSelection ? (
+            <div className="flex items-center gap-1.5">
+              {(
+                [
+                  { id: 'selection', label: '仅当前选区' },
+                  { id: 'all', label: '整张画布' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={(scope === 'auto' ? 'selection' : scope) === opt.id}
+                  onClick={() => setScope(opt.id)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                    (scope === 'auto' ? 'selection' : scope) === opt.id
+                      ? 'border-accent-fill bg-accent-fill/12 text-accent-ink'
+                      : 'border-edge bg-surface-glass text-ink-2 hover:bg-surface-glass-hover'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="text-xs font-medium text-ink-2">导出范围：整张画布</span>
+          )}
 
           <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-2">
             <input
@@ -159,7 +162,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
           readOnly
           value={result?.code ?? ''}
           rows={11}
-          className="mt-3 w-full flex-1 resize-y rounded-xl border border-edge bg-surface-canvas p-3 font-mono text-xs leading-5 text-ink focus:outline-none"
+          className="mt-3 w-full flex-1 resize-y rounded-xl border border-edge bg-canvas p-3 font-mono text-xs leading-5 text-ink focus:outline-none"
         />
 
         {result && (

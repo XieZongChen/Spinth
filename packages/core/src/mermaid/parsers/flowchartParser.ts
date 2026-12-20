@@ -258,12 +258,6 @@ export function parseFlowchart(
         existing.explicitShape = true;
         if (tok.label !== undefined) existing.label = tok.label;
       }
-      if (!existing.subgraphId && activeSubgraph) {
-        existing.subgraphId = activeSubgraph.id;
-        if (!activeSubgraph.nodeIds.includes(existing.id)) {
-          activeSubgraph.nodeIds.push(existing.id);
-        }
-      }
       if (tok.className) nodeClassBindings.set(tok.id, tok.className);
       return existing;
     }
