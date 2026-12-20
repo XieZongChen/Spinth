@@ -130,9 +130,8 @@ export class DocDisplay extends Container {
   }
 
   /** 快照级分辨率（docs/03-render-and-interaction/text-and-editing.md）：max(1, MIN_LINE_HEIGHT / lineHeight) × dpr——小字号保证最小行高 10 物理像素 */
-  /** 快照分辨率：纳入视口 scale（下限 0.25 防过度模糊）——
-   *  此前与 scale 无关，深缩放下屏外/低清快照线性过采样（0.05x ≈ 20×）。
-   *  scale ≥ 1 保持原值（行为零漂移）；快照是过渡显示（入屏切高清 Text），
+  /** 快照分辨率：纳入视口 scale（下限 0.25 防过度模糊），避免深缩放下低清快照过采样；
+   *  scale ≥ 1 保持原值；快照是过渡显示（入屏切高清 Text），
    *  分辨率只需满足「世界尺寸 × scale ≈ 屏幕像素」 */
   private computeSnapshotResolution(scale: number): number {
     const lineH = this.style.fontSize * this.style.lineHeight;

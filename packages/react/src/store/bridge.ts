@@ -7,11 +7,9 @@ import { useSpinthStore } from './spinthStore';
  */
 export function connectBoard(sdk: BoardPublicApi): () => void {
   const store = useSpinthStore;
-  // 空态引导种子（P0 修复）：modelCount 此前只在 widgetsChanged$ 镜像——刷新
-  // 已有内容的文档时首帧引导误现（首个 widgetsChanged 迟到/删除不触发）
+  // 空态引导种子：初始化即同步 modelCount，避免刷新已有内容的文档时首帧误现空态引导
   store.setState({ modelCount: sdk.modelCount });
-  // schema 缓存：vp 流（平移/缩放每帧）只重算 bounds——此前
-  // 每帧全新 getActionBarSchema()（选中态重算 + React 树 diff），选中态平移掉帧。
+  // schema 缓存：vp 流（平移/缩放每帧）只重算 bounds，避免每帧重算 ActionBar schema 导致平移掉帧。
   // 失效由订阅点显式驱动（selected$/widgetsChanged$——选中内容或数据变化），
   // vp 流命中缓存 → zustand 浅比较（schema 引用不变）跳过 ActionBar 重渲
   let schemaCache: ReturnType<BoardPublicApi['getActionBarSchema']> | undefined;

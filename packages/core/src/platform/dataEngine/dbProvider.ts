@@ -64,9 +64,8 @@ export class DbProvider extends Disposable {
   private readOnlyWarned = false;
   /** origin 标记：本实例触发的 update（恢复/迁移回放）不回流落盘 */
   private readonly self = Symbol('spinth-db');
-  /** 落盘状态（4.3「最危险项」）：saving=缓冲有
-   *  未落盘 op；failed=写失败退避重试中（配额满/私密模式——此前静默，用户以为
-   *  已保存刷新即丢）。仅写事务 oncomplete 后回 saved */
+  /** 落盘状态：saving=缓冲有未落盘 op；failed=写失败退避重试中（配额满/私密模式需向用户显式暴露，
+   *  避免误以为已保存）。仅写事务 oncomplete 后回 saved */
   readonly persistState$ = new BehaviorSubject<'saved' | 'saving' | 'failed'>('saved');
   /** 写入守卫跳过集（除 self 外可登记 replay 等非用户 origin——docs/01-architecture/collaboration-boundary.md 纪律表） */
   private readonly skipOrigins = new Set<unknown>();

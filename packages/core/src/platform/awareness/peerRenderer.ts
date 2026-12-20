@@ -102,7 +102,7 @@ export class PeerRenderer extends Container {
       this.cursorSprite.texture = cursorTexture(next.userColor, this.renderer);
       this.positionCursor(next.cursorPos, pageScale);
       this.cursorSprite.visible = true;
-      // 名牌：圆角底板 + 超长截断（docs/01-architecture/collaboration-boundary.md 规格；此前裸 Text 偏差）
+      // 名牌：圆角底板 + 超长截断（docs/01-architecture/collaboration-boundary.md 规格）
       if (!prev || prev.userName !== next.userName)
         this.redrawNameTag(next.userName, next.userColor);
       this.nameTag.position.set(

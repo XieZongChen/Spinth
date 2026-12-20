@@ -40,8 +40,7 @@ export interface ITreeNavCtx {
   spanOf(id: string): { start: number; end: number } | null;
 }
 
-/** 导航策略：方向键语义（返回 null = 不动）+ 删除后焦点落点（审查
- *  P1-8：org 策略此前是死代码——ops 对所有 kind 都用 mind 的侧向过滤版） */
+/** 导航策略：方向键语义（返回 null = 不动）+ 删除后焦点落点（按 kind 分派） */
 export interface ITreeNav {
   navigate(
     currentId: string,

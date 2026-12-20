@@ -126,8 +126,7 @@ export class TreeOps extends Disposable {
     const idx = parent.children.indexOf(node);
     // 焦点落点先按既有设计 getFocusAfterDelete 规则算好（同侧后兄弟 → 前兄弟 →
     // 递归到父；父为根且该侧删空 → 回根），再落库删除——避免删完拿不到兄弟信息
-    // 焦点落点经 kind 导航策略（P1-8：org 用 后兄弟→前→父、
-    // 不跨叔；mind 用侧向过滤版——此前 org 走 mind 碰巧兼容）
+    // 焦点落点经 kind 导航策略（org 用后兄弟→前→父且不跨叔；mind 用侧向过滤版）
     const nav = buildNavTree(mapModel.root);
     const navNode = nav.byId.get(node.id);
     const nextFocus = navNode

@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * 共享错误态（/D4-D5）：ErrorBoundary（渲染异常）与 app 壳
- * （初始化失败）此前是两套内联 markup——文案/样式重复且零语义。
+ * 共享错误态：统一承载 ErrorBoundary（渲染异常）与 app 壳（初始化失败）的文案与样式。
  *
  * 契约（docs/05-ui-and-platform/ui-layer.md）：
  * - role="alert" 只在容器设一次（不再加 aria-live，避免双重播报）；

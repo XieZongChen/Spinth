@@ -48,8 +48,8 @@ export function strictInInterior(p: IPt, r: IRect): boolean {
 }
 
 /**
- * 锚定端最短进入段（docs/03-render-and-interaction/connectors-and-routing.md）：锚定端的进入段（首段/末段）此前按
- * 2× 开箭头长（ARROW_LEN=10）定 20——短于此箭头比线段还长、视觉挤压。
+ * 锚定端最短进入段（docs/03-render-and-interaction/connectors-and-routing.md）：按 2× 开箭头长（ARROW_LEN=10）
+ * 定为 20——短于此箭头比线段还长、视觉挤压。
  * 4.6 空心/ER 箭头尾退最长 20；路由下限保持 20 不改（短进入段由渲染侧
  * insetPathEndsAsym 钳制），避免改变既有路由结果。
  */

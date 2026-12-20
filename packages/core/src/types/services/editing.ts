@@ -21,8 +21,7 @@ export interface IEditorAttachStyle {
   anchor?: 'topleft' | 'center';
   /** 宽度：fixed（默认）= worldRect.width 世界尺寸（scale 只由 transform 承担）；content = max-content 随内容长宽（min 60/max 240 钳定） */
   widthMode?: 'fixed' | 'content';
-  /** 段落对齐（跟随渲染的 per-实例 align；'right' 随 SHAPE 接入补齐——
-   *  TypoFields/ALIGN_OPTIONS 本就有三态，类型此前窄了） */
+  /** 段落对齐（与渲染侧 TypoFields/ALIGN_OPTIONS 三态同源） */
   textAlign?: 'left' | 'center' | 'right';
   /** edit 态 focus 落点：keep（默认）= 恢复上一会话的选区；end = 内容末尾。
    *  TipTap 单例跨会话不清 selection——二次进入同内容时 setContent 被守卫

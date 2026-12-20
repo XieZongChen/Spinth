@@ -104,8 +104,7 @@ export function getTreeAddButtons(host: IBoardQueryHost): ITreeAddButtonsState |
     slots.push({ key: 'child', side, left, top });
   };
   if (kind === 'ORG_CHART' || orientation === 'top-down') {
-    // org：child 恒卡片正下方（无侧——specs §8.5 下+右），
-    // sibling 右。此前 top-down 落入横向分支出左右槽，属 bug
+    // org：top-down 布局下 child 恒卡片正下方、sibling 恒右侧
     child(undefined, midX, bounds.y + bounds.height + TREE_ADD_GAP);
     if (!f.isRoot)
       slots.push({

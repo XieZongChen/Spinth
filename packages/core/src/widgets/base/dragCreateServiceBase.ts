@@ -128,8 +128,7 @@ export abstract class DragCreateServiceBase extends Disposable {
       if (rect) {
         const id = this.createWidget(rect.x, rect.y, rect.width, rect.height);
         this.afterCreate(id);
-        // 撤销项切分（②）：单击创建此前无 stopCapturing——与 500ms
-        // 内的下一操作（如随手拖动新件）并成一个 undo 项，「建件+拖动」一起消失
+        // 撤销项切分：单击创建后立即 stopCapturing，避免与 500ms 内的下一次拖动并成同一 undo 项
         this.history.stopCapturing();
         this.onClickCreated(id);
       }

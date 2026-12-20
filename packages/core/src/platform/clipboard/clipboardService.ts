@@ -24,8 +24,8 @@ import { filterUnlockedIds } from '../selector/lockOps';
  * 粘贴落点 = 视口中心（鼠标世界坐标跟踪在 操作栏完善时接入）。
  */
 export class ClipboardService extends Disposable {
-  /** 同文档内部缓冲（避免序列化损失）。仅当系统剪贴板仍持本页所写内容时生效
-   *  ——此前绝对优先：复制 A → 外部复制 B → 回画布粘贴出 A */
+  /** 同文档内部缓冲（避免序列化损失）。仅当系统剪贴板仍持本页所写内容时生效，
+   *  确保「复制 A → 外部复制 B → 回画布粘贴」优先贴出外部 B */
   private buffer: IWidgetSnapshot[] | null = null;
   /** buffer 写入时同步进系统剪贴板的 text/plain（指纹比对用：不一致 = 剪贴板
    *  已被外部来源覆盖 → 弃 buffer 走系统解析） */

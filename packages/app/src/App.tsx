@@ -295,8 +295,7 @@ export function App() {
   );
 }
 
-/** 默认文档 id：随机 8 位 + sessionStorage 稳定——无 ?doc 访客
- *  各自独立文档（此前全部署共享 'spinth-doc' 一个房间/一个 IndexedDB 库） */
+/** 默认文档 id：随机 8 位 + sessionStorage 稳定，保证无 ?doc 访客各自拥有独立本地文档 */
 function getDefaultDocId(): string {
   const KEY = 'spinth-default-doc';
   try {

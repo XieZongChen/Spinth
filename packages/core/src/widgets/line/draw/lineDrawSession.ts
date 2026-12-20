@@ -67,7 +67,7 @@ export interface ILineDrawHost {
  * 按下→拖出→松手 + quick-add 连接点拉线共用管线。持有 drawingId/pendingMove/
  * moveTimer/startAnchor；命中检测走 lineHitTest（与端点拖拽共用）。
  * 落点走 resolveAnchorPick 单源（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主按指针侧
- * 选边、端口 4 位小数；其他宿主与此前逐字节一致（无端口键）。有拉线策略时走
+ * 选边、端口 4 位小数；普通宿主不写端口键。有拉线策略时走
  * 消息路径（lineMessageDraft：草稿不入撤销栈、落定重建终线）。
  * 松手顺序契约：先 flush（终帧必达）再清 drawingId
  * 再 settle——applyMove 按 drawingId 查 model，先置空会让 flush 静默失效。

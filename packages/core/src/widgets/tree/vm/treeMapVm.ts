@@ -164,9 +164,8 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
     // 「渲染完成后广播」契约重读几何（docs/04-widgets-and-diagrams/tree-diagrams.md）。不广播则它们永远停在布局
     // 前的 0×0 锚点：选区框塌缩成点、操作栏不随选中元素居中。
     // bbox 变化时把几何键带进 diff（值 = 派生 bbox 非 state 值；键存在性是
-    // app.ts 横切订阅的触发语义，值无消费方——vmEngine 只读 zOrder）：树生长/
-    // 收缩 = 宿主几何变化，与形状缩放同语义触发锚定线 reattach。此前 diff
-    // 恒空 → 树编辑（根文字换行增高等）后锚定线停在旧锚点（E2E 实测）
+    // 横切订阅的触发语义，值无消费方——vmEngine 只读 zOrder）：树生长/收缩属于
+    // 宿主几何变化，必须产出 diff 以触发锚定线 reattach（避免根文字换行后锚定线滞留旧位）
     const b = layout.bbox;
     const diff: Record<string, unknown> = {};
     if (

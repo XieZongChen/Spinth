@@ -207,8 +207,7 @@ export class LineService extends Disposable {
       onToolHint: this.onToolHint,
     });
     // 协作者只构造、不登记（lineCollaborators）；登记序 = 释放序（Disposable 正向
-    // 遍历）。overlay.initialize 放在全部构造之后——宿主回调都是惰性读协作者，与
-    // 此前逐个构造、先 initialize 浮层的时序等价
+    // 遍历）。overlay.initialize 放在全部构造之后——宿主回调均惰性读取协作者
     this.overlay = c.overlay;
     this.drawSession = c.drawSession;
     this.quickAdd = c.quickAdd;
@@ -368,9 +367,7 @@ export class LineService extends Disposable {
       }
       return this.endpointDragCtl?.begin(vm.id, which) ?? true;
     }
-    // 单选形状：四向连接点抓取（点击 = quick-add / 拖拽 = 拉线）。
-    // 删除按钮组件后这是按下建线的唯一入口（此前该路径被上面的 LINE 早退
-    // 挡成死代码，按点实际按中的是引力区里的按钮组件，E2E 一直没压到）
+    // 单选形状：四向连接点抓取（点击 = quick-add / 拖拽 = 拉线），按下建线的唯一入口
     return this.quickAdd?.maybeAnchorGrab(world) ?? false;
   }
 

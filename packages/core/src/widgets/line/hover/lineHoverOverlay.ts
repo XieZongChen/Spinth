@@ -134,8 +134,7 @@ export class LineHoverOverlay extends Disposable {
   refreshHandles(ids: string[]): void {
     this.targetSub?.unsubscribe();
     this.targetSub = null;
-    // 统一先收线手柄（选中目标切换残留的根因修复：非 LINE 分支此前漏 hide，
-    // 选中线后点/拖别的元素——线端点圆+段条残留在画布上）
+    // 统一先收线手柄，确保选中目标从 LINE 切换到其他元素时不残留端点圆与段条
     this.hideHandles();
     // 图元文字编辑会话：手柄与连接点保持全收（编辑器接管交互；打字落库触发的
     // onStateChanged$ 不得把手柄 show 回来——编辑框内
@@ -339,7 +338,7 @@ export class LineHoverOverlay extends Disposable {
   hideAll(): void {
     this.indicator.hide();
     this.ghostPreview.hide();
-    this.lineHandles.hide(); // 收线场景两类手柄对称（此前漏收端点圆）
+    this.lineHandles.hide(); // 收线场景与段条手柄对称收起端点圆
     this.hoverTarget = null;
     this.anchorHoverSnapshot = null;
     this.anchorActiveSnapshot = null;

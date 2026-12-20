@@ -40,7 +40,7 @@ export function drawShapeGraphics(g: Graphics, s: ShapeData & IRect): void {
 
   if (s.borderStyle === 'dashed') {
     // v8 Graphics 无原生虚线：先（可选）填充，再用点划线段描边；细节线
-    // （内弧/双竖线）虚线边框同样绘制（G-10——此前只在 solid 分支画）
+    // （内弧/双竖线）在虚线边框下同样绘制
     if (style.fill) g.fill({ color: style.fillColor });
     g.setStrokeStyle({ width: style.strokeWidth, color: style.strokeColor, cap: 'round' });
     drawDashedRect(g, { x: 0, y: 0, width: s.width, height: s.height }, DASH_LENGTH);

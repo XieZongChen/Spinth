@@ -25,8 +25,7 @@ export type WidgetFamily = 'widget' | 'tree';
 // （注册表派生联合 ≠ 手写联合即测红）；全量替换手写联合是。
 // ----------------------------------------------------------------------------
 
-/** 各类型能力位单源（docs/02-data-and-storage/data-engine.md 八元，扩 editable/referenceable/
- *  erasable 三元）——此前七 Model 各自手写重复且无互查；语义注释：
+/** 各类型能力位单源（docs/02-data-and-storage/data-engine.md），避免各 Model 重复手写；语义注释：
  *  - groupable：自由六类；MIND_MAP 节点级选中走焦点体系（docs/03-render-and-interaction/selection-and-transform.md）
  *  - resizable：LINE 无（端点手势管形状）；PEN 走 points 重映射非 root.scale
  *  - keepRatio：仅 IMAGE——手柄缩放按住 Shift 时按起点宽高比锁定（普通拖拽自由

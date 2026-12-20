@@ -90,8 +90,7 @@ export function Board({
           return;
         }
         console.error('[spinth] Board 初始化失败', err);
-        // 失败上抛 UI：此前只 console——loading 永远 true，
-        // 用户卡「正在恢复画布…」（IndexedDB 禁用/配额满等场景无出口）
+        // 失败上抛 UI：IndexedDB 禁用/配额满等场景给用户可见出口，避免卡死在 loading 态
         useSpinthStore.setState({ initError: String((err as Error)?.message ?? err) });
       });
     return () => {

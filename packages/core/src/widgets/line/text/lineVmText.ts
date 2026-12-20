@@ -13,8 +13,7 @@ import type { LineData } from '../../../types';
 /** 线上文字（视觉规格：12px 深灰，白底由镂空切分自然形成） */
 export const LINE_TEXT_FONT_SIZE = 12;
 /** 线上文字行高（倍数，视觉规格 1.4）——编辑 DOM（lineTextEditor）与 pixi 渲染
- *  （ensureTextNode 经 fontSize×此值换算像素）同源消费；此前渲染未设行高按 1.0
- *  倍度量，编辑/退出两态文字高度跳变（批 lineHeight 顺修同源） */
+ *  （ensureTextNode 经 fontSize×此值换算像素）同源消费，防止编辑/退出两态文字高度跳变 */
 export const LINE_TEXT_LINE_HEIGHT = 1.4;
 /** 侧别文字与线的垂直间距（above / below） */
 export const KNOCKOUT_PADDING = 4;
@@ -34,8 +33,7 @@ export function createLineTextNode(): Text {
       lineHeight: LINE_TEXT_FONT_SIZE * LINE_TEXT_LINE_HEIGHT,
       fill: hexToNum(defaultLineTextColor()),
       align: 'center',
-      // 折行与编辑框同宽：maxWidth 240 − 左右 padding 10×2 = 220。此前画布
-      // 单行渲染、退出编辑突然拉成超长单行，与编辑态折行割裂。
+      // 折行与编辑框同宽：maxWidth 240 − 左右 padding 10×2 = 220，保证编辑态与预览态折行一致
       wordWrap: true,
       wordWrapWidth: 220,
       breakWords: true,

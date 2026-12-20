@@ -45,7 +45,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   /** ws 连接态（docs/01-architecture/collaboration-boundary.md）：off = 本地模式；docState$ 保持「可渲染」语义不变 */
   readonly wsState$ = new BehaviorSubject<WsState>('off');
   /** 本地落盘态：failed 时 UI 须提示「保存失败」——wsState 只反映
-   *  协同链路，与 IndexedDB 落盘无关（此前顶栏「已同步」两义混同） */
+   *  协同链路，与 IndexedDB 落盘职责分离 */
   readonly persistState$ = this.db.persistState$;
 
   /** 手动重试落盘（与自动退避共存，幂等——缓冲空则 no-op） */
@@ -264,9 +264,8 @@ export class DataEngineService extends Disposable implements IDataEngineService 
 
   private handleWidgetsChange = (event: Y.YArrayEvent<unknown>): void => {
     // 新增：本地 add 已登记（跳过），远端插入在这里建 Model。
-    // 隔离不抛穿（滚动升级硬要求）：旧客户端
-    // 遇到新版本控件类型/非法结构——跳过并计数，文档其余部分照常打开（此前
-    // throw 观察者链打穿，整文档白屏）；升级后重新打开自动恢复
+    // 隔离不抛穿（滚动升级硬要求）：遇到未知控件类型/非法结构时跳过并计数，
+    // 避免异常打穿观察者链导致整文档白屏；升级后重新打开自动恢复
     for (const delta of event.delta) {
       if (delta.insert) {
         const items = Array.isArray(delta.insert) ? delta.insert : [delta.insert];

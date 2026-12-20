@@ -257,8 +257,7 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
 
   /** 文字滑移视觉预览（零模型写——手势期铁律 docs/01-architecture/overview.md ④；松手落库 textRatio）。
    *  复用 drawLine 全管线（镂空切分/虚线/箭头随 ratio 重算）。
-   *  直绘场景图故尾部自求渲染 tick——此前依赖手势链路顺带 markRender 的
-   *  隐式链，删任何一处上游 show 即真冻结（A2） */
+   *  直绘场景图故尾部自求渲染 tick，避免依赖手势链路隐式 markRender 导致画面冻结 */
   previewTextRatio(ratio: number): void {
     this.drawLine(toPoints(this.state.points), { ...this.state, textRatio: ratio });
     markRender();

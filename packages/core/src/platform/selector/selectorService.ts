@@ -300,8 +300,8 @@ export class SelectorService extends Disposable implements ISelectorService {
   private onPointerMove(e: IPointerEventInfo): void {
     if (this.treeDragging && this.treeDragDelegate) {
       this.treeDragDelegate.dragMove(e.world);
-      // 浮层（ActionBar/＋ 按钮）拖拽中隐藏：桥接层订阅 dragMove$（docs/05-ui-and-platform/ui-layer.md）。
-      // 脑图节点拖拽走独立通道，此前不发此流 → 拖拽中浮动栏压在节点上
+      // 浮层（ActionBar/＋ 按钮）拖拽中隐藏：桥接层订阅 dragMove$（docs/05-ui-and-platform/ui-layer.md），
+      // 脑图节点拖拽同样需要发出，避免拖拽中浮动栏压在节点上
       this.dragMove$.next();
       this.edgeScroll?.update(e.screen, this.treeDragDelegate.isDragMoved ?? false);
       return;

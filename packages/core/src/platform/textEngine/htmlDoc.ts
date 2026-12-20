@@ -5,8 +5,7 @@ import type { IParagraphInput, ISpanInput } from './measure';
  * TipTap HTML → 段落 span 输入（docs/03-render-and-interaction/text-and-editing.md marks 渲染刀 2）：
  * `<p>` 段落 / `<strong>`(含 `<b>`) → bold mark / `<em>`(含 `<i>`) → italic
  * mark / `<u>` → underline mark / `<span style="color:…">` → color mark
- * （嵌套继承叠加）/ `<br>` → 开新段（Shift+Enter 硬换行）。斜体/下划线
- *  补齐（此前 StarterKit 的 Italic/Underline 能产出但画布静默降级）。
+ * （嵌套继承叠加）/ `<br>` → 开新段（Shift+Enter 硬换行），并完整支持斜体/下划线。
  * 与 htmlToPlainText 并存：判空/纯文本消费方继续用旧通道。
  * 解析缓存（LRU 500）同款——几何变化触发的重渲染 html 不变，重复率高；
  * **返回值为共享只读对象**（消费方不得改写，防缓存污染）。

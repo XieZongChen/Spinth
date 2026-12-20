@@ -1,8 +1,7 @@
 /**
  * 形状几何常量单源（docs/04-widgets-and-diagrams/flowchart.md 常量单源）：绘制路径
- * （shapePath）与内接/撑高（shapeGeometry）、轮廓折线（shapeOutline）三方共同
- * 消费——锚点与绘制若各持一份参数会产生「锚点贴不齐轮廓」的漂移，此前
- * shapePath 与 shapeGeometry 已是两份手抄（遗留），本文件收口。
+ * （shapePath）、内接/撑高（shapeGeometry）与轮廓折线（shapeOutline）三方共同
+ * 消费——统一单源参数，避免锚点与绘制各持一份参数产生「锚点贴不齐轮廓」的漂移。
  */
 
 /** 平行四边形斜边比例（顶/底边平移量 = w × ratio） */
