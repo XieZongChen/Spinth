@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { TYPES_WHERE } from '../../types';
 import { Disposable } from '../../base/disposable';
 import { genId } from '../../utils/id';
-import { isWidgetLocked } from '../../platform/selector/lockOps';
+import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
 import type {
   IDataEngineService,
   IEditingService,
@@ -114,6 +114,9 @@ export class TextService extends Disposable {
     this.viewport.setCursorMode('cursor');
   }
 
+  /** 锁定拦截轻提示（组合根注入 _hint 通道） */
+  onLockedHint: ((message: string) => void) | null = null;
+
   /** 外部触发进入编辑（双击/单击已选中，由 selector 或 UI 调用；
    *  STICKY/SHAPE 共用本编辑会话——组合根 onActivate 漏接 STICKY 分支曾致
    *  便签双击无反应，补；SHAPE 接入  docs/03-render-and-interaction/text-and-editing.md） */
@@ -121,7 +124,10 @@ export class TextService extends Disposable {
     const vm = this.vmEngine.getVmById(id);
     const model = this.engine.getModelById(id);
     if (!vm || !model || !TextService.EDITABLE_TYPES.has(vm.type)) return;
-    if (isWidgetLocked(this.engine, id)) return;
+    if (isWidgetLocked(this.engine, id)) {
+      this.onLockedHint?.(LOCKED_HINT_CODE);
+      return;
+    }
     this.beginSession(id);
   }
 

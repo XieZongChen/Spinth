@@ -18,7 +18,7 @@ import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import { ViewportService } from '../../platform/viewport/viewportService';
-import { isWidgetLocked } from '../../platform/selector/lockOps';
+import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
 import { HoverController } from '../../platform/selection/hoverController';
 import type { BoardSDK } from '../../app';
 import type { IBoardConfig } from '../api/boardConfig';
@@ -204,11 +204,18 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   sdk.textService.defaultFontSize$.subscribe((v) =>
     sdk.syncToolOption('text', 'fontSize', String(v)),
   );
+  const emitToolHint = (message: string): void =>
+    sdk.syncToolOption('_hint', 'payload', JSON.stringify({ text: message, at: Date.now() }));
+  sdk.selector.onLockedHint = emitToolHint;
+  sdk.textService.onLockedHint = emitToolHint;
   // 单击已选中：TEXT/STICKY/SHAPE 不再进编辑（双击/Enter 入口见
   // selectorDblClick + keyboard）；保留 SYMBOL 与容器/分栏/生命线/树族既有激活语义。
   // LINE **不走单击激活**（双击连线才进文字编辑——lineService.onLineDblClick）。
   sdk.selector.onActivate = (id, type, world) => {
-    if (isWidgetLocked(sdk.engine, id)) return;
+    if (isWidgetLocked(sdk.engine, id)) {
+      emitToolHint(LOCKED_HINT_CODE);
+      return;
+    }
     if (type === 'SYMBOL') sdk.textService?.enterEdit(id);
     // 容器：再点一次已选中（点标题带）→ 进标题 plain 编辑
     //（docs/04-widgets-and-diagrams/containers-and-frames.md——不走 TYPES_WHERE('editable') 富文本通道）
@@ -232,8 +239,7 @@ export function assembleInteraction(sdk: BoardSDK, config: IBoardConfig): void {
   const editingProbe = () => Boolean(sdk.editingService?.editingWidgetId);
   sdk.rectEditor.editingProbe = editingProbe;
   sdk.lineService.editingProbe = editingProbe;
-  sdk.lineService.onToolHint = (message) =>
-    sdk.syncToolOption('_hint', 'payload', JSON.stringify({ text: message, at: Date.now() }));
+  sdk.lineService.onToolHint = emitToolHint;
   // 网格吸附探针接线（docs/04-widgets-and-diagrams/flowchart.md：四处落库量化共用同一开关）
   sdk.selector.gridSnapOn = () => sdk.gridSnap?.enabled ?? false;
   sdk.rectEditor.gridSnapOn = () => sdk.gridSnap?.enabled ?? false;

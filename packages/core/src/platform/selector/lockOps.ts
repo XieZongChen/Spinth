@@ -1,5 +1,11 @@
 import type { IDataEngineService, IHistoryService } from '../../types';
 
+/** 锁定拦截轻提示码（文案由懒加载 ToolUsageHint 映射，避免首屏核心包体积膨胀） */
+export const LOCKED_HINT_CODE = '@locked';
+
+/** 混合选区跳过锁定件的轻提示码 */
+export const lockedSkippedCode = (n: number): string => `@locked-skip:${n}`;
+
 /** 元素锁定纯判定/批处理（docs/03-render-and-interaction/selection-and-transform.md）：
  *  所有交互守卫共用一个读取口径；缺省/非法值都按未锁定处理。 */
 export function isWidgetLocked(

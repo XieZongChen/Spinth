@@ -152,4 +152,32 @@ describe('ToolUsageHint 警示胶囊', () => {
     act(() => vi.advanceTimersByTime(2600));
     expect(hintEl()).toBeNull();
   });
+
+  it('cursor 模式下收到新的 _hint.payload（锁定拦截码）：映射文案并在 2600ms 后消失', () => {
+    vi.useFakeTimers();
+    act(() => root.render(<ToolUsageHint />));
+    expect(hintEl()).toBeNull();
+    act(() =>
+      useSpinthStore.setState({
+        defaultToolOptions: {
+          _hint: {
+            payload: JSON.stringify({ text: '@locked', at: 10 }),
+          },
+        },
+      }),
+    );
+    expect(hintEl()!.textContent).toBe('元素已锁定，点击「解锁」或按 ⇧⌘L 解锁');
+    act(() =>
+      useSpinthStore.setState({
+        defaultToolOptions: {
+          _hint: {
+            payload: JSON.stringify({ text: '@locked-skip:2', at: 11 }),
+          },
+        },
+      }),
+    );
+    expect(hintEl()!.textContent).toBe('已跳过 2 个锁定元素');
+    act(() => vi.advanceTimersByTime(2600));
+    expect(hintEl()).toBeNull();
+  });
 });

@@ -2,6 +2,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { isTreeWidgetType } from '../../types';
 import { markRender } from '../../common/render';
+import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import type { IPoint, IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
@@ -30,7 +31,13 @@ import { SelectorClonePreview } from './selectorClonePreview';
 import { planSelectionDown } from './selectorSelectionPlan';
 import type { RefLineService } from '../refLine/refLineService';
 import type { GroupService } from './groupService';
-import { filterUnlockedIds, isWidgetLocked } from './lockOps';
+import {
+  allLockedInSelection,
+  filterUnlockedIds,
+  isWidgetLocked,
+  LOCKED_HINT_CODE,
+  lockedSkippedCode,
+} from './lockOps';
 
 /**
  * 选中服务（docs/03-render-and-interaction/selection-and-transform.md）：cursor 模式的点选/框选/拖拽。
@@ -50,6 +57,8 @@ export class SelectorService extends Disposable implements ISelectorService {
   private dragState: DragState | null = null;
   /** 拖拽操作上下文（initialize 后构造；ops 无状态——状态归本类字段） */
   private dragCtx!: ISelectorDragContext;
+  /** 尝试拖拽全锁选区时的按下起点（越过起拖阈值后提示一次并切 not-allowed 光标） */
+  private lockedDrag: { x: number; y: number; active: boolean } | null = null;
   /** 框选会话（状态封装于会话内；本类只持可空引用参与 isDragging 判定） */
   private marquee: MarqueeSession | null = null;
   /** 框选会话上下文（initialize 后构造） */
@@ -188,12 +197,19 @@ export class SelectorService extends Disposable implements ISelectorService {
 
   /** 删除选中：锁定过滤 + 容器级联 + 一次事务 */
   removeSelected(): void {
-    const ids = filterUnlockedIds(this.engine, this.selected$.value);
-    if (ids.length === 0) return;
+    const selected = this.selected$.value;
+    if (selected.length === 0) return;
+    const ids = filterUnlockedIds(this.engine, selected);
+    if (ids.length === 0) {
+      this.onLockedHint?.(LOCKED_HINT_CODE);
+      return;
+    }
+    const skipped = selected.length - ids.length;
     const frames = this.getFrames();
     const all = frames ? frames.expandForCascade(ids) : ids;
     this.engine.removeByIds(all);
     this.setSelected([]);
+    if (skipped > 0) this.onLockedHint?.(lockedSkippedCode(skipped));
   }
 
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */
@@ -259,7 +275,11 @@ export class SelectorService extends Disposable implements ISelectorService {
         cloneCandidate: plan.cloneCandidate,
         altClickTarget: plan.altClickTarget,
       });
-      if (dragState) this.dragState = dragState;
+      if (dragState) {
+        this.dragState = dragState;
+      } else if (plan.ids.length > 0 && allLockedInSelection(this.engine, plan.ids)) {
+        this.lockedDrag = { x: e.world.x, y: e.world.y, active: false };
+      }
     } else {
       if (!e.shiftKey && this.selected$.value.length > 0) {
         this.setSelected([]);
@@ -291,6 +311,18 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.edgeScroll?.update(e.screen, this.dragState.moved);
       return;
     }
+    if (this.lockedDrag) {
+      if (
+        !this.lockedDrag.active &&
+        Math.hypot(e.world.x - this.lockedDrag.x, e.world.y - this.lockedDrag.y) >=
+          DRAG_TRACTION_SCREEN / (this.viewport.vpScale$.value || 1)
+      ) {
+        this.lockedDrag.active = true;
+        this.viewport.setHoverCursor?.('not-allowed');
+        this.onLockedHint?.(LOCKED_HINT_CODE);
+      }
+      return;
+    }
     if (this.marquee) {
       this.marquee.move(e.world, e.screen);
       this.edgeScroll?.update(e.screen, this.marquee.moved);
@@ -301,7 +333,13 @@ export class SelectorService extends Disposable implements ISelectorService {
   suppressNextClickActivation(): void {
     this.nextClickSuppressed = true;
   }
+  private clearLockedDragFeedback(): void {
+    if (this.lockedDrag?.active) this.viewport.setHoverCursor?.(null);
+    this.lockedDrag = null;
+  }
+
   private onPointerCancel(): void {
+    this.clearLockedDragFeedback();
     this.nextClickSuppressed = false;
     this.edgeScroll?.stop();
     if (this.dragState) {
@@ -321,6 +359,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
 
   private onPointerUp(e: IPointerEventInfo): void {
+    this.clearLockedDragFeedback();
     // 手势抑制只读不消费（rectEditor 清）；一次性抑制（树工具建图）在此消费
     const once = this.nextClickSuppressed;
     this.nextClickSuppressed = false;
@@ -375,6 +414,8 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.onActivate?.(top.id, top.type, e.world);
     }
   }
+  /** 锁定拦截轻提示（组合根注入 _hint 通道，docs/03-render-and-interaction/selection-and-transform.md） */
+  onLockedHint: ((message: string) => void) | null = null;
   /** 编辑激活回调（单击已选中元素时触发；BoardSDK 注入 textService/lineService 编辑入口） */
   onActivate: ((id: string, type: string, world?: { x: number; y: number }) => void) | null = null;
   /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/03-render-and-interaction/selection-and-transform.md） */

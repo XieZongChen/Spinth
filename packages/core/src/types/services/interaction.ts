@@ -35,6 +35,8 @@ export interface ISelectorService {
   updateSelectionFrame(rect: IRect): void;
   /** 脑图焦点变化驱动的选区框重画（焦点框 = 节点选中视觉，组合根接 focusChanged$） */
   refreshSelectionFrame(): void;
+  /** 锁定拦截轻提示回调（由组合根注入 _hint 通道） */
+  onLockedHint?: ((message: string) => void) | null;
   /** 单击「已选中」元素的激活回调（编辑入口；由组合根注入；world = 点击世界坐标） */
   onActivate: ((id: string, type: string, world?: IPoint) => void) | null;
   /** 拖拽松手落库后、stopCapturing **前**的钩子（组合根接锚定线急切重路由——
