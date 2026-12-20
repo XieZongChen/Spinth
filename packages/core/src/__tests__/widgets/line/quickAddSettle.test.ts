@@ -362,12 +362,12 @@ describe('quick-add 同边两线 + 删除目标形状（用户场景单测化）
     const l1 = bench.lines.get('L1')!;
     expect(ptsOf(l1)[0]).toEqual([220, 140]); // t=0.5（A 右边中点）
 
-    // 第二次：同边分支 → 自动按对端 Y 排序分散端口（L2 在上方取 1/3、L1 在下方取 2/3）
+    // 第二次：同边同样式分支 → 同类汇合保持边中点 0.5
     addDraft(bench, 'L2');
     bench.qa.quickAddConnectedShape('L2');
     const l2 = bench.lines.get('L2')!;
-    expect(ptsOf(l2)[0]).toEqual([220, 126.66]);
-    expect(ptsOf(l1)[0]).toEqual([220, 153.34]);
+    expect(ptsOf(l2)[0]).toEqual([220, 140]);
+    expect(ptsOf(l1)[0]).toEqual([220, 140]);
     const l1Calls = l1.model.update.mock.calls.length;
 
     // 删除 S1（L1 的终点）→ L1 解绑悬空（points 原位）；L2 成为唯一在线，自动回中点 0.5
