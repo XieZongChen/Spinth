@@ -16,6 +16,7 @@
 | 数据模型、Yjs 事务、IndexedDB、Undo、存储面板     | [data-engine.md](02-data-and-storage/data-engine.md)、[collaboration-boundary.md](01-architecture/collaboration-boundary.md)                                                                                                             |
 | 图片资产、纹理共享/保活、GC                       | [assets.md](02-data-and-storage/assets.md)                                                                                                                                                                                               |
 | `.spinth.zip` 项目导出与导入                      | [project-file.md](02-data-and-storage/project-file.md)                                                                                                                                                                                   |
+| Mermaid 双向导入导出与样式优化                    | [mermaid-interop.md](02-data-and-storage/mermaid-interop.md)                                                                                                                                                                             |
 | 多标签单写者、只读门禁与接管                      | [multi-tab-and-readonly.md](02-data-and-storage/multi-tab-and-readonly.md)                                                                                                                                                               |
 | PIXI 渲染、视口、点阵、PNG 导出                   | [render-engine.md](03-render-and-interaction/render-engine.md)                                                                                                                                                                           |
 | 空间索引、Culling、TipTap 懒加载、包体预算        | [performance.md](03-render-and-interaction/performance.md)                                                                                                                                                                               |
@@ -51,6 +52,7 @@
 | [data-engine.md](02-data-and-storage/data-engine.md)                       | Yjs 文档结构、DataProcessor、IndexedDB 双 store、Undo、存储面板与 Replay |
 | [assets.md](02-data-and-storage/assets.md)                                 | 本地内容寻址资产、纹理共享与保活池、失败重试与安全 GC                    |
 | [project-file.md](02-data-and-storage/project-file.md)                     | `.spinth.zip` 格式规格 v1、导出/导入协议、安全限额与错误模型             |
+| [mermaid-interop.md](02-data-and-storage/mermaid-interop.md)               | 五类 Mermaid 图种离线双向导入导出、自动布局与 Spinth 样式优化器          |
 | [multi-tab-and-readonly.md](02-data-and-storage/multi-tab-and-readonly.md) | Web Locks 单写者、只读可交互面矩阵、运行时降级序列与自动接管             |
 
 ### `03-render-and-interaction/` — 渲染、性能与核心交互
