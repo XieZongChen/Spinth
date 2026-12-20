@@ -10,7 +10,9 @@ import type { IWidgetData } from '../types';
 import { exportWidgetsToMermaid } from './exporter';
 import type { MermaidIr } from './ir';
 import { type IMappedMermaidWidgets, mapIrToWidgets } from './mapper';
+import { parseClassDiagram } from './parsers/classParser';
 import { detectMermaidDiagram } from './parsers/detect';
+import { parseErDiagram } from './parsers/erParser';
 import { parseFlowchart } from './parsers/flowchartParser';
 import { parseMindmap } from './parsers/mindmapParser';
 import { parseSequence } from './parsers/sequenceParser';
@@ -25,6 +27,12 @@ export function parseMermaidToIr(
   }
   if (detected.diagramType === 'sequence') {
     return parseSequence(detected.bodyLines, limits);
+  }
+  if (detected.diagramType === 'class') {
+    return parseClassDiagram(detected.bodyLines, limits);
+  }
+  if (detected.diagramType === 'er') {
+    return parseErDiagram(detected.bodyLines, limits);
   }
   return parseMindmap(detected.bodyLines, limits);
 }
@@ -48,6 +56,22 @@ export function previewMermaid(
       diagramType: 'sequence',
       nodeCount: ir.participants.length,
       edgeCount: ir.messages.length,
+      warnings: [...ir.warnings],
+    };
+  }
+  if (ir.kind === 'class') {
+    return {
+      diagramType: 'class',
+      nodeCount: ir.classes.length,
+      edgeCount: ir.relations.length,
+      warnings: [...ir.warnings],
+    };
+  }
+  if (ir.kind === 'er') {
+    return {
+      diagramType: 'er',
+      nodeCount: ir.entities.length,
+      edgeCount: ir.relations.length,
       warnings: [...ir.warnings],
     };
   }

@@ -164,4 +164,28 @@ describe('mermaid/layout/sequenceLayout & mapper', () => {
     expect(mapped.widgets).toHaveLength(1);
     expect(mapped.widgets[0]?.type).toBe('MIND_MAP');
   });
+
+  it('maps classDiagram and erDiagram to COMPARTMENT + LINE with non-overlapping layout', async () => {
+    const { parseClassDiagram } = await import('../parsers/classParser');
+    const { parseErDiagram } = await import('../parsers/erParser');
+
+    const clsDetected = detectMermaidDiagram(
+      'classDiagram\n  class IRepo {\n    <<interface>>\n    +find() void\n  }\n  class UserRepo {\n    +find() void\n  }\n  IRepo <|.. UserRepo : 实现',
+    );
+    const clsMapped = mapIrToWidgets(parseClassDiagram(clsDetected.bodyLines), zSeq());
+    const clsBoxes = clsMapped.widgets.filter((w) => w.type === 'COMPARTMENT');
+    expect(clsBoxes).toHaveLength(2);
+    expect(rectsOverlap(clsBoxes[0]!, clsBoxes[1]!)).toBe(false);
+    expect((clsBoxes[0] as { headerBg?: string }).headerBg).toBe('#f5f3ff');
+
+    const erDetected = detectMermaidDiagram(
+      'erDiagram\n  USER {\n    int id PK\n  }\n  ORDER {\n    int id PK\n    int user_id FK\n  }\n  USER ||--o{ ORDER : places',
+    );
+    const erMapped = mapIrToWidgets(parseErDiagram(erDetected.bodyLines), zSeq());
+    const erBoxes = erMapped.widgets.filter((w) => w.type === 'COMPARTMENT');
+    const erLines = erMapped.widgets.filter((w) => w.type === 'LINE');
+    expect(erBoxes).toHaveLength(2);
+    expect(rectsOverlap(erBoxes[0]!, erBoxes[1]!)).toBe(false);
+    expect((erLines[0] as { endArrow?: string }).endArrow).toBe('er-zero-many');
+  });
 });

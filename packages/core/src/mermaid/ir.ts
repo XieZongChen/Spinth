@@ -93,7 +93,59 @@ export interface IMindmapIr {
   warnings: IMermaidWarning[];
 }
 
-export type MermaidIr = IFlowchartIr | ISequenceIr | IMindmapIr;
+export interface IClassNodeIr {
+  id: string;
+  label: string;
+  stereotype?: string;
+  fields: string[];
+  methods: string[];
+}
+
+export interface IClassRelationIr {
+  id: string;
+  source: string;
+  target: string;
+  startArrow: LineArrow;
+  endArrow: LineArrow;
+  dashed: boolean;
+  label?: string;
+  startLabel?: string;
+  endLabel?: string;
+}
+
+export interface IClassDiagramIr {
+  kind: 'class';
+  direction: MermaidDirection;
+  classes: IClassNodeIr[];
+  relations: IClassRelationIr[];
+  warnings: IMermaidWarning[];
+}
+
+export interface IErEntityIr {
+  id: string;
+  label: string;
+  attributes: string[];
+}
+
+export interface IErRelationIr {
+  id: string;
+  source: string;
+  target: string;
+  startArrow: LineArrow;
+  endArrow: LineArrow;
+  dashed: boolean;
+  label?: string;
+}
+
+export interface IErDiagramIr {
+  kind: 'er';
+  direction: MermaidDirection;
+  entities: IErEntityIr[];
+  relations: IErRelationIr[];
+  warnings: IMermaidWarning[];
+}
+
+export type MermaidIr = IFlowchartIr | ISequenceIr | IMindmapIr | IClassDiagramIr | IErDiagramIr;
 
 /** 规范化 Mermaid 节点标签中的 <br/> 与转义换行 */
 export function normalizeMermaidLabel(raw: string): string {

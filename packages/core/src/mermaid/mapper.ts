@@ -10,6 +10,7 @@ import {
   type MermaidIr,
   escapeHtmlForWidget,
 } from './ir';
+import { mapClassDiagram, mapErDiagram } from './compartmentMapper';
 import { type IRectBox, layoutFlowchart } from './layout/flowchartLayout';
 import { layoutSequence } from './layout/sequenceLayout';
 import { optimizeFlowchartStyles } from './styleOptimizer';
@@ -322,5 +323,7 @@ export function mapIrToWidgets(
 ): IMappedMermaidWidgets {
   if (ir.kind === 'flowchart') return mapFlowchart(ir, z, offset, options);
   if (ir.kind === 'sequence') return mapSequence(ir, z, offset);
+  if (ir.kind === 'class') return mapClassDiagram(ir, z, offset, options);
+  if (ir.kind === 'er') return mapErDiagram(ir, z, offset, options);
   return mapMindmap(ir, z, offset);
 }

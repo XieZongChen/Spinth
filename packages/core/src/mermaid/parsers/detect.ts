@@ -83,6 +83,14 @@ export function detectMermaidDiagram(
     return { diagramType: 'mindmap', bodyLines };
   }
 
+  if (/^classDiagram\b/i.test(headerText)) {
+    return { diagramType: 'class', bodyLines };
+  }
+
+  if (/^erDiagram\b/i.test(headerText)) {
+    return { diagramType: 'er', bodyLines };
+  }
+
   const firstToken = headerText.split(/\s+/)[0] ?? headerText;
   throw new MermaidError('MERMAID_UNSUPPORTED_DIAGRAM', `暂不支持该图种：${firstToken}`, {
     diagram: firstToken,

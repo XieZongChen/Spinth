@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { escapeHtmlForWidget, htmlToPlainText } from '../ir';
 import { MermaidError } from '../mermaidError';
+import { parseClassDiagram } from '../parsers/classParser';
 import { detectMermaidDiagram } from '../parsers/detect';
+import { parseErDiagram } from '../parsers/erParser';
 import { parseFlowchart } from '../parsers/flowchartParser';
 import { parseMindmap } from '../parsers/mindmapParser';
 import { parseSequence } from '../parsers/sequenceParser';
@@ -188,6 +190,84 @@ describe('mermaid/parsers/mindmapParser', () => {
     expect(ir.root.text).toBe('架构设计');
     expect(ir.root.children.map((c) => c.text)).toEqual(['核心模块', '质量保障']);
     expect(ir.root.children[0]?.children.map((c) => c.text)).toEqual(['渲染引擎', '数据引擎']);
+  });
+});
+
+describe('mermaid/parsers/classParser', () => {
+  it('parses classes, stereotypes, fields, methods, and UML relations', () => {
+    const src = `
+      classDiagram
+        class Order {
+          <<entity>>
+          +int id
+          +decimal total
+          +pay() bool
+        }
+        class PaymentService {
+          <<interface>>
+          +charge(amount) void
+        }
+        Order "1" *-- "0..*" OrderItem : 包含
+        Order ..> PaymentService : 调用
+    `;
+    const detected = detectMermaidDiagram(src);
+    expect(detected.diagramType).toBe('class');
+    const ir = parseClassDiagram(detected.bodyLines);
+
+    expect(ir.classes).toHaveLength(3);
+    const order = ir.classes.find((c) => c.id === 'Order')!;
+    expect(order.stereotype).toBe('entity');
+    expect(order.fields).toEqual(['+int id', '+decimal total']);
+    expect(order.methods).toEqual(['+pay() bool']);
+
+    expect(ir.relations).toHaveLength(2);
+    expect(ir.relations[0]).toMatchObject({
+      source: 'Order',
+      target: 'OrderItem',
+      startArrow: 'diamond',
+      endArrow: 'none',
+      startLabel: '1',
+      endLabel: '0..*',
+      label: '包含',
+    });
+    expect(ir.relations[1]).toMatchObject({
+      source: 'Order',
+      target: 'PaymentService',
+      dashed: true,
+      endArrow: 'arrow',
+      label: '调用',
+    });
+  });
+});
+
+describe('mermaid/parsers/erParser', () => {
+  it('parses entities, PK/FK attributes, and crow-foot cardinalities', () => {
+    const src = `
+      erDiagram
+        USER {
+          int id PK
+          string name
+        }
+        ORDER {
+          int id PK
+          int user_id FK
+        }
+        USER ||--o{ ORDER : places
+    `;
+    const detected = detectMermaidDiagram(src);
+    expect(detected.diagramType).toBe('er');
+    const ir = parseErDiagram(detected.bodyLines);
+
+    expect(ir.entities).toHaveLength(2);
+    expect(ir.entities[0]?.attributes).toEqual(['PK id: int', 'name: string']);
+    expect(ir.relations[0]).toMatchObject({
+      source: 'USER',
+      target: 'ORDER',
+      startArrow: 'er-one',
+      endArrow: 'er-zero-many',
+      dashed: false,
+      label: 'places',
+    });
   });
 });
 
