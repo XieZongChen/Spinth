@@ -57,7 +57,7 @@ packages/app/src/
 - 类型与标识：接口 `I` 前缀；rxjs 流 `$` 后缀；常量 `UPPER_SNAKE_CASE`。
 - 魔法数字必须提炼为具名常量，并用注释说明物理/交互约束来源。
 - TypeScript 严格模式开启 `noUncheckedIndexedAccess`、`verbatimModuleSyntax`、`isolatedModules`；纯类型导入必须使用 `import type`。
-- 注释解释「为什么」（不变量、边界条件、算法出处），不复述代码字面含义，不写过程批次号或日期。
+- 注释只陈述**当前事实**与「为什么」（不变量、边界条件、时序契约、算法出处），不复述代码字面含义；禁止写迁移/重构叙事（「自 xx 迁出/迁入」「随迁」「迁移前」「此前……」「末尾追加」）、过程编号（`Step N`、`Batch N`、批次/轮次）或日期，历史由 git 提交承载并由 `pnpm hygiene` 自动拦截。
 
 ## 4. 技术栈选型
 

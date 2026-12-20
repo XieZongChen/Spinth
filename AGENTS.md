@@ -67,7 +67,7 @@ Node >= 24，pnpm 11.28.5。
 
 - TS strict（含 `noUncheckedIndexedAccess`）。
 - 文件：`xxxService.ts / xxxVm.ts / xxxModel.ts`；接口 `I` 前缀；rx 流 `$` 后缀；常量 UPPER_SNAKE。
-- 注释解释“为什么”（约束、踩坑、算法出处），不复述“是什么”。
+- 注释只陈述**当前事实**与“为什么”（不变量、边界条件、时序契约、算法出处），不复述“是什么”；禁止写迁移/重构叙事（“自 xx 迁出/迁入”“随迁”“迁移前”“此前……”“末尾追加”）、过程编号（`Step N` / `Batch N` / 批次轮次）与日期，历史由 git 提交信息承载并由 `pnpm hygiene` 拦截。
 - 提交信息：`feat|fix|docs|refactor|test|chore: 中文描述`（带 `-s` DCO 签名）。
 
 ## 文档迭代与仓库卫生
