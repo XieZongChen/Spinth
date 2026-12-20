@@ -51,7 +51,7 @@
 
 ### 3.3 Alt / Option + 拖拽克隆
 
-- **按下语义**：命中件已在选区且按住 Alt（非 Shift）时，按下暂不拆组，记录 `altClickTarget`；未拖动松手才收敛为 `setSelected([top.id])`（保留既有 Alt 进组直选单体）。命中件不在选区时沿用原行为直选单体；越过 `DRAG_TRACTION_SCREEN` 后按当前帧 `e.altKey` 进入克隆预览。
+- **按下语义**：命中件已在选区且按住 Alt（非 Shift）时，按下暂不拆组，记录 `altClickTarget`；未拖动松手才收敛为 `setSelected([top.id])`（保留既有 Alt 进组直选单体）。命中件不在选区时直接选中单体；越过 `DRAG_TRACTION_SCREEN` 后按当前帧 `e.altKey` 进入克隆预览。
 - **交互期零写库**：克隆态下所有原件 `applyDragPreview(init, 0, 0)` 保持原地，不改 VM 位置、不写 Yjs；`optionLayer` 的 `SelectorClonePreview` 绘制 `init + (dx, dy)` 的半透明虚影（矩形/旋转四边形），选区框照常 `moveTo(initialUnion + delta)`，参考线与网格吸附照常。拖拽中按下/松开 Alt 实时切换虚影与普通移动预览。
 - **松手落库**：`finishDragGesture` 以最终帧 Alt 状态分派；克隆分支不调用 `vm.commitDrag`，改调 `onCloneDragCommitted(selectedIds, lastDx, lastDy)`，组合根接 `ClipboardService.cloneByOffset`——与 `Cmd+D` 共用单一克隆内核，在一个撤销捕获窗内写入新副本并选中。原件纹丝不动，一次 `Cmd+Z` 完整撤回全部克隆件。
 - **取消与纯线特例**：pointercancel / Esc / 切工具 / 只读降级清虚影、原件预览复位，零 Yjs 残留。纯线选区沿用「不可整体拖动」契约，不建立拖拽会话，因此 Alt+拖不克隆纯线；含形状的混合选区、容器与编组按克隆内核的级联/组语义处理。
@@ -79,7 +79,7 @@
 
 ### 4.3 网格吸附落库量化
 
-网格吸附（视图偏好 `localStorage`，默认关，`GRID_SPACING = 16` 位于 `common/grid.ts`）仅量化落库坐标，交互期零 Yjs 写不变。覆盖四处入口：拖拽、缩放固定角、拖拽创建起止角、自由线端点。固定优先级：**参考线（含等间距）先、网格后**——命中对齐线或等间距的轴不再网格量化。
+网格吸附（视图偏好 `localStorage`，默认关，`GRID_SPACING = 16` 位于 `common/grid.ts`）仅量化落库坐标，覆盖拖拽、缩放固定角、拖拽创建起止角与自由线端点，与参考线的竞争裁决见 [snapping-and-refline.md](snapping-and-refline.md) §5。
 
 ## 5. 边缘自动滚屏（元素拖拽 / 树节点拖拽 / 框选）
 
@@ -101,7 +101,7 @@
 
 编组是轻量**选择聚合层**（非画布实体），通过在成员挂 optional `groupId` 实现（无容器渲染、无组级变换、无嵌套）：
 
-- **数据与能力位**：`GroupIdField` 混入七类自由控件（`SHAPE` / `SYMBOL` / `TEXT` / `STICKY` / `IMAGE` / `PEN` / 自由 `LINE`）；锚定连线运行时禁止入组（吸附宿主时自动清除 `groupId`）；`FRAME`、树形图、时序图件不可编组或按能力位受控。同组存活成员 `<= 1` 时语义自然消解，但不主动清字段以支持 undo 复活。
+- **数据与能力位**：`GroupIdField` 混入 10 类控件（`SHAPE` / `SYMBOL` / `TEXT` / `STICKY` / `IMAGE` / `PEN` / 自由 `LINE` / `COMPARTMENT` / `LIFELINE` / `ACTIVATION`）；锚定连线运行时禁止入组（吸附宿主时自动清除 `groupId`）；仅 `FRAME`、`MIND_MAP`、`ORG_CHART` 能力位 `groupable: false`。同组存活成员 `<= 1` 时语义自然消解，但不主动清字段以支持 undo 复活。
 - **建组与解组**：`Mod+G` 建组（要求多选 `>= 2` 且全可组；同事务写入新 `groupId` 并经 `computeGroupZOrderContraction` 将成员 zOrder 归拢到连续区段防夹层）；`Mod+Shift+G` 解组（清除涉及全部组的 `groupId`）。`ActionBar` 多选区单按钮按 `groupService.getGroupActionState()` 在「编组 / 解组 / 禁用」间动态切换。
 - **选择与框选集成**：点击组员自动扩展选中整组存活成员（按 zOrder 序）；`Alt+点击` 跳过扩展直选单体（进入组内缩放或再点编辑）；`Shift+点击` 整组切换；框选遵循**整组全入框才入选**（半含全剔）。
 - **与容器的关系**：容器是几何归属层，编组是选择聚合层；容器内元素可自由编组，框选时若容器子元素包含已选组成员则容器不入选（不拆组），拖动容器按几何归属优先带走容器内成员。
@@ -110,7 +110,7 @@
 
 - **元素锁定**：`LockedField.locked?: boolean` 混入 13 类控件 schema；缺省/ false 即未锁。锁定后点选仍可选中以解锁，但拖拽、缩放、旋转、删除、微移、对齐/分布、层级、样式、剪切、编辑、连线段滑移与橡皮均跳过；框选/全选过滤锁定件。锁/解锁单事务 + `stopCapturing`，一次撤销；副本经克隆内核自动剔除 `locked`。
 - **锁态视觉**：全选锁定显示中性灰选中框 + 屏幕恒定尺寸右上角锁徽标；全锁 ActionBar 只保留「解锁」，隐藏固定导出/删除尾部。
-- **角外侧旋转热区**：`SHAPE / TEXT / STICKY / IMAGE` 的 `rotatable` 恢复 true；四角外斜 16 屏幕 px 的中心/10px 命中区（`/scale` 补偿），四角缩放手柄在命中层之上，缩放永远优先。悬停出 `ROTATE_CURSOR`，无可见常驻圆点；`debugRotateHandle` 返回 nw 热区中心与能力位可见性。
+- **角外侧旋转热区**：`SHAPE / TEXT / STICKY / IMAGE` 启用 `rotatable: true`；四角外斜 16 屏幕 px 的中心 / 10px 命中区（`/scale` 补偿），四角缩放手柄在命中层之上，缩放永远优先。悬停出 `ROTATE_CURSOR`，无可见常驻圆点。
 - **实时角度胶囊**：旋转拖动中在选中框下方显示整数角度（归一到 -180..180），Shift 15° 吸附实时更新；松手/取消隐藏。纯 PIXI，零 Yjs 写。
 - **多选整体等比缩放**：≥2 且全部可缩放/未锁/无纵轴限制/θ=0 时，联合外框只出四角手柄；拖角按对角锚点投影统一 k、保持组合宽高比并钳制最小成员尺寸。预览期零写，松手单事务逐成员 `commitResize` + `onResizeCommitted`，一次撤销；取消回弹。
 - **降级约定**：旋转件不参与参考线与等间距吸附，多选框与 ActionBar 定位按世界 AABB 计算。

@@ -24,7 +24,7 @@ const LineArrowSchema = z.enum([
 // startNodeId / endNodeId, startJoin / endJoin ('top' | 'right' | 'bottom' | 'left')
 // startPort / endPort (0..1，缺省 0.5 边中点)
 // lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE'（新线默认 ELBOWED）, pinned: boolean
-// color (默认 #64748b), strokeWidth (1/1.5/2/4，默认 1.5), dashed, startArrow (none), endArrow (新建默认 solid，schema 兜底 arrow)
+// color (新建默认 #64748b，schema 兜底 #4b5563), strokeWidth (1/1.5/2/4，新建默认 1.5，schema 兜底 2), dashed, startArrow (none), endArrow (新建默认 solid，schema 兜底 arrow)
 // text, textRatio (0..1，缺省 0.5), textSide?: 'above' | 'below'
 // startLabel?: string, endLabel?: string, fontSize?, textColor?
 ```
@@ -53,7 +53,7 @@ const LineArrowSchema = z.enum([
 2. **第三方障碍采集（`collectRouteObstacles` 单源）**：取两端点外扩 `OBSTACLE_PAD = 120` 内的候选，排除 `LINE` / `PEN`、两端节点以及 `isRouteObstacle() === false` 的豁免项（无填充 `SHAPE` 区域框、`LIFELINE`、`ACTIVATION`），旋转件取保守外接矩形，按中心距取前 `MAX_OBSTACLES = 32`；五路（跟随/重路由/预览/拉线/端点拖拽）共用。
 3. **路径整形与圆角**：`mergeCollinear` 清理共线邻点，`absorbTinyJogs` 吸收内部微小抖动拐，逐拐点绘制 `R10` 二次贝塞尔圆角。
 4. **切回 `ELBOWED`**：从直线/曲线切回折线时，在同事务内按当前两端锚点全路径重路由（自由线不重路由）；切到直线/曲线不改 `points`。
-5. **`pinned` 正交保形（`routePinnedElbow`）**：用户手滑段/拐点后落 `pinned: true`；锚定宿主移动时按用户通道保形——两端重贴锚点，起点侧只沿通道轴滑动首拐点、终点侧对称，中间手滑通道坐标逐字节保留；首段轴与 join 法向异轴（宿主旋转 90°）时先沿法向外伸 `NODE_MARGIN` 走廊段再垂直接入通道。任一前提被破坏（结果含斜段、首/末段与 join 法向点积 `<= 0`、进入段短于 20、路径穿过宿主内部）即回退自动路由，并在同一 `model.update` 写 `points + pinned: false`（与拖拽落库为同一步撤销）；手势预览期只换视觉。`pinKeepMiddle` 保留为历史导出，不再参与跟随。
+5. **`pinned` 正交保形（`routePinnedElbow`）**：用户手滑段/拐点后落 `pinned: true`；锚定宿主移动时按用户通道保形——两端重贴锚点，起点侧只沿通道轴滑动首拐点、终点侧对称，中间手滑通道坐标逐字节保留；首段轴与 join 法向异轴（宿主旋转 90°）时先沿法向外伸 `NODE_MARGIN` 走廊段再垂直接入通道。任一前提被破坏（结果含斜段、首/末段与 join 法向点积 `<= 0`、进入段短于 20、路径穿过宿主内部）即回退自动路由，并在同一 `model.update` 写 `points + pinned: false`（与拖拽落库为同一步撤销）；手势预览期只换视觉。
 6. **恢复自动路由入口**：单选「`ELBOWED` ∧ `pinned` ∧ 已锚定」的线，线型面板追加「恢复自动路由」项（复用 `updateSelectedStyle` 通道，`styleCommands` 分流到 `rerouteLine`）；双击线内部拐点（8 屏幕 px 容差）同样单事务重路由并刷新手柄，都不打开文字编辑器。
 7. **对向锚边方位反转自动翻面（`flipOppositeJoins`）**：`right↔left` / `bottom↔top` 折线在两端宿主越到彼此另一侧（越过 `NODE_MARGIN`）时自动对调 `startJoin / endJoin`，并按新 join 重取两端锚点；仅限非 `pinned`、双端锚定且不同节点、无显式 `port`、两端都不是轴宿主与分支节点（菱形 / BPMN 网关）的线——保护时序图消息与流程图/BPMN 条件分支的出线语义。
 
@@ -68,7 +68,7 @@ const LineArrowSchema = z.enum([
 
 ## 4. 十一态箭头族与线尾退让
 
-首尾独立支持 11 种箭头（默认 `start = none`、`end = arrow`），绘制与退让集中在 `lineArrowGeom.ts`：
+首尾独立支持 11 种箭头（新建默认 `start = none`、`end = solid`，`LineSchema` 兜底 `end = arrow`），绘制与退让集中在 `lineArrowGeom.ts`：
 
 | 类别    | 枚举值                                                 | 语义与几何要点                                                                                   | 线身尾部退让    |
 | ------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------- |

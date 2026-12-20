@@ -43,7 +43,7 @@ export interface IEditSessionDescriptor {
   widgetId: string;
   kernel: 'html' | 'plain';
   nodeKey?: string; // 多区域/多节点重入判据（如 mind nodeId、lane:i、header/section:i、startLabel/endLabel）
-  getRect(): { x: number; y: number; width: number; height: number };
+  getRect(): { x: number; y: number; width: number; height: number; rotation?: number };
   getContent(): string;
   style: IEditorAttachStyle | IPlainEditorStyle;
   onCommit(content: string): void;

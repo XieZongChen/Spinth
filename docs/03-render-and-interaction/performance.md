@@ -6,22 +6,24 @@
 
 已落地的核心热路径优化矩阵：
 
-| 优化项                        | 所在层    | 核心机制                                                                                                                         |
-| ----------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 空间索引 + 视口 culling       | 渲染/查询 | 512 格宽均匀网格 + 256px 防抖边距增量翻转 `renderable`；树形图与拖拽预览豁免                                                     |
-| `PEN` 笔迹增量写入            | 数据      | `points` 使用 `Y.Array<[number, number]>`，采样逐点 push 避免整组重写                                                            |
-| `Model.update` 局部校验与缓存 | 数据      | 仅校验变更键子集；`schemaPickCache`（WeakMap 按 schema 隔离，签名 = 排序键集）复用 zod 4 pick 实例，输出按 patch 原键序回排      |
-| `observe → toJSON` 增量投影   | VM        | `BaseWidgetVm.onModelUpdate` 按 `Y.YEvent[]` 变更字段集增量 `pick`，跳过全量 `toJSON()`（深嵌套树除外）                          |
-| 文本测量 LRU 与平移复用       | 文本      | `TextMeasure` LRU（上限 2000，键含 font/size/bold/italic）；`TextVm` / `StickyVm` 纯平移快速路径 + 快照纹理 LOD + 编辑期节能早退 |
-| 图片纹理共享与保活池          | 资产      | 同 `assetId` 单份解码与 GPU 纹理共享 + 5s / 8 条 / 32 MiB 空闲保活池；GC 空库短路 + 64 行批删 + 1500ms 软预算 + 协作让出         |
-| 富文本内核与 ZIP 懒加载       | 首屏分包  | TipTap 富文本编辑器与 `fflate` ZIP 归档均改为按需动态 `import`，彻底移出首屏预加载                                               |
-| 画布快捷浮层按需加载          | 首屏分包  | 时序图并行生命线浮层（`lifelineQuickOverlay`）在进入时序图工具或首次选中生命线时动态 `import`，不进首屏入口/modulepreload        |
+| 优化项                        | 所在层    | 核心机制                                                                                                                                                                                             |
+| ----------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 空间索引 + 视口 culling       | 渲染/查询 | 512 格宽均匀网格 + 256px 防抖边距增量翻转 `renderable`；树形图与拖拽预览豁免                                                                                                                         |
+| `PEN` 笔迹增量写入            | 数据      | `points` 使用 `Y.Array<[number, number]>`，采样逐点 push 避免整组重写                                                                                                                                |
+| `Model.update` 局部校验与缓存 | 数据      | 仅校验变更键子集；`schemaPickCache`（WeakMap 按 schema 隔离，签名 = 排序键集）复用 zod 4 pick 实例，输出按 patch 原键序回排                                                                          |
+| `observe → toJSON` 增量投影   | VM        | `BaseWidgetVm.onModelUpdate` 按 `Y.YEvent[]` 变更字段集增量 `pick`，跳过全量 `toJSON()`（深嵌套树除外）                                                                                              |
+| 文本测量 LRU 与平移复用       | 文本      | `TextMeasure` LRU（上限 2000，键含 font/size/bold/italic）；`TextVm` / `StickyVm` 纯平移快速路径 + 快照纹理 LOD + 编辑期节能早退                                                                     |
+| 图片纹理共享与保活池          | 资产      | 同 `assetId` 单份解码与 GPU 纹理共享 + 5s / 8 条 / 32 MiB 空闲保活池；GC 空库短路 + 64 行批删 + 1500ms 软预算 + 协作让出                                                                             |
+| 富文本内核与 ZIP 懒加载       | 首屏分包  | TipTap 富文本编辑器与 `fflate` ZIP 归档采用按需动态 `import`，移出首屏预加载                                                                                                                         |
+| Mermaid 与自动布局懒加载      | 首屏分包  | `boardMermaid`、`mermaid/` 子域（含 `@dagrejs/dagre`）及导入/导出弹窗按需动态 `import`，零首屏体积侵入                                                                                               |
+| React 大面板与 Vendor 分包    | 首屏分包  | `DiagramLibraryPanel`、`Minimap`、`BoardsDrawer`、`ProjectMenuPanel`、`ShortcutHelpModal`、`ActionBarRichControls` 等按需懒加载；Vite `manualChunks` 将 `pixi` / `yjs` / `tiptap` / `react` 独立分包 |
+| 画布快捷浮层按需加载          | 首屏分包  | 时序图并行生命线浮层（`lifelineQuickOverlay`）在进入时序图工具或首次选中生命线时动态 `import`，不进首屏入口/modulepreload                                                                            |
 
 ## 2. 富文本内核懒加载架构（TipTap）
 
 ### 2.1 动态分包与预取策略
 
-`@tiptap/*` 与 `prosemirror-*` 仅被 `richTextEditor.ts` 引用，通过 `richTextEditorLoader.ts` 改为运行时动态加载：
+`@tiptap/*` 与 `prosemirror-*` 仅被 `richTextEditor.ts` 引用，通过 `richTextEditorLoader.ts` 运行时动态加载：
 
 - **单例加载器（`RichTextEditorLoader`）**：提供同步 `loaded` 检查、`load()` 单例 Promise（并发调用共享同一次 import；失败自动清缓存允许重试）以及静默吞错的 `prefetch()`。
 - **独立预取调度**：
@@ -42,7 +44,7 @@
 
 ## 3. 首屏 JS 预算与产物门禁
 
-- **预算上限**：`scripts/bundle-budget.json` 守护 `dist/index.html` 入口脚本与全部 `modulepreload` chunk 的 `gzip` 体积之和（当前上限 `493,056 B` / `481.5 KiB`，覆盖多原语悬停几何与整线高亮的明确功能增量），由 `scripts/check-bundle-budget.mjs` 在构建门禁中执行。
+- **预算上限**：`scripts/bundle-budget.json`（单源，当前 `494,592 B` / `483.0 KiB`）守护 `dist/index.html` 入口脚本与全部 `modulepreload` chunk 的 `gzip` 体积之和，由 `scripts/check-bundle-budget.mjs` 在构建门禁中执行。
 - **演进纪律**：默认只允许下调预算；仅明确的功能增量允许人工上调并同步说明，禁止因依赖膨胀或无意义静态耦合放宽预算。
 
 ## 4. 有意保留的取舍与关注项

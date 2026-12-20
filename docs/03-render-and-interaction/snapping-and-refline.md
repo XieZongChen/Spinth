@@ -6,7 +6,7 @@
 
 ## 2. 参照线模型
 
-- **参照物集合**：可视区内能力位 `referenceable === true` 的控件（`SHAPE` / `STICKY` / `TEXT` / `IMAGE` / `SYMBOL` / `FRAME` / `LIFELINE` / `ACTIVATION`），剔除当前选中集、拖拽预览集（含容器携带子元素）以及旋转件（旋转 AABB 边非视觉边）。
+- **参照物集合**：可视区内能力位 `referenceable === true` 的 9 类控件（`SHAPE` / `STICKY` / `TEXT` / `IMAGE` / `SYMBOL` / `FRAME` / `COMPARTMENT` / `LIFELINE` / `ACTIVATION`），剔除当前选中集、拖拽预览集（含容器携带子元素）以及旋转件（旋转 AABB 边非视觉边）。
 - **六线展开**：每个参照矩形生成 6 条线——垂直（左缘 / 水平中心 / 右缘）与水平（上缘 / 垂直中心 / 下缘），每条携带 `kind: 'edge' | 'center'` 与正交轴覆盖区间 `spanStart / spanEnd`（竖线 = y 区间，横线 = x 区间）。
 - **去重与粘滞键**：统一使用 `${kind}:${pos.toFixed(3)}` 规避浮点误差；同坐标共线参照线去重时合并 span 并集，同时保留原始参照矩形数组供等间距配对。
 - **懒重建与脏标记**：选中变化、视口变化、模型增删或文档级几何更新时标脏，吸附查询前按需重建。
