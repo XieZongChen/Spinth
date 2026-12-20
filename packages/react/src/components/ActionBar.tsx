@@ -112,10 +112,12 @@ function ActionControl({
   item,
   copiedStyle = false,
   onCopied,
+  lockedPill = false,
 }: {
   item: IActionBarSchema['items'][number];
   copiedStyle?: boolean;
   onCopied?: () => void;
+  lockedPill?: boolean;
 }) {
   // 对齐族走本地命令表；其余语义动作（如时序图「添加并行生命线」「生成返回消息」）
   // 统一经 updateSelectedStyle 通道由 core styleCommands 分流
@@ -123,7 +125,10 @@ function ActionControl({
     ALIGN_ACTIONS[item.id] ?? (() => spinthCommands.updateSelectedStyle({ [item.id]: true }));
   const copied = copiedStyle && item.id === 'copyStyle';
   return (
-    <Tooltip label={copied ? '已复制样式' : item.label}>
+    <Tooltip
+      label={copied ? '已复制样式' : item.label}
+      shortcut={copied ? undefined : item.shortcut}
+    >
       <button
         type="button"
         aria-label={item.label}
@@ -135,13 +140,32 @@ function ActionControl({
           run?.();
           if (item.id === 'copyStyle') onCopied?.();
         }}
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
-          copied
-            ? 'bg-accent-soft text-accent-ink'
-            : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
-        }`}
+        className={
+          lockedPill
+            ? 'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95'
+            : `flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+                copied
+                  ? 'bg-accent-soft text-accent-ink'
+                  : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
+              }`
+        }
       >
-        <Icon name={(copied ? 'check' : (item.icon ?? '')) as IconName} size={15} strokeWidth={2} />
+        {lockedPill ? (
+          <>
+            <Icon name="lock" size={13} strokeWidth={2} />
+            <span>已锁定</span>
+            <span className="text-edge" aria-hidden>
+              ·
+            </span>
+            <span className="font-medium text-accent-ink">解锁</span>
+          </>
+        ) : (
+          <Icon
+            name={(copied ? 'check' : (item.icon ?? '')) as IconName}
+            size={15}
+            strokeWidth={2}
+          />
+        )}
       </button>
     </Tooltip>
   );
@@ -187,6 +211,7 @@ function renderSchema(
             item={item}
             copiedStyle={item.id === 'copyStyle' && copiedStyle}
             onCopied={item.id === 'copyStyle' ? onCopyStyle : undefined}
+            lockedPill={schema.lockedOnly === true && item.id === 'toggleLock'}
           />
         )}
       </div>,
@@ -337,6 +362,7 @@ export function ActionBar() {
     areaH: measured?.areaH,
     topObstacles: measured?.topObstacles,
     type: schema.type,
+    lockedOnly: schema.lockedOnly,
   });
 
   return (

@@ -189,4 +189,23 @@ describe('computeBarLayout（操作栏定位几何）', () => {
     expect(top).toBe(132);
     expect(top + 40 + 8).toBeLessThanOrEqual(180);
   });
+
+  it('lockedOnly：取消 QUICK/底部让位，解锁胶囊紧贴选区', () => {
+    const above = computeBarLayout({
+      bounds: B(250, 300, 120, 90),
+      barW: 120,
+      areaW: 844,
+      type: 'SHAPE',
+      lockedOnly: true,
+    });
+    expect(above.top, '全锁 SHAPE 上方不让位 34：300-12-40=248').toBe(248);
+    const flipped = computeBarLayout({
+      bounds: B(100, 40, 120, 80),
+      barW: 120,
+      areaW: 844,
+      type: 'FRAME',
+      lockedOnly: true,
+    });
+    expect(flipped.top, '全锁 FRAME 下翻不让位 34：40+80+12=132').toBe(132);
+  });
 });

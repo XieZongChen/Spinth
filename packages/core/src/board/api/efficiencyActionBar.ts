@@ -15,7 +15,16 @@ export function decorateEfficiencyItems(
     return {
       ...schema,
       lockedOnly: true,
-      items: [{ id: 'toggleLock', kind: 'action', label: '解锁', icon: 'unlock', group: 'action' }],
+      items: [
+        {
+          id: 'toggleLock',
+          kind: 'action',
+          label: '解锁',
+          shortcut: '⇧⌘L',
+          icon: 'unlock',
+          group: 'action',
+        },
+      ],
     };
   }
   const items: IActionBarItem[] = [...schema.items];
@@ -26,6 +35,7 @@ export function decorateEfficiencyItems(
         id: 'copyStyle',
         kind: 'action',
         label: '复制样式',
+        shortcut: '⌥⌘C',
         icon: 'paint-roller',
         group: 'action',
       });
@@ -35,11 +45,19 @@ export function decorateEfficiencyItems(
         id: 'pasteStyle',
         kind: 'action',
         label: '粘贴样式',
+        shortcut: '⌥⌘V',
         icon: 'paintbrush',
         group: 'action',
       });
     }
-    items.push({ id: 'toggleLock', kind: 'action', label: '锁定', icon: 'lock', group: 'action' });
+    items.push({
+      id: 'toggleLock',
+      kind: 'action',
+      label: '锁定',
+      shortcut: '⇧⌘L',
+      icon: 'lock',
+      group: 'action',
+    });
   }
   return { ...schema, items };
 }

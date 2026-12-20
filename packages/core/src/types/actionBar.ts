@@ -31,6 +31,8 @@ export interface IActionBarItem {
   kind: ActionBarItemKind;
   /** 控件中文文案（一级按钮 tooltip + aria-label） */
   label: string;
+  /** 可选快捷键提示（仅用于 Tooltip 键帽展示，不参与 aria-label） */
+  shortcut?: string;
   /** toggle/action：图标语义名 */
   icon?: string;
   /** popover：当前值（option id，触发钮显示其图标/色点）；toggle：boolean */

@@ -22,4 +22,29 @@ describe('decorateEfficiencyItems · 复制样式图标', () => {
     const out = decorateEfficiencyItems({ type: 'LINE', items: [] }, ['l1'], host());
     expect(out.items.some((item) => item.id === 'copyStyle')).toBe(false);
   });
+
+  it('锁定与全锁解锁均附带 ⇧⌘L 快捷键提示', () => {
+    const unlocked = decorateEfficiencyItems({ type: 'SHAPE', items: [] }, ['s1'], host());
+    expect(unlocked.items.find((item) => item.id === 'toggleLock')).toMatchObject({
+      label: '锁定',
+      shortcut: '⇧⌘L',
+      icon: 'lock',
+    });
+    const lockedHost = {
+      engine: { getModelById: () => ({ toJSON: () => ({ locked: true }) }) },
+      styleBrush: { hasStyleBrush: false },
+    } as unknown as IActionBarHost;
+    const locked = decorateEfficiencyItems({ type: 'SHAPE', items: [] }, ['s1'], lockedHost);
+    expect(locked.lockedOnly).toBe(true);
+    expect(locked.items).toEqual([
+      {
+        id: 'toggleLock',
+        kind: 'action',
+        label: '解锁',
+        shortcut: '⇧⌘L',
+        icon: 'unlock',
+        group: 'action',
+      },
+    ]);
+  });
 });

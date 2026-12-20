@@ -43,7 +43,7 @@ export class SelectionVm {
     return this.outlineState?.points ?? null;
   }
 
-  /** 全选锁定：中性灰框 + 右上角锁徽标（PIXI Graphics，屏幕恒定 /scale）。 */
+  /** 全选锁定：中性灰框（解锁入口由紧贴选区的全锁 ActionBar 胶囊承担，不再在框外画不可点小锁）。 */
   setLocked(locked: boolean): void {
     if (this.locked === locked) return;
     this.locked = locked;
@@ -111,15 +111,15 @@ export class SelectionVm {
   private drawRect(r: IRect): void {
     const s = this.getScale() || 1;
     this.graphics.clear();
+    const color = this.locked ? LOCKED_COLOR : SELECTION_COLOR;
     this.graphics.roundRect(r.x, r.y, r.width, r.height, SELECTION_RADIUS / s);
     if (SELECTION_FILL_ALPHA > 0) {
-      this.graphics.fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA });
+      this.graphics.fill({ color, alpha: SELECTION_FILL_ALPHA });
     }
     this.graphics.stroke({
       width: SELECTION_LINE_WIDTH / s,
-      color: this.locked ? LOCKED_COLOR : SELECTION_COLOR,
+      color,
     });
-    if (this.locked) this.drawLockBadge(r, s);
     markRender();
   }
 
@@ -127,31 +127,17 @@ export class SelectionVm {
     const s = this.getScale() || 1;
     const flat: number[] = [];
     for (const p of points) flat.push(p.x, p.y);
+    const color = this.locked ? LOCKED_COLOR : SELECTION_COLOR;
     this.graphics.clear();
     this.graphics.poly(flat);
     if (SELECTION_FILL_ALPHA > 0) {
-      this.graphics.fill({ color: SELECTION_COLOR, alpha: SELECTION_FILL_ALPHA });
+      this.graphics.fill({ color, alpha: SELECTION_FILL_ALPHA });
     }
     this.graphics.stroke({
       width: SELECTION_LINE_WIDTH / s,
-      color: this.locked ? LOCKED_COLOR : SELECTION_COLOR,
+      color,
     });
-    if (this.locked && this.current) this.drawLockBadge(this.current, s);
     markRender();
-  }
-
-  /** 锁徽标：右上角屏幕恒定小锁（纯 Graphics；不新增图层）。 */
-  private drawLockBadge(r: IRect, s: number): void {
-    const size = 11 / s;
-    const x = r.x + r.width - size;
-    const y = r.y - size - 3 / s;
-    this.graphics.roundRect(x, y, size, size * 0.78, 2 / s).fill({ color: LOCKED_COLOR });
-    this.graphics
-      .moveTo(x + size * 0.22, y)
-      .lineTo(x + size * 0.22, y - size * 0.25)
-      .arc(x + size * 0.5, y - size * 0.25, size * 0.28, Math.PI, 0, false)
-      .lineTo(x + size * 0.78, y)
-      .stroke({ width: 1.4 / s, color: LOCKED_COLOR });
   }
 }
 

@@ -33,6 +33,8 @@ export interface IBarLayoutInput {
   /** 顶部悬浮岛相对 <main> 的障碍区间 */
   topObstacles?: ReadonlyArray<{ left: number; right: number; bottom: number }>;
   type: string;
+  /** 全锁精简态：无缩放柄/旋转柄/快捷连接点，不需要额外净空，胶囊紧贴选区 */
+  lockedOnly?: boolean;
 }
 
 export interface IBarLayout {
@@ -55,9 +57,9 @@ export function computeBarLayout(i: IBarLayoutInput): IBarLayout {
     }
   }
   const barH = i.barH ?? BAR_HEIGHT_EST;
-  const quickClear = QUICK_CAPABLE.has(i.type) ? QUICK_CLEAR : 0;
+  const quickClear = !i.lockedOnly && QUICK_CAPABLE.has(i.type) ? QUICK_CLEAR : 0;
   const aboveY = i.bounds.y - OFFSET_Y - barH - quickClear;
-  const belowClear = BOTTOM_CLEAR_TYPES.has(i.type) ? QUICK_CLEAR : 0;
+  const belowClear = !i.lockedOnly && BOTTOM_CLEAR_TYPES.has(i.type) ? QUICK_CLEAR : 0;
   const belowY = i.bounds.y + i.bounds.height + OFFSET_Y + belowClear;
   const above = aboveY >= minAbove;
   let top = above ? aboveY : belowY;
