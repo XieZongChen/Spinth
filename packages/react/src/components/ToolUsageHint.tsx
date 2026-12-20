@@ -24,16 +24,19 @@ function parseHintPayload(raw: string | undefined): { text: string; at: number }
   }
 }
 
-/** 受限图元误操作警示：常态使用指引由图表库底栏与卡片 title 承载。 */
-export function ToolUsageHint() {
+/** 受限图元/锁定误操作警示：常态使用指引由图表库底栏与卡片 title 承载。 */
+export function ToolUsageHint({ acceptInitial = false }: { acceptInitial?: boolean } = {}) {
   const cursorMode = useSpinthStore((s) => s.cursorMode);
   const editable = useSpinthStore((s) => s.editable);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const payload = useSpinthStore((s) => s.defaultToolOptions['_hint']?.payload);
   const [warning, setWarning] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
-  // 挂载前 store 里可能还留着上一次的 payload；已有 at 视为已消费，只响应挂载后的新提示
-  const lastAtRef = useRef<number | null>(parseHintPayload(payload)?.at ?? null);
+  // 挂载前 store 里可能还留着上一次的 payload；acceptInitial=false 时视为已消费，
+  // acceptInitial=true 表示由本次实时提示触发懒挂载，首条必须立即展示
+  const lastAtRef = useRef<number | null>(
+    acceptInitial ? null : (parseHintPayload(payload)?.at ?? null),
+  );
 
   useEffect(() => {
     if (!editable) {
@@ -57,7 +60,10 @@ export function ToolUsageHint() {
   }, [payload, editable]);
 
   const toolKey = `${cursorMode}:${toolOptions[cursorMode]?.kind ?? ''}`;
+  const prevToolKeyRef = useRef(toolKey);
   useEffect(() => {
+    if (prevToolKeyRef.current === toolKey) return;
+    prevToolKeyRef.current = toolKey;
     setWarning(null);
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);

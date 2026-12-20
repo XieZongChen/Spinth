@@ -180,4 +180,18 @@ describe('ToolUsageHint 警示胶囊', () => {
     act(() => vi.advanceTimersByTime(2600));
     expect(hintEl()).toBeNull();
   });
+
+  it('acceptInitial=true：由实时锁定提示触发懒挂载时首条立即展示', () => {
+    vi.useFakeTimers();
+    useSpinthStore.setState({
+      cursorMode: 'cursor',
+      defaultToolOptions: {
+        _hint: { payload: JSON.stringify({ text: '@locked', at: 20 }) },
+      },
+    });
+    act(() => root.render(<ToolUsageHint acceptInitial />));
+    expect(hintEl()!.textContent).toBe('元素已锁定，点击「解锁」或按 ⇧⌘L 解锁');
+    act(() => vi.advanceTimersByTime(2600));
+    expect(hintEl()).toBeNull();
+  });
 });

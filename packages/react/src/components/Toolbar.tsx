@@ -126,6 +126,9 @@ export function Toolbar() {
     composite.bpmnDef,
   ];
   const proDef = compositeDefs.find((d) => d.mode === cursorMode);
+  const hintPayload = toolOptions['_hint']?.payload;
+  const initialHintRef = useRef(hintPayload);
+  const hasLiveHint = Boolean(hintPayload && hintPayload !== initialHintRef.current);
   const tools = [...BASE_TOOLS.slice(0, SHAPE_SLOT), shapeDef, ...BASE_TOOLS.slice(SHAPE_SLOT)];
   useLayoutEffect(() => {
     setAnchorEl(activeBtnRef.current);
@@ -259,9 +262,9 @@ export function Toolbar() {
 
       {proDef && !libraryOpen && renderFlyout(proDef)}
 
-      {proDef && (
+      {(proDef || hasLiveHint) && (
         <Suspense fallback={null}>
-          <ToolUsageHint />
+          <ToolUsageHint acceptInitial={hasLiveHint} />
         </Suspense>
       )}
 
