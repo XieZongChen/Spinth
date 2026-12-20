@@ -12,6 +12,7 @@ import {
   toggleLockSelection,
 } from '../../../platform/selector/lockOps';
 import { SelectorService } from '../../../platform/selector/selectorService';
+import { GroupService } from '../../../platform/selector/groupService';
 import { insertSnapshots } from '../../../platform/clipboard/cloneWidgets';
 import type { IWidgetData } from '../../../types';
 
@@ -157,6 +158,51 @@ describe('元素锁定 lockOps', () => {
       selector.removeSelected();
       expect(onHint).toHaveBeenCalledWith(lockedSkippedCode(1));
       selector.dispose();
+    } finally {
+      e.dispose();
+    }
+  });
+
+  it('GroupService：含锁定元素禁止建组，已锁定组禁止解组', async () => {
+    const e = await env();
+    try {
+      const selected$ = new BehaviorSubject<string[]>(['a', 'b']);
+      const vms = [
+        {
+          id: 'a',
+          root: { zOrder: 'a0' },
+          getBounds: () => ({ x: 0, y: 0, width: 40, height: 30 }),
+        },
+        {
+          id: 'b',
+          root: { zOrder: 'a1' },
+          getBounds: () => ({ x: 80, y: 0, width: 40, height: 30 }),
+        },
+      ];
+      const group = new GroupService(
+        e.engine,
+        { getAllVms: () => vms } as never,
+        { selected$ } as never,
+        e.history,
+      );
+      expect(group.canGroupSelection()).toBe(true);
+      toggleLockSelection(e.engine, e.history, ['a']);
+      expect(group.canGroupSelection()).toBe(false);
+      expect(group.getGroupActionState()).toEqual({ id: 'group', disabled: true });
+      group.groupSelection();
+      expect(group.groupOf('a')).toBeUndefined();
+
+      toggleLockSelection(e.engine, e.history, ['a']);
+      group.groupSelection();
+      expect(group.groupOf('a')).toBeTruthy();
+      expect(group.canUngroupSelection()).toBe(true);
+
+      toggleLockSelection(e.engine, e.history, ['a', 'b']);
+      expect(group.canUngroupSelection()).toBe(false);
+      expect(group.getGroupActionState().disabled).toBe(true);
+      group.ungroupSelection();
+      expect(group.groupOf('a')).toBeTruthy();
+      group.dispose();
     } finally {
       e.dispose();
     }

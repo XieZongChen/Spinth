@@ -15,6 +15,7 @@ import {
   partitionGroupable,
   toggleIdWithGroups,
 } from './groupOps';
+import { isWidgetLocked } from './lockOps';
 
 /**
  * 编组业务服务（docs/03-render-and-interaction/selection-and-transform.md，拍板）：命令（建组/解组）+ 组籍查询 +
@@ -66,8 +67,9 @@ export class GroupService extends Disposable {
     return out;
   }
 
-  /** 可组性单源（docs/03-render-and-interaction/selection-and-transform.md）：类型能力位 groupable + LINE 锚定态运行时判定 */
+  /** 可组性单源（docs/03-render-and-interaction/selection-and-transform.md）：类型能力位 groupable + 非锁定 + LINE 锚定态运行时判定 */
   isGroupable(id: string): boolean {
+    if (isWidgetLocked(this.engine, id)) return false;
     const model = this.engine.getModelById(id);
     if (!model || !model.capabilities.groupable) return false;
     if (model.toJSON().type === 'LINE') {
@@ -75,6 +77,10 @@ export class GroupService extends Disposable {
       return !d.startNodeId && !d.endNodeId;
     }
     return true;
+  }
+
+  private hasLockedGroupMember(groups: readonly string[]): boolean {
+    return groups.some((g) => this.membersOf(g).some((m) => isWidgetLocked(this.engine, m)));
   }
 
   // ---------- 选择接线语义包装（selectorService 消费） ----------
@@ -146,18 +152,17 @@ export class GroupService extends Disposable {
     this.history.stopCapturing();
   }
 
-  /** 解组可否：选中集涉及任一组（Alt 单选一名成员也算，docs/03-render-and-interaction/selection-and-transform.md） */
+  /** 解组可否：选中集涉及任一组且组内无锁定成员（Alt 单选一名成员也算，docs/03-render-and-interaction/selection-and-transform.md） */
   canUngroupSelection(): boolean {
-    return (
-      collectInvolvedGroupIds(this.selector.selected$.value, (id) => this.groupOf(id)).length > 0
-    );
+    const groups = collectInvolvedGroupIds(this.selector.selected$.value, (id) => this.groupOf(id));
+    return groups.length > 0 && !this.hasLockedGroupMember(groups);
   }
 
   /** 解组：涉及组整组清 groupId（键删除投影），单事务一步 undo；
    *  选区保持原成员集不变（docs/03-render-and-interaction/selection-and-transform.md） */
   ungroupSelection(): void {
     const groups = collectInvolvedGroupIds(this.selector.selected$.value, (id) => this.groupOf(id));
-    if (groups.length === 0) return;
+    if (groups.length === 0 || this.hasLockedGroupMember(groups)) return;
     this.engine.transact(() => {
       for (const g of groups) {
         for (const m of this.membersOf(g)) {
@@ -177,7 +182,7 @@ export class GroupService extends Disposable {
     const ids = this.selector.selected$.value;
     const canGroup = ids.length >= 2 && ids.every((id) => this.isGroupable(id));
     const involved = collectInvolvedGroupIds(ids, (id) => this.groupOf(id));
-    const canUngroup = involved.length > 0;
+    const canUngroup = involved.length > 0 && !this.hasLockedGroupMember(involved);
     // 「恰为一整个组」：唯一涉及组，且选中集 === 该组存活成员全集
     let exactlyOneWholeGroup = false;
     if (involved.length === 1) {

@@ -277,11 +277,12 @@ export class BoardSDK implements IBoardCommandHost {
     this.viewport?.panToWorld(x, y);
   }
 
-  /** 锁/解锁当前选中（全锁→解锁；否则锁全部未锁） */
+  /** 锁/解锁当前选中（全锁→解锁；否则锁全部未锁；涉组时按整组原子生效） */
   toggleLockSelected(): void {
     if (!this.viewport?.editable$.value) return;
-    const ids = this.selector?.selected$.value ?? [];
-    if (ids.length === 0) return;
+    const raw = this.selector?.selected$.value ?? [];
+    if (raw.length === 0) return;
+    const ids = this.group ? this.group.expandIds(raw) : raw;
     this.editingService?.exitActive();
     toggleLockSelection(this.engine, this.history, ids);
   }

@@ -47,4 +47,20 @@ describe('decorateEfficiencyItems · 复制样式图标', () => {
       },
     ]);
   });
+
+  it('混合选区（含锁定与未锁）：锁按钮显示「锁定全部」', () => {
+    const mixedHost = {
+      engine: {
+        getModelById: (id: string) => ({ toJSON: () => ({ locked: id === 's1' }) }),
+      },
+      styleBrush: { hasStyleBrush: false },
+    } as unknown as IActionBarHost;
+    const out = decorateEfficiencyItems({ type: '*', items: [] }, ['s1', 's2'], mixedHost);
+    expect(out.lockedOnly).toBeUndefined();
+    expect(out.items.find((item) => item.id === 'toggleLock')).toMatchObject({
+      label: '锁定全部',
+      shortcut: '⇧⌘L',
+      icon: 'lock',
+    });
+  });
 });

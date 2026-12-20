@@ -1,6 +1,10 @@
 import type { IActionBarItem, IActionBarSchema } from '../../types';
 import type { IActionBarHost } from './boardHost';
-import { allLockedInSelection, filterUnlockedIds } from '../../platform/selector/lockOps';
+import {
+  allLockedInSelection,
+  filterUnlockedIds,
+  hasLockedInSelection,
+} from '../../platform/selector/lockOps';
 
 /** ActionBar 效率动作追加（锁定/格式刷）：LINE 一级栏已接近 480px，走右键/快捷键。 */
 export function decorateEfficiencyItems(
@@ -53,7 +57,7 @@ export function decorateEfficiencyItems(
     items.push({
       id: 'toggleLock',
       kind: 'action',
-      label: '锁定',
+      label: hasLockedInSelection(host.engine, ids) ? '锁定全部' : '锁定',
       shortcut: '⇧⌘L',
       icon: 'lock',
       group: 'action',
