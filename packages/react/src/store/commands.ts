@@ -7,6 +7,11 @@ import type {
   IProjectExportResult,
   IProjectImportOptions,
   IProjectImportResult,
+  IMermaidExportOptions,
+  IMermaidExportResult,
+  IMermaidImportOptions,
+  IMermaidImportResult,
+  IMermaidPreviewResult,
   RichMarkKind,
   TemplateId,
   IMinimapItem,
@@ -175,6 +180,21 @@ export const spinthCommands = {
     opts?: IProjectImportOptions,
   ): Promise<IProjectImportResult | null> {
     return (await board?.importProject(file, opts)) ?? null;
+  },
+  /** 实时校验并预览 Mermaid 源码摘要 */
+  async previewMermaid(source: string): Promise<IMermaidPreviewResult | null> {
+    return (await board?.previewMermaid(source)) ?? null;
+  },
+  /** 导入 Mermaid 文本到当前画布 */
+  async importMermaid(
+    source: string,
+    opts?: IMermaidImportOptions,
+  ): Promise<IMermaidImportResult | null> {
+    return (await board?.importMermaid(source, opts)) ?? null;
+  },
+  /** 导出选区或当前画布为 Mermaid 文本 */
+  async exportMermaid(opts?: IMermaidExportOptions): Promise<IMermaidExportResult | null> {
+    return (await board?.exportMermaid(opts)) ?? null;
   },
   /** 分布两向（等距化相邻间隙，两端不动；≥3 参与者） */
   distributeSelection(axis: DistributeAxis): void {

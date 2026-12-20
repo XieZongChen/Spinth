@@ -18,6 +18,22 @@ export {
   type IProjectImportResult,
   type IProjectWarning,
 } from '@spinth/core';
+// Mermaid 导入导出公共面（app 壳只消费 @spinth/react，经此转发 core 契约）
+export {
+  MermaidError,
+  type MermaidErrorCode,
+  type MermaidDiagramType,
+  type MermaidStylePreset,
+  type MermaidDirection,
+  type MermaidWarningCode,
+  type IMermaidWarning,
+  type IMermaidImportOptions,
+  type IMermaidImportResult,
+  type IMermaidPreviewResult,
+  type MermaidExportScope,
+  type IMermaidExportOptions,
+  type IMermaidExportResult,
+} from '@spinth/core';
 // 存储状态公共面（docs/02-data-and-storage/data-engine.md——app 壳只消费 @spinth/react；格式化单源）
 export {
   formatBytes,

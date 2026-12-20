@@ -1,5 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+
+const MermaidImportModal = lazy(() =>
+  import('./MermaidImportModal').then((m) => ({ default: m.MermaidImportModal })),
+);
+const MermaidExportModal = lazy(() =>
+  import('./MermaidExportModal').then((m) => ({ default: m.MermaidExportModal })),
+);
 import { Icon, UI_MODAL_ATTR, useDismissible, useRovingFocus, useSpinthStore } from '@spinth/react';
 import { spinthCommands } from '@spinth/react';
 import { type IProjectImportResult, type IProjectWarning } from '@spinth/react';
@@ -33,6 +40,7 @@ export function ProjectMenuPanel({
   const editable = useSpinthStore((s) => s.editable);
   const gridSnap = useSpinthStore((s) => s.gridSnap);
   const [busy, setBusy] = useState<'export' | 'import' | null>(null);
+  const [mermaidModal, setMermaidModal] = useState<'import' | 'export' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
   /** 导出结果 warning（导出后留在菜单内展示，用户手动关闭） */
@@ -298,6 +306,38 @@ export function ProjectMenuPanel({
             <div className="my-1 h-px bg-edge" aria-hidden />
             <button
               type="button"
+              role="menuitem"
+              data-roving-item=""
+              tabIndex={-1}
+              disabled={disabled || !editable}
+              title={!editable ? '只读时无法导入 Mermaid' : undefined}
+              onClick={() => {
+                onOpenChange(false);
+                setMermaidModal('import');
+              }}
+              className={itemClass}
+            >
+              <Icon name="upload" size={16} strokeWidth={2} />
+              导入 Mermaid…
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              data-roving-item=""
+              tabIndex={-1}
+              disabled={disabled}
+              onClick={() => {
+                onOpenChange(false);
+                setMermaidModal('export');
+              }}
+              className={itemClass}
+            >
+              <Icon name="download" size={16} strokeWidth={2} />
+              导出 Mermaid…
+            </button>
+            <div className="my-1 h-px bg-edge" aria-hidden />
+            <button
+              type="button"
               role="menuitemcheckbox"
               aria-checked={gridSnap}
               data-roving-item=""
@@ -382,6 +422,16 @@ export function ProjectMenuPanel({
           e.target.value = ''; // 同名文件可重复选择
         }}
       />
+      {mermaidModal === 'import' && (
+        <Suspense fallback={null}>
+          <MermaidImportModal open onClose={() => setMermaidModal(null)} />
+        </Suspense>
+      )}
+      {mermaidModal === 'export' && (
+        <Suspense fallback={null}>
+          <MermaidExportModal open onClose={() => setMermaidModal(null)} />
+        </Suspense>
+      )}
     </div>
   );
 }
