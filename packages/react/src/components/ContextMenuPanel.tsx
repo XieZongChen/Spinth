@@ -98,104 +98,143 @@ export function ContextMenuPanel({
         action: () => void | Promise<void>;
       }
     | 'divider';
-  const widgetItems: MenuItem[] = [
-    {
-      label: '复制',
-      icon: 'copy',
-      hint: '⌘C',
-      action: () => spinthCommands.copySelected(),
-    },
-    {
-      label: '剪切',
-      icon: 'cut',
-      hint: '⌘X',
-      disabled: options.allLocked,
-      action: () => spinthCommands.cutSelected(),
-    },
-    {
-      label: '创建副本',
-      icon: 'copy-plus',
-      hint: '⌘D',
-      action: () => {
-        spinthCommands.duplicateSelected();
-      },
-    },
-    {
-      label: options.allLocked ? '解锁' : '锁定',
-      icon: options.allLocked ? 'unlock' : 'lock',
-      hint: '⇧⌘L',
-      action: () => {
-        spinthCommands.toggleLockSelected();
-      },
-    },
-    {
-      label: '复制样式',
-      icon: 'paint-roller',
-      hint: '⌥⌘C',
-      disabled: selectedCount !== 1,
-      action: () => {
-        spinthCommands.copyStyleFromSelected();
-      },
-    },
-    {
-      label: '粘贴样式',
-      icon: 'paintbrush',
-      hint: '⌥⌘V',
-      disabled: !options.hasStyleBrush || options.allLocked,
-      action: () => {
-        spinthCommands.pasteStyleToSelected();
-      },
-    },
-    {
-      label: '粘贴',
-      icon: 'paste',
-      hint: '⌘V',
-      disabled: !options.canPaste,
-      action: () => {
-        spinthCommands.pasteAtCenter();
-      },
-    },
-    'divider',
-    {
-      label: '置顶',
-      icon: 'bring-front',
-      hint: '⌥⌘]',
-      disabled: options.allLocked,
-      action: () => {
-        spinthCommands.bringToFront();
-      },
-    },
-    {
-      label: '置底',
-      icon: 'send-back',
-      hint: '⌥⌘[',
-      disabled: options.allLocked,
-      action: () => {
-        spinthCommands.sendToBack();
-      },
-    },
-    {
-      // 移出容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：清选中集 parentId（经通用样式
-      // 通道分流 FrameService.detachSelection——I5 唯一写入口）；无归属禁用
-      label: '移出容器',
-      icon: 'frame',
-      disabled: !options.canDetach || options.allLocked,
-      action: () => {
-        spinthCommands.updateSelectedStyle({ parentId: undefined });
-      },
-    },
-    'divider',
-    {
-      label: '删除',
-      icon: 'trash',
-      hint: 'Del',
-      danger: true,
-      disabled: options.allLocked,
-      action: () => {
-        spinthCommands.removeSelected();
-      },
-    },
-  ];
+  const widgetItems: MenuItem[] = options.allLocked
+    ? [
+        {
+          label: '解锁',
+          icon: 'unlock',
+          hint: '⇧⌘L',
+          action: () => {
+            spinthCommands.toggleLockSelected();
+          },
+        },
+        'divider',
+        {
+          label: '复制',
+          icon: 'copy',
+          hint: '⌘C',
+          action: () => spinthCommands.copySelected(),
+        },
+        {
+          label: '创建副本',
+          icon: 'copy-plus',
+          hint: '⌘D',
+          action: () => {
+            spinthCommands.duplicateSelected();
+          },
+        },
+        {
+          label: '复制样式',
+          icon: 'paint-roller',
+          hint: '⌥⌘C',
+          disabled: selectedCount !== 1,
+          action: () => {
+            spinthCommands.copyStyleFromSelected();
+          },
+        },
+        'divider',
+        {
+          label: '导出 PNG',
+          icon: 'image-down',
+          action: () => {
+            spinthCommands.exportPNG('selection');
+          },
+        },
+      ]
+    : [
+        {
+          label: '复制',
+          icon: 'copy',
+          hint: '⌘C',
+          action: () => spinthCommands.copySelected(),
+        },
+        {
+          label: '剪切',
+          icon: 'cut',
+          hint: '⌘X',
+          action: () => spinthCommands.cutSelected(),
+        },
+        {
+          label: '创建副本',
+          icon: 'copy-plus',
+          hint: '⌘D',
+          action: () => {
+            spinthCommands.duplicateSelected();
+          },
+        },
+        {
+          label: '锁定',
+          icon: 'lock',
+          hint: '⇧⌘L',
+          action: () => {
+            spinthCommands.toggleLockSelected();
+          },
+        },
+        {
+          label: '复制样式',
+          icon: 'paint-roller',
+          hint: '⌥⌘C',
+          disabled: selectedCount !== 1,
+          action: () => {
+            spinthCommands.copyStyleFromSelected();
+          },
+        },
+        {
+          label: '粘贴样式',
+          icon: 'paintbrush',
+          hint: '⌥⌘V',
+          disabled: !options.hasStyleBrush,
+          action: () => {
+            spinthCommands.pasteStyleToSelected();
+          },
+        },
+        {
+          label: '粘贴',
+          icon: 'paste',
+          hint: '⌘V',
+          disabled: !options.canPaste,
+          action: () => {
+            spinthCommands.pasteAtCenter();
+          },
+        },
+        'divider',
+        {
+          label: '置顶',
+          icon: 'bring-front',
+          hint: '⌥⌘]',
+          action: () => {
+            spinthCommands.bringToFront();
+          },
+        },
+        {
+          label: '置底',
+          icon: 'send-back',
+          hint: '⌥⌘[',
+          action: () => {
+            spinthCommands.sendToBack();
+          },
+        },
+        {
+          // 移出容器（docs/04-widgets-and-diagrams/containers-and-frames.md）：清选中集 parentId（经通用样式
+          // 通道分流 FrameService.detachSelection——I5 唯一写入口）；无归属禁用
+          label: '移出容器',
+          icon: 'frame',
+          disabled: !options.canDetach,
+          action: () => {
+            spinthCommands.updateSelectedStyle({ parentId: undefined });
+          },
+        },
+        'divider',
+        {
+          label: '删除',
+          icon: 'trash',
+          hint: 'Del',
+          danger: true,
+          action: () => {
+            spinthCommands.removeSelected();
+          },
+        },
+      ];
   const stageItems: MenuItem[] = [
     {
       label: '粘贴',

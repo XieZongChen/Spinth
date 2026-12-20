@@ -119,7 +119,7 @@ describe('ContextMenu 键盘协议', () => {
     setState({ contextMenu: base.contextMenu });
   });
 
-  it('allLocked：写菜单项禁用，复制样式仍可用', () => {
+  it('allLocked：解锁置顶，隐藏写菜单项，保留复制/创建副本/复制样式/导出 PNG', () => {
     const base = useSpinthStore.getState();
     setState({
       selectedCount: 1,
@@ -136,12 +136,16 @@ describe('ContextMenu 键盘协议', () => {
       },
     });
     render(<TestMenu />);
-    const item = (label: string): HTMLButtonElement =>
-      MENU_ITEMS().find((b) => b.textContent?.includes(label))!;
+    const items = MENU_ITEMS();
+    expect(items[0]?.textContent).toContain('解锁');
+    const item = (label: string): HTMLButtonElement | undefined =>
+      items.find((b) => b.textContent?.includes(label));
     for (const label of ['剪切', '粘贴样式', '置顶', '置底', '移出容器', '删除']) {
-      expect(item(label).disabled, label).toBe(true);
+      expect(item(label), label).toBeUndefined();
     }
-    expect(item('复制样式').disabled).toBe(false);
+    for (const label of ['解锁', '复制', '创建副本', '复制样式', '导出 PNG']) {
+      expect(item(label)?.disabled, label).toBe(false);
+    }
     setState({ selectedCount: base.selectedCount, contextMenu: base.contextMenu });
   });
 
