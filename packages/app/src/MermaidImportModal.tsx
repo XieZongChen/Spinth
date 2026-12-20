@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Icon,
   UI_MODAL_ATTR,
@@ -112,7 +113,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div
       {...{ [UI_MODAL_ATTR]: '' }}
       role="presentation"
@@ -126,7 +127,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="spinth-mermaid-import-title"
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border border-edge bg-surface-panel p-5 text-ink shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-edge bg-surface-panel p-5 text-ink shadow-xl"
       >
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -139,7 +140,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
           </div>
           <button
             type="button"
-            aria-label="关闭"
+            aria-label="关闭弹窗"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-glass-hover hover:text-ink"
           >
@@ -293,6 +294,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

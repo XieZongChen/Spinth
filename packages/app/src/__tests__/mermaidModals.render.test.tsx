@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 function findButton(label: string): HTMLButtonElement {
-  const btns = Array.from(host.querySelectorAll<HTMLButtonElement>('button'));
+  const btns = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button'));
   const found = btns.find((b) => b.textContent?.trim() === label);
   if (!found) throw new Error(`Button not found: ${label}`);
   return found;
@@ -56,7 +56,7 @@ describe('MermaidImportModal & MermaidExportModal', () => {
       await Promise.resolve();
     });
 
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('流程图');
+    expect(document.body.querySelector('[role="status"]')?.textContent).toContain('流程图');
 
     act(() => findButton('极简工程').click());
     await act(async () => {
@@ -83,7 +83,7 @@ describe('MermaidImportModal & MermaidExportModal', () => {
       await Promise.resolve();
     });
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain('第 3 行');
+    expect(document.body.querySelector('[role="alert"]')?.textContent).toContain('第 3 行');
   });
 
   it('disables import button in readonly mode', () => {
@@ -113,11 +113,11 @@ describe('MermaidImportModal & MermaidExportModal', () => {
       await Promise.resolve();
     });
 
-    const textarea = host.querySelector<HTMLTextAreaElement>(
+    const textarea = document.body.querySelector<HTMLTextAreaElement>(
       'textarea[aria-label="导出的 Mermaid 代码"]',
     )!;
     expect(textarea.value).toContain('sequenceDiagram');
-    expect(host.querySelector('[role="status"]')?.textContent).toContain(
+    expect(document.body.querySelector('[role="status"]')?.textContent).toContain(
       '2 个 Mermaid 无法表达的图元',
     );
   });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Icon,
   UI_MODAL_ATTR,
@@ -82,7 +83,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
     downloadBlob(blob, `spinth-${result.diagramType}.mmd`);
   };
 
-  return (
+  return createPortal(
     <div
       {...{ [UI_MODAL_ATTR]: '' }}
       role="presentation"
@@ -96,7 +97,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="spinth-mermaid-export-title"
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border border-edge bg-surface-panel p-5 text-ink shadow-xl"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-edge bg-surface-panel p-5 text-ink shadow-xl"
       >
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -109,7 +110,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
           </div>
           <button
             type="button"
-            aria-label="关闭"
+            aria-label="关闭弹窗"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-glass-hover hover:text-ink"
           >
@@ -217,6 +218,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
