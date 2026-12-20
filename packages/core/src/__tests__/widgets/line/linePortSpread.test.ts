@@ -26,7 +26,7 @@ const box = (x: number, y: number, width = 140, height = 72): IHostGeom => ({
   rotation: 0,
 });
 
-describe('computeEdgePortSlots 同边多连线自动分散', () => {
+describe('computeEdgePortSlots 同边多连线智能分组（同类汇合、异类收紧分开）', () => {
   it('单线不产生槽位覆盖（默认 0.5 居中）', () => {
     const geoms = new Map([
       ['a', box(0, 100)],
@@ -40,26 +40,7 @@ describe('computeEdgePortSlots 同边多连线自动分散', () => {
     expect(slots.endPort.size).toBe(0);
   });
 
-  it('同边 2 条线按对端正交坐标升序分配，消除交叉（上方对端得较小 t）', () => {
-    const geoms = new Map([
-      ['src', box(0, 100)],
-      ['low', box(300, 240)],
-      ['high', box(300, 20)],
-    ]);
-    // 故意把连向下方的 l1 排在前面，验证排序按对端 Y 而非输入序
-    const slots = computeEdgePortSlots(
-      [
-        line('l1', { startNodeId: 'src', startJoin: 'right', endNodeId: 'low', endJoin: 'left' }),
-        line('l2', { startNodeId: 'src', startJoin: 'right', endNodeId: 'high', endJoin: 'left' }),
-      ],
-      (id) => geoms.get(id) ?? null,
-    );
-    expect(slots.startPort.get('l2')).toBeCloseTo(1 / 3, 3);
-    expect(slots.startPort.get('l1')).toBeCloseTo(2 / 3, 3);
-    expect(slots.endPort.size).toBe(0);
-  });
-
-  it('同边 3 条入边均匀分布为 0.25 / 0.5 / 0.75，防叠箭头', () => {
+  it('同边同样式多线（同向 + 同虚实 + 同端头）共享边中点 0.5 汇合，不拆散', () => {
     const geoms = new Map([
       ['a', box(0, 0)],
       ['b', box(0, 120)],
@@ -68,15 +49,69 @@ describe('computeEdgePortSlots 同边多连线自动分散', () => {
     ]);
     const slots = computeEdgePortSlots(
       [
-        line('l3', { startNodeId: 'c', startJoin: 'right', endNodeId: 'dst', endJoin: 'left' }),
         line('l1', { startNodeId: 'a', startJoin: 'right', endNodeId: 'dst', endJoin: 'left' }),
         line('l2', { startNodeId: 'b', startJoin: 'right', endNodeId: 'dst', endJoin: 'left' }),
+        line('l3', { startNodeId: 'c', startJoin: 'right', endNodeId: 'dst', endJoin: 'left' }),
       ],
       (id) => geoms.get(id) ?? null,
     );
-    expect(slots.endPort.get('l1')).toBe(0.25);
-    expect(slots.endPort.get('l2')).toBe(0.5);
-    expect(slots.endPort.get('l3')).toBe(0.75);
+    expect(slots.endPort.size).toBe(0);
+  });
+
+  it('同边异类连线（如实心菱形组合 + 虚线依赖）按对端坐标升序收紧分开，消除交叉', () => {
+    const geoms = new Map([
+      ['order', box(200, 0, 200, 120)],
+      ['item', box(380, 240, 200, 120)],
+      ['gateway', box(20, 240, 200, 120)],
+    ]);
+    // 故意把连向右侧的组合线排在前面，验证排序按对端 X 升序（左侧得 0.34，右侧得 0.66）
+    const slots = computeEdgePortSlots(
+      [
+        {
+          ...line('l_comp', {
+            startNodeId: 'order',
+            startJoin: 'bottom',
+            endNodeId: 'item',
+            endJoin: 'top',
+          }),
+          startArrow: 'diamond',
+          endArrow: 'none',
+          dashed: false,
+        },
+        {
+          ...line('l_dep', {
+            startNodeId: 'order',
+            startJoin: 'bottom',
+            endNodeId: 'gateway',
+            endJoin: 'top',
+          }),
+          startArrow: 'none',
+          endArrow: 'arrow',
+          dashed: true,
+        },
+      ],
+      (id) => geoms.get(id) ?? null,
+    );
+    expect(slots.startPort.get('l_dep')).toBeCloseTo(0.34, 2);
+    expect(slots.startPort.get('l_comp')).toBeCloseTo(0.66, 2);
+    expect(slots.endPort.size).toBe(0);
+  });
+
+  it('同边进出混排视为异类，自动分开防箭头重叠', () => {
+    const geoms = new Map([
+      ['a', box(0, 0, 140, 80)],
+      ['b', box(300, 0, 140, 80)],
+      ['c', box(300, 160, 140, 80)],
+    ]);
+    const slots = computeEdgePortSlots(
+      [
+        line('in1', { startNodeId: 'b', startJoin: 'left', endNodeId: 'a', endJoin: 'right' }),
+        line('out1', { startNodeId: 'a', startJoin: 'right', endNodeId: 'c', endJoin: 'left' }),
+      ],
+      (id) => geoms.get(id) ?? null,
+    );
+    expect(slots.endPort.get('in1')).toBeCloseTo(0.34, 2);
+    expect(slots.startPort.get('out1')).toBeCloseTo(0.66, 2);
   });
 
   it('显式 port / 自环 / 轴宿主 / 短边（<48px）全部豁免', () => {
@@ -89,23 +124,67 @@ describe('computeEdgePortSlots 同边多连线自动分散', () => {
     const slots = computeEdgePortSlots(
       [
         // 显式 startPort 不参与自动分散 → 同边仅剩 1 条自动线，也不分散
-        line('p1', {
-          startNodeId: 'a',
-          startJoin: 'right',
-          startPort: 0.2,
-          endNodeId: 'b',
-          endJoin: 'left',
-        }),
-        line('p2', { startNodeId: 'a', startJoin: 'right', endNodeId: 'b', endJoin: 'left' }),
+        {
+          ...line('p1', {
+            startNodeId: 'a',
+            startJoin: 'right',
+            startPort: 0.2,
+            endNodeId: 'b',
+            endJoin: 'left',
+          }),
+          dashed: false,
+        },
+        {
+          ...line('p2', { startNodeId: 'a', startJoin: 'right', endNodeId: 'b', endJoin: 'left' }),
+          dashed: true,
+        },
         // 自环豁免
-        line('loop1', { startNodeId: 'a', startJoin: 'top', endNodeId: 'a', endJoin: 'top' }),
-        line('loop2', { startNodeId: 'a', startJoin: 'top', endNodeId: 'a', endJoin: 'top' }),
+        {
+          ...line('loop1', { startNodeId: 'a', startJoin: 'top', endNodeId: 'a', endJoin: 'top' }),
+          dashed: false,
+        },
+        {
+          ...line('loop2', { startNodeId: 'a', startJoin: 'top', endNodeId: 'a', endJoin: 'top' }),
+          dashed: true,
+        },
         // 短边（40 < 48）豁免
-        line('t1', { startNodeId: 'a', startJoin: 'bottom', endNodeId: 'tiny', endJoin: 'left' }),
-        line('t2', { startNodeId: 'b', startJoin: 'bottom', endNodeId: 'tiny', endJoin: 'left' }),
+        {
+          ...line('t1', {
+            startNodeId: 'a',
+            startJoin: 'bottom',
+            endNodeId: 'tiny',
+            endJoin: 'left',
+          }),
+          dashed: false,
+        },
+        {
+          ...line('t2', {
+            startNodeId: 'b',
+            startJoin: 'bottom',
+            endNodeId: 'tiny',
+            endJoin: 'left',
+          }),
+          dashed: true,
+        },
         // 轴宿主豁免
-        line('ax1', { startNodeId: 'a', startJoin: 'right', endNodeId: 'life', endJoin: 'left' }),
-        line('ax2', { startNodeId: 'b', startJoin: 'left', endNodeId: 'life', endJoin: 'left' }),
+        {
+          ...line('ax1', {
+            startNodeId: 'a',
+            startJoin: 'right',
+            endNodeId: 'life',
+            endJoin: 'left',
+          }),
+          dashed: false,
+        },
+        {
+          ...line('ax2', {
+            startNodeId: 'b',
+            startJoin: 'left',
+            endNodeId: 'life',
+            endJoin: 'left',
+          }),
+          dashed: true,
+        },
       ],
       (id) => geoms.get(id) ?? null,
       (id) => id === 'life',
@@ -115,7 +194,7 @@ describe('computeEdgePortSlots 同边多连线自动分散', () => {
     expect(slots.endPort.has('t1')).toBe(false);
     expect(slots.endPort.has('ax1')).toBe(false);
     expect(slots.endPort.has('ax2')).toBe(false);
-    // b.left 有 p1 和 p2 两条非显式 endPort 的入边，应正常分散
+    // b.left 有实线 p1 和虚线 p2 两条异类非显式 endPort 入边，应正常分开
     expect(slots.endPort.get('p1')).toBeDefined();
     expect(slots.endPort.get('p2')).toBeDefined();
     expect(slots.endPort.get('p1')).not.toBe(slots.endPort.get('p2'));

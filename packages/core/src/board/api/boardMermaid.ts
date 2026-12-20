@@ -107,16 +107,26 @@ export async function importMermaid(
     options,
   );
 
+  const lineIds: string[] = [];
   host.engine.transact(() => {
     for (const data of built.widgets) {
       host.engine!.add(data);
-      if (data.type === 'LINE') {
-        host.lineService?.refreshLine(data.id);
-      }
+      if (data.type === 'LINE') lineIds.push(data.id);
     }
   }, null);
 
-  queueMicrotask(() => host.history?.stopCapturing());
+  // 等 VmEngine 微任务合批刷新全部宿主 VM 的真实几何后再统一重路由连线，
+  // 确保同边多线按真实对端坐标排序无交叉，且与导入落在同一步撤销捕获窗内。
+  queueMicrotask(() => {
+    if (lineIds.length > 0 && host.engine && host.lineService) {
+      host.engine.transact(() => {
+        for (const id of lineIds) {
+          host.lineService?.refreshLine(id);
+        }
+      }, null);
+    }
+    host.history?.stopCapturing();
+  });
 
   const createdIds = built.widgets.map((w) => w.id);
   if (options.focusAfterImport !== false && createdIds.length > 0) {

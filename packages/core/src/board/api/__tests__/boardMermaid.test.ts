@@ -88,11 +88,12 @@ describe('board/api/boardMermaid', () => {
     expect(res.nodeCount).toBe(2);
     expect(res.edgeCount).toBe(1);
     expect(res.createdIds).toHaveLength(3);
-    expect(stub.getTransactCount()).toBe(1);
+    expect(stub.getTransactCount()).toBe(2);
     expect(stub.store.size).toBe(3);
     expect(stub.selected$.value).toEqual(res.createdIds);
     expect(stub.zoomToFit).toHaveBeenCalledTimes(1);
     expect(stub.refreshLine).toHaveBeenCalledTimes(1);
+    expect(stub.stopCapturing).toHaveBeenCalledTimes(2);
   });
 
   it('places imported diagram to the right of existing widgets without overlapping', async () => {
