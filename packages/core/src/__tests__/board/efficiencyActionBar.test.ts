@@ -68,4 +68,41 @@ describe('decorateEfficiencyItems · 复制样式图标', () => {
       icon: 'lock',
     });
   });
+
+  it('多选含编组/解组时：锁定紧随其后（编组在前、锁定在后）', () => {
+    const schema = {
+      type: '*',
+      items: [
+        {
+          id: 'alignDistribute',
+          kind: 'popover' as const,
+          label: '对齐与分布',
+          group: 'action' as const,
+        },
+        { id: 'group', kind: 'action' as const, label: '编组', group: 'action' as const },
+        { id: 'color', kind: 'popover' as const, label: '填充色', group: 'style' as const },
+      ],
+    };
+    const out = decorateEfficiencyItems(schema, ['s1', 's2'], host());
+    expect(out.items.map((i) => i.id)).toEqual(['alignDistribute', 'group', 'toggleLock', 'color']);
+
+    const ungroupOut = decorateEfficiencyItems(
+      {
+        ...schema,
+        items: [
+          schema.items[0]!,
+          { id: 'ungroup', kind: 'action', label: '解组', group: 'action' },
+          schema.items[2]!,
+        ],
+      },
+      ['s1', 's2'],
+      host(),
+    );
+    expect(ungroupOut.items.map((i) => i.id)).toEqual([
+      'alignDistribute',
+      'ungroup',
+      'toggleLock',
+      'color',
+    ]);
+  });
 });

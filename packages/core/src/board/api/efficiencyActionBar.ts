@@ -55,13 +55,17 @@ export function decorateEfficiencyItems(
       });
     }
   }
-  items.push({
+  const lockItem: IActionBarItem = {
     id: 'toggleLock',
     kind: 'action',
     label: hasLockedInSelection(host.engine, ids) ? '锁定全部' : '锁定',
     shortcut: '⇧⌘L',
     icon: 'lock',
     group: 'action',
-  });
+  };
+  // 多选含编组/解组按钮时，锁定紧随其后（编组在前、锁定在后）
+  const groupIdx = items.findIndex((i) => i.id === 'group' || i.id === 'ungroup');
+  if (groupIdx >= 0) items.splice(groupIdx + 1, 0, lockItem);
+  else items.push(lockItem);
   return { ...schema, items };
 }
