@@ -111,6 +111,22 @@ describe('mermaid/parsers/flowchartParser', () => {
     expect(ir.warnings.some((w) => w.code === 'NESTED_SUBGRAPH_FLATTENED')).toBe(true);
   });
 
+  it('does not pull already-declared external nodes into a subgraph when referenced inside it', () => {
+    const src = `
+      flowchart LR
+        Start([开始]) --> Check{判断}
+        subgraph approve [审批域]
+          Check -->|是| Director[总监审批]
+          Director --> DB[(订单库)]
+        end
+    `;
+    const detected = detectMermaidDiagram(src);
+    const ir = parseFlowchart(detected.direction!, detected.bodyLines);
+    const checkNode = ir.nodes.find((n) => n.id === 'Check');
+    expect(checkNode?.subgraphId).toBeUndefined();
+    expect(ir.subgraphs[0]?.nodeIds).toEqual(['Director', 'DB']);
+  });
+
   it('supports & multi-node fanout syntax', () => {
     const detected = detectMermaidDiagram('flowchart LR\n  A & B --> C');
     const ir = parseFlowchart(detected.direction!, detected.bodyLines);

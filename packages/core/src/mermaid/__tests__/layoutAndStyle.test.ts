@@ -132,6 +132,14 @@ describe('mermaid/layout/sequenceLayout & mapper', () => {
     const layout = layoutSequence(ir);
     expect(layout.lifelines.get('U')!.axisX).toBeLessThan(layout.lifelines.get('S')!.axisX);
 
+    // 验证 actor (80px) 与 box (36px) 头高不同，但首条消息两端端口反算出的世界 Y 严格水平一致
+    const lifeU = layout.lifelines.get('U')!;
+    const lifeS = layout.lifelines.get('S')!;
+    const msg0 = layout.messages[0]!;
+    const worldYStart = lifeU.headHeight + msg0.startPort * (lifeU.rect.height - lifeU.headHeight);
+    const worldYEnd = lifeS.headHeight + msg0.endPort * (lifeS.rect.height - lifeS.headHeight);
+    expect(Math.abs(worldYStart - worldYEnd)).toBeLessThan(0.5);
+
     const mapped = mapIrToWidgets(ir, zSeq(), { x: 100, y: 50 });
     const types = mapped.widgets.map((w) => w.type);
     expect(types).toEqual(['LIFELINE', 'LIFELINE', 'ACTIVATION', 'LINE', 'LINE']);
