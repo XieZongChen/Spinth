@@ -76,6 +76,34 @@ export type {
   IProjectFileErrorDetails,
 } from './platform/projectFile/projectFileError';
 
+// Mermaid 导入导出契约
+export {
+  MermaidDiagramTypeSchema,
+  MermaidStylePresetSchema,
+  MermaidDirectionSchema,
+  MermaidWarningCodeSchema,
+  MermaidImportOptionsSchema,
+  MermaidExportScopeSchema,
+  MermaidExportOptionsSchema,
+  DEFAULT_MERMAID_LIMITS,
+} from './types';
+export type {
+  MermaidDiagramType,
+  MermaidStylePreset,
+  MermaidDirection,
+  MermaidWarningCode,
+  IMermaidWarning,
+  IMermaidImportOptions,
+  IMermaidImportResult,
+  IMermaidPreviewResult,
+  MermaidExportScope,
+  IMermaidExportOptions,
+  IMermaidExportResult,
+  IMermaidLimits,
+} from './types';
+export { MermaidError } from './mermaid/mermaidError';
+export type { MermaidErrorCode, IMermaidErrorDetails } from './mermaid/mermaidError';
+
 // 存储状态契约与纯函数（docs/02-data-and-storage/data-engine.md——app 壳经 @spinth/react 消费；格式化单源）
 export { INITIAL_STORAGE_STATUS } from './types';
 export type {
