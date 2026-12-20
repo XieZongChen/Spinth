@@ -9,7 +9,7 @@ const MermaidExportModal = lazy(() =>
 );
 import { Icon, UI_MODAL_ATTR, useDismissible, useRovingFocus, useSpinthStore } from '@spinth/react';
 import { spinthCommands } from '@spinth/react';
-import { type IProjectImportResult, type IProjectWarning } from '@spinth/react';
+import { type IProjectImportResult, type IProjectWarning } from '@spinth/core/host';
 import { computeDropdownStyle } from './dropdownPlacement';
 import { docUrl } from '../siteBase';
 import { ERROR_MESSAGES, downloadBlob, messageOf, warningText } from './projectMenuFile';

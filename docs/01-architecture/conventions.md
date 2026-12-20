@@ -4,11 +4,11 @@
 
 包边界由 `eslint.config.js` 的 `no-restricted-imports` 强制执行：
 
-| 包              | 允许核心依赖                              | 禁止导入                                            |
-| --------------- | ----------------------------------------- | --------------------------------------------------- |
-| `@spinth/core`  | `pixi.js`、`yjs`、`rxjs`、`zod`、纯工具库 | `react` / `react-dom` / `zustand` / `@spinth/react` |
-| `@spinth/react` | `react`、`zustand`、`@spinth/core`        | `pixi.js` / `yjs` / `y-*` / 直接导入 `lucide-react` |
-| `@spinth/app`   | `@spinth/react`、`react`、`react-dom`     | `pixi.js` / `yjs` / `@spinth/core`                  |
+| 包              | 允许核心依赖                                               | 禁止导入                                            |
+| --------------- | ---------------------------------------------------------- | --------------------------------------------------- |
+| `@spinth/core`  | `pixi.js`、`yjs`、`rxjs`、`zod`、纯工具库                  | `react` / `react-dom` / `zustand` / `@spinth/react` |
+| `@spinth/react` | `react`、`zustand`、`@spinth/core`                         | `pixi.js` / `yjs` / `y-*` / 直接导入 `lucide-react` |
+| `@spinth/app`   | `@spinth/react`、`@spinth/core/host`、`react`、`react-dom` | `pixi.js` / `yjs` / `@spinth/core` 主入口与 `/dev`  |
 
 补充约束：
 

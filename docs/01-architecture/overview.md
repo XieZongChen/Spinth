@@ -41,11 +41,11 @@ PIXI 舞台                         diff → render() → markRender()
 
 ## 3. 三层分包与依赖边界
 
-| 包              | 职责                                                                          | 禁止依赖（ESLint `no-restricted-imports` 强制）     |
-| --------------- | ----------------------------------------------------------------------------- | --------------------------------------------------- |
-| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务                 | `react` / `react-dom` / `zustand` / `@spinth/react` |
-| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）                   | `pixi.js` / `yjs` / `y-*`                           |
-| `@spinth/app`   | Vite + React 应用壳（主题令牌、四角悬浮岛、项目菜单、存储面板、Mermaid 弹窗） | `pixi.js` / `yjs` / `@spinth/core`                  |
+| 包              | 职责                                                                          | 禁止依赖（ESLint `no-restricted-imports` 强制）                                     |
+| --------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务                 | `react` / `react-dom` / `zustand` / `@spinth/react`                                 |
+| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）                   | `pixi.js` / `yjs` / `y-*`                                                           |
+| `@spinth/app`   | Vite + React 应用壳（主题令牌、四角悬浮岛、项目菜单、存储面板、Mermaid 弹窗） | `pixi.js` / `yjs` / `@spinth/core` 主入口（仅放行非 UI 子路径 `@spinth/core/host`） |
 
 依赖方向严格单向：`app → react → core`。
 

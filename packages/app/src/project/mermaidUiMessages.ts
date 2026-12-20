@@ -3,7 +3,7 @@ import {
   type IMermaidWarning,
   type MermaidDiagramType,
   type MermaidErrorCode,
-} from '@spinth/react';
+} from '@spinth/core/host';
 
 export const MERMAID_DIAGRAM_LABELS: Readonly<Record<MermaidDiagramType, string>> = {
   flowchart: '流程图',

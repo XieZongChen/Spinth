@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import {
-  Icon,
-  spinthCommands,
-  useSpinthStore,
-  type IconName,
-  type TemplateId,
-} from '@spinth/react';
+import { Icon, spinthCommands, useSpinthStore, type IconName } from '@spinth/react';
+import { type TemplateId } from '@spinth/core/host';
 
 const TEMPLATES: Array<{ id: TemplateId; label: string; icon: IconName }> = [
   { id: 'flowchart', label: '标准流程图', icon: 'shape' },

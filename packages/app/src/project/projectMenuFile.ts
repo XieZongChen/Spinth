@@ -1,4 +1,8 @@
-import { ProjectFileError, type ProjectFileErrorCode, type IProjectWarning } from '@spinth/react';
+import {
+  ProjectFileError,
+  type ProjectFileErrorCode,
+  type IProjectWarning,
+} from '@spinth/core/host';
 
 /** §10 错误码 → 用户提示（PROJECT_ABORTED 静默不展示） */
 export const ERROR_MESSAGES: Record<ProjectFileErrorCode, string> = {

@@ -93,6 +93,10 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('../core/src/dev.ts', import.meta.url)),
       },
       {
+        find: /^@spinth\/core\/host$/,
+        replacement: fileURLToPath(new URL('../core/src/host.ts', import.meta.url)),
+      },
+      {
         find: /^@spinth\/core$/,
         replacement: fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
       },
@@ -103,7 +107,7 @@ export default defineConfig({
     ],
   },
   optimizeDeps: {
-    exclude: ['@spinth/core', '@spinth/core/dev', '@spinth/react'],
+    exclude: ['@spinth/core', '@spinth/core/dev', '@spinth/core/host', '@spinth/react'],
   },
   build: {
     // · 分包（6.2）：1.41MB 主 chunk 拆三层 vendor——

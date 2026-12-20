@@ -236,11 +236,18 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          paths: [
+            {
+              name: '@spinth/core',
+              message:
+                '@spinth/app 禁止直引 @spinth/core 主入口，请经 @spinth/react 或非 UI 子路径 @spinth/core/host 消费（见 docs/01-architecture/conventions.md）',
+            },
+          ],
           patterns: [
             {
-              group: ['pixi.js', 'pixi-*', 'yjs', 'y-*', '@spinth/core'],
+              group: ['pixi.js', 'pixi-*', 'yjs', 'y-*', '@spinth/core/*', '!@spinth/core/host'],
               message:
-                '@spinth/app 只消费 @spinth/react，禁止越层触碰 SDK 内部（见 docs/01-architecture/conventions.md）',
+                '@spinth/app 只允许消费 @spinth/react 与宿主非 UI 子路径 @spinth/core/host，禁止越层触碰 SDK 内部或渲染/数据引擎（见 docs/01-architecture/conventions.md）',
             },
           ],
         },

@@ -4,7 +4,7 @@ import {
   TabSessionService,
   createBrowserLockPort,
   type ITabSessionState,
-} from '@spinth/react';
+} from '@spinth/core/host';
 
 /** 页面级单例（docs/02-data-and-storage/multi-tab-and-readonly.md）：session 生命周期 = 本标签页，不是 SDK 实例——
  *  StrictMode 双挂载复用同一 session，start() 幂等；不随 Board 卸载销毁 */

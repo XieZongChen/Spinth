@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Icon,
-  UI_MODAL_ATTR,
-  spinthCommands,
-  useFocusTrap,
-  useSpinthStore,
-  type IMermaidExportResult,
-  type MermaidExportScope,
-} from '@spinth/react';
+import { Icon, UI_MODAL_ATTR, spinthCommands, useFocusTrap, useSpinthStore } from '@spinth/react';
+import { type IMermaidExportResult, type MermaidExportScope } from '@spinth/core/host';
 import {
   MERMAID_DIAGRAM_LABELS,
   mermaidErrorMessage,

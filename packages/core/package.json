@@ -12,6 +12,10 @@
     "./dev": {
       "types": "./src/dev.ts",
       "default": "./src/dev.ts"
+    },
+    "./host": {
+      "types": "./src/host.ts",
+      "default": "./src/host.ts"
     }
   },
   "scripts": {

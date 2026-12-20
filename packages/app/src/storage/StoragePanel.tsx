@@ -1,5 +1,6 @@
 import type { CSSProperties, Ref } from 'react';
-import { formatBytes, formatPercent, UI_MODAL_ATTR, type IStorageStatus } from '@spinth/react';
+import { UI_MODAL_ATTR } from '@spinth/react';
+import { formatBytes, formatPercent, type IStorageStatus } from '@spinth/core/host';
 
 /**
  * 本地存储面板（docs/02-data-and-storage/data-engine.md / docs/05-ui-and-platform/ui-layer.md 顶栏）：纯展示组件——状态来自
