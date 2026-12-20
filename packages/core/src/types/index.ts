@@ -113,17 +113,6 @@ export type {
 } from './storage';
 export { TabRoleSchema, INITIAL_TAB_SESSION_STATE } from './tabSession';
 export type { TabRole, ITabSessionState, ITabLockHandle, ITabLockPort } from './tabSession';
-export {
-  MermaidDiagramTypeSchema,
-  MermaidStylePresetSchema,
-  MermaidDirectionSchema,
-  MermaidWarningCodeSchema,
-  MermaidWarningSchema,
-  MermaidImportOptionsSchema,
-  MermaidExportScopeSchema,
-  MermaidExportOptionsSchema,
-  DEFAULT_MERMAID_LIMITS,
-} from './mermaid';
 export type {
   MermaidDiagramType,
   MermaidStylePreset,

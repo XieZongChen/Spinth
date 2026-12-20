@@ -76,17 +76,7 @@ export type {
   IProjectFileErrorDetails,
 } from './platform/projectFile/projectFileError';
 
-// Mermaid 导入导出契约
-export {
-  MermaidDiagramTypeSchema,
-  MermaidStylePresetSchema,
-  MermaidDirectionSchema,
-  MermaidWarningCodeSchema,
-  MermaidImportOptionsSchema,
-  MermaidExportScopeSchema,
-  MermaidExportOptionsSchema,
-  DEFAULT_MERMAID_LIMITS,
-} from './types';
+// Mermaid 导入导出契约（运行时实现与 zod schema 随 mermaid/ 按需懒加载，入口仅导出类型与错误类）
 export type {
   MermaidDiagramType,
   MermaidStylePreset,
