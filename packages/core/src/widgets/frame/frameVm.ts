@@ -13,11 +13,7 @@ import {
   drawFrameSeparator,
 } from './framePaint';
 import { contrastTextOn } from '../../common/contrast';
-import {
-  currentTextTheme,
-  defaultTextColor,
-  textThemeVersion,
-} from '../../platform/textEngine/theme';
+import { currentTextTheme, defaultTextColor, textThemeVersion } from '../../common/theme';
 import { createCanvasMeasurer } from '../../platform/textEngine/measure';
 import type { IPoint, IRect } from '../../common/geometry';
 import type { FrameData } from '../../types';

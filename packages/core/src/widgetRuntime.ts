@@ -14,7 +14,7 @@
  */
 import { token, type ServiceRegistry, type Token } from './platform/registry/serviceRegistry';
 import type { IBaseModel, IBaseWidgetVm, ISequenceLookup } from './types';
-import type { DataProcessor } from './platform/dataEngine/dataProcessor';
+import type { DataProcessor } from './base/dataProcessor';
 import { Tokens } from './tokens';
 import { WIDGET_REGISTRY } from './types/widget';
 import { ShapeModel } from './widgets/shape/shapeModel';

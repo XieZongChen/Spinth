@@ -12,7 +12,7 @@ import {
   buildYTree,
   yTreeToSpec,
 } from '../../../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 import { makeService, makeTreeService, spec } from '../../helpers/mindServiceFixture';
 
 describe('TreeService 方向键导航逻辑（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {

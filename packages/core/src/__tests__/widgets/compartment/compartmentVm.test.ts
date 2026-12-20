@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics, Text } from 'pixi.js';
 import { CompartmentVm } from '../../../widgets/compartment/compartmentVm';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import { hexToNum } from '../../../common/color';
 
 afterEach(() => setTextTheme('light'));

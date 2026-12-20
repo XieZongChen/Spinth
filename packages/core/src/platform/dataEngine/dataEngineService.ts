@@ -9,7 +9,7 @@ const REPLAY_ORIGIN = Symbol('spinth-replay');
 import { Disposable } from '../../base/disposable';
 import type { ServiceRegistry, Token } from '../registry/serviceRegistry';
 import type { IBaseModel, IDataEngineService, DocState, IWidgetData, WsState } from '../../types';
-import { DataProcessor } from './dataProcessor';
+import { DataProcessor } from '../../base/dataProcessor';
 import { DbProvider } from './dbProvider';
 
 /**

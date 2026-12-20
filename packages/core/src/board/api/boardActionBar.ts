@@ -24,7 +24,7 @@ import {
   swatches,
   TEXT_COLOR_PALETTE,
   typoItems,
-} from '../../actionBarOptions';
+} from '../../widgets/base/actionBarOptions';
 import { derivedBorderHexForFill } from '../../widgets/shape/shapeStyle';
 import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { lineActionBarItems } from '../../widgets/line/lineActionBar';

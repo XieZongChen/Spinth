@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { BaseModel } from '../../base/baseModel';
 import { PenSchema, type PenData } from '../../types';
 import type { IRect } from '../../common/geometry';
-import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
-import { REPAIR_ORIGIN } from '../../platform/dataEngine/dataProcessor';
+import type { DataProcessor } from '../../base/dataProcessor';
+import { REPAIR_ORIGIN } from '../../base/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
 

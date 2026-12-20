@@ -23,7 +23,7 @@ import {
 } from './text/lineEndLabel';
 import { hitTestLineEndLabel, hitTestLinePoint, hitTestLineText } from './lineVmHit';
 import { markRender } from '../../common/render';
-import { defaultCanvasBgColor } from '../../platform/textEngine/theme';
+import { defaultCanvasBgColor } from '../../common/theme';
 import type { ISequenceLookup, LineData } from '../../types';
 import type { HoverGeometry } from '../../platform/selection/hoverVm';
 import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './anchor/lineAxisMessage';

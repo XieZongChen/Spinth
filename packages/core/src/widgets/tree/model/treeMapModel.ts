@@ -4,7 +4,7 @@ import { BaseModel } from '../../../base/baseModel';
 import { WIDGET_REGISTRY, type IWidgetCapabilities, type IWidgetData } from '../../../types';
 import type { MindMapData, OrgChartData } from '../../../types';
 import type { IRect } from '../../../common/geometry';
-import type { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import type { DataProcessor } from '../../../base/dataProcessor';
 import { TreeNodeModel } from './treeNodeModel';
 import { buildYTree, type ITreeNodeSpec } from './treeSpec';
 import type { ITreeKind } from '../registry';

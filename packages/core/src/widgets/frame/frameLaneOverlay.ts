@@ -24,7 +24,7 @@ import {
 } from './frameLaneOps';
 import type { FrameVm } from './frameVm';
 import { frameLaneRatiosEqual } from './frameGeometry';
-import { currentTextTheme, textThemeVersion } from '../../platform/textEngine/theme';
+import { currentTextTheme, textThemeVersion } from '../../common/theme';
 
 type FrameState = FrameData & IRect;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 import { OrgChartModel, MindMapModel, buildYTree } from '../../../widgets/tree/model/treeMapModel';
 import { TreeService } from '../../../widgets/tree/service/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';

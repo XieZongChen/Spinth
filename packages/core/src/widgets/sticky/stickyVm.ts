@@ -4,7 +4,7 @@ import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
-import { currentTextTheme, textThemeVersion } from '../../platform/textEngine/theme';
+import { currentTextTheme, textThemeVersion } from '../../common/theme';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import type { IPoint, IRect } from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';

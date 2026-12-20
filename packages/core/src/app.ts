@@ -32,6 +32,7 @@ import { EraserService } from './widgets/eraser/eraserService';
 import { StickyService } from './widgets/sticky/stickyService';
 import { ImageService } from './widgets/image/imageService';
 import { AssetStore } from './platform/dataEngine/assetStore';
+import type { IAssetMaintenanceStats } from './platform/dataEngine/assetMigration';
 import { ImageTextureCache } from './widgets/image/imageTextureCache';
 import { ProjectFileService } from './platform/projectFile/projectFileService';
 import { StorageStatusService } from './platform/storage/storageStatusService';
@@ -167,17 +168,8 @@ export class BoardSDK implements IBoardCommandHost {
    *  共享；销毁顺序晚于 vmEngine、早于 assetStore.close */
   imageTextures: ImageTextureCache | null = null;
   imageService: ImageService | null = null;
-  /** 启动资产维护（dataURL 迁移 + GC）统计——E2E/调试探针。
-   *  docs/assets/partial/ms 为 GC 侧可选追加（中断/预算统计），未跑 GC 时缺省 */
-  lastAssetMaintenance: {
-    migrated: number;
-    removed: number;
-    when: number;
-    docs?: number;
-    assets?: number;
-    partial?: 'none' | 'budget' | 'cancelled';
-    ms?: number;
-  } | null = null;
+  /** 启动资产维护（dataURL 迁移 + GC）统计——E2E/调试探针 */
+  lastAssetMaintenance: IAssetMaintenanceStats | null = null;
   /** 项目文件（docs/02-data-and-storage/project-file.md）：组合根构造注入，门面方法见 exportProject/importProject */
   projectFile: ProjectFileService | null = null;
   /** 存储状态（docs/02-data-and-storage/data-engine.md）：组合根构造注入，门面见 storageStatus$/refreshStorageStatus */

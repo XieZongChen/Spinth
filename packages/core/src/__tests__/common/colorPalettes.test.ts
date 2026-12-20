@@ -5,7 +5,7 @@ import {
   SHAPE_BORDER_PALETTE,
   SHAPE_PALETTE,
   TEXT_COLOR_PALETTE,
-} from '../../actionBarOptions';
+} from '../../widgets/base/actionBarOptions';
 import { PEN_COLOR_PALETTE } from '../../widgets/pen/penService';
 import { STICKY_COLOR_PALETTE } from '../../widgets/sticky/stickyVm';
 import { BRANCH_COLORS } from '../../widgets/tree/kinds/mind/colors';

@@ -13,7 +13,7 @@ import {
   renderCompartmentText,
   type CompartmentEditingPart,
 } from './compartmentPaint';
-import { textThemeVersion } from '../../platform/textEngine/theme';
+import { textThemeVersion } from '../../common/theme';
 import type { HoverGeometry } from '../../platform/selection/hoverVm';
 
 /**

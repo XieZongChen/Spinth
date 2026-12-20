@@ -1,5 +1,5 @@
 import { TEXT_FONT_SIZE, TEXT_LINE_HEIGHT, TEXT_MIN_WIDTH, TEXT_PADDING } from './textVm';
-import { defaultTextColor } from '../../platform/textEngine/theme';
+import { defaultTextColor } from '../../common/theme';
 import { CANVAS_FONT_SANS, resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import {
   STICKY_FONT_SIZE,

@@ -13,6 +13,7 @@
 补充约束：
 
 - `@spinth/react` 内所有图标统一经 `components/Icon.tsx` 的语义名注册表消费，仅 `components/icons/lucideIcons.tsx` 豁免直接导入 `lucide-react`。
+- `@spinth/core` 内部分层同样由 `eslint.config.js` 的 `no-restricted-imports` 强制单向：`types / common / utils` ← `base`（含 `DataProcessor`、`yRect` 数据写入原语）← `platform` ← `widgets` ← `board`（组合根与门面）。下层禁止反向导入上层（含 `import type`）。
 - 新增依赖前必须明确归属层级；越层导入视为架构错误。
 
 ## 2. 目录结构与文件规模
@@ -20,7 +21,7 @@
 ```text
 packages/core/src/
 ├── types/        契约层：I*Service / I*Vm / I*Model + zod schema（接口先行）
-├── base/         Disposable、BaseVm、BaseWidgetVm、BaseModel
+├── base/         Disposable、BaseVm、BaseWidgetVm、BaseModel、DataProcessor、yRect
 ├── board/        api/（门面、宿主契约、公共投影）· assembly/（组合根与销毁）· dev/ · templates/
 ├── mermaid/      离线 Mermaid 解析、布局（@dagrejs/dagre）、样式优化与导出（按需懒加载）
 ├── platform/     横向平台服务（dataEngine / vmEngine / viewport / selector / selection / refLine /
@@ -28,7 +29,7 @@ packages/core/src/
 │                 registry / spatial / storage / projectFile / tabSession / contextMenu / network / awareness）
 ├── widgets/      控件三件套与基类（base / shape / sticky / text / line / pen / image / symbol /
 │                 frame / sequence / compartment / uml / bpmn / tree / eraser）
-├── common/       白板域共享纯工具（render / geometry / interaction / grid / color / darkSurface / selectionStyle）
+├── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle）
 └── utils/        业务无关纯函数（id / deepDiff）
 
 packages/react/src/

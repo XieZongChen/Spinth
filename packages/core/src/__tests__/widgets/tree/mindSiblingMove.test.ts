@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { TreeOps } from '../../../widgets/tree/ops/treeOps';
 import { MindMapModel } from '../../../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 import type { IDataEngineService, IHistoryService, ISelectorService } from '../../../types';
 
 /** 1.28 反驳的行为锁：同父搬移前移补偿已存在（fixedIndex 先例）——

@@ -4,8 +4,8 @@ import { pickSchemaCached, reorderParsedByKeys } from './schemaPickCache';
 import type { IRect } from '../common/geometry';
 import type { IBaseModel } from '../types';
 import type { IWidgetData, IWidgetCapabilities } from '../types';
-import { DataProcessor, REPAIR_ORIGIN } from '../platform/dataEngine/dataProcessor';
-import { RECT_KEYS, yRectSet, type IYRectEntry } from '../platform/dataEngine/yRect';
+import { DataProcessor, REPAIR_ORIGIN } from './dataProcessor';
+import { RECT_KEYS, yRectSet, type IYRectEntry } from './yRect';
 
 /** 尺寸/坐标约束（防脏数据撑爆渲染） */
 export const WIDGET_POS_MAX = 1_000_000;

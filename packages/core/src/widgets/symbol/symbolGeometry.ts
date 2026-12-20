@@ -5,7 +5,7 @@
 import { bboxAnchor, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import { isHex6 } from '../../common/color';
 import { clampSingleLineLabel } from '../../platform/textEngine/labelText';
-import { defaultTextColor } from '../../platform/textEngine/theme';
+import { defaultTextColor } from '../../common/theme';
 
 /** 着色单源（docs/04-widgets-and-diagrams/symbols-and-network.md）：缺省随主题墨色（light #333333 /
  *  dark #ededf2）；图标与标签同色；显式 color 不随主题反转（实例数据语义，

@@ -3,7 +3,7 @@ import { hexToNum, safeHex6 } from '../../common/color';
 import { contrastTextOn } from '../../common/contrast';
 import { resolveThemeBorder, resolveThemeFill } from '../../common/darkSurface';
 import { CANVAS_FONT_SANS } from '../../common/font';
-import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
+import { currentTextTheme, defaultTextColor } from '../../common/theme';
 import type { CompartmentData } from '../../types';
 import {
   CLASS_TEXT_SIZE,

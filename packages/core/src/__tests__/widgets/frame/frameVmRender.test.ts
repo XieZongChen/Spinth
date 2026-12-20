@@ -7,7 +7,7 @@ import {
   resolveFrameFillColor,
   resolveFrameTitleColor,
 } from '../../../widgets/frame/frameVm';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import { contrastRatio } from '../../../common/contrast';
 import { hexToNum } from '../../../common/color';
 

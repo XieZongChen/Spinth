@@ -12,7 +12,7 @@ import {
   LIFELINE_LABEL_PAD_X,
 } from '../../../widgets/sequence/lifelineGeometry';
 import { graphemes } from '../../../platform/textEngine/measure';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 
 afterEach(() => setTextTheme('light'));
 

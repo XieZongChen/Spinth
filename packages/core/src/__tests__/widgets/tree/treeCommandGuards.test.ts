@@ -79,7 +79,7 @@ describe('树命令只读与 kind 守卫', () => {
 // —— applySelection family 化：org 选中不再清焦点 ——
 
 import * as Y from 'yjs';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 import { OrgChartModel, buildYTree } from '../../../widgets/tree/model/treeMapModel';
 import { TreeService } from '../../../widgets/tree/service/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';

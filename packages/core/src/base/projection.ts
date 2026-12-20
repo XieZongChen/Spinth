@@ -1,6 +1,6 @@
 import type * as Y from 'yjs';
 import { Array as YArray } from 'yjs';
-import { yRectToRect, type IYRectEntry } from '../platform/dataEngine/yRect';
+import { yRectToRect, type IYRectEntry } from './yRect';
 import type { IBaseModel, IWidgetData } from '../types';
 
 /**

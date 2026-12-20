@@ -10,7 +10,7 @@ import {
   LIFELINE_HEAD_HEIGHT,
   lifelineSelectionOutline,
 } from '../../../widgets/sequence/lifelineGeometry';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import { collectRouteObstacles } from '../../../widgets/line/route/lineRoute';
 import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
 import type { IRect } from '../../../common/geometry';

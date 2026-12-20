@@ -11,7 +11,7 @@ import type { IPoint, IRect } from '../../common/geometry';
 import { rectsIntersect } from '../../common/geometry';
 import { truncateLabelToWidth } from '../../platform/textEngine/labelText';
 import { createCanvasMeasurer, type ITextStyleProps } from '../../platform/textEngine/measure';
-import { currentTextTheme, defaultTextColor } from '../../platform/textEngine/theme';
+import { currentTextTheme, defaultTextColor } from '../../common/theme';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import type { IAxisAnchor, ResizeDir } from '../../types/base';
 

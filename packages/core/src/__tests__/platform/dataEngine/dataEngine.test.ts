@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
-import {
-  createYRect,
-  yRectSet,
-  yRectToRect,
-  type IYRectEntry,
-} from '../../../platform/dataEngine/yRect';
+import { DataProcessor } from '../../../base/dataProcessor';
+import { createYRect, yRectSet, yRectToRect, type IYRectEntry } from '../../../base/yRect';
 
 /**
  * 注意：yjs 的孤立（prelim）类型读取会抛 Invalid access，

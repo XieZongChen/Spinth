@@ -2,7 +2,7 @@ import { Graphics } from 'pixi.js';
 import { hexToNum } from '../../common/color';
 import { DASH_LENGTH, drawDashedRect } from '../../common/dashedStroke';
 import type { IRect } from '../../common/geometry';
-import { currentTextTheme } from '../../platform/textEngine/theme';
+import { currentTextTheme } from '../../common/theme';
 import type { ShapeData } from '../../types';
 import { drawShapeDetails, drawShapePath } from './shapePath';
 import { defaultTextColorForFill, resolveShapeStyle } from './shapeStyle';

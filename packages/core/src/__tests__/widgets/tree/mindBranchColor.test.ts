@@ -15,7 +15,7 @@ import {
   nextBranchColor,
   type IMindNodeSpec,
 } from '../../../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 
 /**
  * 拖拽搬移颜色规则回归（docs/04-widgets-and-diagrams/tree-diagrams.md：「移入根节点分配色、跨脑图强制重分配、

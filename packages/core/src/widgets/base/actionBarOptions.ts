@@ -3,11 +3,11 @@
  * 的纯数据层：色板/档位/选项表 + typoItems 工厂。boardActionBar.ts 只留分支
  * 逻辑，本文件不放分支。选项与工具坞二级菜单同源（单源常量见各 import 来源）。
  */
-import type { IActionBarItem, IActionBarOption } from './types';
-import { FONT_SIZE_OPTIONS } from './widgets/text/textVm';
-import { PEN_COLOR_PALETTE } from './widgets/pen/penService';
-import { defaultTextColorForFill } from './widgets/shape/shapeVm';
-import { colorLabel } from './common/colorPalettes';
+import type { IActionBarItem, IActionBarOption } from '../../types';
+import { FONT_SIZE_OPTIONS } from '../text/textVm';
+import { PEN_COLOR_PALETTE } from '../pen/penService';
+import { defaultTextColorForFill } from '../shape/shapeVm';
+import { colorLabel } from '../../common/colorPalettes';
 
 /** ActionBar 形状色板（视觉规格：与各控件 Service 默认色一致的语义色；流程图批
  *  追加 #ffffff/#000000——「白底黑框」可达，docs/04-widgets-and-diagrams/flowchart.md） */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
-import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../base/dataProcessor';
 import { ServiceRegistry, token, type Token } from '../../platform/registry/serviceRegistry';
 import { ShapeModel } from '../../widgets/shape/shapeModel';
 import type { IBaseModel, IWidgetData } from '../../types';

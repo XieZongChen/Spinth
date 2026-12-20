@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TextService } from '../../../widgets/text/textService';
 import { commitTextEdit } from '../../../widgets/text/textCommit';
 import { editStyleOf } from '../../../widgets/text/textEditStyle';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 
 /**

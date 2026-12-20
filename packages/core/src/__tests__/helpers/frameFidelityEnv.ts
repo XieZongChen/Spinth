@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
-import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../base/dataProcessor';
 import { ServiceRegistry, type Token } from '../../platform/registry/serviceRegistry';
 import { HistoryService } from '../../platform/history/historyService';
 import { Tokens } from '../../tokens';

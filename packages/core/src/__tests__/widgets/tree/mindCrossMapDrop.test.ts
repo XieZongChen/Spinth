@@ -12,7 +12,7 @@ import {
   buildYTree,
   type IMindNodeSpec,
 } from '../../../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 
 const spec = (
   text: string,

@@ -8,7 +8,7 @@ import {
   buildYTree,
   type IMindNodeSpec,
 } from '../../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../base/dataProcessor';
 import { mindPresentation } from '../../widgets/tree/kinds/mind/style';
 import { mindViewportStub } from './mindViewportStub';
 

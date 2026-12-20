@@ -6,7 +6,7 @@ import * as Y from 'yjs';
 import { Graphics } from 'pixi.js';
 import { PenModel } from '../../../widgets/pen/penModel';
 import { PenVm } from '../../../widgets/pen/penVm';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 
 /** pen points 增量写（docs/03-render-and-interaction/performance.md，4.8 P1）——纯数据层测试 */
 

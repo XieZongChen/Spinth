@@ -12,7 +12,7 @@ import {
   buildYTree,
   type IMindNodeSpec,
 } from '../../../widgets/tree/model/treeMapModel';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 
 /**
  * 焦点高亮跨图切换回归（曾引入的残留 bug）：

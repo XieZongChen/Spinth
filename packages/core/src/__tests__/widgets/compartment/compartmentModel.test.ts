@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import { describe, expect, it } from 'vitest';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 import { projectIncremental } from '../../../base/projection';
 import { CompartmentModel } from '../../../widgets/compartment/compartmentModel';
 import { WIDGET_REGISTRY } from '../../../types';

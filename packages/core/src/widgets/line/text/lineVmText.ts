@@ -3,7 +3,7 @@ import { hexToNum } from '../../../common/color';
 import { CANVAS_FONT_SANS } from '../../../common/font';
 import { pointAtRatio, type IPt } from '../route/lineMath';
 import { htmlToPlainText } from '../../text/textVm';
-import { defaultLineTextColor } from '../../../platform/textEngine/theme';
+import { defaultLineTextColor } from '../../../common/theme';
 import type { LineData } from '../../../types';
 
 /** 线上文字渲染域（docs/03-render-and-interaction/text-and-editing.md LINE 落地）：文字常量、常驻 Text 节点工厂、

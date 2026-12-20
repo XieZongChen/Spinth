@@ -1,4 +1,4 @@
-import { currentTextTheme } from '../platform/textEngine/theme';
+import { currentTextTheme } from './theme';
 
 /**
  * 浅色语义色 → 深色暗面材质投影单源（docs/04-widgets-and-diagrams/flowchart.md）：

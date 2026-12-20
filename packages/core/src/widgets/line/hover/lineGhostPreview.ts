@@ -2,7 +2,7 @@ import { Graphics, type Container } from 'pixi.js';
 import { darkenHex, hexToNum } from '../../../common/color';
 import { DASH_LENGTH, drawDashedRect } from '../../../common/dashedStroke';
 import type { IRect } from '../../../common/geometry';
-import { currentTextTheme } from '../../../platform/textEngine/theme';
+import { currentTextTheme } from '../../../common/theme';
 import type { CompartmentData, LineArrow, ShapeData, ShapeType } from '../../../types';
 import { layoutCompartment } from '../../compartment/compartmentLayout';
 import { drawCompartmentFrame } from '../../compartment/compartmentPaint';

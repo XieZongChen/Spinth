@@ -1,8 +1,7 @@
 import type * as Y from 'yjs';
 import type { AssetStore } from './assetStore';
-import { MIGRATE_ORIGIN } from './dataProcessor';
+import { MIGRATE_ORIGIN } from '../../base/dataProcessor';
 import type { IDataEngineService } from '../../types';
-import type { BoardSDK } from '../../app';
 import { collectLiveAssetRefs, defaultYieldToMain, runAssetGc, withAssetGcLock } from './assetGc';
 
 /** 启动后延迟（ms）：让出启动关键路径 + 等协同连接态稳定（GC 只在单机态跑） */
@@ -89,6 +88,25 @@ export async function migrateDataUrls(
   return { migrated, failed, cancelled: false };
 }
 
+/** 启动资产维护统计（E2E/调试探针）：docs/assets/partial/ms 为 GC 侧可选追加，未跑 GC 时缺省 */
+export interface IAssetMaintenanceStats {
+  migrated: number;
+  removed: number;
+  when: number;
+  docs?: number;
+  assets?: number;
+  partial?: 'none' | 'budget' | 'cancelled';
+  ms?: number;
+}
+
+/** 维护链对宿主的窄依赖：平台层不认识组合根门面，只认这几个字段 */
+export interface IAssetMaintenanceHost {
+  readonly assetStore: AssetStore | null;
+  readonly disposed: boolean;
+  readonly outputs: { readonly canUndo$: { readonly value: boolean } };
+  lastAssetMaintenance: IAssetMaintenanceStats | null;
+}
+
 /**
  * 启动资产维护链（组合根 idle 接线）：迁移（无条件）→ 若有迁移 compactNow
  * （旧 dataURL 从盘上 updates 历史真正消失——append-only 日志里它仍在）→
@@ -96,7 +114,7 @@ export async function migrateDataUrls(
  * shouldContinue 同源，跑了也只是空转。
  */
 export async function runAssetMaintenance(
-  sdk: BoardSDK,
+  sdk: IAssetMaintenanceHost,
   engine: IDataEngineService,
   docId: string,
 ): Promise<void> {
@@ -116,10 +134,7 @@ export async function runAssetMaintenance(
   if (mig.migrated > 0) await engine.compactNow();
 
   let removed = 0;
-  const gcStats: Pick<
-    NonNullable<BoardSDK['lastAssetMaintenance']>,
-    'docs' | 'assets' | 'partial' | 'ms'
-  > = {};
+  const gcStats: Pick<IAssetMaintenanceStats, 'docs' | 'assets' | 'partial' | 'ms'> = {};
   if (!mig.cancelled && engine.wsState$.value === 'off') {
     // 单写者锁：多标签同时启动时只有一个跑 GC——他标签未落盘
     // 的引用对本标签不可见，双跑扩大误删窗口。锁覆盖整轮（含协作让出）

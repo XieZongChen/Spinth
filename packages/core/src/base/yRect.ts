@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import type { IRect } from '../../common/geometry';
+import type { IRect } from '../common/geometry';
 
 /**
  * rect 的 YArray-KV 结构（docs/02-data-and-storage/data-engine.md）：

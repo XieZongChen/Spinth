@@ -3,8 +3,13 @@ import StarterKit from '@tiptap/starter-kit';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
 import { Disposable } from '../../base/disposable';
-import type { IRichFormatState, IViewportService, RichMarkKind } from '../../types';
-import { defaultTextColor } from './theme';
+import type {
+  IEditorAttachStyle,
+  IRichFormatState,
+  IViewportService,
+  RichMarkKind,
+} from '../../types';
+import { defaultTextColor } from '../../common/theme';
 import { CANVAS_FONT_SANS } from '../../common/font';
 import { rotatePointAround } from '../../common/geometry';
 
@@ -22,44 +27,7 @@ const CONTAINER_ID = 'spinth-text-layer';
 
 export type TextEditMode = 'select' | 'edit';
 
-/** 编辑器可视框（透明底 + 描边圆角——LINE 文字编辑态，参考同款选框语言） */
-export interface IEditorFrameStyle {
-  borderColor: string;
-  borderWidth?: number;
-  radius: number;
-  padding: string;
-}
-
-/** attach 样式：前三项为必填基线，其余可选——不传 = TEXT/STICKY 现状（裸透明无框） */
-export interface IEditorAttachStyle {
-  fontSize: number;
-  color: string;
-  lineHeight: number;
-  /** 画布字族（缺省 CANVAS_FONT_SANS；与 PIXI 渲染同源） */
-  fontFamily?: string;
-  /** 定位锚点：topleft（默认）= worldRect 左上；center = 元素中心对准 worldRect.x/y（LINE 文字） */
-  anchor?: 'topleft' | 'center';
-  /** 宽度：fixed（默认）= worldRect.width 世界尺寸（scale 只由 transform 承担）；content = max-content 随内容长宽（min 60/max 240 钳定） */
-  widthMode?: 'fixed' | 'content';
-  /** 段落对齐（跟随渲染的 per-实例 align；'right' 随 SHAPE 接入补齐——
-   *  TypoFields/ALIGN_OPTIONS 本就有三态，类型此前窄了） */
-  textAlign?: 'left' | 'center' | 'right';
-  /** edit 态 focus 落点：keep（默认）= 恢复上一会话的选区；end = 内容末尾。
-   *  TipTap 单例跨会话不清 selection——二次进入同内容时 setContent 被守卫
-   *  跳过、focus() 会恢复旧选区（LINE 二次编辑「蓝色选区块残留」根因） */
-  cursor?: 'keep' | 'end';
-  frame?: IEditorFrameStyle;
-  /** 控件旋转角（弧度，docs/03-render-and-interaction/selection-and-transform.md）：编辑框随旋转——定位点转世界、transform
-   *  加 rotate；缺省 0（未旋转零变化） */
-  rotation?: number;
-  /** 高度：content（默认）= 内容撑起；fixed = worldRect.height×scale 显式
-   *  定高（STICKY 编辑框盖满整张便签，只盖一行） */
-  heightMode?: 'fixed' | 'content';
-  /** 独立内边距（无 frame 时生效——STICKY 全盖框的文字内缩） */
-  padding?: string;
-  /** 单行语义（SYMBOL）：Enter 提交退出，不产出多段 */
-  singleLine?: boolean;
-}
+export type { IEditorFrameStyle, IEditorAttachStyle } from '../../types';
 
 export interface IRichTextEditorCallbacks {
   /** 内容变更（throttle 由上层负责） */

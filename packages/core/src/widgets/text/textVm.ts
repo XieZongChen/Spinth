@@ -2,7 +2,7 @@ import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
-import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
+import { defaultTextColor, textThemeVersion } from '../../common/theme';
 import { CANVAS_FONT_SANS, resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { IRect } from '../../common/geometry';

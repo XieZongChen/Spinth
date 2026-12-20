@@ -1,7 +1,7 @@
 import type { ShapeType, LineType, CursorMode, RichMarkKind, TemplateId } from '../../types';
 import { isTreeWidgetType } from '../../types';
 import type { TreeOrientation } from '../../types/tree';
-import { setTextTheme } from '../../platform/textEngine/theme';
+import { setTextTheme } from '../../common/theme';
 import type { AlignMode, DistributeAxis } from '../../platform/selector/alignOps';
 import type { ICollapsedPart } from '../../platform/selector/groupOps';
 import type { IBoardCommandHost } from './boardHost';

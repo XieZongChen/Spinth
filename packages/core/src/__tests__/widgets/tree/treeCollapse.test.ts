@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { buildYTree, yTreeToSpec, buildNavTree } from '../../../widgets/tree/model/treeSpec';
 import { TreeNodeModel } from '../../../widgets/tree/model/treeNodeModel';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 import { TreeOps } from '../../../widgets/tree/ops/treeOps';
 import { MindMapModel } from '../../../widgets/tree/model/treeMapModel';
 import { makeTreeService } from '../../helpers/mindServiceFixture';

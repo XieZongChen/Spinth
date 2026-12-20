@@ -7,7 +7,7 @@ import {
 } from '../../../widgets/compartment/compartmentPaint';
 import { layoutCompartment } from '../../../widgets/compartment/compartmentLayout';
 import type { CompartmentData } from '../../../types';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 
 afterEach(() => setTextTheme('light'));
 

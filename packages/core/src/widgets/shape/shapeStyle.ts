@@ -1,7 +1,7 @@
 import { darkenHex, hexToNum } from '../../common/color';
 import { contrastTextOn } from '../../common/contrast';
 import { darkSurfaceOf, resolveThemeBorder, resolveThemeFill } from '../../common/darkSurface';
-import { defaultTextColor } from '../../platform/textEngine/theme';
+import { defaultTextColor } from '../../common/theme';
 
 /**
  * 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：borderColor/borderWidth/fill

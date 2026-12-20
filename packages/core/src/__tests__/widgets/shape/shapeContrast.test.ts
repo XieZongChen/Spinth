@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../../common/contrast';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import {
   SHAPE_TEXT_COLOR,
   defaultTextColorForFill,
   resolveShapeTextStyle,
 } from '../../../widgets/shape/shapeVm';
-import { SHAPE_PALETTE, TEXT_COLOR_PALETTE } from '../../../actionBarOptions';
+import { SHAPE_PALETTE, TEXT_COLOR_PALETTE } from '../../../widgets/base/actionBarOptions';
 import {
   LIFELINE_HEAD_BORDER,
   LIFELINE_HEAD_COLOR,
@@ -19,7 +19,7 @@ import {
   ACTIVATION_DARK_FILL,
   ACTIVATION_FILL,
 } from '../../../widgets/sequence/sequenceOps';
-import { defaultTextColor } from '../../../platform/textEngine/theme';
+import { defaultTextColor } from '../../../common/theme';
 import { STICKY_COLOR_PALETTE, STICKY_TEXT_COLOR } from '../../../widgets/sticky/stickyVm';
 import { MIND_COLORS } from '../../../widgets/tree/kinds/mind/style';
 

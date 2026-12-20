@@ -11,7 +11,7 @@ import {
 } from '../../../widgets/sequence/sequenceOps';
 import type { IBaseModel, ActivationData } from '../../../types';
 import type { IRect } from '../../../common/geometry';
-import { defaultTextColor, setTextTheme } from '../../../platform/textEngine/theme';
+import { defaultTextColor, setTextTheme } from '../../../common/theme';
 import { hexToNum } from '../../../common/color';
 
 afterEach(() => setTextTheme('light'));

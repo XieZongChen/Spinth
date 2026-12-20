@@ -3,7 +3,7 @@ import { RectWidgetVm } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
-import { defaultTextColor, textThemeVersion } from '../../platform/textEngine/theme';
+import { defaultTextColor, textThemeVersion } from '../../common/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import type { IAxisAnchor, ISequenceLookup, LifelineData, ResizeDir } from '../../types';
 import { axisAnchorPoint, axisAnchorWithInset } from '../line/anchor/lineAxisAnchor';

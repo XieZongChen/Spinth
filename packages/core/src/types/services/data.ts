@@ -2,10 +2,32 @@ import type { BehaviorSubject, Subject } from 'rxjs';
 import type * as Y from 'yjs';
 import type { IBaseModel } from '../base';
 import type { IWidgetData } from '../widget';
-import type { ISyncProviderFactory } from '../../platform/dataEngine/syncProvider';
+import type { Awareness } from 'y-protocols/awareness';
 
 /** yjs 文档类型别名（契约层不扩散 yjs 命名空间导入） */
 export type YDoc = Y.Doc;
+
+// ---- 同步传输契约（协同后置能力；docs/01-architecture/collaboration-boundary.md） ----
+
+/** 宿主可注入的同步传输最小契约（y-websocket 的 WebsocketProvider 结构兼容）。 */
+export interface ISyncProvider {
+  readonly awareness: Awareness;
+  on(event: 'status', cb: (event: { status: string }) => void): void;
+  on(event: 'sync', cb: () => void): void;
+  destroy(): void;
+}
+
+export interface ISyncProviderCreateOptions {
+  url: string;
+  room: string;
+  doc: YDoc;
+  connect: boolean;
+}
+
+/** 同步传输工厂；返回 Promise 以兼容动态加载。 */
+export interface ISyncProviderFactory {
+  create(options: ISyncProviderCreateOptions): ISyncProvider | Promise<ISyncProvider>;
+}
 
 export type DocState = 'idle' | 'loading' | 'synced';
 

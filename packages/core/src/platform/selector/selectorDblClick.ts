@@ -1,8 +1,12 @@
 import { Disposable } from '../../base/disposable';
-import type { ISelectorService, IViewportService, IVmEngineService } from '../../types';
+import type {
+  ISelectorService,
+  IViewportService,
+  IVmEngineService,
+  IWidgetTextEditEntry,
+} from '../../types';
 import type { RectEditorService } from '../rectEditor/rectEditorService';
 import type { EditingService } from '../textEngine/editingService';
-import type { TextService } from '../../widgets/text/textService';
 
 const EDITABLE_BY_DBLCLICK = new Set(['TEXT', 'STICKY', 'SHAPE']);
 
@@ -18,7 +22,7 @@ export class SelectorDblClick extends Disposable {
     private readonly selector: ISelectorService,
     private readonly rectEditor: RectEditorService,
     private readonly editingService: EditingService,
-    private readonly textService: TextService,
+    private readonly textEdit: IWidgetTextEditEntry,
   ) {
     super();
     if (typeof window === 'undefined') return;
@@ -35,6 +39,6 @@ export class SelectorDblClick extends Disposable {
     const vm = this.vmEngine.getVmByPoint(world)[0];
     if (!vm || !EDITABLE_BY_DBLCLICK.has(vm.type)) return;
     this.selector.setSelected([vm.id]);
-    this.textService.enterEdit(vm.id);
+    this.textEdit.enterEdit(vm.id);
   };
 }

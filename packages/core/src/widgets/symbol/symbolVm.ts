@@ -4,7 +4,7 @@ import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { drawDashedRect } from '../../common/dashedStroke';
 import { CANVAS_FONT_SANS } from '../../common/font';
-import { textThemeVersion } from '../../platform/textEngine/theme';
+import { textThemeVersion } from '../../common/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import {
   createCanvasMeasurer,

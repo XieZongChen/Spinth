@@ -11,7 +11,7 @@ import {
   type IMindNodeSpec,
 } from '../../../widgets/tree/model/treeMapModel';
 import { MindMapVm } from '../../../widgets/tree/vm/treeMapVm';
-import { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import { DataProcessor } from '../../../base/dataProcessor';
 
 /** 纯数据层测试：TreeMapModel 树构建 + TreeMapVm 位置/包围盒（不依赖 BoardSDK） */
 function makeMapModel(spec: IMindNodeSpec): {

@@ -6,7 +6,7 @@ import { ratioAtPoint } from '../route/lineMath';
 import { toPoints } from '../route/linePath';
 import { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT, type LineVm } from '../lineVm';
 import { textAnchorOf } from './lineVmText';
-import { defaultLineTextColor } from '../../../platform/textEngine/theme';
+import { defaultLineTextColor } from '../../../common/theme';
 
 /**
  * 线上文字编辑协作者（自 lineService 拆出——照

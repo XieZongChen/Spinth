@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { BaseModel } from '../../base/baseModel';
 import { LineSchema, type LineData } from '../../types';
 import type { IRect } from '../../common/geometry';
-import type { DataProcessor } from '../../platform/dataEngine/dataProcessor';
+import type { DataProcessor } from '../../base/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
 

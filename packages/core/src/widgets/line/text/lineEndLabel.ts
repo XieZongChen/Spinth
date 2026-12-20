@@ -1,7 +1,7 @@
 import { Container, Text } from 'pixi.js';
 import { hexToNum } from '../../../common/color';
 import { CANVAS_FONT_SANS } from '../../../common/font';
-import { defaultLineTextColor } from '../../../platform/textEngine/theme';
+import { defaultLineTextColor } from '../../../common/theme';
 import { pathLength, pointAtRatio } from '../route/lineMath';
 import type { IPt } from '../route/lineMathTypes';
 import type { LineData } from '../../../types';

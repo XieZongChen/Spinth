@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import { LineGhostPreview } from '../../../widgets/line/hover/lineGhostPreview';
 import { resolveQuickAddSpec } from '../../../widgets/line/draw/quickAddProviders';
 

@@ -1,6 +1,6 @@
 import type * as Y from 'yjs';
 import { RECT_KEYS, createYRect, type IYRectEntry } from './yRect';
-import type { IRect } from '../../common/geometry';
+import type { IRect } from '../common/geometry';
 
 /**
  * 唯一写入口（docs/02-data-and-storage/data-engine.md）：所有方法包 Y.transact（事务 = 撤销粒度），

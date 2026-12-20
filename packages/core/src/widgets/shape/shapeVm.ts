@@ -1,7 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { RectWidgetVm, sameTypoFields } from '../base/rectWidgetVm';
 import { markRender } from '../../common/render';
-import { textThemeVersion } from '../../platform/textEngine/theme';
+import { textThemeVersion } from '../../common/theme';
 import {
   rotatePointAround,
   type IHostGeom,

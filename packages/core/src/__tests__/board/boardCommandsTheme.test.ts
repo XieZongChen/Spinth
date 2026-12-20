@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BoardCommands } from '../../board/api/boardCommands';
 import type { IBoardCommandHost } from '../../board/api/boardHost';
-import { currentTextTheme, setTextTheme } from '../../platform/textEngine/theme';
+import { currentTextTheme, setTextTheme } from '../../common/theme';
 
 describe('BoardCommands.setTheme', () => {
   afterEach(() => setTextTheme('light'));

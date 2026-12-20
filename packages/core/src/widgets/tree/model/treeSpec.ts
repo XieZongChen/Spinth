@@ -5,7 +5,7 @@
  */
 import * as Y from 'yjs';
 import type { IMindNodeSpec, ITreeNodeSpec } from '../../../types/tree';
-import type { DataProcessor } from '../../../platform/dataEngine/dataProcessor';
+import type { DataProcessor } from '../../../base/dataProcessor';
 import type { ITreeKind } from '../registry';
 import type { TreeNodeModel } from './treeNodeModel';
 import type { INavNode } from '../nav/types';

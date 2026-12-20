@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FrameLaneOverlay } from '../../../widgets/frame/frameLaneOverlay';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 
 /** 容器泳道浮层（docs/04-widgets-and-diagrams/containers-and-frames.md）：光标独占守卫、
  *  模式/可写态即时隐显、分隔线高亮指纹。指针事件经组合根 selector hook 转发，这里直测刷新与绘制。 */

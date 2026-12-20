@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../common/contrast';
 import { darkSurfaceOf, resolveThemeBorder, resolveThemeFill } from '../../common/darkSurface';
-import { setTextTheme } from '../../platform/textEngine/theme';
+import { setTextTheme } from '../../common/theme';
 import { defaultTextColorForFill, resolveShapeStyle } from '../../widgets/shape/shapeStyle';
 
 const BUILTIN_LIGHT_FILLS = [

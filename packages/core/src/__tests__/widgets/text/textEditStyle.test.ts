@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import { editStyleOf } from '../../../widgets/text/textEditStyle';
 import { STICKY_TEXT_COLOR } from '../../../widgets/sticky/stickyVm';
 import { CANVAS_FONT_HAND, CANVAS_FONT_MONO, CANVAS_FONT_SANS } from '../../../common/font';

@@ -1,11 +1,7 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
 import { RectWidgetVm } from '../base/rectWidgetVm';
 import { hexToNum } from '../../common/color';
-import {
-  currentTextTheme,
-  defaultTextColor,
-  textThemeVersion,
-} from '../../platform/textEngine/theme';
+import { currentTextTheme, defaultTextColor, textThemeVersion } from '../../common/theme';
 import type { IRect } from '../../common/geometry';
 import type { ActivationData, ResizeDir } from '../../types';
 import {

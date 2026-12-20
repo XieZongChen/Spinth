@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Graphics } from 'pixi.js';
 import { anchorOf } from '../../../widgets/line/route/lineMath';
-import { setTextTheme } from '../../../platform/textEngine/theme';
+import { setTextTheme } from '../../../common/theme';
 import { ShapeVm } from '../../../widgets/shape/shapeVm';
 
 /** ShapeVm 渲染行为（docs/03-render-and-interaction/text-and-editing.md 编辑态 / docs/03-render-and-interaction/performance.md 快速路径 / docs/03-render-and-interaction/selection-and-transform.md 旋转） */

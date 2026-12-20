@@ -1,7 +1,7 @@
 import { Disposable } from '../../../base/disposable';
 import { markRender } from '../../../common/render';
 import { clampSingleLineLabel } from '../../../platform/textEngine/labelText';
-import { defaultLineTextColor } from '../../../platform/textEngine/theme';
+import { defaultLineTextColor } from '../../../common/theme';
 import type {
   IDataEngineService,
   IEditingService,
