@@ -1,89 +1,127 @@
+<div align="center">
+
 # Spinth
 
-**Local-first whiteboard, mind map and diagram editor. Everything stays in your browser.**
+**Local-first infinite canvas for whiteboards, mind maps, and technical diagrams.**  
+No accounts, no servers, no telemetry — everything stays in your browser.
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![Demo](https://img.shields.io/badge/demo-live-8f7dff)](https://xiezongchen.github.io/Spinth/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-live-8f7dff)](https://xiezongchen.github.io/Spinth/)
 
-Spinth is an infinite canvas for shapes, text, sticky notes, images, freehand drawing,
-connectors and mind maps. Documents, undo history and image assets live in the browser
-(IndexedDB): there is no account, no server and no telemetry.
+**[Try Spinth in your browser →](https://xiezongchen.github.io/Spinth/)**
 
-**[Open the live demo →](https://xiezongchen.github.io/Spinth/)**
+<br />
 
-## Features
+![Spinth Preview](./packages/app/public/og-image.png)
 
-- Infinite canvas with 20 shape types, text, sticky notes, images, freehand pen, segmented eraser and smart connectors
-- Seven built-in diagram families: flowcharts, mind maps & org charts (with collapse & tree re-parenting), network topology symbols, containers/swimlanes, UML sequence diagrams, UML class & ER diagrams, and BPMN 2.0 core subset (with optional validation)
-- Multi-select, grouping, align / distribute, grid snapping, magnetic guides & equal-spacing chains
-- Rich text editing with lazy-loaded TipTap kernel, per-selection typography overrides and inline marks
-- Undo / redo backed by a Yjs document plus IndexedDB, surviving page reloads
-- Content-addressed local asset store with shared GPU texture keep-alive: images are deduplicated, documents keep short refs
-- Project files & Mermaid interop: export/import portable `.spinth.zip` archives, plus offline bidirectional Mermaid import/export (`flowchart`, `sequenceDiagram`, `mindmap`, `classDiagram`, `erDiagram`) with auto-layout and semantic styling
-- Local boards drawer (`BoardsDrawer`), 6 built-in diagram templates, collapsible 2D minimap, style brush and 2x PNG export
-- Light and dark themes, WCAG AA contrast, keyboard navigation & 200% zoom layout
-- Multi-tab safety: a single writer owns the document, other tabs follow read-only with automatic promotion
+</div>
 
-## Quick start
+---
+
+## Why Spinth?
+
+- **100% Local-First & Private** — Open and draw immediately. Documents, undo history, and image assets are stored locally in IndexedDB and survive refreshes offline.
+- **7 Built-in Diagram Families** — Go beyond basic sticky notes with native support for flowcharts, mind maps, org charts, network diagrams, swimlanes, UML, and BPMN.
+- **Offline Mermaid Import & Export** — Paste Mermaid code (`flowchart`, `sequenceDiagram`, `mindmap`, `classDiagram`, `erDiagram`) to auto-layout and style it with Spinth's semantic palette, or export any board/selection back to clean Mermaid text.
+- **Fast Canvas & Keyboard-First UX** — Powered by PIXI 8 WebGL, magnetic smart guides, orthogonal obstacle-avoiding connectors, rich text editing, style brush, collapsible minimap, and light/dark themes.
+
+---
+
+## What You Can Draw
+
+| Diagram Type                | What It's Good For                | Highlights                                                                                           |
+| :-------------------------- | :-------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| **Freehand Whiteboard**     | Brainstorming, notes, wireframes  | 20 shapes, rich text, sticky notes, images, pen, segmented eraser                                    |
+| **Flowcharts**              | Business & system workflows       | ISO 5807 shapes, obstacle-avoiding connectors, self-loops, grid snap, quick-add                      |
+| **Mind Maps & Org Charts**  | Idea trees, team hierarchies      | Tab/Enter keyboard editing, drag re-parenting, subtree collapse, horizontal/vertical layouts         |
+| **Network & Architecture**  | System topology, cloud diagrams   | Built-in vector symbol library, per-instance tinting, region frames                                  |
+| **Containers & Swimlanes**  | Cross-team processes, grouping    | Multi-lane rows/columns with draggable dividers, cascade move/copy/delete                            |
+| **UML Sequence Diagrams**   | API calls, service interactions   | Lifelines (`box`/`actor`), activation bars, sync/async/return messages, `alt`/`opt`/`loop` fragments |
+| **UML Class & ER Diagrams** | Domain modeling, database schemas | Multi-section class/entity cards, PK/FK badges, full UML & crow's-foot arrows, multiplicities        |
+| **BPMN 2.0 Core**           | Formal business processes         | Events, gateways, task badges, multi-lane pools, smart flow typing, optional static validation       |
+
+Need a head start? Open a blank board to pick from **6 one-click diagram templates**, or switch between local boards anytime in the **Boards Drawer**.
+
+---
+
+## Import & Export
+
+| Format                              | Direction       | Use Case                                                                                       |
+| :---------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------- |
+| **Mermaid (`.mmd` / `.md`)**        | Import & Export | Convert between Mermaid text and styled native Spinth diagrams (5 diagram types, 100% offline) |
+| **Project Archive (`.spinth.zip`)** | Import & Export | Portable full-fidelity backup including document state and embedded image assets               |
+| **PNG (2x Retina)**                 | Export          | High-DPI export of the full canvas or current selection for docs and slides                    |
+
+---
+
+## Privacy & Local Storage
+
+- **Zero tracking**: No accounts, no sign-up, no analytics, no third-party scripts.
+- **Offline by default**: Data only leaves your machine when you explicitly export (`.spinth.zip`, PNG, or Mermaid).
+- **Multi-tab safe**: One active writer tab owns a board at a time; other tabs open read-only and automatically take over if the writer closes.
+- **Backup tip**: Clearing browser site data deletes local boards — export `.spinth.zip` for long-term backups.
+
+---
+
+## Run Locally
+
+Requires **Node >= 24** and **pnpm 11.28.5**.
 
 ```bash
-pnpm install      # Node >= 24, pnpm 11.28.5
-pnpm dev          # http://localhost:5173
-pnpm build        # production build
-pnpm test         # unit tests
-pnpm test:e2e     # Playwright end-to-end suites
-pnpm verify       # hygiene + lint + format + typecheck + licenses + unit + build
+pnpm install        # install dependencies & git hooks
+pnpm dev            # start dev server at http://localhost:5173
+pnpm build          # production build + bundle budget check
+pnpm test           # unit tests (vitest)
+pnpm test:e2e       # Playwright end-to-end tests
+pnpm verify         # full quality gate (hygiene, lint, format, typecheck, tests, build)
 ```
+
+---
 
 ## Architecture
 
-| Package          | Role                                                   |
-| ---------------- | ------------------------------------------------------ |
-| `packages/core`  | `@spinth/core` — framework-agnostic SDK (PIXI 8 + Yjs) |
-| `packages/react` | `@spinth/react` — read-only zustand mirror plus DOM UI |
-| `packages/app`   | `@spinth/app` — Vite application shell                 |
+Spinth is organized as a strict unidirectional monorepo (`app → react → core`):
 
-Three invariants keep the data path honest:
+```mermaid
+flowchart LR
+  App["@spinth/app<br/>Vite Shell · Modals · Themes"] --> React["@spinth/react<br/>Zustand Mirror · DOM UI"]
+  React --> Core["@spinth/core<br/>BoardPublicApi · Services"]
+  Core --> Yjs[("Yjs + IndexedDB<br/>Single Source of Truth")]
+  Yjs --> Pixi["PIXI 8 Canvas<br/>Reactive Renderer"]
+```
 
-1. Every write goes through Yjs; rendering only subscribes to Yjs.
-2. `core` never imports a UI framework, `react` never touches PIXI or Yjs directly,
-   `app` consumes `react` only.
-3. No server, account or remote sync sits on the startup path — the offline
-   single-device experience is the product, not a fallback.
+| Package          | Role                                                                                                         |
+| :--------------- | :----------------------------------------------------------------------------------------------------------- |
+| `packages/core`  | `@spinth/core` — Framework-agnostic SDK (PIXI 8 rendering, Yjs data engine, widgets, offline Mermaid engine) |
+| `packages/react` | `@spinth/react` — Read-only Zustand store mirror, command bridge, accessible DOM chrome                      |
+| `packages/app`   | `@spinth/app` — Vite + React 19 application shell, theme tokens, boards drawer, import/export modals         |
 
-Implementation notes and specifications live in [`docs/`](./docs/README.md).
+**Three core invariants:**
 
-## Browser support
+1. **All writes go through Yjs; all rendering subscribes to Yjs.**
+2. **Strict layer isolation:** `core` has no UI framework dependency; `react` never touches PIXI or Yjs; `app` only consumes `react`.
+3. **Offline-first by design:** No server or remote sync sits on the startup path.
 
-Spinth needs IndexedDB and WebGL support on desktop browsers.
-Chromium is the automated baseline: every end-to-end and visual test runs there.
-Firefox and Safari are expected to work but are not covered by CI yet.
+For deep engineering design docs, see [`docs/README.md`](./docs/README.md).
 
-## Privacy
+---
 
-- No account, no sign-up, no analytics, no third-party scripts.
-- Documents, undo history and images stay in the browser's local storage.
-- Nothing is uploaded; data only leaves the machine when you explicitly export (`.spinth.zip`, PNG, or Mermaid).
-- Clearing site data deletes your boards — export first if you need a backup.
+## Browser Support & Deployment
 
-## Deployment
-
-Static hosting is enough. For a sub-path deployment such as GitHub Pages, inject the base
-path at build time and verify the artifact:
+- **Browsers**: Desktop browsers with IndexedDB and WebGL support. Chromium is the automated CI & visual baseline; Firefox and Safari are expected to work.
+- **Static Deployment**: Any static host works. For sub-path deployments (e.g. GitHub Pages):
 
 ```bash
 SPINTH_BASE=/Spinth/ pnpm build
 node scripts/check-pages-build.mjs packages/app/dist /Spinth/
 ```
 
-## Contributing
+---
 
-Issues and pull requests are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md)
-first: the repository is gated by `pnpm verify`, and commits are expected to carry a
-Developer Certificate of Origin sign-off (`git commit -s`).
+## Contributing & License
 
-## License
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a PR (`pnpm verify` must pass, and commits require DCO sign-off via `git commit -s`).
 
-[MIT](./LICENSE). Third-party licenses are listed in
-[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+Licensed under [MIT](./LICENSE). Third-party licenses are listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
