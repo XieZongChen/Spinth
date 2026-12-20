@@ -1,6 +1,7 @@
 import { Graphics, type Container } from 'pixi.js';
 import type { IPoint, IRect } from '../../common/geometry';
 import { markRender } from '../../common/render';
+import { drawDashedLine, drawDashedRect } from '../../common/dashedStroke';
 import { SELECTION_COLOR, SELECTION_RADIUS } from '../../common/selectionStyle';
 import { rotatePointAround, rotatedRectCorners } from '../rectEditor/rotateMath';
 
@@ -13,11 +14,13 @@ export type HoverGeometry =
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; rotation?: number }
   | { kind: 'path'; points: readonly IPoint[] };
 
-/** 悬停轮廓视觉：1.5px 屏幕恒定、78% 透明强调蓝、零内部填充（不污染调色） */
+/** 悬停轮廓视觉：1.5px 屏幕恒定、78% 透明强调蓝（锁定件切中性灰虚线）、零内部填充 */
 const HOVER_LINE_ALPHA = 0.78;
 const HOVER_LINE_WIDTH = 1.5;
 const HOVER_PATH_WIDTH = 2.5;
 const HOVER_PATH_ALPHA = 0.45;
+const LOCKED_HOVER_COLOR = 0x64748b;
+const LOCKED_DASH_PX = 6;
 const ELLIPSE_SAMPLES = 32;
 
 /**
@@ -42,13 +45,13 @@ export class HoverVm {
     return this.graphics.visible;
   }
 
-  show(geometry: HoverGeometry): void {
+  show(geometry: HoverGeometry, locked = false): void {
     const scale = this.getScale() || 1;
-    const key = `${geometryKey(geometry)}|${scale}`;
+    const key = `${geometryKey(geometry)}|${scale}|${locked ? 1 : 0}`;
     if (this.key === key) return;
     this.key = key;
     this.graphics.visible = true;
-    this.draw(geometry, scale);
+    this.draw(geometry, scale, locked);
   }
 
   hide(): void {
@@ -63,8 +66,13 @@ export class HoverVm {
     this.graphics.destroy();
   }
 
-  private draw(geometry: HoverGeometry, scale: number): void {
+  private draw(geometry: HoverGeometry, scale: number, locked: boolean): void {
     this.graphics.clear();
+    if (locked) {
+      this.drawLocked(geometry, scale);
+      markRender();
+      return;
+    }
     const stroke = {
       width: HOVER_LINE_WIDTH / scale,
       color: SELECTION_COLOR,
@@ -117,6 +125,65 @@ export class HoverVm {
       this.graphics.poly(corners.flatMap((p) => [p.x, p.y])).stroke(stroke);
     }
     markRender();
+  }
+
+  /** 锁定件悬停轮廓：中性灰屏幕恒定虚线，未选中悬停即传达「已锁定」状态 */
+  private drawLocked(geometry: HoverGeometry, scale: number): void {
+    const dash = LOCKED_DASH_PX / scale;
+    const isPath = geometry.kind === 'path';
+    this.graphics.setStrokeStyle({
+      width: (isPath ? HOVER_PATH_WIDTH : HOVER_LINE_WIDTH) / scale,
+      color: LOCKED_HOVER_COLOR,
+      alpha: isPath ? HOVER_PATH_ALPHA : HOVER_LINE_ALPHA,
+    });
+    if (geometry.kind === 'rect') {
+      if (geometry.rotation === 0) {
+        drawDashedRect(this.graphics, geometry.rect, dash);
+      } else {
+        drawDashedPoly(
+          this.graphics,
+          rotatedRectCorners(geometry.rect, geometry.rotation),
+          dash,
+          true,
+        );
+      }
+    } else if (geometry.kind === 'poly') {
+      drawDashedPoly(this.graphics, geometry.points, dash, true);
+    } else if (geometry.kind === 'path') {
+      drawDashedPoly(this.graphics, geometry.points, dash, false);
+    } else {
+      const rot = geometry.rotation ?? 0;
+      const c = { x: geometry.cx, y: geometry.cy };
+      for (let i = 0; i < ELLIPSE_SAMPLES; i += 2) {
+        const a1 = (i / ELLIPSE_SAMPLES) * Math.PI * 2;
+        const a2 = ((i + 1) / ELLIPSE_SAMPLES) * Math.PI * 2;
+        const p1 = rotatePointAround(
+          { x: c.x + Math.cos(a1) * geometry.rx, y: c.y + Math.sin(a1) * geometry.ry },
+          c,
+          rot,
+        );
+        const p2 = rotatePointAround(
+          { x: c.x + Math.cos(a2) * geometry.rx, y: c.y + Math.sin(a2) * geometry.ry },
+          c,
+          rot,
+        );
+        this.graphics.moveTo(p1.x, p1.y).lineTo(p2.x, p2.y).stroke();
+      }
+    }
+  }
+}
+
+function drawDashedPoly(
+  g: Graphics,
+  points: readonly IPoint[],
+  dash: number,
+  closed: boolean,
+): void {
+  const count = closed ? points.length : points.length - 1;
+  for (let i = 0; i < count; i++) {
+    const a = points[i]!;
+    const b = points[(i + 1) % points.length]!;
+    drawDashedLine(g, a.x, a.y, b.x, b.y, dash);
   }
 }
 

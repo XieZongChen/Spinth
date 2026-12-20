@@ -31,6 +31,7 @@ interface IState {
   pending: boolean;
   panning: boolean;
   busy: boolean;
+  locked: boolean;
 }
 
 function makeHarness() {
@@ -48,6 +49,7 @@ function makeHarness() {
     pending: false,
     panning: false,
     busy: false,
+    locked: false,
   };
   const rect = { x: 10, y: 20, width: 100, height: 50 };
   let outline: Array<{ x: number; y: number }> | null = null;
@@ -102,6 +104,7 @@ function makeHarness() {
     },
     isViewportPanning: () => state.panning,
     isInteractionBusy: () => state.busy,
+    isLocked: () => state.locked,
   };
   const controller = new HoverController(host as never);
   controller.initialize();
@@ -599,5 +602,26 @@ describe('图元 VM getHoverGeometry：Shape 与容器类', () => {
       rotation: 0,
       radius: 0,
     });
+  });
+
+  it('锁定元素悬停：绘制中性灰虚线轮廓，与未锁蓝框区分', () => {
+    const setStrokeStyle = vi.spyOn(Graphics.prototype, 'setStrokeStyle');
+    const roundRect = vi.spyOn(Graphics.prototype, 'roundRect');
+    const h = makeHarness();
+    h.state.locked = true;
+
+    h.move();
+    expect(h.controller.hoveredId).toBe('w1');
+    expect(setStrokeStyle).toHaveBeenCalledWith({
+      width: 1.5,
+      color: 0x64748b,
+      alpha: 0.78,
+    });
+    expect(roundRect).not.toHaveBeenCalled();
+
+    h.state.locked = false;
+    h.move();
+    expect(roundRect).toHaveBeenCalledTimes(1);
+    h.controller.dispose();
   });
 });

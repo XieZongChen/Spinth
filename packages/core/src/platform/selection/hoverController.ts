@@ -31,6 +31,8 @@ export interface IHoverHost {
   isViewportPanning: () => boolean;
   /** 缩放手势等非拖拽交互进行中（可选探针；未注入时行为不变） */
   isInteractionBusy?: () => boolean;
+  /** 锁定态判定（锁定件悬停使用中性灰虚线轮廓，与未锁蓝框区分） */
+  isLocked?: (id: string) => boolean;
 }
 
 /**
@@ -97,7 +99,7 @@ export class HoverController extends Disposable {
       return;
     }
     this.currentId = top.id;
-    vm.show(this.geometryOf(top, this.lastWorld));
+    vm.show(this.geometryOf(top, this.lastWorld), this.host.isLocked?.(top.id) ?? false);
   }
 
   private geometryOf(top: IHoverGeometryTarget, world: IPoint): HoverGeometry {
