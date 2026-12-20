@@ -41,22 +41,22 @@ PIXI 舞台                         diff → render() → markRender()
 
 ## 3. 三层分包与依赖边界
 
-| 包              | 职责                                                          | 禁止依赖（ESLint `no-restricted-imports` 强制）     |
-| --------------- | ------------------------------------------------------------- | --------------------------------------------------- |
-| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务 | `react` / `react-dom` / `zustand` / `@spinth/react` |
-| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）   | `pixi.js` / `yjs` / `y-*`                           |
-| `@spinth/app`   | Vite + React 应用壳（主题令牌、顶栏、项目菜单、存储面板）     | `pixi.js` / `yjs` / `@spinth/core`                  |
+| 包              | 职责                                                                          | 禁止依赖（ESLint `no-restricted-imports` 强制）     |
+| --------------- | ----------------------------------------------------------------------------- | --------------------------------------------------- |
+| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务                 | `react` / `react-dom` / `zustand` / `@spinth/react` |
+| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）                   | `pixi.js` / `yjs` / `y-*`                           |
+| `@spinth/app`   | Vite + React 应用壳（主题令牌、四角悬浮岛、项目菜单、存储面板、Mermaid 弹窗） | `pixi.js` / `yjs` / `@spinth/core`                  |
 
 依赖方向严格单向：`app → react → core`。
 
 ## 4. 组合根与模块分层（`@spinth/core`）
 
-`BoardSDK` 内部按组合根与职责模块拆分为单职责文件（均位于 `packages/core/src/board/` 及根入口）：
+`BoardSDK` 内部按组合根与职责模块拆分为单职责文件（分布于 `packages/core/src/board/{api,assembly,dev,templates}/` 及 `packages/core/src/` 根入口）：
 
-- **宿主窄契约（`boardHost.ts`）**：定义 `IBoardServices` 及按用途 `Pick` 的窄子集（`IBoardCommandHost`、`IBoardStreamHost`、`IBoardQueryHost`、`IActionBarHost`、`IBoardTeardownHost`、`IBoardDebugHost`），消除 `any` 传递并避免循环依赖。
-- **装配与销毁（`boardComposition.ts`、`boardAssembly*.ts`、`boardTeardown.ts`）**：通过 `ServiceRegistry` 显式构造注入，禁止全局单例与装饰器 DI。销毁顺序为语义契约：先退出编辑会话，再注销视图/服务，纹理缓存晚于 `vmEngine`，`assetStore` 最后关闭。
-- **输出流与查询（`boardStreams.ts`、`boardQueries.ts`、`boardActionBar.ts`）**：`BoardOutputs` 统一管理对外 rxjs 输出流及组装前兜底；`buildActionBarSchema` 产出纯数据 schema；查询方法全部纯函数化。
-- **命令拆分（`boardCommands.ts`、`alignCommands.ts`、`exportCommand.ts`、`styleCommands.ts`、`boardProject.ts`）**：几何对齐/微移、PNG 导出、选中样式分发与项目文件门面各自独立。
+- **宿主窄契约（`board/api/boardHost.ts`）**：定义 `IBoardServices` 及按用途 `Pick` 的窄子集（`IBoardCommandHost`、`IBoardStreamHost`、`IBoardQueryHost`、`IActionBarHost`、`IBoardTeardownHost`、`IBoardProjectHost`、`IBoardMermaidHost`、`IBoardDebugHost`），消除 `any` 传递并避免循环依赖。
+- **装配与销毁（`board/assembly/boardComposition.ts`、`boardAssembly*.ts`、`boardTeardown.ts`）**：通过 `ServiceRegistry` 显式构造注入，禁止全局单例与装饰器 DI。销毁顺序为语义契约：先退出编辑会话，再注销视图/服务，纹理缓存晚于 `vmEngine`，`assetStore` 最后关闭。
+- **输出流、查询与门面（`board/api/boardStreams.ts`、`boardQueries.ts`、`boardActionBar.ts`、`boardProject.ts`、`boardMermaid.ts`、`boardPublicApi.ts`）**：`BoardOutputs` 统一管理对外 rxjs 输出流及组装前兜底；`buildActionBarSchema` 产出纯数据 schema；查询方法全部纯函数化；`boardMermaid.ts` 按需动态加载 `mermaid/` 子域。
+- **命令拆分（`board/api/boardCommands.ts` 与根下 `alignCommands.ts`、`exportCommand.ts`、`styleCommands.ts`）**：几何对齐/微移、PNG 导出、选中样式分发各自独立。
 - **单源运行时注册表（`widgetRuntime.ts`）**：合并 widget 的 token 与 Model/Vm 工厂，类型层 `types/` 不反向 import `widgets/`。
 
 ## 5. 运行时公共面与调试边界
@@ -75,7 +75,7 @@ PIXI 舞台                         diff → render() → markRender()
 ```
 
 - `@spinth/core` 包入口只导出 `createBoard(): BoardPublicApi`，不导出内部 `BoardSDK` 类。
-- `BoardPublicApi` 由 `BOARD_PUBLIC_MEMBERS` allowlist 经 `Readonly<Pick<BoardSDK, BoardPublicMember>>` 生成，并带编译期分类锁：在 `BoardSDK` 上新增任意成员但未归类到 public 或 internal 时 `typecheck` 立即报错，防止静默扩大公共面。
+- `BoardPublicApi` 由 `BOARD_PUBLIC_MEMBERS` allowlist（当前 85 项：2 生命周期 + 22 流 + 8 查询 + 53 命令）经 `Readonly<Pick<BoardPublicSource, BoardPublicMember>>` 生成，并带编译期分类锁：在 `BoardSDK` 上新增任意成员但未归类到 public 或 internal 时 `typecheck` 立即报错，防止静默扩大公共面。
 - 运行时 `projectBoardPublicApi` 使用 `Object.defineProperty` + `Object.freeze` 构造普通对象投影（不使用 `Proxy`）：方法首次读取时 `bind` 并缓存函数身份，流与查询 getter 每次实时委托内部实例。内部服务字段在投影上不可枚举、不可读、不可调用。
 - 内部实例通过 `WeakMap` 注册表（`boardRuntime.ts`）维护，不在投影对象上挂载隐藏属性，实例回收后自动释放。
 
@@ -88,12 +88,13 @@ PIXI 舞台                         diff → render() → markRender()
 
 ## 6. 核心概念索引
 
-| 概念                  | 职责与含义                                                 | 规格文档                                                                              |
-| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Y.Doc / DataProcessor | 单一数据源、统一写入口、事务即撤销单位                     | [data-engine.md](../02-data-and-storage/data-engine.md)                               |
-| 资产引用              | `spinth-asset:<sha256>` 内容寻址存储与纹理保活             | [assets.md](../02-data-and-storage/assets.md)                                         |
-| 多标签与只读          | Web Locks 单写者、只读跟随与呈现/语义双门禁                | [multi-tab-and-readonly.md](../02-data-and-storage/multi-tab-and-readonly.md)         |
-| 按需渲染与视口        | `renderId` 脏计数、PIXI 8 分层、空间索引与 culling         | [render-engine.md](../03-render-and-interaction/render-engine.md)                     |
-| 交互几何与渲染同步    | 拖拽/缩放预览落库 per-type 契约与六条同步原则              | [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md) |
-| 三态文本与编辑会话    | PIXI 纹理 / DOM 双内核（TipTap + plain）与 descriptor 协议 | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)               |
-| 控件三件套与注册表    | Model / Vm / Service、能力位与七类图专题设计               | [widget-system.md](../04-widgets-and-diagrams/widget-system.md)                       |
+| 概念                  | 职责与含义                                                 | 规格文档                                                                                                                   |
+| --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Y.Doc / DataProcessor | 单一数据源、统一写入口、事务即撤销单位                     | [data-engine.md](../02-data-and-storage/data-engine.md)                                                                    |
+| 资产引用              | `spinth-asset:<sha256>` 内容寻址存储与纹理保活             | [assets.md](../02-data-and-storage/assets.md)                                                                              |
+| 项目文件与 Mermaid    | `.spinth.zip` 离线归档与五类 Mermaid 图种双向导入导出      | [project-file.md](../02-data-and-storage/project-file.md)、[mermaid-interop.md](../02-data-and-storage/mermaid-interop.md) |
+| 多标签与只读          | Web Locks 单写者、只读跟随与呈现/语义双门禁                | [multi-tab-and-readonly.md](../02-data-and-storage/multi-tab-and-readonly.md)                                              |
+| 按需渲染与视口        | `renderId` 脏计数、PIXI 8 分层、空间索引与 culling         | [render-engine.md](../03-render-and-interaction/render-engine.md)                                                          |
+| 交互几何与渲染同步    | 拖拽/缩放预览落库 per-type 契约与六条同步原则              | [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)                                      |
+| 三态文本与编辑会话    | PIXI 纹理 / DOM 双内核（TipTap + plain）与 descriptor 协议 | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)                                                    |
+| 控件三件套与注册表    | Model / Vm / Service、能力位与七类图专题设计               | [widget-system.md](../04-widgets-and-diagrams/widget-system.md)                                                            |

@@ -1,6 +1,6 @@
 # Spinth
 
-**Local-first whiteboard and mind map editor. Everything stays in your browser.**
+**Local-first whiteboard, mind map and diagram editor. Everything stays in your browser.**
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
@@ -20,7 +20,8 @@ connectors and mind maps. Documents, undo history and image assets live in the b
 - Rich text editing with lazy-loaded TipTap kernel, per-selection typography overrides and inline marks
 - Undo / redo backed by a Yjs document plus IndexedDB, surviving page reloads
 - Content-addressed local asset store with shared GPU texture keep-alive: images are deduplicated, documents keep short refs
-- Project files: export and import a portable `.spinth.zip`
+- Project files & Mermaid interop: export/import portable `.spinth.zip` archives, plus offline bidirectional Mermaid import/export (`flowchart`, `sequenceDiagram`, `mindmap`, `classDiagram`, `erDiagram`) with auto-layout and semantic styling
+- Local boards drawer (`BoardsDrawer`), 6 built-in diagram templates, collapsible 2D minimap, style brush and 2x PNG export
 - Light and dark themes, WCAG AA contrast, keyboard navigation & 200% zoom layout
 - Multi-tab safety: a single writer owns the document, other tabs follow read-only with automatic promotion
 
@@ -63,7 +64,7 @@ Firefox and Safari are expected to work but are not covered by CI yet.
 
 - No account, no sign-up, no analytics, no third-party scripts.
 - Documents, undo history and images stay in the browser's local storage.
-- Nothing is uploaded; exporting a `.spinth.zip` is the only way data leaves the machine.
+- Nothing is uploaded; data only leaves the machine when you explicitly export (`.spinth.zip`, PNG, or Mermaid).
 - Clearing site data deletes your boards — export first if you need a backup.
 
 ## Deployment
