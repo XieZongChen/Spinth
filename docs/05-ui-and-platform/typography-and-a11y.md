@@ -13,7 +13,7 @@
 画布世界文字与 UI 铬件属于两套独立单位系统，**铬件内部字号严格统一为 `rem`**，禁止使用 `px`、`em`、`vw` 或 `clamp()`：
 
 - **根字号锚点**：`packages/app/src/index.css` 显式声明 `html { font-size: 100% }`，尊重用户浏览器默认字号设置（禁止写死像素或 `62.5%`）。
-- **令牌与刻度**（按 `px / 16` 精确换算，1x 下与原设计逐像素一致）：
+- **令牌与刻度**（按 `px / 16` 换算，默认 16px 根字号下对应 10/11/13/15px）：
   - Tailwind 默认刻度：`text-xs`（`0.75rem`，带行高）、`text-sm`（`0.875rem`，带行高）；
   - 自定义只给字号令牌（不覆写行高，继承根 `1.5`）：`text-3xs`（`0.625rem` / 10px）、`text-2xs`（`0.6875rem` / 11px）、`text-md`（`0.8125rem` / 13px）、`text-brand`（`0.9375rem` / 15px 悬浮岛字标）；需要继承根行高的 12px 场景写 `text-[0.75rem]`。
 - **弹性容器配套**：文字撑高的容器不写死 `px` 高度（菜单行使用 `min-h-[2.125rem]`、右键菜单宽 `13.5rem + max-w-[calc(100vw-1rem)]`、Tooltip `w-max` + 视口上限折行）；依赖面板尺寸的浮层采用实测重定位。
@@ -32,7 +32,7 @@
 - **真机计算样式护栏**：`e2e/a11y.spec.ts` 从浏览器实时 `getComputedStyle` 提取双主题 22 组令牌配对与激活元素对比度断言，测试内不硬编码色值。
 - **玻璃面合成对比度**：半透明 `surface-glass` 先按 source-over 合成到真实底色（`surface-glass` over `canvas`；`surface-glass-hover` over `surface-glass` over `canvas`）再计算。`text-1 / text-2 / text-3 / danger-ink` 在浅/深两主题的 glass 与 hover 四个面上均 `>= 4.5:1`；实测浅色 16.57/6.40/5.47/6.50 与 14.74/5.69/4.86/5.78，深色 13.18/6.39/5.67/5.30 与 11.37/5.51/4.89/4.57。
 - **玻璃面上的色块**：前后景色块描边用 `border-ink/15`；激活色块底 `bg-accent-soft`，选中环 `ring-2 ring-accent` 不叠加 `ring-offset`，避免半透明玻璃上露出不透明底色。
-- **动效降级**：`prefers-reduced-motion: reduce` 下 `.pop-fade-in` / `.backdrop-in` / `.modal-in` / `.drawer-in` 全部 `animation: none`，入场即时呈现；`active:scale-95` 仅作用于按下态，不改变闲置几何。
+- **动效降级**：`prefers-reduced-motion: reduce` 下全部 7 个入场与脉冲动画类（`.pop-fade-in` / `.backdrop-in` / `.modal-in` / `.drawer-in` / `.dock-in` / `.flyout-in` / `.spark-pulse`）统一置 `animation: none`，入场即时呈现；`active:scale-95` 仅作用于按下态，不改变闲置几何。
 - **通透度护栏**：`a11y.spec.ts` 断言玻璃面 `backdrop-filter` 含 `blur(`/`saturate(` 且 blur 半径 `>= 20px`，浅色背景 alpha 0.74–0.84、深色 0.76–0.86；CSSOM 分别校验 `prefers-reduced-transparency` 与 `@supports ... backdrop-filter` 降级规则存在，不合并为单一布尔。
 
 ## 4. 键盘导航协议、焦点管理与屏读语义
@@ -49,7 +49,7 @@
 
 ### 4.2 右键与编辑焦点保护
 
-- 模态对话框（`ShortcutHelpModal` / `BoardsDrawer`）统一经 `useFocusTrap(containerRef, active)` 约束 Tab 与 Shift+Tab 在可聚焦项首尾环绕，焦点在容器外时拉回对应首/末项，无可用项阻止默认行为，`active=false` 即解除；过滤 disabled / `aria-hidden` / hidden 且不依赖 `offsetParent`；
+- 模态对话框（`ShortcutHelpModal` / `BoardsDrawer` / `MermaidImportModal` / `MermaidExportModal`）统一经 `useFocusTrap(containerRef, active)` 约束 Tab 与 Shift+Tab 在可聚焦项首尾环绕，焦点在容器外时拉回对应首/末项，无可用项阻止默认行为，`active=false` 即解除；过滤 disabled / `aria-hidden` / hidden 且不依赖 `offsetParent`；
 - 视口指针分发层过滤非主键（`e.button != null && e.button !== 0`），防止右键已选中图元同时触发内联编辑器抢走菜单焦点；`ContextMenuService` 打开菜单前先关闭活动编辑会话；
 - 焦点归还记录排除菜单自身内部元素，防 StrictMode 双挂载污染回焦目标；
 - 模态抽屉（我的画布）Escape 先取消行内重命名再关闭，遮罩点击关闭归还焦点到左上岛触发钮。
@@ -59,7 +59,7 @@
 - **画布宿主**：`#stage-container` 声明 `role="application"`、中文可访问名称与快捷键帮助描述，内部 WebGL `<canvas>` 标记 `aria-hidden="true"`；
 - **状态播报（`Announcer`）**：唯一 `role="status"` `aria-live="polite"` 区域，200ms 防抖差分播报（工具切换优先级高于选区清空，避免换工具清选时播报噪音）；
 - **错误态（`ErrorState`）**：唯一 `role="alert"`，挂载自动聚焦标题，错误信息支持任意换行与滚动。
-- **悬浮岛 Tab 序**：左上岛标题/项目菜单、右上岛存储/主题共 4 个按钮，第 5 次 Tab 到达 `#stage-container`，下一次 Tab 进入工具坞单停靠；左下历史岛与右下缩放岛在工具坞之后。`ProjectMenu`、存储面板、缩放预设菜单与快捷键弹窗均挂 `data-spinth-ui-modal`，Escape 独占关闭并回焦触发钮。
+- **悬浮岛 Tab 序**：左上岛标题 / 我的画布 / 项目菜单、右上岛存储 / 主题共 5 个按钮，第 6 次 Tab 到达 `#stage-container`，下一次 Tab 进入工具坞单停靠；左下历史岛与右下缩放岛在工具坞之后。`ProjectMenu`、存储面板、缩放预设菜单、`BoardsDrawer`、`ShortcutHelpModal`、`MermaidImportModal` 与 `MermaidExportModal` 均挂 `data-spinth-ui-modal`，Escape 独占关闭并回焦触发钮。
 
 ## 5. 已知可访问性挂账
 
