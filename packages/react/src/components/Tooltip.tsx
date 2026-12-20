@@ -112,16 +112,16 @@ export function Tooltip({
             ref={tipRef}
             role="tooltip"
             data-spinth-tooltip=""
-            className="pop-fade-in pointer-events-none fixed z-[60] flex w-max max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-md bg-ink px-2 py-1 text-2xs font-medium text-surface shadow-dock"
+            className="pop-fade-in pointer-events-none fixed z-[60] flex w-max max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-md bg-ink px-2 py-1.5 text-2xs font-medium leading-none text-surface shadow-dock"
             style={{
               top: pos?.top ?? 8,
               left: pos?.left ?? -9999,
               visibility: pos ? 'visible' : 'hidden',
             }}
           >
-            <span>{label}</span>
+            <span className="inline-flex items-center">{label}</span>
             {shortcut && (
-              <kbd className="rounded border border-surface/25 bg-surface/15 px-1 py-0.5 font-ui text-3xs font-bold leading-none text-surface/90">
+              <kbd className="inline-flex items-center rounded border border-surface/25 bg-surface/15 px-1 py-0.5 font-ui text-3xs font-bold leading-none text-surface/90">
                 {shortcut}
               </kbd>
             )}
