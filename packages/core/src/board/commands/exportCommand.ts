@@ -1,7 +1,6 @@
 /**
- * PNG 导出命令（docs/01-architecture/overview.md Step 4）——exportPNG 自 boardCommands.ts
+ * PNG 导出命令（docs/01-architecture/overview.md）：
  * 纹理上限钳制 / culling 挂起 / finally 恢复顺序是语义。
- * canvasTokenColor 随迁收口为单源（此前 app.ts 侧副本已随迁消失）。
  */
 import { Rectangle } from 'pixi.js';
 import type { IBoardCommandHost } from '../api/boardHost';

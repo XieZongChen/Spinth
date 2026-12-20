@@ -1,5 +1,5 @@
 /** 本地画布注册表（docs/02-data-and-storage/data-engine.md）：localStorage 元数据 +
- *  IndexedDB 对账；标题继续镜像 Batch 4 的 spinth:title:<docId> 键。 */
+ *  IndexedDB 对账；标题同步镜像 spinth:title:<docId> 键以兼容既有存储。 */
 export interface IBoardMeta {
   docId: string;
   title: string;

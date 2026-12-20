@@ -35,7 +35,7 @@ test('公共面：82 成员、冻结、内部字段不可见不可写', async ({
     };
   });
   expect(pub).not.toBeNull();
-  expect(pub!.keyCount).toBe(82); // 树形图族 +3 + 全选/复写 2 + 富文本 2 + 模板 1 + Batch8 六项
+  expect(pub!.keyCount).toBe(82); // 公开面成员总数锁（新增公开 API 时同步更新）
   expect(pub!.frozen).toBe(true);
   expect(pub!.viewport).toBeUndefined();
   expect(pub!.viewportIn).toBe(false);

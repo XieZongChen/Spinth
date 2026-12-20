@@ -56,7 +56,7 @@ describe('placeMenu（右键菜单翻转 + 四面夹取）', () => {
 });
 
 describe('estimateMenuSize（首帧估算）', () => {
-  it('与迁出前公式逐值一致：宽 216，高 = 项×34 + 分隔×9 + 14', () => {
+  it('估算公式：宽 216，高 = 项×34 + 分隔×9 + 14', () => {
     // 两组值同时等于根字号 16px 下的实测面板盒（画布菜单 216×159、元素菜单 216×236）
     expect(estimateMenuSize(4, 1)).toEqual({ width: 216, height: 159 });
     expect(estimateMenuSize(6, 2)).toEqual({ width: 216, height: 236 });

@@ -96,7 +96,6 @@ import type {
  */
 export class BoardSDK implements IBoardCommandHost {
   // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
-  // 原逐字段重复的 @internal 注释合并为本区块头（docs/01-architecture/overview.md Step 5）。
   // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
   // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
   registry = new ServiceRegistry();
@@ -291,9 +290,8 @@ export class BoardSDK implements IBoardCommandHost {
     return this.styleBrush?.pasteStyleToSelected() ?? false;
   }
 
-  /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts
-   *  （构建器在 boardActionBar.ts）；多选参与数经回调注入
-   *  （只在多选分支计算，与迁移前调用时机一致） */
+  /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts；
+   *  多选参与数经回调按需计算（仅多选分支触发） */
   getActionBarSchema(): IActionBarSchema | null {
     return buildActionBarSchema(this, () => this.commands.collectCollapsedParticipants().length);
   }

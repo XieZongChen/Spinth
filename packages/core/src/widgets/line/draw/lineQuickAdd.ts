@@ -115,7 +115,7 @@ export class LineQuickAdd extends Disposable {
   }
 
   /**
-   * 选中形状的连接点抓取（自 lineService 迁入，docs/04-widgets-and-diagrams/flowchart.md
+   * 选中形状的连接点抓取（docs/04-widgets-and-diagrams/flowchart.md
    * §23 拆分——docs/03-render-and-interaction/connectors-and-routing.md 协作者表：连接点手势归本协作者）：点击/拖拽
    * 四向连接点 = 从该侧建线（点击 = quick-add、拖拽 = 拉线，同一管线分流）。
    * 抓取判定按**外移点**（轮廓锚点外 24px；θ=0——旋转件已禁）；anchors =

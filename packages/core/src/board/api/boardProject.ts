@@ -1,7 +1,6 @@
 /**
- * 项目文件门面（docs/01-architecture/overview.md）——exportProject / importProject 与
- * NOT_READY 守卫自 app.ts 迁出。判定与错误类型不变
- * （ProjectFileError('PROJECT_NOT_READY', '画布未初始化或已释放')）。
+ * 项目文件门面（docs/01-architecture/overview.md）：exportProject / importProject 与
+ * NOT_READY 守卫（ProjectFileError('PROJECT_NOT_READY', '画布未初始化或已释放')）。
  */
 import type {
   IProjectExportOptions,

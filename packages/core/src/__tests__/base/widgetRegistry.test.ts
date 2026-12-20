@@ -211,7 +211,7 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
   });
 });
 
-describe('WIDGET_RUNTIME 单源（三表合一护栏，docs/01-architecture/overview.md Step 7）', () => {
+describe('WIDGET_RUNTIME 单源（注册表护栏，docs/01-architecture/overview.md）', () => {
   // 静态 import（P0 修复：测试体内动态 import 在并发/coverage 下拉全 widget/
   // PIXI 链路曾超默认 5s 超时——单测门禁可复现红）
   it('运行时表键集 ≡ 注册表；token 唯一；工厂可调用', () => {

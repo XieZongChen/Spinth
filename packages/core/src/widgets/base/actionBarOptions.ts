@@ -1,6 +1,6 @@
 /**
- * ActionBar 选项常量与排版项工厂（docs/01-architecture/overview.md）——自 app.ts 迁出
- * 的纯数据层：色板/档位/选项表 + typoItems 工厂。boardActionBar.ts 只留分支
+ * ActionBar 选项常量与排版项工厂（docs/01-architecture/overview.md）：
+ * 纯数据层（色板/档位/选项表 + typoItems 工厂），不含分支逻辑。
  * 逻辑，本文件不放分支。选项与工具坞二级菜单同源（单源常量见各 import 来源）。
  */
 import type { IActionBarItem, IActionBarOption } from '../../types';

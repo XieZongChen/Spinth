@@ -27,7 +27,7 @@ interface IBounds {
 /**
  * 命令模块（docs/05-ui-and-platform/ui-layer.md）：纯转发 `createBoard()` 公共投影的命令方法，不产生
  * 本地状态、不进 store。Board 组件挂载时 bindBoard，卸载时置空。经
- * `BoardPublicApi` 收窄依赖（docs/01-architecture/overview.md Step 6）——allowlist 漏成员
+ * `BoardPublicApi` 收窄依赖（docs/01-architecture/overview.md）——allowlist 漏成员
  * 会在此先编译红。
  */
 let board: BoardPublicApi | null = null;

@@ -1,8 +1,7 @@
 /**
- * 对齐/分布/微移命令族（docs/01-architecture/overview.md Step 4）——自 boardCommands.ts
- * 逐字迁入：微移 + 对齐六向 + 分布两向 + 参与集解析（锚定线剔除/组折叠）+
- * 单事务批量位移。BoardCommands 同名方法一行委托至此；公开签名与编排时序
- * 零变化（alignCommand.test 的时序断言是护栏）。
+ * 对齐/分布/微移命令族（docs/01-architecture/overview.md）：微移 + 对齐六向 +
+ * 分布两向 + 参与集解析（锚定线剔除/组折叠）+ 单事务批量位移。
+ * BoardCommands 同名方法委托至此（alignCommand.test 的时序断言是护栏）。
  */
 import type { IBoardCommandHost } from '../api/boardHost';
 import type { IHostGeom, IRect } from '../../common/geometry';
@@ -17,7 +16,7 @@ import {
 import { collapseGroupParticipants, type ICollapsedPart } from '../../platform/selector/groupOps';
 import { filterUnlockedIds } from '../../platform/selector/lockOps';
 
-/** 对齐/分布参与项（docs/03-render-and-interaction/selection-and-transform.md）——自 boardCommands.ts 迁入（命令区私有契约）；
+/** 对齐/分布参与项（docs/03-render-and-interaction/selection-and-transform.md；命令区私有契约）；
  *  linePoints 仅自由线携带（落库分流标记）。localRect/rotation 是 reattach
  *  输入语义（docs/03-render-and-interaction/selection-and-transform.md）——bounds 仍世界 AABB（对齐数学基准） */
 export interface IAlignParticipant {

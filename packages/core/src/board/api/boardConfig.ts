@@ -1,8 +1,8 @@
 import type { ISyncProviderFactory } from '../../platform/dataEngine/syncProvider';
 
 /**
- * BoardSDK 配置契约（docs/01-architecture/overview.md Step 5）——自 app.ts 迁出，
- * 避免门面文件背配置类型。消费方：BoardSDK.initialize / boardComposition /
+ * BoardSDK 配置契约（docs/01-architecture/overview.md）：独立于门面文件。
+ * 消费方：BoardSDK.initialize / boardComposition /
  * @spinth/react（经 index.ts re-export）。
  */
 export interface IBoardConfig {

@@ -197,7 +197,7 @@ export class EraserService extends Disposable {
       if (runs === null) continue; // 粗筛命中但精判未覆盖（bbox 冗余部分）
       if (runs.length === 0) removeIds.push(vm.id);
       else if (runs.length === 1) single.push({ id: vm.id, points: runs[0]! });
-      // groupId 同源带出（Batch 1 · 1.11③）：编组笔被擦断不脱组；
+      // groupId 同源带出：编组笔被擦断不脱组；
       // parentId 同理（docs/04-widgets-and-diagrams/containers-and-frames.md）——新段在事务内创建，不走
       // 「创建即归属」（批量上下文不重判），漏带即脱容器
       else

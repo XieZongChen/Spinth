@@ -46,7 +46,7 @@ export function placeMenu(g: IMenuGeometry): IMenuPlacement {
   };
 }
 
-/** 未测量时的估算（根字号 16px 下逐像素等于实测，公式与迁出前一致）：
+/** 未测量时的估算（根字号 16px 下逐像素等于实测）：
  *  宽 216；高 = Σ菜单项 34 + Σ分隔 9 + 内边距 12 + 边框 2 */
 export function estimateMenuSize(
   itemCount: number,

@@ -17,12 +17,10 @@ import { danglingLineIds } from '../../widgets/line/linePrune';
 import { filterUnlockedIds } from '../../platform/selector/lockOps';
 
 /**
- * BoardSDK 命令区（app.ts 命令区拆分）：原门面 856-1192 行
- * 命令方法整体迁出——BoardSDK 保留同名单行委托（公开 API 与桩测注入面零改动）。
- * ctx 是宿主 BoardSDK 的窄引用（服务字段直读——组装完成即非空，访问式与原
- * 门面 optional chaining 等价）。
- * 对齐/分布/微移族在 alignCommands.ts、PNG 导出在 exportCommand.ts
- * （docs/01-architecture/overview.md Step 4）——本类只留委托与剩余命令；实现导入带 Impl
+ * BoardSDK 命令区（docs/01-architecture/overview.md）：
+ * ctx 是宿主 BoardSDK 的窄引用（IBoardCommandHost）。
+ * 对齐/分布/微移族在 board/commands/alignCommands.ts、PNG 导出在 board/commands/exportCommand.ts——
+ * 本类只留委托与其余命令；实现导入带 Impl
  * 后缀，避免与同名委托方法混淆（防未来重构误递归）。
  */
 export class BoardCommands {
@@ -315,7 +313,7 @@ export class BoardCommands {
     this.ctx.layer?.apply('backward');
   }
 
-  /** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）——实现在 alignCommands.ts（docs/01-architecture/overview.md Step 4） */
+  /** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）——实现在 alignCommands.ts */
   nudgeSelected(dx: number, dy: number, _shift: boolean): void {
     this.resetDuplicate();
     nudgeSelectedImpl(this.ctx, dx, dy, _shift);
@@ -361,7 +359,7 @@ export class BoardCommands {
   }
 
   /** 参与集 + 组折叠（docs/03-render-and-interaction/selection-and-transform.md，ActionBar 多选禁用态消费）——实现在
-   *  alignCommands.ts（docs/01-architecture/overview.md Step 4 后仍是本类公开方法） */
+   *  alignCommands.ts */
   collectCollapsedParticipants(): ICollapsedPart<IAlignParticipant>[] {
     return collectCollapsedParticipantsImpl(this.ctx);
   }

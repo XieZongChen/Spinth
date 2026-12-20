@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openBoard } from './helpers/layoutE2e';
 
-/** Batch 4 壳层：全屏画布、行内标题、D 图表库、缩放预设、? 快捷键速查。 */
+/** 壳层交互：全屏画布、行内标题、D 图表库、缩放预设、? 快捷键速查。 */
 
 async function debugState(page: Parameters<typeof openBoard>[0]) {
   return page.evaluate(() => ({

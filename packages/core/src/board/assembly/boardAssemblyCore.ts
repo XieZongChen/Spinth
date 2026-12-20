@@ -17,8 +17,7 @@ import type { BoardSDK } from '../boardSdk';
  * vmEngine 必须先于 engine.initialize 订阅，否则 IndexedDB/ws 恢复的数据事件
  * 在订阅前发出会被普通 Subject 丢失——刷新恢复失效。
  * 控件 Model/Vm 装配走注册表单循环：加新类型只需 WIDGET_REGISTRY（schema 域）
- * + widgetRuntime.ts 各加一项，此处零改动（docs/01-architecture/overview.md Step 7 三表合一，
- * 此前 token 表/工厂表/手工 register 链多点位重复登记）。
+ * + widgetRuntime.ts 各加一项，此处零改动（docs/01-architecture/overview.md）。
  */
 export function assembleCore(sdk: BoardSDK): void {
   const modelTokens = new Map<string, Token<IBaseModel>>(

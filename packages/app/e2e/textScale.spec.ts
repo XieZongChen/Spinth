@@ -111,7 +111,7 @@ function expected(rootPx: number): Record<string, unknown> {
   };
 }
 
-test('T1 1x 精确性：迁移文本的计算字号/行高与迁移前逐像素一致', async ({ page }) => {
+test('T1 1x 精确性：rem 字号下计算字号/行高与 16px 基准逐像素一致', async ({ page }) => {
   await openBoard(page, `e2e-ts1-${Date.now()}`);
   expect(await readChromeTypography(page)).toEqual(expected(16));
 });

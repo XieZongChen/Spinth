@@ -30,7 +30,7 @@ function expectSameLine(g: Awaited<ReturnType<typeof listGeometry>>): void {
   expect(g.pMargin).toBe('0px');
 }
 
-/** Batch 5：ActionBar 内联富文本格式条 + 多选公共样式批量写回/一步撤销。 */
+/** ActionBar 内联富文本格式条 + 多选公共样式批量写回/一步撤销。 */
 
 test('内联富文本：点格式条不退出编辑，B/I/U/S/列表落 HTML 并保留选区', async ({ page }) => {
   await page.goto(`/?doc=e2e-rich-${Date.now()}`);

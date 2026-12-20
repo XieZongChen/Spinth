@@ -13,7 +13,7 @@ export interface ITextCommitDeps {
   readonly vmEngine: IVmEngineService;
 }
 
-/** 编辑落库 + 高度自适应（docs/03-render-and-interaction/text-and-editing.md autoHeight——自原 flushWrite 迁入，
+/** 编辑落库 + 高度自适应（docs/03-render-and-interaction/text-and-editing.md autoHeight，
  *  34ms 节流已归 EditingService；测高随 per-实例字号与 marks 宽度）。
  *  SHAPE 走 autoHeight 分流（docs/03-render-and-interaction/text-and-editing.md 四点拍板） */
 export function commitTextEdit(

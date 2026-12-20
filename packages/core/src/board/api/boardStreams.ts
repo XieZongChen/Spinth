@@ -1,7 +1,6 @@
 /**
- * BoardSDK 输出流区（docs/01-architecture/overview.md）：19 条输出流 + 组装前兜底的
- * 唯一持有者。兜底实例的惰性创建、返回同一
- * 实例、组装后返回真实流，语义与迁移前逐字一致。
+ * BoardSDK 输出流区（docs/01-architecture/overview.md）：对外输出流与组装前兜底的
+ * 唯一持有者——兜底流惰性创建并复用同一实例，组装完成后返回真实流。
  *
  * 构造器只存 host 引用、禁止读 host 字段：app.ts 类字段初始化顺序 = 声明
  * 顺序（useDefineForClassFields），outputs 字段初始化时宿主服务字段尚为 null。

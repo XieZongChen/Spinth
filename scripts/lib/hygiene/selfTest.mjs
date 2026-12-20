@@ -52,6 +52,9 @@ export function runSelfTest() {
     ['packages/x.ts', '// 批次 B W3', 1],
     ['packages/x.ts', '// docs/17 批 1', 1],
     ['packages/x.ts', '// 批 3 契约', 1],
+    ['packages/x.ts', '// overview.md Step 4', 1],
+    ['packages/x.ts', '// Batch 4 壳层', 1],
+    ['packages/x.ts', '// 自 app.ts 迁出', 1],
     ['packages/x.ts', '// 单批 64 行', 0],
     ['packages/x.ts', '// 首批 13 图标', 0],
     ['packages/x.ts', '// 粘贴批次', 0],
@@ -77,5 +80,5 @@ export function runSelfTest() {
     console.error('[hygiene] cache self-test 失败');
     process.exit(1);
   }
-  console.log('[hygiene] self-test OK（日期 11 + 标题 9 + 过程 10 + cache 2）');
+  console.log('[hygiene] self-test OK（日期 11 + 标题 9 + 过程 13 + cache 2）');
 }

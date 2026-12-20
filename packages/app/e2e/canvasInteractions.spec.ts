@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 
 /**
- * Batch 1 高频白板交互 E2E（docs/03-render-and-interaction/selection-and-transform.md，
+ * 高频白板交互 E2E（docs/03-render-and-interaction/selection-and-transform.md，
  * docs/03-render-and-interaction/clipboard-and-shortcuts.md，docs/03-render-and-interaction/render-engine.md）：
  * Hover 轮廓 / 全选 / Cmd+D 复写与智能等距 / Alt+拖拽克隆 / 中键与空格平移。
  * 断言走 __spinthDebug.__debug 与 __spinth 公开流；坐标从探针世界值 + canvas rect 反推。

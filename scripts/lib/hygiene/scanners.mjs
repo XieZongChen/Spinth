@@ -150,12 +150,14 @@ function scanRanges(text, ranges, regexes) {
   return [...hits.entries()].map(([line, snippet]) => ({ line, snippet }));
 }
 
-/** 过程编号/残句（注释范围）：三分批、批次 A1、批 A/批 3、孤立括号 */
+/** 过程编号/迁移叙事/残句（注释范围）：三分批、批次 A1、批 A/批 3、Step/Batch、迁入/迁出/随迁/迁移前、孤立括号 */
 export const PROCESS_TRACE_RULES = [
   /三分批/,
   /批次\s*[A-Z0-9]/,
   /(?<![单首每多第])批\s*[A-Z]/,
   /(?<![单首每多第一二三四五六七八九十两0-9])批\s*\d+(?:\.\d+)?/,
+  /\b(?:Step|Batch)\s*\d+\b/,
+  /迁出|迁入|随迁|迁移前/,
   /（\s*·|·\s*）/,
   /（）|（\s*[，,]|[，,]\s*）/,
 ];
