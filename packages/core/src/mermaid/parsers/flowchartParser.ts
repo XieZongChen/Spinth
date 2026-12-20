@@ -124,7 +124,8 @@ function parseNodeToken(rawToken: string): IParsedNodeToken | null {
 }
 
 /** 识别边操作符并映射线型与箭头 */
-function classifyEdgeOp(op: string, label?: string): IParsedEdgeToken {
+function classifyEdgeOp(rawOp: string, label?: string): IParsedEdgeToken {
+  const op = rawOp.replace(/\s*\|[^|\r\n]*\|$/, '').trim();
   const dashed = op.includes('.');
   const thick = op.includes('=');
   const strokeWidth = thick ? 2.5 : 1.5;
