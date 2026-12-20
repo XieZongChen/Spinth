@@ -13,7 +13,7 @@
 
 控件注册收敛为两张单源表（组合根装配）：
 
-- **`WIDGET_REGISTRY`**（`packages/core/src/types/widget.ts`）：声明全部 13 类控件的 `family`（`'widget' | 'tree'`）、`schema` 与静态 `capabilities`，`WidgetDataUnion` 从此表自动派生。
+- **`WIDGET_REGISTRY`**（`packages/core/src/types/widgets/capabilities.ts`，经 `types/widget.ts` 统一导出）：声明全部 13 类控件的 `family`（`'widget' | 'tree'`）、`schema` 与静态 `capabilities`，`WidgetDataUnion` 从此表自动派生。
 - **`WIDGET_RUNTIME`**（`packages/core/src/widgetRuntime.ts`）：组合根层单源映射各控件的 Model/Vm token 与工厂，类型层不反向依赖控件实现。
 
 | 控件类型      | family | 旋转 | 编组 | 缩放            | 富文本编辑通道       | 参考线 | 橡皮 | 专题设计                                                                            |
@@ -48,7 +48,7 @@
 ### 4.1 形状（`SHAPE`）
 
 - **20 型单源清单**：`SHAPE_TYPE_OPTIONS` 定义 4 基础型（矩形、圆角矩形、椭圆、菱形）与 16 流程/工程扩展型；绘制几何、内接文本框（`insetRectOf`）与非矩形轮廓锚点（`outlineAnchor`）共享 `shapeMetrics.ts` 参数单源。
-- **样式体系（optional 零迁移）**：`color`（填充色，10 色柔和语义色板：云蓝/薄荷绿/樱花粉/奶油黄/薰衣草紫/柔杏橙/晴青蓝/暖云灰/纯白/纯黑）、`fill`（`solid | none`）、`borderColor`（缺省 `darkenHex(color, 0.18)`，纯白特判 `#cbd5e1`，可自定义 `#RRGGBB`）、`borderWidth`（`1 / 2 / 4`，缺省 `1.5`）、`borderStyle`（`solid | dashed | none`），由 `shapeStyle.resolveShapeStyle` 统一解析；实体填充卡片附带纯矢量轻投影，默认初始创建型为 `round-rect`（圆角上限 `12px`，默认尺寸 `140×72`，默认字号 `14px`）。无填充形状自动豁免连线避障障碍（`isRouteObstacle() === false`）。所有内置色板 tooltip/aria 使用中文语义名，无映射的自定义色回落 hex。
+- **样式体系（optional 零迁移）**：`color`（填充色，10 色柔和语义色板：云蓝/薄荷绿/樱花粉/奶油黄/薰衣草紫/柔杏橙/晴青蓝/暖云灰/纯白/纯黑）、`fill`（`solid | none`）、`borderColor`（缺省规则：内置浅语义色取 `LIGHT_SEMANTIC_BORDERS` 柔和同色系边框，暗色主题经 `darkSurfaceOf` 映射暗面配对边框，非内置自定义色按 `darkenHex(color, 0.18)` 派生，可自定义 `#RRGGBB`）、`borderWidth`（`1 / 1.5 / 2 / 4`，缺省 `1.5`）、`borderStyle`（`solid | dashed | none`），由 `shapeStyle.resolveShapeStyle` 统一解析；实体填充卡片附带纯矢量轻投影，默认初始创建型为 `round-rect`（圆角上限 `12px`，默认尺寸 `140×72`，默认字号 `14px`）。无填充形状自动豁免连线避障障碍（`isRouteObstacle() === false`）。所有内置色板 tooltip/aria 使用中文语义名，无映射的自定义色回落 hex。
 - **自适应文字色与撑高**：默认文字色按填充亮度自适应（浅填 `#333333`、深填 `#ffffff`、无填充跟随主题默认，显式 `textColor` 恒优先）；`autoHeight` 默认开启（只撑不缩，手动改高后关闭）。
 - **BPMN 任务/子流程角标**：optional `badge`（`bpmn-user | bpmn-service | bpmn-subprocess`），由 `shapeBadge.ts` 绘制纯描边角标（框小于 `48×36` 时隐藏），仅在 `round-rect` 且带 `badge` 时在 ActionBar 展示「任务标记」切换项。
 
@@ -60,6 +60,6 @@
 
 - **画笔（`PEN`）**：60ms 采样，`points` 以 `Y.Array<[number, number]>` 增量写入（落笔 `stopCapturing()` 一步撤销）；交互几何按世界坐标点集平移与重映射，缩放不改变线宽字段。
 - **橡皮（`ERASER`）**：纯工具型（Service + 圆形指示器），仅作用于 `erasable === true` 的 `PEN` 笔迹，执行交点级**分段擦除**（纯函数 `common/geometry.eraseStrokeAgainstSweep`）：
-  - 默认半径 `10` 屏幕 px（按 `vpScale` 折算），`[` / `]` 按 4 屏幕 px 步进（钳制 `4..40`）；
+  - 默认半径 `16` 屏幕 px（五档 `4 / 8 / 16 / 24 / 40`，按 `vpScale` 折算），`[` / `]` 按 4 屏幕 px 步进（钳制 `4..40`）；
   - 单次事务分三路落库：全擦除删除 / 剩一段 `setPoints` / 裂多段原件设首段 + 新建其余段（继承 `parentId`），由捕获窗合并为一步撤销；
   - 擦除拖动中按 `Esc` 立即撤销本手势并保持橡皮模式。

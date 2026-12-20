@@ -29,7 +29,7 @@
 - 源文件位于 `packages/core/src/widgets/symbol/assets/*.svg`，经 `scripts/build-symbol-glyphs.mjs`（`pnpm symbols:check` 进门禁）校验并内联至 `symbolGlyphs.generated.ts`。
 - **资产硬护栏**：`viewBox="0 0 48 48"`；仅允许 `g / path / circle / rect / line`（禁 `polygon / polyline`，规避 PIXI SVG 解析缺陷）；仅允许 `fill/stroke` 为 `none` 或 `currentColor`（生成期归一为 `#ffffff` 以支持 PIXI 乘法 `tint`）；强制光学包围盒归一化（贴底对齐防止图标与标签间出现视觉断层）。
 - **按域分池（共 19 个内置图标）**：
-  - **网络/存储/文档池（13 项，`SYMBOL_OPTIONS`）**：供工具坞「符号 (N)」二级菜单与普通符号 ActionBar 使用——网络设备（`net-server`、`net-router`、`net-switch`、`net-firewall`、`net-cloud`、`net-load-balancer`、`net-internet`、`net-user`）、数据存储（`net-database`、`net-storage`、`data-queue`）、文档（`doc-file`、`doc-folder`）；
+  - **网络/存储/文档池（13 项，`SYMBOL_OPTIONS`）**：按 `N` 或从图表库「网络拓扑 / 架构」组进入后在图表库按钮上方展开二级菜单，同时供普通符号 ActionBar 使用——网络设备（`net-server`、`net-router`、`net-switch`、`net-firewall`、`net-cloud`、`net-load-balancer`、`net-internet`、`net-user`）、数据存储（`net-database`、`net-storage`、`data-queue`）、文档（`doc-file`、`doc-folder`）；
   - **BPMN 池（6 项，`BPMN_SYMBOL_OPTIONS`）**：供 BPMN 工具与选中 BPMN 符号时的 ActionBar 使用（见 [bpmn.md](bpmn.md)），不膨胀普通符号工具菜单。
 - **渲染缓存**：按 `symbol` id 共享 PIXI `GraphicsContext`，实例着色仅写 `tint`，颜色不进入缓存键。
 
@@ -38,7 +38,7 @@
 ### 3.1 图元组合与区域表达
 
 - **设备节点**：直接使用 `SYMBOL`（快捷键 `N` 激活，支持连击放置），通过逐实例着色区分环境/角色（如生产、灾备、DMZ 防火墙）。
-- **Quick-Add 续建**：从设备符号连接点生长出同尺寸、同种类、同着色的符号（标签留空），连线为开放箭头（`connectors-and-routing.md` §6.2）。
+- **Quick-Add 续建**：从设备符号连接点生长出同尺寸、同种类、同着色的符号（标签留空），连线为开放箭头（见 [connectors-and-routing.md](../03-render-and-interaction/connectors-and-routing.md) §6.2）。
 - **区域与集群**：
   - 使用 `FRAME` 容器（支持标题带、背景/虚线框与子元素归属级联移动），或兼容使用无填充虚线 `SHAPE` + `TEXT` 标题 + 编组组合；
   - **无填充形状避障豁免**：`ShapeVm.isRouteObstacle()` 对 `fill === 'none'` 返回 `false`，避免外围区域框或标注框被 `collectRouteObstacles` 当作实体障碍把内部连线全部逼出框外。
