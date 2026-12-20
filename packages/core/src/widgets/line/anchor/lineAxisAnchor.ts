@@ -1,6 +1,8 @@
 import type { IHostGeom, IPoint, JoinDir } from '../../../common/geometry';
 import type { IAxisAnchor } from '../../../types/base';
-import type { LineData } from '../../../types';
+import type { ILineDrawPolicy } from '../../../types';
+
+export type { ILineDrawPolicy };
 import { nearestJoin } from '../route/lineGeometry';
 import { LINE_END_GAP } from '../route/linePath';
 
@@ -96,24 +98,6 @@ export function resolveAnchorPick(
  * 拉线策略（docs/04-widgets-and-diagrams/sequence-diagram.md）：有策略才走消息路径，缺省 undefined =
  * 既有连线路径。时序图工具按图元种类选用预设（SequenceService 注入）。
  */
-export interface ILineDrawPolicy {
-  /** 建线样式预设（字段优先于会话默认）：线型 / 箭头 / 虚线 / 线上文字侧别 */
-  style: Partial<Pick<LineData, 'lineType' | 'startArrow' | 'endArrow' | 'dashed' | 'textSide'>>;
-  /** 终点高度锁定为起点高度（钳到目标轴范围） */
-  horizontal: boolean;
-  /** 两端必须落在轴宿主上：起点不是 → 不建线；终点不是 → 松手取消草稿 */
-  requireAxisTargets: boolean;
-  /** 忽略控件命中，两端都落自由点（分隔线） */
-  freeEnds: boolean;
-  /** 同一宿主松手 = 自消息：纵向间距 ≥ 8 落 ELBOWED 自环，否则取消 */
-  selfMessage: boolean;
-  /** 域工具种类标记（BPMN 流型智能纠偏用；连线层不反向 import bpmn 类型） */
-  flowKind?: string;
-  /** 只套样式、走普通落定（UML 关系）：普通件箭头线复用拉线管线，
-   *  不进 LineMessageDraft 的轴宿主落定（否则普通件会被取消） */
-  presetOnly?: boolean;
-}
-
 const MESSAGE_POLICY_BASE = {
   horizontal: true,
   requireAxisTargets: true,

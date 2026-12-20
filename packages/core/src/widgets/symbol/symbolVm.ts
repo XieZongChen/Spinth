@@ -15,10 +15,10 @@ import {
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { SymbolData } from '../../types';
 import { SYMBOL_GLYPHS, type SymbolKind } from './symbolGlyphs.generated';
-import { isBpmnEndEvent } from '../bpmn/bpmnOptions';
 import type { HoverGeometry } from '../../platform/selection/hoverVm';
 import {
   containFitGlyph,
+  isBpmnEndEvent,
   resolveSymbolColor,
   symbolGlyphAnchor,
   symbolGlyphRect,

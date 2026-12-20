@@ -69,6 +69,7 @@ export type {
   ShapeData,
   TextData,
   LineData,
+  ILineDrawPolicy,
   PenData,
   StickyData,
   MindMapData,

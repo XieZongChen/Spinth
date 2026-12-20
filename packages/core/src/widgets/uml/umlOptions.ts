@@ -1,5 +1,5 @@
 import type { IActionBarOption, FrameData } from '../../types';
-import type { ILineDrawPolicy } from '../line/anchor/lineAxisAnchor';
+import type { ILineDrawPolicy } from '../../types';
 
 /** UML / ER 工具的种类与选项（docs/04-widgets-and-diagrams/uml-class-and-er.md）：工具坞三组菜单、kind 记忆与
  *  拉线策略单源。UmlService 只按本表转发，不硬编码关系样式。 */

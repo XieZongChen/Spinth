@@ -91,3 +91,8 @@ export { truncateLabelToWidth } from '../../platform/textEngine/labelText';
 export function clampSymbolLabel(raw: string): string {
   return clampSingleLineLabel(raw, SYMBOL_LABEL_MAX_CHARS);
 }
+
+/** 不出出边 Quick-Add 连接点的符号（结束事件无后续活动；手动拉线不受影响） */
+export function isBpmnEndEvent(symbol: string | undefined): boolean {
+  return symbol === 'bpmn-end-event';
+}

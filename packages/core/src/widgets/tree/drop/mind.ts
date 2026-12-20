@@ -1,6 +1,6 @@
 import { DropArea, type IDropHit, type IDropTarget } from './dropArea';
 import type { TreeNodeModel } from './../model/treeNodeModel';
-import { findMindNode } from './../model/treeMapModel';
+import { findMindNode } from '../model/treeSpec';
 import type { IRect } from '../../../common/geometry';
 
 /**

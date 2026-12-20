@@ -72,3 +72,21 @@ export const LineSchema = z.object({
   ...LockedField,
 });
 export type LineData = z.infer<typeof LineSchema>;
+
+/** 连线绘制策略契约（时序消息 / UML 关系 / BPMN 流型共用；各域工具经 drawPolicyProbe 注入） */
+export interface ILineDrawPolicy {
+  /** 建线样式预设（字段优先于会话默认）：线型 / 箭头 / 虚线 / 线上文字侧别 */
+  style: Partial<Pick<LineData, 'lineType' | 'startArrow' | 'endArrow' | 'dashed' | 'textSide'>>;
+  /** 终点高度锁定为起点高度（钳到目标轴范围） */
+  horizontal: boolean;
+  /** 两端必须落在轴宿主上：起点不是 → 不建线；终点不是 → 松手取消草稿 */
+  requireAxisTargets: boolean;
+  /** 忽略控件命中，两端都落自由点（分隔线） */
+  freeEnds: boolean;
+  /** 同一宿主松手 = 自消息：纵向间距 ≥ 8 落 ELBOWED 自环，否则取消 */
+  selfMessage: boolean;
+  /** 域工具种类标记（BPMN 流型智能纠偏用；连线层不反向 import bpmn 类型） */
+  flowKind?: string;
+  /** 只套样式、走普通落定（UML 关系）：普通件箭头线复用拉线管线，不进轴宿主落定 */
+  presetOnly?: boolean;
+}

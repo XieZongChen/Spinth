@@ -1,8 +1,13 @@
 import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
-import type { CursorMode, FrameData, IPointerHandlers, IViewportService } from '../../types';
+import type {
+  CursorMode,
+  FrameData,
+  ILineDrawPolicy,
+  IPointerHandlers,
+  IViewportService,
+} from '../../types';
 import type { FrameService } from '../frame/frameService';
-import type { ILineDrawPolicy } from '../line/anchor/lineAxisAnchor';
 import type { LineService } from '../line/lineService';
 
 export type MultiKindFrameHost = Pick<FrameService, 'handlers' | 'createPreset'>;
