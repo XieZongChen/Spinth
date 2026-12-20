@@ -2,7 +2,7 @@
 
 ## 1. 功能定位与边界
 
-spinth 提供**100% 本地离线**的 Mermaid 双向导入与导出能力，覆盖五类图种：
+Spinth 提供**100% 本地离线**的 Mermaid 双向导入与导出能力，覆盖五类图种：
 
 | Mermaid 图种                              | Spinth 目标控件                                               | 布局引擎                                                    |
 | :---------------------------------------- | :------------------------------------------------------------ | :---------------------------------------------------------- |
@@ -22,14 +22,14 @@ spinth 提供**100% 本地离线**的 Mermaid 双向导入与导出能力，覆�
 
 ```text
 Mermaid 文本
-  │  parsers/（detect + flowchart / sequence / mindmap / class / er）
+  │  packages/core/src/mermaid/parsers/（detect + flowchart / sequence / mindmap / class / er）
   ▼
-统一中间表示 IR（ir.ts）
-  │  layout/（measureNode + flowchartLayout / sequenceLayout / compartmentLayout）
-  │  styleOptimizer.ts（Spinth 柔和语义 / 极简工程 / 保留原样）
-  │  mapper.ts / compartmentMapper.ts
+统一中间表示 IR（packages/core/src/mermaid/ir.ts）
+  │  packages/core/src/mermaid/layout/（measureNode + flowchartLayout / sequenceLayout / compartmentLayout）
+  │  packages/core/src/mermaid/styleOptimizer.ts（Spinth 柔和语义 / 极简工程 / 保留原样）
+  │  packages/core/src/mermaid/mapper.ts + compartmentMapper.ts
   ▼
-IWidgetData[] → boardMermaid.ts（单事务写 Yjs + 落点防覆盖 + 渲染帧后自动居中）
+IWidgetData[] → packages/core/src/board/api/boardMermaid.ts（单事务写 Yjs + 落点防覆盖 + 渲染帧后自动居中）
 ```
 
 反向导出走对称纯函数路径：`IWidgetData[] → detectExportDiagramType → exporter/（flowchart / sequence / mindmap / compartment）→ Mermaid 源码`。
@@ -52,4 +52,4 @@ IWidgetData[] → boardMermaid.ts（单事务写 Yjs + 落点防覆盖 + 渲染�
   - `importMermaid(source, options)`：单事务落库；空画布在渲染帧后自动 `zoomToFit`，非空画布落于已有内容右侧留白区并平移聚焦；
   - `exportMermaid(options)`：支持 `auto` / `selection` / `all` 范围与 `includeStyles` 开关；不支持图元非破坏性跳过并回报 `WIDGET_OMITTED_ON_EXPORT`。
 - **子图归属规则**：`FRAME` 遵守单层 `parentId` 归属；多层嵌套 `subgraph` 自动展平并回报 `NESTED_SUBGRAPH_FLATTENED`；子图外已声明的节点在子图内仅作为边端点引用时保持外部归属。
-- **UI 入口与弹窗**：顶栏 `ProjectMenuPanel` 提供「导入 Mermaid…」「导出 Mermaid…」，弹窗经 `createPortal` 挂载至 `document.body` 并采用不透明语义背景令牌（`bg-backdrop` / `bg-surface` / `bg-canvas`）；首次打开、切换内置示例与读取 `.mmd/.md` 文件走 0ms 即时预览，仅手动编辑走 150ms 防抖。
+- **UI 入口与弹窗**：左上悬浮岛主菜单 `ProjectMenuPanel` 提供「导入 Mermaid…」「导出 Mermaid…」，弹窗经 `createPortal` 挂载至 `document.body` 并采用不透明语义背景令牌（`bg-backdrop` / `bg-surface` / `bg-canvas`）；首次打开、切换内置示例与读取 `.mmd/.md` 文件走 0ms 即时预览，仅手动编辑走 150ms 防抖。

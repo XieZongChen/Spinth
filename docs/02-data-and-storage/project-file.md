@@ -97,7 +97,7 @@ spinth-<safeDocId>-<YYYYMMDD-HHmmss>.spinth.zip
 
 ## 5. UI 入口与交互设计
 
-- **统一入口**：顶栏「项目」菜单（`ProjectMenu.tsx`，位于保存状态/链接/新建之后、主题按钮之前），提供「导出项目（`.spinth.zip`）」与「导入项目…」；存储面板的备份按钮共用同一受控菜单。
+- **统一入口**：左上悬浮岛主菜单（`ProjectMenu.tsx` + 懒加载 `ProjectMenuPanel.tsx`），提供「导出项目（`.spinth.zip`）」与「导入项目…」（同菜单亦聚合 PNG 导出与 Mermaid 导入/导出）；存储面板的备份按钮共用同一受控菜单。
 - **状态与反馈**：
   - `docState !== 'synced'` 或初始化失败时按钮禁用；执行期间展示忙碌态（`aria-busy="true"`）。
   - 导出无 warning 自动关菜单，有 warning 保持菜单展示提示；导入无 warning 直接导航至 `/?doc=<newDocId>`，有 warning 先展示并由用户确认后跳转；失败在菜单内通过 `role="alert"` 展示错误并允许重试，不使用浏览器原生 `alert/confirm`。

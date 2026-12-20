@@ -39,23 +39,33 @@ rect: Y.Array<{ key: 'x' | 'y' | 'width' | 'height'; val: number }>
 
 ```ts
 interface IDataEngineService {
-  initialize(config: { docId: string; wsUrl?: string; userName?: string }): Promise<void>;
+  initialize(config: {
+    docId: string;
+    wsUrl?: string;
+    syncProviderFactory?: ISyncProviderFactory;
+    userName?: string;
+    writeEnabled?: boolean;
+  }): Promise<void>;
+  dispose(): void;
+  setWriteEnabled(enabled: boolean): void;
   add(data: IWidgetData): IBaseModel;
   removeByIds(ids: string[]): void;
   genInitialOrder(): string;
   getModelById(id: string): IBaseModel | undefined;
-  flushLocalWrites(): Promise<void>;
-  setWriteEnabled(enabled: boolean): void;
   transact<T>(fn: () => T, origin?: unknown): T;
+  compactNow(): Promise<void>;
 
-  onModelCreated$: Subject<IBaseModel>;
-  onModelRemoved$: Subject<string[]>;
-  onModelUpdated$: Subject<void>;
-  docState$: BehaviorSubject<'idle' | 'loading' | 'synced'>;
-  wsState$: BehaviorSubject<'off' | 'connecting' | 'synced' | 'disconnected'>;
-  persistState$: BehaviorSubject<'saved' | 'saving' | 'failed'>;
+  readonly yWidgets: Y.Array<unknown>;
+  readonly yDoc: YDoc;
+  readonly onModelCreated$: Subject<IBaseModel>;
+  readonly onModelRemoved$: Subject<string[]>;
+  readonly onModelUpdated$: Subject<void>;
+  readonly docState$: BehaviorSubject<DocState>;
+  readonly wsState$: BehaviorSubject<WsState>;
 }
 ```
+
+> 实现类 `DataEngineService` 另向组合根暴露 `persistState$`（本地落盘态）、`retryPersist()`、`flushLocalWrites()` 与 `modelCount`，经 `BoardOutputs` / `BoardSDK` 投影到 UI 层。
 
 恢复与防御设计：
 
