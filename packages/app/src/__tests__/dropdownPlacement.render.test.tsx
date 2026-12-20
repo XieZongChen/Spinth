@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { computeDropdownStyle } from '../dropdownPlacement';
+import { computeDropdownStyle } from '../project/dropdownPlacement';
 
 const originalWidth = window.innerWidth;
 

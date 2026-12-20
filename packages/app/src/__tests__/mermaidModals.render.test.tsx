@@ -3,8 +3,8 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MermaidError, spinthCommands, useSpinthStore } from '@spinth/react';
-import { MermaidExportModal } from '../MermaidExportModal';
-import { MermaidImportModal } from '../MermaidImportModal';
+import { MermaidExportModal } from '../project/MermaidExportModal';
+import { MermaidImportModal } from '../project/MermaidImportModal';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

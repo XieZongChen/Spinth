@@ -8,7 +8,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { spinthCommands, Tooltip, useDismissible, useSpinthStore } from '@spinth/react';
-import { computeDropdownStyle } from './dropdownPlacement';
+import { computeDropdownStyle } from '../project/dropdownPlacement';
 
 const StoragePanel = lazy(() =>
   import('./StoragePanel').then((m) => ({ default: m.StoragePanel })),

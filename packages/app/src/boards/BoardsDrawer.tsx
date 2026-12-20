@@ -16,7 +16,7 @@ import {
   writeBoards,
   type IBoardMeta,
 } from './boardRegistry';
-import { docUrl } from './siteBase';
+import { docUrl } from '../siteBase';
 
 interface Props {
   open: boolean;

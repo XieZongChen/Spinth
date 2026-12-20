@@ -38,9 +38,11 @@ packages/react/src/
                   actionBar/ · toolbar/ · menus/ · library/ · minimap/ · feedback/ · icons/
 
 packages/app/src/
-├── App.tsx / main.tsx / index.css / theme.ts / CanvasTitle.tsx / BoardsDrawer.tsx / EmptyCanvasTemplates.tsx
-├── ProjectMenu.tsx / ProjectMenuPanel.tsx / MermaidImportModal.tsx / MermaidExportModal.tsx
-├── StorageStatusButton.tsx / StoragePanel.tsx / ReadOnlyNotice.tsx / UpdateNotice.tsx
+├── App.tsx / main.tsx / index.css / theme.ts / tabSession.ts / siteBase.ts
+├── boards/       BoardsDrawer / CanvasTitle / EmptyCanvasTemplates / boardRegistry
+├── project/      ProjectMenu / ProjectMenuPanel / MermaidImportModal / MermaidExportModal / projectMenuFile
+├── storage/      StorageStatusButton / StoragePanel
+├── notices/      ReadOnlyNotice / UpdateNotice / versionCheck
 └── styles/       tokens.css（语义令牌唯一色源）
 ```
 

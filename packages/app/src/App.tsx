@@ -22,20 +22,24 @@ import { useTabRole } from './tabSession';
 import { publicAsset } from './siteBase';
 
 const BoardsDrawer = lazy(() =>
-  import('./BoardsDrawer').then((m) => ({ default: m.BoardsDrawer })),
+  import('./boards/BoardsDrawer').then((m) => ({ default: m.BoardsDrawer })),
 );
 const EmptyCanvasTemplates = lazy(() =>
-  import('./EmptyCanvasTemplates').then((m) => ({ default: m.EmptyCanvasTemplates })),
+  import('./boards/EmptyCanvasTemplates').then((m) => ({ default: m.EmptyCanvasTemplates })),
 );
 const StorageStatusButton = lazy(() =>
-  import('./StorageStatusButton').then((m) => ({ default: m.StorageStatusButton })),
+  import('./storage/StorageStatusButton').then((m) => ({ default: m.StorageStatusButton })),
 );
-const ProjectMenu = lazy(() => import('./ProjectMenu').then((m) => ({ default: m.ProjectMenu })));
+const ProjectMenu = lazy(() =>
+  import('./project/ProjectMenu').then((m) => ({ default: m.ProjectMenu })),
+);
 const ReadOnlyNotice = lazy(() =>
-  import('./ReadOnlyNotice').then((m) => ({ default: m.ReadOnlyNotice })),
+  import('./notices/ReadOnlyNotice').then((m) => ({ default: m.ReadOnlyNotice })),
 );
-const CanvasTitle = lazy(() => import('./CanvasTitle').then((m) => ({ default: m.CanvasTitle })));
-const loadUpdateNotice = () => import('./UpdateNotice');
+const CanvasTitle = lazy(() =>
+  import('./boards/CanvasTitle').then((m) => ({ default: m.CanvasTitle })),
+);
+const loadUpdateNotice = () => import('./notices/UpdateNotice');
 const UpdateNotice = lazy(loadUpdateNotice);
 
 /** 品牌图标（packages/app/public/spinth-mark.png）——悬浮岛/加载态共用；
@@ -94,7 +98,7 @@ export function App() {
 
   useEffect(() => {
     // boardRegistry 同时被懒加载抽屉/标题共享；移出首屏静态依赖以守住 bundle 预算
-    void import('./boardRegistry').then((m) => m.touchBoard(docId)).catch(() => {});
+    void import('./boards/boardRegistry').then((m) => m.touchBoard(docId)).catch(() => {});
   }, [docId]);
 
   useEffect(() => {

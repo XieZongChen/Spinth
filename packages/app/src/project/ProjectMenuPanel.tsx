@@ -11,7 +11,7 @@ import { Icon, UI_MODAL_ATTR, useDismissible, useRovingFocus, useSpinthStore } f
 import { spinthCommands } from '@spinth/react';
 import { type IProjectImportResult, type IProjectWarning } from '@spinth/react';
 import { computeDropdownStyle } from './dropdownPlacement';
-import { docUrl } from './siteBase';
+import { docUrl } from '../siteBase';
 import { ERROR_MESSAGES, downloadBlob, messageOf, warningText } from './projectMenuFile';
 
 /**

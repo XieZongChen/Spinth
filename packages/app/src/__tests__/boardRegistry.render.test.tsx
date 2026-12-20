@@ -7,7 +7,7 @@ import {
   reconcileBoards,
   removeBoardMeta,
   renameBoard,
-} from '../boardRegistry';
+} from '../boards/boardRegistry';
 
 beforeEach(() => {
   localStorage.clear();

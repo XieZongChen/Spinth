@@ -6,7 +6,7 @@ import {
   parseVersionManifest,
   POLL_INTERVAL_MS,
   startVersionWatcher,
-} from '../versionCheck';
+} from '../notices/versionCheck';
 
 const response = (body: unknown, ok = true): Response =>
   ({ ok, json: async () => body }) as unknown as Response;
