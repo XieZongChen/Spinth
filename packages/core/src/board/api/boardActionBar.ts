@@ -1,48 +1,56 @@
 /**
- * ActionBar schema v2 构建器（docs/01-architecture/overview.md）：多选参与数经回调注入。
- * 不 import app.ts / boardCommands.ts：
- * 多选参与数 `() => number` 回调传入，避免为一行计数引入值环。
+ * ActionBar schema v2 构建器（docs/05-ui-and-platform/ui-layer.md）：
+ * 按 WIDGET_REGISTRY 键表查表分派至各控件自有的 xxxActionBarItems，新增控件漏配即编译报错。
+ * 多选参与数经 `() => number` 回调传入，仅在多选分支按需计算并避免与命令层形成值环。
  */
-import type { IActionBarItem, IActionBarOption, IActionBarSchema } from '../../types';
+import type { IActionBarItem, IActionBarSchema, WIDGET_REGISTRY } from '../../types';
 import type { IActionBarHost } from './boardHost';
-import { SHAPE_BADGE_OPTIONS, SHAPE_TYPE_OPTIONS } from '../../widgets/shape/shapeService';
-import {
-  BPMN_SYMBOL_OPTIONS,
-  isBpmnSymbolKind,
-  SYMBOL_OPTIONS,
-} from '../../widgets/symbol/symbolService';
-import { resolveSymbolColor } from '../../widgets/symbol/symbolGeometry';
-import { PEN_WIDTH_OPTIONS } from '../../widgets/pen/penService';
-import { STICKY_COLOR_OPTIONS } from '../../widgets/sticky/stickyVm';
-import { BRANCH_COLORS } from '../../widgets/tree/model/treeMapModel';
-import { TREE_ORIENTATION_OPTIONS } from '../../widgets/tree/kinds/mind';
-import {
-  LINE_PALETTE,
-  SHAPE_PALETTE,
-  SHAPE_BORDER_PALETTE,
-  SHAPE_BORDER_WIDTH_OPTIONS,
-  swatches,
-  TEXT_COLOR_PALETTE,
-  typoItems,
-} from '../../widgets/base/actionBarOptions';
-import { derivedBorderHexForFill } from '../../widgets/shape/shapeStyle';
-import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
+import { shapeActionBarItems } from '../../widgets/shape/shapeActionBar';
+import { textActionBarItems } from '../../widgets/text/textActionBar';
 import { lineActionBarItems } from '../../widgets/line/lineActionBar';
 import { axisMessageKind } from '../../widgets/line/anchor/lineAxisMessage';
-import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
+import { penActionBarItems } from '../../widgets/pen/penActionBar';
+import { stickyActionBarItems } from '../../widgets/sticky/stickyActionBar';
+import { symbolActionBarItems } from '../../widgets/symbol/symbolActionBar';
+import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
+import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
+import { treeActionBarItems } from '../../widgets/tree/treeActionBar';
 import { buildMultiSelectItems } from './multiSelectActionBar';
 import { decorateEfficiencyItems } from './efficiencyActionBar';
 
-/**
- * ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md，参考视频对齐）：单选按
- * 控件类型出样式项，多选仅通用动作。schema 是纯数据（字段名 + 中文文案 +
- * 选项图标/色块 + 当前值），@spinth/react 按 kind 渲染——多级形态：popover
- * 字段一级只占「当前值图标 + ▾」一个按钮位，选项收进二级面板；文字说明
- * 收进 tooltip（label）。**各类型只维护本函数内的 schema，样式与交互全部
- * 由 @spinth/react 统一承载**。collapsedParticipantCount 只在多选分支调用
- * （与原实现调用时机一致：单选分支不计算参与集）。
- */
+type WidgetType = keyof typeof WIDGET_REGISTRY;
+type ActionBarBuilder = (data: Record<string, unknown>, host: IActionBarHost) => IActionBarItem[];
+
+const ACTION_BAR_BUILDERS: Record<WidgetType, ActionBarBuilder> = {
+  SHAPE: (data) => shapeActionBarItems(data),
+  TEXT: (data) => textActionBarItems(data),
+  LINE: (data, host) => {
+    // 水平消息判定用 vmEngine 的轴查询现算（不新增 host 依赖）：
+    // 只有「两端锚在两个不同轴宿主、非 pinned 的直线」才出「生成返回消息」
+    const axisMessage = axisMessageKind(
+      {
+        lineType: String(data.lineType ?? 'STRAIGHT'),
+        pinned: data.pinned === true,
+        startNodeId: typeof data.startNodeId === 'string' ? data.startNodeId : null,
+        endNodeId: typeof data.endNodeId === 'string' ? data.endNodeId : null,
+      },
+      (id) => host.vmEngine?.getVmById(id)?.getAxisAnchor?.() ?? null,
+    );
+    return lineActionBarItems(data, { axisMessage });
+  },
+  PEN: (data) => penActionBarItems(data),
+  STICKY: (data) => stickyActionBarItems(data),
+  IMAGE: () => [],
+  SYMBOL: (data) => symbolActionBarItems(data),
+  FRAME: (data) => frameActionBarItems(data),
+  LIFELINE: (data) => lifelineActionBarItems(data),
+  ACTIVATION: () => [],
+  COMPARTMENT: (data) => compartmentActionBarItems(data),
+  MIND_MAP: (_data, host) => treeActionBarItems('MIND_MAP', host.treeService),
+  ORG_CHART: (_data, host) => treeActionBarItems('ORG_CHART', host.treeService),
+};
+
 function buildBaseActionBarSchema(
   host: IActionBarHost,
   collapsedParticipantCount: () => number,
@@ -60,263 +68,8 @@ function buildBaseActionBarSchema(
   const model = vm ? host.engine?.getModelById(vm.id) : undefined;
   if (!vm || !model) return null;
   const data = model.toJSON() as unknown as Record<string, unknown>;
-  switch (vm.type) {
-    case 'SHAPE': {
-      const badgeItem: IActionBarItem[] =
-        data.shapeType === 'round-rect' && data.badge !== undefined
-          ? [
-              {
-                id: 'badge',
-                group: 'form',
-                kind: 'popover',
-                label: '任务标记',
-                value: String(data.badge),
-                options: SHAPE_BADGE_OPTIONS,
-              },
-            ]
-          : [];
-      return {
-        type: vm.type,
-        items: [
-          // 图形类型四态（身份属性放首位；切换几何不变、文字内接随型自动重排
-          // ——insetRectOf 渲染现成；解锁 ellipse/diamond 的 UI 入口）。
-          // 选项与工具坞二级菜单同源（SHAPE_TYPE_OPTIONS 单源）
-          {
-            id: 'shapeType',
-            group: 'form',
-            kind: 'popover',
-            label: '图形类型',
-            value: String(data.shapeType ?? 'rect'),
-            options: SHAPE_TYPE_OPTIONS,
-          },
-          {
-            id: 'color',
-            group: 'style',
-            kind: 'popover',
-            label: '填充色',
-            // 无填充时 value='none'（触发钮显示「无填充」图标、面板 aria-checked
-            // 如实反映 fill 态——data.color 保留旧值只是渲染不读，UI 不得说谎）
-            value: data.fill === 'none' ? 'none' : String(data.color ?? ''),
-            allowCustomColor: true,
-            options: [
-              ...swatches(SHAPE_PALETTE),
-              // 无填充（docs/04-widgets-and-diagrams/flowchart.md）：只描边不填充的注释框。
-              // 选项 id 'none' 与 fill 两态复用——写入分流在 styleCommands 前置
-              // （color popover 的 none 写 fill:'none'，色板项写 color 并复位 fill）
-              { id: 'none', label: '无填充', icon: 'border-none' },
-            ],
-          },
-          {
-            id: 'borderStyle',
-            group: 'style',
-            kind: 'popover',
-            label: '边框线型',
-            value: String(data.borderStyle ?? 'solid'),
-            options: [
-              { id: 'solid', label: '实线', icon: 'border-solid' },
-              { id: 'dashed', label: '虚线', icon: 'border-dashed' },
-              { id: 'none', label: '无边框', icon: 'border-none' },
-            ],
-          },
-          {
-            id: 'borderColor',
-            group: 'style',
-            kind: 'popover',
-            label: '边框色',
-            value: String(data.borderColor ?? ''),
-            allowCustomColor: true,
-            // 未写过 borderColor = 渲染派生色（derivedBorderHexForFill 与 shapeStyle
-            // 同源）——触发钮显示派生色点而非 fallback 灰点；面板仍无「自动」选项
-            ...(data.borderColor
-              ? {}
-              : {
-                  displaySwatch: derivedBorderHexForFill(
-                    typeof data.color === 'string' && data.color.startsWith('#')
-                      ? data.color
-                      : '#e8f0fb',
-                  ),
-                }),
-            options: swatches(SHAPE_BORDER_PALETTE),
-          },
-          {
-            id: 'borderWidth',
-            group: 'style',
-            kind: 'popover',
-            label: '边框宽',
-            value: String(data.borderWidth ?? 1.5),
-            options: SHAPE_BORDER_WIDTH_OPTIONS,
-          },
-          // 任务标记（docs/04-widgets-and-diagrams/bpmn.md）：仅已有 badge 的 round-rect 出现——
-          // 普通流程图矩形零变化；'none' 由 styleCommands 转写 badge: undefined
-          ...badgeItem,
-          // 图形内文字排版（docs/03-render-and-interaction/text-and-editing.md）：def.align 传 center——形状文字默认居中，
-          // 触发钮显示正确档位；字号/行高档后 reflowHeight 经 autoHeight 重排
-          ...typoItems(data, { fontSize: 14, align: 'center', lineHeight: 1.5 }, true, true),
-        ],
-      };
-    }
-    case 'FRAME':
-      // 容器样式五项（docs/04-widgets-and-diagrams/containers-and-frames.md）——items 拆至
-      // widgets/frame/frameActionBar（职责拆分）
-      return { type: vm.type, items: frameActionBarItems(data) };
-    case 'LIFELINE':
-      // 生命线：头部样式一项（docs/04-widgets-and-diagrams/sequence-diagram.md）——items 在
-      // widgets/sequence/lifelineActionBar
-      return { type: vm.type, items: lifelineActionBarItems(data) };
-    case 'LINE': {
-      // 连线样式项——items 拆至 widgets/line/lineActionBar（时序图：文字位置项与生命线
-      // 头部样式项同批加入）。水平消息判定用 vmEngine 的轴查询现算（不新增 host 依赖）：
-      // 只有「两端锚在两个不同轴宿主、非 pinned 的直线」才出「生成返回消息」
-      const axisMessage = axisMessageKind(
-        {
-          lineType: String(data.lineType ?? 'STRAIGHT'),
-          pinned: data.pinned === true,
-          startNodeId: typeof data.startNodeId === 'string' ? data.startNodeId : null,
-          endNodeId: typeof data.endNodeId === 'string' ? data.endNodeId : null,
-        },
-        (id) => host.vmEngine?.getVmById(id)?.getAxisAnchor?.() ?? null,
-      );
-      return { type: vm.type, items: lineActionBarItems(data, { axisMessage }) };
-    }
-    case 'COMPARTMENT':
-      return { type: vm.type, items: compartmentActionBarItems(data) };
-    case 'PEN':
-      return {
-        type: vm.type,
-        items: [
-          {
-            id: 'strokeWidth',
-            group: 'style',
-            kind: 'popover',
-            label: '笔宽',
-            value: String(data.strokeWidth ?? 4),
-            options: PEN_WIDTH_OPTIONS,
-          },
-          {
-            id: 'color',
-            group: 'style',
-            kind: 'popover',
-            label: '颜色',
-            value: String(data.color ?? ''),
-            allowCustomColor: true,
-            options: swatches(LINE_PALETTE),
-          },
-        ],
-      };
-    case 'STICKY':
-      return {
-        type: vm.type,
-        items: [
-          {
-            id: 'color',
-            group: 'style',
-            kind: 'popover',
-            label: '便签色',
-            value: String(data.color ?? '#fff3b0'),
-            allowCustomColor: true,
-            options: STICKY_COLOR_OPTIONS,
-          },
-          ...typoItems(data, { fontSize: 15, align: 'left', lineHeight: 1.45 }, true, true),
-        ],
-      };
-    case 'TEXT':
-      // 排版项（docs/03-render-and-interaction/text-and-editing.md：value 带控件常量默认——触发钮显示当前档位/态）
-      return {
-        type: vm.type,
-        items: typoItems(data, { fontSize: 16, align: 'left', lineHeight: 1.5 }, true, true),
-      };
-    case 'IMAGE':
-      return { type: vm.type, items: [] };
-    case 'SYMBOL':
-      // 符号两件（docs/04-widgets-and-diagrams/symbols-and-network.md）：类型 popover 写 { symbol }、
-      // 颜色 popover 写 { color }（经 updateSelectedStyle 的 color→fill:'solid'
-      // 特判补写的 fill 键被 SymbolSchema strip，无害）；无「跟随主题」还原项
-      // ——写入即固定（与 textColor/borderColor 同口径，docs/04-widgets-and-diagrams/widget-system.md 先例）；
-      // 缺省触发钮如实显示主题墨色点（resolveSymbolColor 单源）
-      return {
-        type: vm.type,
-        items: [
-          {
-            id: 'symbol',
-            group: 'form',
-            kind: 'popover',
-            label: '符号类型',
-            value: String(data.symbol ?? 'net-server'),
-            // 分池（docs/04-widgets-and-diagrams/bpmn.md）：BPMN 事件/网关与网络/存储/文档分开，
-            // 符号工具坞仍只列 SYMBOL_OPTIONS；未知 bpmn-* 也走 BPMN 池
-            options: isBpmnSymbolKind(String(data.symbol ?? ''))
-              ? BPMN_SYMBOL_OPTIONS
-              : SYMBOL_OPTIONS,
-          },
-          {
-            id: 'color',
-            group: 'style',
-            kind: 'popover',
-            label: '颜色',
-            value: String(data.color ?? ''),
-            ...(data.color === undefined ? { displaySwatch: resolveSymbolColor(data) } : {}),
-            options: swatches(TEXT_COLOR_PALETTE),
-          },
-        ],
-      };
-    case 'MIND_MAP':
-    case 'ORG_CHART': {
-      // 4.9 节点级选中：焦点为子节点时按节点出操作集（分支色仅 mind——自身
-      // 落盘整棵子树继承）；根/无焦点走通用（删除 = 删整图）。
-      // 折叠 toggle（docs/04-widgets-and-diagrams/tree-diagrams.md）：根/节点焦点统一，有子才出现
-      const f = host.treeService?.getFocusedState();
-      // 排列方向（specs §10.2）：图属性、根/节点焦点统一出现——仅 mind 多档
-      // （org MVP 单档 top-down 不出，扩宽后自动出现）
-      const orientationItem: IActionBarItem[] =
-        vm.type === 'MIND_MAP'
-          ? [
-              {
-                id: 'treeOrientation',
-                group: 'form',
-                kind: 'popover',
-                label: '排列方向',
-                value: host.treeService?.getFocusedOrientation() ?? 'horizontal',
-                options: TREE_ORIENTATION_OPTIONS as unknown as IActionBarOption[],
-              },
-            ]
-          : [];
-      const collapseItem: IActionBarItem[] = f?.hasChildren
-        ? [
-            {
-              id: 'treeCollapsed',
-              group: 'form',
-              kind: 'toggle',
-              label: f.collapsed ? '展开子树' : '折叠子树',
-              icon: f.collapsed ? 'expand' : 'collapse',
-              value: f.collapsed,
-            },
-          ]
-        : [];
-      if (host.treeService?.isNodeFocused()) {
-        // 分支色仅 mind（specs §4.3 org 忽略 lineColor——不渲染项即不可写）
-        const lineColorItem: IActionBarItem[] =
-          vm.type === 'MIND_MAP'
-            ? [
-                {
-                  id: 'lineColor',
-                  group: 'style',
-                  kind: 'popover',
-                  label: '分支色',
-                  value: host.treeService.getFocusedLineColor() ?? '',
-                  options: swatches(BRANCH_COLORS),
-                },
-              ]
-            : [];
-        return {
-          type: vm.type,
-          items: [...lineColorItem, ...collapseItem, ...orientationItem],
-        };
-      }
-      return { type: vm.type, items: [...collapseItem, ...orientationItem] };
-    }
-    default:
-      return { type: vm.type, items: [] };
-  }
+  const builder = ACTION_BAR_BUILDERS[vm.type as WidgetType];
+  return { type: vm.type, items: builder ? builder(data, host) : [] };
 }
 
 /** 公共入口：基础 schema + 锁定/格式刷效率动作（全锁只留解锁）。 */
