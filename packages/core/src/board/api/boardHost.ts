@@ -172,6 +172,19 @@ export interface IBoardTeardownHost extends IBoardServices {
 /** 项目文件门面宿主（NOT_READY 守卫读 projectFile） */
 export type IBoardProjectHost = Pick<IBoardServices, 'projectFile'>;
 
+/** Mermaid 导入导出门面宿主（懒加载执行，不污染主路径） */
+export type IBoardMermaidHost = Pick<
+  IBoardServices,
+  | 'engine'
+  | 'vmEngine'
+  | 'viewport'
+  | 'selector'
+  | 'history'
+  | 'editingService'
+  | 'lineService'
+  | 'duplicate'
+>;
+
 /** DEV 调试入口适配器（@spinth/core/dev）：只读服务 + 会话工具默认值（defaultToolOptions$ 的 .value） */
 export interface IBoardDebugHost extends Pick<
   IBoardServices,

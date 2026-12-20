@@ -49,6 +49,13 @@ import type {
   IProjectImportOptions,
   IProjectImportResult,
 } from './types/projectFile';
+import type {
+  IMermaidExportOptions,
+  IMermaidExportResult,
+  IMermaidImportOptions,
+  IMermaidImportResult,
+  IMermaidPreviewResult,
+} from './types/mermaid';
 import type { IBoardCommandHost } from './board/api/boardHost';
 import type { IBoardConfig } from './board/api/boardConfig';
 import { buildActionBarSchema } from './board/api/boardActionBar';
@@ -312,6 +319,24 @@ export class BoardSDK implements IBoardCommandHost {
   /** 导入项目文件为新的本地画布（docs/02-data-and-storage/project-file.md：校验全通过才写库，不触碰当前画布） */
   async importProject(file: Blob, opts?: IProjectImportOptions): Promise<IProjectImportResult> {
     return importProjectImpl(this, file, opts);
+  }
+
+  /** 实时校验并预览 Mermaid 源码摘要（只读，按需懒加载） */
+  async previewMermaid(source: string): Promise<IMermaidPreviewResult> {
+    const mod = await import('./board/api/boardMermaid');
+    return mod.previewMermaid(source);
+  }
+
+  /** 导入 Mermaid 文本到当前画布（单事务落库、自动布局与 Spinth 样式优化） */
+  async importMermaid(source: string, opts?: IMermaidImportOptions): Promise<IMermaidImportResult> {
+    const mod = await import('./board/api/boardMermaid');
+    return mod.importMermaid(this, source, opts);
+  }
+
+  /** 导出当前选区或画布为 Mermaid 文本（纯读，只读态允许） */
+  async exportMermaid(opts?: IMermaidExportOptions): Promise<IMermaidExportResult> {
+    const mod = await import('./board/api/boardMermaid');
+    return mod.exportMermaid(this, opts);
   }
 
   /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md） */
