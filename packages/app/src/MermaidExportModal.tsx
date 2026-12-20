@@ -30,7 +30,23 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
   const [copied, setCopied] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
   useFocusTrap(dialogRef, open);
+
+  const effectiveScope: MermaidExportScope = hasSelection
+    ? scope === 'auto'
+      ? 'selection'
+      : scope
+    : 'all';
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +65,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
     let cancelled = false;
     setCopied(false);
     void spinthCommands
-      .exportMermaid({ scope, includeStyles })
+      .exportMermaid({ scope: effectiveScope, includeStyles })
       .then((res) => {
         if (cancelled) return;
         setResult(res);
@@ -63,7 +79,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [open, scope, includeStyles]);
+  }, [open, effectiveScope, includeStyles]);
 
   if (!open) return null;
 
@@ -72,6 +88,11 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
     try {
       await navigator.clipboard.writeText(result.code);
       setCopied(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1800);
     } catch {
       setError('复制失败，请手动选中代码复制');
     }

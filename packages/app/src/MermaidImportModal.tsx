@@ -40,6 +40,8 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  /** 首次打开 / 切示例 / 读文件走即时预览（0ms），仅手动编辑走防抖 */
+  const immediatePreviewRef = useRef(true);
 
   useFocusTrap(dialogRef, open);
 
@@ -56,9 +58,12 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
   }, [open, onClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      immediatePreviewRef.current = true;
+      return;
+    }
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    const run = (): void => {
       if (!source.trim()) {
         setPreview(null);
         setError(null);
@@ -76,7 +81,17 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
           setPreview(null);
           setError(mermaidErrorMessage(err));
         });
-    }, 180);
+    };
+
+    if (immediatePreviewRef.current) {
+      immediatePreviewRef.current = false;
+      run();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const timer = window.setTimeout(run, 150);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -103,11 +118,17 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
     }
   };
 
+  const applyImmediateSource = (next: string): void => {
+    immediatePreviewRef.current = true;
+    setError(null);
+    setSource(next);
+  };
+
   const handleFile = async (file: File | undefined): Promise<void> => {
     if (!file) return;
     try {
       const text = await file.text();
-      setSource(text);
+      applyImmediateSource(text);
     } catch {
       setError('读取文件失败，请确认文件为 UTF-8 文本格式');
     }
@@ -153,7 +174,7 @@ export function MermaidImportModal({ open, onClose }: MermaidImportModalProps) {
             <button
               key={ex.id}
               type="button"
-              onClick={() => setSource(ex.code)}
+              onClick={() => applyImmediateSource(ex.code)}
               className="rounded-lg border border-edge bg-surface-glass px-2.5 py-1 text-xs font-medium text-ink-2 hover:bg-surface-glass-hover hover:text-ink"
             >
               {ex.label}

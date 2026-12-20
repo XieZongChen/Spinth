@@ -51,8 +51,8 @@ describe('MermaidImportModal & MermaidExportModal', () => {
     const onClose = vi.fn();
 
     act(() => root.render(<MermaidImportModal open onClose={onClose} />));
+    // 首次打开即时预览，无需等待防抖定时器
     await act(async () => {
-      vi.advanceTimersByTime(220);
       await Promise.resolve();
     });
 
@@ -86,7 +86,7 @@ describe('MermaidImportModal & MermaidExportModal', () => {
     expect(document.body.querySelector('[role="alert"]')?.textContent).toContain('第 3 行');
   });
 
-  it('disables import button in readonly mode', () => {
+  it('disables import button in readonly mode', async () => {
     useSpinthStore.setState({ editable: false });
     vi.spyOn(spinthCommands, 'previewMermaid').mockResolvedValue({
       diagramType: 'flowchart',
@@ -96,6 +96,9 @@ describe('MermaidImportModal & MermaidExportModal', () => {
     });
 
     act(() => root.render(<MermaidImportModal open onClose={() => undefined} />));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(findButton('导入到画布').disabled).toBe(true);
   });
 
