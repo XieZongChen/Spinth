@@ -156,10 +156,14 @@ export class TreeFocusController extends Disposable {
   }
 
   /** 按下子节点即建立节点级选中态（selector 委托，先于 setSelected——
-   *  选区框同步时 isNodeSelected 已可判定，整树框不闪现） */
-  focusNode(_mapId: string, nodeId: string): void {
+   *  同步记录 focusMapId 与 focusedNodeId，避免随后的 applySelection 因 focusMapId 不匹配
+   *  覆盖回根节点导致 ActionBar 先在根节点闪现；未入选区前不提前 emitFocus 以免读旧选区清空焦点） */
+  focusNode(mapId: string, nodeId: string): void {
+    this.focusMapId = mapId;
     this.focusedNodeId = nodeId;
-    this.emitFocus();
+    if (this.selector.selected$.value.includes(mapId)) {
+      this.emitFocus();
+    }
   }
 
   /** 节点级选中态判定（selector 选区框隐藏用；根焦点 = 整图选中语义） */
@@ -178,8 +182,11 @@ export class TreeFocusController extends Disposable {
   focusRoot(mapId: string): void {
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
     if (!model?.hasRoot()) return;
+    this.focusMapId = mapId;
     this.focusedNodeId = model.root.id;
-    this.emitFocus();
+    if (this.selector.selected$.value.includes(mapId)) {
+      this.emitFocus();
+    }
   }
 
   /** 框选节点级命中（4.9，docs/04-widgets-and-diagrams/tree-diagrams.md 修订）：根优先，其次首个相交子节点；
@@ -208,9 +215,13 @@ export class TreeFocusController extends Disposable {
     if (!this.getFocused() || this.focusMapId !== mindId) {
       const model = this.engine.getModelById(mindId) as TreeMapModel | undefined;
       if (model?.hasRoot()) {
+        this.focusMapId = mindId;
         this.focusedNodeId = model.root.id;
         this.emitFocus();
       }
+    } else {
+      // focusNode / focusRoot 在 setSelected 之前已预置精确目标：选区到位后补发一次焦点广播
+      this.emitFocus();
     }
   }
 

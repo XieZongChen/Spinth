@@ -147,4 +147,76 @@ describe('applySelection 对 ORG_CHART 的焦点归属', () => {
     expect(svc.focusedNodeId).toBe(model.root.id);
     svc.dispose();
   });
+
+  it('未选中脑图时直接点选子节点（focusNode 先于 selected$）：全程直达子节点，不闪现根节点', () => {
+    const doc = new Y.Doc();
+    const processor = new DataProcessor(doc);
+    const model = new OrgChartModel(processor);
+    const yMap = doc.getMap<unknown>('om-child');
+    doc.transact(() => {
+      yMap.set('id', 'org-1');
+      yMap.set('type', 'ORG_CHART');
+      yMap.set('zOrder', 'a0');
+      yMap.set('root', buildYTree(processor, { text: 'CEO', children: [{ text: '产品' }] }));
+    });
+    model.initializeY(yMap);
+    const childId = model.root.children[0]!.id;
+
+    const selected$ = new BehaviorSubject<string[]>([]);
+    const vp = {
+      registerGlobalEventListener: () => {},
+      setCursorMode: () => {},
+      cursorMode$: new BehaviorSubject('cursor'),
+      curPos$: new BehaviorSubject<null>(null),
+      optionLayer: { addChild: () => {} },
+      vpScale$: new BehaviorSubject(1),
+      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
+      toScreen: (p: { x: number; y: number }) => ({ x: p.x, y: p.y }),
+      worldToClient: (p: { x: number; y: number }) => ({ x: p.x, y: p.y }),
+      getClientSize: () => ({ width: 800, height: 600 }),
+      panBy: () => {},
+    };
+    const engine = {
+      add: () => {},
+      removeByIds: () => {},
+      genInitialOrder: () => 'a1',
+      getModelById: (id: string) => (id === 'org-1' ? model : null),
+      transact: (fn: () => void) => fn(),
+    };
+    const vmStub = {
+      type: 'ORG_CHART',
+      id: 'org-1',
+      root: { x: 0, y: 0 },
+      getNodeRect: () => null,
+    };
+    const vmEngine = {
+      getVmById: (id: string) => (id === 'org-1' ? vmStub : undefined),
+      getVmByPoint: () => [],
+    };
+    const svc = new TreeService(
+      vp as never,
+      engine as never,
+      vmEngine as never,
+      { selected$, setSelected: () => {} } as never,
+      { stopCapturing: () => {} } as never,
+      new EditingService(
+        vp as never,
+        engine as never,
+        { selected$, setSelected: () => {} } as never,
+        { stopCapturing: () => {} } as never,
+      ) as never,
+    );
+    svc.initialize();
+    const observedFocus: Array<string | null> = [];
+    svc.focusChanged$.subscribe(() => observedFocus.push(svc.focusedNodeId));
+
+    // 复现 selectorTreeGate.ts 时序：先 focusNode 再 setSelected
+    svc.focusNode('org-1', childId);
+    selected$.next(['org-1']);
+
+    expect(svc.focusedNodeId).toBe(childId);
+    expect(observedFocus).toEqual([childId]);
+    expect(observedFocus).not.toContain(model.root.id);
+    svc.dispose();
+  });
 });
