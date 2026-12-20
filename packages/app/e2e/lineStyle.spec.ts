@@ -393,14 +393,12 @@ test('ActionBar v2：多级 popover + 中文 tooltip + bar 收窄（参考视频
     '字号',
     '文字颜色',
     '文字与标签',
+    '锁定',
     '导出 PNG',
     '删除',
   ]);
-  // 2) bar 收窄护栏（原 LINE 全套文字样式 ~400px+；per-实例排版 +2 位实测 ~337、
-  //    线宽批 +1 图标位 ~371、导出批 +1 公共动作位 ~405——阈值 430；时序图
-  //    +1 文字与标签 ~451，阈值 480。35 轮「再抬时重审」注：导出为一次性动作钮非样式项；
-  //    下一项按 docs/04-widgets-and-diagrams/sequence-diagram.md 人类确认落为一级项，窄屏靠 flex-wrap）
-  expect(await bar.evaluate((el) => el.offsetWidth)).toBeLessThan(480);
+  // 2) bar 收窄护栏（原 LINE 全套文字样式 ~400px+；补齐统一「锁定」一级入口后约 ~485px，阈值 520，窄屏靠 flex-wrap）
+  expect(await bar.evaluate((el) => el.offsetWidth)).toBeLessThan(520);
 
   // 3) 点「线型」→ 二级面板现身、触发钮 expanded、当前值描边圈（aria-checked）
   await bar.locator('button[aria-label="线型"]').click();
