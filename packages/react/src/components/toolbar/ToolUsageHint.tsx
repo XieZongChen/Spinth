@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { announce } from '../a11y/announcement';
-import { useSpinthStore } from '../store/spinthStore';
+import { announce } from '../../a11y/announcement';
+import { useSpinthStore } from '../../store/spinthStore';
 
 const WARNING_MS = 2600;
 

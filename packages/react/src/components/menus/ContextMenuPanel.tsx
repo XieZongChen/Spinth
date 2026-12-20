@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { spinthCommands } from '../store/commands';
-import type { SpinthUiState } from '../store/spinthStore';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { Icon, type IconName } from './Icon';
+import { spinthCommands } from '../../store/commands';
+import type { SpinthUiState } from '../../store/spinthStore';
+import { useRovingFocus } from '../../a11y/useRovingFocus';
+import { Icon, type IconName } from '../Icon';
 import { estimateMenuSize, placeMenu } from './menuPlacement';
 
 /** 右键菜单（docs/05-ui-and-platform/ui-layer.md）：contextMenuOptions$ 驱动，翻转 + 四面夹取防溢出。

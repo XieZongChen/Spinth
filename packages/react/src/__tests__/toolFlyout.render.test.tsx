@@ -11,13 +11,13 @@ import type { ReactNode } from 'react';
 import { Profiler } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToolFlyout, type IToolFlyoutGroup } from '../components/ToolFlyout';
-import { Toolbar } from '../components/Toolbar';
+import { ToolFlyout, type IToolFlyoutGroup } from '../components/toolbar/ToolFlyout';
+import { Toolbar } from '../components/toolbar/Toolbar';
 import { useSpinthStore } from '../store/spinthStore';
 
 async function settleToolbar(): Promise<void> {
   await act(async () => {
-    await import('../components/ToolFlyout');
+    await import('../components/toolbar/ToolFlyout');
     await Promise.resolve();
   });
 }

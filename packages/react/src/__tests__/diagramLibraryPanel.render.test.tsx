@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DiagramLibraryPanel } from '../components/DiagramLibraryPanel';
+import { DiagramLibraryPanel } from '../components/library/DiagramLibraryPanel';
 import { UI_MODAL_ATTR } from '../a11y/uiModal';
 import { useSpinthStore } from '../store/spinthStore';
 

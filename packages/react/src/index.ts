@@ -61,31 +61,31 @@ export type { TemplateId } from '@spinth/core';
 // 宿主铬件标记（§13.5-10）：焦点落在标记子树内时快捷键闸门静默（经 core 转发单源）
 export { UI_CHROME_ATTR } from '@spinth/core';
 export { Board } from './components/Board';
-export { Toolbar } from './components/Toolbar';
+export { Toolbar } from './components/toolbar/Toolbar';
 export const HistoryControl = lazyUi(() =>
   import('./components/HistoryControl').then((m) => ({ default: m.HistoryControl })),
 );
-export { ToolFlyout } from './components/ToolFlyout';
+export { ToolFlyout } from './components/toolbar/ToolFlyout';
 export const ZoomControl = lazyUi(() =>
-  import('./components/ZoomControl').then((m) => ({ default: m.ZoomControl })),
+  import('./components/menus/ZoomControl').then((m) => ({ default: m.ZoomControl })),
 );
 export const ContextMenu = lazyUi(() =>
-  import('./components/ContextMenu').then((m) => ({ default: m.ContextMenu })),
+  import('./components/menus/ContextMenu').then((m) => ({ default: m.ContextMenu })),
 );
 export const ActionBar = lazyUi(() =>
-  import('./components/ActionBar').then((m) => ({ default: m.ActionBar })),
+  import('./components/actionBar/ActionBar').then((m) => ({ default: m.ActionBar })),
 );
 export const TreeAddButtons = lazyUi(() =>
   import('./components/TreeAddButtons').then((m) => ({ default: m.TreeAddButtons })),
 );
 export const ToolGhost = lazyUi(() =>
-  import('./components/ToolGhost').then((m) => ({ default: m.ToolGhost })),
+  import('./components/toolbar/ToolGhost').then((m) => ({ default: m.ToolGhost })),
 );
 export const OfflineBar = lazyUi(() =>
-  import('./components/OfflineBar').then((m) => ({ default: m.OfflineBar })),
+  import('./components/feedback/OfflineBar').then((m) => ({ default: m.OfflineBar })),
 );
-export { ErrorBoundary } from './components/ErrorBoundary';
-export { ErrorState, type IErrorStateProps } from './components/ErrorState';
-export { Announcer } from './components/Announcer';
+export { ErrorBoundary } from './components/feedback/ErrorBoundary';
+export { ErrorState, type IErrorStateProps } from './components/feedback/ErrorState';
+export { Announcer } from './components/feedback/Announcer';
 export { Icon, type IconName, type IconProps } from './components/Icon';
-export { Tooltip } from './components/Tooltip';
+export { Tooltip } from './components/feedback/Tooltip';

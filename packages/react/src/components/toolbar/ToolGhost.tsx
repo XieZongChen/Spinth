@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useSpinthStore } from '../store/spinthStore';
-import { Icon, type IconName } from './Icon';
+import { useSpinthStore } from '../../store/spinthStore';
+import { Icon, type IconName } from '../Icon';
 import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
 import { computeGhostGeometry, OUTLINE_MODES, type IGhostGeometry } from './toolGhostMath';
 

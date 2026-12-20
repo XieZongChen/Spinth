@@ -1,8 +1,8 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { Icon, type IconName } from './Icon';
-import { Tooltip } from './Tooltip';
+import { useRovingFocus } from '../../a11y/useRovingFocus';
+import { Icon, type IconName } from '../Icon';
+import { Tooltip } from '../feedback/Tooltip';
 import type { IActionBarOption } from '@spinth/core';
 
 /**

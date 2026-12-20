@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToolUsageHint } from '../components/ToolUsageHint';
+import { ToolUsageHint } from '../components/toolbar/ToolUsageHint';
 import { subscribeAnnouncements } from '../a11y/announcement';
 import { useSpinthStore } from '../store/spinthStore';
 

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isEditableTarget } from '@spinth/core';
-import { isHostUiModalOpen } from '../a11y/uiModal';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { spinthCommands } from '../store/commands';
-import { useSpinthStore } from '../store/spinthStore';
-import { Icon, type IconName } from './Icon';
+import { isHostUiModalOpen } from '../../a11y/uiModal';
+import { useRovingFocus } from '../../a11y/useRovingFocus';
+import { spinthCommands } from '../../store/commands';
+import { useSpinthStore } from '../../store/spinthStore';
+import { Icon, type IconName } from '../Icon';
 const ToolFlyout = lazy(() => import('./ToolFlyout').then((m) => ({ default: m.ToolFlyout })));
-import { Tooltip } from './Tooltip';
+import { Tooltip } from '../feedback/Tooltip';
 import {
   SHAPE_TYPE_OPTIONS,
   LINE_TYPE_OPTIONS,
@@ -20,7 +20,7 @@ import {
 import { TONE_ACTIVE, buildCompositeTools, type ToolDef } from './toolbarCompositeTools';
 
 const DiagramLibraryPanel = lazy(() =>
-  import('./DiagramLibraryPanel').then((m) => ({ default: m.DiagramLibraryPanel })),
+  import('../library/DiagramLibraryPanel').then((m) => ({ default: m.DiagramLibraryPanel })),
 );
 const ToolUsageHint = lazy(() => import('./ToolUsageHint'));
 

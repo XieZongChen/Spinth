@@ -1,8 +1,8 @@
 import type { IRichFormatState, RichMarkKind } from '@spinth/core';
-import { spinthCommands } from '../store/commands';
-import { Icon } from './Icon';
-import type { IconName } from './Icon';
-import { Tooltip } from './Tooltip';
+import { spinthCommands } from '../../store/commands';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import { Tooltip } from '../feedback/Tooltip';
 
 /** 内联富文本格式组（docs/03-render-and-interaction/text-and-editing.md）：
  *  仅 html 编辑态出现；pointerdown/mousedown 双保险 preventDefault，保住 TipTap 选区。 */

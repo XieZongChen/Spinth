@@ -1,7 +1,7 @@
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 import { Icon } from './Icon';
-import { Tooltip } from './Tooltip';
+import { Tooltip } from './feedback/Tooltip';
 
 /** 左下角撤销/重做岛（docs/05-ui-and-platform/ui-layer.md）：与工具坞同族悬浮胶囊。
  *  只读或历史为空时禁用；快捷键与删除入口见对应组件。 */

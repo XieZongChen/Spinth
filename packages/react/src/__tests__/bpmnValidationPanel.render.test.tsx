@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BpmnValidationPanel } from '../components/BpmnValidationPanel';
+import { BpmnValidationPanel } from '../components/library/BpmnValidationPanel';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 

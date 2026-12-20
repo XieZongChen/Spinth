@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { Icon } from './Icon';
-import { Tooltip } from './Tooltip';
+import { Tooltip } from './feedback/Tooltip';
 import { TREE_ADD_BTN, clampTreeAddSlots } from '../treeAddLayout';
 
 /**

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { useDismissible } from '../a11y/useDismissible';
+import { useDismissible } from '../../a11y/useDismissible';
 import type { IBpmnValidationIssue } from '@spinth/core';
-import { spinthCommands } from '../store/commands';
-import { useSpinthStore } from '../store/spinthStore';
-import { Icon } from './Icon';
+import { spinthCommands } from '../../store/commands';
+import { useSpinthStore } from '../../store/spinthStore';
+import { Icon } from '../Icon';
 
 interface IValidationPayload {
   issues: IBpmnValidationIssue[];

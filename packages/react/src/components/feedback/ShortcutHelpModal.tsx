@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { DEFAULT_SHORTCUTS, type IShortcutDef } from '@spinth/core';
-import { useDismissible } from '../a11y/useDismissible';
-import { useFocusTrap } from '../a11y/useFocusTrap';
-import { UI_MODAL_ATTR } from '../a11y/uiModal';
-import { Icon } from './Icon';
+import { useDismissible } from '../../a11y/useDismissible';
+import { useFocusTrap } from '../../a11y/useFocusTrap';
+import { UI_MODAL_ATTR } from '../../a11y/uiModal';
+import { Icon } from '../Icon';
 
 const KEY_LABELS: Record<string, string> = {
   cmd: '⌘ / Ctrl',

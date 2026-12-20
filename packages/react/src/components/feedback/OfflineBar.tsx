@@ -1,4 +1,4 @@
-import { useSpinthStore } from '../store/spinthStore';
+import { useSpinthStore } from '../../store/spinthStore';
 
 /**
  * 物理断网提示条：仅在 editBlocked（协同宿主开启 blockOnOffline）时出现。

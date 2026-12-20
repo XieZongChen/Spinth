@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeGhostGeometry } from '../components/toolGhostMath';
+import { computeGhostGeometry } from '../components/toolbar/toolGhostMath';
 
 describe('computeGhostGeometry（1:1 幽灵）', () => {
   it('五类 1x 尺寸与居中偏移', () => {

@@ -8,14 +8,14 @@ import { act } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Toolbar } from '../components/Toolbar';
-import { ToolGhost } from '../components/ToolGhost';
+import { Toolbar } from '../components/toolbar/Toolbar';
+import { ToolGhost } from '../components/toolbar/ToolGhost';
 import { spinthCommands } from '../store/commands';
 import { useSpinthStore } from '../store/spinthStore';
 
 async function settleToolbar(): Promise<void> {
   await act(async () => {
-    await import('../components/ToolFlyout');
+    await import('../components/toolbar/ToolFlyout');
     await Promise.resolve();
   });
 }

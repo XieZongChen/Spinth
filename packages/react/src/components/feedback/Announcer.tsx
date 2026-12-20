@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSpinthStore } from '../store/spinthStore';
+import { useSpinthStore } from '../../store/spinthStore';
 import {
   announcementFor,
   subscribeAnnouncements,
   type IAnnouncementSnapshot,
-} from '../a11y/announcement';
+} from '../../a11y/announcement';
 
 /**
  * 状态播报器（docs/05-ui-and-platform/typography-and-a11y.md，W4）：**唯一** polite live region

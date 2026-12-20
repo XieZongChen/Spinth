@@ -7,7 +7,7 @@ import { DotGrid } from './DotGrid';
 
 /** BPMN 校验结果面板只在用户触发校验后出现，按需加载避免进入首屏主包 */
 const BpmnValidationPanel = lazy(() =>
-  import('./BpmnValidationPanel').then((m) => ({ default: m.BpmnValidationPanel })),
+  import('./library/BpmnValidationPanel').then((m) => ({ default: m.BpmnValidationPanel })),
 );
 
 function BpmnValidationOverlay() {

@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HistoryControl } from '../components/HistoryControl';
-import { ActionBar } from '../components/ActionBar';
+import { ActionBar } from '../components/actionBar/ActionBar';
 import { TreeAddButtons } from '../components/TreeAddButtons';
 import { useSpinthStore, type SpinthUiState } from '../store/spinthStore';
 import type { IActionBarSchema } from '@spinth/core';

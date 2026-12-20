@@ -13,7 +13,7 @@ import {
   type CursorMode,
   type IActionBarOption,
 } from '@spinth/core';
-import type { IconName } from './icons/iconNames';
+import type { IconName } from '../icons/iconNames';
 
 /** 图表库纯数据（可独立单测）：7 组、中文标签、中英文搜索别名。
  *  点击动作由 DiagramLibraryPanel 解释，数据层不碰 store/命令。 */

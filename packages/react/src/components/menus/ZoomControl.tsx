@@ -1,17 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { isEditableTarget } from '@spinth/core';
-import { useDismissible } from '../a11y/useDismissible';
-import { isHostUiModalOpen } from '../a11y/uiModal';
-import { spinthCommands } from '../store/commands';
-import { useSpinthStore } from '../store/spinthStore';
-import { Icon } from './Icon';
-import { Tooltip } from './Tooltip';
+import { useDismissible } from '../../a11y/useDismissible';
+import { isHostUiModalOpen } from '../../a11y/uiModal';
+import { spinthCommands } from '../../store/commands';
+import { useSpinthStore } from '../../store/spinthStore';
+import { Icon } from '../Icon';
+import { Tooltip } from '../feedback/Tooltip';
 
 const ZoomMenu = lazy(() => import('./ZoomMenu').then((m) => ({ default: m.ZoomMenu })));
 const ShortcutHelpModal = lazy(() =>
-  import('./ShortcutHelpModal').then((m) => ({ default: m.ShortcutHelpModal })),
+  import('../feedback/ShortcutHelpModal').then((m) => ({ default: m.ShortcutHelpModal })),
 );
-const Minimap = lazy(() => import('./Minimap').then((m) => ({ default: m.Minimap })));
+const Minimap = lazy(() => import('../minimap/Minimap').then((m) => ({ default: m.Minimap })));
 
 /** 右下缩放岛（docs/05-ui-and-platform/ui-layer.md）：− / 百分比预设菜单 / + / ? 快捷键速查。
  *  菜单挂 UI_MODAL_ATTR（打开即阻断画布热键），百分比按钮只负责展开，不再直接 fit。 */

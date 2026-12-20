@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isEditableTarget } from '@spinth/core';
-import { useDismissible } from '../a11y/useDismissible';
-import { isHostUiModalOpen } from '../a11y/uiModal';
-import { spinthCommands } from '../store/commands';
-import { useSpinthStore } from '../store/spinthStore';
-import { Icon } from './Icon';
+import { useDismissible } from '../../a11y/useDismissible';
+import { isHostUiModalOpen } from '../../a11y/uiModal';
+import { spinthCommands } from '../../store/commands';
+import { useSpinthStore } from '../../store/spinthStore';
+import { Icon } from '../Icon';
 import {
   findActiveToolUsageHint,
   filterDiagramLibrary,

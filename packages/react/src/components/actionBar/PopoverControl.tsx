@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IActionBarItem } from '@spinth/core';
-import { useDismissible } from '../a11y/useDismissible';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { Icon } from './Icon';
-import type { IconName } from './Icon';
-import { Tooltip } from './Tooltip';
+import { useDismissible } from '../../a11y/useDismissible';
+import { useRovingFocus } from '../../a11y/useRovingFocus';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
+import { Tooltip } from '../feedback/Tooltip';
 
 /**
  * ActionBar 多级控件（docs/05-ui-and-platform/ui-layer.md，参考视频规格）：一级只占

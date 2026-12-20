@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { IMinimapItem } from '@spinth/core';
-import { spinthCommands } from '../store/commands';
-import { Icon } from './Icon';
+import { spinthCommands } from '../../store/commands';
+import { Icon } from '../Icon';
 import {
   computeMinimapTransform,
   minimapToWorld,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildCompositeTools } from '../components/toolbarCompositeTools';
+import { buildCompositeTools } from '../components/toolbar/toolbarCompositeTools';
 
 describe('toolbarCompositeTools（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('UML 入口标题/图标与三组菜单；kind 记忆写入聚合通道', () => {

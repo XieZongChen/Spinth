@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { UI_MODAL_ATTR } from '../a11y/uiModal';
-import { Icon } from './Icon';
+import { useRovingFocus } from '../../a11y/useRovingFocus';
+import { UI_MODAL_ATTR } from '../../a11y/uiModal';
+import { Icon } from '../Icon';
 
 export interface ZoomMenuProps {
   gridSnap: boolean;

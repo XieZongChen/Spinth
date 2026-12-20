@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { useSpinthStore } from '../store/spinthStore';
+import { useSpinthStore } from '../../store/spinthStore';
 
 const Panel = lazy(() =>
   import('./ContextMenuPanel').then((m) => ({ default: m.ContextMenuPanel })),

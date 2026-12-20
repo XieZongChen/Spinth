@@ -4,7 +4,7 @@ import {
   filterDiagramLibrary,
   findActiveToolUsageHint,
   keywordMatches,
-} from '../components/diagramLibraryData';
+} from '../components/library/diagramLibraryData';
 
 describe('图表库数据与搜索', () => {
   it('空查询返回全部 7 组', () => {

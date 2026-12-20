@@ -1,13 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useSpinthStore } from '../store/spinthStore';
-import { spinthCommands } from '../store/commands';
-import { useRovingFocus } from '../a11y/useRovingFocus';
-import { announce } from '../a11y/announcement';
+import { useSpinthStore } from '../../store/spinthStore';
+import { spinthCommands } from '../../store/commands';
+import { useRovingFocus } from '../../a11y/useRovingFocus';
+import { announce } from '../../a11y/announcement';
 import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
-import { Icon } from './Icon';
-import type { IconName } from './Icon';
+import { Icon } from '../Icon';
+import type { IconName } from '../Icon';
 import { PopoverControl } from './PopoverControl';
-import { Tooltip } from './Tooltip';
+import { Tooltip } from '../feedback/Tooltip';
 import type { IActionBarSchema } from '@spinth/core';
 
 interface TopObstacle {

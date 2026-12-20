@@ -34,7 +34,8 @@ packages/core/src/
 packages/react/src/
 ├── store/        spinthStore（只读镜像）+ bridge（流订阅）+ commands（命令转发）
 ├── a11y/         rovingFocus / announcement / uiModal / focusTrap
-└── components/   Board / Toolbar / ToolFlyout / ActionBar / ContextMenu / DiagramLibraryPanel / Minimap / ...
+└── components/   Board / DotGrid / HistoryControl / Icon / TreeAddButtons ·
+                  actionBar/ · toolbar/ · menus/ · library/ · minimap/ · feedback/ · icons/
 
 packages/app/src/
 ├── App.tsx / main.tsx / index.css / theme.ts / CanvasTitle.tsx / BoardsDrawer.tsx / EmptyCanvasTemplates.tsx

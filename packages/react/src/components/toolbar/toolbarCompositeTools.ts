@@ -14,7 +14,7 @@ import {
   type CursorMode,
   type IActionBarOption,
 } from '@spinth/core';
-import type { IconName } from './icons/iconNames';
+import type { IconName } from '../icons/iconNames';
 
 /** 工具坞主题色（与 Toolbar 的 base 工具共用；复合工具定义拆出后类型/常量在此）。 */
 export type ToolTone = 'ink' | 'hand' | 'shape' | 'text' | 'line' | 'pen' | 'sticky' | 'mind';

@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ShortcutHelpModal } from '../components/ShortcutHelpModal';
+import { ShortcutHelpModal } from '../components/feedback/ShortcutHelpModal';
 import { UI_MODAL_ATTR } from '../a11y/uiModal';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

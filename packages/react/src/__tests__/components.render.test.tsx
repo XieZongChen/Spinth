@@ -8,10 +8,10 @@ import { act } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Tooltip } from '../components/Tooltip';
-import { ErrorBoundary } from '../components/ErrorBoundary';
-import { ErrorState } from '../components/ErrorState';
-import { OfflineBar } from '../components/OfflineBar';
+import { Tooltip } from '../components/feedback/Tooltip';
+import { ErrorBoundary } from '../components/feedback/ErrorBoundary';
+import { ErrorState } from '../components/feedback/ErrorState';
+import { OfflineBar } from '../components/feedback/OfflineBar';
 import { useSpinthStore } from '../store/spinthStore';
 
 // act 环境声明（P0 修复配套）：React 18+ 在测试外跑 act 会告警

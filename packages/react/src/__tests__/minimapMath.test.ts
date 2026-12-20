@@ -4,7 +4,7 @@ import {
   minimapToWorld,
   viewportMinimapRect,
   worldToMinimap,
-} from '../components/minimapMath';
+} from '../components/minimap/minimapMath';
 
 const items = [
   { x: 0, y: 0, width: 100, height: 50, color: '#fff' },
