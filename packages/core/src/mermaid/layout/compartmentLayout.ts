@@ -14,6 +14,7 @@ export interface ICompartmentEdgeInput {
   id: string;
   source: string;
   target: string;
+  label?: string;
 }
 
 export interface ICompartmentLayoutResult {
@@ -66,11 +67,23 @@ export function layoutCompartments(
   edges: ICompartmentEdgeInput[],
   direction: MermaidDirection,
 ): ICompartmentLayoutResult {
+  const horizontal = direction === 'LR' || direction === 'RL';
+  let maxEdgeLabelW = 0;
+  for (const edge of edges) {
+    if (edge.label) {
+      maxEdgeLabelW = Math.max(maxEdgeLabelW, estimateTextLineWidth(edge.label, 13));
+    }
+  }
+  // 给 crow's-foot / UML 箭头 + 关系标签留足呼吸空间，避免标签贴死端头符号
+  const ranksep = horizontal
+    ? Math.max(132, Math.ceil(maxEdgeLabelW + 84))
+    : Math.max(96, Math.ceil(maxEdgeLabelW * 0.5 + 72));
+
   const g = new dagre.graphlib.Graph();
   g.setGraph({
     rankdir: direction === 'TD' ? 'TB' : direction,
     nodesep: 64,
-    ranksep: 88,
+    ranksep,
     edgesep: 28,
     marginx: 24,
     marginy: 24,
