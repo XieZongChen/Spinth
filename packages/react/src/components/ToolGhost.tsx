@@ -32,34 +32,36 @@ const GHOST_TOOLS: Partial<Record<string, GhostToolDef>> = {
 };
 
 const SHAPE_COMMON = {
-  fill: 'currentColor',
-  fillOpacity: 0.08,
-  stroke: 'currentColor',
+  fill: 'var(--spinth-tool-shape-soft)',
+  fillOpacity: 0.78,
+  stroke: 'var(--spinth-tool-shape)',
+  strokeOpacity: 0.65,
   strokeWidth: 1.5,
   vectorEffect: 'non-scaling-stroke' as const,
 };
-const SHAPE_BOX = { x: 1, y: 1, width: 118, height: 78 };
+const SHAPE_BOX = { x: 1, y: 1, width: 138, height: 70 };
 const SHAPE_PRIMS: Record<string, ReactNode> = {
-  'round-rect': <rect {...SHAPE_BOX} rx={16} {...SHAPE_COMMON} />,
-  ellipse: <ellipse cx={60} cy={40} rx={59} ry={39} {...SHAPE_COMMON} />,
-  diamond: <polygon points="60,1 119,40 60,79 1,40" {...SHAPE_COMMON} />,
-  'triangle-up': <polygon points="60,1 119,79 1,79" {...SHAPE_COMMON} />,
-  hexagon: <polygon points="30,1 90,1 119,40 90,79 30,79 1,40" {...SHAPE_COMMON} />,
-  rect: <rect {...SHAPE_BOX} rx={3} {...SHAPE_COMMON} />,
+  'round-rect': <rect {...SHAPE_BOX} rx={12} {...SHAPE_COMMON} />,
+  ellipse: <ellipse cx={70} cy={36} rx={69} ry={35} {...SHAPE_COMMON} />,
+  diamond: <polygon points="70,1 139,36 70,71 1,36" {...SHAPE_COMMON} />,
+  'triangle-up': <polygon points="70,1 139,71 1,71" {...SHAPE_COMMON} />,
+  hexagon: <polygon points="35,1 105,1 139,36 105,71 35,71 1,36" {...SHAPE_COMMON} />,
+  stadium: <rect {...SHAPE_BOX} rx={35} {...SHAPE_COMMON} />,
+  rect: <rect {...SHAPE_BOX} rx={0} {...SHAPE_COMMON} />,
 };
 
 function ShapeOutline({ type }: { type: string }) {
   const prim = SHAPE_PRIMS[type];
   if (prim) {
     return (
-      <svg viewBox="0 0 120 80" className="h-full w-full text-tool-shape">
+      <svg viewBox="0 0 140 72" className="h-full w-full">
         {prim}
       </svg>
     );
   }
-  // 其余流程图型：虚线轮廓 + 居中当前形状图标（不猜未覆盖几何）
+  // 其余流程图型：卡片底色轮廓 + 居中当前形状图标（不猜未覆盖几何）
   return (
-    <div className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-tool-shape bg-tool-shape/10 text-tool-shape">
+    <div className="flex h-full w-full items-center justify-center rounded-xl border border-dashed border-tool-shape/65 bg-tool-shape-soft/75 text-tool-shape">
       <Icon
         name={(SHAPE_TYPE_OPTIONS.find((o) => o.id === type)?.icon ?? 'shape') as IconName}
         size={18}
@@ -89,8 +91,8 @@ function OutlineBody({
   if (mode === 'shape') return <ShapeOutline type={shapeType} />;
   if (mode === 'frame') {
     return (
-      <div className="flex h-full w-full flex-col overflow-hidden rounded-md border border-dashed border-tool-shape bg-tool-shape/5">
-        <div className="h-[18%] min-h-4 border-b border-tool-shape/40 bg-tool-shape/10" />
+      <div className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-edge-strong bg-surface/65">
+        <div className="h-[18%] min-h-4 border-b border-edge bg-surface-hover/80" />
       </div>
     );
   }
