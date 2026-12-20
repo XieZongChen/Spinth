@@ -15,6 +15,7 @@ import {
 import { LineAnchorIndicator } from '../anchor/lineAnchorIndicator';
 import { LineEndpointHandles } from '../handles/lineEndpointHandles';
 import { LineSegmentHandles } from '../handles/lineSegmentHandles';
+import type { IQuickAddSpec } from '../draw/quickAddProviders';
 import { LineGhostPreview } from './lineGhostPreview';
 import { LineSelectHandles } from '../handles/lineSelectHandles';
 import type { LineVm } from '../lineVm';
@@ -45,8 +46,9 @@ export interface ILineOverlayHost {
     sb: IRect,
     anchor: IPt,
     join: JoinDir,
-  ): { kind: 'connect'; route: IPt[] } | { kind: 'create'; rect: IRect; route: IPt[] };
-  // 注：plan 现返回 IQuickAddPlan（create 多带 spec），结构上覆盖上面的窄面——幽灵只读 rect/route
+  ):
+    | { kind: 'connect'; route: IPt[] }
+    | { kind: 'create'; rect: IRect; route: IPt[]; spec?: IQuickAddSpec };
 }
 
 export class LineHoverOverlay extends Disposable {
@@ -305,7 +307,7 @@ export class LineHoverOverlay extends Disposable {
       // 建新形状（正对/交替错开）= 幽灵矩形画实际落位 + routeElbow 折线
       const plan = this.host.quickAddPlanFor(target.id, sbFull, anchor, nearest.j);
       if (plan.kind === 'connect') this.ghostPreview.showRoute(plan.route);
-      else this.ghostPreview.showAt(plan.rect, plan.route);
+      else this.ghostPreview.showAt(plan.rect, plan.route, plan.spec);
       this.anchorActiveSnapshot = ANCHOR_JOINS.indexOf(nearest.j);
     } else {
       this.clearQuickAnchor();
