@@ -1,7 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import type { IActionBarHost } from '../../board/api/boardHost';
-import { buildActionBarSchema } from '../../board/api/boardActionBar';
+import { ACTION_BAR_BUILDERS, buildActionBarSchema } from '../../board/api/boardActionBar';
+import { WIDGET_REGISTRY } from '../../types';
 
 /**
  * ActionBar schema 分支锁（docs/01-architecture/overview.md）：迁移到 boardActionBar.ts
@@ -576,5 +577,9 @@ describe('buildActionBarSchema 单选分支', () => {
     );
     expect(s?.type).toBe('IMAGE');
     expect(s?.items).toEqual([]);
+  });
+
+  it('ACTION_BAR_BUILDERS 键集 ≡ WIDGET_REGISTRY 键集（新增控件防漏配护栏）', () => {
+    expect(Object.keys(ACTION_BAR_BUILDERS).sort()).toEqual(Object.keys(WIDGET_REGISTRY).sort());
   });
 });

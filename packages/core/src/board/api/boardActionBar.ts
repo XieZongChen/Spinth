@@ -22,7 +22,7 @@ import { decorateEfficiencyItems } from './efficiencyActionBar';
 type WidgetType = keyof typeof WIDGET_REGISTRY;
 type ActionBarBuilder = (data: Record<string, unknown>, host: IActionBarHost) => IActionBarItem[];
 
-const ACTION_BAR_BUILDERS: Record<WidgetType, ActionBarBuilder> = {
+export const ACTION_BAR_BUILDERS: Record<WidgetType, ActionBarBuilder> = {
   SHAPE: (data) => shapeActionBarItems(data),
   TEXT: (data) => textActionBarItems(data),
   LINE: (data, host) => {

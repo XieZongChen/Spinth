@@ -1,5 +1,10 @@
 import type { IRect } from '../../common/geometry';
-import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
+import {
+  collectWidgetDebugProbes,
+  serializeVmPositionDebug,
+  serializeVmStateDebug,
+  type IDebugVmLike,
+} from './widgetDebugProbes';
 
 /**
  * dev/E2E 探针快照纯聚合：消费方是 boardDebug.ts 适配器（DEV 调试入口
@@ -7,32 +12,9 @@ import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
  * E2E 消费面零改动；本文件不 import 具体服务，依赖经 IDebugSnapshotDeps 注入。
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- 探针跨服务读内部映射与
- * vm.state（dev 专用面，不在公共契约上） */
-type AnyVm = {
-  id: string;
-  type: string;
-  root: { zOrder?: string };
-  state: any;
-  /** LINE 两端标签锚点探针（E2E 双击定位） */
-  endLabelAnchorsDebug?: {
-    start: { x: number; y: number } | null;
-    end: { x: number; y: number } | null;
-  } | null;
-  /** COMPARTMENT 布局探针（E2E 定位标题/栏中心） */
-  layoutDebug?: {
-    headerRect: IRect;
-    headerTextRect: IRect;
-    stereotypeRect: IRect | null;
-    sectionRects: IRect[];
-    dividerYs: number[];
-    contentHeight: number;
-  } | null;
-};
-
 export interface IDebugSnapshotDeps {
   engine: { modelMapping?: Map<string, unknown> } | null;
-  vmMapping: Map<string, AnyVm>;
+  vmMapping: Map<string, IDebugVmLike>;
   selector: { __selectionFrame?: IRect | null; selected$: { value: string[] } } | null;
   /** 悬停轮廓探针（E2E 精确断言当前 hover id；未构造为 null） */
   hover: { hoveredId: string | null } | null;
@@ -106,6 +88,11 @@ export interface IDebugSnapshotDeps {
 
 export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
   const line = d.lineService?.getDebugState();
+  const selectedIds = d.selector?.selected$.value ?? [];
+  const widgetProbes = collectWidgetDebugProbes(d.vmMapping, selectedIds);
+  const vms = Array.from(d.vmMapping.values());
+  const focused = d.treeService?.getFocusedState() ?? null;
+
   return {
     modelCount: d.engine?.modelMapping?.size ?? 0,
     vmCount: d.vmMapping.size,
@@ -121,7 +108,7 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
     angleBadge: d.rectEditor?.__angleBadge ?? null,
     textRender: d.textRender?.stats ?? { registered: 0, snapshot: 0, text: 0 },
     culledCount: d.culling?.culledCount ?? 0,
-    selectedIds: [...(d.selector?.selected$.value ?? [])],
+    selectedIds: [...selectedIds],
     defaultShapeType: d.shapeService?.defaultShapeType ?? 'round-rect',
     defaultToolOptions: { ...d.defaultToolOptions },
     eraserRadius: d.eraserService?.currentRadiusPx ?? 10,
@@ -143,47 +130,19 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
      *  check-debug-bundle 扫描本字面量在产物中为零） */
     lastRouteObstacles: line?.obstacles ?? null,
     lineKnockout: line?.knockout ?? null,
-    /** LINE 两端标签锚点（世界坐标；优先选中线，否则首条线）——E2E 双击标签 */
-    lineEndLabels: (() => {
-      const selectedId = d.selector?.selected$.value.find(
-        (sid) => d.vmMapping.get(sid)?.type === 'LINE',
-      );
-      const vm = selectedId
-        ? d.vmMapping.get(selectedId)
-        : [...d.vmMapping.values()].find((v) => v.type === 'LINE');
-      return vm?.endLabelAnchorsDebug ?? null;
-    })(),
-    compartmentLayout: (() => {
-      const selectedId = d.selector?.selected$.value.find(
-        (sid) => d.vmMapping.get(sid)?.type === 'COMPARTMENT',
-      );
-      const vm = selectedId
-        ? d.vmMapping.get(selectedId)
-        : [...d.vmMapping.values()].find((v) => v.type === 'COMPARTMENT');
-      return vm?.layoutDebug ?? null;
-    })(),
+    lineEndLabels: widgetProbes.lineEndLabels,
+    compartmentLayout: widgetProbes.compartmentLayout,
     mindNodes: d.treeService?.nodesDebug ?? [],
     dropPreview: d.treeService?.dropPreviewDebug ?? null,
-    /** marks 渲染探针（docs/03-render-and-interaction/text-and-editing.md 刀 3）：首个 TEXT/STICKY 的渲染 span 清单
-     *  （E2E 断言 bold/color 落位——与渲染同源 htmlToDoc） */
-    textSpans: (() => {
-      const tv = Array.from(d.vmMapping.values()).find(
-        (v) => v.type === 'TEXT' || v.type === 'STICKY',
-      );
-      const text = tv ? String((tv.state as unknown as { text?: string }).text ?? '') : '';
-      return htmlToDoc(text).flatMap((p: { spans: unknown }) => p.spans);
-    })(),
-    mindFocus: d.treeService?.getFocusedState()
-      ? (() => {
-          const st = d.treeService!.getFocusedState()!;
-          return {
-            nodeId: st.nodeId,
-            isRoot: st.isRoot,
-            worldRect: st.worldRect,
-            kind: st.kind,
-            orientation: st.orientation,
-          };
-        })()
+    textSpans: widgetProbes.textSpans,
+    mindFocus: focused
+      ? {
+          nodeId: focused.nodeId,
+          isRoot: focused.isRoot,
+          worldRect: focused.worldRect,
+          kind: focused.kind,
+          orientation: focused.orientation,
+        }
       : null,
     peers: d.awareness
       ? [...d.awareness.peers$.value.entries()].map(([clientId, st]) => ({
@@ -196,23 +155,8 @@ export function buildDebugSnapshot(d: IDebugSnapshotDeps) {
           selectedIds: [...st.selectedWidgetIds],
         }))
       : [],
-    vmPositions: Array.from(d.vmMapping.values()).map((vm) => ({
-      id: vm.id,
-      // 数据左上（pivot 式后 root.x/y 是视觉中心——E2E 消费方均为「左上」语义）
-      x: vm.state.x,
-      y: vm.state.y,
-      zOrder: vm.root.zOrder,
-    })),
-    vmStates: Array.from(d.vmMapping.values()).map((vm) => ({
-      ...(JSON.parse(JSON.stringify(vm.state)) as Record<string, unknown>),
-      // 真渲染探针（P0 修复配套）：IMAGE 的 sprite 已建（占位=false）
-      hasSprite: (vm as unknown as { hasSprite?: boolean }).hasSprite ?? null,
-      // 首帧底板探针（STICKY/SHAPE/SYMBOL/FRAME/LIFELINE）：编辑态提前进入时
-      // 底板是否已完成绘制（E2E 断言“新建只显示蓝框”回归）
-      bgRendered: (vm as unknown as { bgRendered?: boolean }).bgRendered ?? null,
-      // 加载会话探针（docs/02-data-and-storage/assets.md）：IMAGE 的 src/状态/重试次数/纹理标识
-      imageLoad: (vm as unknown as { loadDebug?: unknown }).loadDebug ?? null,
-    })),
+    vmPositions: vms.map(serializeVmPositionDebug),
+    vmStates: vms.map(serializeVmStateDebug),
     /** 纹理缓存探针：entries[].key=assetId（refs>0 在租 / idle=true 保活空闲）；
      *  keepAlive = 空闲池条目数与估算字节（E2E 验双上限） */
     imageTextures: d.imageTextures?.debug() ?? {

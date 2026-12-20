@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IBoardCommandHost } from '../../board/api/boardHost';
 import { updateSelectedStyle } from '../../board/commands/styleCommands';
+import { normalizeStylePatch } from '../../board/commands/stylePatchNormalize';
 
 function makeHost(
   current: string,
@@ -344,5 +345,33 @@ describe('updateSelectedStyle：时序图快捷动作分流（docs/04-widgets-an
     const h = makeSeqHost(['w1', 'w2']);
     updateSelectedStyle(h.host, { createReturnMessage: true });
     expect(h.calls).toEqual([]);
+  });
+});
+
+describe('normalizeStylePatch：纯补丁归一化', () => {
+  it('数值档位转数字、无填充/色板转 fill、textSide=on 与 badge=none 转 undefined', () => {
+    expect(
+      normalizeStylePatch({
+        fontSize: '18',
+        strokeWidth: '3',
+        lineHeight: '1.5',
+        borderWidth: '2',
+        color: 'none',
+        textSide: 'on',
+        badge: 'none',
+      }),
+    ).toEqual({
+      fontSize: 18,
+      strokeWidth: 3,
+      lineHeight: 1.5,
+      borderWidth: 2,
+      fill: 'none',
+      textSide: undefined,
+      badge: undefined,
+    });
+    expect(normalizeStylePatch({ color: '#2563eb' })).toEqual({
+      color: '#2563eb',
+      fill: 'solid',
+    });
   });
 });
