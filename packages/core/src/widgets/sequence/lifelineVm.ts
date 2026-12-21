@@ -6,7 +6,7 @@ import { CANVAS_FONT_SANS } from '../../common/font';
 import { defaultTextColor, textThemeVersion } from '../../common/theme';
 import { type IHostGeom, type IPoint, type IRect, type JoinDir } from '../../common/geometry';
 import type { IAxisAnchor, ISequenceLookup, LifelineData, ResizeDir } from '../../types';
-import { axisAnchorPoint, axisAnchorWithInset } from '../line/anchor/lineAxisAnchor';
+import { axisAnchorPoint, axisAnchorWithInset } from '../line';
 import {
   constrainLifelineResize,
   LIFELINE_ACTOR_STROKE,

@@ -1,11 +1,10 @@
-import type { FrameData, IActionBarOption } from '../../types';
+import type { FrameData, IActionBarOption, ILineDrawPolicy } from '../../types';
 import {
   DIVIDER_POLICY,
   MESSAGE_ASYNC_POLICY,
   MESSAGE_RETURN_POLICY,
   MESSAGE_SYNC_POLICY,
-  type ILineDrawPolicy,
-} from '../line/anchor/lineAxisAnchor';
+} from '../line';
 
 /** 时序图工具的图元种类（docs/04-widgets-and-diagrams/sequence-diagram.md）：一个 CursorMode 对应多种
  *  图元。加种类 = 本表加一项 + 对应组的选项 + SequenceService 的转发分支。选项表与

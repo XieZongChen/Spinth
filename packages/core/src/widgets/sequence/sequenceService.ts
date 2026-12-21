@@ -13,17 +13,18 @@ import type {
 import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
 import {
-  isAxisHost,
   axisAnchorWithInset,
+  axisMessageKind,
   axisPortFor,
+  collectLineDatas,
+  isAxisHost,
+  nodeAnchorPoint,
   normalizeMessageJoins,
-} from '../line/anchor/lineAxisAnchor';
-import { rewirePortsAfterResize, rewiredPorts } from '../line/anchor/lineAxisResize';
-import { collectLineDatas } from '../line/route/lineSelfLoopSpan';
-import { axisMessageKind } from '../line/anchor/lineAxisMessage';
-import { r2 } from '../line/route/lineMath';
-import { nodeAnchorPoint } from '../line/route/lineGeometry';
-import type { LineService } from '../line/lineService';
+  r2,
+  rewirePortsAfterResize,
+  rewiredPorts,
+  type LineService,
+} from '../line';
 import type { LifelineService } from './lifelineService';
 import { ActivationService } from './activationService';
 import { lifelineAxis, lifelineAxisOf, type LifelineHead } from './lifelineGeometry';

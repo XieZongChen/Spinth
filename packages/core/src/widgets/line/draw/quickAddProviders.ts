@@ -1,6 +1,4 @@
 import type { LineData, ShapeType } from '../../../types';
-import { BPMN_TASK_DEFAULT_SIZE } from '../../bpmn/bpmnOptions';
-import { BPMN_SEQ_FLOW_STYLE, isBpmnWidgetJson } from '../../bpmn/smartFlow';
 import {
   CLASS_DEFAULT_SIZE,
   COMPARTMENT_MIN_H,
@@ -61,8 +59,14 @@ export const BPMN_TASK_PAYLOAD: Record<string, unknown> = {
   borderWidth: 1.5,
   borderStyle: 'solid',
 };
-/** BPMN 顺序流（实线实心三角；与 bpmn smartFlow 单源） */
-export const BPMN_SEQ_FLOW_LINE_STYLE: QuickAddLineStyle = BPMN_SEQ_FLOW_STYLE;
+/** BPMN 普通任务默认尺寸（纯模块不反向依赖 bpmn，与 BPMN_TASK_DEFAULT_SIZE 同值） */
+const BPMN_TASK_SIZE = { width: 140, height: 72 } as const;
+/** BPMN 顺序流（实线实心三角） */
+export const BPMN_SEQ_FLOW_LINE_STYLE: QuickAddLineStyle = {
+  dashed: false,
+  startArrow: 'none',
+  endArrow: 'solid',
+};
 /** UML 关系 / 普通流程图连线（紧凑实心箭头） */
 export const DEFAULT_ARROW_LINE_STYLE: QuickAddLineStyle = {
   startArrow: 'none',
@@ -75,8 +79,12 @@ export const ER_ONE_TO_MANY_LINE_STYLE: QuickAddLineStyle = {
   dashed: false,
 };
 
-/** 显式 BPMN 图元：事件/网关（SYMBOL.symbol）或任务（SHAPE.badge）；判定与 smartFlow 单源 */
-export const isBpmnQuickAddSource = isBpmnWidgetJson;
+/** 显式 BPMN 图元：事件/网关（SYMBOL.symbol）或任务（SHAPE.badge） */
+export function isBpmnQuickAddSource(src: IQuickAddSource | null | undefined): boolean {
+  if (!src) return false;
+  const kind = src.type === 'SYMBOL' ? src.symbol : src.type === 'SHAPE' ? src.badge : undefined;
+  return typeof kind === 'string' && kind.startsWith('bpmn-');
+}
 
 function sizeOf(
   src: IQuickAddSource,
@@ -146,7 +154,7 @@ export function resolveQuickAddSpec(
   if (isBpmnQuickAddSource(src)) {
     return {
       payload: { ...BPMN_TASK_PAYLOAD },
-      targetSize: { ...BPMN_TASK_DEFAULT_SIZE },
+      targetSize: { ...BPMN_TASK_SIZE },
       lineStyle: BPMN_SEQ_FLOW_LINE_STYLE,
     };
   }
