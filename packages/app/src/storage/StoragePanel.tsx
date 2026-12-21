@@ -1,5 +1,5 @@
 import type { CSSProperties, Ref } from 'react';
-import { UI_MODAL_ATTR } from '@spinth/react';
+import { UI_MODAL_ATTR } from '../a11y/uiModal';
 import { formatBytes, formatPercent, type IStorageStatus } from '@spinth/core/host';
 
 /**

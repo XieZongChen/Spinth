@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Icon, Tooltip, useSpinthStore } from '@spinth/react';
+import { Icon } from '../components/Icon';
+import { Tooltip } from '../components/feedback/Tooltip';
+import { useSpinthStore } from '../store/spinthStore';
 
 const ProjectMenuPanel = lazy(() =>
   import('./ProjectMenuPanel').then((m) => ({ default: m.ProjectMenuPanel })),

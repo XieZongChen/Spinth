@@ -1,21 +1,21 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Announcer } from './components/feedback/Announcer';
+import { Board } from './components/Board';
 import {
-  Announcer,
-  Board,
   HistoryControl,
-  Icon,
-  Toolbar,
-  Tooltip,
   ZoomControl,
   ContextMenu,
   ActionBar,
   TreeAddButtons,
   ToolGhost,
   OfflineBar,
-  ErrorState,
-  isHostUiModalOpen,
-  useSpinthStore,
-} from '@spinth/react';
+} from './components/lazyComponents';
+import { Icon } from './components/Icon';
+import { Toolbar } from './components/toolbar/Toolbar';
+import { Tooltip } from './components/feedback/Tooltip';
+import { ErrorState } from './components/feedback/ErrorState';
+import { isHostUiModalOpen } from './a11y/uiModal';
+import { useSpinthStore } from './store/spinthStore';
 import { initTheme, toggleTheme, THEME_CHANGE_EVENT, type Theme } from './theme';
 
 import { useTabRole } from './tabSession';

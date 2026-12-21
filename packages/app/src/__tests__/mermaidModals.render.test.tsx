@@ -2,7 +2,8 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { spinthCommands, useSpinthStore } from '@spinth/react';
+import { spinthCommands } from '../store/commands';
+import { useSpinthStore } from '../store/spinthStore';
 import { MermaidError } from '@spinth/core/host';
 import { MermaidExportModal } from '../project/MermaidExportModal';
 import { MermaidImportModal } from '../project/MermaidImportModal';

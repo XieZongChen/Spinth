@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 /** 随产物分发的 workspace 包；@spinth/app 只做静态站点，不发 npm 但同样进 bundle。 */
-const WORKSPACE_PACKAGE_DIRS = ['packages/core', 'packages/react', 'packages/app'];
+const WORKSPACE_PACKAGE_DIRS = ['packages/core', 'packages/app'];
 
 const LICENSE_FILE = /^(licen[cs]e|copying|copyright|unlicense)(\.(md|txt|markdown|rst))?$/i;
 

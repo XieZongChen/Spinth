@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon, UI_MODAL_ATTR, useDismissible, useFocusTrap } from '@spinth/react';
+import { Icon } from '../components/Icon';
+import { UI_MODAL_ATTR } from '../a11y/uiModal';
+import { useDismissible } from '../a11y/useDismissible';
+import { useFocusTrap } from '../a11y/useFocusTrap';
 import { deletePersistedDoc, listPersistedDocIds } from '@spinth/core/host';
 import {
   reconcileBoards,

@@ -1,11 +1,5 @@
 @import 'tailwindcss';
 
-/*
- * Tailwind 4 自动源检测只覆盖 app 包自身；@spinth/react 以 TS 源码直引（不经
- * node_modules），其组件类名必须显式纳入扫描——旧版 UI 半无样式的根因。
- */
-@source '../../react/src';
-
 @import './styles/tokens.css';
 
 /*

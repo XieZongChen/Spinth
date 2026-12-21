@@ -38,21 +38,27 @@ importers:
 
   packages/app:
     dependencies:
+      '@floating-ui/react':
+        specifier: ^0.27.16
+        version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource-variable/nunito':
         specifier: ^5.3.0
         version: 5.3.0
       '@spinth/core':
         specifier: workspace:*
         version: link:../core
-      '@spinth/react':
-        specifier: workspace:*
-        version: link:../react
+      lucide-react:
+        specifier: ^1.47.0
+        version: 1.59.0(@types/react@19.3.0)(react@19.3.1)
       react:
         specifier: ^19.1.1
         version: 19.3.1
       react-dom:
         specifier: ^19.1.1
         version: 19.3.1(react@19.3.1)
+      zustand:
+        specifier: ^5.0.8
+        version: 5.0.15(@types/react@19.3.0)(react@19.3.1)
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.1.13
@@ -139,34 +145,6 @@ importers:
       y-websocket:
         specifier: ^3.1.0
         version: 3.1.0(yjs@13.6.33)
-
-  packages/react:
-    dependencies:
-      '@floating-ui/react':
-        specifier: ^0.27.16
-        version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@spinth/core':
-        specifier: workspace:*
-        version: link:../core
-      lucide-react:
-        specifier: ^1.47.0
-        version: 1.59.0(@types/react@19.3.0)(react@19.3.1)
-      zustand:
-        specifier: ^5.0.8
-        version: 5.0.15(@types/react@19.3.0)(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: ^19.1.16
-        version: 19.3.0
-      '@types/react-dom':
-        specifier: ^19.1.9
-        version: 19.3.0(@types/react@19.3.0)
-      react:
-        specifier: ^19.1.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.1.1
-        version: 19.3.1(react@19.3.1)
 
 packages:
 

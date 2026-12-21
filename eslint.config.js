@@ -5,16 +5,16 @@ import reactHooks from 'eslint-plugin-react-hooks';
 
 /** packages/core 的 UI 框架禁令（内部分层规则块共用，避免 flat config 覆盖时丢失） */
 const CORE_UI_FRAMEWORK_IMPORT = {
-  group: ['react', 'react-dom', 'react-*', '@spinth/react', 'zustand', 'jotai'],
+  group: ['react', 'react-dom', 'react-*', 'zustand', 'jotai'],
   message:
     '@spinth/core 是框架无关 SDK，禁止依赖任何 UI 框架/状态库（见 docs/01-architecture/conventions.md）',
 };
 
-/** packages/react 的引擎/数据引擎禁令（多个规则块共用，避免 flat config 覆盖时字面复制） */
-const REACT_ENGINE_IMPORT = {
+/** packages/app 的引擎/数据引擎禁令（多个规则块共用，避免 flat config 覆盖时字面复制） */
+const APP_ENGINE_IMPORT = {
   group: ['pixi.js', 'pixi-*', 'yjs', 'y-*'],
   message:
-    '@spinth/react 是胶水层，禁止直接操作渲染引擎与数据引擎（见 docs/05-ui-and-platform/ui-layer.md）',
+    '@spinth/app 是 UI 与应用壳层，禁止直接操作渲染引擎与数据引擎（见 docs/05-ui-and-platform/ui-layer.md）',
 };
 
 /** 图标库直引禁令：语义名注册表是唯一入口 */
@@ -28,9 +28,9 @@ const LUCIDE_IMPORT = {
  * spinth ESLint flat config
  *
  * 包边界铁律（详见 AGENTS.md 与 docs/01-architecture/conventions.md）：
- *  - packages/core   框架无关 SDK：禁止 import 任何 UI 框架 / 状态库
- *  - packages/react  胶水层：禁止直接操作 PIXI / Yjs，只能消费 @spinth/core 的 API
- *  - packages/app    应用壳：只消费 @spinth/react，禁止触碰 PIXI / Yjs
+ *  - packages/core  框架无关 SDK：禁止 import 任何 UI 框架 / 状态库，内部五层严格单向
+ *  - packages/app   UI 与应用壳：禁止直接操作 PIXI / Yjs；仅 store / a11y / components 可消费 @spinth/core 公开 API，
+ *                   壳层功能域（boards / project / storage / notices / App）只消费内部 UI 层与 @spinth/core/host
  */
 export default tseslint.config(
   // .cache/**：本地工具工作区（如 visual-linux 执行器的源码副本），不是仓库代码
@@ -203,36 +203,41 @@ export default tseslint.config(
     },
   },
 
-  // ---- packages/react：胶水层 ----
-  {
-    files: ['packages/react/**/*.{ts,tsx}'],
-    plugins: { 'react-hooks': reactHooks },
-    rules: {
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-      'no-restricted-imports': ['error', { patterns: [REACT_ENGINE_IMPORT] }],
-    },
-  },
-
-  // 图标库直引限制单独成块：唯一的例外是 lucide 直映表
-  // （components/icons/lucideIcons.tsx）。flat config 中后定义的同名规则覆盖
-  // 前定义，所以本块必须同时带上引擎禁令（共享常量），否则其余 React 文件
-  // 会失去 pixi/yjs 边界。
-  {
-    files: ['packages/react/**/*.{ts,tsx}'],
-    ignores: ['packages/react/src/components/icons/lucideIcons.tsx'],
-    rules: {
-      'no-restricted-imports': ['error', { patterns: [REACT_ENGINE_IMPORT, LUCIDE_IMPORT] }],
-    },
-  },
-
-  // ---- packages/app：应用壳 ----
+  // ---- packages/app：UI 胶水层与应用壳 ----
   {
     files: ['packages/app/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      'no-restricted-imports': ['error', { patterns: [APP_ENGINE_IMPORT] }],
+    },
+  },
+
+  // 图标库直引限制单独成块：唯一的例外是 lucide 直映表
+  // （components/icons/lucideIcons.tsx）。flat config 中后定义的同名规则覆盖
+  // 前定义，所以本块必须同时带上引擎禁令（共享常量）。
+  {
+    files: ['packages/app/**/*.{ts,tsx}'],
+    ignores: ['packages/app/src/components/icons/lucideIcons.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [APP_ENGINE_IMPORT, LUCIDE_IMPORT] }],
+    },
+  },
+
+  // 应用壳业务域（boards / project / storage / notices / 壳入口）：
+  // 禁止直引 @spinth/core 主入口与 /dev，仅允许通过内部 store/components 或 @spinth/core/host 消费
+  {
+    files: [
+      'packages/app/src/App.tsx',
+      'packages/app/src/main.tsx',
+      'packages/app/src/tabSession.ts',
+      'packages/app/src/boards/**/*.{ts,tsx}',
+      'packages/app/src/project/**/*.{ts,tsx}',
+      'packages/app/src/storage/**/*.{ts,tsx}',
+      'packages/app/src/notices/**/*.{ts,tsx}',
+    ],
+    rules: {
       'no-restricted-imports': [
         'error',
         {
@@ -240,14 +245,16 @@ export default tseslint.config(
             {
               name: '@spinth/core',
               message:
-                '@spinth/app 禁止直引 @spinth/core 主入口，请经 @spinth/react 或非 UI 子路径 @spinth/core/host 消费（见 docs/01-architecture/conventions.md）',
+                '应用壳业务域禁止直引 @spinth/core 主入口，请经 store/components 或非 UI 子路径 @spinth/core/host 消费（见 docs/01-architecture/conventions.md）',
             },
           ],
           patterns: [
+            APP_ENGINE_IMPORT,
+            LUCIDE_IMPORT,
             {
-              group: ['pixi.js', 'pixi-*', 'yjs', 'y-*', '@spinth/core/*', '!@spinth/core/host'],
+              group: ['@spinth/core/*', '!@spinth/core/host'],
               message:
-                '@spinth/app 只允许消费 @spinth/react 与宿主非 UI 子路径 @spinth/core/host，禁止越层触碰 SDK 内部或渲染/数据引擎（见 docs/01-architecture/conventions.md）',
+                '应用壳业务域仅允许消费非 UI 子路径 @spinth/core/host，禁止越层触碰 SDK 内部子路径（见 docs/01-architecture/conventions.md）',
             },
           ],
         },

@@ -2,24 +2,15 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // react 双单元（组件渲染测试）：纯函数 node 环境（原样）+
-    // 组件 jsdom 单元（*.render.test.tsx）——互不拖环境成本
+    // app 双单元：纯函数 node 环境 + 组件 jsdom 单元（*.render.test.tsx）——互不拖环境成本
     projects: [
       'packages/core',
       {
-        root: 'packages/react',
+        root: 'packages/app',
         test: {
-          name: 'react',
+          name: 'app',
           environment: 'node',
           include: ['src/**/*.{test,spec}.ts'],
-        },
-      },
-      {
-        root: 'packages/react',
-        test: {
-          name: 'react-dom',
-          environment: 'jsdom',
-          include: ['src/__tests__/*.render.test.tsx'],
         },
       },
       {
@@ -27,7 +18,7 @@ export default defineConfig({
         test: {
           name: 'app-dom',
           environment: 'jsdom',
-          include: ['src/__tests__/*.render.test.tsx', 'src/__tests__/*.test.ts'],
+          include: ['src/__tests__/*.render.test.tsx'],
         },
       },
     ],
@@ -36,12 +27,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      // 只统计 TS/TSX：先前的 'src/**' 会把 README.md 当源码解析，coverage 输出
-      // 里出现 PARSE_ERROR 噪声（修复）。
+      // 只统计核心 SDK 与画布 UI 胶水层 TS/TSX
       include: [
         'packages/core/src/**/*.ts',
-        'packages/react/src/**/*.ts',
-        'packages/react/src/**/*.tsx',
+        'packages/app/src/store/**/*.ts',
+        'packages/app/src/a11y/**/*.ts',
+        'packages/app/src/components/**/*.ts',
+        'packages/app/src/components/**/*.tsx',
+        'packages/app/src/treeAddLayout.ts',
       ],
       exclude: ['**/__tests__/**', '**/*.test.*', '**/index.ts', '**/*.md'],
       // 阈值随实测上调：floor((实测 - 1.5) * 10) / 10，且不低于上一门槛；

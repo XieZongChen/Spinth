@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Icon, spinthCommands, useSpinthStore, type IconName } from '@spinth/react';
+import { Icon, type IconName } from '../components/Icon';
+import { spinthCommands } from '../store/commands';
+import { useSpinthStore } from '../store/spinthStore';
 import { type TemplateId } from '@spinth/core/host';
 
 const TEMPLATES: Array<{ id: TemplateId; label: string; icon: IconName }> = [

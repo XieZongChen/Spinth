@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const MAX_PATH = path.join(ROOT, 'scripts/ratchets.json');
-const DIRS = ['packages/core/src', 'packages/react/src', 'packages/app/src'];
+const DIRS = ['packages/core/src', 'packages/app/src'];
 const PATTERN = /as unknown as/g;
 
 function included(file) {

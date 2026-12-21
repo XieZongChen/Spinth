@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon, Tooltip } from '@spinth/react';
+import { Icon } from '../components/Icon';
+import { Tooltip } from '../components/feedback/Tooltip';
 import { BOARDS_CHANGED_EVENT, readBoardTitle, renameBoard } from './boardRegistry';
 
 /** 行内可编辑画布标题（docs/05-ui-and-platform/ui-layer.md）：默认显示 docId，

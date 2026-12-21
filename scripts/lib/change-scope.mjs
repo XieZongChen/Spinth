@@ -61,7 +61,7 @@ export function selfTest() {
     [['packages/core/package.json'], 'full'],
     [['pnpm-lock.yaml'], 'full'],
     [['packages/core/vitest.config.ts'], 'full'],
-    [['packages/react/tsconfig.json'], 'full'],
+    [['packages/app/tsconfig.json'], 'full'],
     [['packages/core/src/__tests__/helpers/fileTeardown.ts'], 'full'],
     [Array.from({ length: MAX_INCREMENTAL_FILES + 1 }, (_, i) => `docs/${i}.md`), 'full'],
     [['packages/core/src/common/geometry.ts'], 'incremental'],

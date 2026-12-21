@@ -7,7 +7,10 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { spinthCommands, Tooltip, useDismissible, useSpinthStore } from '@spinth/react';
+import { spinthCommands } from '../store/commands';
+import { Tooltip } from '../components/feedback/Tooltip';
+import { useDismissible } from '../a11y/useDismissible';
+import { useSpinthStore } from '../store/spinthStore';
 import { computeDropdownStyle } from '../project/dropdownPlacement';
 
 const StoragePanel = lazy(() =>

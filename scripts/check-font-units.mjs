@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SCAN_DIRS = ['packages/core/src', 'packages/react/src', 'packages/app/src'];
+const SCAN_DIRS = ['packages/core/src', 'packages/app/src'];
 const EXTRA_FILES = ['packages/app/index.html'];
 const EXTS = new Set(['.ts', '.tsx', '.css']);
 
