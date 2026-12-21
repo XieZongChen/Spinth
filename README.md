@@ -82,21 +82,19 @@ pnpm verify         # full quality gate (hygiene, lint, format, typecheck, tests
 
 ## Architecture
 
-Spinth is organized as a strict unidirectional monorepo (`app → react → core`):
+Spinth is organized as a strict unidirectional two-package monorepo (`app → core`):
 
 ```mermaid
 flowchart LR
-  App["@spinth/app<br/>Vite Shell · Modals · Themes"] --> React["@spinth/react<br/>Zustand Mirror · DOM UI"]
-  React --> Core["@spinth/core<br/>BoardPublicApi · Services"]
+  App["@spinth/app<br/>React 19 · Zustand Mirror · DOM UI & Shell"] --> Core["@spinth/core<br/>BoardPublicApi · Services"]
   Core --> Yjs[("Yjs + IndexedDB<br/>Single Source of Truth")]
   Yjs --> Pixi["PIXI 8 Canvas<br/>Reactive Renderer"]
 ```
 
-| Package          | Role                                                                                                         |
-| :--------------- | :----------------------------------------------------------------------------------------------------------- |
-| `packages/core`  | `@spinth/core` — Framework-agnostic SDK (PIXI 8 rendering, Yjs data engine, widgets, offline Mermaid engine) |
-| `packages/react` | `@spinth/react` — Read-only Zustand store mirror, command bridge, accessible DOM chrome                      |
-| `packages/app`   | `@spinth/app` — Vite + React 19 application shell, theme tokens, boards drawer, import/export modals         |
+| Package         | Role                                                                                                         |
+| :-------------- | :----------------------------------------------------------------------------------------------------------- |
+| `packages/core` | `@spinth/core` — Framework-agnostic SDK (PIXI 8 rendering, Yjs data engine, widgets, offline Mermaid engine) |
+| `packages/app`  | `@spinth/app` — Vite + React 19 application (Zustand mirror, accessible DOM chrome, theme tokens, modals)    |
 
 **Three core invariants:**
 

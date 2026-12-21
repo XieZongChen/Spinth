@@ -14,8 +14,7 @@ spinth 是一个**本地优先的白板、思维导图与常见图编辑器**。
 
 ```text
 packages/core    @spinth/core    框架无关 SDK（PIXI 8 + Yjs）
-packages/react   @spinth/react   zustand 只读镜像 + DOM UI
-packages/app     @spinth/app     应用壳（Vite + React 19）
+packages/app     @spinth/app     Vite + React 19 应用（zustand 只读镜像 + DOM UI + 应用壳）
 docs/            分域工程设计文档（功能设计 / 交互设计 / 架构设计）
 specs/           仅放进行中的大型需求提案（交付后沉淀入 docs/ 并清理）
 ```

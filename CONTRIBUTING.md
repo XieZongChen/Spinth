@@ -55,8 +55,9 @@ the project's MIT license. No separate CLA is required.
 6. **Tests are part of the change.** Pure logic is covered by vitest, orchestration by
    stub-based tests, end-to-end chains by Playwright. Interaction changes also run
    `pnpm test:e2e` and, for visual changes, the Linux visual baselines.
-7. **Package boundaries.** `packages/core` is framework-agnostic, `packages/react` is the
-   glue layer, `packages/app` is the shell. The boundary is enforced by ESLint.
+7. **Package boundaries.** `packages/core` is framework-agnostic; `packages/app` hosts the
+   React/Zustand UI glue and application shell (with internal ESLint boundaries keeping app shell
+   domains off `@spinth/core`'s main entry). The boundaries are enforced by ESLint.
 8. **Local-first.** The startup path must not require a server, an account or remote
    sync. A board has to stay editable offline and survive a reload.
 

@@ -4,15 +4,15 @@
 
 包边界由 `eslint.config.js` 的 `no-restricted-imports` 强制执行：
 
-| 包              | 允许核心依赖                                               | 禁止导入                                            |
-| --------------- | ---------------------------------------------------------- | --------------------------------------------------- |
-| `@spinth/core`  | `pixi.js`、`yjs`、`rxjs`、`zod`、纯工具库                  | `react` / `react-dom` / `zustand` / `@spinth/react` |
-| `@spinth/react` | `react`、`zustand`、`@spinth/core`                         | `pixi.js` / `yjs` / `y-*` / 直接导入 `lucide-react` |
-| `@spinth/app`   | `@spinth/react`、`@spinth/core/host`、`react`、`react-dom` | `pixi.js` / `yjs` / `@spinth/core` 主入口与 `/dev`  |
+| 包             | 允许核心依赖                                                  | 禁止导入                                                                                           |
+| -------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@spinth/core` | `pixi.js`、`yjs`、`rxjs`、`zod`、纯工具库                     | `react` / `react-dom` / `zustand` / `jotai`                                                        |
+| `@spinth/app`  | `react`、`react-dom`、`zustand`、`@spinth/core`（含 `/host`） | `pixi.js` / `yjs` / `y-*` / 直接导入 `lucide-react`；壳层业务域禁止 `@spinth/core` 主入口与 `/dev` |
 
 补充约束：
 
-- `@spinth/react` 内所有图标统一经 `components/Icon.tsx` 的语义名注册表消费，仅 `components/icons/lucideIcons.tsx` 豁免直接导入 `lucide-react`。
+- `@spinth/app` 内所有图标统一经 `components/Icon.tsx` 的语义名注册表消费，仅 `components/icons/lucideIcons.tsx` 豁免直接导入 `lucide-react`。
+- `@spinth/app` 内部分层由 ESLint 守卫：仅 `store/`、`a11y/`、`components/` 可消费 `@spinth/core` 公开 API；应用壳业务域（`boards/`、`project/`、`storage/`、`notices/`、`App.tsx`、`main.tsx`、`tabSession.ts`）禁止直引 `@spinth/core` 主入口与 `/dev`，仅放行非 UI 子路径 `@spinth/core/host`。
 - `@spinth/core` 内部分层同样由 `eslint.config.js` 的 `no-restricted-imports` 强制单向：`types / common` ← `base`（含 `DataProcessor`、`yRect` 数据写入原语）← `platform` ← `widgets` ← `board`（组合根与门面）。下层禁止反向导入上层（含 `import type`）。
 - 新增依赖前必须明确归属层级；越层导入视为架构错误。
 
@@ -31,14 +31,12 @@ packages/core/src/
 │                 frame / sequence / compartment / uml / bpmn / tree / eraser）
 └── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle / id / deepDiff）
 
-packages/react/src/
+packages/app/src/
+├── App.tsx / main.tsx / index.css / theme.ts / tabSession.ts / siteBase.ts / treeAddLayout.ts
 ├── store/        spinthStore（只读镜像）+ bridge（流订阅）+ commands（命令转发）
 ├── a11y/         rovingFocus / announcement / uiModal / focusTrap
-└── components/   Board / DotGrid / HistoryControl / Icon / TreeAddButtons ·
-                  actionBar/ · toolbar/ · menus/ · library/ · minimap/ · feedback/ · icons/
-
-packages/app/src/
-├── App.tsx / main.tsx / index.css / theme.ts / tabSession.ts / siteBase.ts
+├── components/   Board / DotGrid / HistoryControl / Icon / TreeAddButtons / lazyComponents ·
+│                 actionBar/ · toolbar/ · menus/ · library/ · minimap/ · feedback/ · icons/
 ├── boards/       BoardsDrawer / CanvasTitle / EmptyCanvasTemplates / boardRegistry
 ├── project/      ProjectMenu / ProjectMenuPanel / MermaidImportModal / MermaidExportModal / projectMenuFile
 ├── storage/      StorageStatusButton / StoragePanel
@@ -99,7 +97,7 @@ UI 状态本质是 SDK rxjs 流的只读投影，更新入口为命令式 push�
 
 ### ADR-5：Workspace 源码直引
 
-`@spinth/core` 与 `@spinth/react` 在 monorepo 内由 Vite alias 直指 `src/index.ts`，省去包级预构建；应用侧通过构建期产物扫描守卫打包边界与分包形态。
+`@spinth/core` 在 monorepo 内由 Vite alias 直指 `src/index.ts`（含 `/dev` 与 `/host` 子路径），省去包级预构建；应用侧通过构建期产物扫描守卫打包边界与分包形态。
 
 ### ADR-6：渲染同步契约
 

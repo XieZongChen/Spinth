@@ -5,7 +5,7 @@
 同一 `docId` 在同一浏览器中任意时刻只允许一个可写标签页；其余打开相同 `docId` 的标签页自动以只读跟随者运行，原写者离开后自动接管。
 
 - **无跨标签实时同步**：follower 展示的是打开时的文档快照；接管通过**整页刷新**以新 leader 身份重载最新落盘状态（不做原地重建 Y.Doc，避免选区/撤销/空间索引状态不一致）。
-- **职责分层**：标签角色判定与锁托管在应用壳（`packages/app` 通过 `TabSessionService` 管理）；`@spinth/core` 与 `@spinth/react` 只消费统一的 `editable` 语义与只读门禁。
+- **职责分层**：标签角色判定与锁托管在应用壳（`packages/app` 通过 `@spinth/core/host` 的 `TabSessionService` 管理）；`@spinth/core` 与画布 UI 层只消费统一的 `editable` 语义与只读门禁。
 
 ## 2. 标签角色、Web Locks 与启动时序
 

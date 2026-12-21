@@ -82,21 +82,19 @@ pnpm verify         # 全量门禁（卫生、lint、格式、类型、单测、
 
 ## 架构概览
 
-仓库采用严格单向依赖的三层分包结构（`app → react → core`）：
+仓库采用严格单向依赖的两层分包结构（`app → core`）：
 
 ```mermaid
 flowchart LR
-  App["@spinth/app<br/>Vite 应用壳 · 弹窗 · 主题"] --> React["@spinth/react<br/>Zustand 镜像 · DOM UI"]
-  React --> Core["@spinth/core<br/>BoardPublicApi · 服务层"]
+  App["@spinth/app<br/>React 19 · Zustand 镜像 · DOM UI 与应用壳"] --> Core["@spinth/core<br/>BoardPublicApi · 服务层"]
   Core --> Yjs[("Yjs + IndexedDB<br/>唯一数据源")]
   Yjs --> Pixi["PIXI 8 画布<br/>响应式渲染层"]
 ```
 
-| 包               | 职责                                                                                      |
-| :--------------- | :---------------------------------------------------------------------------------------- |
-| `packages/core`  | `@spinth/core` — 框架无关 SDK（PIXI 8 渲染、Yjs 数据引擎、控件三件套、离线 Mermaid 引擎） |
-| `packages/react` | `@spinth/react` — 只读 Zustand 状态镜像、命令转发与无障碍 DOM 交互层                      |
-| `packages/app`   | `@spinth/app` — Vite + React 19 应用壳、语义主题令牌、画布管理与导入/导出弹窗             |
+| 包              | 职责                                                                                      |
+| :-------------- | :---------------------------------------------------------------------------------------- |
+| `packages/core` | `@spinth/core` — 框架无关 SDK（PIXI 8 渲染、Yjs 数据引擎、控件三件套、离线 Mermaid 引擎） |
+| `packages/app`  | `@spinth/app` — Vite + React 19 应用（只读 Zustand 镜像、无障碍 DOM UI、主题与弹窗壳层）  |
 
 **三条核心不变量：**
 

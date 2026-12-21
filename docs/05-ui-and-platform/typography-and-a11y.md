@@ -39,7 +39,7 @@
 
 ### 4.1 统一 Roving Focus 协议
 
-`packages/react/src/a11y/rovingFocus.ts`（纯函数：方向步进、跳过禁用项、首尾环绕）与 `useRovingFocus` hook 为菜单容器提供单一键盘焦点协议：
+`packages/app/src/a11y/rovingFocus.ts`（纯函数：方向步进、跳过禁用项、首尾环绕）与 `useRovingFocus` hook 为菜单容器提供单一键盘焦点协议：
 
 - `Toolbar`（`role="toolbar"`，单 Tab 停靠，方向键在工具间移动）；
 - `ActionBar`（`role="toolbar"`，`aria-label="元素操作栏"`，单 Tab 停靠、左右方向键在一级按钮间移动；Popover 面板内按键 `stopPropagation` 不冒泡到工具栏）；

@@ -39,15 +39,14 @@ PIXI 舞台                         diff → render() → markRender()
 3. **交互期零写库**：拖拽与缩放期间只做视觉预览（root 位置/缩放 + 选区框），松手时经 Model 事务写回（见 [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)）。
 4. **Origin 纪律**：非用户写入（恢复、迁移、修复、replay）必须携带非 null origin，不进入本地 undo 栈。
 
-## 3. 三层分包与依赖边界
+## 3. 两层分包与依赖边界
 
-| 包              | 职责                                                                          | 禁止依赖（ESLint `no-restricted-imports` 强制）                                     |
-| --------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `@spinth/core`  | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务                 | `react` / `react-dom` / `zustand` / `@spinth/react`                                 |
-| `@spinth/react` | zustand 只读镜像 + DOM UI（工具坞、操作栏、右键菜单、浮层）                   | `pixi.js` / `yjs` / `y-*`                                                           |
-| `@spinth/app`   | Vite + React 应用壳（主题令牌、四角悬浮岛、项目菜单、存储面板、Mermaid 弹窗） | `pixi.js` / `yjs` / `@spinth/core` 主入口（仅放行非 UI 子路径 `@spinth/core/host`） |
+| 包             | 职责                                                                                                 | 禁止依赖（ESLint `no-restricted-imports` 强制）                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `@spinth/core` | 框架无关 SDK：Yjs 数据引擎、PIXI 8 渲染、控件三件套、平台服务                                        | `react` / `react-dom` / `zustand` / `jotai`                                                                  |
+| `@spinth/app`  | Vite + React 19 应用：zustand 只读镜像、画布 DOM UI 与应用壳（主题、项目菜单、存储面板、Mermaid 等） | `pixi.js` / `yjs` / `y-*`；壳层业务域（`boards/project/storage/notices`）禁止 `@spinth/core` 主入口与 `/dev` |
 
-依赖方向严格单向：`app → react → core`。
+依赖方向严格单向：`app → core`。
 
 ## 4. 组合根与模块分层（`@spinth/core`）
 

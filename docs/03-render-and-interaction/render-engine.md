@@ -35,7 +35,7 @@ DOM 层（canvas 之下）：画布底色（--spinth-canvas）+ DotGrid 点阵�
 
 ### 3.2 DOM 点阵背景（`DotGrid`）
 
-- 由 `@spinth/react` 的 `DotGrid` 以 CSS `radial-gradient` 承载：点距按世界坐标锚定 `P = W × scale`（基准 `W = 16px`，`P < 12` 屏幕 px 时 `W` 自动翻倍），点径钳制为 `clamp(scale, 1, 4)` 屏幕 px，格点对齐世界坐标 `0 (mod W)`。
+- 由 `@spinth/app` 的 `DotGrid` 以 CSS `radial-gradient` 承载：点距按世界坐标锚定 `P = W × scale`（基准 `W = 16px`，`P < 12` 屏幕 px 时 `W` 自动翻倍），点径钳制为 `clamp(scale, 1, 4)` 屏幕 px，格点对齐世界坐标 `0 (mod W)`。
 - 平移时经 zustand 命令式订阅直接写 `transform: translate3d`，仅点距变化才更新背景尺寸，完全绕过 React 渲染。
 
 ## 4. 全局指针分发与工具状态机（`CursorMode`）
