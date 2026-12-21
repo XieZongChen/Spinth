@@ -10,6 +10,7 @@ import type {
   IViewportService,
   LineType,
   ShapeType,
+  SmartFlowResolver,
 } from '../../../types';
 import {
   anchorOf,
@@ -29,7 +30,13 @@ import { canQuickAdd } from '../route/lineHitTest';
 import { isWidgetLocked } from '../../../platform/selector/lockOps';
 import { nearestDot } from '../hover/lineHoverMath';
 import { resolveQuickAddSpec, type IQuickAddSpec } from './quickAddProviders';
-import { laneNamesOf, resolveSmartBpmnFlowPatch } from '../../bpmn/smartFlow';
+/** 容器泳道名（模型快照 → 泳道列表；非容器/孤儿 undefined） */
+function laneNamesOf(engine: IDataEngineService, id: string): readonly string[] | undefined {
+  const data = engine.getModelById?.(id)?.toJSON();
+  if (!data || typeof data !== 'object') return undefined;
+  const lanes = (data as { lanes?: unknown }).lanes;
+  return Array.isArray(lanes) ? (lanes as string[]) : undefined;
+}
 import {
   QUICK_ADD_DIRECTION_JOIN,
   revealPanDelta,
@@ -89,6 +96,8 @@ export interface ILineQuickAddDeps {
   quickAddParentOf?(srcId: string): string | null;
   /** 新节点落进父容器：同捕获窗内写 parentId + 钳制 zOrder + 超出内容区时撑大容器 */
   adoptQuickAddChild?(parentId: string, childId: string, rect: IRect): void;
+  /** 域工具注册的智能流型解析回调（如 BPMN 同池顺序流 / 跨池消息流） */
+  resolveSmartFlow?: SmartFlowResolver;
 }
 
 export type ILineQuickAddSession = Pick<
@@ -317,19 +326,21 @@ export class LineQuickAdd extends Disposable {
     return true;
   }
 
-  /** BPMN 智能流型补丁（同池顺序流 / 跨池消息流；非 BPMN 场景 null） */
+  /** 智能流型补丁（同池/跨池；未注册解析器或非目标域返回 null） */
   private smartFlowPatch(
     startNodeId: string | null,
     endNodeId: string | null,
   ): { dashed: boolean; startArrow: string; endArrow: string } | null {
     const nodeJson = (id: string | null) =>
       id ? (this.engine.getModelById?.(id)?.toJSON() ?? null) : null;
-    return resolveSmartBpmnFlowPatch({
-      start: nodeJson(startNodeId),
-      end: nodeJson(endNodeId),
-      flowKind: null,
-      lanesOf: (id) => laneNamesOf(this.engine, id),
-    });
+    return (
+      this.deps.resolveSmartFlow?.({
+        start: nodeJson(startNodeId),
+        end: nodeJson(endNodeId),
+        flowKind: null,
+        lanesOf: (id) => laneNamesOf(this.engine, id),
+      }) ?? null
+    );
   }
 
   /** 源控件的多态目标 spec（模型缺失时回落默认 SHAPE——单测桩兼容） */

@@ -29,6 +29,7 @@ import {
   type IBpmnValidationIssue,
   type IBpmnWidgetSnapshot,
 } from './bpmnValidate';
+import { resolveSmartBpmnFlowPatch } from './smartFlow';
 
 /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者，按 kind 转发。 */
 export class BpmnService extends MultiKindToolServiceBase<BpmnKind> {
@@ -55,6 +56,15 @@ export class BpmnService extends MultiKindToolServiceBase<BpmnKind> {
       }
       return BPMN_DRAW_POLICIES[this.currentKind];
     });
+    if (line) {
+      const prevResolver = line.smartFlowResolver ?? null;
+      line.smartFlowResolver = resolveSmartBpmnFlowPatch;
+      this.addDisposable(() => {
+        if (line.smartFlowResolver === resolveSmartBpmnFlowPatch) {
+          line.smartFlowResolver = prevResolver;
+        }
+      });
+    }
     this.syncTarget();
   }
 

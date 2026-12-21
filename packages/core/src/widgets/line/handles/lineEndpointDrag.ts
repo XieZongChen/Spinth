@@ -6,6 +6,7 @@ import type {
   IHistoryService,
   IVmEngineService,
   IViewportService,
+  SmartFlowResolver,
 } from '../../../types';
 import { quantizeGrid } from '../../../common/grid';
 import {
@@ -23,7 +24,13 @@ import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
 import type { LineVm } from '../lineVm';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
-import { laneNamesOf, resolveSmartBpmnFlowPatch } from '../../bpmn/smartFlow';
+/** 容器泳道名（模型快照 → 泳道列表；非容器/孤儿 undefined） */
+function laneNamesOf(engine: IDataEngineService, id: string): readonly string[] | undefined {
+  const data = engine.getModelById(id)?.toJSON();
+  if (!data || typeof data !== 'object') return undefined;
+  const lanes = (data as { lanes?: unknown }).lanes;
+  return Array.isArray(lanes) ? (lanes as string[]) : undefined;
+}
 /**
  * 端点拖拽协作者（自 lineService 拆出）：
  * 单选连线拖端点手柄重锚定 / 拖离解绑。previewRoute 视觉预览 +
@@ -39,6 +46,8 @@ export interface ILineEndpointDragHost {
    *  同边自环拓扑——其他自环的嵌套档/车道须全量重排；与 LineDrawSession.settle
    *  同款，stopCapturing 前调用 = 并入本次拖拽一步撤销） */
   onSettled?(): void;
+  /** 域工具注册的智能流型解析回调（重锚定改变池归属后自动改选流型） */
+  resolveSmartFlow?: SmartFlowResolver;
 }
 
 export class LineEndpointDrag extends Disposable {
@@ -194,7 +203,7 @@ export class LineEndpointDrag extends Disposable {
       // BPMN 智能流型（docs/04-widgets-and-diagrams/bpmn.md §2.4）：重锚定改变池归属后
       // 自动改选顺序流/消息流；仅 BPMN 场景命中（普通容器零写）
       const before = model.toJSON() as ILineAnchorData & { dashed?: boolean; endArrow?: string };
-      const smart = resolveSmartBpmnFlowPatch({
+      const smart = this.host.resolveSmartFlow?.({
         start: this.nodeJson(d.which === 'end' ? before.startNodeId : d.pending.nodeId),
         end: this.nodeJson(d.which === 'end' ? d.pending.nodeId : before.endNodeId),
         flowKind: null,

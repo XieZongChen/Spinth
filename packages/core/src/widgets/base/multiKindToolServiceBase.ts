@@ -12,7 +12,7 @@ import type { LineService } from '../line/lineService';
 
 export type MultiKindFrameHost = Pick<FrameService, 'handlers' | 'createPreset'>;
 export type MultiKindLineHost = Pick<LineService, 'drawHandlers' | 'drawPolicyProbe'> &
-  Partial<Pick<LineService, 'reattach'>>;
+  Partial<Pick<LineService, 'reattach' | 'smartFlowResolver'>>;
 type FramePreset = () => Partial<FrameData>;
 
 /**

@@ -110,6 +110,8 @@ export class LineService extends Disposable {
   /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；时序图工具按图元种类注入——
    *  SequenceService 转发 drawHandlers 时设值。缺省 / 返回 undefined = 既有连线路径） */
   drawPolicyProbe: (() => ILineDrawPolicy | undefined) | null = null;
+  /** 域工具注册的智能流型解析回调（如 BpmnService 注入同池顺序流 / 跨池消息流纠偏） */
+  smartFlowResolver: import('../../types').SmartFlowResolver | null = null;
 
   /** line 模式的指针处理器（只读属性而非 initialize() 内联字面量）：多图元工具的
    *  转发者要拿到同一个对象按当前图元种类分发（docs/04-widgets-and-diagrams/sequence-diagram.md——一个
@@ -205,6 +207,7 @@ export class LineService extends Disposable {
       getDrawPolicy: () => this.drawPolicyProbe?.(),
       onSettled: () => this.anchorFollow?.reattachAll(),
       onToolHint: this.onToolHint,
+      resolveSmartFlow: (req) => this.smartFlowResolver?.(req) ?? null,
     });
     // 协作者只构造、不登记（lineCollaborators）；登记序 = 释放序（Disposable 正向
     // 遍历）。overlay.initialize 放在全部构造之后——宿主回调均惰性读取协作者

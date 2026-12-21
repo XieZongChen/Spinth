@@ -5,9 +5,11 @@ import type {
   IHistoryService,
   IPointerEventInfo,
   ISelectorService,
+  ISmartFlowNode,
   IViewportService,
   IVmEngineService,
   LineType,
+  SmartFlowResolver,
 } from '../../../types';
 import {
   ANCHOR_JOINS,
@@ -30,7 +32,13 @@ import { quantizeGrid } from '../../../common/grid';
 import type { IHostGeom, IPoint } from '../../../common/geometry';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
 import { hitWidget } from '../route/lineHitTest';
-import { laneNamesOf, resolveSmartBpmnFlowPatch, type ISmartFlowNode } from '../../bpmn/smartFlow';
+/** 容器泳道名（模型快照 → 泳道列表；非容器/孤儿 undefined） */
+function laneNamesOf(engine: IDataEngineService, id: string): readonly string[] | undefined {
+  const data = engine.getModelById(id)?.toJSON();
+  if (!data || typeof data !== 'object') return undefined;
+  const lanes = (data as { lanes?: unknown }).lanes;
+  return Array.isArray(lanes) ? (lanes as string[]) : undefined;
+}
 
 /** 拉线过程路由落库节流（每个 pointermove 全量写 Yjs 无节流） */
 const DRAW_MOVE_THROTTLE_MS = 34;
@@ -60,6 +68,8 @@ export interface ILineDrawHost {
   getDrawPolicy?(): ILineDrawPolicy | undefined;
   /** 受限工具误操作提示（组合根注入） */
   onToolHint?(message: string): void;
+  /** 域工具注册的智能流型解析回调（如 BPMN 同池顺序流 / 跨池消息流） */
+  resolveSmartFlow?: SmartFlowResolver;
 }
 
 /**
@@ -378,17 +388,19 @@ export class LineDrawSession extends Disposable {
     return id ? (this.engine.getModelById(id)?.toJSON() ?? null) : null;
   }
 
-  /** BPMN 智能流型补丁（同池/跨池；非 BPMN 场景 null） */
+  /** 智能流型补丁（同池/跨池；未注册解析器或非目标域返回 null） */
   private smartFlowPatch(
     startNodeId: string | null,
     endNodeId: string | null,
   ): { dashed: boolean; startArrow: string; endArrow: string } | null {
-    return resolveSmartBpmnFlowPatch({
-      start: this.nodeJson(startNodeId),
-      end: this.nodeJson(endNodeId),
-      flowKind: this.policy?.flowKind ?? null,
-      lanesOf: (id) => laneNamesOf(this.engine, id),
-    });
+    return (
+      this.host.resolveSmartFlow?.({
+        start: this.nodeJson(startNodeId),
+        end: this.nodeJson(endNodeId),
+        flowKind: this.policy?.flowKind ?? null,
+        lanesOf: (id) => laneNamesOf(this.engine, id),
+      }) ?? null
+    );
   }
 
   override dispose(): void {

@@ -90,3 +90,30 @@ export interface ILineDrawPolicy {
   /** 只套样式、走普通落定（UML 关系）：普通件箭头线复用拉线管线，不进轴宿主落定 */
   presetOnly?: boolean;
 }
+
+/** 端点快照（用于智能流型纠偏的窄结构） */
+export interface ISmartFlowNode {
+  parentId?: string;
+  symbol?: string;
+  badge?: string;
+  type?: string;
+}
+
+/** 智能流型补丁（仅覆写流型相关三字段） */
+export interface ISmartFlowStyle {
+  dashed: boolean;
+  startArrow: LineArrow;
+  endArrow: LineArrow;
+}
+
+/** 域工具注册到连线服务的智能流型解析入参（如 BPMN 同池顺序流 / 跨池消息流） */
+export interface ISmartFlowRequest {
+  start: ISmartFlowNode | null | undefined;
+  end: ISmartFlowNode | null | undefined;
+  flowKind: string | null;
+  lanesOf(id: string): readonly string[] | undefined;
+  current?: { dashed?: boolean; startArrow?: string; endArrow?: string };
+}
+
+/** 域工具注册到连线服务的智能流型解析回调 */
+export type SmartFlowResolver = (req: ISmartFlowRequest) => ISmartFlowStyle | null;

@@ -7,6 +7,7 @@ import type {
   IVmEngineService,
   LineType,
   ShapeType,
+  SmartFlowResolver,
 } from '../../types';
 import { LineHoverOverlay, type ILineOverlayHost } from './hover/lineHoverOverlay';
 import { LineDrawSession } from './draw/lineDrawSession';
@@ -59,6 +60,8 @@ export function createLineCollaborators(deps: {
   onSettled(): void;
   /** 受限工具误操作提示（组合根注入） */
   onToolHint?(message: string): void;
+  /** 域工具注册的智能流型解析回调（缺省 = 无智能流型覆写） */
+  resolveSmartFlow?: SmartFlowResolver;
 }): ILineCollaborators {
   const { viewport, engine, vmEngine, selector, history } = deps;
   const overlay = new LineHoverOverlay(viewport, vmEngine, selector, deps.overlayHost);
@@ -73,6 +76,7 @@ export function createLineCollaborators(deps: {
     // 单源（避障/spread/探针）；settle 事务内调用 = 一步撤销
     onSettled: () => deps.onSettled(),
     onToolHint: deps.onToolHint,
+    resolveSmartFlow: (req) => deps.resolveSmartFlow?.(req) ?? null,
   });
   const anchorFollow = new LineAnchorFollow(engine, vmEngine, selector);
   return {
@@ -89,6 +93,7 @@ export function createLineCollaborators(deps: {
       adoptQuickAddChild: (parentId, childId, rect) =>
         deps.adoptQuickAddChild?.(parentId, childId, rect),
       onSettled: () => deps.onSettled(),
+      resolveSmartFlow: (req) => deps.resolveSmartFlow?.(req) ?? null,
     }),
     anchorFollow,
     endpointDragCtl: new LineEndpointDrag(viewport, engine, vmEngine, history, overlay, {
@@ -97,6 +102,7 @@ export function createLineCollaborators(deps: {
       gridSnapOn: () => deps.gridSnapOn(),
       // 端点重锚定落定重排（§7.3/§7.5同边自环嵌套档全量重算）
       onSettled: () => deps.onSettled(),
+      resolveSmartFlow: (req) => deps.resolveSmartFlow?.(req) ?? null,
     }),
     segTextSlide: new LineSegTextSlide(viewport, engine, vmEngine, history, overlay),
   };

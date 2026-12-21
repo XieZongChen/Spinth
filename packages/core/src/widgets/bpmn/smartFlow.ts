@@ -1,16 +1,13 @@
-import type { LineArrow } from '../../types';
+import type { ISmartFlowNode, ISmartFlowRequest, ISmartFlowStyle } from '../../types';
+
+export type { ISmartFlowNode, ISmartFlowStyle };
+export type IResolveSmartBpmnFlowArgs = ISmartFlowRequest;
 
 /**
  * BPMN 智能流型（docs/04-widgets-and-diagrams/bpmn.md §2.4）：拉线落定 / 端点重锚定时按
  * 「同池 / 跨池」自动选用顺序流或消息流，与 `bpmnValidate` 规则 1/2 同口径。
  * 纯函数：普通容器图零干扰（资格矩阵见 resolveSmartBpmnFlowPatch）。
  */
-
-export interface ISmartFlowStyle {
-  dashed: boolean;
-  startArrow: LineArrow;
-  endArrow: LineArrow;
-}
 
 /** 顺序流：实线 + 实心三角 */
 export const BPMN_SEQ_FLOW_STYLE: ISmartFlowStyle = {
@@ -36,29 +33,10 @@ export function laneNamesOf(
   return Array.isArray(lanes) ? (lanes as string[]) : undefined;
 }
 
-/** 端点快照（模型 JSON 的窄面） */
-export interface ISmartFlowNode {
-  parentId?: string;
-  symbol?: string;
-  badge?: string;
-  type?: string;
-}
-
 export function isBpmnWidgetJson(w: ISmartFlowNode | null | undefined): boolean {
   if (!w) return false;
   const kind = w.type === 'SYMBOL' ? w.symbol : w.type === 'SHAPE' ? w.badge : undefined;
   return typeof kind === 'string' && kind.startsWith('bpmn-');
-}
-
-export interface IResolveSmartBpmnFlowArgs {
-  start: ISmartFlowNode | null | undefined;
-  end: ISmartFlowNode | null | undefined;
-  /** 'seq-flow' | 'msg-flow' | 'assoc-flow' | null（null = 非 bpmn 拉线工具） */
-  flowKind: string | null;
-  /** 容器泳道名列表（存活 FRAME 且 ≥2 道 = BPMN 池；非容器/孤儿返回 undefined） */
-  lanesOf(id: string): readonly string[] | undefined;
-  /** 端点拖拽场景的现行样式（消息流同池纠正用） */
-  current?: { dashed?: boolean; endArrow?: string };
 }
 
 /**
