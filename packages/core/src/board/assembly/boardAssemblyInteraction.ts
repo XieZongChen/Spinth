@@ -95,10 +95,11 @@ export function assembleInteraction(
   );
   sdk.culling = culling;
   culling.initialize();
-  // 已删件出册：culled 集合死 id 清理（disposeBoard 中显式退订）
-  sdk.cullingForgetSub = engine.onModelRemoved$.subscribe((ids) => culling.forget(ids));
-  // 删除也是「文档集合变化」：widgetsChanged$ 统一驱动空态引导与 ActionBar schema 失效
-  engine.onModelRemoved$.subscribe(() => sdk.widgetsChanged$.next());
+  // 已删件出册：culled 集合死 id 清理；删除也是文档集合变化，统一驱动 widgetsChanged$
+  sdk.teardownBag.add(
+    engine.onModelRemoved$.subscribe((ids) => culling.forget(ids)),
+    engine.onModelRemoved$.subscribe(() => sdk.widgetsChanged$.next()),
+  );
 
   const history = new HistoryService(engine);
   sdk.history = history;
@@ -113,7 +114,7 @@ export function assembleInteraction(
   const gridSnap = new GridSnapService(typeof localStorage !== 'undefined' ? localStorage : null);
   sdk.gridSnap = gridSnap;
   if (typeof localStorage !== 'undefined') {
-    sdk.gridSnapPersistSub = gridSnap.gridSnap$.subscribe(() => gridSnap.persist(localStorage));
+    sdk.teardownBag.add(gridSnap.gridSnap$.subscribe(() => gridSnap.persist(localStorage)));
   }
 
   // 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：先于 selector 构造
@@ -326,12 +327,14 @@ export function assembleInteraction(
   };
 
   // 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：拖拽中锚定线实时跟随；松手急切重路由
-  sdk.gestureMoveDispose = wireGestureMoveStreams({
-    outputs: sdk.outputs,
-    selector,
-    rectEditor,
-    lineService,
-  });
+  sdk.teardownBag.add(
+    wireGestureMoveStreams({
+      outputs: sdk.outputs,
+      selector,
+      rectEditor,
+      lineService,
+    }),
+  );
   rectEditor.onRotateCommitted = (id, theta) => {
     sdk.duplicate?.reset();
     const vm = vmEngine.getVmById(id);

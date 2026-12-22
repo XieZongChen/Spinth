@@ -115,4 +115,21 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     expect(order.indexOf('engine')).toBeLessThan(order.indexOf('viewport'));
     expect(order.indexOf('viewport')).toBeLessThan(order.indexOf('registry'));
   });
+
+  it('teardownBag 按 LIFO 逆序释放，且早于核心服务与引擎，二次 dispose 不重复执行', () => {
+    const sdk = new BoardSDK();
+    const w = sdk as unknown as Record<string, unknown>;
+    const order: string[] = [];
+    w.registry = { dispose: vi.fn() };
+    w.engine = { dispose: vi.fn(() => order.push('engine')) };
+    sdk.teardownBag.add(
+      () => order.push('first'),
+      { dispose: () => order.push('second') },
+      () => order.push('third'),
+    );
+    sdk.dispose();
+    expect(order).toEqual(['third', 'second', 'first', 'engine']);
+    sdk.dispose();
+    expect(order).toEqual(['third', 'second', 'first', 'engine']);
+  });
 });

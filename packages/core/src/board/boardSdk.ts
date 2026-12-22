@@ -1,4 +1,5 @@
 import { BehaviorSubject, Subject } from 'rxjs';
+import { DisposableBag } from '../base/disposable';
 import type { IRect } from '../common/geometry';
 import { ServiceRegistry } from '../platform/registry/serviceRegistry';
 import { DataEngineService } from '../platform/dataEngine/dataEngineService';
@@ -57,7 +58,7 @@ import type {
   IMermaidImportResult,
   IMermaidPreviewResult,
 } from '../types/mermaid';
-import type { IBoardCommandHost } from './api/boardHost';
+import type { IBoardCommandHost, IBoardServices } from './api/boardHost';
 import type { IBoardConfig } from './api/boardConfig';
 import { buildActionBarSchema } from './api/boardActionBar';
 import { updateSelectedStyle as updateSelectedStyleImpl } from './commands/styleCommands';
@@ -94,7 +95,7 @@ import type {
  * 输出流与命令实现在 outputs / commands，由 projectBoardPublicApi 三源投影；
  * 本文件只留字段、生命周期、查询与少量组合根入口。
  */
-export class BoardSDK implements IBoardCommandHost {
+export class BoardSDK implements IBoardServices, IBoardCommandHost {
   // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
   // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
   // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
@@ -337,12 +338,8 @@ export class BoardSDK implements IBoardCommandHost {
 
   /** @internal 组装/命令层（组装区）共享字段 */
   disposed = false;
-  /** @internal 组装/命令层（组装区）共享字段 */
-  cullingForgetSub: { unsubscribe(): void } | null = null;
-  /** @internal 组装/命令层（组装区）共享字段（gridSnap 持久化订阅） */
-  gridSnapPersistSub: { unsubscribe(): void } | null = null;
+  /** @internal 组合根横切订阅与清理函数释放袋（LIFO；由 boardTeardown 统一释放） */
+  readonly teardownBag = new DisposableBag();
   /** @internal 组装/命令层（组装区）共享字段（视口按文档持久化订阅） */
   viewportPersist: { dispose(): void } | null = null;
-  /** @internal 组装/命令层（组装区）共享字段（手势预览订阅清理） */
-  gestureMoveDispose: (() => void) | null = null;
 }

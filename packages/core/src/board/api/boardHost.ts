@@ -160,13 +160,10 @@ export interface IBoardTeardownHost extends IBoardServices {
   disposed: boolean;
   /** 启动 idle 富文本预取取消函数（未调度/只读为 null） */
   cancelRichEditorPrefetch: (() => void) | null;
-  cullingForgetSub: { unsubscribe(): void } | null;
-  /** gridSnap localStorage 持久化订阅（boardAssemblyInteraction 存入、teardown 退订） */
-  gridSnapPersistSub: { unsubscribe(): void } | null;
+  /** 组合根横切订阅与清理函数释放袋（LIFO；在 Phase 2 早于各服务与引擎释放） */
+  teardownBag?: { dispose(): void };
   /** 视口位置持久化与启动居中订阅（boardComposition 存入、teardown 释放） */
   viewportPersist: { dispose(): void } | null;
-  /** 手势预览订阅清理（boardAssemblyInteraction 存入、teardown 释放） */
-  gestureMoveDispose: (() => void) | null;
 }
 
 /** 项目文件门面宿主（NOT_READY 守卫读 projectFile） */

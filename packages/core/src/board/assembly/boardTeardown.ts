@@ -19,12 +19,9 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.cancelRichEditorPrefetch = null;
 
   // 2. 工具、外围服务与横切订阅（均早于核心引擎释放）
-  host.gestureMoveDispose?.(); // 手势预览订阅先于 selector / rectEditor 释放
-  host.gestureMoveDispose = null;
+  host.teardownBag?.dispose(); // 组合根注册的全部横切订阅与清理函数（LIFO，先于服务与引擎释放）
   host.viewportPersist?.dispose(); // 视口持久化尾帧刷盘与退订（先于 viewport 释放）
   host.viewportPersist = null;
-  host.cullingForgetSub?.unsubscribe(); // 退订 engine.onModelRemoved$（先于 culling / engine）
-  host.gridSnapPersistSub?.unsubscribe(); // 退订 gridSnap$（先于 gridSnap）
   host.bpmn?.dispose(); // BPMN 工具（包装 UML 探针，必须先于 uml 摘链）
   host.uml?.dispose();
   host.compartment?.dispose();
