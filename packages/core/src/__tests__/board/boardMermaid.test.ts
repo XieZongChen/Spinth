@@ -1,9 +1,9 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import type { IWidgetData } from '../../../types';
-import { MermaidError } from '../../../mermaid/mermaidError';
-import type { IBoardMermaidHost } from '../boardHost';
-import { exportMermaid, importMermaid, previewMermaid } from '../boardMermaid';
+import type { IWidgetData } from '../../types';
+import { MermaidError } from '../../mermaid/mermaidError';
+import type { IBoardMermaidHost } from '../../board/api/boardHost';
+import { exportMermaid, importMermaid, previewMermaid } from '../../board/api/boardMermaid';
 
 function createStubHost(opts: { editable?: boolean; existing?: IWidgetData[] } = {}) {
   const store = new Map<string, IWidgetData>();

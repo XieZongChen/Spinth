@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtmlForWidget, htmlToPlainText } from '../ir';
-import { MermaidError } from '../mermaidError';
-import { parseClassDiagram } from '../parsers/classParser';
-import { detectMermaidDiagram } from '../parsers/detect';
-import { parseErDiagram } from '../parsers/erParser';
-import { parseFlowchart } from '../parsers/flowchartParser';
-import { parseMindmap } from '../parsers/mindmapParser';
-import { parseSequence } from '../parsers/sequenceParser';
+import { escapeHtmlForWidget, htmlToPlainText } from '../../mermaid/ir';
+import { MermaidError } from '../../mermaid/mermaidError';
+import { parseClassDiagram } from '../../mermaid/parsers/classParser';
+import { detectMermaidDiagram } from '../../mermaid/parsers/detect';
+import { parseErDiagram } from '../../mermaid/parsers/erParser';
+import { parseFlowchart } from '../../mermaid/parsers/flowchartParser';
+import { parseMindmap } from '../../mermaid/parsers/mindmapParser';
+import { parseSequence } from '../../mermaid/parsers/sequenceParser';
 
 describe('mermaid/parsers/detect', () => {
   it('strips markdown mermaid fence and comments', () => {

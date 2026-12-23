@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { IWidgetData } from '../../types';
-import { buildMermaidImportWidgets, exportMermaidFromWidgets, parseMermaidToIr } from '../index';
+import {
+  buildMermaidImportWidgets,
+  exportMermaidFromWidgets,
+  parseMermaidToIr,
+} from '../../mermaid/index';
 
 function zSeq(): () => string {
   let n = 0;

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { layoutFlowchart } from '../layout/flowchartLayout';
-import { layoutSequence } from '../layout/sequenceLayout';
-import { mapIrToWidgets } from '../mapper';
-import { detectMermaidDiagram } from '../parsers/detect';
-import { parseFlowchart } from '../parsers/flowchartParser';
-import { parseMindmap } from '../parsers/mindmapParser';
-import { parseSequence } from '../parsers/sequenceParser';
-import { optimizeFlowchartStyles } from '../styleOptimizer';
+import { layoutFlowchart } from '../../mermaid/layout/flowchartLayout';
+import { layoutSequence } from '../../mermaid/layout/sequenceLayout';
+import { mapIrToWidgets } from '../../mermaid/mapper';
+import { detectMermaidDiagram } from '../../mermaid/parsers/detect';
+import { parseFlowchart } from '../../mermaid/parsers/flowchartParser';
+import { parseMindmap } from '../../mermaid/parsers/mindmapParser';
+import { parseSequence } from '../../mermaid/parsers/sequenceParser';
+import { optimizeFlowchartStyles } from '../../mermaid/styleOptimizer';
 
 function zSeq(): () => string {
   let n = 0;
@@ -166,8 +166,8 @@ describe('mermaid/layout/sequenceLayout & mapper', () => {
   });
 
   it('maps classDiagram and erDiagram to COMPARTMENT + LINE with non-overlapping layout', async () => {
-    const { parseClassDiagram } = await import('../parsers/classParser');
-    const { parseErDiagram } = await import('../parsers/erParser');
+    const { parseClassDiagram } = await import('../../mermaid/parsers/classParser');
+    const { parseErDiagram } = await import('../../mermaid/parsers/erParser');
 
     const clsDetected = detectMermaidDiagram(
       'classDiagram\n  class IRepo {\n    <<interface>>\n    +find() void\n  }\n  class UserRepo {\n    +find() void\n  }\n  IRepo <|.. UserRepo : 实现',
