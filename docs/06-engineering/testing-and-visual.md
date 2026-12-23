@@ -11,7 +11,12 @@
 | 整机 E2E     | 真实浏览器全链路（创建、拖拽、撤销、持久化、多标签、项目文件、a11y、200% 缩放、七类常见图样本） | `packages/app/e2e/`（Playwright）     |
 | 视觉基线     | 像素级回归：主题双态、富文本 marks、旋转/形变、七类常见图真实样本                               | `packages/app/e2e/visual.spec.ts`     |
 
-测试文件按功能域拆分，不套用 600 行源码上限，但公共手势与探针应抽入 `packages/app/e2e/helpers/` 复用。
+测试目录约定：
+
+- `@spinth/core` 单测统一放在 `packages/core/src/__tests__/`，按 `src/` 域目录镜像组织；
+- `@spinth/app` 单测统一放在 `packages/app/src/__tests__/`（纯逻辑 `*.test.ts` 走 `app` node 环境，组件渲染 `*.render.test.tsx` 走 `app-dom` jsdom 环境）；
+- 端到端与视觉基线用例扁平放在 `packages/app/e2e/`（保持 Playwright 双平台快照目录路径稳定），公共手势与探针抽入 `packages/app/e2e/helpers/` 复用；
+- 测试文件按功能域拆分，不套用 600 行源码上限。
 
 ## 2. 断言与覆盖率纪律
 
@@ -20,7 +25,7 @@
 - **单测隔离**：不依赖真实网络、真实长计时器或真实浏览器下载；不引入全局 mock，协作方经构造注入替身。
 - **布局与缩放断言**：布局断言同时检查宽度下界与高度上界；200% 文本缩放断言读取 `getComputedStyle` 与 `boundingBox`；注意 Playwright 对 `opacity: 0` 元素也判 `visible`，浮层/幽灵需校验 CSS 或 transform 探针。
 - **覆盖率棘轮**：`vitest.config.ts` 的 `coverage.include` 覆盖 `packages/core/src` 与 `packages/app/src/{store,a11y,components,treeAddLayout.ts}` 业务 TS/TSX，语句/分支/行/函数阈值只升不降，低于阈值门禁失败。
-- **共享 worker 与文件级收尾**：`packages/core` 单测以 `pool: 'threads'` + `isolate: false` + `fileParallelism: false` 在单个复用 worker 内顺序跑（pixi/zod/yjs 只求值一次，且避免多 worker 在 node/jsdom 环境间反复重建）；`src/__tests__/helpers/fileTeardown.ts` 作为 setupFile 在每个文件结束时还原 `vi.stubGlobal` / spy / 环境变量 / 假计时器。不用 `unstubGlobals` / `restoreMocks` 配置项——它们逐用例还原，会抹掉文件顶层或 `beforeAll` 建立的桩。`react`、`react-dom` 与 `app-dom` 保持逐文件隔离。
+- **共享 worker 与文件级收尾**：`packages/core` 单测以 `pool: 'threads'` + `isolate: false` + `fileParallelism: false` 在单个复用 worker 内顺序跑（pixi/zod/yjs 只求值一次，且避免多 worker 在 node/jsdom 环境间反复重建）；`src/__tests__/helpers/fileTeardown.ts` 作为 setupFile 在每个文件结束时还原 `vi.stubGlobal` / spy / 环境变量 / 假计时器。不用 `unstubGlobals` / `restoreMocks` 配置项——它们逐用例还原，会抹掉文件顶层或 `beforeAll` 建立的桩。`app` 与 `app-dom` 保持逐文件隔离。
 - **顺序无关**：测试不得依赖文件执行顺序或其他文件残留的模块状态；CI 以 `--sequence.shuffle.files` 乱序执行，失败时按输出头部的 seed 用 `--sequence.seed=<seed>` 本地复现。
 
 ## 3. 本地增量门禁与 CI 分层门禁

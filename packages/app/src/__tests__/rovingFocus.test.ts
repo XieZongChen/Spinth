@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgeEnabledIndex, nextEnabledIndex, stepForKey } from './rovingFocus';
+import { edgeEnabledIndex, nextEnabledIndex, stepForKey } from '../a11y/rovingFocus';
 
 /** docs/05-ui-and-platform/typography-and-a11y.md 单测矩阵（≥9）：跳禁用/跨分隔（分隔线不是 item，
  *  由 DOM 选择器天然排除——这里只测禁用跳过）/wrap 真假/全禁用/越界/四向 */

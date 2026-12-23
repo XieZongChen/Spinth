@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateMenuSize, placeMenu } from './menuPlacement';
+import { estimateMenuSize, placeMenu } from '../components/menus/menuPlacement';
 
 /** 右键菜单定位真值表（docs/05-ui-and-platform/typography-and-a11y.md） */
 const DESKTOP = { width: 1440, height: 900 };

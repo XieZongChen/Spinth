@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { isHostUiModalOpen, UI_MODAL_ATTR } from './uiModal';
+import { isHostUiModalOpen, UI_MODAL_ATTR } from '../a11y/uiModal';
 
 /** 宿主浮层标记真值表（docs/05-ui-and-platform/typography-and-a11y.md）：标记存在 ⟺ 面板打开 */
 describe('isHostUiModalOpen（宿主浮层标记查询）', () => {

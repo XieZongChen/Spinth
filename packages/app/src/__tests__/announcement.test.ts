@@ -5,7 +5,7 @@ import {
   announcementFor,
   subscribeAnnouncements,
   type IAnnouncementSnapshot,
-} from './announcement';
+} from '../a11y/announcement';
 
 /** 差分矩阵（docs/05-ui-and-platform/typography-and-a11y.md 跃迁表 + 优先级 + 静默面） */
 const snap = (over: Partial<IAnnouncementSnapshot>): IAnnouncementSnapshot => ({

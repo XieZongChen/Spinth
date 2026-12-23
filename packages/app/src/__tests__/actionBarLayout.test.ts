@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBarLayout';
+import {
+  BAR_HEIGHT_EST,
+  BAR_WIDTH_FALLBACK,
+  computeBarLayout,
+} from '../components/actionBar/actionBarLayout';
 
 /** 操作栏定位几何真值表（docs/05-ui-and-platform/typography-and-a11y.md） */
 const B = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
