@@ -54,7 +54,7 @@ import type { AssetStore } from '../../platform/dataEngine/assetStore';
 import type { ImageTextureCache } from '../../widgets/image/imageTextureCache';
 import type { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import type { GridSnapService } from '../../platform/viewport/gridSnapService';
-import type { HoverController } from '../../platform/selection/hoverController';
+import type { HoverController } from '../../platform/hover/hoverController';
 import type { BoardStyleBrush } from './boardStyleBrush';
 
 /** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */

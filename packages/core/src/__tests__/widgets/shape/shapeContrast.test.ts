@@ -6,7 +6,7 @@ import {
   defaultTextColorForFill,
   resolveShapeTextStyle,
 } from '../../../widgets/shape/shapeVm';
-import { SHAPE_PALETTE, TEXT_COLOR_PALETTE } from '../../../widgets/base/actionBarOptions';
+import { SHAPE_PALETTE, TEXT_COLOR_PALETTE } from '../../../widgets/kit/actionBarOptions';
 import {
   LIFELINE_HEAD_BORDER,
   LIFELINE_HEAD_COLOR,

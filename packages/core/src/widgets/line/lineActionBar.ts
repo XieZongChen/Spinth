@@ -6,7 +6,7 @@
  */
 
 import type { IActionBarItem, IActionBarOption } from '../../types';
-import { ARROW_BAR_OPTIONS, LINE_PALETTE, swatches, typoItems } from '../base/actionBarOptions';
+import { ARROW_BAR_OPTIONS, LINE_PALETTE, swatches, typoItems } from '../kit/actionBarOptions';
 import { LINE_TYPE_OPTIONS, LINE_WIDTH_OPTIONS } from './lineService';
 
 /** 线上文字位置 + 两端标签编辑入口：位置三项走 textSide；标签两项由

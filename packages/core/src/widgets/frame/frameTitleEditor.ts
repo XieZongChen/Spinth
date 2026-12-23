@@ -11,7 +11,7 @@ import type { IRect } from '../../common/geometry';
 import type { FrameVm } from './frameVm';
 import { resolveFrameTitleColor } from './frameVm';
 import { clampSingleLineLabel } from '../../platform/textEngine/labelText';
-import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../base/plainWidgetEditor';
+import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../kit/plainWidgetEditor';
 import {
   FRAME_LANE_TITLE_MAX_CHARS,
   FRAME_TITLE_FONT,

@@ -1,4 +1,4 @@
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';

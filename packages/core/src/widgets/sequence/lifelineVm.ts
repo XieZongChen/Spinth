@@ -1,5 +1,5 @@
 import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';

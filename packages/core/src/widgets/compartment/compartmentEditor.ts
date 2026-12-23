@@ -9,7 +9,7 @@ import type {
 } from '../../types';
 import { layoutCompartment, HEADER_TEXT_H, SECTION_LINE_H } from './compartmentLayout';
 import { resolveCompartmentColors } from './compartmentPaint';
-import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../base/plainWidgetEditor';
+import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../kit/plainWidgetEditor';
 import type { CompartmentVm } from './compartmentVm';
 
 export type CompartmentEditingPart = 'header' | number;

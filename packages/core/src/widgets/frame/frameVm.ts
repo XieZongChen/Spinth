@@ -1,5 +1,5 @@
 import { Graphics, Point, Text } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum, isHex6 } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
@@ -33,7 +33,7 @@ import {
   truncateTitle,
 } from './frameGeometry';
 import { pointInRotatedRect } from '../../platform/rectEditor/rotateMath';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
 /** 标题深色（浅带底自适应双态之一，docs/04-widgets-and-diagrams/containers-and-frames.md——SHAPE §16 同款） */
 const TITLE_DARK = '#333333';

@@ -18,7 +18,7 @@ import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
-import { HoverController } from '../../platform/selection/hoverController';
+import { HoverController } from '../../platform/hover/hoverController';
 import type { BoardSDK } from '../boardSdk';
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardOutputs } from '../api/boardStreams';

@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { RectWidgetVm, sameTypoFields } from '../base/rectWidgetVm';
+import { RectWidgetVm, sameTypoFields } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { textThemeVersion } from '../../common/theme';
 import {
@@ -16,7 +16,7 @@ import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { htmlToPlainText } from '../../platform/textEngine/plainText';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { ShapeData } from '../../types';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 // 纯几何单源抽离至 shapeGeometry（-3）——re-export 保旧 import 路径
 import { insetRectOf } from './shapeGeometry';
 import { drawShapeGraphics, drawShapeShadow, SHAPE_SHADOW_OFFSET_Y } from './shapeGraphics';

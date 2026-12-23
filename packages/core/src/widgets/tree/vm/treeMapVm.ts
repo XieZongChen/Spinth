@@ -18,7 +18,7 @@ import type { TreeMapModel } from '../model/treeMapModel';
 import type { ITreeKind } from '../registry';
 import { mindKind } from '../kinds/mind';
 import { orgKind } from '../kinds/org';
-import type { HoverGeometry } from '../../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../../platform/hover/hoverVm';
 
 /**
  * 树形图整图视图基类（docs/04-widgets-and-diagrams/tree-diagrams.md，编排决策；docs/04-widgets-and-diagrams/tree-diagrams.md）：

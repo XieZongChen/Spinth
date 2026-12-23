@@ -1,5 +1,5 @@
 import type { IActionBarItem, IActionBarOption, TreeWidgetType } from '../../types';
-import { swatches } from '../base/actionBarOptions';
+import { swatches } from '../kit/actionBarOptions';
 import { TREE_ORIENTATION_OPTIONS } from './kinds/mind';
 import { BRANCH_COLORS } from './model/treeMapModel';
 

@@ -8,6 +8,7 @@
 
 现有子目录：
 
+- 控件公共套件：`kit/`（模型定义工厂、矩形 Vm 基类、拖拽/多形态创建服务基类、通用 ActionBar 选项与编辑器辅助）。
 - 基础控件：`shape/`（20 型 + 图形内文字 + 任务角标）、`sticky/`、`text/`、`line/`、`pen/`、`image/`、`eraser/`（纯工具型，无 Model/Vm，分段擦除）。
 - 常见图专题：`tree/`（树形图族：`MIND_MAP` / `ORG_CHART`）、`symbol/`（`SYMBOL` 19 个内置矢量图标）、`frame/`（`FRAME` 容器与多泳道）、`sequence/`（`LIFELINE`、`ACTIVATION` 与时序复合工具）、`compartment/`（`COMPARTMENT` 分栏控件）、`uml/`（UML 类图 / ER 复合工具）、`bpmn/`（BPMN 2.0 复合工具与可选校验）。
 

@@ -1,5 +1,5 @@
 import type { IActionBarItem } from '../../types';
-import { typoItems } from '../base/actionBarOptions';
+import { typoItems } from '../kit/actionBarOptions';
 import { STICKY_COLOR_OPTIONS } from './stickyVm';
 
 /** STICKY 便签单选 ActionBar 项 */

@@ -5,7 +5,8 @@
 - `dataEngine/`：Yjs 数据引擎（文档结构、DataProcessor 统一写入口、db provider、replay、资产库/GC）
 - `vmEngine/`：VM 引擎（订阅 onModelCreated$/onModelRemoved$，工厂建 VM，挂载/卸载 PIXI 树）
 - `viewport/`：视口（PIXI Application、pixi-viewport、按需渲染）
-- `selection/` `selector/`：选中体系（选框、阻尼拖拽、offset 法、对齐/编组）
+- `selector/`：选中体系（选框 `SelectionVm`、阻尼拖拽、offset 法、对齐/编组）
+- `hover/`：未选中悬停轮廓控制与渲染（`HoverController`、`HoverVm`）
 - `refLine/`：参考线吸附、等间距
 - `rectEditor/`：缩放手柄、旋转手柄、resize/rotate 数学
 - `clipboard/`：双格式剪贴板

@@ -9,7 +9,7 @@ import type {
 } from '../../types';
 import type { IAxisAnchor } from '../../types/base';
 import type { IRect } from '../../common/geometry';
-import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
+import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
 import { genId } from '../../common/id';
 import { hitWidget, isAxisHost, type LineService } from '../line';
 import {

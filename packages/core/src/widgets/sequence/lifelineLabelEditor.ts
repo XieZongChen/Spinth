@@ -8,7 +8,7 @@ import type {
   IViewportService,
   LifelineData,
 } from '../../types';
-import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../base/plainWidgetEditor';
+import { beginPlainWidgetEdit, finishPlainWidgetEdit } from '../kit/plainWidgetEditor';
 import type { LifelineVm } from './lifelineVm';
 import {
   LIFELINE_LABEL_FONT_SIZE,

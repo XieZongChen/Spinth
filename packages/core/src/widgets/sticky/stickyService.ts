@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
+import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
 import { STICKY_COLOR_PALETTE, STICKY_DEFAULT_COLOR } from './stickyVm';
 import { genId } from '../../common/id';
 import type {

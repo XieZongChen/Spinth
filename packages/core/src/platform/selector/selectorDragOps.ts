@@ -11,7 +11,7 @@ import type {
   IViewportService,
   IVmEngineService,
 } from '../../types';
-import type { SelectionVm } from '../selection/selectionVm';
+import type { SelectionVm } from './selectionVm';
 import type { RefLineService } from '../refLine/refLineService';
 import type { ICloneGhost, SelectorClonePreview } from './selectorClonePreview';
 import { filterUnlockedIds } from './lockOps';

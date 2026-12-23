@@ -11,7 +11,7 @@ import {
   MultiKindToolServiceBase,
   type MultiKindFrameHost,
   type MultiKindLineHost,
-} from '../base/multiKindToolServiceBase';
+} from '../kit/multiKindToolServiceBase';
 import type { SymbolService } from '../symbol/symbolService';
 import { BpmnCreateService } from './bpmnCreateService';
 import {

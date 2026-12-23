@@ -10,7 +10,7 @@ import {
   MultiKindToolServiceBase,
   type MultiKindFrameHost,
   type MultiKindLineHost,
-} from '../base/multiKindToolServiceBase';
+} from '../kit/multiKindToolServiceBase';
 import {
   UML_DEFAULT_KIND,
   UML_DRAW_POLICIES,

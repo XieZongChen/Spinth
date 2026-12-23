@@ -1,5 +1,5 @@
 import type { IActionBarItem } from '../../types';
-import { LINE_PALETTE, swatches } from '../base/actionBarOptions';
+import { LINE_PALETTE, swatches } from '../kit/actionBarOptions';
 import { PEN_WIDTH_OPTIONS } from './penService';
 
 /** PEN 画笔笔迹单选 ActionBar 项 */

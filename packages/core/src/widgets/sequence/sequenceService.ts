@@ -38,10 +38,7 @@ import {
   RETURN_MESSAGE_GAP,
 } from './sequenceOps';
 import { LifelineQuickOverlay } from './lifelineQuickOverlay';
-import {
-  MultiKindToolServiceBase,
-  type MultiKindFrameHost,
-} from '../base/multiKindToolServiceBase';
+import { MultiKindToolServiceBase, type MultiKindFrameHost } from '../kit/multiKindToolServiceBase';
 import {
   SEQUENCE_DEFAULT_KIND,
   SEQUENCE_DRAW_POLICIES,

@@ -1,5 +1,5 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { hexToNum } from '../../common/color';
 import { currentTextTheme, defaultTextColor, textThemeVersion } from '../../common/theme';
 import type { IRect } from '../../common/geometry';

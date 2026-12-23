@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveSymbolColor } from '../../../widgets/symbol/symbolGeometry';
 import { setTextTheme } from '../../../common/theme';
-import { TEXT_COLOR_PALETTE } from '../../../widgets/base/actionBarOptions';
+import { TEXT_COLOR_PALETTE } from '../../../widgets/kit/actionBarOptions';
 import { contrastRatio } from '../../../common/contrast';
 
 /**

@@ -24,10 +24,10 @@ packages/core/src/
 ├── base/         Disposable、BaseVm、BaseWidgetVm、BaseModel、DataProcessor、yRect
 ├── board/        boardSdk.ts · api/（门面、宿主契约、公共投影）· assembly/（组合根、tokens、widgetRuntime 与销毁）· commands/ · dev/ · templates/
 ├── mermaid/      离线 Mermaid 解析、布局（@dagrejs/dagre）、样式优化与导出（按需懒加载）
-├── platform/     横向平台服务（dataEngine / vmEngine / viewport / selector / selection / refLine /
+├── platform/     横向平台服务（dataEngine / vmEngine / viewport / selector / hover / refLine /
 │                 rectEditor / textEngine / clipboard / keyboard / history / layer / minimap /
 │                 registry / spatial / storage / projectFile / tabSession / contextMenu / network / awareness）
-├── widgets/      控件三件套与基类（base / shape / sticky / text / line / pen / image / symbol /
+├── widgets/      控件三件套与公共套件（kit / shape / sticky / text / line / pen / image / symbol /
 │                 frame / sequence / compartment / uml / bpmn / tree / eraser）
 └── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle / id / deepDiff）
 
@@ -113,7 +113,7 @@ UI 状态本质是 SDK rxjs 流的只读投影，更新入口为命令式 push�
 
 ```bash
 pnpm dev            # 启动开发服务（:5173）
-pnpm test           # core / react / app 单元测试
+pnpm test           # core / app 单元测试
 pnpm test:coverage  # 覆盖率门禁
 pnpm test:e2e       # Playwright 端到端测试
 pnpm hygiene        # 仓库卫生检查（隐私、本地路径、日期痕迹、文档规范）

@@ -1,4 +1,4 @@
-import { DragCreateServiceBase } from '../base/dragCreateServiceBase';
+import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
 import { genId } from '../../common/id';
 import type {
   IDataEngineService,

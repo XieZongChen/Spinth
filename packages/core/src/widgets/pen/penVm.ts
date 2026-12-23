@@ -10,7 +10,7 @@ import {
 } from '../../common/geometry';
 import type { PenData } from '../../types';
 import type { PenModel } from './penModel';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
 function asPoints(v: unknown): Array<[number, number]> {
   return Array.isArray(v) ? (v as Array<[number, number]>) : [];

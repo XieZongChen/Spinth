@@ -1,5 +1,5 @@
 import { Container, Graphics, type Rectangle } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
 import type { CompartmentData, ResizeDir } from '../../types';
 import {
@@ -14,7 +14,7 @@ import {
   type CompartmentEditingPart,
 } from './compartmentPaint';
 import { textThemeVersion } from '../../common/theme';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
 /**
  * COMPARTMENT 视图层（docs/04-widgets-and-diagrams/uml-class-and-er.md）：外框/头区/分割线/ER 徽标走 Graphics，

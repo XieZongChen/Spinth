@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics } from 'pixi.js';
-import { SelectionVm } from '../../../platform/selection/selectionVm';
+import { SelectionVm } from '../../../platform/selector/selectionVm';
 import type { IPoint, IRect } from '../../../common/geometry';
 import { SELECTION_LINE_WIDTH } from '../../../common/selectionStyle';
 

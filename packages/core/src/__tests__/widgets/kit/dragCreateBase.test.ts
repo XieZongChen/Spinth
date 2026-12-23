@@ -11,7 +11,7 @@ import type {
   IViewportService,
 } from '../../../types';
 import type { IRect } from '../../../common/geometry';
-import { DragCreateServiceBase } from '../../../widgets/base/dragCreateServiceBase';
+import { DragCreateServiceBase } from '../../../widgets/kit/dragCreateServiceBase';
 import { ShapeService } from '../../../widgets/shape/shapeService';
 import { StickyService } from '../../../widgets/sticky/stickyService';
 

@@ -25,7 +25,7 @@ import { hitTestLineEndLabel, hitTestLinePoint, hitTestLineText } from './lineVm
 import { markRender } from '../../common/render';
 import { defaultCanvasBgColor } from '../../common/theme';
 import type { ISequenceLookup, LineData } from '../../types';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 import { axisMessageKind, shiftedAxisPorts, type AxisMessageKind } from './anchor/lineAxisMessage';
 
 // 线上文字常量单源在 lineVmText（编辑 DOM 与渲染同源消费）；此处 re-export

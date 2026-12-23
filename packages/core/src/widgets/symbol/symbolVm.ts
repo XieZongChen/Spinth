@@ -1,5 +1,5 @@
 import { Graphics, GraphicsContext, Text } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { drawDashedRect } from '../../common/dashedStroke';
@@ -15,7 +15,7 @@ import {
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { SymbolData } from '../../types';
 import { SYMBOL_GLYPHS, type SymbolKind } from './symbolGlyphs.generated';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 import {
   containFitGlyph,
   isBpmnEndEvent,

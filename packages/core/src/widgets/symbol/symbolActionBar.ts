@@ -1,5 +1,5 @@
 import type { IActionBarItem } from '../../types';
-import { swatches, TEXT_COLOR_PALETTE } from '../base/actionBarOptions';
+import { swatches, TEXT_COLOR_PALETTE } from '../kit/actionBarOptions';
 import { resolveSymbolColor } from './symbolGeometry';
 import { BPMN_SYMBOL_OPTIONS, isBpmnSymbolKind, SYMBOL_OPTIONS } from './symbolService';
 

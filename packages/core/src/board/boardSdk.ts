@@ -4,7 +4,7 @@ import type { IRect } from '../common/geometry';
 import { ServiceRegistry } from '../platform/registry/serviceRegistry';
 import { DataEngineService } from '../platform/dataEngine/dataEngineService';
 import type { GroupService } from '../platform/selector/groupService';
-import type { HoverController } from '../platform/selection/hoverController';
+import type { HoverController } from '../platform/hover/hoverController';
 import { BoardCommands } from './api/boardCommands';
 import { BoardOutputs } from './api/boardStreams';
 import { composeBoard } from './assembly/boardComposition';

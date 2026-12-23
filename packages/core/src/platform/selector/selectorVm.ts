@@ -6,7 +6,7 @@ import {
   MARQUEE_STROKE_ALPHA,
   SELECTION_COLOR,
 } from '../../common/selectionStyle';
-import type { SelectionOutlineProject } from '../selection/selectionVm';
+import type { SelectionOutlineProject } from './selectionVm';
 
 /** 框选手势状态（start 按下点 / cur 当前点，世界坐标） */
 export interface MarqueeState {

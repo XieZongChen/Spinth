@@ -1,5 +1,5 @@
 import { Graphics, Sprite } from 'pixi.js';
-import { RectWidgetVm } from '../base/rectWidgetVm';
+import { RectWidgetVm } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import type { IRect } from '../../common/geometry';
 import type { ImageData } from '../../types';

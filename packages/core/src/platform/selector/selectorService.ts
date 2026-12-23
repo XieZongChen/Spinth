@@ -18,7 +18,7 @@ import type {
 import { SelectorVm, syncSelectionFrame } from './selectorVm';
 import { buildFrameMarqueeFilter, MarqueeSession, type IMarqueeContext } from './selectorMarquee';
 import { treePointerDown } from './selectorTreeGate';
-import { SelectionVm } from '../selection/selectionVm';
+import { SelectionVm } from './selectionVm';
 import {
   applyDragMove,
   cancelDrag,

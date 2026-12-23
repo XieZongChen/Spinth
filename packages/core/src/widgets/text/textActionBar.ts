@@ -1,5 +1,5 @@
 import type { IActionBarItem } from '../../types';
-import { typoItems } from '../base/actionBarOptions';
+import { typoItems } from '../kit/actionBarOptions';
 
 /** TEXT 文本控件单选 ActionBar 项（docs/03-render-and-interaction/text-and-editing.md） */
 export function textActionBarItems(data: Record<string, unknown>): IActionBarItem[] {

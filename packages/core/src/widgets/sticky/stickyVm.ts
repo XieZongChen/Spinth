@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { RectWidgetVm, sameTypoFields } from '../base/rectWidgetVm';
+import { RectWidgetVm, sameTypoFields } from '../kit/rectWidgetVm';
 import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
@@ -10,7 +10,7 @@ import type { IPoint, IRect } from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
 import { colorLabel } from '../../common/colorPalettes';
 import type { StickyData } from '../../types';
-import type { HoverGeometry } from '../../platform/selection/hoverVm';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
 /** 便签默认色（视觉规格：原「yellow」语义色的 hex） */
 export const STICKY_DEFAULT_COLOR = '#fff3b0';
