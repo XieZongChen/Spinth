@@ -1,5 +1,6 @@
 import { Graphics, Point, Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { resolveThemeBorder } from '../../common/darkSurface';
 import {
   mapPointsRect,
   rectsIntersect,
@@ -74,9 +75,10 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> {
       const last = safe[safe.length - 1]!;
       g.lineTo(last[0], last[1]);
     }
+    const strokeHex = resolveThemeBorder(color ?? '#1f2937');
     g.stroke({
       width: width ?? 4,
-      color: parseInt((color ?? '#1f2937').replace('#', ''), 16),
+      color: parseInt(strokeHex.replace('#', ''), 16),
       cap: 'round',
       join: 'round',
     });

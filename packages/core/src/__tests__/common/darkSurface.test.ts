@@ -65,4 +65,18 @@ describe('darkSurface 暗色主题材质投影单源', () => {
     expect(tpl.fillColor).toBe(0x163028);
     expect(tpl.strokeColor).toBe(0x34d399);
   });
+
+  it('深色主题：深墨描边与默认画笔色（#1f2937 / #4b5563）翻亮以保证暗底对比度', () => {
+    setTextTheme('dark');
+    const bpmnTask = resolveShapeStyle({
+      color: '#ffffff',
+      borderColor: '#1f2937',
+      borderStyle: 'solid',
+    });
+    expect(bpmnTask.fillColor).toBe(0x26262f);
+    expect(bpmnTask.strokeColor).toBe(0xcbd5e1);
+    expect(contrastRatio('#cbd5e1', '#26262f')).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(resolveThemeBorder('#1f2937'), '#1b1b22')).toBeGreaterThanOrEqual(10);
+    expect(contrastRatio(resolveThemeBorder('#4b5563'), '#1b1b22')).toBeGreaterThanOrEqual(5);
+  });
 });

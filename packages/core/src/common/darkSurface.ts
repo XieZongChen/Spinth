@@ -40,7 +40,7 @@ const DARK_SURFACES: Readonly<Record<string, IDarkSurfacePair>> = {
   '#f8fafc': { fill: '#26262f', border: '#475569' },
 };
 
-/** 浅色柔和语义边框 → 深色下通透清晰对应边框 */
+/** 浅色柔和语义边框与深墨描边 → 深色下通透清晰对应描边 */
 const DARK_BORDERS: Readonly<Record<string, string>> = {
   '#93c5fd': '#60a5fa',
   '#a5b4fc': '#818cf8',
@@ -51,6 +51,11 @@ const DARK_BORDERS: Readonly<Record<string, string>> = {
   '#fdba74': '#fb923c',
   '#67e8f9': '#22d3ee',
   '#cbd5e1': '#475569',
+  // 深墨色描边/画笔（如 BPMN 任务框 #1f2937、默认画笔 #1f2937 / #4b5563）在暗底上翻亮
+  '#1f2937': '#cbd5e1',
+  '#111827': '#e2e8f0',
+  '#333333': '#cbd5e1',
+  '#4b5563': '#94a3b8',
 };
 
 /** 查暗色材质对（浅色模式或非内置色返回 null） */
