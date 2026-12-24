@@ -252,8 +252,11 @@ export class LineService extends Disposable {
     this.overlay?.followQuickDots();
   }
 
-  /** widgetsChanged$ 驱动的选中浮层刷新（锁/解锁后 Quick-Add 点即时隐显） */
+  /** widgetsChanged$ 驱动的选中浮层刷新（锁/解锁后 Quick-Add 点即时隐显）。
+   *  拉线或端点拖拽期跳过：绘制过程写模型会触发 widgetsChanged$，此时 refreshHandles
+   *  会把 showDrawFeedback 刚亮起的目标吸附指示器立即清掉。 */
   refreshOverlay(): void {
+    if (this.drawSession.isDrawing || this.endpointDragCtl?.active) return;
     this.overlay?.refreshHandles(this.selector.selected$.value);
   }
 
