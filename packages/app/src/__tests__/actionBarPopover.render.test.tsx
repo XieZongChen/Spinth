@@ -577,4 +577,64 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     off();
     setState({ selectedIds: [] });
   });
+
+  it('上方存在重叠顶栏悬浮岛且净空不足时，二级面板向下展开避让', () => {
+    const island = document.createElement('div');
+    island.setAttribute('data-spinth-island', 'top-left');
+    vi.spyOn(island, 'getBoundingClientRect').mockReturnValue({
+      left: 12,
+      top: 12,
+      right: 320,
+      bottom: 64,
+      width: 308,
+      height: 52,
+      x: 12,
+      y: 12,
+      toJSON: () => ({}),
+    });
+    document.body.appendChild(island);
+
+    const prevHeight = window.innerHeight;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+    try {
+      setState({
+        editable: true,
+        actionBar: { schema, bounds: { x: 80, y: 180, width: 120, height: 80 } },
+      });
+      render(<ActionBar />);
+
+      const popWrap = host.querySelector<HTMLElement>('[data-spinth-popover="color"]');
+      if (!popWrap) throw new Error('popover wrapper not found');
+      vi.spyOn(popWrap, 'getBoundingClientRect').mockReturnValue({
+        left: 100,
+        top: 130,
+        right: 140,
+        bottom: 158,
+        width: 40,
+        height: 28,
+        x: 100,
+        y: 130,
+        toJSON: () => ({}),
+      });
+
+      fire(trigger('填充'), 'pointerdown');
+      fire(trigger('填充'), 'click');
+
+      const panel = host.querySelector<HTMLElement>('[data-spinth-popover-panel]');
+      if (!panel) throw new Error('popover panel not found');
+      Object.defineProperty(panel, 'offsetWidth', { configurable: true, value: 200 });
+      Object.defineProperty(panel, 'offsetHeight', { configurable: true, value: 120 });
+
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+      });
+
+      // 无顶栏时 spaceAbove=122 足以向上展开；扣除顶栏 bottom+8=72 后仅剩 58 < 128，应向下展开
+      expect(panel.className).toContain('top-full');
+      expect(panel.className).not.toContain('bottom-full');
+    } finally {
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevHeight });
+      island.remove();
+    }
+  });
 });

@@ -98,8 +98,19 @@ export function PopoverControl({
       const pw = panel.offsetWidth;
       const cxViewport = rb.left + rb.width / 2;
       const clamped = Math.max(8, Math.min(cxViewport - pw / 2, window.innerWidth - pw - 8));
+      const panelRight = clamped + pw;
+      // 扣除与面板水平重叠的顶部悬浮岛，避免向上展开时被 z-30 顶栏遮挡
+      let topLimit = 8;
+      for (const sel of ['[data-spinth-island="top-left"]', '[data-spinth-island="top-right"]']) {
+        const island = document.querySelector<HTMLElement>(sel);
+        if (!island) continue;
+        const r = island.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && clamped < r.right + 8 && panelRight > r.left - 8) {
+          topLimit = Math.max(topLimit, r.bottom + 8);
+        }
+      }
       const spaceBelow = window.innerHeight - rb.bottom - 8;
-      const spaceAbove = rb.top - 8;
+      const spaceAbove = Math.max(0, rb.top - topLimit);
       const ph = panel.offsetHeight;
       const placement: 'bottom' | 'top' =
         barPlacement === 'above'
