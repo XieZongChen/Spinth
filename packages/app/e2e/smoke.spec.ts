@@ -32,8 +32,13 @@ async function debug(page: Page): Promise<{ modelCount: number; vms: VmState[] }
 async function waitBoardReady(page: Page): Promise<void> {
   await page.waitForFunction(
     () => {
-      const w = window as unknown as { __spinth?: { docState$: { getValue(): string } } };
-      return !!w.__spinth && w.__spinth.docState$.getValue() === 'synced';
+      const w = window as unknown as {
+        __spinth?: { docState$: { getValue(): string } };
+        __spinthDebug?: { __debug?: unknown };
+      };
+      return (
+        !!w.__spinth && !!w.__spinthDebug?.__debug && w.__spinth.docState$.getValue() === 'synced'
+      );
     },
     undefined,
     { timeout: 20_000 },
@@ -298,6 +303,11 @@ test('单机断网不变量：断网仍可创建/撤销/落盘，无阻断提示
   const docId = `e2e-offline-edit-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitBoardReady(page);
+
+  // 预热懒加载的 ToolFlyout 分块（按需分包：断网前已打开过工具面板后，离线切工具不触发网络加载）
+  await page.keyboard.press('r');
+  await expect(page.locator('[data-spinth-tool-flyout]')).toBeVisible();
+  await page.keyboard.press('v');
 
   // 物理断网（模拟的不是 ws 断连）：先断言前置条件成立，避免测了个寂寞
   await context.setOffline(true);

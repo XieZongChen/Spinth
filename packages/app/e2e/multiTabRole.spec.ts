@@ -20,7 +20,7 @@ test('双标签同文档：先到 leader、后到 follower（徽标/提示条/�
   // 只读徽标 + 提示条（follower 专属）
   await expect(pageB.locator('[data-spinth-readonly-pill]')).toBeVisible();
   await expect(pageB.locator('[data-spinth-readonly-pill]')).toHaveAttribute(
-    'title',
+    'aria-label',
     '此画布为只读——另一标签正在编辑',
   );
   await expect(pageB.locator('[data-spinth-readonly-notice]')).toBeVisible();

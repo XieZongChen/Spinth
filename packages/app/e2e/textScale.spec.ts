@@ -106,7 +106,7 @@ function expected(rootPx: number): Record<string, unknown> {
     storageNote: t(11, 16),
     menuItem: t(13),
     kbd: t(10),
-    tooltip: t(11),
+    tooltip: t(11, 11),
     menuWidth: 216 * k,
   };
 }
