@@ -21,10 +21,16 @@ async function flushLazy(): Promise<void> {
   });
 }
 
-function keyW(type: 'keydown' | 'keyup', init: KeyboardEventInit = {}): void {
+function pressW(init: KeyboardEventInit = {}): void {
   act(() => {
     window.dispatchEvent(
-      new KeyboardEvent(type, { code: 'KeyW', key: 'w', bubbles: true, cancelable: true, ...init }),
+      new KeyboardEvent('keydown', {
+        code: 'KeyW',
+        key: 'w',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }),
     );
   });
 }
@@ -40,7 +46,7 @@ function pointer(
     bubbles: true,
     cancelable: true,
     button: 0,
-    buttons: type === 'pointerup' ? 0 : 1,
+    buttons: type === 'pointerdown' ? 1 : 0,
     clientX: x,
     clientY: y,
     pointerId: 1,
@@ -104,29 +110,27 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('同心圆组件轮盘交互与闸门', () => {
-  it('按住 W + 画布左键唤起轮盘并阻断事件落入画布，点击扇区激活工具并关闭', async () => {
-    const canvasDown = vi.fn();
-    canvas.addEventListener('pointerdown', canvasDown);
+describe('同心圆组件轮盘单键 W 交互与闸门', () => {
+  it('单按 W 在当前指针处唤起轮盘，再按 W 收起，点击扇区激活工具并关闭', async () => {
     const setMode = vi.spyOn(spinthCommands, 'setCursorMode').mockImplementation(() => {});
     const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption').mockImplementation(() => {});
 
-    keyW('keydown');
-    pointer(canvas, 'pointerdown', 600, 450);
+    pointer(window, 'pointermove', 600, 450);
+    pressW();
     await flushLazy();
-
-    expect(canvasDown).not.toHaveBeenCalled();
-    expect(radialDialog()).not.toBeNull();
-    // 原地松开左键并松开 W，轮盘保持展开
-    pointer(window, 'pointerup', 600, 450);
-    keyW('keyup');
     expect(radialDialog()).not.toBeNull();
 
     // 默认展开常用白板（9 项仅第 2 圈，无第 3 圈）
     expect(document.body.querySelectorAll('[data-radial-ring="ring2"]')).toHaveLength(9);
     expect(document.body.querySelectorAll('[data-radial-ring="ring3"]')).toHaveLength(0);
 
-    // 点击折线连线
+    // 再次按 W 直接收起
+    pressW();
+    expect(radialDialog()).toBeNull();
+
+    // 重新按 W 唤起并点击折线连线激活
+    pressW();
+    await flushLazy();
     const elbowBtn = document.body.querySelector<HTMLButtonElement>(
       '[data-radial-btn="line:type:ELBOWED"]',
     )!;
@@ -139,10 +143,9 @@ describe('同心圆组件轮盘交互与闸门', () => {
   });
 
   it('悬停内圈切换至基础形状展开第 3 圈，且掠过内圈 < 90ms 不误切大类', async () => {
-    keyW('keydown');
-    pointer(canvas, 'pointerdown', 600, 450);
+    pointer(window, 'pointermove', 600, 450);
+    pressW();
     await flushLazy();
-    pointer(window, 'pointerup', 600, 450);
 
     // 从中心死区首次跨入第 1 圈 45°（基础形状）：0ms 立即展开 10 + 10 双外圈
     pointer(window, 'pointermove', 600 + 35, 450 - 35);
@@ -169,68 +172,57 @@ describe('同心圆组件轮盘交互与闸门', () => {
     expect(document.body.querySelectorAll('[data-radial-ring="ring3"]')).toHaveLength(0);
   });
 
-  it('按住左键直接划入扇区松手可一步激活并关闭', async () => {
-    const setMode = vi.spyOn(spinthCommands, 'setCursorMode').mockImplementation(() => {});
-    const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption').mockImplementation(() => {});
-
-    useSpinthStore.setState({ cursorMode: 'shape' });
-    keyW('keydown');
-    pointer(canvas, 'pointerdown', 600, 450);
+  it('在途鼠标按压拖拽期按 W 不抢断手势；无指针记录时按 W 回退视口中心展开', async () => {
+    // 1. 尚无 pointermove 记录时单按 W 仍可在视口中心打开
+    pressW();
     await flushLazy();
-
-    // 基础形状位于 45°，第 2 圈正外侧 45°（r=95）为第 0 项圆角矩形
-    const offset = Math.round(95 * Math.SQRT1_2);
-    pointer(window, 'pointermove', 600 + offset, 450 - offset);
-    pointer(window, 'pointerup', 600 + offset, 450 - offset);
-
-    expect(setOpt).toHaveBeenCalledWith('shape', 'type', 'round-rect');
-    expect(setMode).toHaveBeenCalledWith('shape');
+    expect(radialDialog()).not.toBeNull();
+    pressW();
     expect(radialDialog()).toBeNull();
+
+    // 2. 画布左键按下拖拽中，按 W 不弹出轮盘；松开后恢复可用
+    pointer(canvas, 'pointerdown', 500, 400, { buttons: 1 });
+    pressW();
+    await flushLazy();
+    expect(radialDialog()).toBeNull();
+
+    pointer(window, 'pointerup', 520, 420, { buttons: 0 });
+    pressW();
+    await flushLazy();
+    expect(radialDialog()).not.toBeNull();
   });
 
-  it('Esc 取消关闭；只读、输入态、Cmd+W、右键菜单打开与失焦均不误触发', async () => {
+  it('Esc 取消关闭；输入框、Cmd+W、Shift+W 与只读态均不误触发', async () => {
     // 1. Esc 关闭
-    keyW('keydown');
-    pointer(canvas, 'pointerdown', 600, 450);
+    pointer(window, 'pointermove', 600, 450);
+    pressW();
     await flushLazy();
     expect(radialDialog()).not.toBeNull();
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
     expect(radialDialog()).toBeNull();
-    keyW('keyup');
 
     // 2. 输入框聚焦不触发
     const input = document.createElement('input');
     document.body.appendChild(input);
     input.focus();
-    keyW('keydown');
-    pointer(canvas, 'pointerdown', 600, 450);
+    pressW();
     await flushLazy();
     expect(radialDialog()).toBeNull();
     input.remove();
 
-    // 3. Cmd+W 不触发
-    keyW('keydown', { metaKey: true });
-    pointer(canvas, 'pointerdown', 600, 450);
+    // 3. Cmd+W / Shift+W 不触发
+    pressW({ metaKey: true });
+    pressW({ shiftKey: true });
     await flushLazy();
     expect(radialDialog()).toBeNull();
 
-    // 4. 窗口失焦清除 W 按住态（防卡键）
-    keyW('keydown');
-    act(() => {
-      window.dispatchEvent(new Event('blur'));
-    });
-    pointer(canvas, 'pointerdown', 600, 450);
-    await flushLazy();
-    expect(radialDialog()).toBeNull();
-
-    // 5. 只读态不触发
+    // 4. 只读态不触发
     act(() => {
       useSpinthStore.setState({ editable: false });
     });
-    keyW('keydown');
-    pointer(canvas, 'pointerdown', 600, 450);
+    pressW();
     await flushLazy();
     expect(radialDialog()).toBeNull();
   });

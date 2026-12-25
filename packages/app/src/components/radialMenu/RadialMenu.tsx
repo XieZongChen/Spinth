@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { announce } from '../../a11y/announcement';
 import { UI_MODAL_ATTR } from '../../a11y/uiModal';
@@ -18,15 +18,13 @@ import {
   LOCAL_ARC_STEP_RING3,
   RADIAL_RADII,
   clampRadialCenter,
-  hitTestRadialPoint,
   layoutRingSectors,
   type IRadialSectorLayout,
-  type RadialRingId,
 } from './radialMenuMath';
+import { useRadialMenuInteraction } from './useRadialMenuInteraction';
 import { RADIAL_MENU_ATTR } from './useRadialMenuTrigger';
 
-/** 外圈已展开时，指针掠过第 1 圈其他大类扇区的驻留防抖时长（防斜向穿越误切） */
-export const HOVER_INTENT_MS = 90;
+export { HOVER_INTENT_MS } from './useRadialMenuInteraction';
 
 interface RadialMenuProps {
   openX: number;
@@ -35,11 +33,6 @@ interface RadialMenuProps {
   onRememberCategory: (id: RadialCategoryId) => void;
   onClose: () => void;
 }
-
-type HighlightTarget = {
-  ring: 'ring1' | 'ring2' | 'ring3';
-  sectorIndex: number;
-} | null;
 
 const SVG_RADIUS = RADIAL_RADII.ring3Outer;
 const SVG_SIZE = SVG_RADIUS * 2;
@@ -82,7 +75,6 @@ export function RadialMenu({
   const [activeCatId, setActiveCatId] = useState<RadialCategoryId>(() =>
     resolveInitialCategoryId(cursorMode, lastCategoryId),
   );
-  const [hovered, setHovered] = useState<HighlightTarget>(null);
 
   const ring1 = useMemo(
     () =>
@@ -126,26 +118,8 @@ export function RadialMenu({
     [activeCategory, activeCatDeg],
   );
 
-  // 双模手势状态：初始左键按下为 dragPending；若未离开中心死区即松开则转为点击展开态
-  const dragPendingRef = useRef(true);
-  const movedOutOfCenterRef = useRef(false);
-  const prevRingRef = useRef<RadialRingId>('center');
-  const intentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const intentCatRef = useRef<RadialCategoryId | null>(null);
-
-  const clearIntentTimer = useCallback(() => {
-    if (intentTimerRef.current !== null) {
-      clearTimeout(intentTimerRef.current);
-      intentTimerRef.current = null;
-    }
-    intentCatRef.current = null;
-  }, []);
-
-  useEffect(() => () => clearIntentTimer(), [clearIntentTimer]);
-
   const activateAction = useCallback(
     (action: IRadialActionItem, catId: RadialCategoryId) => {
-      clearIntentTimer();
       onRememberCategory(catId);
       if (action.optionKey && action.optionId) {
         spinthCommands.setDefaultToolOption(action.mode, action.optionKey, action.optionId);
@@ -154,201 +128,37 @@ export function RadialMenu({
       announce(`已切换为${action.label}`);
       onClose();
     },
-    [clearIntentTimer, onRememberCategory, onClose],
+    [onRememberCategory, onClose],
   );
 
-  // 最新布局引用供 window 指针监听读取，避免切大类时反复卸装全局监听
-  const latestRef = useRef({
+  const { hovered, clearIntentTimer } = useRadialMenuInteraction({
+    openX,
+    openY,
+    center,
     ring1,
     ring2,
     ring3,
     activeCatId,
+    activeRing1Index,
+    setActiveCatId,
     activateAction,
+    onClose,
   });
-  latestRef.current = { ring1, ring2, ring3, activeCatId, activateAction };
 
-  useEffect(() => {
-    const onPointerMove = (e: PointerEvent): void => {
-      const { ring1: r1, ring2: r2, ring3: r3, activeCatId: curCat } = latestRef.current;
-      const hit = hitTestRadialPoint(e.clientX - center.x, e.clientY - center.y, {
-        ring1: r1,
-        ring2: r2,
-        ring3: r3,
-      });
-
-      if (dragPendingRef.current && hit.ring !== 'center') {
-        movedOutOfCenterRef.current = true;
-      }
-
-      if (
-        (hit.ring === 'ring1' || hit.ring === 'ring2' || hit.ring === 'ring3') &&
-        hit.sectorIndex >= 0
-      ) {
-        setHovered({ ring: hit.ring, sectorIndex: hit.sectorIndex });
-      } else {
-        setHovered(null);
-      }
-
-      if (hit.ring === 'ring1' && hit.sectorIndex >= 0) {
-        const targetCat = r1[hit.sectorIndex]?.item;
-        if (targetCat && targetCat.id !== curCat) {
-          if (prevRingRef.current === 'center') {
-            clearIntentTimer();
-            setActiveCatId(targetCat.id);
-          } else if (intentCatRef.current !== targetCat.id) {
-            clearIntentTimer();
-            intentCatRef.current = targetCat.id;
-            intentTimerRef.current = setTimeout(() => {
-              intentTimerRef.current = null;
-              intentCatRef.current = null;
-              setActiveCatId(targetCat.id);
-            }, HOVER_INTENT_MS);
-          }
-        } else {
-          clearIntentTimer();
-        }
-      } else {
-        clearIntentTimer();
-      }
-
-      prevRingRef.current = hit.ring;
-    };
-
-    const onPointerUp = (e: PointerEvent): void => {
-      if (!dragPendingRef.current) return;
-      dragPendingRef.current = false;
-      if (!movedOutOfCenterRef.current) {
-        // 原地松开左键 → 保持点击展开态，供后续自由移动点击扇区
-        return;
-      }
-      const {
-        ring1: r1,
-        ring2: r2,
-        ring3: r3,
-        activeCatId: curCat,
-        activateAction: run,
-      } = latestRef.current;
-      const hit = hitTestRadialPoint(e.clientX - center.x, e.clientY - center.y, {
-        ring1: r1,
-        ring2: r2,
-        ring3: r3,
-      });
-      if (hit.ring === 'ring1' && hit.sectorIndex >= 0) {
-        const cat = r1[hit.sectorIndex]?.item;
-        if (cat) {
-          run(cat.defaultAction, cat.id);
-          return;
-        }
-      } else if (hit.ring === 'ring2' && hit.sectorIndex >= 0) {
-        const item = r2[hit.sectorIndex]?.item;
-        if (item) {
-          run(item, curCat);
-          return;
-        }
-      } else if (hit.ring === 'ring3' && hit.sectorIndex >= 0) {
-        const item = r3[hit.sectorIndex]?.item;
-        if (item) {
-          run(item, curCat);
-          return;
-        }
-      }
-      onClose();
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, true);
-    return () => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp, true);
-    };
-  }, [center.x, center.y, clearIntentTimer, onClose]);
-
-  // 键盘无障碍导航：Esc 关闭、左右切扇区、上下/Tab 切圈、Enter/Space 激活
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-        return;
-      }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        e.stopPropagation();
-        const delta = e.key === 'ArrowRight' ? 1 : -1;
-        setHovered((prev) => {
-          const ring = prev?.ring ?? 'ring1';
-          const list = ring === 'ring1' ? ring1 : ring === 'ring2' ? ring2 : ring3;
-          if (list.length === 0) return prev;
-          const curIdx = prev ? prev.sectorIndex : ring === 'ring1' ? activeRing1Index : 0;
-          const nextIdx = (curIdx + delta + list.length) % list.length;
-          if (ring === 'ring1') {
-            const nextCat = ring1[nextIdx]?.item;
-            if (nextCat) setActiveCatId(nextCat.id);
-          }
-          return { ring, sectorIndex: nextIdx };
-        });
-        return;
-      }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab') {
-        e.preventDefault();
-        e.stopPropagation();
-        const outward = e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey);
-        const order: Array<'ring1' | 'ring2' | 'ring3'> =
-          ring3.length > 0 ? ['ring1', 'ring2', 'ring3'] : ['ring1', 'ring2'];
-        setHovered((prev) => {
-          const curPos = prev ? order.indexOf(prev.ring) : 0;
-          const nextPos = Math.min(Math.max(curPos + (outward ? 1 : -1), 0), order.length - 1);
-          const nextRing = order[nextPos] ?? 'ring1';
-          return { ring: nextRing, sectorIndex: nextRing === 'ring1' ? activeRing1Index : 0 };
-        });
-        return;
-      }
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        e.stopPropagation();
-        const cur = hovered ?? { ring: 'ring1' as const, sectorIndex: activeRing1Index };
-        if (cur.ring === 'ring1') {
-          const cat = ring1[cur.sectorIndex]?.item;
-          if (cat) activateAction(cat.defaultAction, cat.id);
-        } else if (cur.ring === 'ring2') {
-          const item = ring2[cur.sectorIndex]?.item;
-          if (item) activateAction(item, activeCatId);
-        } else {
-          const item = ring3[cur.sectorIndex]?.item;
-          if (item) activateAction(item, activeCatId);
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [ring1, ring2, ring3, activeRing1Index, activeCatId, hovered, activateAction, onClose]);
-
-  // 底部/顶部浮动名称胶囊文案推导
   const captionInfo = useMemo(() => {
     if (hovered?.ring === 'ring2') {
       const item = ring2[hovered.sectorIndex]?.item;
-      if (item) {
-        return {
-          title: `${activeCategory?.label ?? ''} · ${item.label}`,
-          hint: item.usageHint,
-        };
-      }
+      if (item)
+        return { title: `${activeCategory?.label ?? ''} · ${item.label}`, hint: item.usageHint };
     }
     if (hovered?.ring === 'ring3') {
       const item = ring3[hovered.sectorIndex]?.item;
-      if (item) {
-        return {
-          title: `${activeCategory?.label ?? ''} · ${item.label}`,
-          hint: item.usageHint,
-        };
-      }
+      if (item)
+        return { title: `${activeCategory?.label ?? ''} · ${item.label}`, hint: item.usageHint };
     }
     if (hovered?.ring === 'ring1') {
       const cat = ring1[hovered.sectorIndex]?.item;
-      if (cat) {
-        return { title: `${cat.label}（点击激活默认）`, hint: undefined };
-      }
+      if (cat) return { title: `${cat.label}（点击激活默认）`, hint: undefined };
     }
     return {
       title: activeCategory ? `${activeCategory.label} · 移动选择组件` : '选择组件',
@@ -371,6 +181,7 @@ export function RadialMenu({
           className="cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
+            clearIntentTimer();
             activateAction(sector.item, activeCatId);
           }}
         >
@@ -400,6 +211,7 @@ export function RadialMenu({
           tabIndex={-1}
           onClick={(e) => {
             e.stopPropagation();
+            clearIntentTimer();
             activateAction(sector.item, activeCatId);
           }}
           style={{
@@ -451,7 +263,6 @@ export function RadialMenu({
           className="pointer-events-auto drop-shadow-[0_10px_28px_rgba(15,23,42,0.18)]"
           style={{ backdropFilter: 'none' }}
         >
-          {/* 第 1 圈：8 大类 */}
           {ring1.map((sector, idx) => {
             const isHov = hovered?.ring === 'ring1' && hovered.sectorIndex === idx;
             const isAct = sector.item.id === activeCatId;
@@ -476,15 +287,10 @@ export function RadialMenu({
               </g>
             );
           })}
-
-          {/* 第 2 圈：当前大类子项 */}
           {renderActionSectors('ring2', ring2)}
-
-          {/* 第 3 圈：仅超过 10 项的大类按需渲染 */}
           {ring3.length > 0 && renderActionSectors('ring3', ring3)}
         </svg>
 
-        {/* 第 1 圈图标与按钮层 */}
         {ring1.map((sector, idx) => {
           const isHov = hovered?.ring === 'ring1' && hovered.sectorIndex === idx;
           const isAct = sector.item.id === activeCatId;
@@ -514,11 +320,9 @@ export function RadialMenu({
           );
         })}
 
-        {/* 第 2 / 3 圈图标与按钮层 */}
         {renderActionAnchors('ring2', ring2)}
         {ring3.length > 0 && renderActionAnchors('ring3', ring3)}
 
-        {/* 中心死区关闭按钮 */}
         <button
           type="button"
           aria-label="关闭组件轮盘"
@@ -538,7 +342,6 @@ export function RadialMenu({
           <Icon name="close" size={14} strokeWidth={2} />
         </button>
 
-        {/* 浮动名称与受限图元用法胶囊（rem 字号，不塞入扇区内部防 200% 放大裁切） */}
         <div
           data-radial-caption=""
           className={`spinth-glass pointer-events-none absolute left-1/2 flex w-max max-w-[18rem] -translate-x-1/2 flex-col items-center rounded-2xl border px-3 py-1 text-center ${
