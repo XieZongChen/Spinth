@@ -1,42 +1,31 @@
 import { expect, test } from '@playwright/test';
 import { openBoard } from './helpers/layoutE2e';
 
-/** 同心圆组件轮盘端到端链路：W + 左键唤起 → 跨圈选定第 2/3 圈子项 → 松开 W 原地创建落库。 */
+/** 同心圆组件轮盘端到端链路：单按 W 原地唤起 → 跨圈选定第 2/3 圈子项 → 原地左键点击创建落库。 */
 
 async function readBoardSummary(page: Parameters<typeof openBoard>[0]) {
   return page.evaluate(() => {
     const w = window as unknown as {
       __spinth: { cursorMode$: { getValue(): string } };
-      __spinthDebug: {
-        __debug: {
-          modelCount: number;
-          getAllModels?: () => Array<{ type: string; shapeType?: string }>;
-        };
-      };
+      __spinthDebug: { __debug: { modelCount: number } };
     };
     return {
       cursorMode: w.__spinth.cursorMode$.getValue(),
       modelCount: w.__spinthDebug.__debug.modelCount,
-      models: w.__spinthDebug.__debug.getAllModels?.() ?? [],
     };
   });
 }
 
-test('按住 W + 左键唤起轮盘，切至基础形状第 3 圈激活并松开 W 原地创建', async ({ page }) => {
+test('单按 W 在指针处唤起轮盘，切至基础形状第 3 圈激活并原地点击创建', async ({ page }) => {
   await openBoard(page, 'e2e-radial-create-' + Date.now());
   await page.locator('#stage-container').focus();
 
-  // 按住 W + 画布左键点击唤起轮盘
-  await page.keyboard.down('KeyW');
+  // 指针移至目标位置，单按 W 原地弹出轮盘
   await page.mouse.move(620, 420);
-  await page.mouse.down({ button: 'left' });
-  await page.mouse.up({ button: 'left' });
+  await page.keyboard.press('KeyW');
 
   const dialog = page.locator('[data-spinth-radial-menu]');
   await expect(dialog).toBeVisible();
-
-  // 松开 W，轮盘保持点击展开态；默认展示常用白板（9 项仅第 2 圈）
-  await page.keyboard.up('KeyW');
   await expect(dialog.locator('[data-radial-ring="ring2"]')).toHaveCount(9);
   await expect(dialog.locator('[data-radial-ring="ring3"]')).toHaveCount(0);
 
@@ -58,24 +47,30 @@ test('按住 W + 左键唤起轮盘，切至基础形状第 3 圈激活并松开
   await expect.poll(async () => (await readBoardSummary(page)).modelCount).toBe(1);
 });
 
-test('按住 W + 左键拖选释放与 Esc 取消，且 ? 速查展示轮盘快捷键', async ({ page }) => {
-  await openBoard(page, 'e2e-radial-cancel-' + Date.now());
+test('再按 W 与点击 2 圈外围空白均可关闭轮盘，且 ? 速查展示 W 快捷键', async ({ page }) => {
+  await openBoard(page, 'e2e-radial-dismiss-' + Date.now());
   await page.locator('#stage-container').focus();
 
-  // 唤起后按 Esc 取消，不改工具且零落库
-  await page.keyboard.down('KeyW');
-  await page.mouse.click(560, 400);
-  await page.keyboard.up('KeyW');
+  // 1. 单按 W 唤起 → 再按 W 关闭
+  await page.mouse.move(560, 400);
+  await page.keyboard.press('KeyW');
   const dialog = page.locator('[data-spinth-radial-menu]');
   await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
+  await page.keyboard.press('KeyW');
   await expect(dialog).toHaveCount(0);
 
-  const afterEsc = await readBoardSummary(page);
-  expect(afterEsc.cursorMode).toBe('cursor');
-  expect(afterEsc.modelCount).toBe(0);
+  // 2. 唤起 2 圈常用白板（外径 116px），点击 320×320 SVG 内部空白角区（距圆心 ~145px）应穿透关闭
+  await page.mouse.move(560, 400);
+  await page.keyboard.press('KeyW');
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(560 + 105, 400 + 105);
+  await expect(dialog).toHaveCount(0);
 
-  // 快捷键速查包含 W + 左键词条
+  const afterDismiss = await readBoardSummary(page);
+  expect(afterDismiss.cursorMode).toBe('cursor');
+  expect(afterDismiss.modelCount).toBe(0);
+
+  // 3. 快捷键速查包含 W 词条
   await page.keyboard.press('?');
   const modal = page.locator('[data-spinth-shortcut-modal]');
   await expect(modal).toBeVisible();
