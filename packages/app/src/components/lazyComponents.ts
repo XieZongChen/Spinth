@@ -19,6 +19,9 @@ export const TreeAddButtons = lazyUi(() =>
 export const ToolGhost = lazyUi(() =>
   import('./toolbar/ToolGhost').then((m) => ({ default: m.ToolGhost })),
 );
+export const RadialMenuHost = lazyUi(() =>
+  import('./radialMenu/RadialMenuHost').then((m) => ({ default: m.RadialMenuHost })),
+);
 export const OfflineBar = lazyUi(() =>
   import('./feedback/OfflineBar').then((m) => ({ default: m.OfflineBar })),
 );

@@ -43,6 +43,7 @@ function visibleShortcuts(): IShortcutDef[] {
 }
 
 const UI_SHORTCUTS: IShortcutDef[] = [
+  { id: 'ui.radial', keys: 'W+左键', description: '组件轮盘菜单' },
   { id: 'ui.library', keys: 'd', description: '图表库' },
   { id: 'ui.help', keys: '?', description: '快捷键速查' },
   { id: 'ui.minimap', keys: 'Shift+M', description: '小地图' },
@@ -61,7 +62,7 @@ function groupsOf(all: IShortcutDef[]): Group[] {
   const view: IShortcutDef[] = [];
   const mind: IShortcutDef[] = [];
   for (const d of all) {
-    if (d.id === 'ui.library') tools.push(d);
+    if (d.id === 'ui.library' || d.id === 'ui.radial') tools.push(d);
     else if (d.id === 'ui.help') view.push(d);
     else if (d.id === 'ui.zoom.wheel' || d.id === 'ui.pan.shift-wheel') view.push(d);
     else if (d.id.startsWith('tool.')) tools.push(d);

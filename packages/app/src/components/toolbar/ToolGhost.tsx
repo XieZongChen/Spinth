@@ -5,7 +5,7 @@ import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
 import { computeGhostGeometry, OUTLINE_MODES, type IGhostGeometry } from './toolGhostMath';
 
 const CHROME_SEL =
-  'header, [data-spinth-toolbar], [data-spinth-tool-flyout], [data-spinth-diagram-library], [data-spinth-history], [data-spinth-zoom], [data-spinth-action-bar], [data-spinth-context-menu], [data-spinth-ui], [data-spinth-ui-modal]';
+  'header, [data-spinth-toolbar], [data-spinth-tool-flyout], [data-spinth-diagram-library], [data-spinth-history], [data-spinth-zoom], [data-spinth-action-bar], [data-spinth-context-menu], [data-spinth-radial-menu], [data-spinth-ui], [data-spinth-ui-modal]';
 
 /**
  * 工具幽灵（docs/05-ui-and-platform/ui-layer.md）：sticky/shape/frame/mind/org 输出

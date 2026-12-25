@@ -8,6 +8,7 @@ import {
   ActionBar,
   TreeAddButtons,
   ToolGhost,
+  RadialMenuHost,
   OfflineBar,
 } from './components/lazyComponents';
 import { Icon } from './components/Icon';
@@ -249,6 +250,7 @@ export function App() {
         <ActionBar />
         <TreeAddButtons />
         <ToolGhost />
+        <RadialMenuHost />
         <OfflineBar />
         {loading && initError ? (
           <div className="absolute inset-0 z-10 bg-canvas">
