@@ -93,7 +93,7 @@ test('eraser 分段橡皮：扫过中部一分为二 + undo 一步恢复 + 全�
   await page.mouse.up();
   await expect.poll(async () => (await penState()).count, { timeout: 5_000 }).toBe(0);
 
-  // 大小可调（方括号）：] ×2 半径 10→18（探针断言；4~40 钳制）
+  // 大小可调（方括号）：] ×2 半径 16→24（探针断言；4~40 钳制）
   const radiusOf = () =>
     page.evaluate(
       () =>
@@ -102,9 +102,9 @@ test('eraser 分段橡皮：扫过中部一分为二 + undo 一步恢复 + 全�
     );
   await page.keyboard.press(']');
   await page.keyboard.press(']');
-  await expect.poll(radiusOf, { timeout: 5_000 }).toBe(18);
+  await expect.poll(radiusOf, { timeout: 5_000 }).toBe(24);
   await page.keyboard.press('[');
-  await expect.poll(radiusOf, { timeout: 5_000 }).toBe(14);
+  await expect.poll(radiusOf, { timeout: 5_000 }).toBe(20);
 });
 
 test('1.11③ eraser 切割保组：编组笔擦断后新段继承 groupId', async ({ page }) => {

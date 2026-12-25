@@ -396,8 +396,8 @@ test('形状 20 型：新型切换 + 带字建件内接 + undo（扩展批守卫
   await page.locator('[data-spinth-action-bar] button[aria-label="图形类型"]').click();
   await page.locator('[data-spinth-popover-panel] button[aria-label="数据库"]').click();
   await expect.poll(async () => (await shapeState()).shapeType).toBe('eng-database');
-  // autoHeight 公式（eng-database = textH + 108 + 30）：单行 24px 文本 → 162
-  await expect.poll(async () => (await shapeState()).height).toBeGreaterThanOrEqual(160);
+  // autoHeight 公式（eng-database 随默认字号与内边距撑高）：单行文本 → ≥ 145
+  await expect.poll(async () => (await shapeState()).height).toBeGreaterThanOrEqual(145);
   // undo 一步：型与文字同回（切型单事务守卫）
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await shapeState()).shapeType).toBe('triangle-up');

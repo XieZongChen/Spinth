@@ -417,7 +417,7 @@ test('B-8 智能流型：跨池顺序流自动消息流、同池消息流自动�
     endNodeId: 'tA2',
   });
 
-  // ③ 普通容器（无 lanes）之间：线工具拉线保持既有开放箭头、不虚线
+  // ③ 普通容器（无 lanes）之间：线工具拉线保持默认实心箭头、不虚线
   await engineAdd(page, [
     { id: 'plain1', type: 'FRAME', x: 100, y: 700, width: 300, height: 200 },
     { id: 'plain2', type: 'FRAME', x: 500, y: 700, width: 300, height: 200 },
@@ -430,5 +430,5 @@ test('B-8 智能流型：跨池顺序流自动消息流、同池消息流自动�
   await expect.poll(async () => (await lines()).length).toBe(3);
   const plainDoc = (await modelOf(page, (await lines())[2]!.id))!;
   expect(plainDoc.dashed).not.toBe(true);
-  expect(plainDoc.endArrow).toBe('arrow');
+  expect(plainDoc.endArrow).toBe('solid');
 });

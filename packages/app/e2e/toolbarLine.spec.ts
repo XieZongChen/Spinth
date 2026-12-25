@@ -22,13 +22,13 @@ test('line 常驻二级菜单：默认线型切换 + 双创建链（工具拉线
       return l ? `${l.lineType}:${l.strokeWidth}` : '';
     });
 
-  // 1. 'l' 激活 → 面板现身（两组：线型 3 + 线宽 4 = 7 项，折线/2 像素线宽默认选中）
+  // 1. 'l' 激活 → 面板现身（两组：线型 3 + 线宽 4 = 7 项，折线/1.5 像素线宽默认选中）
   await page.keyboard.press('l');
   await expect(flyout).toBeVisible();
   const checkedLabels = flyout.locator('button[aria-checked="true"]');
   await expect(checkedLabels).toHaveCount(2);
   await expect(checkedLabels.nth(0)).toHaveAttribute('aria-label', '折线');
-  await expect(checkedLabels.nth(1)).toHaveAttribute('aria-label', '2 像素线宽');
+  await expect(checkedLabels.nth(1)).toHaveAttribute('aria-label', '1.5 像素线宽');
   await expect(flyout.locator('button[role="menuitemradio"]')).toHaveCount(7);
 
   // 2. 切「直线」→ 聚合探针 + 选中圈移动，面板保持（line 工具建线不回 cursor）
@@ -55,7 +55,7 @@ test('line 常驻二级菜单：默认线型切换 + 双创建链（工具拉线
   await page.mouse.down();
   await page.mouse.move(600, 400, { steps: 4 });
   await page.mouse.up();
-  await expect.poll(lineOf).toBe('STRAIGHT:2');
+  await expect.poll(lineOf).toBe('STRAIGHT:1.5');
   await expect(flyout).toBeVisible(); // line 建线后工具保持激活（参考同款）
 
   // 4. quick-add 链同源：删线 → 'r' 单击建形状 A（单击创建不回 cursor 不选中——基类

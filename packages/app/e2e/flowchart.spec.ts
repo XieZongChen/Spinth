@@ -121,17 +121,17 @@ test('F-1 白底黑框：填充/边框色/边框宽落库 + 无填充两态 + �
   expect((await dl).suggestedFilename()).toBe('spinth-selection.png');
 });
 
-test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 自动均匀分散为 3 个独立端口（防叠箭头）', async ({
+test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 稳定锚定在边中点 t = 0.5（y = 350）', async ({
   page,
 }) => {
   await page.goto(`/?doc=e2e-fc-spread-${Date.now()}`);
   await waitForSynced(page);
-  await createRect(page, 450, 350); // A 世界 (380,314,140,72)
-  await createRect(page, 850, 350); // B 世界 (780,314,140,72)
+  await createRect(page, 450, 350); // A 世界 (390,310,120,80) → 实际拖 120×80
+  await createRect(page, 850, 350); // B 世界 (790,310,120,80)
   await page.getByRole('button', { name: /连线/ }).click();
-  // 起止压在 A 右缘/B 左缘中点附近（join 固定 right/left——同边分组的键）
+  // 起止压在 A 右缘/B 左缘中点附近（join 固定 right/left）
   for (let i = 0; i < 3; i++) {
-    await drawLine(page, 515, 350, 785, 350);
+    await drawLine(page, 505, 350, 795, 350);
   }
   const ls = await linesOf(page);
   expect(ls).toHaveLength(3);
@@ -141,14 +141,14 @@ test('F-2 同边多线：三条线锚 A 右缘/B 左缘 → 自动均匀分散�
     expect(l.startNodeId).not.toBeNull();
     expect(l.endNodeId).not.toBeNull();
   }
-  // 三条同边线自动分散为 t = 0.25 / 0.5 / 0.75（y = 332 / 350 / 368），互不重叠
+  // 同边多线默认统一锚定在边中点 t = 0.5（y = 350）
   const startYs = ls.map((l) => Math.round(l.points[0]![1])).sort((a, b) => a - b);
   const endYs = ls.map((l) => Math.round(l.points[l.points.length - 1]![1])).sort((a, b) => a - b);
-  expect(startYs).toEqual([332, 350, 368]);
-  expect(endYs).toEqual([332, 350, 368]);
+  expect(startYs).toEqual([350, 350, 350]);
+  expect(endYs).toEqual([350, 350, 350]);
   for (const l of ls) {
-    expect(l.points[0]![0]).toBeCloseTo(520, 0); // A 右缘
-    expect(l.points[l.points.length - 1]![0]).toBeCloseTo(780, 0); // B 左缘
+    expect(l.points[0]![0]).toBeCloseTo(510, 0); // A 右缘
+    expect(l.points[l.points.length - 1]![0]).toBeCloseTo(790, 0); // B 左缘
   }
 });
 

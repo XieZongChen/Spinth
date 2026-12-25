@@ -124,7 +124,7 @@ test('SHAPE 图形内文字（docs/03-render-and-interaction/text-and-editing.md
         }),
       { timeout: 5_000 },
     )
-    .toBe('rect');
+    .toBe('round-rect');
   await page.waitForTimeout(300);
   await page.locator('#stage-container').focus();
   await page.keyboard.press('Enter');
@@ -207,16 +207,16 @@ test('SHAPE 图形类型四态补全（docs/04-widgets-and-diagrams/widget-syste
   await page.keyboard.press('ControlOrMeta+z');
   await expect
     .poll(stateOf, { timeout: 5_000 })
-    .toEqual({ shapeType: 'rect', text: expect.stringContaining('图形标题') });
+    .toEqual({ shapeType: 'round-rect', text: expect.stringContaining('图形标题') });
 
-  // undo 不清选中（align.spec 同款口径）→ 直接切圆角矩形（四向边中点连线内接）
+  // undo 不清选中（align.spec 同款口径）→ 直接切直角矩形（验证切回与撤销）
   await expect.poll(async () => (await selectedIds()).length, { timeout: 5_000 }).toBe(1);
-  await barPick(page, '图形类型', '圆角矩形');
+  await barPick(page, '图形类型', '矩形');
   await expect
     .poll(stateOf, { timeout: 5_000 })
-    .toEqual({ shapeType: 'round-rect', text: expect.stringContaining('图形标题') });
+    .toEqual({ shapeType: 'rect', text: expect.stringContaining('图形标题') });
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(async () => (await stateOf()).shapeType, { timeout: 5_000 }).toBe('rect');
+  await expect.poll(async () => (await stateOf()).shapeType, { timeout: 5_000 }).toBe('round-rect');
 });
 
 test('SHAPE autoHeight（docs/03-render-and-interaction/text-and-editing.md）：长文撑高 + 锚定线跟随 + undo 一步 + 手动拖高解除', async ({

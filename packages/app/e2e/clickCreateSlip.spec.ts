@@ -53,7 +53,7 @@ async function slipClick(page: Page, wx: number, wy: number, dx: number, dy: num
   await page.mouse.up();
 }
 
-test('形状工具单击滑移 < 10px：按单击落默认 120×80、以按下点为中心、工具保持可连击', async ({
+test('形状工具单击滑移 < 10px：按单击落默认 140×72、以按下点为中心、工具保持可连击', async ({
   page,
 }) => {
   await openBoardDoc(page, `e2e-click-slip-${Date.now()}`);
@@ -65,7 +65,7 @@ test('形状工具单击滑移 < 10px：按单击落默认 120×80、以按下�
   await expect
     .poll(async () => (await snapshot(page, 'SHAPE')).items)
     .toEqual([
-      { x: 440, y: 266, width: 120, height: 80 }, // 中心 = 按下点 (500,306)
+      { x: 430, y: 270, width: 140, height: 72 }, // 中心 = 按下点 (500,306)
     ]);
   let s = await snapshot(page, 'SHAPE');
   expect(s.mode).toBe('shape'); // 工具保持激活
@@ -75,7 +75,7 @@ test('形状工具单击滑移 < 10px：按单击落默认 120×80、以按下�
   await slipClick(page, 800, 306, 6, 5);
   await expect.poll(async () => (await snapshot(page, 'SHAPE')).items.length).toBe(2);
   s = await snapshot(page, 'SHAPE');
-  expect(s.items[1]).toEqual({ x: 740, y: 266, width: 120, height: 80 });
+  expect(s.items[1]).toEqual({ x: 730, y: 270, width: 140, height: 72 });
   expect(s.mode).toBe('shape');
   expect(s.selectedIds).toEqual([]);
 });

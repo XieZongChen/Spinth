@@ -56,7 +56,7 @@ test('Q-12 片段预设：选 alt 拖框 → 无填充、标题 alt，选中并�
     type: 'FRAME',
     fill: 'none',
     title: 'alt',
-    color: '#ffffff',
+    color: '#f8fafc',
   });
   expect(await selectedIdsOf(page)).toEqual([f.id]);
 

@@ -98,8 +98,8 @@ test('程序化切工具（指针静止）：幽灵立即按指针位置就位�
   });
   const pos = await ghostPos(page, 'shape');
   expect(pos.opacity).toBe('0.6');
-  expect(Math.abs(pos.x - (500 - 60))).toBeLessThanOrEqual(2);
-  expect(Math.abs(pos.y - (300 - 40))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.x - (500 - 70))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.y - (300 - 36))).toBeLessThanOrEqual(2);
 });
 
 test('1:1 幽灵随 pageScale 缩放并触发 28px 短边下限', async ({ page }) => {
@@ -122,13 +122,13 @@ test('1:1 幽灵随 pageScale 缩放并触发 28px 短边下限', async ({ page 
     const b = (await ghost.boundingBox())!;
     return { width: Math.round(b.width), height: Math.round(b.height) };
   };
-  await expect.poll(size).toEqual({ width: 120, height: 80 });
+  await expect.poll(size).toEqual({ width: 140, height: 72 });
   await setScale(2);
-  await expect.poll(size).toEqual({ width: 240, height: 160 });
+  await expect.poll(size).toEqual({ width: 280, height: 144 });
   await setScale(0.5);
-  await expect.poll(size).toEqual({ width: 60, height: 40 });
+  await expect.poll(size).toEqual({ width: 70, height: 36 });
   await setScale(0.1);
-  await expect.poll(size).toEqual({ width: 42, height: 28 });
+  await expect.poll(size).toEqual({ width: 54, height: 28 });
 });
 
 test('画布元素被替换后幽灵自恢复（rect 缓存失检兜底）', async ({ page }) => {
@@ -155,8 +155,8 @@ test('画布元素被替换后幽灵自恢复（rect 缓存失检兜底）', asy
   await page.waitForTimeout(120);
   const pos = await ghostPos(page, 'shape');
   expect(pos.opacity).toBe('0.6');
-  expect(Math.abs(pos.x - (640 - 60))).toBeLessThanOrEqual(2);
-  expect(Math.abs(pos.y - (360 - 40))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.x - (640 - 70))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.y - (360 - 36))).toBeLessThanOrEqual(2);
 });
 
 test('幽灵 rect 失效通道①：scroll 捕获重读（transform 缩画布——不触发 RO/resize）', async ({
@@ -226,6 +226,6 @@ test('幽灵 coalesced 空列表回退 + 指针从未移动时不现身', async 
   });
   const pos = await ghostPos(page, 'shape');
   expect(pos.opacity).toBe('0.6');
-  expect(Math.abs(pos.x - (700 - 60))).toBeLessThanOrEqual(2);
-  expect(Math.abs(pos.y - (400 - 40))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.x - (700 - 70))).toBeLessThanOrEqual(2);
+  expect(Math.abs(pos.y - (400 - 36))).toBeLessThanOrEqual(2);
 });
