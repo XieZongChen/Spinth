@@ -43,7 +43,7 @@ function visibleShortcuts(): IShortcutDef[] {
 }
 
 const UI_SHORTCUTS: IShortcutDef[] = [
-  { id: 'ui.radial', keys: 'W+左键', description: '组件轮盘菜单' },
+  { id: 'ui.radial', keys: 'w', description: '组件轮盘菜单' },
   { id: 'ui.library', keys: 'd', description: '图表库' },
   { id: 'ui.help', keys: '?', description: '快捷键速查' },
   { id: 'ui.minimap', keys: 'Shift+M', description: '小地图' },

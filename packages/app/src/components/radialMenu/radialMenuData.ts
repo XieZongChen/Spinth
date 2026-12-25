@@ -1,7 +1,6 @@
 import { LINE_TYPE_OPTIONS, type CursorMode } from '@spinth/core';
 import type { IconName } from '../icons/iconNames';
 import { DIAGRAM_LIBRARY_GROUPS, type DiagramLibraryItem } from '../library/diagramLibraryData';
-import type { ToolTone } from '../toolbar/toolbarCompositeTools';
 
 export type RadialCategoryId =
   'general' | 'shape' | 'container' | 'tree' | 'symbol' | 'sequence' | 'uml' | 'bpmn';
@@ -23,7 +22,6 @@ export interface IRadialCategory {
   id: RadialCategoryId;
   label: string;
   icon: IconName;
-  tone: ToolTone;
   defaultAction: IRadialActionItem;
   ring2: readonly IRadialActionItem[];
   ring3: readonly IRadialActionItem[];
@@ -134,7 +132,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'general',
       label: '常用白板',
       icon: 'sticky',
-      tone: 'sticky',
       defaultAction: { id: 'general:sticky', label: '便签', icon: 'sticky', mode: 'sticky' },
       ring2: generalItems,
       ring3: [],
@@ -143,7 +140,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'shape',
       label: '基础形状',
       icon: 'shape',
-      tone: 'shape',
       defaultAction: { id: 'shape:default', label: '基础形状', icon: 'shape', mode: 'shape' },
       ring2: shapeSplit.ring2,
       ring3: shapeSplit.ring3,
@@ -152,7 +148,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'container',
       label: '容器与泳道',
       icon: 'frame',
-      tone: 'shape',
       defaultAction: { id: 'frame:frame', label: '常规容器', icon: 'frame', mode: 'frame' },
       ring2: containerItems,
       ring3: [],
@@ -161,7 +156,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'tree',
       label: '树形图',
       icon: 'tree',
-      tone: 'mind',
       defaultAction:
         treeKind === 'org'
           ? { id: 'tree:org', label: '组织架构图', icon: 'orgchart', mode: 'org' }
@@ -173,7 +167,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'symbol',
       label: '网络与系统符号',
       icon: 'symbol',
-      tone: 'shape',
       defaultAction: {
         id: 'symbol:default',
         label: '网络与系统符号',
@@ -187,7 +180,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'sequence',
       label: 'UML 时序图',
       icon: 'sequence',
-      tone: 'shape',
       defaultAction: {
         id: 'sequence:default',
         label: 'UML 时序图',
@@ -201,7 +193,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'uml',
       label: 'UML 类图与 ER',
       icon: 'uml',
-      tone: 'shape',
       defaultAction: { id: 'uml:default', label: 'UML 类图与 ER', icon: 'uml', mode: 'uml' },
       ring2: umlItems.slice(0, RADIAL_RING_MAX_ITEMS),
       ring3: umlItems.slice(RADIAL_RING_MAX_ITEMS),
@@ -210,7 +201,6 @@ export function buildRadialCategories(treeKind: 'mind' | 'org' = 'mind'): IRadia
       id: 'bpmn',
       label: 'BPMN 2.0',
       icon: 'bpmn',
-      tone: 'shape',
       defaultAction: { id: 'bpmn:default', label: 'BPMN 2.0', icon: 'bpmn', mode: 'bpmn' },
       ring2: bpmnItems.slice(0, 9),
       ring3: bpmnItems.slice(9),

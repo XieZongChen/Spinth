@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { announce } from '../../a11y/announcement';
 import { UI_MODAL_ATTR } from '../../a11y/uiModal';
@@ -38,14 +38,21 @@ const SVG_RADIUS = RADIAL_RADII.ring3Outer;
 const SVG_SIZE = SVG_RADIUS * 2;
 
 function sectorFill(isHovered: boolean, isActive: boolean): string {
-  if (isHovered) return 'var(--spinth-accent-soft)';
-  if (isActive) return 'var(--spinth-surface-glass-hover)';
-  return 'var(--spinth-surface-glass)';
+  if (isActive) return 'var(--spinth-accent-soft)';
+  if (isHovered) return 'var(--spinth-surface-hover)';
+  return 'var(--spinth-surface)';
 }
 
 function sectorStroke(isHovered: boolean, isActive: boolean): string {
-  if (isHovered || isActive) return 'var(--spinth-accent)';
-  return 'var(--spinth-border-glass)';
+  if (isActive) return 'var(--spinth-accent)';
+  if (isHovered) return 'var(--spinth-border-strong)';
+  return 'var(--spinth-border)';
+}
+
+function sectorIconClass(isHovered: boolean, isActive: boolean): string {
+  if (isActive) return 'text-accent-ink';
+  if (isHovered) return 'text-ink';
+  return 'text-ink-2';
 }
 
 export function RadialMenu({
@@ -58,6 +65,19 @@ export function RadialMenu({
   const cursorMode = useSpinthStore((s) => s.cursorMode);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const treeKind = useSpinthStore((s) => s.treeKind);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // 打开时接管焦点便于键盘可达与读屏识别，关闭时归还画布宿主
+  useEffect(() => {
+    const dialogEl = dialogRef.current;
+    dialogEl?.focus({ preventScroll: true });
+    return () => {
+      const active = document.activeElement;
+      if (!active || active === document.body || dialogEl?.contains(active)) {
+        document.getElementById('stage-container')?.focus({ preventScroll: true });
+      }
+    };
+  }, []);
 
   // 唤起瞬间按第 3 圈最大外径一次性锁定圆心，切 2/3 圈时圆心不跳变
   const center = useMemo(
@@ -125,7 +145,13 @@ export function RadialMenu({
         spinthCommands.setDefaultToolOption(action.mode, action.optionKey, action.optionId);
       }
       spinthCommands.setCursorMode(action.mode);
-      announce(`已切换为${action.label}`);
+      // 延后到下一帧播报具体子图元名，避免被 Announcer 的 cursorMode 泛化播报覆盖
+      const label = action.label;
+      if (typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(() => announce(`已切换为${label}`));
+      } else {
+        announce(`已切换为${label}`);
+      }
       onClose();
     },
     [onRememberCategory, onClose],
@@ -178,7 +204,7 @@ export function RadialMenu({
           key={sector.item.id}
           data-radial-ring={ringId}
           data-radial-item={sector.item.id}
-          className="cursor-pointer"
+          className="pointer-events-auto cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             clearIntentTimer();
@@ -189,7 +215,7 @@ export function RadialMenu({
             d={sector.pathD}
             fill={sectorFill(isHov, isAct)}
             stroke={sectorStroke(isHov, isAct)}
-            strokeWidth={isHov || isAct ? 1.5 : 1}
+            strokeWidth={isAct && isHov ? 2 : isAct ? 1.5 : 1}
           />
         </g>
       );
@@ -218,9 +244,7 @@ export function RadialMenu({
             left: `${SVG_RADIUS + sector.anchorX}px`,
             top: `${SVG_RADIUS + sector.anchorY}px`,
           }}
-          className={`pointer-events-auto absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-colors ${
-            isHov || isAct ? 'text-accent-ink' : 'text-ink-2'
-          }`}
+          className={`pointer-events-auto absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-colors ${sectorIconClass(isHov, isAct)}`}
         >
           {sector.item.icon ? (
             <Icon name={sector.item.icon} size={17} strokeWidth={2} />
@@ -235,11 +259,13 @@ export function RadialMenu({
 
   return createPortal(
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="组件轮盘菜单"
       {...{ [RADIAL_MENU_ATTR]: '', [UI_MODAL_ATTR]: '' }}
-      className="fixed inset-0 z-40 select-none"
+      className="fixed inset-0 z-40 select-none outline-none"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) {
           e.stopPropagation();
@@ -260,8 +286,7 @@ export function RadialMenu({
           width={SVG_SIZE}
           height={SVG_SIZE}
           viewBox={`${-SVG_RADIUS} ${-SVG_RADIUS} ${SVG_SIZE} ${SVG_SIZE}`}
-          className="pointer-events-auto drop-shadow-[0_10px_28px_rgba(15,23,42,0.18)]"
-          style={{ backdropFilter: 'none' }}
+          className="pointer-events-none"
         >
           {ring1.map((sector, idx) => {
             const isHov = hovered?.ring === 'ring1' && hovered.sectorIndex === idx;
@@ -271,7 +296,7 @@ export function RadialMenu({
                 key={sector.item.id}
                 data-radial-ring="ring1"
                 data-radial-category={sector.item.id}
-                className="cursor-pointer"
+                className="pointer-events-auto cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   clearIntentTimer();
@@ -282,7 +307,7 @@ export function RadialMenu({
                   d={sector.pathD}
                   fill={sectorFill(isHov, isAct)}
                   stroke={sectorStroke(isHov, isAct)}
-                  strokeWidth={isHov || isAct ? 1.5 : 1}
+                  strokeWidth={isAct && isHov ? 2 : isAct ? 1.5 : 1}
                 />
               </g>
             );

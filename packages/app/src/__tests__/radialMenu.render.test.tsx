@@ -226,4 +226,31 @@ describe('同心圆组件轮盘单键 W 交互与闸门', () => {
     await flushLazy();
     expect(radialDialog()).toBeNull();
   });
+
+  it('SVG 根节点透传空白点击、扇区使用实底语义色且关闭后归还画布焦点', async () => {
+    stage.tabIndex = 0;
+    pointer(window, 'pointermove', 600, 450);
+    pressW();
+    await flushLazy();
+
+    const dialog = radialDialog()!;
+    expect(document.activeElement).toBe(dialog);
+
+    // SVG 自身不吞点击，仅扇区接收事件
+    const svg = dialog.querySelector('svg')!;
+    expect(svg.classList.contains('pointer-events-none')).toBe(true);
+
+    // 激活的第 1 圈大类用 accent-soft，未激活的用 surface（不用 0.06 alpha 的 surface-glass-hover）
+    const activePath = dialog.querySelector<SVGPathElement>(
+      '[data-radial-category="general"] path',
+    )!;
+    const idlePath = dialog.querySelector<SVGPathElement>('[data-radial-category="shape"] path')!;
+    expect(activePath.getAttribute('fill')).toBe('var(--spinth-accent-soft)');
+    expect(idlePath.getAttribute('fill')).toBe('var(--spinth-surface)');
+
+    // 点击遮罩空白关闭并归还焦点至 #stage-container
+    pointer(dialog, 'pointerdown', 100, 100);
+    expect(radialDialog()).toBeNull();
+    expect(document.activeElement).toBe(stage);
+  });
 });
