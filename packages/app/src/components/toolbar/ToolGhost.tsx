@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useSpinthStore } from '../../store/spinthStore';
 import { Icon, type IconName } from '../Icon';
-import { SHAPE_TYPE_OPTIONS } from '@spinth/core';
+import { SHAPE_TYPE_OPTIONS, STICKY_COLOR_OPTIONS } from '@spinth/core';
 import { computeGhostGeometry, OUTLINE_MODES, type IGhostGeometry } from './toolGhostMath';
 
 const CHROME_SEL =
@@ -228,7 +228,7 @@ export function ToolGhost() {
   }, [activeOptionSig]);
 
   if (!def || hidden) return null;
-  const stickyColor = toolOptions['sticky']?.color ?? '#fff3b0';
+  const stickyColor = toolOptions['sticky']?.color ?? STICKY_COLOR_OPTIONS[0]?.id ?? '';
   return (
     <div
       ref={ref}

@@ -14,7 +14,7 @@ import { useRovingFocus } from '../a11y/useRovingFocus';
 import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { type IProjectImportResult, type IProjectWarning } from '@spinth/core/host';
-import { computeDropdownStyle } from './dropdownPlacement';
+import { computeDropdownStyle } from '../components/menus/dropdownPlacement';
 import { docUrl } from '../siteBase';
 import { ERROR_MESSAGES, downloadBlob, messageOf, warningText } from './projectMenuFile';
 
@@ -58,6 +58,8 @@ export function ProjectMenuPanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const anchorRectRef = useRef(anchorRect);
+  anchorRectRef.current = anchorRect;
 
   // §9.2：docState 未 synced / 初始化失败时禁用；忙碌中同样禁用
   const ready = docState === 'synced';
@@ -68,7 +70,7 @@ export function ProjectMenuPanel({
   useLayoutEffect(() => {
     if (!open) return;
     const update = (): void => {
-      const rect = anchorRect();
+      const rect = anchorRectRef.current();
       if (!rect) return;
       setPanelStyle(computeDropdownStyle(rect, { align: 'left', maxWidth: 240 }));
     };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampTreeAddSlots, TREE_ADD_BTN } from '../treeAddLayout';
+import { clampTreeAddSlots, TREE_ADD_BTN } from '../components/treeAddLayout';
 
 /** 树形图 + 按钮槽位钳制（docs/04-widgets-and-diagrams/tree-diagrams.md）：
  *  槽位几何在 core（getTreeAddButtons），react 只做两轴钳制。 */

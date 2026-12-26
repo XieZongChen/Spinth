@@ -3,7 +3,7 @@ import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { Icon } from './Icon';
 import { Tooltip } from './feedback/Tooltip';
-import { TREE_ADD_BTN, clampTreeAddSlots } from '../treeAddLayout';
+import { TREE_ADD_BTN, clampTreeAddSlots } from './treeAddLayout';
 
 /**
  * 树形图焦点节点 + 按钮（docs/05-ui-and-platform/ui-layer.md + docs/04-widgets-and-diagrams/tree-diagrams.md）：

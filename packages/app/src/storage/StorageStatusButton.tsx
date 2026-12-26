@@ -12,7 +12,7 @@ import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundar
 import { Tooltip } from '../components/feedback/Tooltip';
 import { useDismissible } from '../a11y/useDismissible';
 import { useSpinthStore } from '../store/spinthStore';
-import { computeDropdownStyle } from '../project/dropdownPlacement';
+import { computeDropdownStyle } from '../components/menus/dropdownPlacement';
 
 const StoragePanel = lazy(() =>
   import('./StoragePanel').then((m) => ({ default: m.StoragePanel })),

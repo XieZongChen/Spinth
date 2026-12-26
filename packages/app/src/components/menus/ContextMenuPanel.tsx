@@ -302,8 +302,7 @@ export function ContextMenuPanel({
   const size =
     measured?.sig === sig ? measured : estimateMenuSize(items.length - dividerCount, dividerCount);
   useLayoutEffect(() => {
-    // 无依赖数组：每次渲染后对齐（禁用态/折行变化都可能改尺寸），相等短路保证
-    // 不循环；jsdom 无布局读到 0 → 保持估算
+    // 打开签名或估算尺寸变化后实测对齐，相等短路保证不循环；jsdom 无布局读到 0 → 保持估算
     const el = menuRef.current;
     if (!el) return;
     const width = el.offsetWidth;
@@ -311,7 +310,7 @@ export function ContextMenuPanel({
     if (width === 0 || height === 0) return;
     if (Math.abs(width - size.width) < 0.5 && Math.abs(height - size.height) < 0.5) return;
     setMeasured({ sig, width, height });
-  });
+  }, [size.width, size.height, sig]);
   const { left, top } = placeMenu({
     anchor: { x: options.x, y: options.y },
     size,
