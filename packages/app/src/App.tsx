@@ -147,23 +147,25 @@ export function App() {
     >
       <h1 className="sr-only">spinth 白板</h1>
       <Announcer />
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-4 max-[760px]:p-3">
         <div
           data-spinth-island="top-left"
-          className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-full flex-initial items-center gap-2 rounded-2xl border px-2.5 py-1.5"
+          className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-full flex-initial items-center gap-1 rounded-2xl border p-1.5"
         >
-          <BrandMark className="h-6 w-auto shrink-0" />
-          <span
-            data-spinth-brand=""
-            className="shrink-0 text-brand font-extrabold tracking-tight max-[480px]:hidden"
-          >
-            spinth
+          <span className="flex shrink-0 items-center gap-1.5 pl-1">
+            <BrandMark className="h-6 w-auto shrink-0" />
+            <span
+              data-spinth-brand=""
+              className="shrink-0 text-brand font-extrabold tracking-tight max-[480px]:hidden"
+            >
+              spinth
+            </span>
           </span>
-          <span className="h-4 w-px shrink-0 bg-edge max-[480px]:hidden" aria-hidden />
+          <span className="mx-0.5 h-4 w-px shrink-0 bg-edge max-[480px]:hidden" aria-hidden />
           <OverlayErrorBoundary name="画布标题">
             <Suspense
               fallback={
-                <span className="max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3">
+                <span className="inline-flex h-8 max-w-[16rem] items-center truncate rounded-[10px] bg-surface-hover px-2.5 text-xs font-bold text-ink-3">
                   {docId}
                 </span>
               }
@@ -177,7 +179,7 @@ export function App() {
               type="button"
               aria-label="我的画布"
               onClick={() => setBoardsOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-ink-2 transition hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-[10px] text-ink-2 transition hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name="boards" size={16} strokeWidth={2} />
             </button>
@@ -191,12 +193,12 @@ export function App() {
 
         <div
           data-spinth-island="top-right"
-          className="spinth-glass-host pointer-events-auto flex min-w-0 shrink-0 items-center gap-1 rounded-2xl border px-2 py-1.5"
+          className="spinth-glass-host pointer-events-auto flex min-w-0 shrink-0 items-center gap-1 rounded-2xl border p-1.5"
         >
           {!editable && (
             <Tooltip label={readonlyLabel}>
               <span
-                className="inline-flex min-h-7 items-center rounded-lg bg-surface-hover px-2.5 text-xs font-semibold text-ink-2"
+                className="inline-flex h-8 items-center rounded-[10px] bg-surface-hover px-2.5 text-xs font-semibold text-ink-2"
                 data-spinth-readonly-pill=""
                 aria-label={readonlyLabel}
               >
@@ -219,7 +221,7 @@ export function App() {
                 const next = toggleTheme(theme);
                 setTheme(next);
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-ink-2 transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-[10px] text-ink-2 transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} strokeWidth={2} />
             </button>

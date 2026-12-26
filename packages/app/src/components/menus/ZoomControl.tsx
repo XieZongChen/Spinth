@@ -87,14 +87,14 @@ export function ZoomControl() {
       role="group"
       aria-label="缩放"
       data-spinth-zoom=""
-      className="spinth-glass-host absolute bottom-5 right-5 z-10 flex items-center gap-0.5 rounded-full border p-1 text-ink-2 max-[760px]:right-3 max-[640px]:bottom-[4.25rem]"
+      className="spinth-glass-host absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-2xl border p-1.5 text-ink-2 max-[760px]:bottom-3 max-[760px]:right-3 max-[640px]:bottom-[4.25rem]"
     >
       <Tooltip label="缩小" shortcut="Cmd+-">
         <button
           type="button"
           aria-label="缩小"
           onClick={() => spinthCommands.zoomOut()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-[10px] transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="zoom-out" size={16} strokeWidth={2.2} />
         </button>
@@ -107,7 +107,7 @@ export function ZoomControl() {
         aria-expanded={menuOpen}
         aria-controls={menuOpen ? 'spinth-zoom-menu' : undefined}
         onClick={() => setMenuOpen((v) => !v)}
-        className="h-8 min-w-14 rounded-full px-1 text-xs font-bold tabular-nums transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+        className="h-8 min-w-14 rounded-[10px] px-1.5 text-xs font-bold tabular-nums transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
       >
         {percent}%
       </button>
@@ -116,12 +116,12 @@ export function ZoomControl() {
           type="button"
           aria-label="放大"
           onClick={() => spinthCommands.zoomIn()}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-[10px] transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="zoom-in" size={16} strokeWidth={2.2} />
         </button>
       </Tooltip>
-      <div className="mx-0.5 h-5 w-px bg-edge" aria-hidden />
+      <div className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
       <Tooltip label="快捷键帮助" shortcut="?">
         <button
           ref={helpRef}
@@ -133,7 +133,7 @@ export function ZoomControl() {
             setMenuOpen(false);
             setHelpOpen((v) => !v);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-[10px] transition duration-150 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
         >
           <Icon name="help" size={16} strokeWidth={2} />
         </button>

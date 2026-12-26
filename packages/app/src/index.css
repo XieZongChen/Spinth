@@ -201,18 +201,27 @@
     backdrop-filter: var(--spinth-glass-filter);
     pointer-events: none;
   }
+
+  /* 工具坞等横向可滚胶囊隐藏滚动条轨道，保留窄屏触控/滚轮横向滚动 */
+  .spinth-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .spinth-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* ---------- 动效 ---------- */
 
 /*
  * 全局唯一的编排动效：工具坞入场（逐个上浮点亮）。
- * --i 由组件内联注入序号；prefers-reduced-motion 下整体关闭。
+ * --i 由组件内联注入序号；起始位移与 p-1.5(6px) 对齐防纵向裁切；prefers-reduced-motion 下关闭。
  */
 @keyframes dock-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.9);
+    transform: translateY(6px) scale(0.92);
   }
   to {
     opacity: 1;

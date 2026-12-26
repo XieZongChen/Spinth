@@ -76,7 +76,7 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
       id="spinth-diagram-library"
       data-spinth-diagram-library=""
       aria-label="图表库"
-      className="spinth-glass drawer-in fixed bottom-20 left-3 top-16 z-20 flex w-[16.25rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border text-ink"
+      className="spinth-glass drawer-in fixed bottom-[5.375rem] left-4 top-[4.375rem] z-20 flex w-[16.25rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border text-ink max-[760px]:bottom-20 max-[760px]:left-3 max-[760px]:top-16 max-[760px]:max-w-[calc(100vw-1.5rem)]"
     >
       <div className="border-b border-edge p-2.5">
         <div className="flex items-center gap-2">

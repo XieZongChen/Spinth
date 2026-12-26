@@ -15,7 +15,7 @@ export function ReadOnlyNotice() {
       role="region"
       aria-label="只读提示"
       data-spinth-readonly-notice=""
-      className="spinth-glass absolute left-1/2 top-3 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl border px-4 py-2.5"
+      className="spinth-glass absolute left-1/2 top-4 z-30 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3 rounded-xl border px-4 py-2.5 max-[760px]:top-3 max-[760px]:max-w-[calc(100vw-24px)]"
     >
       <div className="min-w-0">
         <p className="text-md font-semibold text-ink">另一标签正在编辑此画布，本页只读。</p>

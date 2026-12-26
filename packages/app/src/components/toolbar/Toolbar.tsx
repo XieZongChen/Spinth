@@ -195,7 +195,7 @@ export function Toolbar() {
         ref={dockRef}
         onKeyDown={onKeyDown}
         onFocus={onFocus}
-        className="spinth-glass absolute bottom-5 left-1/2 z-10 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-full border p-1.5 max-[640px]:bottom-3"
+        className="spinth-glass spinth-no-scrollbar absolute bottom-4 left-1/2 z-10 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 overflow-x-auto overflow-y-hidden rounded-2xl border p-1.5 max-[760px]:bottom-3"
       >
         {tools.map((t, i) => {
           const active = cursorMode === t.mode;
@@ -218,7 +218,7 @@ export function Toolbar() {
                   disabled={!editable && t.mode !== 'cursor' && t.mode !== 'hand'}
                   onClick={() => t.activate?.() ?? spinthCommands.setCursorMode(t.mode)}
                   style={{ '--i': i } as React.CSSProperties}
-                  className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
+                  className={`dock-in flex h-10 w-10 items-center justify-center rounded-[10px] transition duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
                     active
                       ? TONE_ACTIVE[t.tone]
                       : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -232,7 +232,7 @@ export function Toolbar() {
           );
         })}
 
-        <div className="mx-1.5 h-6 w-px shrink-0 bg-edge" aria-hidden />
+        <div className="mx-1 h-5 w-px shrink-0 bg-edge" aria-hidden />
 
         <div ref={proDef ? activeBtnRef : undefined} className="relative shrink-0">
           <Tooltip
@@ -251,7 +251,7 @@ export function Toolbar() {
               disabled={!editable}
               onClick={pickLibrary}
               style={{ '--i': tools.length } as React.CSSProperties}
-              className={`dock-in flex h-10 w-10 items-center justify-center rounded-[14px] transition duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
+              className={`dock-in flex h-10 w-10 items-center justify-center rounded-[10px] transition duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 max-[900px]:h-8 max-[900px]:w-8 ${
                 libraryOpen || proDef
                   ? TONE_ACTIVE[proDef?.tone ?? 'shape']
                   : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'

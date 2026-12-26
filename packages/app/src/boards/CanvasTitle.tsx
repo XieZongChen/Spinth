@@ -66,7 +66,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
     return (
       <span
         data-spinth-doc-id=""
-        className="min-w-0 max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3"
+        className="inline-flex h-8 min-w-0 max-w-[16rem] items-center truncate rounded-[10px] bg-surface-hover px-2.5 text-xs font-bold text-ink-3"
         title={title}
       >
         {title}
@@ -103,7 +103,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
         }
       }}
       style={editWidth ? { width: editWidth } : undefined}
-      className="h-7 min-w-[6rem] max-w-[16rem] rounded-lg border border-accent-fill bg-surface px-2.5 text-xs font-bold text-ink outline-none"
+      className="h-8 min-w-[6rem] max-w-[16rem] rounded-[10px] border border-accent-fill bg-surface px-2.5 text-xs font-bold text-ink outline-none"
     />
   ) : (
     <Tooltip label={title === docId ? '点击重命名画布' : `${title}（点击重命名）`}>
@@ -113,7 +113,7 @@ export function CanvasTitle({ docId, editable }: { docId: string; editable: bool
         data-spinth-doc-id=""
         aria-label="编辑画布标题"
         onClick={start}
-        className="group inline-flex h-7 min-w-[6rem] max-w-[16rem] items-center gap-1.5 rounded-lg bg-surface-hover px-2.5 text-xs font-bold text-ink-3 transition-colors hover:text-ink"
+        className="group inline-flex h-8 min-w-[6rem] max-w-[16rem] items-center gap-1.5 rounded-[10px] bg-surface-hover px-2.5 text-xs font-bold text-ink-3 transition-colors hover:text-ink"
       >
         <span className="truncate">{title}</span>
         <Icon
