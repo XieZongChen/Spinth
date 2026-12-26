@@ -38,6 +38,7 @@ export class ErrorBoundary extends Component<
     if (
       this.props.variant === 'overlay' &&
       this.state.error !== null &&
+      Boolean(this.props.resetKey) &&
       prevProps.resetKey !== this.props.resetKey
     ) {
       this.setState({ error: null });

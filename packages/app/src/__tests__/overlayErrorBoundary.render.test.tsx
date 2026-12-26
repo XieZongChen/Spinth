@@ -185,4 +185,74 @@ describe('OverlayErrorBoundary 局部浮层异常隔离与自愈', () => {
     expect(warn).toHaveBeenCalledTimes(1);
     err.mockRestore();
   });
+
+  it('everOpened 常驻边界在 onError 将 open 置回 false 时不触发二次离线回声，重开可自愈', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const messages: string[] = [];
+    const unsub = subscribeAnnouncements((m) => messages.push(m));
+    let offline = true;
+    let attempts = 0;
+
+    const RetryablePanel = lazyRetry(() => {
+      attempts += 1;
+      if (offline) return Promise.reject(new Error('ChunkLoadError: offline'));
+      return Promise.resolve({ default: HealthyOverlay });
+    });
+
+    function PersistentHost() {
+      const [open, setOpen] = useState(false);
+      const [everOpened, setEverOpened] = useState(false);
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="persistent-btn"
+            aria-expanded={open}
+            onClick={() => {
+              setEverOpened(true);
+              setOpen(true);
+            }}
+          >
+            菜单
+          </button>
+          {everOpened && (
+            <OverlayErrorBoundary name="项目菜单" resetKey={open} onError={() => setOpen(false)}>
+              <Suspense fallback={null}>
+                <RetryablePanel text="常驻面板恢复成功" />
+              </Suspense>
+            </OverlayErrorBoundary>
+          )}
+        </div>
+      );
+    }
+
+    act(() => {
+      root.render(<PersistentHost />);
+    });
+
+    const btn = host.querySelector<HTMLButtonElement>('[data-testid="persistent-btn"]');
+    await act(async () => {
+      btn?.click();
+    });
+
+    expect(btn?.getAttribute('aria-expanded')).toBe('false');
+    expect(attempts).toBe(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(messages.filter((m) => m === '项目菜单加载失败')).toHaveLength(1);
+
+    offline = false;
+    await act(async () => {
+      btn?.click();
+    });
+
+    expect(btn?.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector('[data-testid="healthy-overlay"]')?.textContent).toBe(
+      '常驻面板恢复成功',
+    );
+    expect(attempts).toBe(2);
+
+    unsub();
+    err.mockRestore();
+  });
 });
