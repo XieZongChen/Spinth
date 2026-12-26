@@ -7,7 +7,7 @@
 - `radialMenu/`（`RadialMenuHost.tsx` / `RadialMenu.tsx`）：单键 `W` 原地唤起的多同心圆组件轮盘（1 圈 8 大类 + 2/3 圈按需子图元）。
 - `library/`（`DiagramLibraryPanel.tsx` / `BpmnValidationPanel.tsx`）：左侧非模态可搜索图表库抽屉与 BPMN 可选校验浮层。
 - `actionBar/`（`ActionBar.tsx` / `PopoverControl.tsx` / `ActionBarRichControls.tsx`）：选中浮动操作栏（schema v2 驱动、Popover 单源互斥、富文本格式条与纯算术定位，只读态隐藏）。
-- `menus/`（`ContextMenu.tsx` / `ZoomControl.tsx` / `dropdownPlacement.ts` / `menuPlacement.ts`）：右键菜单、右下缩放岛与下拉菜单定位纯函数。
+- `menus/`（`ContextMenu.tsx` / `ZoomControl.tsx` / `dropdownPlacement.ts` / `menuPlacement.ts` / `menuStyles.ts`）：右键菜单、右下缩放岛、下拉菜单定位纯函数与 L3 列表菜单共享样式常量。
 - `minimap/`（`Minimap.tsx`）：可折叠 2D 画布小地图（命令式订阅 rAF 合批重绘）。
 - `TreeAddButtons.tsx` / `treeAddLayout.ts`：树形图焦点节点 `+` 按钮（按种类与排列方向出槽并两轴夹取）。
 - `HistoryControl.tsx` / `DotGrid.tsx`：左下角历史岛与 CSS 点阵背景。

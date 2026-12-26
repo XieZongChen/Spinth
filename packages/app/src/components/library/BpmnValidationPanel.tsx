@@ -63,7 +63,7 @@ export function BpmnValidationPanel() {
     <div
       data-spinth-ui=""
       data-spinth-bpmn-validation=""
-      className="spinth-glass pop-fade-in absolute right-4 top-[4.375rem] z-20 flex w-max max-w-[calc(100vw-32px)] flex-col gap-1.5 rounded-xl border p-3 text-xs text-ink max-[760px]:right-3 max-[760px]:top-16 max-[760px]:max-w-[calc(100vw-24px)]"
+      className="spinth-glass pop-fade-in absolute right-4 top-[4.375rem] z-20 flex w-max max-w-[calc(100vw-32px)] flex-col gap-1.5 rounded-xl border p-3 text-xs text-ink max-[760px]:right-3 max-[760px]:top-[4.125rem] max-[760px]:max-w-[calc(100vw-24px)]"
     >
       {issues.length === 0 ? (
         <div role="status" aria-live="polite" className="flex items-center gap-2">

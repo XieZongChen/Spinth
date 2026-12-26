@@ -7,6 +7,7 @@ import type { IconName } from '../Icon';
 import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
 import { Tooltip } from '../feedback/Tooltip';
 import { lazyRetry } from '../lazyUi';
+import { FLYOUT_GAP } from '../menus/menuStyles';
 
 /**
  * ActionBar 多级控件（docs/05-ui-and-platform/ui-layer.md，参考视频规格）：一级只占
@@ -23,6 +24,8 @@ function iconNameOf(raw: string | undefined): IconName {
 }
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
+/** ActionBar 外框厚度（p-1 4px + border 1px）与父子外框净距（8px）之和，驱动翻转阈值与视觉偏移同源 */
+const POPOVER_TRIGGER_OFFSET = 5 + FLYOUT_GAP;
 /** 自定义取色只在面板打开时加载，避免进入首屏主 chunk */
 const CustomColorRow = lazyRetry(() =>
   import('./CustomColorRow').then((m) => ({ default: m.CustomColorRow })),
@@ -116,10 +119,10 @@ export function PopoverControl({
       const ph = panel.offsetHeight;
       const placement: 'bottom' | 'top' =
         barPlacement === 'above'
-          ? spaceAbove >= ph + 8 || spaceAbove > spaceBelow
+          ? spaceAbove >= ph + POPOVER_TRIGGER_OFFSET || spaceAbove > spaceBelow
             ? 'top'
             : 'bottom'
-          : spaceBelow >= ph + 8 || spaceBelow >= spaceAbove
+          : spaceBelow >= ph + POPOVER_TRIGGER_OFFSET || spaceBelow >= spaceAbove
             ? 'bottom'
             : 'top';
       const left = clamped + pw / 2 - rb.left;

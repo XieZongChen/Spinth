@@ -82,7 +82,7 @@ export function ToolUsageHint({ acceptInitial = false }: { acceptInitial?: boole
   return (
     <div
       data-spinth-tool-hint=""
-      className="pointer-events-none fixed left-1/2 top-16 z-20 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-warning/40 bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning shadow-dock"
+      className="pointer-events-none fixed left-1/2 top-[4.375rem] z-20 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-warning/40 bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning shadow-dock max-[760px]:top-[4.125rem]"
     >
       {warning}
     </div>

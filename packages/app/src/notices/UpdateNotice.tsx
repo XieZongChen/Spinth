@@ -50,7 +50,7 @@ export function UpdateNotice({
       role="status"
       aria-live="polite"
       data-spinth-update-notice=""
-      className="fixed left-1/2 top-16 z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-edge bg-surface px-3.5 py-1.5 text-xs text-ink shadow-pop pop-fade-in"
+      className="fixed left-1/2 top-[4.375rem] z-30 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-edge bg-surface px-3.5 py-1.5 text-xs text-ink shadow-pop pop-fade-in max-[760px]:top-[4.125rem]"
     >
       <span>发现新版本</span>
       <button
