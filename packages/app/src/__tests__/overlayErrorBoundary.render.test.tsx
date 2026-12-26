@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { act, type ReactNode } from 'react';
+import { act, Suspense, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { subscribeAnnouncements } from '../a11y/announcement';
 import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../components/lazyUi';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -12,6 +13,10 @@ let root: Root;
 
 function BrokenOverlay(): ReactNode {
   throw new Error('ChunkLoadError: failed to fetch module');
+}
+
+function HealthyOverlay({ text }: { text: string }): ReactNode {
+  return <div data-testid="healthy-overlay">{text}</div>;
 }
 
 beforeEach(() => {
@@ -26,7 +31,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('OverlayErrorBoundary 局部浮层异常隔离', () => {
+describe('OverlayErrorBoundary 局部浮层异常隔离与自愈', () => {
   it('子浮层抛错时仅收起故障浮层并播报提示，不影响同级画布节点', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -49,6 +54,55 @@ describe('OverlayErrorBoundary 局部浮层异常隔离', () => {
     expect(warn).toHaveBeenCalled();
 
     unsub();
+    err.mockRestore();
+  });
+
+  it('resetKey 变化且 lazyRetry 重试成功时，常驻边界可自动恢复渲染', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let offline = true;
+    let attempts = 0;
+    const RetryableOverlay = lazyRetry(() => {
+      attempts += 1;
+      if (offline) {
+        return Promise.reject(new Error('ChunkLoadError: offline'));
+      }
+      return Promise.resolve({ default: HealthyOverlay });
+    });
+
+    await act(async () => {
+      root.render(
+        <div data-testid="parent-island">
+          <OverlayErrorBoundary name="项目菜单" resetKey={1}>
+            <Suspense fallback={null}>
+              <RetryableOverlay text="恢复成功" />
+            </Suspense>
+          </OverlayErrorBoundary>
+        </div>,
+      );
+    });
+
+    expect(host.querySelector('[data-testid="parent-island"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="healthy-overlay"]')).toBeNull();
+    const failedAttempts = attempts;
+    expect(failedAttempts).toBeGreaterThanOrEqual(1);
+
+    offline = false;
+    await act(async () => {
+      root.render(
+        <div data-testid="parent-island">
+          <OverlayErrorBoundary name="项目菜单" resetKey={2}>
+            <Suspense fallback={null}>
+              <RetryableOverlay text="恢复成功" />
+            </Suspense>
+          </OverlayErrorBoundary>
+        </div>,
+      );
+    });
+
+    expect(host.querySelector('[data-testid="healthy-overlay"]')?.textContent).toBe('恢复成功');
+    expect(attempts).toBe(failedAttempts + 1);
+    expect(warn).toHaveBeenCalled();
     err.mockRestore();
   });
 });

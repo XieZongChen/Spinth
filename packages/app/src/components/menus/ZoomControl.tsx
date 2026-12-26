@@ -1,17 +1,18 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { canTriggerShellShortcut } from '../../a11y/shellShortcutGate';
 import { useDismissible } from '../../a11y/useDismissible';
 import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
 import { Icon } from '../Icon';
 import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../lazyUi';
 import { Tooltip } from '../feedback/Tooltip';
 
-const ZoomMenu = lazy(() => import('./ZoomMenu').then((m) => ({ default: m.ZoomMenu })));
-const ShortcutHelpModal = lazy(() =>
+const ZoomMenu = lazyRetry(() => import('./ZoomMenu').then((m) => ({ default: m.ZoomMenu })));
+const ShortcutHelpModal = lazyRetry(() =>
   import('../feedback/ShortcutHelpModal').then((m) => ({ default: m.ShortcutHelpModal })),
 );
-const Minimap = lazy(() => import('../minimap/Minimap').then((m) => ({ default: m.Minimap })));
+const Minimap = lazyRetry(() => import('../minimap/Minimap').then((m) => ({ default: m.Minimap })));
 
 /** 右下缩放岛（docs/05-ui-and-platform/ui-layer.md）：− / 百分比预设菜单 / + / ? 快捷键速查。
  *  菜单挂 UI_MODAL_ATTR（打开即阻断画布热键），百分比按钮只负责展开，不再直接 fit。 */
@@ -139,24 +140,28 @@ export function ZoomControl() {
       </Tooltip>
 
       {menuOpen && (
-        <Suspense fallback={null}>
-          <ZoomMenu
-            gridSnap={gridSnap}
-            minimapOpen={minimapOpen}
-            onZoomIn={() => act(() => spinthCommands.zoomIn())}
-            onZoomOut={() => act(() => spinthCommands.zoomOut())}
-            onSetPageScale={(scale) => act(() => spinthCommands.setPageScale(scale))}
-            onZoomToFit={() => act(() => spinthCommands.zoomToFit())}
-            onToggleGridSnap={() => spinthCommands.setGridSnap(!gridSnap)}
-            onToggleMinimap={() => act(() => setMinimapOpen((v) => !v))}
-          />
-        </Suspense>
+        <OverlayErrorBoundary name="缩放菜单">
+          <Suspense fallback={null}>
+            <ZoomMenu
+              gridSnap={gridSnap}
+              minimapOpen={minimapOpen}
+              onZoomIn={() => act(() => spinthCommands.zoomIn())}
+              onZoomOut={() => act(() => spinthCommands.zoomOut())}
+              onSetPageScale={(scale) => act(() => spinthCommands.setPageScale(scale))}
+              onZoomToFit={() => act(() => spinthCommands.zoomToFit())}
+              onToggleGridSnap={() => spinthCommands.setGridSnap(!gridSnap)}
+              onToggleMinimap={() => act(() => setMinimapOpen((v) => !v))}
+            />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
 
       {minimapOpen && (
-        <Suspense fallback={null}>
-          <Minimap shifted={menuOpen} onClose={() => setMinimapOpen(false)} />
-        </Suspense>
+        <OverlayErrorBoundary name="小地图">
+          <Suspense fallback={null}>
+            <Minimap shifted={menuOpen} onClose={() => setMinimapOpen(false)} />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
 
       {helpOpen && (

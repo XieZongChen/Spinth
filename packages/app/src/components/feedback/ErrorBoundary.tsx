@@ -2,6 +2,13 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { announce } from '../../a11y/announcement';
 import { ErrorState } from './ErrorState';
 
+let overlayErrorEpoch = 0;
+
+/** 供 lazyRetry 读取当前浮层异常代际，仅在异常已被边界捕获后允许下一次挂载重建 lazy 实例。 */
+export function getOverlayErrorEpoch(): number {
+  return overlayErrorEpoch;
+}
+
 /**
  * 渲染期异常兜底，避免运行期异常导致白屏无提示。
  * class 组件是 React 唯一的 error boundary 形态（官方口径）。
@@ -12,7 +19,7 @@ interface IErrorBoundaryState {
 }
 
 export class ErrorBoundary extends Component<
-  { children: ReactNode; variant?: 'page' | 'overlay'; name?: string },
+  { children: ReactNode; variant?: 'page' | 'overlay'; name?: string; resetKey?: unknown },
   IErrorBoundaryState
 > {
   override state: IErrorBoundaryState = { error: null };
@@ -21,8 +28,19 @@ export class ErrorBoundary extends Component<
     return { error };
   }
 
+  override componentDidUpdate(prevProps: { resetKey?: unknown }): void {
+    if (
+      this.props.variant === 'overlay' &&
+      this.state.error !== null &&
+      prevProps.resetKey !== this.props.resetKey
+    ) {
+      this.setState({ error: null });
+    }
+  }
+
   override componentDidCatch(error: Error, info: ErrorInfo): void {
     if (this.props.variant === 'overlay') {
+      overlayErrorEpoch += 1;
       console.warn('[spinth] overlay error', this.props.name ?? '', error);
       announce(this.props.name ? `${this.props.name}加载失败` : '浮层加载失败');
       return;

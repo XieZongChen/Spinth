@@ -1,20 +1,13 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { spinthCommands } from '../store/commands';
 import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../components/lazyUi';
 import { Tooltip } from '../components/feedback/Tooltip';
 import { useDismissible } from '../a11y/useDismissible';
 import { useSpinthStore } from '../store/spinthStore';
 import { computeDropdownStyle } from '../components/menus/dropdownPlacement';
 
-const StoragePanel = lazy(() =>
+const StoragePanel = lazyRetry(() =>
   import('./StoragePanel').then((m) => ({ default: m.StoragePanel })),
 );
 

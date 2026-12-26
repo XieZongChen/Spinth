@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Announcer } from './components/feedback/Announcer';
 import { Board } from './components/Board';
 import {
@@ -12,6 +12,7 @@ import {
   RadialMenuHost,
   OfflineBar,
 } from './components/lazyComponents';
+import { lazyRetry } from './components/lazyUi';
 import { Icon } from './components/Icon';
 import { Tooltip } from './components/feedback/Tooltip';
 import { ErrorState } from './components/feedback/ErrorState';
@@ -23,26 +24,26 @@ import { initTheme, toggleTheme, THEME_CHANGE_EVENT, type Theme } from './theme'
 import { useTabRole } from './tabSession';
 import { publicAsset } from './siteBase';
 
-const BoardsDrawer = lazy(() =>
+const BoardsDrawer = lazyRetry(() =>
   import('./boards/BoardsDrawer').then((m) => ({ default: m.BoardsDrawer })),
 );
-const EmptyCanvasTemplates = lazy(() =>
+const EmptyCanvasTemplates = lazyRetry(() =>
   import('./boards/EmptyCanvasTemplates').then((m) => ({ default: m.EmptyCanvasTemplates })),
 );
-const StorageStatusButton = lazy(() =>
+const StorageStatusButton = lazyRetry(() =>
   import('./storage/StorageStatusButton').then((m) => ({ default: m.StorageStatusButton })),
 );
-const ProjectMenu = lazy(() =>
+const ProjectMenu = lazyRetry(() =>
   import('./project/ProjectMenu').then((m) => ({ default: m.ProjectMenu })),
 );
-const ReadOnlyNotice = lazy(() =>
+const ReadOnlyNotice = lazyRetry(() =>
   import('./notices/ReadOnlyNotice').then((m) => ({ default: m.ReadOnlyNotice })),
 );
-const CanvasTitle = lazy(() =>
+const CanvasTitle = lazyRetry(() =>
   import('./boards/CanvasTitle').then((m) => ({ default: m.CanvasTitle })),
 );
 const loadUpdateNotice = () => import('./notices/UpdateNotice');
-const UpdateNotice = lazy(loadUpdateNotice);
+const UpdateNotice = lazyRetry(loadUpdateNotice);
 
 /** 品牌图标（packages/app/public/spinth-mark.png）——悬浮岛/加载态共用；
  *  mark 已裁掉原图透明留白；favicon 用同源 32px 派生图（index.html） */
@@ -235,15 +236,19 @@ export function App() {
           />
         )}
         {tab.role === 'follower' && (
-          <Suspense fallback={null}>
-            <ReadOnlyNotice />
-          </Suspense>
+          <OverlayErrorBoundary name="只读提示">
+            <Suspense fallback={null}>
+              <ReadOnlyNotice />
+            </Suspense>
+          </OverlayErrorBoundary>
         )}
         <Toolbar />
         {!loading && editable && modelCount === 0 && (
-          <Suspense fallback={null}>
-            <EmptyCanvasTemplates />
-          </Suspense>
+          <OverlayErrorBoundary name="空画布模板">
+            <Suspense fallback={null}>
+              <EmptyCanvasTemplates />
+            </Suspense>
+          </OverlayErrorBoundary>
         )}
         <HistoryControl />
         <ZoomControl />
@@ -274,13 +279,15 @@ export function App() {
         )}
       </main>
       {availableBuildId && availableBuildId !== dismissedBuildId && (
-        <Suspense fallback={null}>
-          <UpdateNotice
-            remoteBuildId={availableBuildId}
-            persistState={persistState}
-            onDismiss={setDismissedBuildId}
-          />
-        </Suspense>
+        <OverlayErrorBoundary name="版本更新提示">
+          <Suspense fallback={null}>
+            <UpdateNotice
+              remoteBuildId={availableBuildId}
+              persistState={persistState}
+              onDismiss={setDismissedBuildId}
+            />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
       {boardsOpen && (
         <OverlayErrorBoundary name="我的画布">

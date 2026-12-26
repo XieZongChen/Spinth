@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { canTriggerShellShortcut } from '../../a11y/shellShortcutGate';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
 import { Icon, type IconName } from '../Icon';
 import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
-const ToolFlyout = lazy(() => import('./ToolFlyout').then((m) => ({ default: m.ToolFlyout })));
+import { lazyRetry } from '../lazyUi';
+const ToolFlyout = lazyRetry(() => import('./ToolFlyout').then((m) => ({ default: m.ToolFlyout })));
 import { Tooltip } from '../feedback/Tooltip';
 import {
   SHAPE_TYPE_OPTIONS,
@@ -19,10 +20,10 @@ import {
 } from '@spinth/core';
 import { TONE_ACTIVE, buildCompositeTools, type ToolDef } from './toolbarCompositeTools';
 
-const DiagramLibraryPanel = lazy(() =>
+const DiagramLibraryPanel = lazyRetry(() =>
   import('../library/DiagramLibraryPanel').then((m) => ({ default: m.DiagramLibraryPanel })),
 );
-const ToolUsageHint = lazy(() => import('./ToolUsageHint'));
+const ToolUsageHint = lazyRetry(() => import('./ToolUsageHint'));
 
 /** 静态七件（shape 槽位由默认型动态生成，见下方 SHAPE_SLOT） */
 const BASE_TOOLS: ToolDef[] = [
@@ -166,20 +167,22 @@ export function Toolbar() {
   const renderFlyout = (def: ToolDef | undefined) => {
     if (!def || !(def.subMenuGroups || def.buildSubMenuGroups)) return null;
     return (
-      <Suspense fallback={null}>
-        <ToolFlyout
-          anchorRect={() => anchorEl?.getBoundingClientRect() ?? null}
-          groups={
-            def.buildSubMenuGroups?.() ??
-            (def.subMenuGroups ?? []).map((g) => ({
-              options: g.options,
-              current: toolOptions[def.mode]?.[g.key] ?? '',
-              activeClass: TONE_ACTIVE[def.tone],
-              onPick: (id: string) => spinthCommands.setDefaultToolOption(def.mode, g.key, id),
-            }))
-          }
-        />
-      </Suspense>
+      <OverlayErrorBoundary name="工具菜单" resetKey={def.mode}>
+        <Suspense fallback={null}>
+          <ToolFlyout
+            anchorRect={() => anchorEl?.getBoundingClientRect() ?? null}
+            groups={
+              def.buildSubMenuGroups?.() ??
+              (def.subMenuGroups ?? []).map((g) => ({
+                options: g.options,
+                current: toolOptions[def.mode]?.[g.key] ?? '',
+                activeClass: TONE_ACTIVE[def.tone],
+                onPick: (id: string) => spinthCommands.setDefaultToolOption(def.mode, g.key, id),
+              }))
+            }
+          />
+        </Suspense>
+      </OverlayErrorBoundary>
     );
   };
 
@@ -263,9 +266,11 @@ export function Toolbar() {
       {proDef && !libraryOpen && renderFlyout(proDef)}
 
       {(proDef || hasLiveHint) && (
-        <Suspense fallback={null}>
-          <ToolUsageHint acceptInitial={hasLiveHint} />
-        </Suspense>
+        <OverlayErrorBoundary name="工具提示" resetKey={cursorMode}>
+          <Suspense fallback={null}>
+            <ToolUsageHint acceptInitial={hasLiveHint} />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
 
       {libraryOpen && (

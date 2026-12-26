@@ -8,7 +8,11 @@ export function prefetchOverlays(): void {
     () => import('./menus/ContextMenuPanel'),
     () => import('./radialMenu/RadialMenu'),
     () => import('./library/DiagramLibraryPanel'),
+    () => import('./menus/ZoomMenu'),
+    () => import('./minimap/Minimap'),
+    () => import('./feedback/ShortcutHelpModal'),
     () => import('../project/ProjectMenuPanel'),
+    () => import('../storage/StoragePanel'),
     () => import('../boards/BoardsDrawer'),
   ];
   for (const load of loaders) void load().catch(() => {});

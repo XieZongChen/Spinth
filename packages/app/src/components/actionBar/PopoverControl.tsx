@@ -1,10 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IActionBarItem } from '@spinth/core';
 import { useDismissible } from '../../a11y/useDismissible';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
+import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
 import { Tooltip } from '../feedback/Tooltip';
+import { lazyRetry } from '../lazyUi';
 
 /**
  * ActionBar 多级控件（docs/05-ui-and-platform/ui-layer.md，参考视频规格）：一级只占
@@ -22,7 +24,7 @@ function iconNameOf(raw: string | undefined): IconName {
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 /** 自定义取色只在面板打开时加载，避免进入首屏主 chunk */
-const CustomColorRow = lazy(() =>
+const CustomColorRow = lazyRetry(() =>
   import('./CustomColorRow').then((m) => ({ default: m.CustomColorRow })),
 );
 
@@ -271,16 +273,18 @@ export function PopoverControl({
             );
           })()}
           {item.allowCustomColor && (
-            <Suspense fallback={null}>
-              <CustomColorRow
-                value={current}
-                onPreview={(hex) => onPick(item.id, hex)}
-                onCommit={(hex) => {
-                  onPick(item.id, hex);
-                  closeAndRefocus();
-                }}
-              />
-            </Suspense>
+            <OverlayErrorBoundary name="自定义取色">
+              <Suspense fallback={null}>
+                <CustomColorRow
+                  value={current}
+                  onPreview={(hex) => onPick(item.id, hex)}
+                  onCommit={(hex) => {
+                    onPick(item.id, hex);
+                    closeAndRefocus();
+                  }}
+                />
+              </Suspense>
+            </OverlayErrorBoundary>
           )}
         </div>
       )}

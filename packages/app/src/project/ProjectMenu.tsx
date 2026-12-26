@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../components/lazyUi';
 import { Tooltip } from '../components/feedback/Tooltip';
 import { useSpinthStore } from '../store/spinthStore';
 
-const ProjectMenuPanel = lazy(() =>
+const ProjectMenuPanel = lazyRetry(() =>
   import('./ProjectMenuPanel').then((m) => ({ default: m.ProjectMenuPanel })),
 );
 
@@ -54,7 +55,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
         </button>
       </Tooltip>
       {everOpened && (
-        <OverlayErrorBoundary name="项目菜单">
+        <OverlayErrorBoundary name="项目菜单" resetKey={open}>
           <Suspense fallback={null}>
             <ProjectMenuPanel
               open={open}
