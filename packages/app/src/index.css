@@ -277,6 +277,10 @@
   }
 }
 
+.spinth-radial-shadow {
+  filter: var(--spinth-radial-shadow);
+}
+
 .pop-fade-in {
   animation: pop-fade-in 0.12s ease-out;
 }

@@ -9,6 +9,8 @@ import {
 
 /** 外圈已展开时，指针掠过第 1 圈其他大类扇区的驻留防抖时长（防斜向穿越误切） */
 export const HOVER_INTENT_MS = 90;
+/** 指针在相邻第 1 圈扇区内明显向外圈移动的帧间半径增量阈值（px） */
+const OUTWARD_RADIAL_DELTA_PX = 1.2;
 
 export type RadialHighlightTarget = {
   ring: 'ring1' | 'ring2' | 'ring3';
@@ -65,6 +67,7 @@ export function useRadialMenuInteraction({
   );
 
   const prevRingRef = useRef<RadialRingId>(initialHit.ring);
+  const prevDistanceRef = useRef<number>(initialHit.distance);
   const intentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intentCatRef = useRef<RadialCategoryId | null>(null);
 
@@ -126,10 +129,12 @@ export function useRadialMenuInteraction({
       if (hit.ring === 'ring1' && hit.sectorIndex >= 0) {
         const targetCat = r1[hit.sectorIndex]?.item;
         if (targetCat && targetCat.id !== curCat) {
+          const movingOutward = hit.distance - prevDistanceRef.current > OUTWARD_RADIAL_DELTA_PX;
           if (prevRingRef.current === 'center') {
             clearIntentTimer();
             switchCat(targetCat.id);
-          } else if (intentCatRef.current !== targetCat.id) {
+          } else if (movingOutward || intentCatRef.current !== targetCat.id) {
+            // 向外圈推进（如触控板慢速斜穿第 1 圈奔向外圈子项）时顺延计时，仅停顿/切向驻留满 90ms 才换类
             clearIntentTimer();
             intentCatRef.current = targetCat.id;
             intentTimerRef.current = setTimeout(() => {
@@ -146,6 +151,7 @@ export function useRadialMenuInteraction({
       }
 
       prevRingRef.current = hit.ring;
+      prevDistanceRef.current = hit.distance;
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });

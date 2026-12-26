@@ -253,4 +253,48 @@ describe('同心圆组件轮盘单键 W 交互与闸门', () => {
     expect(radialDialog()).toBeNull();
     expect(document.activeElement).toBe(stage);
   });
+
+  it('点击 4px 环间缝隙按极坐标命中激活扇区，且慢速向外斜穿第 1 圈不误切大类', async () => {
+    const setMode = vi.spyOn(spinthCommands, 'setCursorMode').mockImplementation(() => {});
+    const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption').mockImplementation(() => {});
+
+    pointer(window, 'pointermove', 600, 450);
+    pressW();
+    await flushLazy();
+
+    // 先从中心跨入第 1 圈 45°（基础形状），展开 10 + 10 双外圈
+    pointer(window, 'pointermove', 600 + 35, 450 - 35);
+    expect(document.body.querySelectorAll('[data-radial-ring="ring3"]')).toHaveLength(10);
+
+    // 模拟触控板慢速斜穿第 1 圈 90°（容器与泳道）：每隔 50ms 向外推进 8px，总耗时 150ms > 90ms 仍不误切
+    pointer(window, 'pointermove', 600 + 36, 450);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    pointer(window, 'pointermove', 600 + 46, 450);
+    // 悬停未激活的第 1 圈大类图标应为 text-ink（非激活态紫色 text-accent-ink）
+    const containerBtn = document.body.querySelector<HTMLButtonElement>(
+      '[data-radial-cat-btn="container"]',
+    )!;
+    expect(containerBtn.className).toContain('text-ink');
+    expect(containerBtn.className).not.toContain('text-accent-ink');
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    pointer(window, 'pointermove', 600 + 58, 450);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    pointer(window, 'pointermove', 600 + 68, 450);
+    expect(document.body.querySelectorAll('[data-radial-ring="ring3"]')).toHaveLength(10);
+
+    // 点击 4px 环间缝隙（r = 73px，落在 ring2 45° 第 0 项圆角矩形上），穿透到 dialog 时仍准确激活而非误关
+    const dialog = radialDialog()!;
+    const gapOffset = Math.round(73 * Math.SQRT1_2);
+    pointer(dialog, 'pointerdown', 600 + gapOffset, 450 - gapOffset);
+
+    expect(setOpt).toHaveBeenCalledWith('shape', 'type', 'round-rect');
+    expect(setMode).toHaveBeenCalledWith('shape');
+    expect(radialDialog()).toBeNull();
+  });
 });

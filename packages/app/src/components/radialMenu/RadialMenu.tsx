@@ -18,6 +18,7 @@ import {
   LOCAL_ARC_STEP_RING3,
   RADIAL_RADII,
   clampRadialCenter,
+  hitTestRadialPoint,
   layoutRingSectors,
   type IRadialSectorLayout,
 } from './radialMenuMath';
@@ -267,10 +268,37 @@ export function RadialMenu({
       {...{ [RADIAL_MENU_ATTR]: '', [UI_MODAL_ATTR]: '' }}
       className="fixed inset-0 z-40 select-none outline-none"
       onPointerDown={(e) => {
-        if (e.target === e.currentTarget) {
-          e.stopPropagation();
-          onClose();
+        if (e.target !== e.currentTarget) return;
+        e.stopPropagation();
+        // 与悬停高亮共享唯一极坐标命中真源：落在环间 4px 缝隙或扇区 1.6° 间隙时直接激活而非误关闭
+        const hit = hitTestRadialPoint(e.clientX - center.x, e.clientY - center.y, {
+          ring1,
+          ring2,
+          ring3,
+        });
+        if (hit.ring === 'ring1' && hit.sectorIndex >= 0) {
+          const cat = ring1[hit.sectorIndex]?.item;
+          if (cat) {
+            clearIntentTimer();
+            activateAction(cat.defaultAction, cat.id);
+            return;
+          }
+        } else if (hit.ring === 'ring2' && hit.sectorIndex >= 0) {
+          const item = ring2[hit.sectorIndex]?.item;
+          if (item) {
+            clearIntentTimer();
+            activateAction(item, activeCatId);
+            return;
+          }
+        } else if (hit.ring === 'ring3' && hit.sectorIndex >= 0) {
+          const item = ring3[hit.sectorIndex]?.item;
+          if (item) {
+            clearIntentTimer();
+            activateAction(item, activeCatId);
+            return;
+          }
         }
+        onClose();
       }}
     >
       <div
@@ -286,7 +314,7 @@ export function RadialMenu({
           width={SVG_SIZE}
           height={SVG_SIZE}
           viewBox={`${-SVG_RADIUS} ${-SVG_RADIUS} ${SVG_SIZE} ${SVG_SIZE}`}
-          className="pointer-events-none"
+          className="spinth-radial-shadow pointer-events-none"
         >
           {ring1.map((sector, idx) => {
             const isHov = hovered?.ring === 'ring1' && hovered.sectorIndex === idx;
@@ -336,9 +364,7 @@ export function RadialMenu({
                 left: `${SVG_RADIUS + sector.anchorX}px`,
                 top: `${SVG_RADIUS + sector.anchorY}px`,
               }}
-              className={`pointer-events-auto absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-colors ${
-                isHov || isAct ? 'text-accent-ink' : 'text-ink-2'
-              }`}
+              className={`pointer-events-auto absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-colors ${sectorIconClass(isHov, isAct)}`}
             >
               <Icon name={sector.item.icon} size={17} strokeWidth={2} />
             </button>

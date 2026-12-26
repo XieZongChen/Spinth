@@ -87,6 +87,7 @@
   /* 悬浮投影（铬件浮在画布上的凭据） */
   --spinth-shadow-dock: 0 6px 24px rgba(24, 22, 44, 0.1), 0 1px 3px rgba(24, 22, 44, 0.06);
   --spinth-shadow-pop: 0 12px 32px rgba(24, 22, 44, 0.14), 0 2px 6px rgba(24, 22, 44, 0.08);
+  --spinth-radial-shadow: drop-shadow(0 10px 24px rgba(24, 22, 44, 0.14));
 
   /* 毛玻璃浮层与弹出菜单（浅色低 alpha + 饱和度补偿，底部图标剪影可辨认） */
   --spinth-surface-glass: rgba(255, 255, 255, 0.8);
@@ -161,6 +162,7 @@
 
   --spinth-shadow-dock: 0 6px 24px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
   --spinth-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --spinth-radial-shadow: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.48));
 
   /* 暗色玻璃：hover alpha 收敛到 0.05——0.08 时 text-3 4.45 / danger-ink 4.16
      低于 4.5（docs/05-ui-and-platform/typography-and-a11y.md） */
