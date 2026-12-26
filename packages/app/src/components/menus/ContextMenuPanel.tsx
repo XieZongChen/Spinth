@@ -297,7 +297,7 @@ export function ContextMenuPanel({
 
   // 定位（docs/05-ui-and-platform/typography-and-a11y.md）：实测优先、估算兜底；翻转 + 四面夹取在
   // menuPlacement 纯函数（§7.5 的 Z1 高 / R1 宽两类越界收口）
-  const sig = `${options.x},${options.y},${options.onWidget}`;
+  const sig = `${options.x},${options.y},${options.onWidget},${items.length}`;
   const dividerCount = items.filter((i) => i === 'divider').length;
   const size =
     measured?.sig === sig ? measured : estimateMenuSize(items.length - dividerCount, dividerCount);

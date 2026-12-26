@@ -111,10 +111,19 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
       syncSchema();
       syncTreeButtons();
     }),
-    // 拖拽中隐藏（docs/05-ui-and-platform/ui-layer.md：拖拽中置 null），松手落库后 widgetsChanged$ 恢复
-    sdk.dragMove$.subscribe(() =>
-      store.setState({ actionBar: { schema: null, bounds: null }, treeAddButtons: null }),
-    ),
+    // 拖拽中隐藏（docs/05-ui-and-platform/ui-layer.md：拖拽中置 null），松手落库后 widgetsChanged$ 恢复；
+    // 已处于全空态时短路，避免拖拽/缩放/旋转手势 60~120fps 每帧新建空对象触发订阅广播
+    sdk.dragMove$.subscribe(() => {
+      const cur = store.getState();
+      if (
+        cur.actionBar.schema === null &&
+        cur.actionBar.bounds === null &&
+        cur.treeAddButtons === null
+      ) {
+        return;
+      }
+      store.setState({ actionBar: { schema: null, bounds: null }, treeAddButtons: null });
+    }),
   ];
   return () => subs.forEach((s) => s.unsubscribe());
 }
