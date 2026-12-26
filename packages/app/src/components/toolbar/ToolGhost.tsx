@@ -112,8 +112,10 @@ export function ToolGhost() {
 
   const def = GHOST_TOOLS[cursorMode];
   const shapeType = toolOptions['shape']?.type ?? 'round-rect';
+  const activeOptionSig = JSON.stringify(toolOptions[cursorMode] ?? null);
   const hidden = (cursorMode === 'mind' || cursorMode === 'org') && suppressed;
   const isOutline = OUTLINE_MODES.has(cursorMode);
+  const replayRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const track = (e: PointerEvent): void => {
@@ -179,27 +181,26 @@ export function ToolGhost() {
     };
     window.addEventListener('pointermove', onMove, { passive: true });
 
+    const replayPointer = (): void => {
+      const p = pointerRef.current;
+      if (!p) return;
+      const target = typeof document !== 'undefined' ? document.elementFromPoint?.(p.x, p.y) : null;
+      place(p.x, p.y, target);
+    };
+    replayRef.current = replayPointer;
+
     // pageScale 高频流：不订阅 React，只更新尺寸并重放最后指针位置
     const unsub = useSpinthStore.subscribe((s) => {
       if (s.pageScale === scale) return;
       scale = s.pageScale;
       geometry = computeGhostGeometry(cursorMode, scale);
       applySize();
-      const p = pointerRef.current;
-      if (p) {
-        const target =
-          typeof document !== 'undefined' ? document.elementFromPoint?.(p.x, p.y) : null;
-        place(p.x, p.y, target);
-      }
+      replayPointer();
     });
 
-    const p0 = pointerRef.current;
-    if (p0) {
-      const target =
-        typeof document !== 'undefined' ? document.elementFromPoint?.(p0.x, p0.y) : null;
-      place(p0.x, p0.y, target);
-    }
+    replayPointer();
     return () => {
+      replayRef.current = null;
       unsub();
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', remeasure);
@@ -207,6 +208,11 @@ export function ToolGhost() {
       ro?.disconnect();
     };
   }, [def, hidden, cursorMode]);
+
+  // 同 cursorMode 切换子类型（如轮盘/二级菜单内切形状或线型）后浮层卸载，立即原地重放幽灵显隐
+  useEffect(() => {
+    replayRef.current?.();
+  }, [activeOptionSig]);
 
   if (!def || hidden) return null;
   const stickyColor = toolOptions['sticky']?.color ?? '#fff3b0';

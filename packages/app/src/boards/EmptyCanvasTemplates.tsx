@@ -39,6 +39,10 @@ export function EmptyCanvasTemplates() {
           <p className="text-sm font-semibold text-ink-2">空画布</p>
           <p className="text-xs leading-5 text-ink-3">
             <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
+              W
+            </kbd>{' '}
+            组件轮盘 ·{' '}
+            <kbd className="rounded border border-edge bg-surface-hover px-1 py-0.5 font-ui text-3xs leading-none font-bold text-ink-2">
               R
             </kbd>{' '}
             拖出图形 ·{' '}

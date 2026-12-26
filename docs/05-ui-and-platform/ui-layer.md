@@ -70,7 +70,7 @@
 - **ProjectMenu 聚合**：新建画布、复制本文档链接、导出/导入 `.spinth.zip`、导出画布 PNG、导入/导出 Mermaid（按需懒加载 `MermaidImportModal` / `MermaidExportModal`，`createPortal` 挂 `document.body`、`z-50`、`useFocusTrap`）、网格吸附；面板按需 `React.lazy`，宽 240px（窄视口按 `vw-16` 夹取），左对齐触发钮并夹取视口。复制链接成功后菜单项切换为 check 图标与「已复制链接」，900ms 后自动关闭；剪贴板不可用或失败时在面板内提示手动复制并保持打开。
 - **`BoardsDrawer` / `EmptyCanvasTemplates` / `ReadOnlyNotice`**：
   - `BoardsDrawer`（左上岛「我的画布」，按需 `React.lazy`）：搜索/新建空白/当前高亮/行内重命名/二次确认删除；挂 `UI_MODAL_ATTR` 与 `useFocusTrap`，Escape 先取消重命名再关闭回焦；当前画布删除先释放 Board 再删库并导航。
-  - `EmptyCanvasTemplates`：空画布 6 类专业图模板卡（按需动态 import 模板数据，单事务一步撤销），引导行为 `R 拖出图形 · S 便签 · D 图表库 · L 连线 · P 画笔`；仅 cursor/hand 可交互，只读态隐藏。
+  - `EmptyCanvasTemplates`：空画布 6 类专业图模板卡（按需动态 import 模板数据，单事务一步撤销），引导行为 `W 组件轮盘 · R 拖出图形 · S 便签 · D 图表库 · L 连线 · P 画笔`；仅 cursor/hand 可交互，只读态隐藏。
   - `ReadOnlyNotice`：多标签 `follower` 只读态展示快照提示条，提供「立即刷新」与本会话收起。
 - **启动链路**：`index.html` 静态首帧 + 内联防闪烁 `data-theme` 预置 → `TabSessionService` 判定写者角色 → 挂载 `Board` 与加载覆盖层 → `docState === 'synced'` 后展示画布与空画布快捷引导（只读态隐藏），同时 idle 预取富文本内核与（仅可写标签）资产维护链；初始化失败统一落入共享 `ErrorState`。
 - **版本更新提示**：构建期输出 `version.json`（`buildId` 取 `SPINTH_BUILD_ID`、`GITHUB_SHA` 前 12 位或随机 6 字节 hex）并经 Vite `define` 注入 `__SPINTH_BUILD_ID__`；`check-pages-build` 校验该文件存在且 `buildId` 非空。仅生产态启动 `startVersionWatcher`：30s 首检、15min 可见轮询，`visibilitychange` 恢复可见与 `online` 事件受 5min 节流；`fetch(cache: 'no-store')` 比对指纹，离线、请求失败、非 200 与坏 JSON 全部静默。发现不同 `buildId` 时 `UpdateNotice`（`role="status"`、`aria-live="polite"`、`data-spinth-update-notice`）显示「发现新版本」「立即刷新」「稍后」；`persistState === 'saving'` 时点立即刷新将按钮禁用为「正在保存…」，待保存离开 `saving` 或 2000ms 兜底后刷新并在卸载清理 timer；「稍后」按当前 `buildId` 收起；无更新时不渲染任何额外 DOM。不注册 Service Worker。

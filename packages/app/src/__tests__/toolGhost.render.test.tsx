@@ -96,4 +96,26 @@ describe('ToolGhost 铬件悬停避让', () => {
     move(child);
     expect(ghost().style.opacity).toBe('0');
   });
+
+  it('同 cursorMode 切换子类型并卸载轮盘后，无需晃动鼠标即原地恢复幽灵', () => {
+    const radial = document.createElement('div');
+    radial.setAttribute('data-spinth-radial-menu', '');
+    document.body.appendChild(radial);
+
+    move(radial);
+    expect(ghost().style.opacity).toBe('0');
+
+    // 模拟轮盘点击切换为菱形并卸载，elementFromPoint 落回画布
+    radial.remove();
+    const elemFromPoint = vi.fn(() => canvas);
+    Object.defineProperty(document, 'elementFromPoint', {
+      value: elemFromPoint,
+      configurable: true,
+    });
+    act(() => {
+      useSpinthStore.setState({ defaultToolOptions: { shape: { type: 'diamond' } } });
+    });
+
+    expect(ghost().style.opacity).toBe('0.6');
+  });
 });
