@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isEditableTarget } from '@spinth/core';
-import { isHostUiModalOpen } from '../../a11y/uiModal';
+import { canTriggerShellShortcut } from '../../a11y/shellShortcutGate';
 import { useSpinthStore } from '../../store/spinthStore';
 
 /** 轮盘根节点 DOM 标记：ToolGhost 避让共用 */
@@ -10,15 +9,6 @@ export const RADIAL_MENU_ATTR = 'data-spinth-radial-menu';
 export interface IRadialMenuSession {
   x: number;
   y: number;
-}
-
-function canOpenRadial(target: EventTarget | null): boolean {
-  const s = useSpinthStore.getState();
-  if (!s.editable || s.editBlocked) return false;
-  if (s.richFormatState !== null || s.contextMenu.show) return false;
-  if (isEditableTarget(target) || isEditableTarget(document.activeElement)) return false;
-  if (isHostUiModalOpen()) return false;
-  return true;
 }
 
 function fallbackCenter(): IRadialMenuSession {
@@ -95,7 +85,7 @@ export function useRadialMenuTrigger(): {
       }
       // 画布正在拖拽/框选/绘制期间不抢断在途指针手势
       if (pointerButtonsRef.current !== 0) return;
-      if (!canOpenRadial(e.target)) return;
+      if (!canTriggerShellShortcut(e.target, { requireEditable: true })) return;
       e.preventDefault();
       const pos = lastPointerRef.current ?? fallbackCenter();
       setSession({ x: pos.x, y: pos.y });

@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isEditableTarget } from '@spinth/core';
-import { isHostUiModalOpen } from '../../a11y/uiModal';
+import { canTriggerShellShortcut } from '../../a11y/shellShortcutGate';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
@@ -140,8 +139,8 @@ export function Toolbar() {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'd' && e.key !== 'D') return;
       if (!editable) return;
-      if (e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
-      if (isHostUiModalOpen()) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!canTriggerShellShortcut(e.target, { requireEditable: true })) return;
       e.preventDefault();
       if (libraryOpen) {
         setLibraryOpen(false);

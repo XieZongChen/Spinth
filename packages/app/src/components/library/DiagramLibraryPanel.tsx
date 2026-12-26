@@ -57,10 +57,10 @@ export function DiagramLibraryPanel({ open, onClose }: { open: boolean; onClose:
       spinthCommands.setDefaultToolOption('bpmn', 'action', 'validate');
       return;
     }
-    spinthCommands.setCursorMode(item.mode);
     if (item.optionKey && item.optionId) {
       spinthCommands.setDefaultToolOption(item.mode, item.optionKey, item.optionId);
     }
+    spinthCommands.setCursorMode(item.mode);
   };
 
   const active = (item: DiagramLibraryItem): boolean => {

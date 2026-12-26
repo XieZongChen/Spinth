@@ -25,6 +25,8 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
     const schema = getSchema();
     const world = sdk.getSelectionBounds();
     if (!schema || !world) {
+      const cur = store.getState().actionBar;
+      if (cur.schema === null && cur.bounds === null) return;
       store.setState({ actionBar: { schema: null, bounds: null } });
       return;
     }
@@ -40,7 +42,9 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
   // 视口流轻路径：schema 命中缓存（引用不变）→ zustand 浅比较跳过 ActionBar 重渲
   // 脑图 +/- 按钮（拉取式同 ActionBar 模式）：焦点/树/视口/选中变化时重算
   const syncTreeButtons = (): void => {
-    store.setState({ treeAddButtons: sdk.getTreeAddButtons() });
+    const next = sdk.getTreeAddButtons();
+    if (next === null && store.getState().treeAddButtons === null) return;
+    store.setState({ treeAddButtons: next });
   };
   const syncViewport = (): void => {
     store.setState({

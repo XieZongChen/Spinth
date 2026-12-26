@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { isEditableTarget } from '@spinth/core';
+import { canTriggerShellShortcut } from '../../a11y/shellShortcutGate';
 import { useDismissible } from '../../a11y/useDismissible';
-import { isHostUiModalOpen } from '../../a11y/uiModal';
 import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
 import { Icon } from '../Icon';
@@ -50,13 +49,13 @@ export function ZoomControl() {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== '?') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isEditableTarget(e.target)) return;
       if (helpOpen) {
+        if (!canTriggerShellShortcut(e.target, { allowWhenModalOpen: true })) return;
         e.preventDefault();
         closeHelp();
         return;
       }
-      if (isHostUiModalOpen()) return;
+      if (!canTriggerShellShortcut(e.target)) return;
       e.preventDefault();
       setHelpOpen(true);
     };
@@ -68,8 +67,7 @@ export function ZoomControl() {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key.toLowerCase() !== 'm' || !e.shiftKey) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isEditableTarget(e.target)) return;
-      if (isHostUiModalOpen()) return;
+      if (!canTriggerShellShortcut(e.target)) return;
       e.preventDefault();
       setMinimapOpen((v) => !v);
     };

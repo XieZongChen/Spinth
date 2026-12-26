@@ -1,6 +1,9 @@
 import { lazyUi } from './lazyUi';
 
 /** 按需懒加载的画布外围 UI 组件（保持首屏 JS 预算，渲染门控后各自独立分包） */
+export const Toolbar = lazyUi(() =>
+  import('./toolbar/Toolbar').then((m) => ({ default: m.Toolbar })),
+);
 export const HistoryControl = lazyUi(() =>
   import('./HistoryControl').then((m) => ({ default: m.HistoryControl })),
 );

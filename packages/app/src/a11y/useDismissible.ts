@@ -37,10 +37,11 @@ export function useDismissible(opts: IUseDismissibleOptions): void {
       o.onOutsideClick?.();
     };
     if (hasEscape) window.addEventListener('keydown', onKey, true);
-    if (hasOutside) window.addEventListener('pointerdown', onDown);
+    // 捕获相外点关闭：点击 stopPropagation 的兄弟浮层（如 ActionBar/ContextMenu）时仍自动收起当前下拉面板
+    if (hasOutside) window.addEventListener('pointerdown', onDown, true);
     return () => {
       if (hasEscape) window.removeEventListener('keydown', onKey, true);
-      if (hasOutside) window.removeEventListener('pointerdown', onDown);
+      if (hasOutside) window.removeEventListener('pointerdown', onDown, true);
     };
   }, [opts.open, hasEscape, hasOutside]);
 }
