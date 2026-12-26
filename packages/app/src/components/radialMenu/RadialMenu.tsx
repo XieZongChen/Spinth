@@ -267,7 +267,17 @@ export function RadialMenu({
       aria-label="组件轮盘菜单"
       {...{ [RADIAL_MENU_ATTR]: '', [UI_MODAL_ATTR]: '' }}
       className="fixed inset-0 z-40 select-none outline-none"
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }}
       onPointerDown={(e) => {
+        if (e.button !== 0) {
+          e.stopPropagation();
+          onClose();
+          return;
+        }
         if (e.target !== e.currentTarget) return;
         e.stopPropagation();
         // 与悬停高亮共享唯一极坐标命中真源：落在环间 4px 缝隙或扇区 1.6° 间隙时直接激活而非误关闭

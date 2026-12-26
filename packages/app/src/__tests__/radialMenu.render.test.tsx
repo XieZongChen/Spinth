@@ -297,4 +297,32 @@ describe('同心圆组件轮盘单键 W 交互与闸门', () => {
     expect(setMode).toHaveBeenCalledWith('shape');
     expect(radialDialog()).toBeNull();
   });
+
+  it('轮盘打开期按鼠标右键阻止系统菜单并干净取消，不误激活环缝扇区', async () => {
+    const setMode = vi.spyOn(spinthCommands, 'setCursorMode').mockImplementation(() => {});
+    const setOpt = vi.spyOn(spinthCommands, 'setDefaultToolOption').mockImplementation(() => {});
+
+    pointer(window, 'pointermove', 600, 450);
+    pressW();
+    await flushLazy();
+
+    // 1. 右键 pointerdown（即使落在 4px 环缝上）直接关闭且不激活任何扇区
+    const dialog = radialDialog()!;
+    pointer(dialog, 'pointerdown', 600, 450 - 72, { button: 2, buttons: 2 });
+    pointer(window, 'pointerup', 600, 450 - 72, { button: 2, buttons: 0 });
+    expect(radialDialog()).toBeNull();
+    expect(setMode).not.toHaveBeenCalled();
+    expect(setOpt).not.toHaveBeenCalled();
+
+    // 2. contextmenu 事件被 preventDefault 并关闭轮盘
+    pressW();
+    await flushLazy();
+    const dialog2 = radialDialog()!;
+    const ctxEv = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    act(() => {
+      dialog2.dispatchEvent(ctxEv);
+    });
+    expect(ctxEv.defaultPrevented).toBe(true);
+    expect(radialDialog()).toBeNull();
+  });
 });
