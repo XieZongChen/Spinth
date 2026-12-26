@@ -9,7 +9,7 @@ const CHROME_SEL =
 
 /**
  * 工具幽灵（docs/05-ui-and-platform/ui-layer.md）：sticky/shape/frame/mind/org 输出
- * 1:1 世界尺寸×pageScale 的半透明轮廓；text/line/pen/symbol/sequence 维持 32×32 徽标。
+ * 1:1 世界尺寸×pageScale 的半透明轮廓；text/line/pen/symbol/sequence/uml/bpmn 维持 32×32 徽标。
  * 坐标与缩放坐标全部 ref/style 直写，pageScale 不触发 React 重渲染。
  */
 
@@ -23,6 +23,8 @@ const GHOST_TOOLS: Partial<Record<string, GhostToolDef>> = {
   symbol: { icon: 'symbol', tone: 'text-tool-shape' },
   frame: { icon: 'frame', tone: 'text-tool-shape' },
   sequence: { icon: 'sequence', tone: 'text-tool-shape' },
+  uml: { icon: 'uml', tone: 'text-tool-shape' },
+  bpmn: { icon: 'bpmn', tone: 'text-tool-shape' },
   text: { icon: 'text', tone: 'text-tool-text' },
   line: { icon: 'connector', tone: 'text-tool-line' },
   pen: { icon: 'pen', tone: 'text-tool-pen' },
@@ -198,9 +200,20 @@ export function ToolGhost() {
       replayPointer();
     });
 
+    // body 顶层 Portal 浮层（轮盘/右键菜单/二级菜单/弹窗）卸载时，若幽灵曾因悬停浮层被隐藏则立即原地恢复
+    let bodyMo: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      bodyMo = new MutationObserver((records) => {
+        if (el.style.opacity !== '0') return;
+        if (records.some((r) => r.removedNodes.length > 0)) replayPointer();
+      });
+      bodyMo.observe(document.body, { childList: true });
+    }
+
     replayPointer();
     return () => {
       replayRef.current = null;
+      bodyMo?.disconnect();
       unsub();
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', remeasure);

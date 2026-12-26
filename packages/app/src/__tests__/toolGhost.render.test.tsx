@@ -118,4 +118,34 @@ describe('ToolGhost 铬件悬停避让', () => {
 
     expect(ghost().style.opacity).toBe('0.6');
   });
+
+  it('不改工具参数直接卸载轮盘浮层时原地恢复幽灵，且 uml / bpmn 渲染 32×32 徽标幽灵', async () => {
+    const radial = document.createElement('div');
+    radial.setAttribute('data-spinth-radial-menu', '');
+    document.body.appendChild(radial);
+
+    move(radial);
+    expect(ghost().style.opacity).toBe('0');
+
+    const elemFromPoint = vi.fn(() => canvas);
+    Object.defineProperty(document, 'elementFromPoint', {
+      value: elemFromPoint,
+      configurable: true,
+    });
+    // 取消关闭轮盘（不修改 cursorMode 与 defaultToolOptions），MutationObserver 触发原地恢复
+    radial.remove();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(ghost().style.opacity).toBe('0.6');
+
+    for (const mode of ['uml', 'bpmn'] as const) {
+      act(() => {
+        useSpinthStore.setState({ cursorMode: mode });
+      });
+      const el = host.querySelector<HTMLElement>(`[data-spinth-tool-ghost="${mode}"]`);
+      expect(el).not.toBeNull();
+      expect(el?.getAttribute('data-spinth-ghost-kind')).toBe('badge');
+    }
+  });
 });
