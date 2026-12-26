@@ -1,7 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { useSpinthStore } from '../../store/spinthStore';
+import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../lazyUi';
 
-const Panel = lazy(() =>
+const Panel = lazyRetry(() =>
   import('./ContextMenuPanel').then((m) => ({ default: m.ContextMenuPanel })),
 );
 
@@ -14,14 +16,16 @@ export function ContextMenu() {
   const selectedCount = useSpinthStore((s) => s.selectedCount);
   if (!options.show) return null;
   return (
-    <Suspense fallback={null}>
-      <Panel
-        options={options}
-        gridSnap={gridSnap}
-        modelCount={modelCount}
-        editable={editable}
-        selectedCount={selectedCount}
-      />
-    </Suspense>
+    <OverlayErrorBoundary name="右键菜单">
+      <Suspense fallback={null}>
+        <Panel
+          options={options}
+          gridSnap={gridSnap}
+          modelCount={modelCount}
+          editable={editable}
+          selectedCount={selectedCount}
+        />
+      </Suspense>
+    </OverlayErrorBoundary>
   );
 }

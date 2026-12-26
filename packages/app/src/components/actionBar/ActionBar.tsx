@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSpinthStore } from '../../store/spinthStore';
 import { spinthCommands } from '../../store/commands';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
@@ -7,7 +7,9 @@ import { BAR_HEIGHT_EST, BAR_WIDTH_FALLBACK, computeBarLayout } from './actionBa
 import { Icon } from '../Icon';
 import type { IconName } from '../Icon';
 import { PopoverControl } from './PopoverControl';
+import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
 import { Tooltip } from '../feedback/Tooltip';
+import { lazyRetry } from '../lazyUi';
 import type { IActionBarSchema } from '@spinth/core';
 
 interface TopObstacle {
@@ -51,7 +53,7 @@ function sameObstacles(a: readonly TopObstacle[], b: readonly TopObstacle[]): bo
  */
 
 /** 格式条只在 html 编辑态出现；懒加载避免 B/I/U/S 图标与按钮进入首屏 chunk */
-const ActionBarRichControls = lazy(() =>
+const ActionBarRichControls = lazyRetry(() =>
   import('./ActionBarRichControls').then((m) => ({ default: m.ActionBarRichControls })),
 );
 
@@ -399,9 +401,11 @@ export function ActionBar() {
       {!schema.lockedOnly && richFormatState && (
         <>
           <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
-          <Suspense fallback={null}>
-            <ActionBarRichControls state={richFormatState} />
-          </Suspense>
+          <OverlayErrorBoundary name="富文本格式条">
+            <Suspense fallback={null}>
+              <ActionBarRichControls state={richFormatState} />
+            </Suspense>
+          </OverlayErrorBoundary>
         </>
       )}
       {!schema.lockedOnly && (schema.items.length > 0 || richFormatState !== null) && (

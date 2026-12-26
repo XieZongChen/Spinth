@@ -160,15 +160,17 @@ export function App() {
             spinth
           </span>
           <span className="h-4 w-px shrink-0 bg-edge max-[480px]:hidden" aria-hidden />
-          <Suspense
-            fallback={
-              <span className="max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3">
-                {docId}
-              </span>
-            }
-          >
-            <CanvasTitle docId={docId} editable={writable} />
-          </Suspense>
+          <OverlayErrorBoundary name="画布标题">
+            <Suspense
+              fallback={
+                <span className="max-w-[16rem] truncate rounded-full bg-surface-hover px-2.5 py-0.5 text-xs font-bold text-ink-3">
+                  {docId}
+                </span>
+              }
+            >
+              <CanvasTitle docId={docId} editable={writable} />
+            </Suspense>
+          </OverlayErrorBoundary>
           <Tooltip label="我的画布">
             <button
               ref={boardsBtnRef}
@@ -180,9 +182,11 @@ export function App() {
               <Icon name="boards" size={16} strokeWidth={2} />
             </button>
           </Tooltip>
-          <Suspense fallback={null}>
-            <ProjectMenu open={projectMenuOpen} onOpenChange={setProjectMenuOpen} />
-          </Suspense>
+          <OverlayErrorBoundary name="项目菜单">
+            <Suspense fallback={null}>
+              <ProjectMenu open={projectMenuOpen} onOpenChange={setProjectMenuOpen} />
+            </Suspense>
+          </OverlayErrorBoundary>
         </div>
 
         <div
@@ -201,9 +205,11 @@ export function App() {
             </Tooltip>
           )}
           {!loading && (
-            <Suspense fallback={null}>
-              <StorageStatusButton onOpenProjectMenu={() => setProjectMenuOpen(true)} />
-            </Suspense>
+            <OverlayErrorBoundary name="存储状态">
+              <Suspense fallback={null}>
+                <StorageStatusButton onOpenProjectMenu={() => setProjectMenuOpen(true)} />
+              </Suspense>
+            </OverlayErrorBoundary>
           )}
           <Tooltip label={theme === 'light' ? '切换到深色' : '切换到浅色'}>
             <button

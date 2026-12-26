@@ -105,4 +105,27 @@ describe('OverlayErrorBoundary 局部浮层异常隔离与自愈', () => {
     expect(warn).toHaveBeenCalled();
     err.mockRestore();
   });
+
+  it('内层子浮层抛错仅被内层边界拦截，不连坐销毁外层父岛边界', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    act(() => {
+      root.render(
+        <OverlayErrorBoundary name="外层父岛">
+          <div data-testid="host-island">
+            <span data-testid="host-control">工具钮</span>
+            <OverlayErrorBoundary name="内层子面板">
+              <BrokenOverlay />
+            </OverlayErrorBoundary>
+          </div>
+        </OverlayErrorBoundary>,
+      );
+    });
+
+    expect(host.querySelector('[data-testid="host-island"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="host-control"]')?.textContent).toBe('工具钮');
+    expect(warn).toHaveBeenCalledTimes(1);
+    err.mockRestore();
+  });
 });

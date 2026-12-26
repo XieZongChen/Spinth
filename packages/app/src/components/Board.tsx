@@ -1,12 +1,14 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { createBoard, type BoardPublicApi, type IBoardConfig } from '@spinth/core';
 import { bindBoard, unbindBoard } from '../store/commands';
 import { connectBoard } from '../store/bridge';
 import { useSpinthStore } from '../store/spinthStore';
 import { DotGrid } from './DotGrid';
+import { OverlayErrorBoundary } from './feedback/OverlayErrorBoundary';
+import { lazyRetry } from './lazyUi';
 
 /** BPMN 校验结果面板只在用户触发校验后出现，按需加载避免进入首屏主包 */
-const BpmnValidationPanel = lazy(() =>
+const BpmnValidationPanel = lazyRetry(() =>
   import('./library/BpmnValidationPanel').then((m) => ({ default: m.BpmnValidationPanel })),
 );
 
@@ -14,9 +16,11 @@ function BpmnValidationOverlay() {
   const raw = useSpinthStore((s) => s.defaultToolOptions['bpmn']?.validation);
   if (!raw) return null;
   return (
-    <Suspense fallback={null}>
-      <BpmnValidationPanel />
-    </Suspense>
+    <OverlayErrorBoundary name="BPMN 校验" resetKey={raw}>
+      <Suspense fallback={null}>
+        <BpmnValidationPanel />
+      </Suspense>
+    </OverlayErrorBoundary>
   );
 }
 

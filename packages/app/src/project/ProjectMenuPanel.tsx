@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../components/lazyUi';
 
-const MermaidImportModal = lazy(() =>
+const MermaidImportModal = lazyRetry(() =>
   import('./MermaidImportModal').then((m) => ({ default: m.MermaidImportModal })),
 );
-const MermaidExportModal = lazy(() =>
+const MermaidExportModal = lazyRetry(() =>
   import('./MermaidExportModal').then((m) => ({ default: m.MermaidExportModal })),
 );
 import { Icon } from '../components/Icon';
@@ -429,14 +431,18 @@ export function ProjectMenuPanel({
         }}
       />
       {mermaidModal === 'import' && (
-        <Suspense fallback={null}>
-          <MermaidImportModal open onClose={() => setMermaidModal(null)} />
-        </Suspense>
+        <OverlayErrorBoundary name="Mermaid 导入">
+          <Suspense fallback={null}>
+            <MermaidImportModal open onClose={() => setMermaidModal(null)} />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
       {mermaidModal === 'export' && (
-        <Suspense fallback={null}>
-          <MermaidExportModal open onClose={() => setMermaidModal(null)} />
-        </Suspense>
+        <OverlayErrorBoundary name="Mermaid 导出">
+          <Suspense fallback={null}>
+            <MermaidExportModal open onClose={() => setMermaidModal(null)} />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
     </div>
   );

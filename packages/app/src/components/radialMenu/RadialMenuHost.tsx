@@ -1,9 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
+import { Suspense, useCallback, useEffect, useRef } from 'react';
 import { useSpinthStore } from '../../store/spinthStore';
+import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
+import { lazyRetry } from '../lazyUi';
 import type { RadialCategoryId } from './radialMenuData';
 import { useRadialMenuTrigger } from './useRadialMenuTrigger';
 
-const LazyRadialMenu = lazy(() => import('./RadialMenu').then((m) => ({ default: m.RadialMenu })));
+const LazyRadialMenu = lazyRetry(() =>
+  import('./RadialMenu').then((m) => ({ default: m.RadialMenu })),
+);
 
 /**
  * 轻量触发壳：随 lazyComponents 按需挂载单键 W 门控，首次唤起时再懒加载轮盘本体与分环数据，
@@ -28,14 +32,16 @@ export function RadialMenuHost() {
 
   if (!session) return null;
   return (
-    <Suspense fallback={null}>
-      <LazyRadialMenu
-        openX={session.x}
-        openY={session.y}
-        lastCategoryId={lastCategoryRef.current}
-        onRememberCategory={rememberCategory}
-        onClose={close}
-      />
-    </Suspense>
+    <OverlayErrorBoundary name="组件轮盘">
+      <Suspense fallback={null}>
+        <LazyRadialMenu
+          openX={session.x}
+          openY={session.y}
+          lastCategoryId={lastCategoryRef.current}
+          onRememberCategory={rememberCategory}
+          onClose={close}
+        />
+      </Suspense>
+    </OverlayErrorBoundary>
   );
 }
