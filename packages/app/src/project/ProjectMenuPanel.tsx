@@ -17,6 +17,12 @@ import { useSpinthStore } from '../store/spinthStore';
 import { spinthCommands } from '../store/commands';
 import { type IProjectImportResult, type IProjectWarning } from '@spinth/core/host';
 import { computeDropdownStyle } from '../components/menus/dropdownPlacement';
+import {
+  MENU_LIST_DIVIDER_CLASS,
+  MENU_LIST_ITEM_CLASS,
+  MENU_LIST_PANEL_CLASS,
+  MENU_LIST_STACK_CLASS,
+} from '../components/menus/menuStyles';
 import { docUrl } from '../siteBase';
 import { ERROR_MESSAGES, downloadBlob, messageOf, warningText } from './projectMenuFile';
 
@@ -34,6 +40,7 @@ export interface ProjectMenuPanelProps {
   onOpenChange: (open: boolean) => void;
   onClose: () => void;
   anchorRect: () => DOMRect | null;
+  anchorBottom?: () => number | null;
 }
 
 export function ProjectMenuPanel({
@@ -41,6 +48,7 @@ export function ProjectMenuPanel({
   onOpenChange,
   onClose,
   anchorRect,
+  anchorBottom,
 }: ProjectMenuPanelProps) {
   const docState = useSpinthStore((s) => s.docState);
   const editable = useSpinthStore((s) => s.editable);
@@ -62,6 +70,8 @@ export function ProjectMenuPanel({
   const copyTimerRef = useRef<number | null>(null);
   const anchorRectRef = useRef(anchorRect);
   anchorRectRef.current = anchorRect;
+  const anchorBottomRef = useRef(anchorBottom);
+  anchorBottomRef.current = anchorBottom;
 
   // §9.2：docState 未 synced / 初始化失败时禁用；忙碌中同样禁用
   const ready = docState === 'synced';
@@ -74,7 +84,10 @@ export function ProjectMenuPanel({
     const update = (): void => {
       const rect = anchorRectRef.current();
       if (!rect) return;
-      setPanelStyle(computeDropdownStyle(rect, { align: 'left', maxWidth: 240 }));
+      const islandBottom = anchorBottomRef.current?.() ?? undefined;
+      setPanelStyle(
+        computeDropdownStyle(rect, { align: 'left', anchorBottom: islandBottom, maxWidth: 240 }),
+      );
     };
     update();
     window.addEventListener('resize', update);
@@ -218,8 +231,7 @@ export function ProjectMenuPanel({
     window.location.assign(docUrl(pendingImport.docId));
   };
 
-  const itemClass =
-    'flex min-h-[2.125rem] w-full items-center gap-2.5 rounded-lg px-2.5 text-md font-semibold text-ink transition-colors duration-100 hover:bg-surface-glass-hover disabled:cursor-not-allowed disabled:opacity-50';
+  const itemClass = MENU_LIST_ITEM_CLASS;
 
   return (
     <div className="relative">
@@ -236,10 +248,10 @@ export function ProjectMenuPanel({
           {...{ [UI_MODAL_ATTR]: '' }}
           onKeyDown={onKeyDown}
           onFocus={onFocus}
-          className="spinth-glass pop-fade-in z-30 rounded-xl border px-2 py-1.5"
+          className={`${MENU_LIST_PANEL_CLASS} z-30`}
           style={panelStyle ?? undefined}
         >
-          <div className="flex flex-col gap-0.5">
+          <div className={MENU_LIST_STACK_CLASS}>
             <button
               type="button"
               role="menuitem"
@@ -268,7 +280,7 @@ export function ProjectMenuPanel({
               )}
               {copyState === 'copied' ? '已复制链接' : '复制本文档链接'}
             </button>
-            <div className="my-1 h-px bg-edge" aria-hidden />
+            <div className={MENU_LIST_DIVIDER_CLASS} aria-hidden />
             <button
               type="button"
               role="menuitem"
@@ -311,7 +323,7 @@ export function ProjectMenuPanel({
               <Icon name="image-down" size={16} strokeWidth={2} />
               导出画布 PNG
             </button>
-            <div className="my-1 h-px bg-edge" aria-hidden />
+            <div className={MENU_LIST_DIVIDER_CLASS} aria-hidden />
             <button
               type="button"
               role="menuitem"
@@ -343,7 +355,7 @@ export function ProjectMenuPanel({
               <Icon name="download" size={16} strokeWidth={2} />
               导出 Mermaid…
             </button>
-            <div className="my-1 h-px bg-edge" aria-hidden />
+            <div className={MENU_LIST_DIVIDER_CLASS} aria-hidden />
             <button
               type="button"
               role="menuitemcheckbox"

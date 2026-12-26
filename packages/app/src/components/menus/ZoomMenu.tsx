@@ -2,6 +2,13 @@ import { useRef } from 'react';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { UI_MODAL_ATTR } from '../../a11y/uiModal';
 import { Icon } from '../Icon';
+import {
+  MENU_LIST_DIVIDER_CLASS,
+  MENU_LIST_ITEM_CLASS,
+  MENU_LIST_KBD_CLASS,
+  MENU_LIST_PANEL_CLASS,
+  MENU_LIST_STACK_CLASS,
+} from './menuStyles';
 
 export interface ZoomMenuProps {
   gridSnap: boolean;
@@ -42,47 +49,49 @@ export function ZoomMenu({
       {...{ [UI_MODAL_ATTR]: '' }}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className="spinth-glass pop-fade-in absolute bottom-full right-0 z-20 mb-2 w-48 rounded-xl border p-1.5 text-ink"
+      className={`${MENU_LIST_PANEL_CLASS} absolute bottom-full right-0 z-20 mb-2 w-48`}
     >
-      <MenuItem label="放大" shortcut="Cmd+=" onClick={onZoomIn} />
-      <MenuItem label="缩小" shortcut="Cmd+-" onClick={onZoomOut} />
-      <div className="my-1 h-px bg-edge" aria-hidden />
-      {[50, 100, 200].map((p) => (
-        <MenuItem key={p} label={`${p}%`} onClick={() => onSetPageScale(p / 100)} />
-      ))}
-      <MenuItem label="适应屏幕" shortcut="F" onClick={onZoomToFit} />
-      <div className="my-1 h-px bg-edge" aria-hidden />
-      <button
-        type="button"
-        role="menuitemcheckbox"
-        aria-checked={gridSnap}
-        data-roving-item=""
-        tabIndex={-1}
-        onClick={onToggleGridSnap}
-        className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
-      >
-        <Icon name="grid" size={15} />
-        <span className="flex-1">网格吸附</span>
-        <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
-          {gridSnap ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
-        </span>
-      </button>
-      <button
-        type="button"
-        role="menuitemcheckbox"
-        aria-checked={minimapOpen}
-        data-roving-item=""
-        tabIndex={-1}
-        onClick={onToggleMinimap}
-        className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
-      >
-        <Icon name="map" size={15} />
-        <span className="flex-1">小地图</span>
-        <kbd className="text-3xs font-bold text-ink-3">Shift+M</kbd>
-        <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
-          {minimapOpen ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
-        </span>
-      </button>
+      <div className={MENU_LIST_STACK_CLASS}>
+        <MenuItem label="放大" shortcut="Cmd+=" onClick={onZoomIn} />
+        <MenuItem label="缩小" shortcut="Cmd+-" onClick={onZoomOut} />
+        <div className={MENU_LIST_DIVIDER_CLASS} aria-hidden />
+        {[50, 100, 200].map((p) => (
+          <MenuItem key={p} label={`${p}%`} onClick={() => onSetPageScale(p / 100)} />
+        ))}
+        <MenuItem label="适应屏幕" shortcut="F" onClick={onZoomToFit} />
+        <div className={MENU_LIST_DIVIDER_CLASS} aria-hidden />
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={gridSnap}
+          data-roving-item=""
+          tabIndex={-1}
+          onClick={onToggleGridSnap}
+          className={MENU_LIST_ITEM_CLASS}
+        >
+          <Icon name="grid" size={15} />
+          <span className="flex-1">网格吸附</span>
+          <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
+            {gridSnap ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+          </span>
+        </button>
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={minimapOpen}
+          data-roving-item=""
+          tabIndex={-1}
+          onClick={onToggleMinimap}
+          className={MENU_LIST_ITEM_CLASS}
+        >
+          <Icon name="map" size={15} />
+          <span className="flex-1">小地图</span>
+          <kbd className={MENU_LIST_KBD_CLASS}>Shift+M</kbd>
+          <span aria-hidden className="flex h-4 w-4 items-center justify-center text-accent-ink">
+            {minimapOpen ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -103,10 +112,10 @@ function MenuItem({
       data-roving-item=""
       tabIndex={-1}
       onClick={onClick}
-      className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-surface-glass-hover"
+      className={MENU_LIST_ITEM_CLASS}
     >
       <span className="flex-1">{label}</span>
-      {shortcut && <kbd className="text-3xs font-bold text-ink-3">{shortcut}</kbd>}
+      {shortcut && <kbd className={MENU_LIST_KBD_CLASS}>{shortcut}</kbd>}
     </button>
   );
 }

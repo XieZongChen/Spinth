@@ -42,4 +42,11 @@ describe('computeDropdownStyle 宽度约束', () => {
     expect(style.width).toBe('184px');
     expect(style.left).toBe(8);
   });
+
+  it('垂直净间距固定为 8px，且优先以父悬浮岛底边 anchorBottom 为锚点', () => {
+    expect(computeDropdownStyle(rect(30, 90, 48), { align: 'left' }).top).toBe(56);
+    expect(computeDropdownStyle(rect(30, 90, 48), { align: 'left', anchorBottom: 55 }).top).toBe(
+      63,
+    );
+  });
 });

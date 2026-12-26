@@ -8,9 +8,11 @@
 const MENU_W_EST = 216;
 /** 估算：菜单项最小高（min-h-[2.125rem]） */
 const ITEM_H_EST = 34;
+/** 估算：列表相邻节点间距（gap-0.5） */
+const ITEM_GAP_EST = 2;
 /** 估算：分隔线占高（my-1 + 1px） */
 const DIVIDER_H_EST = 9;
-/** 估算：上下内边距 py-1.5 共 12 + 上下边框各 1 */
+/** 估算：上下内边距 p-1.5 共 12 + 上下边框各 1 */
 const CHROME_Y_EST = 12 + 2;
 /** 面板与视口的留白 */
 const EDGE_PAD = 8;
@@ -47,13 +49,18 @@ export function placeMenu(g: IMenuGeometry): IMenuPlacement {
 }
 
 /** 未测量时的估算（根字号 16px 下逐像素等于实测）：
- *  宽 216；高 = Σ菜单项 34 + Σ分隔 9 + 内边距 12 + 边框 2 */
+ *  宽 216；高 = Σ菜单项 34 + Σ分隔 9 + Σ相邻行距 2 + 内边距 12 + 边框 2 */
 export function estimateMenuSize(
   itemCount: number,
   dividerCount: number,
 ): { width: number; height: number } {
+  const gapCount = Math.max(0, itemCount + dividerCount - 1);
   return {
     width: MENU_W_EST,
-    height: itemCount * ITEM_H_EST + dividerCount * DIVIDER_H_EST + CHROME_Y_EST,
+    height:
+      itemCount * ITEM_H_EST +
+      dividerCount * DIVIDER_H_EST +
+      gapCount * ITEM_GAP_EST +
+      CHROME_Y_EST,
   };
 }

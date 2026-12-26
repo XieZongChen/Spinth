@@ -42,7 +42,15 @@ test.describe('Z1 720×450（页面缩放 200% 代理，WCAG 1.4.4）', () => {
     }
     await boxWithin(page.locator('[data-spinth-island="top-left"]'), ZOOM_200, 0);
     await boxWithin(page.locator('[data-spinth-island="top-right"]'), ZOOM_200, 0);
-    await boxWithin(page.locator('[data-spinth-toolbar]'), ZOOM_200, 0);
+    const toolbar = page.locator('[data-spinth-toolbar]');
+    await boxWithin(toolbar, ZOOM_200, 0);
+    const toolbarOverflow = await toolbar.evaluate((el) => ({
+      overflowY: getComputedStyle(el).overflowY,
+      scrollH: el.scrollHeight,
+      clientH: el.clientHeight,
+    }));
+    expect(toolbarOverflow.overflowY).toBe('hidden');
+    expect(toolbarOverflow.scrollH).toBeLessThanOrEqual(toolbarOverflow.clientH + 1);
     await boxWithin(page.locator('[data-spinth-history]'), ZOOM_200, 0);
     await boxWithin(page.locator('[data-spinth-zoom]'), ZOOM_200, 0);
     await noDocHScroll(page);

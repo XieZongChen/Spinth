@@ -4,6 +4,12 @@ import type { SpinthUiState } from '../../store/spinthStore';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { Icon, type IconName } from '../Icon';
 import { estimateMenuSize, placeMenu } from './menuPlacement';
+import {
+  MENU_LIST_DIVIDER_CLASS,
+  MENU_LIST_KBD_CLASS,
+  MENU_LIST_PANEL_CLASS,
+  MENU_LIST_STACK_CLASS,
+} from './menuStyles';
 
 /** 右键菜单（docs/05-ui-and-platform/ui-layer.md）：contextMenuOptions$ 驱动，翻转 + 四面夹取防溢出。
  *  定位跟随实测尺寸（docs/05-ui-and-platform/typography-and-a11y.md）：面板宽与行高是 rem，随根字号
@@ -334,56 +340,54 @@ export function ContextMenuPanel({
       style={style}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
-      className="spinth-glass pop-fade-in max-h-[calc(100dvh-16px)] w-[13.5rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border py-1.5"
+      className={`${MENU_LIST_PANEL_CLASS} max-h-[calc(100dvh-16px)] w-[13.5rem] max-w-[calc(100vw-1rem)] overflow-y-auto`}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      {items.map((item, i) =>
-        item === 'divider' ? (
-          <div key={i} role="separator" className="my-1 h-px bg-edge" aria-hidden />
-        ) : (
-          <button
-            key={i}
-            type="button"
-            data-roving-item=""
-            tabIndex={-1}
-            role={item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
-            aria-checked={item.checked}
-            disabled={item.disabled}
-            onClick={() => {
-              const result = item.action();
-              if (result instanceof Promise) void result.finally(close);
-              else close();
-            }}
-            className={`group flex min-h-[2.125rem] w-full items-center gap-2.5 px-2.5 text-md font-semibold transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
-              item.danger
-                ? 'text-danger-ink hover:bg-danger-soft'
-                : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
-            }`}
-          >
-            <span
-              className={`flex h-5 w-5 items-center justify-center ${
-                item.danger ? 'text-danger-ink' : 'text-ink-3 group-hover:text-ink-2'
+      <div className={MENU_LIST_STACK_CLASS}>
+        {items.map((item, i) =>
+          item === 'divider' ? (
+            <div key={i} role="separator" className={MENU_LIST_DIVIDER_CLASS} aria-hidden />
+          ) : (
+            <button
+              key={i}
+              type="button"
+              data-roving-item=""
+              tabIndex={-1}
+              role={item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+              aria-checked={item.checked}
+              disabled={item.disabled}
+              onClick={() => {
+                const result = item.action();
+                if (result instanceof Promise) void result.finally(close);
+                else close();
+              }}
+              className={`group flex min-h-[2.125rem] w-full items-center gap-2 rounded-lg px-2.5 text-md font-semibold transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
+                item.danger
+                  ? 'text-danger-ink hover:bg-danger-soft'
+                  : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
               }`}
             >
-              {item.icon && <Icon name={item.icon} size={15} strokeWidth={1.9} />}
-            </span>
-            <span className="flex-1 text-left">{item.label}</span>
-            {item.hint && (
-              <kbd className="rounded-md bg-surface-hover px-1.5 py-0.5 font-ui text-3xs font-bold text-ink-3 tabular-nums">
-                {item.hint}
-              </kbd>
-            )}
-            {item.checked !== undefined && (
               <span
-                aria-hidden
-                className="flex h-4 w-4 items-center justify-center text-accent-ink"
+                className={`flex h-5 w-5 items-center justify-center ${
+                  item.danger ? 'text-danger-ink' : 'text-ink-3 group-hover:text-ink-2'
+                }`}
               >
-                {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+                {item.icon && <Icon name={item.icon} size={15} strokeWidth={1.9} />}
               </span>
-            )}
-          </button>
-        ),
-      )}
+              <span className="flex-1 text-left">{item.label}</span>
+              {item.hint && <kbd className={MENU_LIST_KBD_CLASS}>{item.hint}</kbd>}
+              {item.checked !== undefined && (
+                <span
+                  aria-hidden
+                  className="flex h-4 w-4 items-center justify-center text-accent-ink"
+                >
+                  {item.checked ? <Icon name="check" size={14} strokeWidth={2.4} /> : null}
+                </span>
+              )}
+            </button>
+          ),
+        )}
+      </div>
     </div>
   );
 }

@@ -147,7 +147,7 @@ test('T3 200% 右键菜单：尺寸翻转夹取、行不重叠、行高 68、过
   const SHORT = { width: VP.width, height: 300 };
   await page.setViewportSize(SHORT);
   await twoFrames(page);
-  await page.mouse.click(1300, 120, { button: 'right' }); // 顶栏 88px 之下、坞与缩放胶囊之外
+  await page.mouse.click(1300, 150, { button: 'right' }); // 200% 根字号下顶栏（~122px）之下、缩放岛（~178px）之上
   await expect(menu).toBeVisible();
   await boxWithin(menu, SHORT, 8);
   const m = await menu.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
@@ -204,7 +204,7 @@ test('T5 200% 键盘打开：Shift+F10 不滚屏、焦点在菜单、Esc 归还 
   await expect(stage).toBeFocused();
 });
 
-test('T6 200% 元素菜单：11 项菜单 432×808、行不重叠、在视口内', async ({ page }) => {
+test('T6 200% 元素菜单：11 项菜单 432×856、行不重叠、在视口内', async ({ page }) => {
   await openBoard(page, `e2e-ts6-${Date.now()}`);
   await setRootFontSize(page, 32);
   // 选中态 → Shift+F10 开元素菜单（最长菜单：11 项 + 2 分隔；含复制/剪切/创建副本/
@@ -220,8 +220,8 @@ test('T6 200% 元素菜单：11 项菜单 432×808、行不重叠、在视口内
   await expect(items).toHaveCount(11);
   const box = await boxWithin(menu, VP, 8);
   expect(box.width, `元素菜单宽应为 13.5rem=432（实际 ${box.width}）`).toBeCloseTo(432, 0);
-  // 11×68（min-h 2.125rem）+ 2×17（my-1 + 1px）+ 24（py-1.5）+ 2（边框）
-  expect(box.height, `元素菜单高应为 808（实际 ${box.height}）`).toBeCloseTo(808, 0);
+  // 11×68（min-h 2.125rem）+ 2×17（my-1 + 1px）+ 12×4（gap-0.5）+ 24（p-1.5）+ 2（边框）
+  expect(box.height, `元素菜单高应为 856（实际 ${box.height}）`).toBeCloseTo(856, 0);
   await assertRowsDisjoint(items);
   const rowH = await items.first().evaluate((el) => el.getBoundingClientRect().height);
   expect(rowH, `行高应为 68（实际 ${rowH}）`).toBeCloseTo(68, 0);

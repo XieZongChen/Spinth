@@ -56,9 +56,9 @@ describe('placeMenu（右键菜单翻转 + 四面夹取）', () => {
 });
 
 describe('estimateMenuSize（首帧估算）', () => {
-  it('估算公式：宽 216，高 = 项×34 + 分隔×9 + 14', () => {
-    // 两组值同时等于根字号 16px 下的实测面板盒（画布菜单 216×159、元素菜单 216×236）
-    expect(estimateMenuSize(4, 1)).toEqual({ width: 216, height: 159 });
-    expect(estimateMenuSize(6, 2)).toEqual({ width: 216, height: 236 });
+  it('估算公式：宽 216，高 = 项×34 + 分隔×9 + 间距×2 + 14', () => {
+    // 两组值同时等于根字号 16px 下的实测面板盒（画布菜单 216×167、元素菜单 216×250）
+    expect(estimateMenuSize(4, 1)).toEqual({ width: 216, height: 167 });
+    expect(estimateMenuSize(6, 2)).toEqual({ width: 216, height: 250 });
   });
 });

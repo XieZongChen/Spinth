@@ -62,6 +62,12 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
               onOpenChange={onOpenChange}
               onClose={close}
               anchorRect={() => buttonRef.current?.getBoundingClientRect() ?? null}
+              anchorBottom={() =>
+                buttonRef.current?.closest('[data-spinth-island]')?.getBoundingClientRect()
+                  .bottom ??
+                buttonRef.current?.getBoundingClientRect().bottom ??
+                null
+              }
             />
           </Suspense>
         </OverlayErrorBoundary>

@@ -165,7 +165,7 @@ export function PopoverControl({
           data-actionbar-item=""
           tabIndex={-1}
           onClick={() => onOpenChange(!open)}
-          className={`flex h-7 items-center gap-0.5 rounded-md px-1 transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+          className={`flex h-7 items-center gap-0.5 rounded-lg px-1.5 transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
             open
               ? 'bg-accent-soft text-accent-ink'
               : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -203,8 +203,8 @@ export function PopoverControl({
             onKeyDown(e);
           }}
           onFocus={onFocus}
-          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] rounded-xl border px-2 py-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
-            panelPos.placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] overflow-x-hidden rounded-xl border p-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
+            panelPos.placement === 'top' ? 'bottom-full mb-[13px]' : 'top-full mt-[13px]'
           } ${
             item.allowCustomColor
               ? 'flex flex-col gap-1.5'
@@ -236,7 +236,7 @@ export function PopoverControl({
                       if (opt.action === true) onOpenChange(false);
                       else closeAndRefocus();
                     }}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-lg px-1.5 whitespace-nowrap transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 ${
                       active
                         ? 'bg-accent-soft text-accent-ink'
                         : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'

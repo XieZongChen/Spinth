@@ -171,6 +171,7 @@ export function Toolbar() {
         <Suspense fallback={null}>
           <ToolFlyout
             anchorRect={() => anchorEl?.getBoundingClientRect() ?? null}
+            dockTop={() => dockRef.current?.getBoundingClientRect().top ?? null}
             groups={
               def.buildSubMenuGroups?.() ??
               (def.subMenuGroups ?? []).map((g) => ({

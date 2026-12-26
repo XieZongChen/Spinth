@@ -62,7 +62,7 @@ export function StoragePanel(props: StoragePanelProps) {
       tabIndex={-1}
       data-spinth-storage-panel=""
       {...{ [UI_MODAL_ATTR]: '' }}
-      className="spinth-glass pop-fade-in z-30 rounded-xl border px-3 py-2.5 text-left outline-none"
+      className="spinth-glass pop-fade-in z-30 rounded-xl border p-3 text-left outline-none"
       style={props.style ?? undefined}
     >
       <div className="flex items-center justify-between gap-2">

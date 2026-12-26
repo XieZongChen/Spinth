@@ -29,9 +29,18 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
   useLayoutEffect(() => {
     if (!open) return;
     const update = (): void => {
-      const rect = buttonRef.current?.getBoundingClientRect();
+      const btn = buttonRef.current;
+      const rect = btn?.getBoundingClientRect();
       if (!rect) return;
-      setPanelStyle(computeDropdownStyle(rect, { align: 'right', maxHeightPad: 84 }));
+      const islandBottom =
+        btn?.closest('[data-spinth-island]')?.getBoundingClientRect().bottom ?? rect.bottom;
+      setPanelStyle(
+        computeDropdownStyle(rect, {
+          align: 'right',
+          anchorBottom: islandBottom,
+          maxHeightPad: 84,
+        }),
+      );
     };
     update();
     window.addEventListener('resize', update);

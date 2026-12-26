@@ -393,14 +393,14 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     fire(trigger('填充'), 'click');
     const panel = host.querySelector('[data-spinth-popover-panel]')!;
     expect(panel.className).toContain('bottom-full');
-    expect(panel.className).toContain('mb-2');
+    expect(panel.className).toContain('mb-[13px]');
 
     rect = { left: 300, top: 200, right: 360, bottom: 232, width: 60, height: 32 } as DOMRect;
     act(() => {
       window.dispatchEvent(new Event('resize'));
     });
     expect(panel.className).toContain('top-full');
-    expect(panel.className).toContain('mt-2');
+    expect(panel.className).toContain('mt-[13px]');
     restore();
   });
 

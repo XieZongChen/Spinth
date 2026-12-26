@@ -76,7 +76,7 @@ function ToggleControl({
         data-actionbar-item=""
         tabIndex={-1}
         onClick={() => onToggle(item.id, !active)}
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 ${
+        className={`flex h-7 w-7 items-center justify-center rounded-lg transition duration-100 active:scale-95 ${
           active
             ? 'bg-accent-soft text-accent-ink'
             : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -144,8 +144,8 @@ function ActionControl({
         }}
         className={
           lockedPill
-            ? 'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95'
-            : `flex h-7 w-7 items-center justify-center rounded-md transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+            ? 'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95'
+            : `flex h-7 w-7 items-center justify-center rounded-lg transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
                 copied
                   ? 'bg-accent-soft text-accent-ink'
                   : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -194,10 +194,10 @@ function renderSchema(
   schema.items.forEach((item, index) => {
     const prev = schema.items[index - 1];
     if (prev?.group && item.group && prev.group !== item.group) {
-      out.push(<span key={`sep-${item.id}`} className="mx-0.5 h-4 w-px bg-edge" aria-hidden />);
+      out.push(<span key={`sep-${item.id}`} className="mx-1 h-4 w-px bg-edge" aria-hidden />);
     }
     out.push(
-      <div key={item.id} className="flex items-center gap-1">
+      <div key={item.id} className="flex items-center">
         {item.kind === 'popover' && (
           <PopoverControl
             item={item}
@@ -373,7 +373,7 @@ export function ActionBar() {
       data-spinth-action-bar=""
       role="toolbar"
       aria-label="元素操作栏"
-      className="spinth-glass-host pop-fade-in pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border px-2 py-1"
+      className="spinth-glass-host pop-fade-in pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border p-1"
       style={{ left, top }}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
@@ -400,7 +400,7 @@ export function ActionBar() {
       {renderSchema(schema, openPopoverId, setOpenPopoverId, placement, copiedStyle, onCopyStyle)}
       {!schema.lockedOnly && richFormatState && (
         <>
-          <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
+          <span className="mx-1 h-4 w-px bg-edge" aria-hidden />
           <OverlayErrorBoundary name="富文本格式条">
             <Suspense fallback={null}>
               <ActionBarRichControls state={richFormatState} />
@@ -409,7 +409,7 @@ export function ActionBar() {
         </>
       )}
       {!schema.lockedOnly && (schema.items.length > 0 || richFormatState !== null) && (
-        <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
+        <span className="mx-1 h-4 w-px bg-edge" aria-hidden />
       )}
       {!schema.lockedOnly && (
         <>
@@ -420,7 +420,7 @@ export function ActionBar() {
               data-actionbar-item=""
               tabIndex={-1}
               onClick={() => spinthCommands.exportPNG('selection')}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-2 transition duration-100 hover:bg-surface-glass-hover hover:text-ink active:scale-95"
             >
               <Icon name="image-down" size={15} strokeWidth={2} />
             </button>
@@ -432,7 +432,7 @@ export function ActionBar() {
               data-actionbar-item=""
               tabIndex={-1}
               onClick={() => spinthCommands.removeSelected()}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 transition duration-100 hover:bg-danger-soft hover:text-danger-ink active:scale-95"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-2 transition duration-100 hover:bg-danger-soft hover:text-danger-ink active:scale-95"
             >
               <Icon name="trash" size={15} strokeWidth={2} />
             </button>

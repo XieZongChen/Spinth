@@ -1,11 +1,17 @@
 import type { CSSProperties } from 'react';
+import { FLYOUT_GAP } from './menuStyles';
 
-/** 顶栏下拉定位：按钮下方、视口内钳制；maxHeightPad 给底部留白/虚拟键盘 */
+/** 顶栏下拉定位：以父悬浮岛外框底边（缺省按钮底边）下移 FLYOUT_GAP、视口内 8px 钳制；maxHeightPad 给底部留白/虚拟键盘 */
 export function computeDropdownStyle(
   rect: DOMRect,
-  opts: { align: 'left' | 'right'; maxHeightPad?: number; maxWidth?: number },
+  opts: {
+    align: 'left' | 'right';
+    anchorBottom?: number;
+    maxHeightPad?: number;
+    maxWidth?: number;
+  },
 ): CSSProperties {
-  const top = rect.bottom + 6;
+  const top = (opts.anchorBottom ?? rect.bottom) + FLYOUT_GAP;
   const vw = window.innerWidth;
   const width = Math.min(opts.maxWidth ?? 320, vw - 16);
   const style: CSSProperties = {

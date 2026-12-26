@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { Icon, type IconName } from '../Icon';
 import { Tooltip } from '../feedback/Tooltip';
+import { FLYOUT_GAP } from '../menus/menuStyles';
 import type { IActionBarOption } from '@spinth/core';
 
 /**
@@ -39,10 +40,13 @@ export interface IToolFlyoutGroup {
 export function ToolFlyout({
   groups,
   anchorRect,
+  dockTop,
 }: {
   groups: IToolFlyoutGroup[];
   /** 锚点（激活工具按钮）矩形——惰性求值：place 时才读（滚动中实时） */
   anchorRect: () => DOMRect | null;
+  /** 宿主工具坞外框顶边——惰性求值，确保面板与工具坞外框保持 FLYOUT_GAP 净距 */
+  dockTop?: () => number | null;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -73,7 +77,8 @@ export function ToolFlyout({
       const h = el.offsetHeight;
       const cx = rect.left + rect.width / 2;
       const left = Math.min(Math.max(8, cx - w / 2), Math.max(8, window.innerWidth - w - 8));
-      const top = Math.max(8, rect.top - h - 8);
+      const baseTop = dockTop?.() ?? rect.top;
+      const top = Math.max(8, baseTop - h - FLYOUT_GAP);
       setPos((prev) => (prev && prev.left === left && prev.top === top ? prev : { left, top }));
     };
     place();
@@ -98,7 +103,7 @@ export function ToolFlyout({
       vv?.removeEventListener('resize', invalidate);
       vv?.removeEventListener('scroll', invalidate);
     };
-  }, [anchorRect, groups]);
+  }, [anchorRect, dockTop, groups]);
   const twoRow = groups.length === 1 && (groups[0]?.options.length ?? 0) > 8;
   return createPortal(
     <div
@@ -117,14 +122,14 @@ export function ToolFlyout({
           ? `repeat(${Math.ceil((groups[0]?.options.length ?? 0) / 2)}, max-content)`
           : undefined,
       }}
-      className={`spinth-glass flyout-in z-20 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border p-1.5 ${
+      className={`spinth-glass flyout-in z-20 max-w-[calc(100vw-16px)] overflow-x-hidden gap-1 rounded-xl border p-1.5 ${
         twoRow ? 'grid justify-center' : 'flex flex-wrap items-center justify-center'
       }`}
     >
       {groups.map((grp, gi) => (
         <Fragment key={gi}>
-          {gi > 0 && <div className="mx-0.5 h-5 w-px bg-edge" aria-hidden />}
-          <div className={twoRow ? 'contents' : 'flex items-center gap-0.5'}>
+          {gi > 0 && <div className="mx-1 h-4 w-px bg-edge" aria-hidden />}
+          <div className={twoRow ? 'contents' : 'flex items-center gap-1'}>
             {grp.options.map((o) => {
               const checked = o.id === grp.current;
               // 选中态按选项型分流（PopoverControl 先例）：icon/text 点亮工具主题色背景；
