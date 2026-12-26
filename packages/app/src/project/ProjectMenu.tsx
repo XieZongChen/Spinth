@@ -55,7 +55,7 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
         </button>
       </Tooltip>
       {everOpened && (
-        <OverlayErrorBoundary name="项目菜单" resetKey={open}>
+        <OverlayErrorBoundary name="项目菜单" resetKey={open} onError={close}>
           <Suspense fallback={null}>
             <ProjectMenuPanel
               open={open}

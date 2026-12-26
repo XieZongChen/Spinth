@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
 import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
 import { lazyRetry } from '../lazyUi';
@@ -16,7 +17,7 @@ export function ContextMenu() {
   const selectedCount = useSpinthStore((s) => s.selectedCount);
   if (!options.show) return null;
   return (
-    <OverlayErrorBoundary name="右键菜单">
+    <OverlayErrorBoundary name="右键菜单" onError={() => spinthCommands.closeContextMenu()}>
       <Suspense fallback={null}>
         <Panel
           options={options}

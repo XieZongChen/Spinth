@@ -19,7 +19,13 @@ interface IErrorBoundaryState {
 }
 
 export class ErrorBoundary extends Component<
-  { children: ReactNode; variant?: 'page' | 'overlay'; name?: string; resetKey?: unknown },
+  {
+    children: ReactNode;
+    variant?: 'page' | 'overlay';
+    name?: string;
+    resetKey?: unknown;
+    onError?: () => void;
+  },
   IErrorBoundaryState
 > {
   override state: IErrorBoundaryState = { error: null };
@@ -43,6 +49,7 @@ export class ErrorBoundary extends Component<
       overlayErrorEpoch += 1;
       console.warn('[spinth] overlay error', this.props.name ?? '', error);
       announce(this.props.name ? `${this.props.name}加载失败` : '浮层加载失败');
+      this.props.onError?.();
       return;
     }
     console.error('[spinth] 渲染异常（ErrorBoundary 捕获）', error, info.componentStack);

@@ -140,7 +140,7 @@ export function ZoomControl() {
       </Tooltip>
 
       {menuOpen && (
-        <OverlayErrorBoundary name="缩放菜单">
+        <OverlayErrorBoundary name="缩放菜单" onError={() => closeMenu(false)}>
           <Suspense fallback={null}>
             <ZoomMenu
               gridSnap={gridSnap}
@@ -157,7 +157,7 @@ export function ZoomControl() {
       )}
 
       {minimapOpen && (
-        <OverlayErrorBoundary name="小地图">
+        <OverlayErrorBoundary name="小地图" onError={() => setMinimapOpen(false)}>
           <Suspense fallback={null}>
             <Minimap shifted={menuOpen} onClose={() => setMinimapOpen(false)} />
           </Suspense>
@@ -165,7 +165,7 @@ export function ZoomControl() {
       )}
 
       {helpOpen && (
-        <OverlayErrorBoundary name="快捷键速查">
+        <OverlayErrorBoundary name="快捷键速查" onError={closeHelp}>
           <Suspense fallback={null}>
             <ShortcutHelpModal onClose={closeHelp} />
           </Suspense>

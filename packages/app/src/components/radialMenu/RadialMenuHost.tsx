@@ -32,7 +32,7 @@ export function RadialMenuHost() {
 
   if (!session) return null;
   return (
-    <OverlayErrorBoundary name="组件轮盘">
+    <OverlayErrorBoundary name="组件轮盘" onError={close}>
       <Suspense fallback={null}>
         <LazyRadialMenu
           openX={session.x}

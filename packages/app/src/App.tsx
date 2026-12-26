@@ -296,7 +296,7 @@ export function App() {
         </OverlayErrorBoundary>
       )}
       {boardsOpen && (
-        <OverlayErrorBoundary name="我的画布">
+        <OverlayErrorBoundary name="我的画布" onError={() => closeBoards(true)}>
           <Suspense fallback={null}>
             <BoardsDrawer
               open

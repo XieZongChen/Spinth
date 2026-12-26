@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, Suspense, type ReactNode } from 'react';
+import { act, Suspense, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { subscribeAnnouncements } from '../a11y/announcement';
@@ -125,6 +125,63 @@ describe('OverlayErrorBoundary 局部浮层异常隔离与自愈', () => {
 
     expect(host.querySelector('[data-testid="host-island"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="host-control"]')?.textContent).toBe('工具钮');
+    expect(warn).toHaveBeenCalledTimes(1);
+    err.mockRestore();
+  });
+
+  it('单向打开面板加载失败时经 onError 复位 open，重连后单击即可自愈重开', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let offline = true;
+    const RetryableModal = lazyRetry(() => {
+      if (offline) return Promise.reject(new Error('ChunkLoadError: offline'));
+      return Promise.resolve({ default: HealthyOverlay });
+    });
+
+    function OneWayHost() {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="open-btn"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            打开
+          </button>
+          {open && (
+            <OverlayErrorBoundary name="单向弹窗" onError={() => setOpen(false)}>
+              <Suspense fallback={null}>
+                <RetryableModal text="重连打开成功" />
+              </Suspense>
+            </OverlayErrorBoundary>
+          )}
+        </div>
+      );
+    }
+
+    act(() => {
+      root.render(<OneWayHost />);
+    });
+
+    const btn = host.querySelector<HTMLButtonElement>('[data-testid="open-btn"]');
+    expect(btn?.getAttribute('aria-expanded')).toBe('false');
+
+    // 离线首次点击：加载失败后 onError 自动把 open 置回 false
+    await act(async () => {
+      btn?.click();
+    });
+    expect(host.querySelector('[data-testid="healthy-overlay"]')).toBeNull();
+    expect(btn?.getAttribute('aria-expanded')).toBe('false');
+
+    // 恢复网络后再次单击同一个 setOpen(true) 按钮，一次即可成功打开
+    offline = false;
+    await act(async () => {
+      btn?.click();
+    });
+    expect(btn?.getAttribute('aria-expanded')).toBe('true');
+    expect(host.querySelector('[data-testid="healthy-overlay"]')?.textContent).toBe('重连打开成功');
     expect(warn).toHaveBeenCalledTimes(1);
     err.mockRestore();
   });

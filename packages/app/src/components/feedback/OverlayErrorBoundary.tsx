@@ -5,14 +5,16 @@ import { ErrorBoundary } from './ErrorBoundary';
 export function OverlayErrorBoundary({
   name,
   resetKey,
+  onError,
   children,
 }: {
   name?: string;
   resetKey?: unknown;
+  onError?: () => void;
   children: ReactNode;
 }) {
   return (
-    <ErrorBoundary variant="overlay" name={name} resetKey={resetKey}>
+    <ErrorBoundary variant="overlay" name={name} resetKey={resetKey} onError={onError}>
       {children}
     </ErrorBoundary>
   );

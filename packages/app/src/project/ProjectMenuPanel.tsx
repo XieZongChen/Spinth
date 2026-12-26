@@ -431,14 +431,14 @@ export function ProjectMenuPanel({
         }}
       />
       {mermaidModal === 'import' && (
-        <OverlayErrorBoundary name="Mermaid 导入">
+        <OverlayErrorBoundary name="Mermaid 导入" onError={() => setMermaidModal(null)}>
           <Suspense fallback={null}>
             <MermaidImportModal open onClose={() => setMermaidModal(null)} />
           </Suspense>
         </OverlayErrorBoundary>
       )}
       {mermaidModal === 'export' && (
-        <OverlayErrorBoundary name="Mermaid 导出">
+        <OverlayErrorBoundary name="Mermaid 导出" onError={() => setMermaidModal(null)}>
           <Suspense fallback={null}>
             <MermaidExportModal open onClose={() => setMermaidModal(null)} />
           </Suspense>

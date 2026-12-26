@@ -125,7 +125,7 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
       {/* 先定位后挂载：面板首帧若为 static 会挤歪按钮位置（useLayoutEffect 量到负坐标）；
           panelStyle 就绪后挂载即 fixed，重开时旧样式亦是 fixed 不影响测量 */}
       {open && panelStyle !== null && (
-        <OverlayErrorBoundary name="存储面板">
+        <OverlayErrorBoundary name="存储面板" onError={closePanel}>
           <Suspense fallback={null}>
             <StoragePanel
               status={storageStatus}

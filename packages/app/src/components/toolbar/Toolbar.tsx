@@ -274,7 +274,7 @@ export function Toolbar() {
       )}
 
       {libraryOpen && (
-        <OverlayErrorBoundary name="图表库">
+        <OverlayErrorBoundary name="图表库" onError={() => setLibraryOpen(false)}>
           <Suspense fallback={null}>
             <DiagramLibraryPanel
               open
