@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundary';
 import { Tooltip } from '../components/feedback/Tooltip';
 import { useSpinthStore } from '../store/spinthStore';
 
@@ -53,14 +54,16 @@ export function ProjectMenu({ open, onOpenChange }: ProjectMenuProps) {
         </button>
       </Tooltip>
       {everOpened && (
-        <Suspense fallback={null}>
-          <ProjectMenuPanel
-            open={open}
-            onOpenChange={onOpenChange}
-            onClose={close}
-            anchorRect={() => buttonRef.current?.getBoundingClientRect() ?? null}
-          />
-        </Suspense>
+        <OverlayErrorBoundary name="项目菜单">
+          <Suspense fallback={null}>
+            <ProjectMenuPanel
+              open={open}
+              onOpenChange={onOpenChange}
+              onClose={close}
+              anchorRect={() => buttonRef.current?.getBoundingClientRect() ?? null}
+            />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
     </>
   );

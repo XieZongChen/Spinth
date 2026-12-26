@@ -5,6 +5,7 @@ import { isHostUiModalOpen } from '../../a11y/uiModal';
 import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
 import { Icon } from '../Icon';
+import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
 import { Tooltip } from '../feedback/Tooltip';
 
 const ZoomMenu = lazy(() => import('./ZoomMenu').then((m) => ({ default: m.ZoomMenu })));
@@ -161,9 +162,11 @@ export function ZoomControl() {
       )}
 
       {helpOpen && (
-        <Suspense fallback={null}>
-          <ShortcutHelpModal onClose={closeHelp} />
-        </Suspense>
+        <OverlayErrorBoundary name="快捷键速查">
+          <Suspense fallback={null}>
+            <ShortcutHelpModal onClose={closeHelp} />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
     </div>
   );

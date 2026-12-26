@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { spinthCommands } from '../store/commands';
+import { OverlayErrorBoundary } from '../components/feedback/OverlayErrorBoundary';
 import { Tooltip } from '../components/feedback/Tooltip';
 import { useDismissible } from '../a11y/useDismissible';
 import { useSpinthStore } from '../store/spinthStore';
@@ -131,21 +132,23 @@ export function StorageStatusButton({ onOpenProjectMenu }: { onOpenProjectMenu: 
       {/* 先定位后挂载：面板首帧若为 static 会挤歪按钮位置（useLayoutEffect 量到负坐标）；
           panelStyle 就绪后挂载即 fixed，重开时旧样式亦是 fixed 不影响测量 */}
       {open && panelStyle !== null && (
-        <Suspense fallback={null}>
-          <StoragePanel
-            status={storageStatus}
-            persistState={persistState}
-            onRetryPersist={() => spinthCommands.retryPersist()}
-            onRequestPersist={() => spinthCommands.requestStoragePersist()}
-            onOpenProjectMenu={() => {
-              setOpen(false);
-              onOpenProjectMenu();
-            }}
-            onClose={closePanel}
-            panelRef={attachPanel}
-            style={panelStyle}
-          />
-        </Suspense>
+        <OverlayErrorBoundary name="存储面板">
+          <Suspense fallback={null}>
+            <StoragePanel
+              status={storageStatus}
+              persistState={persistState}
+              onRetryPersist={() => spinthCommands.retryPersist()}
+              onRequestPersist={() => spinthCommands.requestStoragePersist()}
+              onOpenProjectMenu={() => {
+                setOpen(false);
+                onOpenProjectMenu();
+              }}
+              onClose={closePanel}
+              panelRef={attachPanel}
+              style={panelStyle}
+            />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
     </div>
   );

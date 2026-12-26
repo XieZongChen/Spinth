@@ -5,6 +5,7 @@ import { useRovingFocus } from '../../a11y/useRovingFocus';
 import { spinthCommands } from '../../store/commands';
 import { useSpinthStore } from '../../store/spinthStore';
 import { Icon, type IconName } from '../Icon';
+import { OverlayErrorBoundary } from '../feedback/OverlayErrorBoundary';
 const ToolFlyout = lazy(() => import('./ToolFlyout').then((m) => ({ default: m.ToolFlyout })));
 import { Tooltip } from '../feedback/Tooltip';
 import {
@@ -269,15 +270,17 @@ export function Toolbar() {
       )}
 
       {libraryOpen && (
-        <Suspense fallback={null}>
-          <DiagramLibraryPanel
-            open
-            onClose={() => {
-              setLibraryOpen(false);
-              libraryBtnRef.current?.focus();
-            }}
-          />
-        </Suspense>
+        <OverlayErrorBoundary name="图表库">
+          <Suspense fallback={null}>
+            <DiagramLibraryPanel
+              open
+              onClose={() => {
+                setLibraryOpen(false);
+                libraryBtnRef.current?.focus();
+              }}
+            />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
     </>
   );

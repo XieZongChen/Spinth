@@ -1,17 +1,20 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { announce } from '../../a11y/announcement';
 import { ErrorState } from './ErrorState';
 
 /**
  * 渲染期异常兜底，避免运行期异常导致白屏无提示。
  * class 组件是 React 唯一的 error boundary 形态（官方口径）。
- * 呈现收敛到共享 ErrorState；摘要只展示 message（不含堆栈
- * ——终端用户无益）；重试 = 整页重载。
+ * variant='overlay' 用于外围懒加载浮层局部隔离，仅安全收起故障浮层并播报提示，不卸载画布。
  */
 interface IErrorBoundaryState {
   error: Error | null;
 }
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, IErrorBoundaryState> {
+export class ErrorBoundary extends Component<
+  { children: ReactNode; variant?: 'page' | 'overlay'; name?: string },
+  IErrorBoundaryState
+> {
   override state: IErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): IErrorBoundaryState {
@@ -19,11 +22,17 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, IErrorBoun
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
+    if (this.props.variant === 'overlay') {
+      console.warn('[spinth] overlay error', this.props.name ?? '', error);
+      announce(this.props.name ? `${this.props.name}加载失败` : '浮层加载失败');
+      return;
+    }
     console.error('[spinth] 渲染异常（ErrorBoundary 捕获）', error, info.componentStack);
   }
 
   override render(): ReactNode {
     if (this.state.error) {
+      if (this.props.variant === 'overlay') return null;
       return (
         <div className="h-dvh w-full bg-canvas">
           <ErrorState

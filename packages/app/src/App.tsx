@@ -15,6 +15,7 @@ import { Icon } from './components/Icon';
 import { Toolbar } from './components/toolbar/Toolbar';
 import { Tooltip } from './components/feedback/Tooltip';
 import { ErrorState } from './components/feedback/ErrorState';
+import { OverlayErrorBoundary } from './components/feedback/OverlayErrorBoundary';
 import { isHostUiModalOpen } from './a11y/uiModal';
 import { useSpinthStore } from './store/spinthStore';
 import { initTheme, toggleTheme, THEME_CHANGE_EVENT, type Theme } from './theme';
@@ -282,16 +283,18 @@ export function App() {
         </Suspense>
       )}
       {boardsOpen && (
-        <Suspense fallback={null}>
-          <BoardsDrawer
-            open
-            currentDocId={docId}
-            editable={editable}
-            onClose={closeBoards}
-            onReleaseCurrentBoard={releaseCurrentBoard}
-            onResumeCurrentBoard={() => setBoardSuspended(false)}
-          />
-        </Suspense>
+        <OverlayErrorBoundary name="我的画布">
+          <Suspense fallback={null}>
+            <BoardsDrawer
+              open
+              currentDocId={docId}
+              editable={editable}
+              onClose={closeBoards}
+              onReleaseCurrentBoard={releaseCurrentBoard}
+              onResumeCurrentBoard={() => setBoardSuspended(false)}
+            />
+          </Suspense>
+        </OverlayErrorBoundary>
       )}
     </div>
   );

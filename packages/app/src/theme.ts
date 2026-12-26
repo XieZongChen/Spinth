@@ -17,6 +17,25 @@ function resolveInitial(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+let mediaListenerBound = false;
+
+function readSavedTheme(): Theme | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === 'dark' || saved === 'light' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function handleSystemThemeChange(e: MediaQueryListEvent): void {
+  // 用户已手动保存主题偏好时尊重显式选择，不被系统日夜切换覆盖
+  if (readSavedTheme() !== null) return;
+  const next: Theme = e.matches ? 'dark' : 'light';
+  applyTheme(next, { persist: false });
+  window.dispatchEvent(new CustomEvent<Theme>(THEME_CHANGE_EVENT, { detail: next }));
+}
+
 /** 读取当前主题（index.html 内联脚本已预置 dataset；此处兜底补设） */
 export function initTheme(): Theme {
   if (
@@ -28,14 +47,16 @@ export function initTheme(): Theme {
   const theme = document.documentElement.dataset.theme as Theme;
   // 幂等重应用一次：同步 <meta theme-color>（HTML 里的静态值只在浅色时碰巧正确）
   applyTheme(theme, { persist: false });
-  // 无保存偏好时跟随系统主题变化（有保存值则尊重用户选择，不自动跟随）
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved !== 'dark' && saved !== 'light') {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      const next: Theme = e.matches ? 'dark' : 'light';
-      applyTheme(next, { persist: false });
-      window.dispatchEvent(new CustomEvent<Theme>(THEME_CHANGE_EVENT, { detail: next }));
-    });
+  // 模块级单例注册系统主题监听，避免 StrictMode 双跑或重挂载重复绑定
+  if (
+    !mediaListenerBound &&
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function'
+  ) {
+    mediaListenerBound = true;
+    window
+      .matchMedia('(prefers-color-scheme: dark)')
+      .addEventListener('change', handleSystemThemeChange);
   }
   return theme;
 }
