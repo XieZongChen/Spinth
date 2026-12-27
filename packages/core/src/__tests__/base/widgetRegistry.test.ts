@@ -216,14 +216,9 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
 describe('WIDGET_RUNTIME 单源（注册表护栏，docs/01-architecture/overview.md）', () => {
   // 静态 import（P0 修复：测试体内动态 import 在并发/coverage 下拉全 widget/
   // PIXI 链路曾超默认 5s 超时——单测门禁可复现红）
-  it('运行时表键集 ≡ 注册表；token 唯一；工厂可调用', () => {
+  it('运行时表键集 ≡ 注册表；工厂可调用', () => {
     const reg = Object.keys(WIDGET_REGISTRY).sort();
     expect(Object.keys(WIDGET_RUNTIME).sort()).toEqual(reg);
-    const modelKeys = Object.values(WIDGET_RUNTIME).map((e) => e.modelToken.key);
-    const vmKeys = Object.values(WIDGET_RUNTIME).map((e) => e.vmToken.key);
-    expect(new Set(modelKeys).size).toBe(modelKeys.length); // model token 互异
-    expect(new Set(vmKeys).size).toBe(vmKeys.length); // vm token 互异
-    expect(new Set([...modelKeys, ...vmKeys]).size).toBe(modelKeys.length + vmKeys.length);
     for (const e of Object.values(WIDGET_RUNTIME)) {
       expect(typeof e.createModel).toBe('function');
       expect(typeof e.createVm).toBe('function');

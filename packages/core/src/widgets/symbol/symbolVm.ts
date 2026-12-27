@@ -80,7 +80,7 @@ export class SymbolVm extends RectWidgetVm<SymbolData & IRect> {
   /** 底板是否已按当前图形/几何键绘制（编辑首帧保活 + 纯标签更新不重画 Graphics 的探针） */
   private bgRendered = false;
 
-  /** 纹理服务经 ServiceRegistry 注入（标签与 TEXT 控件共享两级渲染） */
+  /** 纹理服务经构造注入（标签与 TEXT 控件共享两级渲染） */
   constructor(private readonly textRender: ITextRenderService | null = null) {
     super({
       id: '',

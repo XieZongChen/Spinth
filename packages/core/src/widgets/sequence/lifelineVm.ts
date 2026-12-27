@@ -49,7 +49,7 @@ export class LifelineVm extends RectWidgetVm<LifelineData & IRect> {
   /** 底板是否已按当前头型/几何键绘制（编辑首帧保活 + 纯标签更新不重画 Graphics 的探针） */
   private bgRendered = false;
 
-  /** vpScale 注入（widgetRuntime 工厂经 Tokens.ViewportService 解析；缺省 1）；
+  /** vpScale 注入（widgetRuntime 工厂经上下文提供；缺省 1）；
    *  sequence = 激活条只读查询（锚点让位用，VM 不持服务引用；未注入 = 无条） */
   constructor(
     private readonly getScale: () => number = () => 1,

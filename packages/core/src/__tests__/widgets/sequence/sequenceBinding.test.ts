@@ -6,12 +6,12 @@ import { SequenceService } from '../../../widgets/sequence/sequenceService';
 import { composeCascadeLookup } from '../../../widgets/sequence/sequenceCascade';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
-import { ServiceRegistry, type Token } from '../../../platform/registry/serviceRegistry';
-import { Tokens } from '../../../board/assembly/tokens';
-import { WIDGET_RUNTIME } from '../../../board/assembly/widgetRuntime';
+import {
+  createDeferredSequenceLookup,
+  createVmFactory,
+} from '../../../board/assembly/widgetRuntime';
 import { nudgeSelected } from '../../../board/commands/alignCommands';
 import { createEngineForTest } from '../../helpers/createEngineForTest';
-import type { IBaseWidgetVm } from '../../../types';
 import type { IRect } from '../../../common/geometry';
 
 /**
@@ -67,19 +67,16 @@ afterEach(() => {
 
 async function makeEnv(widgets: Doc[]) {
   const { engine, history } = await createEngineForTest(`seq-binding-${++seqNo}`);
-  const registry = new ServiceRegistry();
-  registry.registerSingleton(Tokens.ViewportService, () => ({
-    vpScale$: new BehaviorSubject(1),
-  }));
-  const vmTokens = new Map<string, Token<IBaseWidgetVm>>();
-  for (const t of ['LIFELINE', 'ACTIVATION'] as const) {
-    registry.register(WIDGET_RUNTIME[t].vmToken, WIDGET_RUNTIME[t].createVm);
-    vmTokens.set(t, WIDGET_RUNTIME[t].vmToken);
-  }
+  const sequenceLookup = createDeferredSequenceLookup();
+  const vmFactory = createVmFactory({
+    textRender: undefined as never,
+    imageTextures: { acquire: async () => ({ kind: 'missing' }) },
+    vpScale: () => 1,
+    sequence: sequenceLookup,
+  });
   const vmEngine = new VmEngineService(
     engine,
-    registry,
-    vmTokens,
+    vmFactory,
     { addWidget() {}, removeWidget() {}, setZOrder() {} } as never,
     new SpatialIndex(),
   );
@@ -145,7 +142,6 @@ async function makeEnv(widgets: Doc[]) {
     vmEngine.dispose();
     history.dispose();
     engine.dispose();
-    registry.dispose();
   });
   return {
     engine,

@@ -6,14 +6,14 @@ import { SequenceService } from '../../../widgets/sequence/sequenceService';
 import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
-import { ServiceRegistry, type Token } from '../../../platform/registry/serviceRegistry';
-import { Tokens } from '../../../board/assembly/tokens';
-import { WIDGET_RUNTIME } from '../../../board/assembly/widgetRuntime';
+import {
+  createDeferredSequenceLookup,
+  createVmFactory,
+} from '../../../board/assembly/widgetRuntime';
 import { createEngineForTest } from '../../helpers/createEngineForTest';
 import { updateSelectedStyle } from '../../../board/commands/styleCommands';
 import { axisPortFor } from '../../../widgets/line/anchor/lineAxisAnchor';
 import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
-import type { IBaseWidgetVm } from '../../../types';
 
 /**
  * 切换头部样式后的锚定消息（docs/04-widgets-and-diagrams/sequence-diagram.md 末行）：真 Y.Doc +
@@ -76,19 +76,16 @@ afterEach(() => {
 
 async function makeEnv(widgets: Doc[]) {
   const { engine, history } = await createEngineForTest(`seq-head-${++seqNo}`);
-  const registry = new ServiceRegistry();
-  registry.registerSingleton(Tokens.ViewportService, () => ({
-    vpScale$: new BehaviorSubject(1),
-  }));
-  const vmTokens = new Map<string, Token<IBaseWidgetVm>>();
-  for (const t of ['LIFELINE', 'LINE', 'ACTIVATION'] as const) {
-    registry.register(WIDGET_RUNTIME[t].vmToken, WIDGET_RUNTIME[t].createVm);
-    vmTokens.set(t, WIDGET_RUNTIME[t].vmToken);
-  }
+  const sequenceLookup = createDeferredSequenceLookup();
+  const vmFactory = createVmFactory({
+    textRender: undefined as never,
+    imageTextures: { acquire: async () => ({ kind: 'missing' }) },
+    vpScale: () => 1,
+    sequence: sequenceLookup,
+  });
   const vmEngine = new VmEngineService(
     engine,
-    registry,
-    vmTokens,
+    vmFactory,
     { addWidget() {}, removeWidget() {}, setZOrder() {} } as never,
     new SpatialIndex(),
   );
@@ -135,7 +132,6 @@ async function makeEnv(widgets: Doc[]) {
     vmEngine.dispose();
     history.dispose();
     engine.dispose();
-    registry.dispose();
   });
   return { engine, history, vmEngine, seq, doc, setHead, reattach };
 }

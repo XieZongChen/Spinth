@@ -131,10 +131,9 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** 时序图 VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：LifelineVm / LineVm
- *  经构造注入，组合根晚绑定注册 Tokens.SequenceLookup（门面闭包读服务——直接
- *  注册服务本体会在 registry.dispose 时被二次 dispose）。实现是 SequenceService；
- *  widgets/line 不能反向依赖 widgets/sequence，所以经此接口（分层纪律同
- *  IFrameLookup 先例）。未组装（无时序图的组合）axisOf 返回 null */
+ *  经构造注入，组合根通过显式晚绑定门面在 SequenceService 构造后单次 bind。
+ *  实现是 SequenceService；widgets/line 不能反向依赖 widgets/sequence，所以经此接口
+ *  （分层纪律同 IFrameLookup 先例）。未绑定（无时序图的组合）axisOf 返回 null */
 export interface ISequenceLookup {
   /** 轴宿主的轴（视觉感知，预览期跟随）；非轴宿主 / vm 缺失返回 null */
   axisOf(id: string): IAxisAnchor | null;

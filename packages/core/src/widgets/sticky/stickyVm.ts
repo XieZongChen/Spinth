@@ -107,7 +107,7 @@ export class StickyVm extends RectWidgetVm<StickyData & IRect> {
     markRender();
   }
 
-  /** 纹理服务经 ServiceRegistry 注入（便签文本与 TEXT 控件共享两级渲染，docs/03-render-and-interaction/text-and-editing.md） */
+  /** 纹理服务经构造注入（便签文本与 TEXT 控件共享两级渲染，docs/03-render-and-interaction/text-and-editing.md） */
   constructor(private readonly textRender: ITextRenderService | null = null) {
     super({
       id: '',

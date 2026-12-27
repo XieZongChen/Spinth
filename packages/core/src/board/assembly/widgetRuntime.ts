@@ -1,21 +1,24 @@
 /**
- * 控件三件套运行时注册表（docs/01-architecture/overview.md b）——控件 token 表与
- * 工厂表合一单源：type → { modelToken, vmToken, createModel, createVm }。
- * token 现场生成（Symbol(desc) 仅调试可读）：具名 token 常量只被装配点引用，
- * 无保留价值。加控件 = WIDGET_REGISTRY（schema 域）+ 本表各加一项，引擎与
- * 装配循环零改动。
+ * 控件三件套运行时注册表（docs/01-architecture/overview.md）——类型化工厂单源：
+ * type → { createModel, createVm }。加控件 = WIDGET_REGISTRY（schema 域）+ 本表各加一项，
+ * 引擎与装配循环零改动。
  *
- * **本文件是组合根专属**（import 具体 Model/Vm 实现）：types/ 层不反向依赖
- * widgets（widget.ts 保持纯类型域——分层纪律）。依赖注入保持构造函数显式
- * （铁律 4）：工厂体内 r.resolve 即原手工装配的同款依赖表达。
- * **Service 不在此注册**：七个 Service 构造签名异构、初始化时序敏感
- * （selector 先于 refLine、editingService 先于 textService 等）——手工装配
- * 的显式时序是语义，强行注册化是伪收益（docs/04-widgets-and-diagrams/widget-system.md）。
+ * **本文件是组合根专属**（import 具体 Model/Vm 实现）：types/ 层不反向依赖 widgets。
+ * 依赖经类型化上下文 IWidgetVmContext 显式构造注入，漏传编译期报错。
+ * **Service 不在此注册**：各控件 Service 构造签名异构、初始化时序敏感，由组合根显式按序装配
+ * （docs/04-widgets-and-diagrams/widget-system.md）。
  */
-import { token, type ServiceRegistry, type Token } from '../../platform/registry/serviceRegistry';
-import type { IBaseModel, IBaseWidgetVm, ISequenceLookup } from '../../types';
 import type { DataProcessor } from '../../base/dataProcessor';
-import { Tokens } from './tokens';
+import type { IModelFactory } from '../../platform/dataEngine/dataEngineService';
+import type { TextRenderService } from '../../platform/textEngine/textRenderService';
+import type {
+  IBaseModel,
+  IBaseWidgetVm,
+  IImageTexturePort,
+  ISequenceLookup,
+  IVmFactory,
+  IWidgetData,
+} from '../../types';
 import { WIDGET_REGISTRY } from '../../types/widget';
 import { ShapeModel } from '../../widgets/shape/shapeModel';
 import { ShapeVm } from '../../widgets/shape/shapeVm';
@@ -42,74 +45,99 @@ import { CompartmentVm } from '../../widgets/compartment/compartmentVm';
 import { MindMapModel, OrgChartModel } from '../../widgets/tree/model/treeMapModel';
 import { MindMapVm, OrgChartVm } from '../../widgets/tree/vm/treeMapVm';
 
-interface IWidgetRuntimeEntry {
-  modelToken: Token<IBaseModel>;
-  vmToken: Token<IBaseWidgetVm>;
-  createModel: (r: ServiceRegistry) => IBaseModel;
-  createVm: (r: ServiceRegistry) => IBaseWidgetVm;
+/** Vm 构造期可用依赖全集（签名即依赖，漏传编译期报错） */
+export interface IWidgetVmContext {
+  readonly textRender: TextRenderService;
+  readonly imageTextures: IImageTexturePort;
+  readonly vpScale: () => number;
+  readonly sequence: ISequenceLookup;
 }
 
-/** 13 组工件的公共装配：Model 统一吃 DataProcessor，Vm 由调用点决定依赖 */
+/** 显式晚绑定时序图查询门面：未绑定前返回空轴/空数组，SequenceService 构造后单次 bind */
+export interface IDeferredSequenceLookup extends ISequenceLookup {
+  bind(target: ISequenceLookup): void;
+}
+
+export function createDeferredSequenceLookup(): IDeferredSequenceLookup {
+  let target: ISequenceLookup | null = null;
+  return {
+    bind(next: ISequenceLookup): void {
+      target = next;
+    },
+    axisOf: (id) => target?.axisOf(id) ?? null,
+    barsOf: (id) => target?.barsOf(id) ?? [],
+  };
+}
+
+export interface IWidgetRuntimeEntry {
+  readonly createModel: (processor: DataProcessor) => IBaseModel<IWidgetData>;
+  readonly createVm: (ctx: IWidgetVmContext) => IBaseWidgetVm;
+}
+
+/** 13 组工件的公共装配：Model 统一吃 DataProcessor，Vm 经类型化上下文构造注入 */
 function widgetEntry(
-  name: string,
-  ModelCtor: new (processor: DataProcessor) => IBaseModel,
-  createVm: (r: ServiceRegistry) => IBaseWidgetVm,
+  ModelCtor: new (processor: DataProcessor) => IBaseModel<IWidgetData>,
+  createVm: (ctx: IWidgetVmContext) => IBaseWidgetVm,
 ): IWidgetRuntimeEntry {
   return {
-    modelToken: token<IBaseModel>(`${name}Model`),
-    vmToken: token<IBaseWidgetVm>(`${name}Vm`),
-    createModel: (r) => new ModelCtor(r.resolve(Tokens.DataProcessor)),
+    createModel: (processor) => new ModelCtor(processor),
     createVm,
   };
 }
 
 export const WIDGET_RUNTIME = {
-  SHAPE: widgetEntry('Shape', ShapeModel, (r) => new ShapeVm(r.resolve(Tokens.TextRender))),
-  TEXT: widgetEntry('Text', TextModel, (r) => new TextVm(r.resolve(Tokens.TextRender))),
+  SHAPE: widgetEntry(ShapeModel, (ctx) => new ShapeVm(ctx.textRender)),
+  TEXT: widgetEntry(TextModel, (ctx) => new TextVm(ctx.textRender)),
   LINE: widgetEntry(
-    'Line',
     LineModel,
-    // 轴消息判定要查轴（docs/04-widgets-and-diagrams/sequence-diagram.md）：查询晚绑定（同生命线工厂）
-    (r) => new LineVm({ axisOf: (id) => sequenceLookup(r)?.axisOf(id) ?? null }),
+    // 轴消息判定要查轴（docs/04-widgets-and-diagrams/sequence-diagram.md）：经晚绑定查询门面求值
+    (ctx) => new LineVm({ axisOf: (id) => ctx.sequence.axisOf(id) }),
   ),
-  PEN: widgetEntry('Pen', PenModel, () => new PenVm()),
-  STICKY: widgetEntry('Sticky', StickyModel, (r) => new StickyVm(r.resolve(Tokens.TextRender))),
-  IMAGE: widgetEntry('Image', ImageModel, () => new ImageVm()),
-  SYMBOL: widgetEntry('Symbol', SymbolModel, (r) => new SymbolVm(r.resolve(Tokens.TextRender))),
+  PEN: widgetEntry(PenModel, () => new PenVm()),
+  STICKY: widgetEntry(StickyModel, (ctx) => new StickyVm(ctx.textRender)),
+  IMAGE: widgetEntry(ImageModel, (ctx) => new ImageVm(ctx.imageTextures)),
+  SYMBOL: widgetEntry(SymbolModel, (ctx) => new SymbolVm(ctx.textRender)),
   FRAME: widgetEntry(
-    'Frame',
     FrameModel,
-    // 命中环宽按屏幕 px 折算需要 vpScale（docs/04-widgets-and-diagrams/containers-and-frames.md）——
-    // Tokens.ViewportService 在 boardAssemblyCore 注册 singleton
-    (r) => new FrameVm(() => r.resolve(Tokens.ViewportService).vpScale$.value),
+    // 命中环宽按屏幕 px 折算需要 vpScale（docs/04-widgets-and-diagrams/containers-and-frames.md）
+    (ctx) => new FrameVm(ctx.vpScale),
   ),
   LIFELINE: widgetEntry(
-    'Lifeline',
     LifelineModel,
-    // 轴带命中半宽按屏幕 px 折算需要 vpScale（FRAME 命中环同款）
-    // 轴锚点让位要查绑定激活条（docs/04-widgets-and-diagrams/sequence-diagram.md）：查询晚绑定——
-    //  Tokens.SequenceLookup 在 SequenceService 构造后才注册，求值时才 resolve
-    (r) =>
-      new LifelineVm(() => r.resolve(Tokens.ViewportService).vpScale$.value, {
-        barsOf: (id) => sequenceLookup(r)?.barsOf(id) ?? [],
-      }),
+    // 轴带命中半宽按屏幕 px 折算需要 vpScale；轴锚点让位经晚绑定查询门面查绑定激活条
+    (ctx) => new LifelineVm(ctx.vpScale, { barsOf: (id) => ctx.sequence.barsOf(id) }),
   ),
   // 激活条不持服务引用：绑定读自身模型，条边让位由宿主（生命线）那一侧查 barsOf
-  ACTIVATION: widgetEntry('Activation', ActivationModel, () => new ActivationVm()),
-  COMPARTMENT: widgetEntry('Compartment', CompartmentModel, () => new CompartmentVm()),
-  MIND_MAP: widgetEntry('MindMap', MindMapModel, () => new MindMapVm()),
-  ORG_CHART: widgetEntry('OrgChart', OrgChartModel, () => new OrgChartVm()),
+  ACTIVATION: widgetEntry(ActivationModel, () => new ActivationVm()),
+  COMPARTMENT: widgetEntry(CompartmentModel, () => new CompartmentVm()),
+  MIND_MAP: widgetEntry(MindMapModel, () => new MindMapVm()),
+  ORG_CHART: widgetEntry(OrgChartModel, () => new OrgChartVm()),
 } as const satisfies Record<keyof typeof WIDGET_REGISTRY, IWidgetRuntimeEntry>;
 
-/** 时序图查询的晚绑定解析（docs/04-widgets-and-diagrams/sequence-diagram.md）：Tokens.SequenceLookup
- *  在 SequenceService 构造后才注册，工厂只在求值时 resolve；token 未注册（无时序图
- *  装配的组合 / 桩环境）按无轴处理，锚点求值不抛错 */
-function sequenceLookup(r: ServiceRegistry): ISequenceLookup | null {
-  try {
-    return r.resolve(Tokens.SequenceLookup);
-  } catch {
-    return null;
-  }
+const RUNTIME_MAP: Readonly<Record<string, IWidgetRuntimeEntry>> = WIDGET_RUNTIME;
+
+/** 零参 Model 工厂（供组合根与纯数据单测直接构造 DataEngineService） */
+export function createModelFactory(): IModelFactory {
+  return {
+    has: (type) => Object.prototype.hasOwnProperty.call(RUNTIME_MAP, type),
+    createModel: (type, processor) => {
+      const entry = RUNTIME_MAP[type];
+      if (!entry) throw new Error(`[WidgetFactory] 未注册 Model 类型: ${type}`);
+      return entry.createModel(processor);
+    },
+  };
+}
+
+/** 类型化 VM 工厂（供组合根与渲染测试构造 VmEngineService） */
+export function createVmFactory(ctx: IWidgetVmContext): IVmFactory {
+  return {
+    has: (type) => Object.prototype.hasOwnProperty.call(RUNTIME_MAP, type),
+    createVm: (type) => {
+      const entry = RUNTIME_MAP[type];
+      if (!entry) throw new Error(`[WidgetFactory] 未注册 VM 类型: ${type}`);
+      return entry.createVm(ctx);
+    },
+  };
 }
 
 /** 注册表之外多出来的类型（satisfies 只能查漏，这里查多） */

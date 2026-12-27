@@ -10,6 +10,7 @@ import {
   type IInteractionServices,
 } from '../../board/assembly/boardAssemblyInteraction';
 import { assembleTools } from '../../board/assembly/boardAssemblyTools';
+import { createDeferredSequenceLookup } from '../../board/assembly/widgetRuntime';
 import type { IHostGeom, IPoint, IRect } from '../../common/geometry';
 import { LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
 import { SpatialIndex } from '../../platform/spatial/spatialIndex';
@@ -149,6 +150,7 @@ function createAssembledHarness() {
     textRender: { dispose: vi.fn() },
     spatial,
     vmEngine,
+    sequenceLookup: createDeferredSequenceLookup(),
   } as unknown as ICoreServices;
 
   sdk.engine = core.engine;

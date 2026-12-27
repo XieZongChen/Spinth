@@ -17,7 +17,6 @@ import { UmlService } from '../../widgets/uml/umlService';
 import { BpmnService } from '../../widgets/bpmn/bpmnService';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 import { countDanglingLines } from '../../widgets/line/linePrune';
-import { Tokens } from './tokens';
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../boardSdk';
 import type { ICoreServices } from './boardAssemblyCore';
@@ -243,11 +242,11 @@ export function assembleTools(
     sequence.handleLifelineGestureDown(world) || innerLineGestureHook(world);
   // 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子
   sdk.cascade = composeCascadeLookup(frame, sequence);
-  // VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：注册晚绑定门面而非服务本体，避免二次 dispose
-  sdk.registry.registerSingleton(Tokens.SequenceLookup, () => ({
+  // VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：SequenceService 构造后显式单次绑定
+  core.sequenceLookup.bind({
     axisOf: (id) => sequence.axisOf(id),
     barsOf: (id) => sequence.barsOf(id),
-  }));
+  });
   sequence.kind$.subscribe((v) => sdk.syncToolOption('sequence', 'kind', v));
 
   // UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：在 sequence 之后构造，包装其 drawPolicyProbe

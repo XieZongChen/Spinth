@@ -90,7 +90,7 @@ export class ShapeVm extends RectWidgetVm<ShapeData & IRect> {
     markRender();
   }
 
-  /** 纹理服务经 ServiceRegistry 注入（图形内文字与 TEXT 控件共享两级渲染） */
+  /** 纹理服务经构造注入（图形内文字与 TEXT 控件共享两级渲染） */
   constructor(private readonly textRender: ITextRenderService | null = null) {
     super({
       id: '',

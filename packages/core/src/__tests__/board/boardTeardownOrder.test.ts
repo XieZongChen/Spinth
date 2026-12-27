@@ -76,7 +76,6 @@ describe('disposeBoard 全量销毁顺序快照', () => {
       engine: disposable('engine'),
       viewport: disposable('viewport'),
       gridSnap: disposable('gridSnap'),
-      registry: disposable('registry'),
       cascade: null,
       spatial: null,
       styleBrush: null,
@@ -133,7 +132,6 @@ describe('disposeBoard 全量销毁顺序快照', () => {
       'engine.dispose',
       'viewport.dispose',
       'gridSnap.dispose',
-      'registry.dispose',
     ];
 
     expect(order).toEqual(expected);

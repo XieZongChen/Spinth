@@ -8,7 +8,6 @@ import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
-import type { ServiceRegistry, Token } from '../../../platform/registry/serviceRegistry';
 import type { IBaseModel, IBaseWidgetVm, IWidgetData } from '../../../types';
 
 /**
@@ -44,16 +43,14 @@ function makeVm(init: VmStubInit): IBaseWidgetVm {
 
 function makeEngine(vms: IBaseWidgetVm[]) {
   const created$ = new Subject<IBaseModel<IWidgetData>>();
-  const registry = {
-    resolve: (t: Token<IBaseWidgetVm>): IBaseWidgetVm => t as unknown as IBaseWidgetVm,
-  } as unknown as ServiceRegistry;
-  const tokens = new Map<string, Token<IBaseWidgetVm>>();
-  for (const vm of vms) tokens.set(vm.type, vm as unknown as Token<IBaseWidgetVm>);
+  const byType = new Map<string, IBaseWidgetVm>(vms.map((vm) => [vm.type, vm]));
   const spatial = new SpatialIndex();
   const engine = new VmEngineService(
     { onModelCreated$: created$, onModelRemoved$: new Subject<string[]>() } as never,
-    registry,
-    tokens,
+    {
+      has: (t) => byType.has(t),
+      createVm: (t) => byType.get(t)!,
+    },
     { addWidget: () => {}, removeWidget: () => {}, setZOrder: () => {} } as never,
     spatial,
   );

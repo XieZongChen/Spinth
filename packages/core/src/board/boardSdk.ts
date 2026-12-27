@@ -1,7 +1,6 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { DisposableBag } from '../base/disposable';
 import type { IRect } from '../common/geometry';
-import { ServiceRegistry } from '../platform/registry/serviceRegistry';
 import { DataEngineService } from '../platform/dataEngine/dataEngineService';
 import type { GroupService } from '../platform/selector/groupService';
 import type { HoverController } from '../platform/hover/hoverController';
@@ -99,7 +98,6 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
   // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
   // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
-  registry = new ServiceRegistry();
   /** 命令区实现（由 projectBoardPublicApi 直接投影到公开面） */
   readonly commands = new BoardCommands(this);
   /** 输出流区实现（由 projectBoardPublicApi 直接投影到公开面；

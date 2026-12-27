@@ -133,6 +133,12 @@ export interface IViewportService {
   panToWorld(x: number, y: number): void;
 }
 
+/** VM 工厂契约（类型化控件工厂，取代运行时 token 解析） */
+export interface IVmFactory {
+  has(type: string): boolean;
+  createVm(type: string): IBaseWidgetVm;
+}
+
 export interface IVmEngineService {
   initialize(): void;
   dispose(): void;

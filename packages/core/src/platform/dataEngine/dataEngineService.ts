@@ -7,10 +7,15 @@ import { BehaviorSubject, Subject } from 'rxjs';
 /** replay 回放的 origin 标记（不进 undo 栈、不回写 db——docs/01-architecture/collaboration-boundary.md 纪律表） */
 const REPLAY_ORIGIN = Symbol('spinth-replay');
 import { Disposable } from '../../base/disposable';
-import type { ServiceRegistry, Token } from '../registry/serviceRegistry';
 import type { IBaseModel, IDataEngineService, DocState, IWidgetData, WsState } from '../../types';
 import { DataProcessor } from '../../base/dataProcessor';
 import { DbProvider } from './dbProvider';
+
+/** Model 工厂契约（由 DataEngineService 传入已初始化的 DataProcessor 构造 Model） */
+export interface IModelFactory {
+  has(type: string): boolean;
+  createModel(type: string, processor: DataProcessor): IBaseModel<IWidgetData>;
+}
 
 /**
  * 数据引擎（docs/02-data-and-storage/data-engine.md）：Y.Doc 单一数据源；Model/VM 的创建销毁统一走
@@ -28,11 +33,8 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   private db = new DbProvider();
   private processorRef!: DataProcessor;
 
-  /** Model 工厂 token 由组合根注册（晚绑定：processor 在 initialize 后才存在） */
-  constructor(
-    private registry: ServiceRegistry,
-    private modelTokens: Map<string, Token<IBaseModel<IWidgetData>>>,
-  ) {
+  /** Model 工厂由组合根注入；processor 在 initialize 后创建，建 Model 时传入 */
+  constructor(private modelFactory: IModelFactory) {
     super();
   }
 
@@ -257,9 +259,8 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   }
 
   private buildModel(type: string): IBaseModel<IWidgetData> {
-    const t = this.modelTokens.get(type);
-    if (!t) throw new Error(`[DataEngine] 未知 widget 类型: ${type}`);
-    return this.registry.resolve(t);
+    if (!this.modelFactory.has(type)) throw new Error(`[DataEngine] 未知 widget 类型: ${type}`);
+    return this.modelFactory.createModel(type, this.processorRef);
   }
 
   private handleWidgetsChange = (event: Y.YArrayEvent<unknown>): void => {
@@ -274,7 +275,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
           const id = item.get('id') as string;
           const type = item.get('type') as string;
           if (!id || this.modelMapping.has(id)) continue;
-          if (!this.modelTokens.has(type)) {
+          if (!this.modelFactory.has(type)) {
             this.quarantinedIds.add(id);
             console.warn(`[DataEngine] 未知 widget 类型已隔离: ${type} (id=${id})`);
             continue;

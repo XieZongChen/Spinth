@@ -4,9 +4,8 @@ import * as Y from 'yjs';
 import { pickSchemaCached, reorderParsedByKeys } from '../../../base/schemaPickCache';
 import { DataEngineService } from '../../../platform/dataEngine/dataEngineService';
 import { DataProcessor } from '../../../base/dataProcessor';
-import { ServiceRegistry, token, type Token } from '../../../platform/registry/serviceRegistry';
 import { ShapeModel } from '../../../widgets/shape/shapeModel';
-import type { IBaseModel, IWidgetData } from '../../../types';
+import type { IWidgetData } from '../../../types';
 
 describe('schemaPickCache', () => {
   const schema = z.object({ a: z.string(), b: z.number() });
@@ -48,10 +47,10 @@ describe('schemaPickCache', () => {
 
 describe('BaseModel.update 键序', () => {
   function makeModel() {
-    const registry = new ServiceRegistry();
-    const shapeToken = token<IBaseModel>('ShapeModel');
-    const tokens = new Map<string, Token<IBaseModel>>([['SHAPE', shapeToken]]);
-    const engine = new DataEngineService(registry, tokens);
+    const engine = new DataEngineService({
+      has: (t) => t === 'SHAPE',
+      createModel: (_t, processor) => new ShapeModel(processor),
+    });
     const yDoc = new Y.Doc();
     const processor = new DataProcessor(yDoc);
     (engine as unknown as { processorRef: DataProcessor }).processorRef = processor;
@@ -61,7 +60,6 @@ describe('BaseModel.update 键序', () => {
       engine as unknown as { handleWidgetsChange: (e: Y.YArrayEvent<unknown>) => void }
     ).handleWidgetsChange;
     yDoc.getArray('widgets').observe(handler);
-    registry.register(shapeToken, () => new ShapeModel(processor));
     engine.add({
       id: 's1',
       type: 'SHAPE',

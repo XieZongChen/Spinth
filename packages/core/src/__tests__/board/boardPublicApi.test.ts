@@ -65,7 +65,6 @@ describe('projectBoardPublicApi 运行时投影', () => {
       'engine',
       '__debug',
       'initialized',
-      'registry',
       'syncToolOption',
       'disposed',
     ]) {

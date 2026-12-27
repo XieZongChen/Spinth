@@ -38,7 +38,6 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     w.keyboard = { dispose: vi.fn() };
     w.clipboard = { dispose: vi.fn() };
     w.layer = { dispose: vi.fn() };
-    w.registry = { dispose: vi.fn() };
     sdk.dispose();
     expect(editingExit).toHaveBeenCalledTimes(1);
     expect(cancelPrefetch).toHaveBeenCalledTimes(1);
@@ -54,7 +53,6 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     const w = sdk as unknown as Record<string, unknown>;
     const frameDispose = vi.fn();
     const engineDispose = vi.fn();
-    w.registry = { dispose: vi.fn() };
     w.frame = { dispose: frameDispose };
     w.engine = { dispose: engineDispose };
     sdk.dispose();
@@ -72,7 +70,6 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     const lifelineDispose = vi.fn();
     const sequenceDispose = vi.fn();
     const engineDispose = vi.fn();
-    w.registry = { dispose: vi.fn() };
     w.lifeline = { dispose: lifelineDispose };
     w.sequence = { dispose: sequenceDispose };
     w.engine = { dispose: engineDispose };
@@ -92,7 +89,6 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     const w = sdk as unknown as Record<string, unknown>;
     const order: string[] = [];
     const mark = (name: string) => vi.fn(() => order.push(name));
-    w.registry = { dispose: mark('registry') };
     w.bpmn = { dispose: mark('bpmn') };
     w.uml = { dispose: mark('uml') };
     w.compartment = { dispose: mark('compartment') };
@@ -113,14 +109,12 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     expect(order.indexOf('vmEngine')).toBeLessThan(order.indexOf('imageTextures'));
     expect(order.indexOf('imageTextures')).toBeLessThan(order.indexOf('assetStore'));
     expect(order.indexOf('engine')).toBeLessThan(order.indexOf('viewport'));
-    expect(order.indexOf('viewport')).toBeLessThan(order.indexOf('registry'));
   });
 
   it('teardownBag 按 LIFO 逆序释放，且早于核心服务与引擎，二次 dispose 不重复执行', () => {
     const sdk = new BoardSDK();
     const w = sdk as unknown as Record<string, unknown>;
     const order: string[] = [];
-    w.registry = { dispose: vi.fn() };
     w.engine = { dispose: vi.fn(() => order.push('engine')) };
     sdk.teardownBag.add(
       () => order.push('first'),

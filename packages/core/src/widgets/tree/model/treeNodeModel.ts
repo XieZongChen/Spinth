@@ -34,7 +34,7 @@ export class TreeNodeModel {
   private parent: TreeNodeModel | null = null;
   private disposed = false;
 
-  /** 从 Y.Map 构建（根/子节点同构；不进 ServiceRegistry——树内生命周期自管理） */
+  /** 从 Y.Map 构建（根/子节点同构；树内生命周期自管理） */
   constructor(yNode: Y.Map<unknown>) {
     this.yNode = yNode;
     this.id = String(yNode.get('id'));

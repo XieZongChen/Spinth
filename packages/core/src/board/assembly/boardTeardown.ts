@@ -3,7 +3,7 @@
  * 顺序即语义（按依赖逆序分三段）：
  * 1. 编辑会话先收口（flush 尾字）+ 取消 idle 预取；
  * 2. 外围订阅、工具与交互服务先于引擎释放（bpmn 先于 uml；滚屏/悬停/双击/复写/手势先于 selector）；
- * 3. 核心引擎与资产层收尾（vmEngine → imageTextures → assetStore.close → engine → viewport → gridSnap → registry）。
+ * 3. 核心引擎与资产层收尾（vmEngine → imageTextures → assetStore.close → engine → viewport → gridSnap）。
  */
 import type { IBoardTeardownHost } from '../api/boardHost';
 
@@ -66,6 +66,5 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.engine?.dispose();
   host.viewport?.dispose(); // 最后销毁 renderer
   host.gridSnap?.dispose(); // 视图偏好服务（BehaviorSubject 终结）
-  host.registry.dispose();
   host.initialized = false;
 }

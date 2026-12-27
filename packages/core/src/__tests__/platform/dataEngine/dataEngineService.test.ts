@@ -6,9 +6,8 @@ import { DataProcessor } from '../../../base/dataProcessor';
 import { DbProvider } from '../../../platform/dataEngine/dbProvider';
 import { yRectSet, type IYRectEntry } from '../../../base/yRect';
 import { generateKeyBetween } from 'fractional-indexing';
-import { ServiceRegistry, token, type Token } from '../../../platform/registry/serviceRegistry';
 import { ShapeModel } from '../../../widgets/shape/shapeModel';
-import type { IBaseModel, IWidgetData } from '../../../types';
+import type { IWidgetData } from '../../../types';
 import type {
   ISyncProvider,
   ISyncProviderFactory,
@@ -18,10 +17,10 @@ import type {
 describe('DataEngineService', () => {
   function makeEngineWithDoc() {
     // DataEngineService.initialize 是异步的（IndexedDB）；这里手动装配等价状态
-    const registry = new ServiceRegistry();
-    const shapeToken = token<IBaseModel>('ShapeModel');
-    const tokens = new Map<string, Token<IBaseModel>>([['SHAPE', shapeToken]]);
-    const engine = new DataEngineService(registry, tokens);
+    const engine = new DataEngineService({
+      has: (t) => t === 'SHAPE',
+      createModel: (_t, processor) => new ShapeModel(processor),
+    });
     const yDoc = new Y.Doc();
     const processor = new DataProcessor(yDoc);
     (engine as unknown as { processorRef: DataProcessor }).processorRef = processor;
@@ -32,7 +31,6 @@ describe('DataEngineService', () => {
       engine as unknown as { handleWidgetsChange: (e: Y.YArrayEvent<unknown>) => void }
     ).handleWidgetsChange;
     yDoc.getArray('widgets').observe(handler);
-    registry.register(shapeToken, () => new ShapeModel(processor));
     return { engine, yDoc };
   }
 
@@ -249,8 +247,13 @@ it('writeEnabled 透传：initialize 与 setWriteEnabled 联动 db 只读（docs
   // 桩掉 DbProvider（不开真实 IndexedDB），只验证透传契约
   const attachSpy = vi.spyOn(DbProvider.prototype, 'attach').mockResolvedValue(undefined);
   const roSpy = vi.spyOn(DbProvider.prototype, 'setReadOnly').mockImplementation(() => {});
-  const registry = new ServiceRegistry();
-  const engine = new DataEngineService(registry, new Map());
+  const emptyFactory = {
+    has: () => false,
+    createModel: (t: string) => {
+      throw new Error(`unexpected ${t}`);
+    },
+  };
+  const engine = new DataEngineService(emptyFactory);
   await engine.initialize({ docId: 'we-test', writeEnabled: false });
   expect(attachSpy).toHaveBeenCalledWith('we-test', expect.any(Y.Doc), {
     replay: false,
@@ -279,7 +282,12 @@ it('syncProviderFactory 注入：create 参数、状态回调与 destroy 收口'
     destroy: vi.fn(),
   } as unknown as ISyncProvider;
   const factory: ISyncProviderFactory = { create: vi.fn(() => provider) };
-  const engine = new DataEngineService(new ServiceRegistry(), new Map());
+  const engine = new DataEngineService({
+    has: () => false,
+    createModel: (t: string) => {
+      throw new Error(`unexpected ${t}`);
+    },
+  });
   try {
     await engine.initialize({
       docId: 'sync-test',

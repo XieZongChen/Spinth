@@ -2,12 +2,10 @@ import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { DataProcessor } from '../../base/dataProcessor';
-import { ServiceRegistry, type Token } from '../../platform/registry/serviceRegistry';
 import { HistoryService } from '../../platform/history/historyService';
-import { Tokens } from '../../board/assembly/tokens';
-import { WIDGET_RUNTIME } from '../../board/assembly/widgetRuntime';
+import { createModelFactory } from '../../board/assembly/widgetRuntime';
 import { FrameService } from '../../widgets/frame/frameService';
-import type { IBaseModel, IDataEngineService, IVmEngineService } from '../../types';
+import type { IDataEngineService, IVmEngineService } from '../../types';
 
 /** model.toJSON() 的宽松读取形状（测试断言用） */
 export type FrameEnvRow = {
@@ -28,16 +26,9 @@ export type FrameEnvRow = {
  * 几何一律经 model.toJSON；ClipboardService 复制时读 getBounds 取快照。
  */
 export function makeFrameEnv() {
-  const registry = new ServiceRegistry();
   const yDoc = new Y.Doc();
   const processor = new DataProcessor(yDoc);
-  const modelTokens = new Map<string, Token<IBaseModel>>();
-  for (const [type, entry] of Object.entries(WIDGET_RUNTIME)) {
-    modelTokens.set(type, entry.modelToken);
-    registry.register(entry.modelToken, entry.createModel);
-  }
-  registry.registerSingleton(Tokens.DataProcessor, () => processor);
-  const engine = new DataEngineService(registry, modelTokens);
+  const engine = new DataEngineService(createModelFactory());
   // DataEngineService.initialize 是异步的（IndexedDB）——手动装配等价状态
   // （dataEngineService.test 同款）
   const widgets = yDoc.getArray('widgets');

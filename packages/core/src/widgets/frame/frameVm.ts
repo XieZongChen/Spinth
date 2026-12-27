@@ -66,7 +66,7 @@ export class FrameVm extends RectWidgetVm<FrameData & IRect> {
   /** 泳道分隔线拖拽的临时比例（预览期零 Yjs 写；模型状态一更新即让位） */
   private _previewRatios: readonly number[] | undefined;
 
-  /** vpScale 注入（widgetRuntime 工厂经 Tokens.ViewportService 解析；缺省 1） */
+  /** vpScale 注入（widgetRuntime 工厂经上下文提供；缺省 1） */
   constructor(private readonly getScale: () => number = () => 1) {
     super({
       id: '',

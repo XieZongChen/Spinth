@@ -3,13 +3,13 @@ import { Subject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { markRender } from '../../common/render';
 import type { SpatialIndex } from '../spatial/spatialIndex';
-import type { ServiceRegistry, Token } from '../registry/serviceRegistry';
 import type {
   IBaseModel,
   IBaseWidgetVm,
   IDataEngineService,
   IViewportService,
   IVmEngineService,
+  IVmFactory,
   IWidgetData,
 } from '../../types';
 import { isTreeWidgetType } from '../../types';
@@ -34,8 +34,7 @@ export class VmEngineService extends Disposable implements IVmEngineService {
 
   constructor(
     private engine: IDataEngineService,
-    private registry: ServiceRegistry,
-    private vmTokens: Map<string, Token<IBaseWidgetVm>>,
+    private vmFactory: IVmFactory,
     private viewport: Pick<IViewportService, 'addWidget' | 'removeWidget' | 'setZOrder'>,
     private spatial: SpatialIndex,
   ) {
@@ -56,9 +55,9 @@ export class VmEngineService extends Disposable implements IVmEngineService {
       if (cached) {
         return; // 本地已建（无此场景，防御）
       }
-      const t = this.vmTokens.get(data.type);
-      if (!t) throw new Error(`[VmEngine] 未注册 VM 类型: ${data.type}`);
-      const vm = this.registry.resolve(t);
+      if (!this.vmFactory.has(data.type))
+        throw new Error(`[VmEngine] 未注册 VM 类型: ${data.type}`);
+      const vm = this.vmFactory.createVm(data.type);
       vm.setModel(model);
       this.vmMapping.set(data.id, vm);
       if (isTreeWidgetType(vm.type)) this.treeVmIds.add(data.id);

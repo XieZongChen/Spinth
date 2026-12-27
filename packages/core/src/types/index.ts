@@ -23,6 +23,7 @@ export type {
   ISyncProvider,
   ISyncProviderCreateOptions,
   ISyncProviderFactory,
+  IVmFactory,
   IVmEngineService,
   ISelectorService,
   ITreeDragDelegate,

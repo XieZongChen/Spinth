@@ -17,7 +17,6 @@ import type {
   IFrameLookup,
 } from '../../types';
 import type { DataEngineService } from '../../platform/dataEngine/dataEngineService';
-import type { ServiceRegistry } from '../../platform/registry/serviceRegistry';
 import type { ShapeService } from '../../widgets/shape/shapeService';
 import type { SymbolService } from '../../widgets/symbol/symbolService';
 import type { FrameService } from '../../widgets/frame/frameService';
@@ -155,7 +154,6 @@ export type IActionBarHost = Pick<
 export interface IBoardTeardownHost extends IBoardServices {
   /** SHAPE/STICKY/TEXT 双击协作者（组合根构造，teardown 释放 window 监听） */
   selectorDblClick: { dispose(): void } | null;
-  registry: ServiceRegistry;
   initialized: boolean;
   disposed: boolean;
   /** 启动 idle 富文本预取取消函数（未调度/只读为 null） */

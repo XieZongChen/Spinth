@@ -85,7 +85,7 @@ export class TextVm extends RectWidgetVm<TextData & IRect> {
     markRender();
   }
 
-  /** 纹理服务经 ServiceRegistry 注入（无服务时 DocDisplay 恒为高清 Text 模式，单测路径） */
+  /** 纹理服务经构造注入（无服务时 DocDisplay 恒为高清 Text 模式，单测路径） */
   constructor(private readonly textRender: ITextRenderService | null = null) {
     super({
       id: '',

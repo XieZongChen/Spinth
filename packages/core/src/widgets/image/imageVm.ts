@@ -21,7 +21,7 @@ const MISSING_STROKE = 0xd97706;
 
 /**
  * 图片视图层：几何/占位/sprite 生命周期。加载会话与纹理租约全部委托
- * ImageLoadController（组合根经 setImageTextures 注入；未注入保持占位——
+ * ImageLoadController（构造期注入纹理端口；未注入保持占位——
  * BoardSDK.initialize 必经 composeBoard，宿主不直接 new VM）。
  * 纹理归缓存租约所有：destroySprite 只销毁 sprite 自身，绝不销毁纹理
  * （同图多实例共享一份 GPU 纹理，docs/02-data-and-storage/assets.md）。
@@ -34,7 +34,7 @@ export class ImageVm extends RectWidgetVm<ImageData & IRect> {
   private loader: ImageLoadController | null = null;
   private mode: 'empty' | ImageLoadState = 'empty';
 
-  constructor() {
+  constructor(imageTextures?: IImageTexturePort) {
     super({
       id: '',
       type: 'IMAGE',
@@ -46,16 +46,9 @@ export class ImageVm extends RectWidgetVm<ImageData & IRect> {
       height: 0,
     });
     this.root.addChild(this.placeholder);
-  }
-
-  /** 纹理端口注入（组合根接线，onVmCreated$ 内同步完成——先于首帧 render）。
-   *  当前仅在 VM 创建期注入一次；若未来支持重注入：须先 destroySprite 再
-   *  dispose 旧 controller——先释放租约会触发缓存归零/保活，新会话提交前
-   *  sprite 可能仍引用已销毁纹理（docs/02-data-and-storage/assets.md 重注入行） */
-  setImageTextures(port: IImageTexturePort): void {
-    this.loader?.dispose();
-    this.loader = new ImageLoadController(port, this.hostCallbacks());
-    this.loader.setSrc(this.state.src);
+    if (imageTextures) {
+      this.loader = new ImageLoadController(imageTextures, this.hostCallbacks());
+    }
   }
 
   /** 手动重试（画布双击转发）：仅终态失败态生效；未注入端口时 no-op */
