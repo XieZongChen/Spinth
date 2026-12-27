@@ -24,6 +24,22 @@ const LUCIDE_IMPORT = {
     '图标统一经 components/Icon.tsx 的语义名注册表引入，禁止直接 import 图标库（见 docs/05-ui-and-platform/ui-layer.md §4）',
 };
 
+/** 横向层禁止直接按控件类型字面量分支（配套 scripts/check-arch-ratchets.mjs） */
+const HORIZONTAL_TYPE_LITERAL_SYNTAX = {
+  selector:
+    ':not(TSLiteralType) > Literal[value=/^(SHAPE|TEXT|STICKY|LINE|PEN|IMAGE|SYMBOL|FRAME|LIFELINE|ACTIVATION|COMPARTMENT|MIND_MAP|ORG_CHART)$/]',
+  message:
+    '横向层不认具体控件类型：改用 WIDGET_REGISTRY 静态能力或横向 Trait（docs/04-widgets-and-diagrams/widget-system.md）',
+};
+
+/** 组合根禁止构造后补线赋值（配套 scripts/check-arch-ratchets.mjs） */
+const POST_CONSTRUCT_HOOK_SYNTAX = {
+  selector:
+    "AssignmentExpression[operator='='][left.type='MemberExpression'][left.computed=false][left.property.name=/^(on[A-Z]\\w*|\\w*(Probe|Delegate|Hook|Guard))$/]",
+  message:
+    '组合根禁止构造后补线赋值：改用构造注入 deps 或只读 rxjs 流（docs/01-architecture/conventions.md）',
+};
+
 /**
  * spinth ESLint flat config
  *
@@ -200,6 +216,41 @@ export default tseslint.config(
     ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/e2e/**'],
     rules: {
       'max-lines': ['warn', { max: 500, skipBlankLines: false, skipComments: false }],
+    },
+  },
+
+  // ---- 架构护栏预警（与 scripts/check-arch-ratchets.mjs 范围和白名单严格一致） ----
+  {
+    files: ['packages/core/src/platform/**/*.ts', 'packages/core/src/board/**/*.ts'],
+    ignores: [
+      '**/__tests__/**',
+      '**/*.test.*',
+      '**/*.spec.*',
+      'packages/core/src/board/templates/**',
+      'packages/core/src/board/dev/**',
+      'packages/core/src/board/api/boardMermaid.ts',
+      'packages/core/src/board/assembly/widgetRuntime.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': ['warn', HORIZONTAL_TYPE_LITERAL_SYNTAX],
+    },
+  },
+  {
+    files: ['packages/core/src/board/assembly/**/*.ts'],
+    ignores: [
+      '**/__tests__/**',
+      '**/*.test.*',
+      '**/*.spec.*',
+      'packages/core/src/board/assembly/widgetRuntime.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': ['warn', HORIZONTAL_TYPE_LITERAL_SYNTAX, POST_CONSTRUCT_HOOK_SYNTAX],
+    },
+  },
+  {
+    files: ['packages/core/src/board/assembly/widgetRuntime.ts'],
+    rules: {
+      'no-restricted-syntax': ['warn', POST_CONSTRUCT_HOOK_SYNTAX],
     },
   },
 

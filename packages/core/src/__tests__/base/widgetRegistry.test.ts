@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type * as z from 'zod';
 import {
@@ -232,5 +234,22 @@ describe('WIDGET_RUNTIME 单源（注册表护栏，docs/01-architecture/overvie
     expectTypeOf<z.infer<typeof WidgetDataUnion>['type']>().toEqualTypeOf<
       keyof typeof WIDGET_REGISTRY
     >();
+  });
+
+  it('架构棘轮脚本与 ESLint 控件类型字面量集合 ≡ WIDGET_REGISTRY 键集', () => {
+    const repoRoot = resolve(import.meta.dirname, '../../../../..');
+    const registryKeys = Object.keys(WIDGET_REGISTRY).sort();
+
+    const ratchetSrc = readFileSync(resolve(repoRoot, 'scripts/check-arch-ratchets.mjs'), 'utf8');
+    const ratchetMatch = ratchetSrc.match(/WIDGET_TYPE_LITERALS\s*=\s*\[([^\]]+)\]/);
+    expect(ratchetMatch).not.toBeNull();
+    const ratchetKeys = [...ratchetMatch![1]!.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]!).sort();
+    expect(ratchetKeys).toEqual(registryKeys);
+
+    const eslintSrc = readFileSync(resolve(repoRoot, 'eslint.config.js'), 'utf8');
+    const eslintMatch = eslintSrc.match(/Literal\[value=\/\^\(([^)]+)\)\$\/\]/);
+    expect(eslintMatch).not.toBeNull();
+    const eslintKeys = eslintMatch![1]!.split('|').sort();
+    expect(eslintKeys).toEqual(registryKeys);
   });
 });

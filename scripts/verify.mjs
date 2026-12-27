@@ -39,6 +39,7 @@ const CHEAP_STATIC = [
   node('symbols', 'scripts/build-symbol-glyphs.mjs', '--check'),
   node('visual-baselines', 'scripts/check-visual-baselines.mjs'),
   node('casts', 'scripts/check-casts.mjs'),
+  node('arch-ratchets', 'scripts/check-arch-ratchets.mjs'),
 ];
 // lint / typecheck 走本地缓存（eslint --cache、tsc --incremental），结果与无缓存等价
 const LINT = pnpm('lint', 'lint');
