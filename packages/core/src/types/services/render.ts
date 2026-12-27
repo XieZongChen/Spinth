@@ -1,7 +1,25 @@
 import type { BehaviorSubject, Subject } from 'rxjs';
-import type { Container, Point, Rectangle, Renderer } from 'pixi.js';
+import type { Container, Point, Rectangle, Renderer, Texture } from 'pixi.js';
 import type { IPoint, IRect } from '../../common/geometry';
 import type { IBaseWidgetVm } from '../base';
+
+/** 纹理租约：release 幂等；纹理的销毁只由租约归零触发（缓存语义） */
+export interface IImageTextureLease {
+  readonly texture: Texture;
+  release(): void;
+}
+
+export type ImageTextureResult =
+  | { kind: 'ok'; lease: IImageTextureLease }
+  /** 资产行不存在/无解析器——终态（可能他端稍后写入，留手动重试入口） */
+  | { kind: 'missing' }
+  /** retryable 由失败阶段决定：解码失败 true；建纹/存储层故障 false */
+  | { kind: 'error'; error: unknown; retryable: boolean };
+
+/** 纹理获取端口（组合根注入 ImageTextureService；VM/控制器不持全局依赖） */
+export interface IImageTexturePort {
+  acquire(src: string): Promise<ImageTextureResult>;
+}
 
 export type CursorMode =
   | 'cursor'

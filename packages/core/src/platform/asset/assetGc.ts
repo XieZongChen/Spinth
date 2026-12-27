@@ -1,7 +1,7 @@
 import type * as Y from 'yjs';
-import type { AssetStore } from './assetStore';
-import { assetIdOf, isAssetSrc } from './assetStore';
-import { listPersistedDocIds, scanDocAssetRefs } from './dbProvider';
+import type { AssetStoreService } from './assetStoreService';
+import { assetIdOf, isAssetSrc } from './assetStoreService';
+import { listPersistedDocIds, scanDocAssetRefs } from '../dataEngine/dbProvider';
 
 /** 孤儿宽限基线（「只删早于本次 session 的孤儿」）：调用方传
  *  页面加载时刻（performance.timeOrigin）——本会话内 put 的孤儿一律保留
@@ -30,7 +30,7 @@ export interface IAssetGcResult {
 }
 
 export interface IAssetGcOptions {
-  assetStore: AssetStore;
+  assetStore: AssetStoreService;
   currentDocId: string;
   currentDocRefs: Set<string>;
   /** 删行前重采当前 doc 引用（扫描窗口内新建的图防误删） */

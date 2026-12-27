@@ -5,7 +5,7 @@
  */
 
 import type * as Y from 'yjs';
-import type { AssetStore } from '../dataEngine/assetStore';
+import type { AssetStoreService } from '../asset/assetStoreService';
 import type {
   IProjectExportOptions,
   IProjectExportResult,
@@ -19,7 +19,7 @@ import { importProject, type IProjectImportDeps } from './projectImport';
 
 export interface IProjectFileServiceDeps {
   getDoc: () => { yDoc: Y.Doc; yWidgets: Y.Array<unknown>; docId: string } | null;
-  assetStore: AssetStore;
+  assetStore: AssetStoreService;
   appVersion: string;
   createDoc: (docId: string, update: Uint8Array) => Promise<void>;
   flushCurrentDoc?: () => Promise<void>;

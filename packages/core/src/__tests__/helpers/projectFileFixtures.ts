@@ -5,7 +5,7 @@
 
 import * as Y from 'yjs';
 import { zipSync } from 'fflate';
-import { AssetStore, type IAssetRef } from '../../platform/dataEngine/assetStore';
+import { AssetStoreService, type IAssetRef } from '../../platform/asset/assetStoreService';
 import { exportProject } from '../../platform/projectFile/projectExport';
 import { DEFAULT_PROJECT_FILE_LIMITS } from '../../types/projectFile';
 
@@ -25,7 +25,7 @@ export interface IBuiltProject {
   docId: string;
   assetRefs: IAssetRef[];
   assetBytesList: Uint8Array[];
-  store: AssetStore;
+  store: AssetStoreService;
 }
 
 /** 真实链路构建合法项目文件：Y.Doc + AssetStore + exportProject */
@@ -34,7 +34,7 @@ export async function buildProject(opts: {
   widgets: Y.Map<unknown>[];
   assetCount?: number;
 }): Promise<IBuiltProject> {
-  const store = new AssetStore();
+  const store = new AssetStoreService();
   const assetRefs: IAssetRef[] = [];
   const assetBytesList: Uint8Array[] = [];
   for (let i = 0; i < (opts.assetCount ?? 0); i++) {

@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { writeFileSync } from 'node:fs';
-import { AssetStore } from '../../../platform/dataEngine/assetStore';
+import { AssetStoreService } from '../../../platform/asset/assetStoreService';
 import { DbProvider, createDocFromSnapshot } from '../../../platform/dataEngine/dbProvider';
 import { exportProject } from '../../../platform/projectFile/projectExport';
 import { importProject } from '../../../platform/projectFile/projectImport';
@@ -34,7 +34,7 @@ function saveSampleIfAsked(blob: Blob, fileName: string): void {
 describe('project round-trip', () => {
   it('SHAPE/TEXT/STICKY/IMAGE/LINE/MIND_MAP/SYMBOL 文档：导出→导入→恢复，数据与资产一致', async () => {
     // 1. 源文档：六类 widget + 两张图片资产
-    const exportStore = new AssetStore();
+    const exportStore = new AssetStoreService();
     const imgA = await exportStore.put(
       new Blob([new Uint8Array([1, 2, 3, 4, 5])], { type: 'image/png' }),
     );
@@ -70,7 +70,7 @@ describe('project round-trip', () => {
     saveSampleIfAsked(exported.blob, exported.fileName);
 
     // 3. 导入为全新环境（干净资产库 + 新文档库）
-    const importStore = new AssetStore();
+    const importStore = new AssetStoreService();
     for (const ref of [imgA, imgB]) await importStore.delete(ref.id);
     let seq = 0;
     const imported = await importProject(
@@ -132,7 +132,7 @@ describe('project round-trip', () => {
   });
 
   it('service 视角 round-trip：同 service 连续导出导入互不干扰', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref = await store.put(new Blob([new Uint8Array([3, 1, 4])], { type: 'image/png' }));
     const doc = new Y.Doc();
     const widgets = doc.getArray('widgets');

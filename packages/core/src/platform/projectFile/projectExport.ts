@@ -5,7 +5,7 @@
  */
 
 import * as Y from 'yjs';
-import type { AssetStore } from '../dataEngine/assetStore';
+import type { AssetStoreService } from '../asset/assetStoreService';
 import {
   DEFAULT_PROJECT_FILE_LIMITS,
   type IProjectExportOptions,
@@ -21,7 +21,7 @@ import { collectProjectAssetRefs } from './projectAssetRefs';
 
 export interface IProjectExportDeps {
   getDoc: () => { yDoc: Y.Doc; yWidgets: Y.Array<unknown>; docId: string } | null;
-  assetStore: Pick<AssetStore, 'get'>;
+  assetStore: Pick<AssetStoreService, 'get'>;
   appVersion: string;
   now?: () => Date;
   limits?: Partial<ProjectFileLimits>;

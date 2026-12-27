@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { assetIdOf, isAssetSrc } from './assetStore';
+import { assetIdOf, isAssetSrc } from '../asset/assetStoreService';
 import {
   DOC_DB_PREFIX,
   type IAuditEntry,

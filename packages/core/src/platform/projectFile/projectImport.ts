@@ -6,7 +6,7 @@
 
 import * as Y from 'yjs';
 import { DocExistsError } from '../dataEngine/dbProvider';
-import type { AssetStore } from '../dataEngine/assetStore';
+import type { AssetStoreService } from '../asset/assetStoreService';
 import {
   DEFAULT_PROJECT_FILE_LIMITS,
   type IProjectImportOptions,
@@ -29,7 +29,7 @@ const DOC_ID_ATTEMPTS = 5;
 
 export interface IProjectImportDeps {
   /** 完整 AssetStore（设计 §5.2 deps；put 之外的方法供测试/调用方观察写入结果） */
-  assetStore: AssetStore;
+  assetStore: AssetStoreService;
   createDoc: (docId: string, update: Uint8Array) => Promise<void>;
   flushCurrentDoc?: () => Promise<void>;
   randomDocId?: () => string;

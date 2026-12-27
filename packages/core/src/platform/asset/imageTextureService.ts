@@ -1,6 +1,5 @@
 import { Texture } from 'pixi.js';
-import type { IImageTexturePort, ImageTextureResult } from './imageLoadController';
-import { textureUidOf } from './imageLoadController';
+import type { IImageTexturePort, ImageTextureResult } from '../../types';
 import {
   DEFAULT_IMAGE_KEEP_ALIVE,
   type IImageKeepAliveBudget,
@@ -9,12 +8,18 @@ import {
   estimateTextureBytes,
   systemTimers,
 } from './imageKeepAlive';
-import { assetIdOf, isAssetSrc } from '../../platform/dataEngine/assetStore';
+import { assetIdOf, isAssetSrc } from './assetStoreService';
 
-/** 已解析的加载源（asset 路径 = AssetStore.objectURL 的引用计数租约） */
+/** 纹理标识探针（E2E 断言「同图同纹理」用）；无 uid 的环境返回 -1 */
+export function textureUidOf(t: Texture): number {
+  const uid = (t as unknown as { uid?: number }).uid;
+  return typeof uid === 'number' ? uid : -1;
+}
+
+/** 已解析的加载源（asset 路径 = AssetStoreService.objectURL 的引用计数租约） */
 export interface IImageSourceHandle {
   url: string;
-  /** 与 open 配对；asset 路径 = AssetStore.releaseObjectURL(id) */
+  /** 与 open 配对；asset 路径 = AssetStoreService.releaseObjectURL(id) */
   release(): void;
 }
 
@@ -56,7 +61,7 @@ interface ICacheEntry {
 }
 
 /** 构造可选项（组合根可调；不进 IBoardConfig、不从 index.ts 导出） */
-export interface IImageTextureCacheOptions {
+export interface IImageTextureServiceOptions {
   /** 保活预算；windowMs 0 = 关闭保活（release 即销毁，等价旧行为）；
    *  各字段负数/非有限一律钳回默认（clampBudget），不会变成关闭或恒不逐出 */
   keepAlive?: Partial<IImageKeepAliveBudget>;
@@ -77,7 +82,7 @@ export interface IImageTextureCacheOptions {
  * data URL / http 走不缓存分支：data URL 可能超长不能当 Map key；http
  * 内容可变，共享语义不成立；二者释放即销毁，不进入保活池。
  */
-export class ImageTextureCache implements IImageTexturePort {
+export class ImageTextureService implements IImageTexturePort {
   private readonly entries = new Map<string, ICacheEntry>();
   /** in-flight 去重：同 key 并发 acquire 共享同一次 build */
   private readonly pending = new Map<string, Promise<ICacheEntry>>();
@@ -92,7 +97,7 @@ export class ImageTextureCache implements IImageTexturePort {
   constructor(
     private readonly source: IImageSourcePort,
     private readonly codec: IImageCodec,
-    options: IImageTextureCacheOptions = {},
+    options: IImageTextureServiceOptions = {},
   ) {
     const budget = clampBudget(options.keepAlive);
     this.keepAlive = new ImageKeepAlivePool<ICacheEntry>(

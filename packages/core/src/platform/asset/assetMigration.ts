@@ -1,5 +1,5 @@
 import type * as Y from 'yjs';
-import type { AssetStore } from './assetStore';
+import type { AssetStoreService } from './assetStoreService';
 import { MIGRATE_ORIGIN } from '../../base/dataProcessor';
 import type { IDataEngineService } from '../../types';
 import { collectLiveAssetRefs, defaultYieldToMain, runAssetGc, withAssetGcLock } from './assetGc';
@@ -50,7 +50,7 @@ export function dataUrlToBlob(dataUrl: string): Blob {
  */
 export async function migrateDataUrls(
   engine: IDataEngineService,
-  assetStore: AssetStore,
+  assetStore: AssetStoreService,
   opts: IAssetMigrationOptions = {},
 ): Promise<IAssetMigrationResult> {
   const shouldContinue = opts.shouldContinue ?? (() => true);
@@ -101,7 +101,7 @@ export interface IAssetMaintenanceStats {
 
 /** 维护链对宿主的窄依赖：平台层不认识组合根门面，只认这几个字段 */
 export interface IAssetMaintenanceHost {
-  readonly assetStore: AssetStore | null;
+  readonly assetStore: AssetStoreService | null;
   readonly disposed: boolean;
   readonly outputs: { readonly canUndo$: { readonly value: boolean } };
   lastAssetMaintenance: IAssetMaintenanceStats | null;

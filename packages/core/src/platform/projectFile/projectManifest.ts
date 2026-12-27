@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { sha256Hex } from '../dataEngine/assetStore';
+import { sha256Hex } from '../asset/assetStoreService';
 import {
   PROJECT_FORMAT,
   PROJECT_FORMAT_VERSION,

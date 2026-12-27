@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { AssetStore } from '../../../platform/dataEngine/assetStore';
+import { AssetStoreService } from '../../../platform/asset/assetStoreService';
 import { createDocFromSnapshot } from '../../../platform/dataEngine/dbProvider';
 import { ProjectFileService } from '../../../platform/projectFile/projectFileService';
 import { ProjectFileError } from '../../../platform/projectFile/projectFileError';
@@ -15,10 +15,10 @@ const nextDocId = (): string => `svc${(seq++).toString(36)}`;
 
 function makeService(overrides: { withDoc?: boolean; flushCurrentDoc?: () => Promise<void> }): {
   service: ProjectFileService;
-  store: AssetStore;
+  store: AssetStoreService;
   built?: Awaited<ReturnType<typeof buildProject>>;
 } {
-  const store = new AssetStore();
+  const store = new AssetStoreService();
   const yDoc = new Y.Doc();
   const yWidgets = yDoc.getArray('widgets');
   return {

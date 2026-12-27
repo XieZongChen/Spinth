@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { withAssetGcLock } from '../../../platform/dataEngine/assetGc';
+import { withAssetGcLock } from '../../../platform/asset/assetGc';
 
 /**
  * 资产 GC 单写者锁（docs/02-data-and-storage/assets.md）：Web Locks 的 ifAvailable 在锁被占用时仍会

@@ -2,11 +2,11 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import {
-  AssetStore,
+  AssetStoreService,
   assetIdOf,
   assetSrcOf,
   isAssetSrc,
-} from '../../../platform/dataEngine/assetStore';
+} from '../../../platform/asset/assetStoreService';
 
 /** 图片资产层：内容寻址去重 / 往返 / miss / objectURL 计数 */
 describe('AssetStore', () => {
@@ -14,7 +14,7 @@ describe('AssetStore', () => {
     new Blob([new Uint8Array([...seed].map((c) => c.charCodeAt(0)))], { type: 'image/png' });
 
   it('put → get 往返；同内容去重（同 id）；miss = null', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref1 = await store.put(pngBlob('hello-img'));
     const ref2 = await store.put(pngBlob('hello-img')); // 同内容
     const ref3 = await store.put(pngBlob('other-img'));
@@ -32,7 +32,7 @@ describe('AssetStore', () => {
   });
 
   it('objectURL 引用计数：两次取同 URL，release×2 后真释放', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref = await store.put(pngBlob('url-count'));
     const u1 = await store.objectURL(ref.id);
     const u2 = await store.objectURL(ref.id);
@@ -47,7 +47,7 @@ describe('AssetStore', () => {
   });
 
   it('listIds/count/delete：删孤儿行；持活引用（objectURL 未 release）跳过', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const before = await store.count(); // 库在同进程用例间共享——相对计数
     const refA = await store.put(pngBlob('gc-a'));
     const refB = await store.put(pngBlob('gc-b'));
@@ -76,7 +76,7 @@ describe('AssetStore', () => {
   });
 
   it('sweepOrphans：混合四类（可删/宽限内/持活/不存在）只删可删；计数正确', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const del = await store.put(pngBlob('sw-del')); // 可删（t < 基线）
     await new Promise((r) => setTimeout(r, 3)); // 跨毫秒——del.t 严格早于基线
     const baseline = Date.now();
@@ -99,7 +99,7 @@ describe('AssetStore', () => {
   });
 
   it('sweepOrphans：空数组 no-op；deleteIfOlderThan 委托语义保持', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     expect(await store.sweepOrphans([], 0)).toEqual({ removed: 0, kept: 0, gone: 0 });
     const ref = await store.put(pngBlob('sw-single'));
     expect(await store.deleteIfOlderThan(ref.id, Date.now() + 60_000)).toBe(true); // 可删

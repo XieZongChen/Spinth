@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { ImageService } from '../../../widgets/image/imageService';
-import { AssetStore } from '../../../platform/dataEngine/assetStore';
+import { AssetStoreService } from '../../../platform/asset/assetStoreService';
 
 /**：图片字节上限——超限 blob 拒绝（data URL 不入 Yjs） */
 describe('ImageService 字节上限', () => {
@@ -46,7 +46,7 @@ describe('ImageService 字节上限', () => {
     try {
       const makeSvc = (
         state: 'off' | 'synced',
-        store: AssetStore,
+        store: AssetStoreService,
       ): { svc: ImageService; added: Array<Record<string, unknown>> } => {
         const added: Array<Record<string, unknown>> = [];
         const svc = new ImageService(
@@ -70,7 +70,7 @@ describe('ImageService 字节上限', () => {
         return { svc, added };
       };
       // 协同态：有资产层也走旧路径（他端无 blob，引用是死链）
-      const storeSynced = new AssetStore();
+      const storeSynced = new AssetStoreService();
       const putSynced = vi.spyOn(storeSynced, 'put');
       const synced = makeSvc('synced', storeSynced);
       await synced.svc['storeAndAdd'](
@@ -84,7 +84,7 @@ describe('ImageService 字节上限', () => {
       expect(String(synced.added[0]!.src)).toMatch(/^data:image\/png;base64,/);
 
       // 单机态：资产引用
-      const storeOff = new AssetStore();
+      const storeOff = new AssetStoreService();
       const off = makeSvc('off', storeOff);
       await off.svc['storeAndAdd'](new Blob([new Uint8Array([4, 5, 6])], { type: 'image/png' }), {
         x: 0,

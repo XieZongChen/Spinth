@@ -12,6 +12,9 @@ export type { CursorMode, DocState, WsState } from './services';
 export type { TemplateId } from './template';
 export type { IMinimapItem } from './minimap';
 export type {
+  IImageTextureLease,
+  ImageTextureResult,
+  IImageTexturePort,
   IPointerHandlers,
   IPointerEventInfo,
   IViewportService,

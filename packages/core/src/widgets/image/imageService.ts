@@ -8,7 +8,7 @@ import type {
   IVmEngineService,
   IViewportService,
 } from '../../types';
-import { AssetStore, type IAssetRef } from '../../platform/dataEngine/assetStore';
+import { AssetStoreService, type IAssetRef } from '../../platform/asset/assetStoreService';
 import { ImageVm } from './imageVm';
 
 /** 图片长边上限（视觉规格：粘贴/拖入大图先缩到可操作尺寸） */
@@ -36,14 +36,14 @@ export class ImageService extends Disposable {
   /** 资产层（资产服务首版）：blob 入库、文档只存 spinth-asset:<hash>
    *  引用（data URL 不再进 Yjs——同步帧/快照/持久化体积塌缩）。可注入 null
    *  （无 IDB 环境）退化 data URL 旧路径 */
-  private readonly assets: AssetStore | null;
+  private readonly assets: AssetStoreService | null;
 
   constructor(
     private viewport: IViewportService,
     private engine: IDataEngineService,
     private history: IHistoryService,
     private selector: ISelectorService,
-    assetStore: AssetStore | null = null,
+    assetStore: AssetStoreService | null = null,
     /** 双击手动重试需要按命中点找 IMAGE VM（组合根传 sdk.vmEngine） */
     private vmEngine: IVmEngineService | null = null,
   ) {

@@ -32,9 +32,9 @@ import { PenService } from '../widgets/pen/penService';
 import { EraserService } from '../widgets/eraser/eraserService';
 import { StickyService } from '../widgets/sticky/stickyService';
 import { ImageService } from '../widgets/image/imageService';
-import { AssetStore } from '../platform/dataEngine/assetStore';
-import type { IAssetMaintenanceStats } from '../platform/dataEngine/assetMigration';
-import { ImageTextureCache } from '../widgets/image/imageTextureCache';
+import { AssetStoreService } from '../platform/asset/assetStoreService';
+import type { IAssetMaintenanceStats } from '../platform/asset/assetMigration';
+import { ImageTextureService } from '../platform/asset/imageTextureService';
 import { ProjectFileService } from '../platform/projectFile/projectFileService';
 import { StorageStatusService } from '../platform/storage/storageStatusService';
 import { TreeService } from '../widgets/tree/service/treeService';
@@ -163,10 +163,10 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   private readonly styleBrushFallback = new BehaviorSubject(false);
   network: NetworkService | null = null;
   /** 图片资产层（资产服务）：组合根建、vm/service 注入共享 */
-  assetStore: AssetStore | null = null;
+  assetStore: AssetStoreService | null = null;
   /** 图片纹理缓存（同 assetId 共享、引用计数租约）：组合根建，IMAGE VM 注入
    *  共享；销毁顺序晚于 vmEngine、早于 assetStore.close */
-  imageTextures: ImageTextureCache | null = null;
+  imageTextures: ImageTextureService | null = null;
   imageService: ImageService | null = null;
   /** 启动资产维护（dataURL 迁移 + GC）统计——E2E/调试探针 */
   lastAssetMaintenance: IAssetMaintenanceStats | null = null;

@@ -1,5 +1,7 @@
+import type { IDisposable } from '../../base/disposable';
+
 /** 图片资产引用前缀（资产服务首版）：
- *  `src = 'spinth-asset:<sha256-hex>'` 指向本地 AssetStore（IndexedDB 独立库），
+ *  `src = 'spinth-asset:<sha256-hex>'` 指向本地 AssetStoreService（IndexedDB 独立库），
  *  区别于 data:/http(s):/blob: 前缀——渲染层（imageVm）按此前缀分流解析。
  *  schema 不动（src 仍是 string）：旧文档 data URL 照常渲染，零迁移 */
 export const ASSET_SRC_PREFIX = 'spinth-asset:';
@@ -63,7 +65,7 @@ export async function sha256Hex(buf: ArrayBuffer): Promise<string> {
  * 协同同设备多标签：写入端 put 时双端 IndexedDB 同库（同源）——引用天然命中。
  * 挂账：server HTTP 资产端点（跨设备）、资产 GC（按 widgets 引用计数）。
  */
-export class AssetStore {
+export class AssetStoreService implements IDisposable {
   private db: IDBDatabase | null = null;
   private objectUrls = new Map<string, string>();
   private objectUrlRefs = new Map<string, number>();
@@ -263,6 +265,10 @@ export class AssetStore {
       });
     }
     return { removed: deletable.length, kept, gone };
+  }
+
+  dispose(): void {
+    this.close();
   }
 
   close(): void {

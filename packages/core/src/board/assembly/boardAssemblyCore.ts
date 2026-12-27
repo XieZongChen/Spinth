@@ -7,17 +7,17 @@ import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { VmEngineService } from '../../platform/vmEngine/vmEngineService';
 import { TextRenderService } from '../../platform/textEngine/textRenderService';
 import { ImageVm } from '../../widgets/image/imageVm';
-import { ImageTextureCache, browserImageCodec } from '../../widgets/image/imageTextureCache';
+import { ImageTextureService, browserImageCodec } from '../../platform/asset/imageTextureService';
 import { SpatialIndex } from '../../platform/spatial/spatialIndex';
-import { AssetStore, assetIdOf, isAssetSrc } from '../../platform/dataEngine/assetStore';
+import { AssetStoreService, assetIdOf, isAssetSrc } from '../../platform/asset/assetStoreService';
 import type { BoardSDK } from '../boardSdk';
 
 /** 阶段 1 装配产出的非空核心服务包（供后续装配阶段强类型消费，避免 sdk.xxx! 断言） */
 export interface ICoreServices {
   readonly engine: DataEngineService;
   readonly viewport: ViewportService;
-  readonly assetStore: AssetStore;
-  readonly imageTextures: ImageTextureCache;
+  readonly assetStore: AssetStoreService;
+  readonly imageTextures: ImageTextureService;
   readonly textRender: TextRenderService;
   readonly spatial: SpatialIndex;
   readonly vmEngine: VmEngineService;
@@ -42,10 +42,10 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
   // 资产层先于 engine.initialize 创建（P0 修复：onVmCreated$ 注入 resolver
   // 读的是 assetStore——初始化恢复的 IMAGE VM 创建于 engine.initialize
   // 期间，创建晚了全部错过注入 → 刷新后引用格式图永久灰框）
-  const assetStore = new AssetStore();
+  const assetStore = new AssetStoreService();
   // 纹理缓存先于 engine.initialize 创建（恢复期创建的 IMAGE VM 经
   // onVmCreated$ 注入同一缓存——同图多实例共享一份纹理/一份 URL 计数）
-  const imageTextures = new ImageTextureCache(
+  const imageTextures = new ImageTextureService(
     {
       open: async (src) => {
         if (!isAssetSrc(src)) return { url: src, release: () => {} };

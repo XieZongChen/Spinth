@@ -7,7 +7,7 @@ import { createDocFromSnapshot } from '../../platform/dataEngine/dbProvider';
 import {
   ASSET_MAINTENANCE_DELAY_MS,
   runAssetMaintenance,
-} from '../../platform/dataEngine/assetMigration';
+} from '../../platform/asset/assetMigration';
 import { ProjectFileService } from '../../platform/projectFile/projectFileService';
 import {
   StorageStatusService,

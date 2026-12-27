@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Texture } from 'pixi.js';
 import {
-  ImageTextureCache,
+  ImageTextureService,
   type IImageCodec,
   type IImageSourceHandle,
   type IImageSourcePort,
-  type IImageTextureCacheOptions,
-} from '../../../widgets/image/imageTextureCache';
-import type { IImageKeepAliveTimers } from '../../../widgets/image/imageKeepAlive';
+  type IImageTextureServiceOptions,
+} from '../../../platform/asset/imageTextureService';
+import type { IImageKeepAliveTimers } from '../../../platform/asset/imageKeepAlive';
 
 /** fake 纹理：uid 自增 + destroy spy（断言「归零才销毁且只一次」）。
  *  带宽高（100×100 → 估算 40000B）让字节预算路径可测（estimateTextureBytes 无 source 时回 texture.width） */
@@ -87,10 +87,10 @@ function makeFakeTimers(): {
 
 /** 默认注入假计时器的组装器（默认 5s 保活窗口；用例可覆盖 cache 选项） */
 function makeCache(
-  cacheOptions: IImageTextureCacheOptions = {},
+  cacheOptions: IImageTextureServiceOptions = {},
   codecOptions: { failDecode?: () => boolean; failCreate?: () => boolean } = {},
 ): {
-  cache: ImageTextureCache;
+  cache: ImageTextureService;
   fake: ReturnType<typeof makeFakeTimers>;
   open: ReturnType<typeof vi.fn>;
   releases: Array<ReturnType<typeof vi.fn>>;
@@ -101,7 +101,7 @@ function makeCache(
   const made = makeSource();
   const codec = makeCodec(codecOptions);
   const fake = makeFakeTimers();
-  const cache = new ImageTextureCache(made.source, codec.codec, {
+  const cache = new ImageTextureService(made.source, codec.codec, {
     timers: fake.timers,
     ...cacheOptions,
   });

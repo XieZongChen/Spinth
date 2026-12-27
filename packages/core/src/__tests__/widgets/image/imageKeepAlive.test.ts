@@ -4,7 +4,7 @@ import {
   type IImageKeepAliveBudget,
   type IImageKeepAliveTimers,
   ImageKeepAlivePool,
-} from '../../../widgets/image/imageKeepAlive';
+} from '../../../platform/asset/imageKeepAlive';
 
 /** 假计时器：手动 tick 推进、可数 pending（断言「无泄漏的待触发计时器」） */
 function makeFakeTimers(): {

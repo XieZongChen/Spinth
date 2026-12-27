@@ -1,28 +1,15 @@
 import type { Texture } from 'pixi.js';
+import type { IImageTextureLease, IImageTexturePort, ImageTextureResult } from '../../types';
+import { textureUidOf } from '../../platform/asset/imageTextureService';
 import { autoRetryDelay } from './imageRetry';
+
+export type { IImageTextureLease, IImageTexturePort, ImageTextureResult };
+export { textureUidOf };
 
 /** 图片加载状态机状态（idle = src 为空；failed/missing 是终态，等手动 retry） */
 export type ImageLoadState = 'idle' | 'loading' | 'loaded' | 'failed' | 'missing';
 /** 失败分类：decode = 解码/建纹失败（可能可自动重试）；missing = 资产行不存在 */
 export type ImageFailureKind = 'decode' | 'missing';
-
-/** 纹理租约：release 幂等；纹理的销毁只由租约归零触发（缓存语义） */
-export interface IImageTextureLease {
-  readonly texture: Texture;
-  release(): void;
-}
-
-export type ImageTextureResult =
-  | { kind: 'ok'; lease: IImageTextureLease }
-  /** 资产行不存在/无解析器——终态（可能他端稍后写入，留手动重试入口） */
-  | { kind: 'missing' }
-  /** retryable 由失败阶段决定：解码失败 true；建纹/存储层故障 false */
-  | { kind: 'error'; error: unknown; retryable: boolean };
-
-/** 纹理获取端口（组合根注入 ImageTextureCache；VM/控制器不持全局依赖） */
-export interface IImageTexturePort {
-  acquire(src: string): Promise<ImageTextureResult>;
-}
 
 /** 宿主回调（ImageVm 实现）：加载中旧 sprite 保持可见——防切图闪烁 */
 export interface IImageLoadHost {
@@ -38,12 +25,6 @@ export interface IImageLoadHost {
 export interface IImageTimerPort {
   /** 返回取消函数 */
   set(fn: () => void, ms: number): () => void;
-}
-
-/** 纹理标识探针（E2E 断言「同图同纹理」用）；无 uid 的环境返回 -1 */
-export function textureUidOf(t: Texture): number {
-  const uid = (t as unknown as { uid?: number }).uid;
-  return typeof uid === 'number' ? uid : -1;
 }
 
 const defaultTimers: IImageTimerPort = {

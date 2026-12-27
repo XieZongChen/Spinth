@@ -5,7 +5,7 @@
  */
 
 import type * as Y from 'yjs';
-import { collectLiveAssetRefs } from '../dataEngine/assetGc';
+import { collectLiveAssetRefs } from '../asset/assetGc';
 
 export interface IProjectAssetRefScan {
   /** IMAGE.src 为 `spinth-asset:<sha256>` 的 id 集（去重） */

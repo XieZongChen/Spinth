@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { AssetStore, assetSrcOf } from '../../../platform/dataEngine/assetStore';
+import { AssetStoreService, assetSrcOf } from '../../../platform/asset/assetStoreService';
 import { unzipProject } from '../../../platform/projectFile/projectArchive';
 import { exportProject } from '../../../platform/projectFile/projectExport';
 import { ProjectFileError } from '../../../platform/projectFile/projectFileError';
@@ -48,7 +48,7 @@ async function expectCode(p: Promise<unknown>, code: string): Promise<ProjectFil
 
 describe('exportProject', () => {
   it('shape/text/image 文档：manifest 正确、资产字节原样入包、stats 一致', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref = await store.put(new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' }));
     const doc = makeDoc('a1b2c3d4', [
       widget('SHAPE'),
@@ -102,7 +102,7 @@ describe('exportProject', () => {
   });
 
   it('空画布可导出：assets=[]，EMPTY_PROJECT warning', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const doc = makeDoc('empty-doc', []);
     const result = await exportProject({
       getDoc: () => doc,
@@ -116,7 +116,7 @@ describe('exportProject', () => {
   });
 
   it('data:/http(s): 图片不打包，产生对应 warning', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const doc = makeDoc('mixed', [
       widget('IMAGE', { src: 'data:image/png;base64,AAAA' }),
       widget('IMAGE', { src: 'https://example.com/a.png' }),
@@ -137,7 +137,7 @@ describe('exportProject', () => {
   });
 
   it('docId 文件名安全化：非 [A-Za-z0-9_-] 剔除、截断 32、空回退 doc', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const weird = '../../中文路径!@#' + 'x'.repeat(40);
     const result = await exportProject({
       getDoc: () => makeDoc(weird, []),
@@ -160,13 +160,17 @@ describe('exportProject', () => {
 
   it('getDoc 为 null → PROJECT_NOT_READY', async () => {
     await expectCode(
-      exportProject({ getDoc: () => null, assetStore: new AssetStore(), appVersion: '0.3.0' }),
+      exportProject({
+        getDoc: () => null,
+        assetStore: new AssetStoreService(),
+        appVersion: '0.3.0',
+      }),
       'PROJECT_NOT_READY',
     );
   });
 
   it('被引用资产缺失 → PROJECT_ASSET_MISSING（details 列出 id）', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const missingId = id(42);
     const doc = makeDoc('d', [widget('IMAGE', { src: assetSrcOf(missingId) })]);
     const err = await expectCode(
@@ -195,7 +199,7 @@ describe('exportProject', () => {
   });
 
   it('限额注入：单资产/资产总数/资产条目数/文档超限 fail-fast', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref = await store.put(new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' }));
     const doc = makeDoc('d', [widget('IMAGE', { src: ref.src })]);
     const base = { getDoc: () => doc, assetStore: store, appVersion: '0.3.0' };
@@ -220,7 +224,7 @@ describe('exportProject', () => {
   });
 
   it('abort：开始前与资产循环中都 → PROJECT_ABORTED', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref1 = await store.put(new Blob([new Uint8Array([1])], { type: 'image/png' }));
     const ref2 = await store.put(new Blob([new Uint8Array([2])], { type: 'image/png' }));
     const doc = makeDoc('d', [
@@ -258,7 +262,7 @@ describe('exportProject', () => {
   });
 
   it('导出产物超过 archiveBytes → PROJECT_ARCHIVE_LIMIT（评审 P1-1：不自产无法导入的文件）', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref = await store.put(new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' }));
     const doc = makeDoc('zip-limit', [widget('IMAGE', { src: ref.src })]);
     // 产物必然大于 64 字节（manifest + document + zip 结构）
@@ -275,7 +279,7 @@ describe('exportProject', () => {
   });
 
   it('sourceDocId 超 128 截断、空回退——产物可被导入侧解析（评审 P2-4）', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const longId = 'x'.repeat(200);
     const result = await exportProject({
       getDoc: () => makeDoc(longId, [widget('SHAPE')]),
@@ -325,7 +329,7 @@ describe('exportProject', () => {
   });
 
   it('3×5MB 资产导出完成（A17 core 侧计时：zip 在 fflate worker 异步执行）', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const doc = makeDoc('big-export', []);
     for (let i = 0; i < 3; i++) {
       const bytes = new Uint8Array(5 * 1024 * 1024).fill(0x30 + i);

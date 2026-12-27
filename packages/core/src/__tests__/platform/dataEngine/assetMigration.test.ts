@@ -2,12 +2,12 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  AssetStore,
+  AssetStoreService,
   assetIdOf,
   isAssetSrc,
   sha256Hex,
-} from '../../../platform/dataEngine/assetStore';
-import { dataUrlToBlob, migrateDataUrls } from '../../../platform/dataEngine/assetMigration';
+} from '../../../platform/asset/assetStoreService';
+import { dataUrlToBlob, migrateDataUrls } from '../../../platform/asset/assetMigration';
 import { createEngineForTest } from '../../helpers/createEngineForTest';
 
 /** 存量 dataURL 迁移：data URL → 资产引用 + blob 入库 */
@@ -38,7 +38,7 @@ describe('存量 dataURL 迁移', () => {
     } as never);
     const canUndoBefore = history.canUndo$.value; // add（null origin）在栈内
 
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const r1 = await migrateDataUrls(engine, store);
     expect(r1.migrated).toBe(1);
     expect(r1.failed).toBe(0);
@@ -88,7 +88,7 @@ describe('存量 dataURL 迁移', () => {
       height: 10,
     } as never);
 
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const r = await migrateDataUrls(engine, store);
     expect(r.failed).toBe(1);
     expect(r.migrated).toBe(1);
@@ -122,7 +122,7 @@ describe('存量 dataURL 迁移', () => {
       width: 10,
       height: 10,
     } as never);
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     let yields = 0;
     const r = await migrateDataUrls(engine, store, {
       yieldToMain: () => {
@@ -150,7 +150,7 @@ describe('存量 dataURL 迁移', () => {
       width: 10,
       height: 10,
     } as never);
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const origPut = store.put.bind(store);
     let allow = true;
     // put 完成即翻转开关：命中「put 后、transact 前」的中断窗口
@@ -194,7 +194,7 @@ describe('存量 dataURL 迁移', () => {
       width: 10,
       height: 10,
     } as never);
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     // 每项前/put 后都会查中断——桩语义改为「w1 完整迁移后停」：
     // w1 transact 落地前放行（项前+put 后两查都过），落地后 w2 项前中断
     const shouldContinue = (): boolean => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { assetSrcOf } from '../../../platform/dataEngine/assetStore';
+import { assetSrcOf } from '../../../platform/asset/assetStoreService';
 import { collectProjectAssetRefs } from '../../../platform/projectFile/projectAssetRefs';
 
 const id = (n: number): string => n.toString(16).padStart(64, '0') as string;

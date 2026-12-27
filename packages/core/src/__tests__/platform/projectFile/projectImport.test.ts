@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { AssetStore } from '../../../platform/dataEngine/assetStore';
+import { AssetStoreService } from '../../../platform/asset/assetStoreService';
 import { DbProvider, createDocFromSnapshot } from '../../../platform/dataEngine/dbProvider';
 import { hashProjectBytes } from '../../../platform/projectFile/projectManifest';
 import { importProject } from '../../../platform/projectFile/projectImport';
@@ -23,7 +23,7 @@ const nextDocId = (): string =>
 
 function makeDeps(overrides: Partial<IProjectImportDeps> = {}): IProjectImportDeps {
   return {
-    assetStore: new AssetStore(),
+    assetStore: new AssetStoreService(),
     createDoc: createDocFromSnapshot,
     randomDocId: nextDocId,
     ...overrides,
@@ -278,7 +278,7 @@ describe('importProject', () => {
         put: async () => {
           throw new Error('disk full');
         },
-      } as unknown as AssetStore,
+      } as unknown as AssetStoreService,
     });
     const before = await listDocDbs();
     const err = await expectCode(importProject(deps, built.blob), 'PROJECT_STORAGE_WRITE_FAILED');

@@ -2,9 +2,9 @@
 import 'fake-indexeddb/auto';
 import * as Y from 'yjs';
 import { describe, expect, it, vi } from 'vitest';
-import { AssetStore, assetSrcOf } from '../../../platform/dataEngine/assetStore';
+import { AssetStoreService, assetSrcOf } from '../../../platform/asset/assetStoreService';
 import { DbProvider, scanDocAssetRefs } from '../../../platform/dataEngine/dbProvider';
-import { collectLiveAssetRefs, runAssetGc } from '../../../platform/dataEngine/assetGc';
+import { collectLiveAssetRefs, runAssetGc } from '../../../platform/asset/assetGc';
 
 /** 资产 GC：mark-sweep 真链路——DbProvider 落盘 → 盘上重建扫描 */
 describe('资产 GC mark-sweep', () => {
@@ -34,7 +34,7 @@ describe('资产 GC mark-sweep', () => {
 
   it('孤儿清除；跨文档引用与当前文档引用保留（scanDocAssetRefs 真链路）', async () => {
     const docB = `t-gc-docB-${Date.now()}`;
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const refCur = await store.put(pngBlob('gc-cur')); // 当前 doc（内存）引用
     const refB = await store.put(pngBlob('gc-docb')); // docB（磁盘）引用
     const refOrphan = await store.put(pngBlob('gc-orphan')); // 无引用
@@ -64,7 +64,7 @@ describe('资产 GC mark-sweep', () => {
   });
 
   it('持活 objectURL 的孤儿跳过（渲染中不删）；databases 不可用整轮跳过', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const refLive = await store.put(pngBlob('gc-live'));
     await store.objectURL(refLive.id); // 持活引用不 release
 
@@ -123,7 +123,7 @@ describe('资产 GC mark-sweep', () => {
 
   /** GC 安全边界三件——undo 栈非空跳过 / 孤儿宽限 / 删前重采 */
   it('安全边界：canUndo 整轮跳过；宽限期内孤儿保留；删前重采防误删', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     // canUndo：整轮跳过（不扫不删）
     const rUndo = await runAssetGc({
       assetStore: store,
@@ -173,7 +173,7 @@ describe('资产 GC mark-sweep', () => {
 
   /** P1 分片/预算/取消：注入 now/yield/shouldContinue 断言中断语义 */
   it('空资产库短路：listDocIds/scanDoc 零调用，直接返回', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const listDocIds = vi.fn(() => Promise.resolve(['t-doc-a' as string]));
     const scanDoc = vi.fn(() => Promise.resolve(new Set<string>()));
     // 注入空 listIds（同进程共享库的其他用例可能已写行——spyOn 隔离顺序耦合）
@@ -200,7 +200,7 @@ describe('资产 GC mark-sweep', () => {
   });
 
   it('mark 阶段 shouldContinue 中断：零删除、partial=cancelled', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const ref = await store.put(pngBlob('gc-cancel')); // 孤儿（不应被删）
     let scans = 0;
     const res = await runAssetGc({
@@ -223,7 +223,7 @@ describe('资产 GC mark-sweep', () => {
   });
 
   it('mark 阶段预算耗尽：零删除、partial=budget；sweep 阶段预算耗尽：已删块保留', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     // mark 预算：now 每读 +1000，首篇前即超预算
     let clock = 0;
     const ref1 = await store.put(pngBlob('gc-b1'));
@@ -265,7 +265,7 @@ describe('资产 GC mark-sweep', () => {
   });
 
   it('协作让出：每篇扫描后一次、每块删除后一次（顺序记账）', async () => {
-    const store = new AssetStore();
+    const store = new AssetStoreService();
     const a = await store.put(pngBlob('gc-y1'));
     const b = await store.put(pngBlob('gc-y2'));
     const events: string[] = [];
