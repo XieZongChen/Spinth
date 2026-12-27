@@ -128,4 +128,41 @@ describe('buildMultiSelectItems（公共样式交集）', () => {
     const one = buildMultiSelectItems(host, ['a', 'b'], 1).find((i) => i.id === 'alignDistribute')!;
     expect(one.disabled).toBe(true);
   });
+
+  it('LINE + PEN → 线条色，不出边框与文字项', () => {
+    const host = hostOf({
+      l: { type: 'LINE', color: '#1f2937' },
+      p: { type: 'PEN', color: '#1f2937' },
+    });
+    const items = buildMultiSelectItems(host, ['l', 'p'], 2);
+    expect(items.map((i) => i.id)).toEqual(['alignDistribute', 'group', 'color']);
+    const color = items.find((i) => i.id === 'color')!;
+    expect(color.label).toBe('线条色');
+    expect(color.icon).toBe('connector');
+    expect(color.value).toBe('#1f2937');
+    expect(color.options?.some((o) => o.id === 'none')).toBe(false);
+  });
+
+  it('SHAPE + STICKY + FRAME（含便签）→ 填充色不含无填充、不出边框与文字项', () => {
+    const host = hostOf({
+      s: shape('s', { color: '#e8f0fb' }),
+      st: sticky('st', '#fff3b0'),
+      f: { type: 'FRAME', color: '#e8f0fb', fill: 'solid' },
+    });
+    const items = buildMultiSelectItems(host, ['s', 'st', 'f'], 3);
+    expect(items.map((i) => i.id)).toEqual(['alignDistribute', 'group', 'color']);
+    const color = items.find((i) => i.id === 'color')!;
+    expect(color.label).toBe('填充色');
+    expect(color.value).toBe('');
+    expect(color.options?.some((o) => o.id === 'none')).toBe(false);
+  });
+
+  it('无公共样式组合（IMAGE + PEN）→ 仅出公共结构动作项', () => {
+    const host = hostOf({
+      img: { type: 'IMAGE' },
+      p: { type: 'PEN', color: '#1f2937' },
+    });
+    const items = buildMultiSelectItems(host, ['img', 'p'], 2);
+    expect(items.map((i) => i.id)).toEqual(['alignDistribute', 'group']);
+  });
 });

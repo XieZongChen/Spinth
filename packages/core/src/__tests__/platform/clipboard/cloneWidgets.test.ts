@@ -186,6 +186,52 @@ describe('cloneWidgets 引用重映射', () => {
     expect(line.startNodeId).toBeNull();
     expect(line.endNodeId).toBeNull();
   });
+
+  it('三档建序：乱序 [ACTIVATION, LINE, SHAPE, LIFELINE, FRAME] 落库为 FRAME → LIFELINE → 原相对序', () => {
+    const h = makeHarness([
+      { id: 'act1', type: 'ACTIVATION', x: 50, y: 100, width: 12, height: 60, lifelineId: 'll1' },
+      {
+        id: 'ln1',
+        type: 'LINE',
+        x: 0,
+        y: 0,
+        points: [
+          [10, 10],
+          [80, 10],
+        ],
+        startNodeId: 'sh1',
+        endNodeId: null,
+      },
+      { id: 'sh1', type: 'SHAPE', x: 10, y: 10, width: 40, height: 20 },
+      { id: 'll1', type: 'LIFELINE', x: 40, y: 20, width: 80, height: 240 },
+      { id: 'fr1', type: 'FRAME', x: 0, y: 0, width: 300, height: 200 },
+    ]);
+    const snapshots = collectSnapshots(h.host, ['act1', 'ln1', 'sh1', 'll1', 'fr1']);
+    insertSnapshots(h.host, snapshots, 20, 30);
+
+    expect(h.added.map((w) => w.type)).toEqual([
+      'FRAME',
+      'LIFELINE',
+      'ACTIVATION',
+      'LINE',
+      'SHAPE',
+    ]);
+    const newLifeline = h.added[1]!;
+    const newActivation = h.added[2]!;
+    expect(newActivation.lifelineId).toBe(newLifeline.id);
+    expect(newActivation.lifelineId).not.toBe('ll1');
+  });
+
+  it('ACTIVATION 批外生命线移除 lifelineId 自有键（区别于 LINE 的 null）', () => {
+    const h = makeHarness([
+      { id: 'll1', type: 'LIFELINE', x: 40, y: 20, width: 80, height: 240 },
+      { id: 'act1', type: 'ACTIVATION', x: 50, y: 100, width: 12, height: 60, lifelineId: 'll1' },
+    ]);
+    cloneWidgetsByOffset(h.commandHost, ['act1'], 10, 10);
+    const bar = h.added[0]!;
+    expect(bar.type).toBe('ACTIVATION');
+    expect('lifelineId' in bar).toBe(false);
+  });
 });
 
 describe('cloneWidgets 容器与组语义', () => {
