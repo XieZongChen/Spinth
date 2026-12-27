@@ -194,7 +194,7 @@ function renderSchema(
   schema.items.forEach((item, index) => {
     const prev = schema.items[index - 1];
     if (prev?.group && item.group && prev.group !== item.group) {
-      out.push(<span key={`sep-${item.id}`} className="mx-1 h-4 w-px bg-edge" aria-hidden />);
+      out.push(<span key={`sep-${item.id}`} className="mx-0.5 h-4 w-px bg-edge" aria-hidden />);
     }
     out.push(
       <div key={item.id} className="flex items-center">
@@ -373,7 +373,7 @@ export function ActionBar() {
       data-spinth-action-bar=""
       role="toolbar"
       aria-label="元素操作栏"
-      className="spinth-glass-host pop-fade-in pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-0.5 rounded-xl border p-1"
+      className="spinth-glass-host pop-fade-in pointer-events-auto absolute z-10 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-1 rounded-[14px] border p-1.5"
       style={{ left, top }}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
@@ -400,7 +400,7 @@ export function ActionBar() {
       {renderSchema(schema, openPopoverId, setOpenPopoverId, placement, copiedStyle, onCopyStyle)}
       {!schema.lockedOnly && richFormatState && (
         <>
-          <span className="mx-1 h-4 w-px bg-edge" aria-hidden />
+          <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
           <OverlayErrorBoundary name="富文本格式条">
             <Suspense fallback={null}>
               <ActionBarRichControls state={richFormatState} />
@@ -409,7 +409,7 @@ export function ActionBar() {
         </>
       )}
       {!schema.lockedOnly && (schema.items.length > 0 || richFormatState !== null) && (
-        <span className="mx-1 h-4 w-px bg-edge" aria-hidden />
+        <span className="mx-0.5 h-4 w-px bg-edge" aria-hidden />
       )}
       {!schema.lockedOnly && (
         <>

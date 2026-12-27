@@ -122,13 +122,13 @@ export function ToolFlyout({
           ? `repeat(${Math.ceil((groups[0]?.options.length ?? 0) / 2)}, max-content)`
           : undefined,
       }}
-      className={`spinth-glass flyout-in z-20 max-w-[calc(100vw-16px)] overflow-x-hidden gap-1 rounded-xl border p-1.5 ${
+      className={`spinth-glass flyout-in z-20 max-w-[calc(100vw-16px)] overflow-x-hidden gap-1 rounded-[14px] border p-1.5 ${
         twoRow ? 'grid justify-center' : 'flex flex-wrap items-center justify-center'
       }`}
     >
       {groups.map((grp, gi) => (
         <Fragment key={gi}>
-          {gi > 0 && <div className="mx-1 h-4 w-px bg-edge" aria-hidden />}
+          {gi > 0 && <div className="mx-0.5 h-4 w-px bg-edge" aria-hidden />}
           <div className={twoRow ? 'contents' : 'flex items-center gap-1'}>
             {grp.options.map((o) => {
               const checked = o.id === grp.current;

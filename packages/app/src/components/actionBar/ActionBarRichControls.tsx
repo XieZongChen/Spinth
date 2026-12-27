@@ -16,7 +16,7 @@ const MARKS: Array<{ mark: RichMarkKind; label: string; icon: IconName; shortcut
 
 export function ActionBarRichControls({ state }: { state: IRichFormatState }) {
   return (
-    <div className="flex items-center gap-0.5" data-spinth-rich-controls="">
+    <div className="flex items-center gap-1" data-spinth-rich-controls="">
       {MARKS.map((m) => {
         const active = state[m.mark];
         return (

@@ -400,22 +400,24 @@ export function ProjectMenuPanel({
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                onClick={openPendingDoc}
-                className="mt-1.5 rounded-md bg-accent-fill px-3 py-1 text-xs font-semibold text-on-accent transition-colors duration-100 hover:bg-accent-fill-hover"
-              >
-                打开新画布
-              </button>
-              {/* 稍后 = 只收起菜单，保留 pendingImport——应用没有文档列表，
-                  清掉状态就再也找不到刚导入的画布（评审：标签与行为一致） */}
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                className="mt-1.5 ml-2 rounded-md px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-surface-glass-hover"
-              >
-                稍后
-              </button>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={openPendingDoc}
+                  className="rounded-lg bg-accent-fill px-3 py-1 text-xs font-semibold text-on-accent transition-colors duration-100 hover:bg-accent-fill-hover"
+                >
+                  打开新画布
+                </button>
+                {/* 稍后 = 只收起菜单，保留 pendingImport——应用没有文档列表，
+                    清掉状态就再也找不到刚导入的画布（评审：标签与行为一致） */}
+                <button
+                  type="button"
+                  onClick={() => onOpenChange(false)}
+                  className="rounded-lg px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-surface-glass-hover"
+                >
+                  稍后
+                </button>
+              </div>
             </div>
           )}
 

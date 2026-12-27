@@ -6,9 +6,9 @@
 /** 父栏外框 → 二级弹出面板外框的统一净间距（px） */
 export const FLYOUT_GAP = 8;
 
-/** L3-List 垂直列表菜单外框（右键菜单 / 项目菜单 / 缩放预设菜单共用） */
+/** L3-List 垂直列表菜单外框（右键菜单 / 项目菜单 / 缩放预设菜单共用，8px 内圆角 + 6px 内边距 = 14px 同心） */
 export const MENU_LIST_PANEL_CLASS =
-  'spinth-glass pop-fade-in overflow-x-hidden rounded-xl border p-1.5 text-ink';
+  'spinth-glass pop-fade-in overflow-x-hidden rounded-[14px] border p-1.5 text-ink';
 
 /** L3-List 内部列表容器（均匀行距） */
 export const MENU_LIST_STACK_CLASS = 'flex flex-col gap-0.5';

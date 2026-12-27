@@ -393,14 +393,14 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     fire(trigger('填充'), 'click');
     const panel = host.querySelector('[data-spinth-popover-panel]')!;
     expect(panel.className).toContain('bottom-full');
-    expect(panel.className).toContain('mb-[13px]');
+    expect(panel.className).toContain('mb-[15px]');
 
     rect = { left: 300, top: 200, right: 360, bottom: 232, width: 60, height: 32 } as DOMRect;
     act(() => {
       window.dispatchEvent(new Event('resize'));
     });
     expect(panel.className).toContain('top-full');
-    expect(panel.className).toContain('mt-[13px]');
+    expect(panel.className).toContain('mt-[15px]');
     restore();
   });
 
@@ -638,7 +638,7 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
     }
   });
 
-  it('上方剩余空间落在 [ph+8, ph+13) 临界带时仍向下翻转，不侵入 8px 安全净空', () => {
+  it('上方剩余空间落在 [ph+8, ph+15) 临界带时仍向下翻转，不侵入 8px 安全净空', () => {
     const prevHeight = window.innerHeight;
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 });
     try {
@@ -650,16 +650,16 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
 
       const popWrap = host.querySelector<HTMLElement>('[data-spinth-popover="color"]');
       if (!popWrap) throw new Error('popover wrapper not found');
-      // topLimit=8、top=138 → spaceAbove=130：满足旧 ph+8=128，但小于实际 ph+13=133，应翻到下方
+      // topLimit=8、top=140 → spaceAbove=132：满足旧 ph+8=128，但小于实际 ph+15=135，应翻到下方
       vi.spyOn(popWrap, 'getBoundingClientRect').mockReturnValue({
         left: 100,
-        top: 138,
+        top: 140,
         right: 140,
-        bottom: 166,
+        bottom: 168,
         width: 40,
         height: 28,
         x: 100,
-        y: 138,
+        y: 140,
         toJSON: () => ({}),
       });
 
@@ -676,7 +676,7 @@ describe('ActionBar popover 互斥（开合单源 openPopoverId）', () => {
       });
 
       expect(panel.className).toContain('top-full');
-      expect(panel.className).toContain('mt-[13px]');
+      expect(panel.className).toContain('mt-[15px]');
     } finally {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevHeight });
     }

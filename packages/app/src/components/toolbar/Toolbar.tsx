@@ -233,7 +233,7 @@ export function Toolbar() {
           );
         })}
 
-        <div className="mx-1 h-5 w-px shrink-0 bg-edge" aria-hidden />
+        <div className="mx-0.5 h-4 w-px shrink-0 bg-edge" aria-hidden />
 
         <div ref={proDef ? activeBtnRef : undefined} className="relative shrink-0">
           <Tooltip

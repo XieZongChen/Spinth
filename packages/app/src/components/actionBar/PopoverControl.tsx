@@ -24,8 +24,8 @@ function iconNameOf(raw: string | undefined): IconName {
 }
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
-/** ActionBar 外框厚度（p-1 4px + border 1px）与父子外框净距（8px）之和，驱动翻转阈值与视觉偏移同源 */
-const POPOVER_TRIGGER_OFFSET = 5 + FLYOUT_GAP;
+/** ActionBar 外框厚度（p-1.5 6px + border 1px）与父子外框净距（8px）之和，驱动翻转阈值与视觉偏移同源 */
+const POPOVER_TRIGGER_OFFSET = 7 + FLYOUT_GAP;
 /** 自定义取色只在面板打开时加载，避免进入首屏主 chunk */
 const CustomColorRow = lazyRetry(() =>
   import('./CustomColorRow').then((m) => ({ default: m.CustomColorRow })),
@@ -168,7 +168,9 @@ export function PopoverControl({
           data-actionbar-item=""
           tabIndex={-1}
           onClick={() => onOpenChange(!open)}
-          className={`flex h-7 items-center gap-0.5 rounded-lg px-1.5 transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+          className={`flex h-7 items-center justify-center rounded-lg transition duration-100 active:scale-95 disabled:pointer-events-none disabled:opacity-40 ${
+            curOpt?.text !== undefined ? 'min-w-7 px-2' : 'w-7'
+          } ${
             open
               ? 'bg-accent-soft text-accent-ink'
               : 'text-ink-2 hover:bg-surface-glass-hover hover:text-ink'
@@ -180,18 +182,10 @@ export function PopoverControl({
               style={{ backgroundColor: currentSwatch }}
             />
           ) : curOpt?.text !== undefined ? (
-            <span className="min-w-5 text-center text-xs font-semibold tabular-nums">
-              {curOpt.text}
-            </span>
+            <span className="text-center text-xs font-semibold tabular-nums">{curOpt.text}</span>
           ) : (
             <Icon name={iconNameOf(curOpt?.icon ?? item.icon)} size={15} strokeWidth={2} />
           )}
-          <Icon
-            name="chevron-down"
-            size={12}
-            strokeWidth={2}
-            className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
-          />
         </button>
       </Tooltip>
 
@@ -206,8 +200,8 @@ export function PopoverControl({
             onKeyDown(e);
           }}
           onFocus={onFocus}
-          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] overflow-x-hidden rounded-xl border p-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
-            panelPos.placement === 'top' ? 'bottom-full mb-[13px]' : 'top-full mt-[13px]'
+          className={`spinth-glass pop-fade-in absolute left-1/2 z-50 w-max max-w-[calc(100vw-16px)] overflow-x-hidden rounded-[14px] border p-1.5 -translate-x-1/2 max-h-[calc(100dvh-5rem)] overflow-y-auto ${
+            panelPos.placement === 'top' ? 'bottom-full mb-[15px]' : 'top-full mt-[15px]'
           } ${
             item.allowCustomColor
               ? 'flex flex-col gap-1.5'

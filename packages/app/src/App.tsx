@@ -152,7 +152,7 @@ export function App() {
           data-spinth-island="top-left"
           className="spinth-glass-host pointer-events-auto flex min-w-0 max-w-full flex-initial items-center gap-1 rounded-2xl border p-1.5"
         >
-          <span className="flex shrink-0 items-center gap-1.5 pl-1">
+          <span className="flex shrink-0 items-center gap-1.5 px-1">
             <BrandMark className="h-6 w-auto shrink-0" />
             <span
               data-spinth-brand=""
