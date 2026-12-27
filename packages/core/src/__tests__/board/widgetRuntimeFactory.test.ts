@@ -6,6 +6,7 @@ stubPixiCanvasDocument();
 
 import { DataProcessor } from '../../base/dataProcessor';
 import {
+  WIDGET_RUNTIME,
   createDeferredSequenceLookup,
   createModelFactory,
   createVmFactory,
@@ -92,5 +93,12 @@ describe('widgetRuntime 类型化控件工厂', () => {
     expect(lookup.axisOf('other')).toBeNull();
     expect(lookup.barsOf('l1')).toEqual(bars);
     expect(lookup.barsOf('other')).toEqual([]);
+  });
+
+  it('WIDGET_RUNTIME 全部 13 项均具备 buildActionBar 函数', () => {
+    expect(Object.keys(WIDGET_RUNTIME).sort()).toEqual([...ALL_TYPES].sort());
+    for (const [type, entry] of Object.entries(WIDGET_RUNTIME)) {
+      expect(typeof entry.buildActionBar, `buildActionBar(${type})`).toBe('function');
+    }
   });
 });

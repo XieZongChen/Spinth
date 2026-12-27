@@ -1,7 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import type { IActionBarHost } from '../../board/api/boardHost';
-import { ACTION_BAR_BUILDERS, buildActionBarSchema } from '../../board/api/boardActionBar';
+import { buildActionBarSchema } from '../../board/api/boardActionBar';
+import { WIDGET_RUNTIME } from '../../board/assembly/widgetRuntime';
 import { WIDGET_REGISTRY } from '../../types';
 
 /**
@@ -579,7 +580,10 @@ describe('buildActionBarSchema 单选分支', () => {
     expect(s?.items).toEqual([]);
   });
 
-  it('ACTION_BAR_BUILDERS 键集 ≡ WIDGET_REGISTRY 键集（新增控件防漏配护栏）', () => {
-    expect(Object.keys(ACTION_BAR_BUILDERS).sort()).toEqual(Object.keys(WIDGET_REGISTRY).sort());
+  it('WIDGET_RUNTIME 单选属性栏键集 ≡ WIDGET_REGISTRY 键集（新增控件防漏配护栏）', () => {
+    expect(Object.keys(WIDGET_RUNTIME).sort()).toEqual(Object.keys(WIDGET_REGISTRY).sort());
+    for (const entry of Object.values(WIDGET_RUNTIME)) {
+      expect(typeof entry.buildActionBar).toBe('function');
+    }
   });
 });

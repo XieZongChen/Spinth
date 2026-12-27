@@ -12,6 +12,8 @@ import type { DataProcessor } from '../../base/dataProcessor';
 import type { IModelFactory } from '../../platform/dataEngine/dataEngineService';
 import type { TextRenderService } from '../../platform/textEngine/textRenderService';
 import type {
+  IActionBarItem,
+  IAxisAnchor,
   IBaseModel,
   IBaseWidgetVm,
   IImageTexturePort,
@@ -22,28 +24,39 @@ import type {
 import { WIDGET_REGISTRY } from '../../types/widget';
 import { ShapeModel } from '../../widgets/shape/shapeModel';
 import { ShapeVm } from '../../widgets/shape/shapeVm';
+import { shapeActionBarItems } from '../../widgets/shape/shapeActionBar';
 import { TextModel } from '../../widgets/text/textModel';
 import { TextVm } from '../../widgets/text/textVm';
+import { textActionBarItems } from '../../widgets/text/textActionBar';
 import { LineModel } from '../../widgets/line/lineModel';
 import { LineVm } from '../../widgets/line/lineVm';
+import { lineActionBarItems } from '../../widgets/line/lineActionBar';
+import { axisMessageKind } from '../../widgets/line/anchor/lineAxisMessage';
 import { PenModel } from '../../widgets/pen/penModel';
 import { PenVm } from '../../widgets/pen/penVm';
+import { penActionBarItems } from '../../widgets/pen/penActionBar';
 import { StickyModel } from '../../widgets/sticky/stickyModel';
 import { StickyVm } from '../../widgets/sticky/stickyVm';
+import { stickyActionBarItems } from '../../widgets/sticky/stickyActionBar';
 import { ImageModel } from '../../widgets/image/imageModel';
 import { ImageVm } from '../../widgets/image/imageVm';
 import { SymbolModel } from '../../widgets/symbol/symbolModel';
 import { SymbolVm } from '../../widgets/symbol/symbolVm';
+import { symbolActionBarItems } from '../../widgets/symbol/symbolActionBar';
 import { FrameModel } from '../../widgets/frame/frameModel';
 import { FrameVm } from '../../widgets/frame/frameVm';
+import { frameActionBarItems } from '../../widgets/frame/frameActionBar';
 import { LifelineModel } from '../../widgets/sequence/lifelineModel';
 import { LifelineVm } from '../../widgets/sequence/lifelineVm';
+import { lifelineActionBarItems } from '../../widgets/sequence/lifelineActionBar';
 import { ActivationModel } from '../../widgets/sequence/activationModel';
 import { ActivationVm } from '../../widgets/sequence/activationVm';
 import { CompartmentModel } from '../../widgets/compartment/compartmentModel';
 import { CompartmentVm } from '../../widgets/compartment/compartmentVm';
+import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
 import { MindMapModel, OrgChartModel } from '../../widgets/tree/model/treeMapModel';
 import { MindMapVm, OrgChartVm } from '../../widgets/tree/vm/treeMapVm';
+import { treeActionBarItems, type ITreeActionBarReader } from '../../widgets/tree/treeActionBar';
 
 /** Vm 构造期可用依赖全集（签名即依赖，漏传编译期报错） */
 export interface IWidgetVmContext {
@@ -69,49 +82,116 @@ export function createDeferredSequenceLookup(): IDeferredSequenceLookup {
   };
 }
 
+/** 单选 ActionBar 构建器的窄只读上下文（不反向依赖 boardHost.ts） */
+export interface IWidgetActionBarContext {
+  readonly axisOf: (id: string) => IAxisAnchor | null;
+  readonly tree: ITreeActionBarReader | null | undefined;
+}
+
 export interface IWidgetRuntimeEntry {
   readonly createModel: (processor: DataProcessor) => IBaseModel<IWidgetData>;
   readonly createVm: (ctx: IWidgetVmContext) => IBaseWidgetVm;
+  readonly buildActionBar: (
+    data: Record<string, unknown>,
+    ctx: IWidgetActionBarContext,
+  ) => IActionBarItem[];
 }
 
-/** 13 组工件的公共装配：Model 统一吃 DataProcessor，Vm 经类型化上下文构造注入 */
+/** 13 组工件的公共装配：Model 统一吃 DataProcessor，Vm 经类型化上下文构造注入，单选属性栏随纵向项注册 */
 function widgetEntry(
   ModelCtor: new (processor: DataProcessor) => IBaseModel<IWidgetData>,
   createVm: (ctx: IWidgetVmContext) => IBaseWidgetVm,
+  buildActionBar: (data: Record<string, unknown>, ctx: IWidgetActionBarContext) => IActionBarItem[],
 ): IWidgetRuntimeEntry {
   return {
     createModel: (processor) => new ModelCtor(processor),
     createVm,
+    buildActionBar,
   };
 }
 
 export const WIDGET_RUNTIME = {
-  SHAPE: widgetEntry(ShapeModel, (ctx) => new ShapeVm(ctx.textRender)),
-  TEXT: widgetEntry(TextModel, (ctx) => new TextVm(ctx.textRender)),
+  SHAPE: widgetEntry(
+    ShapeModel,
+    (ctx) => new ShapeVm(ctx.textRender),
+    (data) => shapeActionBarItems(data),
+  ),
+  TEXT: widgetEntry(
+    TextModel,
+    (ctx) => new TextVm(ctx.textRender),
+    (data) => textActionBarItems(data),
+  ),
   LINE: widgetEntry(
     LineModel,
     // 轴消息判定要查轴（docs/04-widgets-and-diagrams/sequence-diagram.md）：经晚绑定查询门面求值
     (ctx) => new LineVm({ axisOf: (id) => ctx.sequence.axisOf(id) }),
+    (data, ctx) => {
+      // 水平消息判定用轴查询现算：只有「两端锚在两个不同轴宿主、非 pinned 的直线」才出「生成返回消息」
+      const axisMessage = axisMessageKind(
+        {
+          lineType: String(data.lineType ?? 'STRAIGHT'),
+          pinned: data.pinned === true,
+          startNodeId: typeof data.startNodeId === 'string' ? data.startNodeId : null,
+          endNodeId: typeof data.endNodeId === 'string' ? data.endNodeId : null,
+        },
+        ctx.axisOf,
+      );
+      return lineActionBarItems(data, { axisMessage });
+    },
   ),
-  PEN: widgetEntry(PenModel, () => new PenVm()),
-  STICKY: widgetEntry(StickyModel, (ctx) => new StickyVm(ctx.textRender)),
-  IMAGE: widgetEntry(ImageModel, (ctx) => new ImageVm(ctx.imageTextures)),
-  SYMBOL: widgetEntry(SymbolModel, (ctx) => new SymbolVm(ctx.textRender)),
+  PEN: widgetEntry(
+    PenModel,
+    () => new PenVm(),
+    (data) => penActionBarItems(data),
+  ),
+  STICKY: widgetEntry(
+    StickyModel,
+    (ctx) => new StickyVm(ctx.textRender),
+    (data) => stickyActionBarItems(data),
+  ),
+  IMAGE: widgetEntry(
+    ImageModel,
+    (ctx) => new ImageVm(ctx.imageTextures),
+    () => [],
+  ),
+  SYMBOL: widgetEntry(
+    SymbolModel,
+    (ctx) => new SymbolVm(ctx.textRender),
+    (data) => symbolActionBarItems(data),
+  ),
   FRAME: widgetEntry(
     FrameModel,
     // 命中环宽按屏幕 px 折算需要 vpScale（docs/04-widgets-and-diagrams/containers-and-frames.md）
     (ctx) => new FrameVm(ctx.vpScale),
+    (data) => frameActionBarItems(data),
   ),
   LIFELINE: widgetEntry(
     LifelineModel,
     // 轴带命中半宽按屏幕 px 折算需要 vpScale；轴锚点让位经晚绑定查询门面查绑定激活条
     (ctx) => new LifelineVm(ctx.vpScale, { barsOf: (id) => ctx.sequence.barsOf(id) }),
+    (data) => lifelineActionBarItems(data),
   ),
   // 激活条不持服务引用：绑定读自身模型，条边让位由宿主（生命线）那一侧查 barsOf
-  ACTIVATION: widgetEntry(ActivationModel, () => new ActivationVm()),
-  COMPARTMENT: widgetEntry(CompartmentModel, () => new CompartmentVm()),
-  MIND_MAP: widgetEntry(MindMapModel, () => new MindMapVm()),
-  ORG_CHART: widgetEntry(OrgChartModel, () => new OrgChartVm()),
+  ACTIVATION: widgetEntry(
+    ActivationModel,
+    () => new ActivationVm(),
+    () => [],
+  ),
+  COMPARTMENT: widgetEntry(
+    CompartmentModel,
+    () => new CompartmentVm(),
+    (data) => compartmentActionBarItems(data),
+  ),
+  MIND_MAP: widgetEntry(
+    MindMapModel,
+    () => new MindMapVm(),
+    (_data, ctx) => treeActionBarItems('MIND_MAP', ctx.tree),
+  ),
+  ORG_CHART: widgetEntry(
+    OrgChartModel,
+    () => new OrgChartVm(),
+    (_data, ctx) => treeActionBarItems('ORG_CHART', ctx.tree),
+  ),
 } as const satisfies Record<keyof typeof WIDGET_REGISTRY, IWidgetRuntimeEntry>;
 
 const RUNTIME_MAP: Readonly<Record<string, IWidgetRuntimeEntry>> = WIDGET_RUNTIME;
