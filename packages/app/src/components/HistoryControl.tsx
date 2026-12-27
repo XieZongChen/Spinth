@@ -15,7 +15,7 @@ export function HistoryControl() {
       role="group"
       aria-label="历史操作"
       data-spinth-history=""
-      className="spinth-glass absolute bottom-4 left-4 z-10 flex items-center gap-1 rounded-2xl border p-1.5 text-ink-2 max-[760px]:bottom-3 max-[760px]:left-3 max-[640px]:bottom-[4.25rem]"
+      className="spinth-glass absolute bottom-4 left-4 z-10 flex items-center gap-1 rounded-2xl border p-1.5 text-ink-2 max-[760px]:bottom-3 max-[760px]:left-3 max-[640px]:bottom-[4.125rem]"
     >
       <Tooltip label="撤销" shortcut="Cmd+Z">
         <button

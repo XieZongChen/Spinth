@@ -18,8 +18,8 @@ const QUICK_CAPABLE = new Set(['SHAPE', 'STICKY', 'TEXT', 'IMAGE', 'SYMBOL', 'CO
 const BOTTOM_CLEAR_TYPES = new Set([...QUICK_CAPABLE, 'FRAME']);
 /** 让位量（连接点 + 快捷按钮的净空） */
 const QUICK_CLEAR = 34;
-/** 上方最小留白（不足则翻到选区下方） */
-const MIN_ABOVE = 4;
+/** 上方最小留白（与左/右/下统一 8px，不足则翻到选区下方） */
+const MIN_ABOVE = PAD_BASE;
 
 export interface IBarLayoutInput {
   bounds: { x: number; y: number; width: number; height: number };

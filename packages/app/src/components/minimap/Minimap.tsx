@@ -98,7 +98,7 @@ export function Minimap({ shifted = false, onClose }: { shifted?: boolean; onClo
     <div
       data-spinth-minimap=""
       data-spinth-ui=""
-      className={`absolute bottom-full z-10 mb-2 h-28 w-44 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-edge bg-surface/95 shadow-pop transition-[right] duration-150 ${
+      className={`absolute bottom-full z-10 mb-2 h-28 w-44 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-edge bg-surface/95 shadow-pop transition-[right] duration-150 max-[760px]:max-w-[calc(100vw-1.5rem)] ${
         shifted ? 'right-[min(12.5rem,max(0px,calc(100vw-12.75rem)))]' : 'right-0'
       }`}
     >

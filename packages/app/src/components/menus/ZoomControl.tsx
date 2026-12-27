@@ -87,7 +87,7 @@ export function ZoomControl() {
       role="group"
       aria-label="缩放"
       data-spinth-zoom=""
-      className="spinth-glass-host absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-2xl border p-1.5 text-ink-2 max-[760px]:bottom-3 max-[760px]:right-3 max-[640px]:bottom-[4.25rem]"
+      className="spinth-glass-host absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-2xl border p-1.5 text-ink-2 max-[760px]:bottom-3 max-[760px]:right-3 max-[640px]:bottom-[4.125rem]"
     >
       <Tooltip label="缩小" shortcut="Cmd+-">
         <button
