@@ -1,4 +1,5 @@
 import * as Y from 'yjs';
+import { forEachAssetFieldInMap } from '../../traits/assetHolderTrait';
 import { assetIdOf, isAssetSrc } from '../asset/assetStoreService';
 import {
   DOC_DB_PREFIX,
@@ -67,10 +68,9 @@ export async function scanDocAssetRefs(docId: string): Promise<Set<string>> {
     try {
       for (const u of updates) Y.applyUpdate(yDoc, new Uint8Array(u));
       for (const item of yDoc.getArray('widgets').toArray()) {
-        const m = item as Y.Map<unknown>;
-        if (m.get('type') !== 'IMAGE') continue;
-        const src = m.get('src');
-        if (typeof src === 'string' && isAssetSrc(src)) refs.add(assetIdOf(src));
+        forEachAssetFieldInMap(item as Y.Map<unknown>, (_field, value) => {
+          if (isAssetSrc(value)) refs.add(assetIdOf(value));
+        });
       }
     } finally {
       yDoc.destroy();

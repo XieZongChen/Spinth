@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { IWidgetCapabilities } from '../base';
+import { staticTraits, type IWidgetStaticTraits } from './staticTraits';
 import { ShapeSchema } from './shape';
 import { TextSchema, StickySchema } from './text';
 import { LineSchema } from './line';
@@ -57,44 +58,113 @@ export const WIDGET_REGISTRY = {
     family: 'widget',
     schema: ShapeSchema,
     capabilities: caps({ rotatable: true, editable: true }),
+    traits: staticTraits({
+      colorKind: 'fill-hollowable',
+      defaultColor: '#e8f0fb',
+      multiSelectBorder: true,
+      multiSelectFontSize: 14,
+      styleBrushKeys: [
+        'color',
+        'fill',
+        'borderColor',
+        'borderWidth',
+        'borderStyle',
+        'fontSize',
+        'textColor',
+        'align',
+        'lineHeight',
+        'fontFamily',
+      ],
+    }),
   },
   TEXT: {
     family: 'widget',
     schema: TextSchema,
     capabilities: caps({ rotatable: true, editable: true }),
+    traits: staticTraits({
+      multiSelectFontSize: 16,
+      styleBrushKeys: ['fontSize', 'textColor', 'align', 'lineHeight', 'fontFamily'],
+    }),
   },
   LINE: {
     family: 'widget',
     schema: LineSchema,
     // 类型级可组；锚定态由 groupOps 运行时判定（docs/03-render-and-interaction/selection-and-transform.md 建组校验）
     capabilities: caps({ resizable: false, referenceable: false }),
+    traits: staticTraits({
+      geometryKind: 'points',
+      reconcileContainment: false,
+      refFields: [
+        { field: 'startNodeId', onMissing: 'null' },
+        { field: 'endNodeId', onMissing: 'null' },
+      ],
+      colorKind: 'stroke',
+      defaultColor: '#1f2937',
+      multiSelectFontSize: 12,
+      actionBarStyleBrush: false,
+      styleBrushKeys: [
+        'color',
+        'strokeWidth',
+        'dashed',
+        'lineType',
+        'startArrow',
+        'endArrow',
+        'fontSize',
+        'textColor',
+      ],
+    }),
   },
   PEN: {
     family: 'widget',
     schema: PenSchema,
     capabilities: caps({ referenceable: false, erasable: true }),
+    traits: staticTraits({
+      geometryKind: 'points',
+      colorKind: 'stroke',
+      defaultColor: '#1f2937',
+      styleBrushKeys: ['color', 'strokeWidth'],
+    }),
   },
   STICKY: {
     family: 'widget',
     schema: StickySchema,
     capabilities: caps({ rotatable: true, editable: true }),
+    traits: staticTraits({
+      colorKind: 'sticky-paper',
+      defaultColor: '#fff3b0',
+      multiSelectFontSize: 15,
+      styleBrushKeys: ['color', 'fontSize', 'textColor', 'align', 'lineHeight', 'fontFamily'],
+    }),
   },
   MIND_MAP: {
     family: 'tree',
     schema: MindMapSchema,
     // 节点级选中走焦点体系，编组语义未定义（docs/03-render-and-interaction/selection-and-transform.md）
     capabilities: caps({ groupable: false, resizable: false, referenceable: false }),
+    traits: staticTraits({
+      geometryKind: 'tree',
+      containable: false,
+      reconcileContainment: false,
+    }),
   },
   ORG_CHART: {
     family: 'tree',
     schema: OrgChartSchema,
-    // 与 MIND_MAP 同（specs §9.1）：节点级选中走焦点体系
+    // 与 MIND_MAP 同：节点级选中走焦点体系
     capabilities: caps({ groupable: false, resizable: false, referenceable: false }),
+    traits: staticTraits({
+      geometryKind: 'tree',
+      containable: false,
+      reconcileContainment: false,
+    }),
   },
   IMAGE: {
     family: 'widget',
     schema: ImageSchema,
     capabilities: caps({ rotatable: true, keepRatio: true }),
+    traits: staticTraits({
+      assetFields: ['src'],
+    }),
   },
   SYMBOL: {
     family: 'widget',
@@ -102,6 +172,9 @@ export const WIDGET_REGISTRY = {
     // 不旋转（docs/04-widgets-and-diagrams/symbols-and-network.md/D6：标签带恒高，旋转几何不做）；
     // contain 适配不改宽高比，但 bbox 仍是矩形缩放（keepRatio 只约束手柄缩放）
     capabilities: caps({ editable: true }),
+    traits: staticTraits({
+      styleBrushKeys: ['color'],
+    }),
   },
   FRAME: {
     family: 'widget',
@@ -112,6 +185,16 @@ export const WIDGET_REGISTRY = {
     // TYPES_WHERE('editable') 的富文本通道，那条通道写 text 字段）；
     // 参考线可吸附容器边（泳道对齐刚需，§2.6）
     capabilities: caps({ groupable: false }),
+    traits: staticTraits({
+      container: true,
+      containable: false,
+      reconcileContainment: false,
+      cloneRank: 0,
+      colorKind: 'fill-hollowable',
+      defaultColor: '#e8f0fb',
+      multiSelectBorder: true,
+      styleBrushKeys: ['color', 'fill', 'borderColor', 'borderWidth', 'borderStyle', 'titleColor'],
+    }),
   },
   LIFELINE: {
     family: 'widget',
@@ -121,6 +204,11 @@ export const WIDGET_REGISTRY = {
     // 标签走自有 plain 内核会话（§3.7，FRAME 标题先例——不走富文本通道）；
     // 参考线可吸附（头框顶对齐、轴 = bbox 中心线，docs/03-render-and-interaction/snapping-and-refline.md）
     capabilities: caps(),
+    traits: staticTraits({
+      containable: false,
+      reconcileContainment: false,
+      cloneRank: 1,
+    }),
   },
   ACTIVATION: {
     family: 'widget',
@@ -129,6 +217,11 @@ export const WIDGET_REGISTRY = {
     // 只改高度、宽恒定：经 constrainResize 探针锁宽（§3.5）；
     // 参考线可吸附：条的垂直中心线吸到生命线的中心参考线，沿轴拖天然保持贴合
     capabilities: caps(),
+    traits: staticTraits({
+      containable: false,
+      reconcileContainment: false,
+      refFields: [{ field: 'lifelineId', onMissing: 'omit' }],
+    }),
   },
   COMPARTMENT: {
     family: 'widget',
@@ -136,8 +229,16 @@ export const WIDGET_REGISTRY = {
     // 不旋转（矩形分栏；旋转会让栏内文字/编辑框几何无解）；
     // 逐栏走自有 plain 会话（docs/04-widgets-and-diagrams/uml-class-and-er.md），不走富文本 editable 通道
     capabilities: caps(),
+    traits: staticTraits({
+      styleBrushKeys: ['color', 'headerBg', 'borderColor', 'borderWidth'],
+    }),
   },
 } as const satisfies Record<
   string,
-  { family: WidgetFamily; schema: z.ZodType; capabilities: IWidgetCapabilities }
+  {
+    family: WidgetFamily;
+    schema: z.ZodType;
+    capabilities: IWidgetCapabilities;
+    traits: IWidgetStaticTraits;
+  }
 >;

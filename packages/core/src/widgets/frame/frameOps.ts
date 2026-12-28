@@ -5,7 +5,8 @@
  */
 import { generateKeyBetween } from 'fractional-indexing';
 import { rectsIntersect, type IRect } from '../../common/geometry';
-import { isTreeWidgetType, type IFrameLookup } from '../../types';
+import { canAutoAdoptByLanding } from '../../traits/containableTrait';
+import type { IFrameLookup } from '../../types';
 
 /** 归属判定结果：string = 设父；undefined = 清父；null = 不改（§2.4） */
 export type ParentUpdate = string | undefined | null;
@@ -19,14 +20,7 @@ export type ParentUpdate = string | undefined | null;
  * （docs/04-widgets-and-diagrams/sequence-diagram.md S5：schema 无 parentId，生命线与激活条自成一体）
  */
 export function isAutoAdoptableType(type: string): boolean {
-  return (
-    type !== 'FRAME' &&
-    type !== 'PEN' &&
-    type !== 'LINE' &&
-    type !== 'LIFELINE' &&
-    type !== 'ACTIVATION' &&
-    !isTreeWidgetType(type)
-  );
+  return canAutoAdoptByLanding(type);
 }
 
 /** 全含判据：inner 的 AABB 完全落在 outer 的 AABB 内（等值边界算含） */

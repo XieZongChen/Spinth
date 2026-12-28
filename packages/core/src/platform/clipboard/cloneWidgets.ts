@@ -1,4 +1,5 @@
 import { genId } from '../../common/id';
+import { cloneRankOf, remapWidgetRefs } from '../../traits/cloneableTrait';
 import type {
   IDataEngineService,
   IFrameLookup,
@@ -64,8 +65,9 @@ export function insertSnapshots(
   }
 
   // 容器先入批（I3 层级在创建数据里即正确）；生命线先于激活条。其余保持快照序
-  const batchRank = (type: string): number => (type === 'FRAME' ? 0 : type === 'LIFELINE' ? 1 : 2);
-  const ordered = [...snapshots].sort((a, b) => batchRank(a.data.type) - batchRank(b.data.type));
+  const ordered = [...snapshots].sort(
+    (a, b) => cloneRankOf(a.data.type) - cloneRankOf(b.data.type),
+  );
 
   const newIds: string[] = [];
   host.engine.transact(() => {
@@ -84,22 +86,14 @@ export function insertSnapshots(
           (p) => [p[0]! + dx, p[1]! + dy] as [number, number],
         );
       }
-      if (data.type === 'LINE') {
-        const line = moved as unknown as { startNodeId: string | null; endNodeId: string | null };
-        const src = data as unknown as { startNodeId: string | null; endNodeId: string | null };
-        line.startNodeId =
-          src.startNodeId && idMap.has(src.startNodeId) ? idMap.get(src.startNodeId)! : null;
-        line.endNodeId =
-          src.endNodeId && idMap.has(src.endNodeId) ? idMap.get(src.endNodeId)! : null;
-      }
       // 副本永远可编辑：锁定只是源件状态，不得随复制/复写/Alt+拖传播。
       delete (moved as { locked?: boolean }).locked;
-      if (data.type === 'ACTIVATION') {
-        const bar = moved as unknown as { lifelineId?: string };
-        const srcHost = (data as { lifelineId?: string }).lifelineId;
-        if (srcHost && idMap.has(srcHost)) bar.lifelineId = idMap.get(srcHost);
-        else delete bar.lifelineId;
-      }
+      remapWidgetRefs(
+        moved as unknown as Record<string, unknown>,
+        data as unknown as Record<string, unknown>,
+        data.type,
+        idMap,
+      );
       const srcGroup = groupIdOf(data);
       const group = moved as { groupId?: string };
       if (srcGroup) {

@@ -1,7 +1,11 @@
 import { DragCreateTrait } from '../../traits/dragCreateTrait';
+import {
+  canBeFrameChild,
+  canReconcileContainment,
+  isContainerType,
+} from '../../traits/containableTrait';
 import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
-import { isTreeWidgetType } from '../../types';
 import type {
   FrameData,
   IDataEngineService,
@@ -198,16 +202,15 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
 
   isFrame(id: string): boolean {
     const data = this.engine.getModelById(id)?.toJSON() as { type?: string } | undefined;
-    return data?.type === 'FRAME';
+    return typeof data?.type === 'string' && isContainerType(data.type);
   }
 
   childIds(frameId: string): string[] {
     const out: Array<{ id: string; z: string }> = [];
     for (const vm of this.vmEngine.getAllVms()) {
-      if (vm.id === frameId || vm.type === 'FRAME' || isTreeWidgetType(vm.type)) continue;
+      if (vm.id === frameId) continue;
       const data = this.widgetData(vm.id);
-      if (!data || data.parentId !== frameId) continue;
-      if (data.type === 'LINE' && (data.startNodeId || data.endNodeId)) continue; // I2 锚定线运行时排除
+      if (!data || data.parentId !== frameId || !canBeFrameChild(data)) continue;
       out.push({ id: vm.id, z: data.zOrder });
     }
     out.sort((a, b) => (a.z < b.z ? -1 : 1));
@@ -222,7 +225,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
   private liveFrames(): Array<{ id: string; zOrder: string; rect: IRect }> {
     const out: Array<{ id: string; zOrder: string; rect: IRect }> = [];
     for (const vm of this.vmEngine.getAllVms()) {
-      if (vm.type !== 'FRAME') continue;
+      if (!isContainerType(vm.type)) continue;
       const data = this.widgetData(vm.id);
       if (!data) continue;
       out.push({
@@ -271,14 +274,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
 
   private reconcileOne(id: string, rectOf: (id: string) => IRect): void {
     const data = this.widgetData(id);
-    if (!data) return;
-    if (data.type === 'FRAME' || isTreeWidgetType(data.type)) return; // 容器/树不归属（I1/§0.3）
-    // 时序图件不进容器（docs/04-widgets-and-diagrams/sequence-diagram.md S5：schema 无 parentId + 写侧拒绝）
-    if (data.type === 'LIFELINE' || data.type === 'ACTIVATION') return;
-    // 连线一律不参与落点判定（I2）：线不随拖拽 / 微移平移（LineVm.commitDrag 空操作），
-    // 调用方的 rectOf 对会话内每个 id 都给「初值 + 位移」的虚拟位置——按它判定会把
-    // 没动的自由线收进容器（E2E C-18 修前）。锚定线另由读取侧排除（childIds）
-    if (data.type === 'LINE') return;
+    if (!data || !canReconcileContainment(data.type)) return;
     const frames = this.liveFrames().filter((f) => f.id !== id);
     const hasParent = data.parentId !== undefined && frames.some((f) => f.id === data.parentId);
     // 父容器可能同在本次移动集（shift 多选拖容器+其子）——rectOf 已含位移，
@@ -382,7 +378,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
   private detachable(id: string): boolean {
     const d = this.widgetData(id);
     if (d === undefined || d.parentId === undefined) return false;
-    return !(d.type === 'LINE' && (d.startNodeId || d.endNodeId));
+    return canBeFrameChild(d);
   }
 
   /** 「移出容器」可用态（菜单禁用判定）：选中集存在可移出件且可写 */
@@ -436,7 +432,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
   /** Quick-Add 归属探针：源件的存活父容器 id（非 FRAME / 孤儿返回 null） */
   liveFrameOf(widgetId: string): string | null {
     const data = this.widgetData(widgetId);
-    const parentId = data && data.type !== 'FRAME' ? data.parentId : undefined;
+    const parentId = data && !isContainerType(data.type) ? data.parentId : undefined;
     return typeof parentId === 'string' && this.isFrame(parentId) ? parentId : null;
   }
 

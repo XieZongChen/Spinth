@@ -103,7 +103,7 @@ export function getTreeAddButtons(host: IBoardQueryHost): ITreeAddButtonsState |
   const child = (side: 'left' | 'right' | undefined, left: number, top: number): void => {
     slots.push({ key: 'child', side, left, top });
   };
-  if (kind === 'ORG_CHART' || orientation === 'top-down') {
+  if (!treeKind.supportsSides || orientation === 'top-down') {
     // org：top-down 布局下 child 恒卡片正下方、sibling 恒右侧
     child(undefined, midX, bounds.y + bounds.height + TREE_ADD_GAP);
     if (!f.isRoot)

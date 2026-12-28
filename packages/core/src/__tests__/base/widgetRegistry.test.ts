@@ -72,6 +72,8 @@ describe('WIDGET_REGISTRY + WidgetDataUnion', () => {
     for (const [type, entry] of Object.entries(WIDGET_REGISTRY)) {
       expect(['widget', 'tree']).toContain(entry.family);
       expect(entry.family).toBe(['MIND_MAP', 'ORG_CHART'].includes(type) ? 'tree' : 'widget');
+      // 静态特征双向一致锁：family === 'tree' ⇔ traits.geometryKind === 'tree'
+      expect(entry.family === 'tree').toBe(entry.traits.geometryKind === 'tree');
     }
     // 运行时判定与注册表一致
     expect(isTreeWidgetType('MIND_MAP')).toBe(true);

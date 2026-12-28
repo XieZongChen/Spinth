@@ -1,4 +1,5 @@
 import type * as Y from 'yjs';
+import { assetFieldsOf } from '../../traits/assetHolderTrait';
 import type { AssetStoreService } from './assetStoreService';
 import { MIGRATE_ORIGIN } from '../../base/dataProcessor';
 import type { IDataEngineService } from '../../types';
@@ -61,24 +62,29 @@ export async function migrateDataUrls(
   let handled = 0; // 已迁移张数（让出节奏按迁移量计，跳过项不占）
   for (const item of engine.yWidgets.toArray()) {
     const m = item as Y.Map<unknown>;
-    if (m.get('type') !== 'IMAGE') continue;
-    const src = m.get('src');
-    if (typeof src !== 'string' || !src.startsWith('data:')) continue;
-    if (!shouldContinue()) return { migrated, failed, cancelled: true };
-    try {
-      const ref = await assetStore.put(dataUrlToBlob(src));
-      // put 之后、写文档之前再查中断：dispose 落在 put 间隙时不再对已销毁的
-      // Y.Doc transact（blob 已入库，内容寻址幂等——下轮直接命中不再重 put）
+    const type = m.get('type');
+    if (typeof type !== 'string') continue;
+    const fields = assetFieldsOf(type);
+    if (fields.length === 0) continue;
+    for (const field of fields) {
+      const src = m.get(field);
+      if (typeof src !== 'string' || !src.startsWith('data:')) continue;
       if (!shouldContinue()) return { migrated, failed, cancelled: true };
-      engine.transact(() => {
-        m.set('src', ref.src);
-      }, MIGRATE_ORIGIN);
-      migrated++;
-    } catch (err) {
-      failed++;
-      console.warn('[spinth:asset-migrate] 单张迁移失败（跳过，下轮重试）', err);
+      try {
+        const ref = await assetStore.put(dataUrlToBlob(src));
+        // put 之后、写文档之前再查中断：dispose 落在 put 间隙时不再对已销毁的
+        // Y.Doc transact（blob 已入库，内容寻址幂等——下轮直接命中不再重 put）
+        if (!shouldContinue()) return { migrated, failed, cancelled: true };
+        engine.transact(() => {
+          m.set(field, ref.src);
+        }, MIGRATE_ORIGIN);
+        migrated++;
+      } catch (err) {
+        failed++;
+        console.warn('[spinth:asset-migrate] 单张迁移失败（跳过，下轮重试）', err);
+      }
+      if (++handled % batchSize === 0) await yieldToMain();
     }
-    if (++handled % batchSize === 0) await yieldToMain();
   }
   if (migrated > 0) {
     console.info(

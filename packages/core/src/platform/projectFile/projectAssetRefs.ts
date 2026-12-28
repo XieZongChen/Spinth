@@ -5,6 +5,7 @@
  */
 
 import type * as Y from 'yjs';
+import { forEachAssetFieldInMap } from '../../traits/assetHolderTrait';
 import { collectLiveAssetRefs } from '../asset/assetGc';
 
 export interface IProjectAssetRefScan {
@@ -21,12 +22,10 @@ export function collectProjectAssetRefs(yWidgets: Y.Array<unknown>): IProjectAss
   let dataUrlCount = 0;
   let externalCount = 0;
   for (const item of yWidgets.toArray()) {
-    const m = item as Y.Map<unknown>;
-    if (m.get('type') !== 'IMAGE') continue;
-    const src = m.get('src');
-    if (typeof src !== 'string' || src.length === 0) continue;
-    if (src.startsWith('data:')) dataUrlCount++;
-    else if (/^https?:/i.test(src)) externalCount++;
+    forEachAssetFieldInMap(item as Y.Map<unknown>, (_field, src) => {
+      if (src.startsWith('data:')) dataUrlCount++;
+      else if (/^https?:/i.test(src)) externalCount++;
+    });
   }
   return { assetIds, dataUrlCount, externalCount };
 }

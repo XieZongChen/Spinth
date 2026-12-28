@@ -1,4 +1,5 @@
 import type * as Y from 'yjs';
+import { forEachAssetFieldInMap } from '../../traits/assetHolderTrait';
 import type { AssetStoreService } from './assetStoreService';
 import { assetIdOf, isAssetSrc } from './assetStoreService';
 import { listPersistedDocIds, scanDocAssetRefs } from '../dataEngine/dbProvider';
@@ -74,10 +75,9 @@ export function defaultYieldToMain(): Promise<void> {
 export function collectLiveAssetRefs(yWidgets: Y.Array<unknown>): Set<string> {
   const refs = new Set<string>();
   for (const item of yWidgets.toArray()) {
-    const m = item as Y.Map<unknown>;
-    if (m.get('type') !== 'IMAGE') continue;
-    const src = m.get('src');
-    if (typeof src === 'string' && isAssetSrc(src)) refs.add(assetIdOf(src));
+    forEachAssetFieldInMap(item as Y.Map<unknown>, (_field, value) => {
+      if (isAssetSrc(value)) refs.add(assetIdOf(value));
+    });
   }
   return refs;
 }

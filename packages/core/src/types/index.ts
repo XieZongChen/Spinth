@@ -61,6 +61,7 @@ export {
   CompartmentSchema,
   TypoFields,
   WIDGET_REGISTRY,
+  STYLE_KEYS,
   WidgetDataUnion,
   TYPES_WHERE,
   isTreeWidgetType,
@@ -98,6 +99,11 @@ export type {
   ITreeAddButtonsState,
   WidgetFamily,
   TreeWidgetType,
+  StyleKey,
+  WidgetGeometryKind,
+  WidgetColorKind,
+  IWidgetRefFieldSpec,
+  IWidgetStaticTraits,
 } from './widget';
 export {
   PROJECT_FORMAT,

@@ -10,6 +10,7 @@ export * from './widgets/frame';
 export * from './widgets/sequence';
 export * from './widgets/compartment';
 export * from './widgets/capabilities';
+export * from './widgets/staticTraits';
 export * from './widgets/derived';
 export * from './widgets/union';
 export * from './actionBar';
