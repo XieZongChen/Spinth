@@ -33,30 +33,33 @@ export interface ICoreServices {
  * + widgetRuntime.ts 各加一项，此处零改动（docs/01-architecture/overview.md）。
  */
 export function assembleCore(sdk: BoardSDK): ICoreServices {
-  const engine = new DataEngineService(createModelFactory());
-  const viewport = new ViewportService();
+  // viewport 先于 engine 登记：LIFO 释放时 engine 先销毁，viewport（renderer）最后销毁
+  const viewport = sdk.scope.own(new ViewportService());
+  const engine = sdk.scope.own(new DataEngineService(createModelFactory()));
   // 资产层先于 engine.initialize 创建（初始化恢复的 IMAGE VM 经 IWidgetVmContext 构造注入
   // 纹理缓存，其 source 端口读的是 assetStore）
-  const assetStore = new AssetStoreService();
+  const assetStore = sdk.scope.own(new AssetStoreService());
   // 纹理缓存先于 engine.initialize 创建（恢复期创建的 IMAGE VM 构造期直注同一缓存——
-  // 同图多实例共享一份纹理/一份 URL 计数）
-  const imageTextures = new ImageTextureService(
-    {
-      open: async (src) => {
-        if (!isAssetSrc(src)) return { url: src, release: () => {} };
-        const id = assetIdOf(src);
-        const url = await assetStore.objectURL(id);
-        return url ? { url, release: () => assetStore.releaseObjectURL(id) } : null; // 资产行缺失 → missing 终态
+  // 同图多实例共享一份纹理/一份 URL 计数；LIFO 下晚于 vmEngine、早于 assetStore.close 释放）
+  const imageTextures = sdk.scope.own(
+    new ImageTextureService(
+      {
+        open: async (src) => {
+          if (!isAssetSrc(src)) return { url: src, release: () => {} };
+          const id = assetIdOf(src);
+          const url = await assetStore.objectURL(id);
+          return url ? { url, release: () => assetStore.releaseObjectURL(id) } : null; // 资产行缺失 → missing 终态
+        },
       },
-    },
-    browserImageCodec,
-    // pagehide 只清空闲条目（在租纹理被 sprite 引用，销毁会破 bfcache 恢复画面）；
-    // Node 环境（单测）无 window，传 null = 不监听
-    { lifecycle: typeof window !== 'undefined' ? window : null },
+      browserImageCodec,
+      // pagehide 只清空闲条目（在租纹理被 sprite 引用，销毁会破 bfcache 恢复画面）；
+      // Node 环境（单测）无 window，传 null = 不监听
+      { lifecycle: typeof window !== 'undefined' ? window : null },
+    ),
   );
   // 纹理服务先于 engine.initialize 创建（renderer 此刻尚不存在，snapshot 降级 Text 模式，
   // viewport.initialize 后 attach 重评）
-  const textRender = new TextRenderService(viewport);
+  const textRender = sdk.scope.own(new TextRenderService(viewport));
   const sequenceLookup = createDeferredSequenceLookup();
   const vmFactory = createVmFactory({
     textRender,
@@ -65,8 +68,8 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
     sequence: sequenceLookup,
   });
 
-  const spatial = new SpatialIndex();
-  const vmEngine = new VmEngineService(engine, vmFactory, viewport, spatial);
+  const spatial = sdk.scope.own(new SpatialIndex());
+  const vmEngine = sdk.scope.own(new VmEngineService(engine, vmFactory, viewport, spatial));
   sdk.engine = engine;
   sdk.viewport = viewport;
   sdk.assetStore = assetStore;
@@ -81,30 +84,32 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
   // 控件在第 2 步就创建完——订阅晚了会全部漏掉（拖拽松手后 ActionBar 不恢复、
   // 恢复图形拖动连线不跟随，与 vmEngine 先订同理）。
   // lineService 此时未建，可选链跳过（初始化完成后的变更才会触发 reattach）。
-  vmEngine.onVmCreated$.subscribe((vm) => {
-    vm.onStateChanged$.subscribe(({ diff }) => {
-      sdk.widgetsChanged$.next();
-      // 线自身变化不触发 reattach（防自环）。切回 ELBOWED 的重路由也不在这里做：
-      // vm diff 是微任务相，晚于切型事务的 stopCapturing——写入会裂成独立撤销项；
-      // undo·redo 落回 ELBOWED 同样带 lineType diff，重路由会覆盖恢复出的历史
-      // 路由并清空重做栈。由 updateSelectedStyle 在切型事务内同步触发
-      if (vm.type === 'LINE') return;
-      // shapeType 也改变轮廓锚点（菱形/胶囊等）——纳入重路由触发集
-      const geomChanged = ['x', 'y', 'width', 'height', 'rotation', 'shapeType'].some(
-        (k) => k in diff,
-      );
-      if (geomChanged) {
-        // 本件几何变化后要重路由的锚定宿主（docs/04-widgets-and-diagrams/sequence-diagram.md 探针，缺省 =
-        // 自身）。激活条（含 undo/redo 恢复出来的）→ 绑定的生命线：此时急切路径已把
-        // 同一口径的 points 写进同一撤销项，这里恒同值零写——只兜「条先于宿主恢复」
-        // 之外的批量路径（粘贴收尾事务里已重路由，同样零写）
-        for (const host of vm.anchorFollowHosts?.() ?? [vm.id]) {
-          const hostVm = host === vm.id ? vm : vmEngine.getVmById(host);
-          if (hostVm) sdk.lineService?.reattach(host, hostVm.getHostGeom());
+  sdk.scope.add(
+    vmEngine.onVmCreated$.subscribe((vm) => {
+      vm.onStateChanged$.subscribe(({ diff }) => {
+        sdk.widgetsChanged$.next();
+        // 线自身变化不触发 reattach（防自环）。切回 ELBOWED 的重路由也不在这里做：
+        // vm diff 是微任务相，晚于切型事务的 stopCapturing——写入会裂成独立撤销项；
+        // undo·redo 落回 ELBOWED 同样带 lineType diff，重路由会覆盖恢复出的历史
+        // 路由并清空重做栈。由 updateSelectedStyle 在切型事务内同步触发
+        if (vm.type === 'LINE') return;
+        // shapeType 也改变轮廓锚点（菱形/胶囊等）——纳入重路由触发集
+        const geomChanged = ['x', 'y', 'width', 'height', 'rotation', 'shapeType'].some(
+          (k) => k in diff,
+        );
+        if (geomChanged) {
+          // 本件几何变化后要重路由的锚定宿主（docs/04-widgets-and-diagrams/sequence-diagram.md 探针，缺省 =
+          // 自身）。激活条（含 undo/redo 恢复出来的）→ 绑定的生命线：此时急切路径已把
+          // 同一口径的 points 写进同一撤销项，这里恒同值零写——只兜「条先于宿主恢复」
+          // 之外的批量路径（粘贴收尾事务里已重路由，同样零写）
+          for (const host of vm.anchorFollowHosts?.() ?? [vm.id]) {
+            const hostVm = host === vm.id ? vm : vmEngine.getVmById(host);
+            if (hostVm) sdk.lineService?.reattach(host, hostVm.getHostGeom());
+          }
         }
-      }
-    });
-  });
+      });
+    }),
+  );
   textRender.initialize();
 
   return {

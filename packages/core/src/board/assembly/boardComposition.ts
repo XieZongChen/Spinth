@@ -46,13 +46,15 @@ export async function composeBoard(
   core.textRender.attachRenderer(core.viewport.renderer!);
 
   // 8.5 视口恢复 / 首次非空画布居中（先于 culling.initialize：首帧直接按最终视口裁剪）
-  sdk.viewportPersist = attachViewportPersistence({
-    docId: config.docId,
-    viewport: core.viewport,
-    engine: core.engine,
-    vmEngine: core.vmEngine,
-    storage: typeof localStorage !== 'undefined' ? localStorage : null,
-  });
+  sdk.viewportPersist = sdk.scope.own(
+    attachViewportPersistence({
+      docId: config.docId,
+      viewport: core.viewport,
+      engine: core.engine,
+      vmEngine: core.vmEngine,
+      storage: typeof localStorage !== 'undefined' ? localStorage : null,
+    }),
+  );
 
   // 9. 交互服务（culling 先于恢复事件消费；lineService.initialize 后接 resizeMove）
   const ia = assembleInteraction(sdk, core, config);
@@ -92,22 +94,24 @@ function assembleProject(
   config: IBoardConfig,
 ): StorageStatusService {
   const { engine, assetStore } = core;
-  sdk.projectFile = new ProjectFileService({
-    getDoc: () => {
-      if (engine.docState$.value !== 'synced') return null;
-      return { yDoc: engine.yDoc, yWidgets: engine.yWidgets, docId: config.docId };
-    },
-    assetStore,
-    appVersion: SPINTH_VERSION,
-    createDoc: createDocFromSnapshot,
-    flushCurrentDoc: async () => {
-      await engine.flushLocalWrites();
-      if (engine.persistState$.value === 'failed') {
-        throw new Error('当前文档落盘失败（persistState=failed）');
-      }
-    },
-  });
-  const storageStatus = new StorageStatusService(createBrowserStorageManager());
+  sdk.projectFile = sdk.scope.own(
+    new ProjectFileService({
+      getDoc: () => {
+        if (engine.docState$.value !== 'synced') return null;
+        return { yDoc: engine.yDoc, yWidgets: engine.yWidgets, docId: config.docId };
+      },
+      assetStore,
+      appVersion: SPINTH_VERSION,
+      createDoc: createDocFromSnapshot,
+      flushCurrentDoc: async () => {
+        await engine.flushLocalWrites();
+        if (engine.persistState$.value === 'failed') {
+          throw new Error('当前文档落盘失败（persistState=failed）');
+        }
+      },
+    }),
+  );
+  const storageStatus = sdk.scope.own(new StorageStatusService(createBrowserStorageManager()));
   sdk.storageStatus = storageStatus;
   return storageStatus;
 }

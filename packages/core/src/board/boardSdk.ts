@@ -1,5 +1,5 @@
 import { BehaviorSubject, Subject } from 'rxjs';
-import { DisposableBag } from '../base/disposable';
+import { LifetimeScope } from '../base/disposable';
 import type { IRect } from '../common/geometry';
 import { DataEngineService } from '../platform/dataEngine/dataEngineService';
 import type { GroupService } from '../platform/selector/groupService';
@@ -336,8 +336,8 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
 
   /** @internal 组装/命令层（组装区）共享字段 */
   disposed = false;
-  /** @internal 组合根横切订阅与清理函数释放袋（LIFO；由 boardTeardown 统一释放） */
-  readonly teardownBag = new DisposableBag();
+  /** @internal 组合根生命周期容器（LIFO；托管全部服务与横切订阅，由 boardTeardown 统一释放） */
+  readonly scope = new LifetimeScope();
   /** @internal 组装/命令层（组装区）共享字段（视口按文档持久化订阅） */
   viewportPersist: { dispose(): void } | null = null;
 }

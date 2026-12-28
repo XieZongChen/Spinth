@@ -14,7 +14,7 @@
 import type { BoardSDK } from '../boardSdk';
 import type { BoardCommands } from './boardCommands';
 import type { BoardOutputs } from './boardStreams';
-import type { IBoardTeardownHost } from './boardHost';
+import type { IBoardServices, IBoardTeardownHost } from './boardHost';
 
 type BoardPublicSource = BoardSDK & BoardOutputs & BoardCommands;
 
@@ -114,6 +114,7 @@ export type BoardPublicMember = (typeof BOARD_PUBLIC_MEMBERS)[number];
 
 /** 非公共成员：服务字段、组装/调试/兜底、仅组合根使用的方法 */
 export type BoardInternalMember =
+  | keyof IBoardServices
   | keyof IBoardTeardownHost
   | 'commands'
   | 'outputs'

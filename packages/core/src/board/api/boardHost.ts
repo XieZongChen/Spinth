@@ -150,18 +150,15 @@ export type IActionBarHost = Pick<
   'selector' | 'vmEngine' | 'engine' | 'group' | 'treeService' | 'styleBrush'
 >;
 
-/** 销毁：服务字段 + 生命周期标志（顺序在 boardTeardown 内实现） */
-export interface IBoardTeardownHost extends IBoardServices {
-  /** SHAPE/STICKY/TEXT 双击协作者（组合根构造，teardown 释放 window 监听） */
-  selectorDblClick: { dispose(): void } | null;
-  initialized: boolean;
+/** 销毁宿主窄契约：只声明 disposeBoard 实际访问的生命周期与前置收口槽位 */
+export interface IBoardTeardownHost {
   disposed: boolean;
-  /** 启动 idle 富文本预取取消函数（未调度/只读为 null） */
+  initialized: boolean;
+  editingService: Pick<EditingService, 'exitActive'> | null;
   cancelRichEditorPrefetch: (() => void) | null;
-  /** 组合根横切订阅与清理函数释放袋（LIFO；在 Phase 2 早于各服务与引擎释放） */
-  teardownBag?: { dispose(): void };
-  /** 视口位置持久化与启动居中订阅（boardComposition 存入、teardown 释放） */
+  scope: { dispose(): void };
   viewportPersist: { dispose(): void } | null;
+  selectorDblClick: { dispose(): void } | null;
 }
 
 /** 项目文件门面宿主（NOT_READY 守卫读 projectFile） */
