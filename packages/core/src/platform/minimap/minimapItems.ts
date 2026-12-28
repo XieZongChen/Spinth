@@ -1,10 +1,11 @@
 import type { IDataEngineService, IMinimapItem, IVmEngineService } from '../../types';
+import { isHollowFill } from '../../traits/styleableTrait';
 
 const NEUTRAL = '#94a3b8';
 
-function colorOf(type: string, data: Record<string, unknown>): string {
-  // 空心形状在缩略图上不写主色，避免被误读成实心块
-  if (type === 'SHAPE' && typeof data.fill === 'string' && data.fill === 'none') return NEUTRAL;
+function colorOf(data: Record<string, unknown>): string {
+  // 空心无填充图元在缩略图上不写主色，避免被误读成实心块
+  if (isHollowFill(data)) return NEUTRAL;
   if (typeof data.color === 'string' && data.color.startsWith('#')) return data.color;
   return NEUTRAL;
 }
@@ -18,7 +19,7 @@ export function collectMinimapItems(
   for (const vm of vmEngine?.getAllVms() ?? []) {
     const b = vm.getBounds();
     const data = (engine?.getModelById(vm.id)?.toJSON() ?? {}) as Record<string, unknown>;
-    out.push({ x: b.x, y: b.y, width: b.width, height: b.height, color: colorOf(vm.type, data) });
+    out.push({ x: b.x, y: b.y, width: b.width, height: b.height, color: colorOf(data) });
   }
   return out;
 }

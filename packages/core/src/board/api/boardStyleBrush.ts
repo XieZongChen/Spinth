@@ -6,6 +6,7 @@ import type {
   IViewportService,
 } from '../../types';
 import { filterUnlockedIds } from '../../platform/selector/lockOps';
+import { isHollowFill } from '../../traits/styleableTrait';
 import {
   extractStyleBrush,
   filterStylePatchForType,
@@ -52,7 +53,7 @@ export class BoardStyleBrush {
       const data = model.toJSON() as unknown as { type: string; fill?: string; color?: unknown };
       const patch = filterStylePatchForType(this.brush, data.type as never);
       if (Object.keys(patch).length === 0) continue;
-      if (data.type === 'SHAPE' && data.fill === 'none' && typeof patch.color === 'string') {
+      if (isHollowFill(data) && typeof patch.color === 'string' && patch.fill === undefined) {
         patch.fill = 'solid';
       }
       writes.push({ id, patch });

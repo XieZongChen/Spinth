@@ -1,4 +1,5 @@
 import type { IActionBarItem, IActionBarSchema } from '../../types';
+import { supportsActionBarStyleBrush } from '../../traits/styleableTrait';
 import type { IActionBarHost } from './boardHost';
 import {
   allLockedInSelection,
@@ -32,8 +33,7 @@ export function decorateEfficiencyItems(
     };
   }
   const items: IActionBarItem[] = [...schema.items];
-  const line = schema.type === 'LINE';
-  if (!line) {
+  if (supportsActionBarStyleBrush(schema.type)) {
     if (ids.length === 1) {
       items.push({
         id: 'copyStyle',

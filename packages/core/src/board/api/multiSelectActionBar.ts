@@ -1,27 +1,23 @@
 /**
  * 多选 ActionBar（docs/03-render-and-interaction/selection-and-transform.md）：
- * 「对齐与分布 ▾」收拢 + 公共样式交集。纯数据构建，不写文档；写回仍由
- * updateSelectedStyle 单事务完成（docs/01-architecture/overview.md）。
+ * 「对齐与分布 ▾」收拢 + 公共样式交集（经 styleableTrait 静态特征查询，零控件类型字面量）。
+ * 纯数据构建，不写文档；写回仍由 updateSelectedStyle 单事务完成（docs/01-architecture/overview.md）。
  */
 import type { IActionBarItem, IActionBarOption } from '../../types';
+import { FONT_SIZE_OPTIONS } from '../../common/font';
 import {
-  LINE_PALETTE,
   SHAPE_BORDER_PALETTE,
   SHAPE_BORDER_WIDTH_OPTIONS,
-  SHAPE_PALETTE,
   TEXT_COLOR_PALETTE,
   swatches,
 } from '../../traits/actionBarTrait';
-import { FONT_SIZE_OPTIONS } from '../../widgets/text/textVm';
-import { STICKY_COLOR_OPTIONS } from '../../widgets/sticky/stickyVm';
+import {
+  effectiveMultiSelectColor,
+  multiSelectFontSizeOf,
+  resolveMultiSelectColorSlot,
+  supportsMultiSelectBorder,
+} from '../../traits/styleableTrait';
 import type { IActionBarHost } from './boardHost';
-
-type WidgetType = string;
-
-const SHAPE_SET = new Set(['SHAPE', 'FRAME']);
-const TEXT_CAPABLE = new Set(['SHAPE', 'STICKY', 'TEXT', 'LINE']);
-
-const FONT_DEFAULTS: Record<string, string> = { SHAPE: '14', STICKY: '15', TEXT: '16', LINE: '12' };
 
 function sameValue(values: string[]): string {
   if (values.length === 0) return '';
@@ -37,7 +33,7 @@ function fieldValues(
   ids: string[],
   host: IActionBarHost,
   field: string,
-  fallback: (type: WidgetType, data: Record<string, unknown>) => string,
+  fallback: (type: string, data: Record<string, unknown>) => string,
 ): string[] {
   const out: string[] = [];
   for (const id of ids) {
@@ -58,19 +54,7 @@ function colorValues(ids: string[], host: IActionBarHost): string[] {
   for (const id of ids) {
     const data = modelData(host, id);
     if (!data) return [];
-    const type = String(data.type);
-    // 无填充优先于残留 color：SHAPE/FRAME 切无填充后 data.color 仍保留旧 hex
-    if ((type === 'SHAPE' || type === 'FRAME') && data.fill === 'none') {
-      out.push('none');
-      continue;
-    }
-    if (typeof data.color === 'string') {
-      out.push(data.color);
-      continue;
-    }
-    out.push(
-      type === 'STICKY' ? '#fff3b0' : type === 'SHAPE' || type === 'FRAME' ? '#e8f0fb' : '#1f2937',
-    );
+    out.push(effectiveMultiSelectColor(String(data.type), data));
   }
   return out;
 }
@@ -78,36 +62,18 @@ function colorValues(ids: string[], host: IActionBarHost): string[] {
 function colorItem(
   ids: string[],
   host: IActionBarHost,
-  types: Set<WidgetType>,
+  types: ReadonlySet<string>,
 ): IActionBarItem | null {
-  const all = (set: Set<string>): boolean => [...types].every((t) => set.has(t));
-  let options: IActionBarOption[] | null = null;
-  let label = '颜色';
-  let icon = 'shape';
-  if (all(new Set(['STICKY']))) {
-    options = STICKY_COLOR_OPTIONS;
-    label = '便签色';
-    icon = 'sticky';
-  } else if (all(SHAPE_SET)) {
-    options = [...swatches(SHAPE_PALETTE), { id: 'none', label: '无填充', icon: 'border-none' }];
-    label = '填充色';
-  } else if (all(new Set(['SHAPE', 'STICKY', 'FRAME'])) && types.has('STICKY')) {
-    options = swatches(SHAPE_PALETTE);
-    label = '填充色';
-  } else if (all(new Set(['LINE', 'PEN']))) {
-    options = swatches(LINE_PALETTE);
-    label = '线条色';
-    icon = 'connector';
-  }
-  if (!options) return null;
+  const slot = resolveMultiSelectColorSlot(types);
+  if (!slot) return null;
   return {
     id: 'color',
     kind: 'popover',
-    label,
-    icon,
+    label: slot.label,
+    icon: slot.icon,
     group: 'style',
     value: sameValue(colorValues(ids, host)),
-    options,
+    options: slot.options,
     allowCustomColor: true,
   };
 }
@@ -115,7 +81,7 @@ function colorItem(
 function borderItem(
   ids: string[],
   host: IActionBarHost,
-  types: Set<WidgetType>,
+  types: ReadonlySet<string>,
   id: string,
   label: string,
   icon: string,
@@ -124,7 +90,7 @@ function borderItem(
   fallback: string,
   allowCustomColor = false,
 ): IActionBarItem | null {
-  if (![...types].every((t) => SHAPE_SET.has(t))) return null;
+  if (![...types].every((t) => supportsMultiSelectBorder(t))) return null;
   return {
     id,
     kind: 'popover',
@@ -236,14 +202,16 @@ export function buildMultiSelectItems(
   );
   if (borderWidth) items.push(borderWidth);
 
-  if ([...types].every((t) => TEXT_CAPABLE.has(t))) {
+  if ([...types].every((t) => multiSelectFontSizeOf(t) !== undefined)) {
     items.push({
       id: 'fontSize',
       kind: 'popover',
       label: '字号',
       icon: 'text',
       group: 'text',
-      value: sameValue(fieldValues(ids, host, 'fontSize', (type) => FONT_DEFAULTS[type] ?? '14')),
+      value: sameValue(
+        fieldValues(ids, host, 'fontSize', (type) => String(multiSelectFontSizeOf(type) ?? 14)),
+      ),
       options: FONT_SIZE_OPTIONS,
     });
     items.push({

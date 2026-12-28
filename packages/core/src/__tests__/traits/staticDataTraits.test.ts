@@ -8,6 +8,17 @@ import {
   canReconcileContainment,
   isContainerType,
 } from '../../traits/containableTrait';
+import {
+  colorKindOf,
+  defaultColorOf,
+  effectiveMultiSelectColor,
+  isHollowFill,
+  multiSelectFontSizeOf,
+  resolveMultiSelectColorSlot,
+  styleBrushKeysOf,
+  supportsActionBarStyleBrush,
+  supportsMultiSelectBorder,
+} from '../../traits/styleableTrait';
 
 /**
  * 静态/数据横向特征 Trait 13 类矩阵与未知类型安全兜底：
@@ -111,5 +122,57 @@ describe('静态与数据特征 Trait 13 类矩阵', () => {
       (f, v) => visited.push([f, v]),
     );
     expect(visited).toEqual([['src', 'spinth-asset:abc']]);
+  });
+
+  it('styleableTrait：空心填充、色槽交集、边框/字号/格式刷白名单 13 类矩阵与未知类型兜底', () => {
+    expect(isHollowFill({ fill: 'none' })).toBe(true);
+    expect(isHollowFill({ fill: 'solid' })).toBe(false);
+    expect(isHollowFill({})).toBe(false);
+
+    expect(ALL_TYPES.filter((t) => supportsMultiSelectBorder(t)).sort()).toEqual([
+      'FRAME',
+      'SHAPE',
+    ]);
+    expect(ALL_TYPES.filter((t) => multiSelectFontSizeOf(t) !== undefined).sort()).toEqual([
+      'LINE',
+      'SHAPE',
+      'STICKY',
+      'TEXT',
+    ]);
+    expect(multiSelectFontSizeOf('SHAPE')).toBe(14);
+    expect(multiSelectFontSizeOf('STICKY')).toBe(15);
+    expect(multiSelectFontSizeOf('TEXT')).toBe(16);
+    expect(multiSelectFontSizeOf('LINE')).toBe(12);
+
+    expect(ALL_TYPES.filter((t) => !supportsActionBarStyleBrush(t))).toEqual(['LINE']);
+    expect(supportsActionBarStyleBrush('*')).toBe(true);
+
+    expect(resolveMultiSelectColorSlot(new Set(['STICKY']))?.label).toBe('便签色');
+    expect(
+      resolveMultiSelectColorSlot(new Set(['SHAPE', 'FRAME']))?.options.some(
+        (o) => o.id === 'none',
+      ),
+    ).toBe(true);
+    expect(
+      resolveMultiSelectColorSlot(new Set(['SHAPE', 'STICKY', 'FRAME']))?.options.some(
+        (o) => o.id === 'none',
+      ),
+    ).toBe(false);
+    expect(resolveMultiSelectColorSlot(new Set(['LINE', 'PEN']))?.label).toBe('线条色');
+    expect(resolveMultiSelectColorSlot(new Set(['IMAGE', 'PEN']))).toBeNull();
+    expect(resolveMultiSelectColorSlot(new Set())).toBeNull();
+
+    expect(effectiveMultiSelectColor('SHAPE', { fill: 'none', color: '#e8f0fb' })).toBe('none');
+    expect(effectiveMultiSelectColor('STICKY', {})).toBe('#fff3b0');
+    expect(styleBrushKeysOf('SHAPE')).toContain('borderColor');
+    expect(styleBrushKeysOf('IMAGE')).toEqual([]);
+
+    for (const bad of ['UNKNOWN', 'toString']) {
+      expect(colorKindOf(bad)).toBe('none');
+      expect(defaultColorOf(bad)).toBe('#1f2937');
+      expect(supportsMultiSelectBorder(bad)).toBe(false);
+      expect(multiSelectFontSizeOf(bad)).toBeUndefined();
+      expect(styleBrushKeysOf(bad)).toEqual([]);
+    }
   });
 });
