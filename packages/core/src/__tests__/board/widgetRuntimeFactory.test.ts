@@ -36,6 +36,7 @@ describe('widgetRuntime 类型化控件工厂', () => {
     expect(factory.has('UNKNOWN_TYPE')).toBe(false);
     expect(factory.has('toString')).toBe(false);
     expect(() => factory.createModel('UNKNOWN_TYPE', processor)).toThrow();
+    expect(() => factory.createModel('toString', processor)).toThrow();
     yDoc.destroy();
   });
 
@@ -44,7 +45,7 @@ describe('widgetRuntime 类型化控件工厂', () => {
     const imageTextures: IImageTexturePort = { acquire };
     const sequence = createDeferredSequenceLookup();
     const factory = createVmFactory({
-      textRender: undefined as never,
+      textRender: null,
       imageTextures,
       vpScale: () => 1,
       sequence,
@@ -74,7 +75,9 @@ describe('widgetRuntime 类型化控件工厂', () => {
     }
 
     expect(factory.has('UNKNOWN_TYPE')).toBe(false);
+    expect(factory.has('toString')).toBe(false);
     expect(() => factory.createVm('UNKNOWN_TYPE')).toThrow();
+    expect(() => factory.createVm('toString')).toThrow();
   });
 
   it('createDeferredSequenceLookup() 绑定前返回空轴/空数组，bind 后实时转发目标查询', () => {

@@ -58,3 +58,15 @@ export class DisposableBag implements IDisposable {
     }
   }
 }
+
+/**
+ * 生命周期托管容器（组合根按创建逆序自动释放服务与横切订阅）：
+ * 基于 LIFO + 幂等的 DisposableBag 扩展 own()，在构造点即刻登记所有权并透传原实例，
+ * 避免创建顺序与销毁清单双份维护。
+ */
+export class LifetimeScope extends DisposableBag {
+  own<T extends IDisposable>(resource: T): T {
+    this.add(resource);
+    return resource;
+  }
+}

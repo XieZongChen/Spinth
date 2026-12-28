@@ -241,7 +241,7 @@ export class RefLineService extends Disposable {
   }
 
   override dispose(): void {
-    this.vm.destroy();
+    this.vm?.destroy();
     super.dispose();
   }
 }

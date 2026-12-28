@@ -10,7 +10,7 @@
  */
 import type { DataProcessor } from '../../base/dataProcessor';
 import type { IModelFactory } from '../../platform/dataEngine/dataEngineService';
-import type { TextRenderService } from '../../platform/textEngine/textRenderService';
+import type { ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type {
   IActionBarItem,
   IAxisAnchor,
@@ -60,7 +60,7 @@ import { treeActionBarItems, type ITreeActionBarReader } from '../../widgets/tre
 
 /** Vm 构造期可用依赖全集（签名即依赖，漏传编译期报错） */
 export interface IWidgetVmContext {
-  readonly textRender: TextRenderService;
+  readonly textRender: ITextRenderService | null;
   readonly imageTextures: IImageTexturePort;
   readonly vpScale: () => number;
   readonly sequence: ISequenceLookup;
@@ -201,9 +201,10 @@ export function createModelFactory(): IModelFactory {
   return {
     has: (type) => Object.prototype.hasOwnProperty.call(RUNTIME_MAP, type),
     createModel: (type, processor) => {
-      const entry = RUNTIME_MAP[type];
-      if (!entry) throw new Error(`[WidgetFactory] 未注册 Model 类型: ${type}`);
-      return entry.createModel(processor);
+      if (!Object.prototype.hasOwnProperty.call(RUNTIME_MAP, type)) {
+        throw new Error(`[WidgetFactory] 未注册 Model 类型: ${type}`);
+      }
+      return RUNTIME_MAP[type]!.createModel(processor);
     },
   };
 }
@@ -213,9 +214,10 @@ export function createVmFactory(ctx: IWidgetVmContext): IVmFactory {
   return {
     has: (type) => Object.prototype.hasOwnProperty.call(RUNTIME_MAP, type),
     createVm: (type) => {
-      const entry = RUNTIME_MAP[type];
-      if (!entry) throw new Error(`[WidgetFactory] 未注册 VM 类型: ${type}`);
-      return entry.createVm(ctx);
+      if (!Object.prototype.hasOwnProperty.call(RUNTIME_MAP, type)) {
+        throw new Error(`[WidgetFactory] 未注册 VM 类型: ${type}`);
+      }
+      return RUNTIME_MAP[type]!.createVm(ctx);
     },
   };
 }

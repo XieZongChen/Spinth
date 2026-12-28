@@ -78,7 +78,7 @@ async function makeEnv(widgets: Doc[]) {
   const { engine, history } = await createEngineForTest(`seq-head-${++seqNo}`);
   const sequenceLookup = createDeferredSequenceLookup();
   const vmFactory = createVmFactory({
-    textRender: undefined as never,
+    textRender: null,
     imageTextures: { acquire: async () => ({ kind: 'missing' }) },
     vpScale: () => 1,
     sequence: sequenceLookup,
