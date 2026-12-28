@@ -9,7 +9,7 @@ import type {
 } from '../../types';
 import type { IAxisAnchor } from '../../types/base';
 import type { IRect } from '../../common/geometry';
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { genId } from '../../common/id';
 import { hitWidget, isAxisHost, type LineService } from '../line';
 import {
@@ -23,7 +23,7 @@ import {
 export type IActivationReroute = Pick<LineService, 'reattach'>;
 
 /**
- * 激活条创建手势（docs/04-widgets-and-diagrams/sequence-diagram.md）：`DragCreateServiceBase`
+ * 激活条创建手势（docs/04-widgets-and-diagrams/sequence-diagram.md）：`DragCreateTrait`
  * 模板 + 四个钩子——
  * - 按下门禁：必须命中轴宿主且按下高度在轴段内（点头框 / 轴旁空白 / 压在轴上的
  *   普通件都不建）；不调 super，本次手势的 move / up 全部空转。
@@ -35,7 +35,7 @@ export type IActivationReroute = Pick<LineService, 'reattach'>;
  * 本服务**不注册指针处理器**：'sequence' 模式由 SequenceService 唯一注册，事件按
  * 当前图元种类转发到这里（与生命线服务同款）。
  */
-export class ActivationService extends DragCreateServiceBase {
+export class ActivationService extends DragCreateTrait {
   /** 基类的模式键：只用于基类语义占位——注册由 SequenceService 负责 */
   protected readonly scope: CursorMode = 'sequence';
   protected readonly defaultSize = { width: ACTIVATION_WIDTH, height: ACTIVATION_DEFAULT_DROP };

@@ -7,10 +7,10 @@ import type {
   IViewportService,
 } from '../../types';
 import {
-  MultiKindToolServiceBase,
-  type MultiKindFrameHost,
-  type MultiKindLineHost,
-} from '../kit/multiKindToolServiceBase';
+  MultiKindToolTrait,
+  type IMultiKindFrameHost,
+  type IMultiKindLineHost,
+} from '../../traits/multiKindToolTrait';
 import {
   UML_DEFAULT_KIND,
   UML_DRAW_POLICIES,
@@ -23,7 +23,7 @@ import {
 import { UmlCompartmentCreateService } from './umlCompartmentCreateService';
 
 /** UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：'uml' 模式唯一指针注册者，按 kind 转发。 */
-export class UmlService extends MultiKindToolServiceBase<UmlKind> {
+export class UmlService extends MultiKindToolTrait<UmlKind> {
   private readonly compartmentTool: UmlCompartmentCreateService;
 
   constructor(
@@ -32,8 +32,8 @@ export class UmlService extends MultiKindToolServiceBase<UmlKind> {
     history: IHistoryService,
     selector: ISelectorService,
     compartment: CompartmentService,
-    frame: MultiKindFrameHost | null,
-    line: MultiKindLineHost | null,
+    frame: IMultiKindFrameHost | null,
+    line: IMultiKindLineHost | null,
   ) {
     super('uml', UML_DEFAULT_KIND, viewport, frame, line);
     this.compartmentTool = new UmlCompartmentCreateService(

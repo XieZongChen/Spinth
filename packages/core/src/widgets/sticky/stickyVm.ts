@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { RectWidgetVm, sameTypoFields } from '../kit/rectWidgetVm';
+import { RectWidgetTrait, sameTypoFields } from '../../traits/rectWidgetTrait';
 import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
@@ -8,29 +8,15 @@ import { currentTextTheme, textThemeVersion } from '../../common/theme';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import type { IPoint, IRect } from '../../common/geometry';
 import { resolveFontFamily, type FontFamilyKey } from '../../common/font';
-import { colorLabel } from '../../common/colorPalettes';
+import {
+  STICKY_COLOR_OPTIONS,
+  STICKY_COLOR_PALETTE,
+  STICKY_DEFAULT_COLOR,
+} from '../../common/colorPalettes';
 import type { StickyData } from '../../types';
 import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
-/** 便签默认色（视觉规格：原「yellow」语义色的 hex） */
-export const STICKY_DEFAULT_COLOR = '#fff3b0';
-
-/** 便签底色四色板（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单与 ActionBar 便签色 popover 共用 */
-export const STICKY_COLOR_PALETTE = [
-  '#fff3b0',
-  '#ffe4c4',
-  '#f9d3e0',
-  '#e9d5ff',
-  '#c9e3f7',
-  '#c8ecd0',
-  '#ccfbf1',
-  '#f1f5f9',
-] as const;
-export const STICKY_COLOR_OPTIONS = STICKY_COLOR_PALETTE.map((hex) => ({
-  id: hex,
-  label: colorLabel(hex),
-  swatch: hex,
-}));
+export { STICKY_COLOR_OPTIONS, STICKY_COLOR_PALETTE, STICKY_DEFAULT_COLOR };
 
 /** 历史语义名 → hex（IndexedDB 旧文档兼容；新数据一律 hex） */
 const LEGACY_SEMANTIC_COLORS: Record<string, string> = {
@@ -79,7 +65,7 @@ export function resolveStickyTextStyle(state: {
  * 便签视图层（preview 态）：色块 + 文本（复用测量引擎/DocDisplay，docs/03-render-and-interaction/text-and-editing.md）。
  * 文字编辑经统一编辑会话（textService descriptor，docs/03-render-and-interaction/text-and-editing.md）——单击已选中进编辑。
  */
-export class StickyVm extends RectWidgetVm<StickyData & IRect> {
+export class StickyVm extends RectWidgetTrait<StickyData & IRect> {
   private readonly bg = new Graphics();
   private docDisplay: DocDisplay | null = null;
   /** 编辑态开关（descriptor onEnter/onExit 闭包直调，TEXT/SHAPE 同模式）：进编辑

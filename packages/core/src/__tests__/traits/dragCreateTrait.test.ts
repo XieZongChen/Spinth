@@ -9,14 +9,14 @@ import type {
   IPointerHandlers,
   ISelectorService,
   IViewportService,
-} from '../../../types';
-import type { IRect } from '../../../common/geometry';
-import { DragCreateServiceBase } from '../../../widgets/kit/dragCreateServiceBase';
-import { ShapeService } from '../../../widgets/shape/shapeService';
-import { StickyService } from '../../../widgets/sticky/stickyService';
+} from '../../types';
+import type { IRect } from '../../common/geometry';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
+import { ShapeService } from '../../widgets/shape/shapeService';
+import { StickyService } from '../../widgets/sticky/stickyService';
 
 /**
- * DragCreateServiceBase 指针状态机（docs/04-widgets-and-diagrams/widget-system.md）——经 ShapeService / StickyService
+ * DragCreateTrait 指针状态机（docs/04-widgets-and-diagrams/widget-system.md）——经 ShapeService / StickyService
  * 驱动：shape 单击与拖拽画图的分界 = 10 屏幕 px（与 docs/03-render-and-interaction/selection-and-transform.md 起拖阻尼同值）；
  * sticky 覆写为两轴各 ≥ 24 屏幕 px。低于分界一律按单击（默认尺寸、以按下点为
  * 中心、工具保持、不选中——shape/sticky 一致）。
@@ -30,7 +30,7 @@ type Handler = (e: { world: Point }) => void;
  * 单击矩形 / 草稿矩形 / 落库后收尾」留成 protected 方法，缺省实现 = 既有行为。
  * 这里全部覆写并把调用序记进 calls，与 history.stopCapturing 的相对顺序可断言。
  */
-class GatedService extends DragCreateServiceBase {
+class GatedService extends DragCreateTrait {
   constructor(
     viewport: IViewportService,
     engine: IDataEngineService,

@@ -1,5 +1,5 @@
 import { Graphics, Point, Text, type Rectangle } from 'pixi.js';
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
@@ -36,7 +36,7 @@ import {
  * 一个线端留隙），并豁免避障（否则通用折线会绕开每一条生命线）。缩放整形经
  * constrainResize 探针（§3.5）。
  */
-export class LifelineVm extends RectWidgetVm<LifelineData & IRect> {
+export class LifelineVm extends RectWidgetTrait<LifelineData & IRect> {
   /** 头框与轴共用一块 Graphics（全量重绘 = clear + 重画） */
   private readonly g = new Graphics();
   private labelText: Text | null = null;

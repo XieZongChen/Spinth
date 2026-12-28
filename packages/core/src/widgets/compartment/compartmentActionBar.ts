@@ -4,7 +4,7 @@
  * CompartmentService；颜色走通用 updateSelectedStyle。
  */
 import type { IActionBarItem } from '../../types';
-import { SHAPE_BORDER_PALETTE, SHAPE_PALETTE, swatches } from '../kit/actionBarOptions';
+import { SHAPE_BORDER_PALETTE, SHAPE_PALETTE, swatches } from '../../traits/actionBarTrait';
 
 const SECTION_COUNT_OPTIONS = [1, 2, 3].map((n) => ({
   id: String(n),

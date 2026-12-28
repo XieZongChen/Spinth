@@ -1,4 +1,4 @@
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
@@ -19,7 +19,7 @@ import {
 import { LifelineLabelEditor } from './lifelineLabelEditor';
 
 /**
- * 生命线工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：DragCreateServiceBase 模板——
+ * 生命线工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：DragCreateTrait 模板——
  * 单击默认 120×520 按下点居中、工具保持可连击；拖拽跟手草稿（下限 60×120）、
  * 松手选中回选择工具；网格吸附经 bindGridSnap 接线（起止角量化）。
  *
@@ -27,7 +27,7 @@ import { LifelineLabelEditor } from './lifelineLabelEditor';
  * 事件按当前图元种类转发到这里（一个 CursorMode 只能有一组处理器）。创建一次
  * 事务写 { type:'LIFELINE', label:'Participant', ...rect }；标签编辑走 LifelineLabelEditor。
  */
-export class LifelineService extends DragCreateServiceBase {
+export class LifelineService extends DragCreateTrait {
   /** 基类的模式键：只用于基类语义占位——注册由 SequenceService 负责 */
   protected readonly scope = 'sequence' as const;
   protected readonly defaultSize = {

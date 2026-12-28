@@ -1,5 +1,5 @@
 import { Point } from 'pixi.js';
-import { Disposable } from '../../base/disposable';
+import { Disposable } from '../base/disposable';
 import type {
   CursorMode,
   IDataEngineService,
@@ -8,10 +8,10 @@ import type {
   IPointerHandlers,
   ISelectorService,
   IViewportService,
-} from '../../types';
-import type { IRect } from '../../common/geometry';
-import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
-import { quantizeGrid } from '../../common/grid';
+} from '../types';
+import type { IRect } from '../common/geometry';
+import { DRAG_TRACTION_SCREEN } from '../common/interaction';
+import { quantizeGrid } from '../common/grid';
 
 /**
  * 「框型控件」创建工具的模板基类（docs/04-widgets-and-diagrams/widget-system.md，对标既有设计 ShareShapeService）：
@@ -24,7 +24,7 @@ import { quantizeGrid } from '../../common/grid';
  * §7.1，前置重构）：按下门禁（onPointerDown）、单击矩形（clickRect）、
  * 草稿矩形（draftRect）、落库后收尾（afterCreate）。
  */
-export abstract class DragCreateServiceBase extends Disposable {
+export abstract class DragCreateTrait extends Disposable {
   /** 手势起点（按下点）；null = 本次手势不建件。子类的门禁 / 矩形钩子要读它 */
   protected start: Point | null = null;
   private editingId: string | null = null;

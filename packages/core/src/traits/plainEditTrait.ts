@@ -3,7 +3,7 @@ import type {
   IEditingService,
   IHistoryService,
   IViewportService,
-} from '../../types';
+} from '../types';
 
 export type PlainKeyEvent = Parameters<NonNullable<IEditSessionDescriptor['onPlainKeyDown']>>[0];
 type PlainDescriptor = Omit<

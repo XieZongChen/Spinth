@@ -11,7 +11,7 @@ import {
   SHAPE_PALETTE,
   TEXT_COLOR_PALETTE,
   swatches,
-} from '../../widgets/kit/actionBarOptions';
+} from '../../traits/actionBarTrait';
 import { FONT_SIZE_OPTIONS } from '../../widgets/text/textVm';
 import { STICKY_COLOR_OPTIONS } from '../../widgets/sticky/stickyVm';
 import type { IActionBarHost } from './boardHost';

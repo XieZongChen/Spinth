@@ -8,10 +8,10 @@ import type {
   IVmEngineService,
 } from '../../types';
 import {
-  MultiKindToolServiceBase,
-  type MultiKindFrameHost,
-  type MultiKindLineHost,
-} from '../kit/multiKindToolServiceBase';
+  MultiKindToolTrait,
+  type IMultiKindFrameHost,
+  type IMultiKindLineHost,
+} from '../../traits/multiKindToolTrait';
 import type { SymbolService } from '../symbol/symbolService';
 import { BpmnCreateService } from './bpmnCreateService';
 import {
@@ -32,7 +32,7 @@ import {
 import { resolveSmartBpmnFlowPatch } from './smartFlow';
 
 /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者，按 kind 转发。 */
-export class BpmnService extends MultiKindToolServiceBase<BpmnKind> {
+export class BpmnService extends MultiKindToolTrait<BpmnKind> {
   readonly validation$ = new BehaviorSubject<string>('');
   private readonly createTool: BpmnCreateService;
   private lastIssues: IBpmnValidationIssue[] = [];
@@ -44,8 +44,8 @@ export class BpmnService extends MultiKindToolServiceBase<BpmnKind> {
     private readonly history: IHistoryService,
     private readonly selector: ISelectorService,
     symbolService: Pick<SymbolService, 'createSymbol'>,
-    frame: MultiKindFrameHost | null,
-    line: MultiKindLineHost | null,
+    frame: IMultiKindFrameHost | null,
+    line: IMultiKindLineHost | null,
     private readonly widgetsChanged$: Observable<void>,
   ) {
     super('bpmn', BPMN_DEFAULT_KIND, viewport, frame, line);

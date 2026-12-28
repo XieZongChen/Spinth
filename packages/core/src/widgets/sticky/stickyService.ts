@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { STICKY_COLOR_PALETTE, STICKY_DEFAULT_COLOR } from './stickyVm';
 import { genId } from '../../common/id';
 import type {
@@ -15,7 +15,7 @@ const STICKY_DRAG_MIN = 24;
 
 /** 便签交互层：sticky 工具单击按默认尺寸落件（以按下点为中心、工具保持可连击）；
  *  拖拽画图（两轴各 ≥24 屏幕 px）完成后选中新件并回选择工具 */
-export class StickyService extends DragCreateServiceBase {
+export class StickyService extends DragCreateTrait {
   protected readonly scope = 'sticky' as const;
   protected readonly defaultSize = { width: DEFAULT_SIZE, height: DEFAULT_SIZE };
 

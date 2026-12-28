@@ -1,12 +1,12 @@
 import type { Point, Rectangle } from 'pixi.js';
-import { BaseWidgetVm } from '../../base/baseWidgetVm';
-import type { IHostGeom, IRect } from '../../common/geometry';
-import { rotatedRectBounds } from '../../common/geometry';
+import { BaseWidgetVm } from '../base/baseWidgetVm';
+import type { IHostGeom, IRect } from '../common/geometry';
 import {
   pointInRotatedRect,
+  rotatedRectBounds,
   rotatedRectIntersectsRect,
-} from '../../platform/rectEditor/rotateMath';
-import type { IWidgetData } from '../../types';
+} from '../common/geometry';
+import type { IWidgetData } from '../types';
 
 export interface ITypoFields {
   text?: string;
@@ -47,7 +47,7 @@ export interface ILayeredRenderOptions {
 }
 
 /** 矩形控件几何基类：视觉矩形（预览感知）→ AABB/局部矩形/host 几何/命中单源 */
-export abstract class RectWidgetVm<D extends IWidgetData & IRect> extends BaseWidgetVm<D> {
+export abstract class RectWidgetTrait<D extends IWidgetData & IRect> extends BaseWidgetVm<D> {
   /**
    * 双层渲染守卫模板（底板 Graphics + 文本/标签）：
    * ① 编辑期按 !sameBg 重绘底板后早退；② 纯平移快速路径只挪 root（不碰 scale）；

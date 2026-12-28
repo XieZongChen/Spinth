@@ -38,7 +38,7 @@ import {
   RETURN_MESSAGE_GAP,
 } from './sequenceOps';
 import { LifelineQuickOverlay } from './lifelineQuickOverlay';
-import { MultiKindToolServiceBase, type MultiKindFrameHost } from '../kit/multiKindToolServiceBase';
+import { MultiKindToolTrait, type IMultiKindFrameHost } from '../../traits/multiKindToolTrait';
 import {
   SEQUENCE_DEFAULT_KIND,
   SEQUENCE_DRAW_POLICIES,
@@ -55,7 +55,7 @@ export interface ISequenceTools {
   engine: IDataEngineService;
   history: IHistoryService;
   selector: ISelectorService;
-  frame?: MultiKindFrameHost | null;
+  frame?: IMultiKindFrameHost | null;
   onToolHint?: (message: string) => void;
 }
 
@@ -64,7 +64,7 @@ export interface ISequenceTools {
  * 按 kind 转发到生命线/激活条/连线/容器；兼任 ISequenceLookup / IActivationLookup。
  */
 export class SequenceService
-  extends MultiKindToolServiceBase<SequenceKind>
+  extends MultiKindToolTrait<SequenceKind>
   implements IActivationLookup, ISequenceLookup
 {
   private readonly activation: ActivationService | null = null;

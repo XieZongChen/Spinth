@@ -14,3 +14,12 @@ export function resolveFontFamily(key?: FontFamilyKey): string {
   if (key === 'hand') return CANVAS_FONT_HAND;
   return CANVAS_FONT_SANS;
 }
+
+/** 字号档位表（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单与 ActionBar 字号 popover 共用 */
+export const TEXT_FONT_SIZE_STEPS = [12, 14, 15, 16, 20, 24, 32] as const;
+
+export const FONT_SIZE_OPTIONS = TEXT_FONT_SIZE_STEPS.map((n) => ({
+  id: String(n),
+  label: `${n} 号`,
+  text: String(n),
+}));

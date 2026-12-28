@@ -83,6 +83,8 @@ export default tseslint.config(
               group: [
                 '../base',
                 '../base/**',
+                '../traits',
+                '../traits/**',
                 '../platform',
                 '../platform/**',
                 '../widgets',
@@ -112,6 +114,8 @@ export default tseslint.config(
               group: [
                 '../../base',
                 '../../base/**',
+                '../../traits',
+                '../../traits/**',
                 '../../platform',
                 '../../platform/**',
                 '../../widgets',
@@ -122,6 +126,8 @@ export default tseslint.config(
                 '../../mermaid/**',
                 '../../../base',
                 '../../../base/**',
+                '../../../traits',
+                '../../../traits/**',
                 '../../../platform',
                 '../../../platform/**',
                 '../../../widgets',
@@ -149,6 +155,8 @@ export default tseslint.config(
             CORE_UI_FRAMEWORK_IMPORT,
             {
               group: [
+                '**/traits',
+                '**/traits/**',
                 '**/platform',
                 '**/platform/**',
                 '**/widgets',
@@ -160,6 +168,33 @@ export default tseslint.config(
               ],
               message:
                 'core 分层约束：base 禁止依赖 platform / widgets / board（见 docs/01-architecture/conventions.md）',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/core/src/traits/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            CORE_UI_FRAMEWORK_IMPORT,
+            {
+              group: [
+                '**/platform',
+                '**/platform/**',
+                '**/widgets',
+                '**/widgets/**',
+                '**/board',
+                '**/board/**',
+                '**/mermaid',
+                '**/mermaid/**',
+              ],
+              message:
+                'core 分层约束：traits 仅可依赖 types / common / base，禁止依赖 platform / widgets / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -221,7 +256,11 @@ export default tseslint.config(
 
   // ---- 架构护栏预警（与 scripts/check-arch-ratchets.mjs 范围和白名单严格一致） ----
   {
-    files: ['packages/core/src/platform/**/*.ts', 'packages/core/src/board/**/*.ts'],
+    files: [
+      'packages/core/src/traits/**/*.ts',
+      'packages/core/src/platform/**/*.ts',
+      'packages/core/src/board/**/*.ts',
+    ],
     ignores: [
       '**/__tests__/**',
       '**/*.test.*',

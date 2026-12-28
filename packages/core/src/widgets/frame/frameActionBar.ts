@@ -11,7 +11,7 @@ import {
   SHAPE_PALETTE,
   SHAPE_BORDER_PALETTE,
   swatches,
-} from '../kit/actionBarOptions';
+} from '../../traits/actionBarTrait';
 import { resolveFrameBorderColor } from './frameVm';
 
 export function frameActionBarItems(data: Record<string, unknown>): IActionBarItem[] {

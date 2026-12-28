@@ -1,26 +1,37 @@
 import { BehaviorSubject } from 'rxjs';
-import { Disposable } from '../../base/disposable';
+import { Disposable } from '../base/disposable';
+import type { IHostGeom } from '../common/geometry';
 import type {
   CursorMode,
   FrameData,
   ILineDrawPolicy,
   IPointerHandlers,
   IViewportService,
-} from '../../types';
-import type { FrameService } from '../frame/frameService';
-import type { LineService } from '../line/lineService';
+  SmartFlowResolver,
+} from '../types';
 
-export type MultiKindFrameHost = Pick<FrameService, 'handlers' | 'createPreset'>;
-export type MultiKindLineHost = Pick<LineService, 'drawHandlers' | 'drawPolicyProbe'> &
-  Partial<Pick<LineService, 'reattach' | 'smartFlowResolver'>>;
 type FramePreset = () => Partial<FrameData>;
+
+/** 多图元工具对容器服务的窄结构化宿主契约（零 widgets/ 依赖） */
+export interface IMultiKindFrameHost {
+  readonly handlers: IPointerHandlers;
+  createPreset: FramePreset | null;
+}
+
+/** 多图元工具对连线服务的窄结构化宿主契约（零 widgets/ 依赖） */
+export interface IMultiKindLineHost {
+  readonly drawHandlers: IPointerHandlers;
+  drawPolicyProbe: (() => ILineDrawPolicy | undefined) | null;
+  reattach?(hostId: string, geom: IHostGeom): void;
+  smartFlowResolver?: SmartFlowResolver | null;
+}
 
 /**
  * 多图元工具基类（BPMN/UML/Sequence）：kind 状态、handlers 六路转发、
  * FRAME preset 归属、line.drawPolicyProbe 的链式挂载/按引用还原。
  * 事件到达与 setKind 都先 syncTarget——preset 与子工具 kind 同步是语义。
  */
-export abstract class MultiKindToolServiceBase<K extends string> extends Disposable {
+export abstract class MultiKindToolTrait<K extends string> extends Disposable {
   private kindState: K;
   readonly kind$: BehaviorSubject<K>;
   readonly handlers: IPointerHandlers;
@@ -32,8 +43,8 @@ export abstract class MultiKindToolServiceBase<K extends string> extends Disposa
     private readonly mode: CursorMode,
     defaultKind: K,
     protected readonly viewport: IViewportService,
-    protected readonly frame: MultiKindFrameHost | null,
-    protected readonly line: MultiKindLineHost | null,
+    protected readonly frame: IMultiKindFrameHost | null,
+    protected readonly line: IMultiKindLineHost | null,
   ) {
     super();
     this.kindState = defaultKind;

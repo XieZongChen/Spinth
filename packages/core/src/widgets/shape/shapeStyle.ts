@@ -1,7 +1,12 @@
 import { darkenHex, hexToNum } from '../../common/color';
-import { contrastTextOn } from '../../common/contrast';
-import { darkSurfaceOf, resolveThemeBorder, resolveThemeFill } from '../../common/darkSurface';
-import { defaultTextColor } from '../../common/theme';
+import {
+  defaultTextColorForFill,
+  SHAPE_TEXT_COLOR,
+  SHAPE_TEXT_LIGHT_COLOR,
+} from '../../common/colorPalettes';
+import { darkSurfaceOf, resolveThemeBorder } from '../../common/darkSurface';
+
+export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR };
 
 /**
  * 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：borderColor/borderWidth/fill
@@ -47,22 +52,6 @@ export function derivedBorderHexForFill(fillHex: string): string {
   const semantic = LIGHT_SEMANTIC_BORDERS[fillHex.trim().toLowerCase()];
   if (semantic) return semantic;
   return `#${darkenHex(fillHex, SHAPE_DERIVED_BORDER_DARKEN).toString(16).padStart(6, '0')}`;
-}
-
-/** 图形内文字默认色 / 深填充上的浅色（docs/04-widgets-and-diagrams/flowchart.md） */
-export const SHAPE_TEXT_COLOR = '#333333';
-export const SHAPE_TEXT_LIGHT_COLOR = '#ffffff';
-
-/** 默认字色自适应（docs/04-widgets-and-diagrams/flowchart.md）：填充实色且深到 #333333
- *  不达 AA（4.5:1）时切浅色；无填充（文字对画布底）走主题默认
- *  defaultTextColor()（light #333333 / dark #ededf2——文字直对画布与 TEXT
- *  同场景，深色下 #333333 on #1b1b22 仅 1.36:1）。per-实例 textColor 恒优先。 */
-export function defaultTextColorForFill(
-  fill: 'solid' | 'none' | undefined,
-  color: string | undefined,
-): string {
-  if (fill === 'none' || !color) return defaultTextColor();
-  return contrastTextOn(resolveThemeFill(color), SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR);
 }
 
 export interface IResolvedShapeStyle {

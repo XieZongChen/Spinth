@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { genId } from '../../common/id';
 import type {
   IActionBarOption,
@@ -58,12 +58,12 @@ export function isBpmnSymbolKind(id: string): boolean {
 }
 
 /**
- * 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：DragCreateServiceBase 模板——单击
+ * 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：DragCreateTrait 模板——单击
  * 默认尺寸按下点居中、工具保持可连击；拖拽跟手草稿、松手选中回选择工具；
  * 网格吸附经 bindGridSnap 接线（起止角量化）。创建一次事务写
  * { type:'SYMBOL', symbol: 当前种类, label:'', ...rect }。
  */
-export class SymbolService extends DragCreateServiceBase {
+export class SymbolService extends DragCreateTrait {
   protected readonly scope = 'symbol' as const;
   protected readonly defaultSize = { width: SYMBOL_DEFAULT_WIDTH, height: SYMBOL_DEFAULT_HEIGHT };
   protected override readonly minDraftSize = { width: SYMBOL_MIN_WIDTH, height: SYMBOL_MIN_HEIGHT };

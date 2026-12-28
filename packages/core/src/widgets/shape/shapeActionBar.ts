@@ -5,7 +5,7 @@ import {
   SHAPE_PALETTE,
   swatches,
   typoItems,
-} from '../kit/actionBarOptions';
+} from '../../traits/actionBarTrait';
 import { SHAPE_BADGE_OPTIONS, SHAPE_TYPE_OPTIONS } from './shapeService';
 import { derivedBorderHexForFill } from './shapeStyle';
 

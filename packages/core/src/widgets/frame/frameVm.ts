@@ -1,5 +1,5 @@
 import { Graphics, Point, Text } from 'pixi.js';
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { markRender } from '../../common/render';
 import { hexToNum, isHex6 } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
@@ -48,7 +48,7 @@ const FRAME_LIGHT_NEUTRAL_FILLS = new Set(['#ffffff', '#f8fafc', '#f1f5f9']);
  * 子树——不裁剪、渲染互不相干（§0.2 拍板）。命中 = 标题带 ∪ 边框环
  * （§3.3），边框环宽按屏幕 px 折算（getScale 构造注入，现算不缓存）。
  */
-export class FrameVm extends RectWidgetVm<FrameData & IRect> {
+export class FrameVm extends RectWidgetTrait<FrameData & IRect> {
   /** 背景/边框/分隔线共用一块 Graphics（全量重绘 = clear + 重画） */
   private readonly g = new Graphics();
   private titleText: Text | null = null;

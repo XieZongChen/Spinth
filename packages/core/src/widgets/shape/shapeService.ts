@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { genId } from '../../common/id';
 import { ShapeTypeSchema, type IActionBarOption, type ShapeType } from '../../types';
 import type {
@@ -50,7 +50,7 @@ export const SHAPE_BADGE_OPTIONS: IActionBarOption[] = [
   { id: 'bpmn-subprocess', label: '折叠子流程', text: '折叠' },
 ];
 
-export class ShapeService extends DragCreateServiceBase {
+export class ShapeService extends DragCreateTrait {
   protected readonly scope = 'shape' as const;
   protected readonly defaultSize = { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
   protected override readonly minDraftSize = { width: MIN_SIZE, height: MIN_SIZE };

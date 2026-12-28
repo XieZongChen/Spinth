@@ -159,7 +159,7 @@ export function assembleInteraction(
     shapeService.defaultShapeType$.subscribe((v) => sdk.syncToolOption('shape', 'type', v)),
   );
 
-  // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateServiceBase
+  // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateTrait
   const symbolService = sdk.scope.own(new SymbolService(viewport, engine, history, selector));
   sdk.symbolService = symbolService;
   symbolService.initialize();

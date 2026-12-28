@@ -1,4 +1,4 @@
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -9,9 +9,9 @@ import type { CompartmentService } from '../compartment/compartmentService';
 import { CLASS_DEFAULT_SIZE, ENTITY_DEFAULT_SIZE } from '../compartment/compartmentLayout';
 import type { UmlElementKind } from './umlOptions';
 
-/** Uml 模式的 COMPARTMENT 创建手势（docs/04-widgets-and-diagrams/uml-class-and-er.md）：复用 DragCreateServiceBase
+/** Uml 模式的 COMPARTMENT 创建手势（docs/04-widgets-and-diagrams/uml-class-and-er.md）：复用 DragCreateTrait
  *  的单击容差 / 拖拽跟手 / 网格吸附；不注册事件，由 UmlService 唯一注册后转发。 */
-export class UmlCompartmentCreateService extends DragCreateServiceBase {
+export class UmlCompartmentCreateService extends DragCreateTrait {
   protected readonly scope = 'uml' as const;
   protected override readonly minDraftSize = { width: 8, height: 8 };
   private kind: UmlElementKind = 'class';

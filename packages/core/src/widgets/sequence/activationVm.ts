@@ -1,5 +1,5 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { hexToNum } from '../../common/color';
 import { currentTextTheme, defaultTextColor, textThemeVersion } from '../../common/theme';
 import type { IRect } from '../../common/geometry';
@@ -24,7 +24,7 @@ import {
  * - 绑定读模型（yData）不读 state：state 是微任务合批的投影，而条边让位的宿主探针
  *   要在「刚写完绑定的那条事务」之后立刻被问到。
  */
-export class ActivationVm extends RectWidgetVm<ActivationData & IRect> {
+export class ActivationVm extends RectWidgetTrait<ActivationData & IRect> {
   private readonly g = new Graphics();
   /** 已渲染过：之前 root 还在原点，世界矩形回落数据矩形 */
   private rendered = false;

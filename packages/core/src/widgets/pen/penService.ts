@@ -1,7 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import type { IActionBarOption } from '../../types';
 import { Disposable } from '../../base/disposable';
-import { colorLabel } from '../../common/colorPalettes';
+import { colorLabel, PEN_COLOR_PALETTE } from '../../common/colorPalettes';
+export { PEN_COLOR_PALETTE };
 import { isHex6 } from '../../common/color';
 import { genId } from '../../common/id';
 import type {
@@ -15,16 +16,6 @@ import type { PenModel } from './penModel';
 /** 采样节流（既有设计 60ms 同款） */
 const SAMPLE_MS = 60;
 
-/** 画笔默认色六色（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：与 LINE/PEN ActionBar 色板同源——
- *  id/swatch = hex，label 走 hex（色板类选项无中文文案惯例，tooltip 由 UI 兜底） */
-export const PEN_COLOR_PALETTE = [
-  '#4b5563',
-  '#1f2937',
-  '#2563eb',
-  '#dc2626',
-  '#059669',
-  '#d97706',
-] as const;
 export const PEN_COLOR_OPTIONS = PEN_COLOR_PALETTE.map((hex) => ({
   id: hex,
   label: colorLabel(hex),

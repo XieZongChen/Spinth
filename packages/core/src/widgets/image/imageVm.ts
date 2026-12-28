@@ -1,5 +1,5 @@
 import { Graphics, Sprite } from 'pixi.js';
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { markRender } from '../../common/render';
 import type { IRect } from '../../common/geometry';
 import type { ImageData } from '../../types';
@@ -28,7 +28,7 @@ const MISSING_STROKE = 0xd97706;
  * rect 型几何（root=世界坐标，sprite 拉伸到 state 宽高；保持比例不在视图层做
  * ——能力位 keepRatio 由 RectEditor 在按住 Shift 拖手柄时生效，docs/03-render-and-interaction/selection-and-transform.md）。
  */
-export class ImageVm extends RectWidgetVm<ImageData & IRect> {
+export class ImageVm extends RectWidgetTrait<ImageData & IRect> {
   private readonly placeholder = new Graphics();
   private sprite: Sprite | null = null;
   private loader: ImageLoadController | null = null;

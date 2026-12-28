@@ -1,9 +1,16 @@
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { markRender } from '../../common/render';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 import { defaultTextColor, textThemeVersion } from '../../common/theme';
-import { CANVAS_FONT_SANS, resolveFontFamily, type FontFamilyKey } from '../../common/font';
+import {
+  CANVAS_FONT_SANS,
+  FONT_SIZE_OPTIONS,
+  TEXT_FONT_SIZE_STEPS,
+  resolveFontFamily,
+  type FontFamilyKey,
+} from '../../common/font';
+export { FONT_SIZE_OPTIONS, TEXT_FONT_SIZE_STEPS };
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import type { IRect } from '../../common/geometry';
 import type { TextData } from '../../types';
@@ -11,15 +18,6 @@ import type { TextData } from '../../types';
 /** 文本控件默认样式（视觉规格：与 DOM 编辑器一致保证像素对齐） */
 export const TEXT_FONT = CANVAS_FONT_SANS;
 export const TEXT_FONT_SIZE = 16;
-/** 字号档位表（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）：工具坞二级菜单与 ActionBar 字号 popover 共用 */
-// 含 STICKY 默认 15（stickyVm STICKY_FONT_SIZE）——默认档入表可显可选
-// （缺档时触发钮落 FALLBACK 圆点）
-export const TEXT_FONT_SIZE_STEPS = [12, 14, 15, 16, 20, 24, 32] as const;
-export const FONT_SIZE_OPTIONS = TEXT_FONT_SIZE_STEPS.map((n) => ({
-  id: String(n),
-  label: `${n} 号`,
-  text: String(n),
-}));
 export const TEXT_LINE_HEIGHT = 1.5;
 /** 文本控件最小宽（编辑落点）与内边距 */
 export const TEXT_MIN_WIDTH = 40;
@@ -60,7 +58,7 @@ export function resolveTextStyle(state: {
  * 两级渲染 + 主题版本/排版键守卫的纯平移快速路径。select/edit 态由统一编辑会话
  * EditingService 编排（docs/03-render-and-interaction/text-and-editing.md），本类仅经 setTextEditing 钩子配合（隐藏/早退）。
  */
-export class TextVm extends RectWidgetVm<TextData & IRect> {
+export class TextVm extends RectWidgetTrait<TextData & IRect> {
   private docDisplay: DocDisplay | null = null;
   /** 上次渲染的主题版本（快速路径守卫——主题变化不在 state diff 里，需显式比对） */
   private renderedThemeVer = -1;

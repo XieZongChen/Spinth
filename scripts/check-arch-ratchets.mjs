@@ -13,7 +13,11 @@ import ts from 'typescript';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const RATCHETS_PATH = path.join(ROOT, 'scripts/ratchets.json');
 
-const HORIZONTAL_DIRS = ['packages/core/src/platform', 'packages/core/src/board'];
+const HORIZONTAL_DIRS = [
+  'packages/core/src/traits',
+  'packages/core/src/platform',
+  'packages/core/src/board',
+];
 const ASSEMBLY_DIRS = ['packages/core/src/board/assembly'];
 
 const HORIZONTAL_EXCLUDED_PREFIXES = [
@@ -59,6 +63,7 @@ function includedHorizontal(file) {
   const rel = toRel(file);
   if (!isCoreSourceTs(rel)) return false;
   if (
+    !rel.startsWith('packages/core/src/traits/') &&
     !rel.startsWith('packages/core/src/platform/') &&
     !rel.startsWith('packages/core/src/board/')
   ) {
@@ -150,6 +155,9 @@ function selfTest() {
     }
   }
 
+  if (!includedHorizontal(path.join(ROOT, 'packages/core/src/traits/styleableTrait.ts'))) {
+    throw new Error('self-test include horizontal: traits');
+  }
   if (!includedHorizontal(path.join(ROOT, 'packages/core/src/platform/selector/selectorVm.ts'))) {
     throw new Error('self-test include horizontal: platform');
   }

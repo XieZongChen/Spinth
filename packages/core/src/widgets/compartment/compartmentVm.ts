@@ -1,5 +1,5 @@
 import { Container, Graphics, type Rectangle } from 'pixi.js';
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
 import type { CompartmentData, ResizeDir } from '../../types';
 import {
@@ -21,7 +21,7 @@ import type { HoverGeometry } from '../../platform/hover/hoverVm';
  * 标题/栏文本走独立 Container 的 Pixi Text（无富文本，逐栏 plain 编辑）。
  * 拖拽走 root 预览；内容/主题/编辑态变化全量重绘（单件规模小，无快速路径）。
  */
-export class CompartmentVm extends RectWidgetVm<CompartmentData & IRect> {
+export class CompartmentVm extends RectWidgetTrait<CompartmentData & IRect> {
   private readonly g = new Graphics();
   private readonly textLayer = new Container();
   private editingPart: CompartmentEditingPart = null;

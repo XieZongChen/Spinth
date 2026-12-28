@@ -1,5 +1,5 @@
 import { Graphics, GraphicsContext, Text } from 'pixi.js';
-import { RectWidgetVm } from '../kit/rectWidgetVm';
+import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { drawDashedRect } from '../../common/dashedStroke';
@@ -62,7 +62,7 @@ const PLACEHOLDER_MARK_SIZE = 18;
  * 重绘守卫：symbol/label/color/width/height/主题版本/_textEditing；
  * 纯平移走快速路径（只改 root.position）。
  */
-export class SymbolVm extends RectWidgetVm<SymbolData & IRect> {
+export class SymbolVm extends RectWidgetTrait<SymbolData & IRect> {
   /** 图标宿主：context 按 kind 切换（setter 换引用，不销毁共享 context） */
   private readonly glyphLayer = new Graphics();
   /** 未知 kind 占位（虚线框 + 问号；常驻节点，重绘只清画布） */

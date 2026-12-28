@@ -1,4 +1,4 @@
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
 import { isTreeWidgetType } from '../../types';
@@ -42,7 +42,7 @@ type FrameWidgetSnapshot = {
 
 /**
  * 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：
- * - 创建：DragCreateServiceBase 模板（单击默认尺寸按下点居中/拖拽跟手/网格吸附），
+ * - 创建：DragCreateTrait 模板（单击默认尺寸按下点居中/拖拽跟手/网格吸附），
  *   不收养既有元素（§0.2 拍板）；
  * - 归属（I5 唯一写入口）：自动归属的落点判定 adoptByLanding——创建即归属
  *   （onModelCreated$ 订阅：只服务工具在事务外新建的件）与粘贴收尾（ClipboardService
@@ -53,7 +53,7 @@ type FrameWidgetSnapshot = {
  *   即正确）。
  * 事务内禁读 vm 几何/zOrder（§6.6-1）——一律 model.toJSON()（权威同步值）。
  */
-export class FrameService extends DragCreateServiceBase implements IFrameLookup {
+export class FrameService extends DragCreateTrait implements IFrameLookup {
   protected readonly scope = 'frame' as const;
   /** 当前创建预设可声明单击默认尺寸（BPMN 池）；拖拽几何始终来自指针，不读此值 */
   protected override get defaultSize(): { width: number; height: number } {

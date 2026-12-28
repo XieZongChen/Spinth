@@ -1,4 +1,4 @@
-import { DragCreateServiceBase } from '../kit/dragCreateServiceBase';
+import { DragCreateTrait } from '../../traits/dragCreateTrait';
 import { genId } from '../../common/id';
 import type {
   IDataEngineService,
@@ -27,12 +27,12 @@ import {
 type BpmnCreateKind = BpmnEventGatewayKind | BpmnTaskKind;
 
 /**
- * BPMN 事件/网关与任务的手势创建（docs/04-widgets-and-diagrams/bpmn.md）：复用 DragCreateServiceBase
+ * BPMN 事件/网关与任务的手势创建（docs/04-widgets-and-diagrams/bpmn.md）：复用 DragCreateTrait
  * 的单击容差 / 拖拽跟手 / 网格吸附；不注册事件，由 BpmnService 唯一注册后转发。
  * 事件/网关走 SymbolService.createSymbol；任务/子流程直接落 SHAPE（round-rect +
  * 可选 badge，最小 80×48 防角标被压没）。
  */
-export class BpmnCreateService extends DragCreateServiceBase {
+export class BpmnCreateService extends DragCreateTrait {
   protected readonly scope = 'bpmn' as const;
   protected override readonly minDraftSize = { width: 8, height: 8 };
   private kind: BpmnCreateKind = 'start-event';

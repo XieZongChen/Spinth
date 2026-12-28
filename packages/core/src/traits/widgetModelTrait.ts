@@ -1,8 +1,8 @@
 import type { z } from 'zod';
-import { BaseModel } from '../../base/baseModel';
-import type { IRect } from '../../common/geometry';
-import type { DataProcessor } from '../../base/dataProcessor';
-import { WIDGET_REGISTRY, type IWidgetCapabilities, type IWidgetData } from '../../types';
+import { BaseModel } from '../base/baseModel';
+import type { IRect } from '../common/geometry';
+import type { DataProcessor } from '../base/dataProcessor';
+import { WIDGET_REGISTRY, type IWidgetCapabilities, type IWidgetData } from '../types';
 
 type RegistryKey = keyof typeof WIDGET_REGISTRY;
 type SchemaOf<K extends RegistryKey> = (typeof WIDGET_REGISTRY)[K]['schema'];
