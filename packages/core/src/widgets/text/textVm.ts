@@ -1,4 +1,17 @@
 import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
+import type {
+  IInlineEditSession,
+  IInlineEditableTrait,
+  InlineEditDataInput,
+} from '../../traits/inlineEditableTrait';
+import {
+  TEXT_FONT_SIZE,
+  TEXT_LINE_HEIGHT,
+  TEXT_MIN_WIDTH,
+  TEXT_PADDING,
+  createTextEditSession,
+} from './textEditSession';
+export { TEXT_FONT_SIZE, TEXT_LINE_HEIGHT, TEXT_MIN_WIDTH, TEXT_PADDING };
 import { markRender } from '../../common/render';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
@@ -17,11 +30,6 @@ import type { TextData } from '../../types';
 
 /** 文本控件默认样式（视觉规格：与 DOM 编辑器一致保证像素对齐） */
 export const TEXT_FONT = CANVAS_FONT_SANS;
-export const TEXT_FONT_SIZE = 16;
-export const TEXT_LINE_HEIGHT = 1.5;
-/** 文本控件最小宽（编辑落点）与内边距 */
-export const TEXT_MIN_WIDTH = 40;
-export const TEXT_PADDING = 8;
 /** 点击创建的默认控件宽（文字元素特性：初始容纳一行标题/短句——曾 40+16=56
  *  窄框致密集换行，挂账清理；各元素默认尺寸矩阵见 docs/03-render-and-interaction/text-and-editing.md） */
 export const TEXT_DEFAULT_WIDTH = 240;
@@ -58,7 +66,7 @@ export function resolveTextStyle(state: {
  * 两级渲染 + 主题版本/排版键守卫的纯平移快速路径。select/edit 态由统一编辑会话
  * EditingService 编排（docs/03-render-and-interaction/text-and-editing.md），本类仅经 setTextEditing 钩子配合（隐藏/早退）。
  */
-export class TextVm extends RectWidgetTrait<TextData & IRect> {
+export class TextVm extends RectWidgetTrait<TextData & IRect> implements IInlineEditableTrait {
   private docDisplay: DocDisplay | null = null;
   /** 上次渲染的主题版本（快速路径守卫——主题变化不在 state diff 里，需显式比对） */
   private renderedThemeVer = -1;
@@ -66,6 +74,10 @@ export class TextVm extends RectWidgetTrait<TextData & IRect> {
    *  进编辑清出 docDisplay（真隐藏）+ 编辑期 render 早退；退出自 refresh——
    *  全量恢复由 docDisplay===null 保证（快速路径首条件不命中），单源不变量 */
   private _textEditing = false;
+
+  getEditSession(data: InlineEditDataInput): IInlineEditSession {
+    return createTextEditSession(data);
+  }
 
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;

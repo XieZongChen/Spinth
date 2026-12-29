@@ -26,6 +26,7 @@ import {
 } from '../../traits/connectorTrait';
 import { getResizeAxis, getResizeConstraint, isResizeShaped } from '../../traits/resizeShapedTrait';
 import { getSelectionOutline, isSelectionOutline } from '../../traits/selectionOutlineTrait';
+import { isInlineEditable } from '../../traits/inlineEditableTrait';
 
 /**
  * 13 类真实 Vm × 运行时契约 Trait 守卫矩阵：
@@ -136,5 +137,23 @@ describe('13 类真实 Vm 运行时契约 Trait 矩阵', () => {
       false,
     );
     expect(isAnchoredConnectorData({ type: 'SHAPE', startNodeId: 's1' })).toBe(false);
+  });
+
+  it('IInlineEditableTrait：仅 SHAPE / STICKY / SYMBOL / TEXT 实现并可产出有效编辑会话', () => {
+    withAllVms((vms) => {
+      const editable = ALL_TYPES.filter((t) => isInlineEditable(vms.get(t)));
+      expect(editable).toEqual(['SHAPE', 'STICKY', 'SYMBOL', 'TEXT']);
+      for (const t of editable) {
+        const vm = vms.get(t)!;
+        if (!isInlineEditable(vm)) continue;
+        const session = vm.getEditSession({});
+        expect(typeof session.style.fontSize).toBe('number');
+        expect(typeof session.getRect).toBe('function');
+        expect(typeof session.getContent).toBe('function');
+        expect(typeof session.commit).toBe('function');
+      }
+    });
+    expect(isInlineEditable(null)).toBe(false);
+    expect(isInlineEditable(undefined)).toBe(false);
   });
 });

@@ -1,5 +1,18 @@
 import { Graphics } from 'pixi.js';
 import { RectWidgetTrait, sameTypoFields } from '../../traits/rectWidgetTrait';
+import type {
+  IInlineEditSession,
+  IInlineEditableTrait,
+  InlineEditDataInput,
+} from '../../traits/inlineEditableTrait';
+import {
+  STICKY_FONT_SIZE,
+  STICKY_LINE_HEIGHT,
+  STICKY_PADDING,
+  STICKY_TEXT_COLOR,
+  createStickyEditSession,
+} from './stickyEditSession';
+export { STICKY_FONT_SIZE, STICKY_LINE_HEIGHT, STICKY_PADDING, STICKY_TEXT_COLOR };
 import { markRender } from '../../common/render';
 import { darkenHex, hexToNum } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
@@ -32,12 +45,7 @@ export function resolveStickyColor(color: string): string {
   return LEGACY_SEMANTIC_COLORS[color] ?? STICKY_DEFAULT_COLOR;
 }
 
-/** 便签文本样式（导出：textService 编辑入口同源消费，docs/03-render-and-interaction/text-and-editing.md） */
-export const STICKY_FONT_SIZE = 15;
-export const STICKY_LINE_HEIGHT = 1.45;
-export const STICKY_PADDING = 16;
 export const STICKY_CORNER_RADIUS = 8;
-export const STICKY_TEXT_COLOR = '#4a3f35';
 const DEFAULT_SIZE = 180;
 
 /** 排版解析（docs/03-render-and-interaction/text-and-editing.md per-实例：model override → 便签常量默认）——
@@ -65,7 +73,7 @@ export function resolveStickyTextStyle(state: {
  * 便签视图层（preview 态）：色块 + 文本（复用测量引擎/DocDisplay，docs/03-render-and-interaction/text-and-editing.md）。
  * 文字编辑经统一编辑会话（textService descriptor，docs/03-render-and-interaction/text-and-editing.md）——单击已选中进编辑。
  */
-export class StickyVm extends RectWidgetTrait<StickyData & IRect> {
+export class StickyVm extends RectWidgetTrait<StickyData & IRect> implements IInlineEditableTrait {
   private readonly bg = new Graphics();
   private docDisplay: DocDisplay | null = null;
   /** 编辑态开关（descriptor onEnter/onExit 闭包直调，TEXT/SHAPE 同模式）：进编辑
@@ -77,6 +85,10 @@ export class StickyVm extends RectWidgetTrait<StickyData & IRect> {
   private renderedThemeVer = -1;
   /** 底板是否已按当前图形/几何键绘制（编辑首帧保活 + 纯文字更新不重画 Graphics 的探针） */
   private bgRendered = false;
+
+  getEditSession(data: InlineEditDataInput): IInlineEditSession {
+    return createStickyEditSession(data);
+  }
 
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;

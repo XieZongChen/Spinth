@@ -3,15 +3,17 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TextService } from '../../../widgets/text/textService';
-import { commitTextEdit } from '../../../widgets/text/textCommit';
-import { editStyleOf } from '../../../widgets/text/textEditStyle';
+import {
+  createSymbolEditSession,
+  symbolEditStyleOf,
+} from '../../../widgets/symbol/symbolEditSession';
 import { setTextTheme } from '../../../common/theme';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 
 /**
- * SYMBOL 编辑链单测（docs/04-widgets-and-diagrams/symbols-and-network.md）：editStyleOf 常量与着色、
- * descriptor（标签带中心 getRect / 纯文本 getContent / keep 空策略 / anchor
- * center）、提交端纯文本落库（转义回文本、空白折叠、64 字素截断、零几何写）。
+ * SYMBOL 编辑链单测（docs/04-widgets-and-diagrams/symbols-and-network.md）：symbolEditStyleOf 常量与着色、
+ * descriptor（标签带中心 getRect / 纯文本 getContent / keep 空策略 / anchor center）、
+ * 提交端纯文本落库（转义回文本、空白折叠、64 字素截断、零几何写）。
  */
 
 function makeSymbolHarness(label: string, color?: string) {
@@ -33,6 +35,8 @@ function makeSymbolHarness(label: string, color?: string) {
     getHostGeom: () => ({ rect: { x: 0, y: 0, width: 96, height: 128 }, rotation: 0 }),
     getRotation: () => 0,
     flushUpdate: vi.fn(),
+    setTextEditing: vi.fn(),
+    getEditSession: (data: Record<string, unknown>) => createSymbolEditSession(data),
     onStateChanged$: new BehaviorSubject({ diff: {}, local: true }),
   };
   const descriptors: IEditSessionDescriptor[] = [];
@@ -60,16 +64,16 @@ function makeSymbolHarness(label: string, color?: string) {
   return { svc, model, vm, descriptors };
 }
 
-describe('editStyleOf SYMBOL 分支', () => {
+describe('symbolEditStyleOf', () => {
   it('16 / 1.5 / center / 字色 resolveSymbolColor（缺省随主题）', () => {
     setTextTheme('light');
-    const st = editStyleOf('SYMBOL', {});
-    expect(st).toMatchObject({ fontSize: 16, lineHeight: 1.5, align: 'center' });
+    const st = symbolEditStyleOf({});
+    expect(st).toMatchObject({ fontSize: 16, lineHeight: 1.5, textAlign: 'center' });
     expect(st.color).toBe('#333333');
   });
 
   it('显式 color 透传（编辑器与画布同色，进编辑不跳色）', () => {
-    const st = editStyleOf('SYMBOL', { color: '#2563eb' });
+    const st = symbolEditStyleOf({ color: '#2563eb' });
     expect(st.color).toBe('#2563eb');
   });
 });
@@ -80,9 +84,7 @@ describe('textService descriptor（SYMBOL）', () => {
     h.svc.enterEdit('w1');
     const d = h.descriptors[0]!;
     expect(d.emptyTextPolicy).toBe('keep');
-    // style 是内核联合类型（html|plain），anchor 只在 html 侧——窄化读
     expect((d.style as { anchor?: string }).anchor).toBe('center');
-    // 纯文本渲染控件：不提供富文本格式组；单行 Enter 提交
     expect(d.allowRichFormat).toBe(false);
     expect((d.style as { singleLine?: boolean }).singleLine).toBe(true);
     // 96×128 at (0,0)：带中心 y = 128 - 12 = 116；宽 = 96 - 8 = 88
@@ -98,7 +100,7 @@ describe('textService descriptor（SYMBOL）', () => {
     expect(h2.descriptors[0]!.getContent()).toBe('<p></p>');
   });
 
-  it('getRect 高度退化：矮件（h=30）带中心钳到 y=15（不飞出画布上方）', () => {
+  it('getRect 高度退化：矮件（h=30）带中心钳到 y=18（不飞出画布上方）', () => {
     const h = makeSymbolHarness('x');
     const geom = { rect: { x: 0, y: 0, width: 96, height: 30 }, rotation: 0 };
     h.vm.getHostGeom = () => geom as never;
@@ -107,42 +109,38 @@ describe('textService descriptor（SYMBOL）', () => {
   });
 });
 
-describe('commitTextEdit SYMBOL 分支（纯文本落库）', () => {
+describe('createSymbolEditSession commit（纯文本落库）', () => {
   function makeCommit(label: string) {
     const modelJSON: Record<string, unknown> = { symbol: 'net-router', label };
     const model = { toJSON: vi.fn(() => ({ ...modelJSON })), update: vi.fn(), updateRect: vi.fn() };
-    const vm = { type: 'SYMBOL', getLocalRect: () => ({ x: 0, y: 0, width: 96, height: 128 }) };
-    const deps = {
-      engine: { getModelById: () => model },
-      vmEngine: { getVmById: () => vm },
-    };
-    return { model, deps };
+    const session = createSymbolEditSession(modelJSON);
+    const commit = (html: string) =>
+      session.commit(html, {
+        model: model as never,
+        localRect: { x: 0, y: 0, width: 96, height: 128 },
+        transact: (fn) => fn(),
+      });
+    return { model, commit };
   }
 
   it('HTML → 纯文本 → 落库 label；换行折一空格 + trim', () => {
-    const { model, deps } = makeCommit('旧');
-    commitTextEdit(
-      deps as never,
-      'w1',
-      '<p>核心&nbsp;路由</p><p>第二段</p>',
-      editStyleOf('SYMBOL', {}),
-    );
+    const { model, commit } = makeCommit('旧');
+    commit('<p>核心&nbsp;路由</p><p>第二段</p>');
     expect(model.update).toHaveBeenCalledWith({ label: '核心 路由 第二段' });
   });
 
   it('超 64 字素截断到 64（字素级）', () => {
-    const { model, deps } = makeCommit('');
-    const html = `<p>${'a'.repeat(65)}</p>`;
-    commitTextEdit(deps as never, 'w1', html, editStyleOf('SYMBOL', {}));
+    const { model, commit } = makeCommit('');
+    commit(`<p>${'a'.repeat(65)}</p>`);
     const patch = model.update.mock.calls[0]![0] as { label: string };
     expect(patch.label.length).toBe(64);
   });
 
   it('清空提交 label 空串（几何不变——updateRect 零调用）', () => {
-    const { model, deps } = makeCommit('旧名字');
-    commitTextEdit(deps as never, 'w1', '<p></p>', editStyleOf('SYMBOL', {}));
+    const { model, commit } = makeCommit('旧名字');
+    commit('<p></p>');
     expect(model.update).toHaveBeenCalledWith({ label: '' });
     expect(model.updateRect).not.toHaveBeenCalled();
-    expect(model.update).toHaveBeenCalledTimes(1); // 只写 label，无二次排版写
+    expect(model.update).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,6 +1,12 @@
 import { Graphics, GraphicsContext, Text } from 'pixi.js';
 import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
 import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
+import type {
+  IInlineEditSession,
+  IInlineEditableTrait,
+  InlineEditDataInput,
+} from '../../traits/inlineEditableTrait';
+import { createSymbolEditSession } from './symbolEditSession';
 import { markRender } from '../../common/render';
 import { hexToNum } from '../../common/color';
 import { drawDashedRect } from '../../common/dashedStroke';
@@ -65,7 +71,7 @@ const PLACEHOLDER_MARK_SIZE = 18;
  */
 export class SymbolVm
   extends RectWidgetTrait<SymbolData & IRect>
-  implements IConnectionPolicyTrait
+  implements IConnectionPolicyTrait, IInlineEditableTrait
 {
   /** 图标宿主：context 按 kind 切换（setter 换引用，不销毁共享 context） */
   private readonly glyphLayer = new Graphics();
@@ -112,6 +118,10 @@ export class SymbolVm
 
   isRouteObstacle(): boolean {
     return true;
+  }
+
+  getEditSession(data: InlineEditDataInput): IInlineEditSession {
+    return createSymbolEditSession(data);
   }
 
   setTextEditing(editing: boolean): void {

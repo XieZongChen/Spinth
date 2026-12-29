@@ -1,6 +1,17 @@
 import { Graphics } from 'pixi.js';
 import { RectWidgetTrait, sameTypoFields } from '../../traits/rectWidgetTrait';
 import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
+import type {
+  IInlineEditSession,
+  IInlineEditableTrait,
+  InlineEditDataInput,
+} from '../../traits/inlineEditableTrait';
+import {
+  SHAPE_LINE_HEIGHT,
+  SHAPE_TEXT_FONT_SIZE,
+  createShapeEditSession,
+} from './shapeEditSession';
+export { SHAPE_LINE_HEIGHT, SHAPE_TEXT_FONT_SIZE };
 import { markRender } from '../../common/render';
 import { textThemeVersion } from '../../common/theme';
 import {
@@ -27,9 +38,6 @@ export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './sh
 // 字色解析单源移至 shapeStyle（shapeBadge / 编辑器同源）；re-export 保旧 import 路径
 export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR } from './shapeStyle';
 
-/** 图形内文字（视觉规格：14px 卡片舒适字号，水平+垂直居中、不随形状缩放——resize 只重排换行） */
-export const SHAPE_TEXT_FONT_SIZE = 14;
-export const SHAPE_LINE_HEIGHT = 1.5;
 /** 排版解析（docs/03-render-and-interaction/text-and-editing.md per-实例：override → 图形常量默认；实色填充的字色
  *  不主题化——填充色是实例数据，无填充字色随主题（theme.ts 环境通道）；
  *  per-实例 textColor 优先；缺省字色随填充自适应） */
@@ -59,7 +67,10 @@ export function resolveShapeTextStyle(state: {
  * docs/03-render-and-interaction/performance.md）+ 图形内文字（docs/03-render-and-interaction/text-and-editing.md：内接矩形换行 + 双向居中 + 溢出裁剪）。
  * 渲染 = f(state)；root.position 承载平移（拖拽反馈直接改 position，松手经 Model 写回）。
  */
-export class ShapeVm extends RectWidgetTrait<ShapeData & IRect> implements IConnectionPolicyTrait {
+export class ShapeVm
+  extends RectWidgetTrait<ShapeData & IRect>
+  implements IConnectionPolicyTrait, IInlineEditableTrait
+{
   private readonly shadowGraphics = new Graphics();
   private readonly shapeGraphics = new Graphics();
   private docDisplay: DocDisplay | null = null;
@@ -73,6 +84,10 @@ export class ShapeVm extends RectWidgetTrait<ShapeData & IRect> implements IConn
   private renderedThemeVer = 0;
   /** 底板是否已按当前图形/几何键绘制（编辑首帧保活 + 纯文字更新不重画 Graphics 的探针） */
   private bgRendered = false;
+
+  getEditSession(data: InlineEditDataInput): IInlineEditSession {
+    return createShapeEditSession(data);
+  }
 
   setTextEditing(editing: boolean): void {
     if (this._textEditing === editing) return;

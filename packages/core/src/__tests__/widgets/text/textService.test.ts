@@ -1,6 +1,9 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TextService } from '../../../widgets/text/textService';
+import { createTextEditSession } from '../../../widgets/text/textEditSession';
+import { createStickyEditSession } from '../../../widgets/sticky/stickyEditSession';
+import { createShapeEditSession } from '../../../widgets/shape/shapeEditSession';
 import { insetRectOf } from '../../../widgets/shape/shapeGeometry';
 import type { IEditSessionDescriptor, IEditingService } from '../../../types';
 
@@ -30,6 +33,12 @@ function makeHarness() {
     getHostGeom: () => ({ rect: { x: 0, y: 0, width: 240, height: 60 }, rotation: 0 }),
     getRotation: () => 0,
     flushUpdate: vi.fn(),
+    setTextEditing: vi.fn(),
+    getEditSession(data: Record<string, unknown>) {
+      if (this.type === 'STICKY') return createStickyEditSession(data);
+      if (this.type === 'SHAPE') return createShapeEditSession(data);
+      return createTextEditSession(data);
+    },
     onStateChanged$: new BehaviorSubject({ diff: {}, local: true }),
   };
   const descriptors: IEditSessionDescriptor[] = [];
@@ -130,9 +139,14 @@ describe('textService descriptor 工厂（docs/03-render-and-interaction/text-an
     expect(h.model.updateRect).toHaveBeenCalled();
   });
 
-  it('exitEdit → editing.exitActive 转发', () => {
+  it('exitEdit → editing.exitActive 转发；onEnter/onExit 驱动 setTextEditing', () => {
     const h = makeHarness();
     h.svc.enterEdit('w1');
+    const d = h.descriptors[0]!;
+    d.onEnter?.();
+    expect(h.vm.setTextEditing).toHaveBeenCalledWith(true);
+    d.onExit?.(false, { discarded: false });
+    expect(h.vm.setTextEditing).toHaveBeenCalledWith(false);
     h.svc.exitEdit();
     expect(h.exits).toEqual([undefined]);
   });
