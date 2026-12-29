@@ -1,5 +1,6 @@
 import { Point } from 'pixi.js';
 import { Disposable } from '../../base/disposable';
+import { getSelectionOutline } from '../../traits/selectionOutlineTrait';
 import type { IPoint, IRect } from '../../common/geometry';
 import type {
   CursorMode,
@@ -105,7 +106,7 @@ export class HoverController extends Disposable {
   private geometryOf(top: IHoverGeometryTarget, world: IPoint): HoverGeometry {
     const own = top.getHoverGeometry?.(world) ?? null;
     if (own) return own;
-    const outline = top.getSelectionOutline?.() ?? null;
+    const outline = getSelectionOutline(top);
     if (outline && outline.length >= 3) return { kind: 'poly', points: outline };
     return { kind: 'rect', rect: top.getLocalRect(), rotation: top.root.rotation };
   }

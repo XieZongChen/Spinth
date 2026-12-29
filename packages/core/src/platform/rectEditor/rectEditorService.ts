@@ -1,4 +1,5 @@
 import { Disposable } from '../../base/disposable';
+import { getResizeAxis, getResizeConstraint } from '../../traits/resizeShapedTrait';
 import { Subject } from 'rxjs';
 import { markRender } from '../../common/render';
 import { armWindowPointerGesture } from '../../common/windowPointerGesture';
@@ -31,7 +32,7 @@ interface ResizeState {
 }
 
 function verticalOnlyOf(vmEngine: IVmEngineService, id: string): boolean {
-  return vmEngine.getVmById(id)?.resizeAxis?.() === 'v';
+  return getResizeAxis(vmEngine.getVmById(id)) === 'v';
 }
 
 /** 单选缩放编辑：拖手柄视觉缩放，松手 updateRect 落库；window 级监听保证拖出画布仍跟随。 */
@@ -301,8 +302,8 @@ export class RectEditorService extends Disposable {
     // （旋转态对侧锚定 / 吸附 / 比例锁 / 控件自述的整形），这里只接线；lastNext 即
     // 落库值（预览与落库同源）
     // 比例锁每帧只看当前 Shift（docs/03-render-and-interaction/selection-and-transform.md）：手势中途按下 / 松开即时切换。
-    // 只沿纵轴缩放的件（resizeAxis 探针）吸附只取手柄方向的纵向分量
-    const axis = vm.resizeAxis?.();
+    // 只沿纵轴缩放的件经 resizeShapedTrait 查询，吸附只取手柄方向的纵向分量
+    const axis = getResizeAxis(vm);
     const next = planResize(
       this.resize.start,
       this.resize.dir,
@@ -310,7 +311,7 @@ export class RectEditorService extends Disposable {
       th,
       e.shiftKey ? this.resize.ratio : undefined,
       axis ? resizeSnapsOnAxis(this.snaps, axis) : this.snaps,
-      vm.constrainResize?.bind(vm),
+      getResizeConstraint(vm),
     );
     this.resize.lastNext = next;
     // 视觉反馈：per-type 预览（rect 型 position+scale；points 世界坐标型

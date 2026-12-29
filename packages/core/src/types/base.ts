@@ -86,44 +86,6 @@ export interface IBaseWidgetVm<D extends IWidgetData = IWidgetData> {
   /** 旋转落库（松手一次）：写 rotation 字段 */
   commitRotate(theta: number): void;
 
-  /** 缩放整形（docs/04-widgets-and-diagrams/sequence-diagram.md）：next = 吸附 / 量化之后的目标矩形，
-   *  返回整形后的目标矩形。经 `resizeMath.planResize` 以方法形式调用（this = vm）——
-   *  预览 / 编辑框 / 选区框 / 落库同源（VM 层各自整形会让编辑框按未整形的矩形画）。
-   *  契约：保持被拖边（dir 所指的边）的位置——那是吸附落点，挪了命中线就对不上。
-   *  θ ≠ 0 的旋转态不调用：需要整形的控件都不可旋转。缺省 = 不整形 */
-  constrainResize?(start: IRect, next: IRect, dir: ResizeDir): IRect;
-
-  /* ---- 轴锚定探针（docs/04-widgets-and-diagrams/sequence-diagram.md）：可选成员、以方法形式调用
-   * （this = vm）；服务层不按 type 分支（docs/03-render-and-interaction/selection-and-transform.md 规则 6）。缺省 = 不是轴宿主 /
-   * 不具备该语义 ---- */
-
-  /** 轴锚定宿主（LifelineVm 实现）；null = 无轴（退化件）或非轴宿主。
-   *  geom 显式传入 = 以该宿主几何为准（急刻重路由传落库后的权威几何）；
-   *  缺省 = getHostGeom()（预览敏感，拖拽 / 缩放跟随用） */
-  getAxisAnchor?(geom?: IHostGeom): IAxisAnchor | null;
-  /** false = 不作连线目标：连线拾取跳过它继续取下层（ActivationVm 实现） */
-  isConnectionTarget?(): boolean;
-  /** false = 不出四向连线快捷点（FrameVm 实现：容器以泳道浮层交互替代普通形状的
-   *  Quick-Add；普通拉线工具落点不受影响）。缺省 = 出四向点 */
-  canQuickAdd?(): boolean;
-  /** 第三方避障豁免探针（ShapeVm / LifelineVm / ActivationVm 实现）：false = 包围盒不是
-   *  实体屏障（无填充标注、区域框、生命线轴、激活条），第三方绕行与 pinned 穿模判定
-   *  都不计它；缺省 = 视为实体障碍 */
-  isRouteObstacle?(): boolean;
-  /** 本件移动 / 缩放 / 新建 / 删除后需要重路由的锚定宿主；缺省 = [自身 id]
-   *  （ActivationVm 返回 [lifelineId]，未绑定返回 []） */
-  anchorFollowHosts?(): string[];
-  /** 两端都锚在生命线轴上的直线，可沿轴平移（LineVm 实现；§4.5） */
-  isAxisMessage?(): boolean;
-  /** 只沿纵轴缩放的件（ActivationVm 实现，docs/04-widgets-and-diagrams/sequence-diagram.md）：缩放吸附
-   *  只取手柄方向的纵向分量（se → s），横向不参与参考线吸附与网格量化 */
-  resizeAxis?(): 'v' | null;
-
-  /** 选中轮廓（docs/04-widgets-and-diagrams/sequence-diagram.md；LifelineVm 实现）：世界坐标多边形
-   *  （自动闭合），选中蒙层画它而不是 bbox 圆角框——蒙层 = 命中区域。rect 显式传入
-   *  = 拖拽 / 缩放跟随的目标矩形；缺省 = 含预览的视觉矩形。null / 不实现 = 用 bbox */
-  getSelectionOutline?(rect?: IRect): IPoint[] | null;
-
   readonly onStateChanged$: Subject<IOnStateChangedInfo>;
   readonly onSelected$: BehaviorSubject<boolean>;
   readonly onRemoved$: Subject<void>;

@@ -41,6 +41,8 @@ export interface IWidgetStaticTraits {
   readonly geometryKind: WidgetGeometryKind;
   /** 是否容器类型（仅 FRAME） */
   readonly container: boolean;
+  /** 是否连接线类型（仅 LINE） */
+  readonly connector: boolean;
   /** 是否可作为容器子元素（运行期仍由 containableTrait 排除锚定态连线） */
   readonly containable: boolean;
   /** 是否参与拖拽/微移落点归属重判（SHAPE/TEXT/STICKY/IMAGE/SYMBOL/COMPARTMENT/PEN） */
@@ -68,6 +70,7 @@ export interface IWidgetStaticTraits {
 const BASE_STATIC_TRAITS: IWidgetStaticTraits = {
   geometryKind: 'rect',
   container: false,
+  connector: false,
   containable: true,
   reconcileContainment: true,
   cloneRank: 2,

@@ -1,5 +1,8 @@
 import { Graphics, Point, type Rectangle } from 'pixi.js';
 import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
+import type { IAnchorDelegateTrait } from '../../traits/anchorDelegateTrait';
+import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
+import type { IResizeShapedTrait } from '../../traits/resizeShapedTrait';
 import { hexToNum } from '../../common/color';
 import { currentTextTheme, defaultTextColor, textThemeVersion } from '../../common/theme';
 import type { IRect } from '../../common/geometry';
@@ -24,7 +27,10 @@ import {
  * - 绑定读模型（yData）不读 state：state 是微任务合批的投影，而条边让位的宿主探针
  *   要在「刚写完绑定的那条事务」之后立刻被问到。
  */
-export class ActivationVm extends RectWidgetTrait<ActivationData & IRect> {
+export class ActivationVm
+  extends RectWidgetTrait<ActivationData & IRect>
+  implements IResizeShapedTrait, IConnectionPolicyTrait, IAnchorDelegateTrait
+{
   private readonly g = new Graphics();
   /** 已渲染过：之前 root 还在原点，世界矩形回落数据矩形 */
   private rendered = false;
@@ -113,6 +119,10 @@ export class ActivationVm extends RectWidgetTrait<ActivationData & IRect> {
   }
 
   /** 不作连线目标（§4.1 / §4.8）：拾取跳过它取下层生命线，quick-add 不出连接点 */
+  canQuickAdd(): boolean {
+    return false;
+  }
+
   isConnectionTarget(): boolean {
     return false;
   }

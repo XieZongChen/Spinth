@@ -1,13 +1,8 @@
-import { WIDGET_REGISTRY, type IWidgetStaticTraits } from '../types';
-
-function traitsOf(type: string): IWidgetStaticTraits | null {
-  if (!Object.prototype.hasOwnProperty.call(WIDGET_REGISTRY, type)) return null;
-  return WIDGET_REGISTRY[type as keyof typeof WIDGET_REGISTRY].traits;
-}
+import { getWidgetStaticTraits } from '../types';
 
 /** 返回该控件类型持有资产引用的字段名列表（非资产持有者返回空数组） */
 export function assetFieldsOf(type: string): readonly string[] {
-  return traitsOf(type)?.assetFields ?? [];
+  return getWidgetStaticTraits(type)?.assetFields ?? [];
 }
 
 /** 遍历单个 Y.Map 记录上的全部字符串资产字段（GC / 迁移 / 离线扫描 / 项目导出共用单源） */

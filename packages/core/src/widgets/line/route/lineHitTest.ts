@@ -1,7 +1,12 @@
 import type { Point } from 'pixi.js';
 import type { IHostGeom } from '../../../common/geometry';
+import { getAxisAnchor, isAxisHost } from '../../../traits/axisHostTrait';
+import {
+  canQuickAddTarget,
+  isConnectionTarget,
+  type IConnectionPolicyTrait,
+} from '../../../traits/connectionPolicyTrait';
 import type { IBaseWidgetVm, IViewportService, IVmEngineService } from '../../../types';
-import { isAxisHost } from '../anchor/lineAxisAnchor';
 import type { IPt } from './lineMath';
 
 /** 锚点抓取边缘容差（屏幕像素）：连接点画在元素**边上**，严格 point-in-bounds
@@ -44,18 +49,10 @@ export function hitWidget(
  *  canQuickAdd() === false 不出（泳道浮层接管容器交互）；线 / 画笔不在资格内
  *  （既有口径）。旋转件的禁用仍由调用处按 θ 判；普通拉线工具的落点不看本资格 */
 export function canQuickAdd(
-  vm:
-    | {
-        type: string;
-        getAxisAnchor?: unknown;
-        isConnectionTarget?: () => boolean;
-        canQuickAdd?: () => boolean;
-      }
-    | null
-    | undefined,
+  vm: ({ readonly type: string } & Partial<IConnectionPolicyTrait>) | null | undefined,
 ): boolean {
   if (!vm || vm.type === 'LINE' || vm.type === 'PEN') return false;
-  return !isAxisHost(vm) && vm.isConnectionTarget?.() !== false && vm.canQuickAdd?.() !== false;
+  return !isAxisHost(vm) && isConnectionTarget(vm) && canQuickAddTarget(vm);
 }
 
 /** 连线拾取排除项（两段循环共用）：PEN 不参与（用户拍板）——画笔元素
@@ -64,14 +61,14 @@ export function canQuickAdd(
  *  §4.8——指针落在激活条上时取到下层的生命线） */
 function isPickable(vm: Pick<IBaseWidgetVm, 'type'>): boolean {
   if (vm.type === 'LINE' || vm.type === 'PEN') return false;
-  return (vm as IBaseWidgetVm).isConnectionTarget?.() !== false;
+  return isConnectionTarget(vm);
 }
 
 /** 容差环距离：轴宿主按到**轴段**的距离——生命线包围盒 120 宽，贴包围盒外沿
  *  8px 按下离轴还有 50 多 px，不该起消息（头框是实心块，严格命中已覆盖）；
  *  其他件按到包围盒的距离 */
 function ringDistance(vm: IBaseWidgetVm, p: { x: number; y: number }): number {
-  const axis = vm.getAxisAnchor?.() ?? null;
+  const axis = getAxisAnchor(vm);
   if (axis) {
     return Math.hypot(p.x - axis.x, Math.max(axis.top - p.y, 0, p.y - axis.bottom));
   }

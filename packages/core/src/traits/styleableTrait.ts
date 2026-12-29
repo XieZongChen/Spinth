@@ -1,17 +1,11 @@
 import { STICKY_COLOR_OPTIONS } from '../common/colorPalettes';
 import {
-  WIDGET_REGISTRY,
+  getWidgetStaticTraits,
   type IActionBarOption,
-  type IWidgetStaticTraits,
   type StyleKey,
   type WidgetColorKind,
 } from '../types';
 import { LINE_PALETTE, SHAPE_PALETTE, swatches } from './actionBarTrait';
-
-function traitsOf(type: string): IWidgetStaticTraits | null {
-  if (!Object.prototype.hasOwnProperty.call(WIDGET_REGISTRY, type)) return null;
-  return WIDGET_REGISTRY[type as keyof typeof WIDGET_REGISTRY].traits;
-}
 
 /** 空心无填充判定（小地图色点与格式刷粘贴共源） */
 export function isHollowFill(data: { fill?: unknown }): boolean {
@@ -19,29 +13,29 @@ export function isHollowFill(data: { fill?: unknown }): boolean {
 }
 
 export function colorKindOf(type: string): WidgetColorKind {
-  return traitsOf(type)?.colorKind ?? 'none';
+  return getWidgetStaticTraits(type)?.colorKind ?? 'none';
 }
 
 export function defaultColorOf(type: string): string {
-  return traitsOf(type)?.defaultColor ?? '#1f2937';
+  return getWidgetStaticTraits(type)?.defaultColor ?? '#1f2937';
 }
 
 export function supportsMultiSelectBorder(type: string): boolean {
-  return traitsOf(type)?.multiSelectBorder === true;
+  return getWidgetStaticTraits(type)?.multiSelectBorder === true;
 }
 
 export function multiSelectFontSizeOf(type: string): number | undefined {
-  return traitsOf(type)?.multiSelectFontSize;
+  return getWidgetStaticTraits(type)?.multiSelectFontSize;
 }
 
 /** 单选属性栏是否展示格式刷效率动作（多选 '*' 或未知类型默认展示） */
 export function supportsActionBarStyleBrush(type: string): boolean {
-  return traitsOf(type)?.actionBarStyleBrush ?? true;
+  return getWidgetStaticTraits(type)?.actionBarStyleBrush ?? true;
 }
 
 /** 跨类型格式刷允许写入目标类型的样式白名单 */
 export function styleBrushKeysOf(type: string): readonly StyleKey[] {
-  return traitsOf(type)?.styleBrushKeys ?? [];
+  return getWidgetStaticTraits(type)?.styleBrushKeys ?? [];
 }
 
 /** 读取控件在多选颜色槽位中的有效值：无填充优先于残留 color */

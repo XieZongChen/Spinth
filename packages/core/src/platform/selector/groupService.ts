@@ -1,4 +1,5 @@
 import { Disposable } from '../../base/disposable';
+import { isAnchoredConnectorData } from '../../traits/connectorTrait';
 import { genId } from '../../common/id';
 import type { IRect } from '../../common/geometry';
 import type {
@@ -67,16 +68,12 @@ export class GroupService extends Disposable {
     return out;
   }
 
-  /** 可组性单源（docs/03-render-and-interaction/selection-and-transform.md）：类型能力位 groupable + 非锁定 + LINE 锚定态运行时判定 */
+  /** 可组性单源（docs/03-render-and-interaction/selection-and-transform.md）：类型能力位 groupable + 非锁定 + 锚定连接线运行时排除 */
   isGroupable(id: string): boolean {
     if (isWidgetLocked(this.engine, id)) return false;
     const model = this.engine.getModelById(id);
     if (!model || !model.capabilities.groupable) return false;
-    if (model.toJSON().type === 'LINE') {
-      const d = model.toJSON() as { startNodeId?: string | null; endNodeId?: string | null };
-      return !d.startNodeId && !d.endNodeId;
-    }
-    return true;
+    return !isAnchoredConnectorData(model.toJSON());
   }
 
   private hasLockedGroupMember(groups: readonly string[]): boolean {

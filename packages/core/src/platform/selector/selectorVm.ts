@@ -7,6 +7,8 @@ import {
   SELECTION_COLOR,
 } from '../../common/selectionStyle';
 import type { SelectionOutlineProject } from './selectionVm';
+import { isConnector } from '../../traits/connectorTrait';
+import { getSelectionOutline } from '../../traits/selectionOutlineTrait';
 
 /** 框选手势状态（start 按下点 / cur 当前点，世界坐标） */
 export interface MarqueeState {
@@ -38,11 +40,7 @@ export function syncSelectionFrame(args: {
     setLocked?(locked: boolean): void;
   };
   ids: string[];
-  getVmById: (
-    id: string,
-  ) =>
-    | { type: string; getBounds(): IRect; getSelectionOutline?(rect?: IRect): IPoint[] | null }
-    | undefined;
+  getVmById: (id: string) => { type: string; getBounds(): IRect } | undefined;
   getFocusFrame: () => IRect | null | undefined;
   dragMoved: boolean;
   isLocked?: (id: string) => boolean;
@@ -67,7 +65,7 @@ export function syncSelectionFrame(args: {
     // 线选中态 = 线本体 + 端点圆/段条手柄（refreshHandles）；ActionBar 定位
     // 走独立 getSelectionBounds。多选含线仍画 union 框（组语义）。
     const only = getVmById(ids[0]!);
-    if (only?.type === 'LINE') {
+    if (only && isConnector(only)) {
       if (locked) {
         selectionVm.showBounds([only.getBounds()]);
         selectionVm.setLocked?.(true);
@@ -76,13 +74,11 @@ export function syncSelectionFrame(args: {
       }
       return;
     }
-    // 单选件给出选中轮廓（生命线 = 头区 ∪ 轴带）：蒙层画轮廓而不是整 bbox。按探针
-    // 分发，不按 type 分支（docs/03-render-and-interaction/selection-and-transform.md 规则 6）。跟随时的目标矩形交回探针按 rect 现算
-    // ——轮廓不是 bbox 的平移关系；以方法形式调用（this = vm）
-    const outline = only?.getSelectionOutline?.() ?? null;
+    // 单选件给出选中轮廓（生命线 = 头区 ∪ 轴带）：蒙层画轮廓而不是整 bbox，经 selectionOutlineTrait 查询
+    const outline = getSelectionOutline(only);
     if (outline && outline.length >= 3 && selectionVm.showOutline) {
       const host = only!;
-      selectionVm.showOutline(outline, (rect) => host.getSelectionOutline!(rect) ?? null);
+      selectionVm.showOutline(outline, (rect) => getSelectionOutline(host, rect));
       selectionVm.setLocked?.(locked);
       return;
     }

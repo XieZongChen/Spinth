@@ -61,6 +61,7 @@ export {
   CompartmentSchema,
   TypoFields,
   WIDGET_REGISTRY,
+  getWidgetStaticTraits,
   STYLE_KEYS,
   WidgetDataUnion,
   TYPES_WHERE,

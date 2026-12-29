@@ -93,6 +93,7 @@ export const WIDGET_REGISTRY = {
     capabilities: caps({ resizable: false, referenceable: false }),
     traits: staticTraits({
       geometryKind: 'points',
+      connector: true,
       reconcileContainment: false,
       refFields: [
         { field: 'startNodeId', onMissing: 'null' },
@@ -242,3 +243,9 @@ export const WIDGET_REGISTRY = {
     traits: IWidgetStaticTraits;
   }
 >;
+
+/** 安全读取注册表静态特征（防御未知类型与原型链键，traits/*Trait.ts 共用单源） */
+export function getWidgetStaticTraits(type: string): IWidgetStaticTraits | null {
+  if (!Object.prototype.hasOwnProperty.call(WIDGET_REGISTRY, type)) return null;
+  return WIDGET_REGISTRY[type as keyof typeof WIDGET_REGISTRY].traits;
+}

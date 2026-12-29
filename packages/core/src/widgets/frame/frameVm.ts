@@ -1,5 +1,6 @@
 import { Graphics, Point, Text } from 'pixi.js';
 import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
+import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
 import { markRender } from '../../common/render';
 import { hexToNum, isHex6 } from '../../common/color';
 import { CANVAS_FONT_SANS } from '../../common/font';
@@ -48,7 +49,7 @@ const FRAME_LIGHT_NEUTRAL_FILLS = new Set(['#ffffff', '#f8fafc', '#f1f5f9']);
  * 子树——不裁剪、渲染互不相干（§0.2 拍板）。命中 = 标题带 ∪ 边框环
  * （§3.3），边框环宽按屏幕 px 折算（getScale 构造注入，现算不缓存）。
  */
-export class FrameVm extends RectWidgetTrait<FrameData & IRect> {
+export class FrameVm extends RectWidgetTrait<FrameData & IRect> implements IConnectionPolicyTrait {
   /** 背景/边框/分隔线共用一块 Graphics（全量重绘 = clear + 重画） */
   private readonly g = new Graphics();
   private titleText: Text | null = null;
@@ -263,8 +264,16 @@ export class FrameVm extends RectWidgetTrait<FrameData & IRect> {
   }
 
   /** 容器不出四向连线快捷点（泳道浮层接管容器交互；普通拉线工具落点不受影响） */
+  isConnectionTarget(): boolean {
+    return true;
+  }
+
   canQuickAdd(): boolean {
     return false;
+  }
+
+  isRouteObstacle(): boolean {
+    return true;
   }
 
   /** 单行标题节点（池/泳道共用）：左对齐、垂直中线对齐，超出截断 */

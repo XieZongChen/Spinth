@@ -4,6 +4,7 @@ import { markRender } from '../../common/render';
 import { unionRects, type IRect } from '../../common/geometry';
 import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import { quantizeGrid } from '../../common/grid';
+import { isAxisMessage, isConnector } from '../../traits/connectorTrait';
 import type {
   IDataEngineService,
   IHistoryService,
@@ -90,10 +91,9 @@ export function createDragState(
   ids = filterUnlockedIds(ctx.engine, ids);
   if (selectedIds) selectedIds = filterUnlockedIds(ctx.engine, selectedIds);
   if (ids.length === 0) return null;
-  const lineOnly = ids.every((id) => ctx.vmEngine.getVmById(id)?.type === 'LINE');
-  // 线选区：没有任何可平移件（无轴消息）→ 不建——空操作会话只带来 ActionBar
-  // 停隐副作用。可平移 = LineVm.isAxisMessage 探针（服务层不按 type 分支）
-  if (lineOnly && !ids.some((id) => ctx.vmEngine.getVmById(id)?.isAxisMessage?.())) return null;
+  const lineOnly = ids.every((id) => isConnector(ctx.vmEngine.getVmById(id)));
+  // 连接线选区：没有任何可平移件（无轴消息）→ 不建——空操作会话只带来 ActionBar 停隐副作用
+  if (lineOnly && !ids.some((id) => isAxisMessage(ctx.vmEngine.getVmById(id)))) return null;
   const initial = new Map<string, IRect>();
   const worldBounds: IRect[] = [];
   for (const id of ids) {
@@ -196,7 +196,7 @@ function cloneGhostEntries(ctx: ISelectorDragContext, state: DragState): ICloneG
   for (const id of state.ids) {
     const vm = ctx.vmEngine.getVmById(id);
     const init = state.initial.get(id);
-    if (!vm || !init || vm.type === 'LINE') continue;
+    if (!vm || !init || isConnector(vm)) continue;
     out.push({ rect: init, rotation: vm.root.rotation });
   }
   return out;

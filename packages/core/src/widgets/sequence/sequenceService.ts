@@ -39,6 +39,8 @@ import {
 } from './sequenceOps';
 import { LifelineQuickOverlay } from './lifelineQuickOverlay';
 import { MultiKindToolTrait, type IMultiKindFrameHost } from '../../traits/multiKindToolTrait';
+import { delegatedAnchorHostsOf, isAnchorDelegate } from '../../traits/anchorDelegateTrait';
+import { getAxisAnchor } from '../../traits/axisHostTrait';
 import {
   SEQUENCE_DEFAULT_KIND,
   SEQUENCE_DRAW_POLICIES,
@@ -189,14 +191,14 @@ export class SequenceService
 
   /** 轴宿主的轴（视觉感知）；非轴宿主 / vm 缺失返回 null */
   axisOf(id: string): IAxisAnchor | null {
-    return this.vmEngine.getVmById(id)?.getAxisAnchor?.() ?? null;
+    return getAxisAnchor(this.vmEngine.getVmById(id));
   }
 
   /** 绑定在某条生命线上的激活条的世界矩形（预览敏感） */
   barsOf(lifelineId: string): IRect[] {
     const out: IRect[] = [];
     for (const vm of this.vmEngine.getAllVms()) {
-      if (vm.anchorFollowHosts?.()?.[0] !== lifelineId) continue;
+      if (delegatedAnchorHostsOf(vm)[0] !== lifelineId) continue;
       out.push(vm.getBounds());
     }
     return out;
@@ -208,7 +210,7 @@ export class SequenceService
     const wanted = new Set(ids);
     const bars: Array<{ id: string; z: string }> = [];
     for (const vm of this.vmEngine.getAllVms()) {
-      const host = vm.anchorFollowHosts?.()?.[0];
+      const host = delegatedAnchorHostsOf(vm)[0];
       if (host === undefined || !wanted.has(host)) continue;
       bars.push({ id: vm.id, z: this.engine?.getModelById(vm.id)?.toJSON().zOrder ?? '' });
     }
@@ -221,7 +223,7 @@ export class SequenceService
     let hosts: ReadonlyArray<{ id: string; axis: IAxisAnchor }> | null = null;
     for (const id of ids) {
       const vm = this.vmEngine.getVmById(id);
-      if (!vm?.anchorFollowHosts) continue;
+      if (!isAnchorDelegate(vm)) continue;
       const model = engine.getModelById(id);
       if (!model) continue;
       hosts ??= this.axisHosts(rectOf);
@@ -244,7 +246,7 @@ export class SequenceService
     const modelRectOf = this.modelRectOf;
     const fresh = ids.filter((id) => {
       const vm = this.vmEngine.getVmById(id);
-      return !!vm?.anchorFollowHosts && vm.anchorFollowHosts().length === 0;
+      return isAnchorDelegate(vm) && vm.anchorFollowHosts().length === 0;
     });
     if (fresh.length === 0) return;
     const hosts = this.axisHosts(modelRectOf);

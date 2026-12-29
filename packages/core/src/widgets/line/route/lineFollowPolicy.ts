@@ -5,6 +5,7 @@ import {
   type IRect,
 } from '../../../common/geometry';
 import type { IWidgetData } from '../../../types';
+import { isRouteObstacle } from '../../../traits/connectionPolicyTrait';
 import { flipOppositeJoins } from './lineJoinFlip';
 import { OBSTACLE_PAD } from './lineRoute';
 import type { JoinDir } from './lineMathTypes';
@@ -64,11 +65,11 @@ export function isBranchNodeData(data: IWidgetData | undefined): boolean {
 /** pinned 穿模判定的宿主屏障矩形：声明 isRouteObstacle() === false 的件（轴宿主 /
  *  无填充标注）包围盒不是实体，自消息环本就绕轴走——不参与判穿模。 */
 export function pinnedBarrierRect(
-  vm: { isRouteObstacle?(): boolean } | null | undefined,
+  vm: object | null | undefined,
   geom: IHostGeom | null,
 ): IRect | null {
   if (!geom) return null;
-  if (vm?.isRouteObstacle?.() === false) return null;
+  if (vm && !isRouteObstacle(vm)) return null;
   return rotatedRectBounds(geom.rect, geom.rotation);
 }
 
@@ -81,11 +82,11 @@ export function passiveEligible(data: ILineFollowData): boolean {
 
 /** 移动件作为第三方障碍的当帧 AABB；null = 不参与（无 VM / 线笔 / 无填充标注等豁免件） */
 export function routeObstacleRect(
-  vm: { type: string; isRouteObstacle?(): boolean },
+  vm: { readonly type: string },
   geom: IHostGeom | null,
 ): IRect | null {
   if (vm.type === 'LINE' || vm.type === 'PEN') return null;
-  if (vm.isRouteObstacle?.() === false) return null;
+  if (!isRouteObstacle(vm)) return null;
   if (!geom) return null;
   return rotatedRectBounds(geom.rect, geom.rotation);
 }

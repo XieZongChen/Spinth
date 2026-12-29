@@ -1,5 +1,6 @@
 import { Disposable } from '../../../base/disposable';
 import { type IHostGeom, type IRect } from '../../../common/geometry';
+import { delegatedAnchorHostsOf } from '../../../traits/anchorDelegateTrait';
 import type { IDataEngineService, ISelectorService, IVmEngineService } from '../../../types';
 import type { LineVm } from '../lineVm';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
@@ -215,7 +216,7 @@ export class LineAnchorFollow extends Disposable {
     // 激活条拖动 = 其生命线的锚点在变（条边让位，§4.1 宿主探针）：把探针给出的宿主
     // 并入「移动宿主集」——锚定其上的消息按条边预览。缺省探针（无）= 既有行为
     for (const id of moving) {
-      for (const host of this.vmEngine.getVmById(id)?.anchorFollowHosts?.() ?? []) {
+      for (const host of delegatedAnchorHostsOf(this.vmEngine.getVmById(id))) {
         moving.add(host);
       }
     }

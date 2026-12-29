@@ -11,6 +11,8 @@ import { TextRenderService } from '../../platform/textEngine/textRenderService';
 import { ImageTextureService, browserImageCodec } from '../../platform/asset/imageTextureService';
 import { SpatialIndex } from '../../platform/spatial/spatialIndex';
 import { AssetStoreService, assetIdOf, isAssetSrc } from '../../platform/asset/assetStoreService';
+import { resolveAnchorFollowHosts } from '../../traits/anchorDelegateTrait';
+import { isConnector } from '../../traits/connectorTrait';
 import type { BoardSDK } from '../boardSdk';
 
 /** 阶段 1 装配产出的非空核心服务包（供后续装配阶段强类型消费，避免 sdk.xxx! 断言） */
@@ -92,17 +94,14 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
         // vm diff 是微任务相，晚于切型事务的 stopCapturing——写入会裂成独立撤销项；
         // undo·redo 落回 ELBOWED 同样带 lineType diff，重路由会覆盖恢复出的历史
         // 路由并清空重做栈。由 updateSelectedStyle 在切型事务内同步触发
-        if (vm.type === 'LINE') return;
+        if (isConnector(vm)) return;
         // shapeType 也改变轮廓锚点（菱形/胶囊等）——纳入重路由触发集
         const geomChanged = ['x', 'y', 'width', 'height', 'rotation', 'shapeType'].some(
           (k) => k in diff,
         );
         if (geomChanged) {
-          // 本件几何变化后要重路由的锚定宿主（docs/04-widgets-and-diagrams/sequence-diagram.md 探针，缺省 =
-          // 自身）。激活条（含 undo/redo 恢复出来的）→ 绑定的生命线：此时急切路径已把
-          // 同一口径的 points 写进同一撤销项，这里恒同值零写——只兜「条先于宿主恢复」
-          // 之外的批量路径（粘贴收尾事务里已重路由，同样零写）
-          for (const host of vm.anchorFollowHosts?.() ?? [vm.id]) {
+          // 本件几何变化后要重路由的锚定宿主（经 anchorDelegateTrait 解析，缺省 = 自身）
+          for (const host of resolveAnchorFollowHosts(vm)) {
             const hostVm = host === vm.id ? vm : vmEngine.getVmById(host);
             if (hostVm) sdk.lineService?.reattach(host, hostVm.getHostGeom());
           }

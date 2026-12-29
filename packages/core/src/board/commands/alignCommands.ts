@@ -15,6 +15,9 @@ import {
 } from '../../platform/selector/alignOps';
 import { collapseGroupParticipants, type ICollapsedPart } from '../../platform/selector/groupOps';
 import { filterUnlockedIds } from '../../platform/selector/lockOps';
+import { delegatedAnchorHostsOf } from '../../traits/anchorDelegateTrait';
+import { isAxisMessage, isConnector } from '../../traits/connectorTrait';
+import { isContainerType } from '../../traits/containableTrait';
 
 /** 对齐/分布参与项（docs/03-render-and-interaction/selection-and-transform.md；命令区私有契约）；
  *  linePoints 仅自由线携带（落库分流标记）。localRect/rotation 是 reattach
@@ -82,8 +85,8 @@ export function nudgeSelected(
   for (const id of ids) {
     const vm = ctx.vmEngine?.getVmById(id);
     if (!vm) continue;
-    if (vm.isAxisMessage?.()) ctx.lineService?.refreshLine(id);
-    for (const host of vm.anchorFollowHosts?.() ?? []) {
+    if (isAxisMessage(vm)) ctx.lineService?.refreshLine(id);
+    for (const host of delegatedAnchorHostsOf(vm)) {
       const hostVm = ctx.vmEngine?.getVmById(host);
       if (hostVm) ctx.lineService?.reattach(host, hostVm.getHostGeom());
     }
@@ -158,8 +161,8 @@ function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignPart
   // 容器不参与对齐/分布（docs/04-widgets-and-diagrams/containers-and-frames.md，锚定线同款剔除）：
   // delta 只移动容器、子元素留在原地——「容器子集移动」接进 delta 分摊是
   // 后置能力；剔除后参与数不足时六向对齐/两向分布按钮各自禁用（既有逻辑）
-  if (vm.type === 'FRAME') return null;
-  if (vm.type === 'LINE') {
+  if (isContainerType(vm.type)) return null;
+  if (isConnector(vm)) {
     const data = ctx.engine?.getModelById(id)?.toJSON() as unknown as
       | {
           startNodeId?: string | null;
@@ -257,8 +260,8 @@ function applyGeometryDeltas(
         },
         rotation: p.rotation,
       });
-      // 探针给出的其他宿主（激活条 → 未动的生命线）：条的位置变了，消息让位随之变
-      for (const host of p.vm.anchorFollowHosts?.() ?? []) {
+      // 锚定委托宿主（激活条 → 未动的生命线）：条的位置变了，消息让位随之变
+      for (const host of delegatedAnchorHostsOf(p.vm)) {
         const hostVm = host === p.id ? p.vm : ctx.vmEngine?.getVmById(host);
         const geom = hostVm?.getHostGeom?.();
         if (geom && host !== p.id) ctx.lineService?.reattach(host, geom);

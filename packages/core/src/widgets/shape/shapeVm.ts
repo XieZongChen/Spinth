@@ -1,5 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { RectWidgetTrait, sameTypoFields } from '../../traits/rectWidgetTrait';
+import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
 import { markRender } from '../../common/render';
 import { textThemeVersion } from '../../common/theme';
 import {
@@ -58,7 +59,7 @@ export function resolveShapeTextStyle(state: {
  * docs/03-render-and-interaction/performance.md）+ 图形内文字（docs/03-render-and-interaction/text-and-editing.md：内接矩形换行 + 双向居中 + 溢出裁剪）。
  * 渲染 = f(state)；root.position 承载平移（拖拽反馈直接改 position，松手经 Model 写回）。
  */
-export class ShapeVm extends RectWidgetTrait<ShapeData & IRect> {
+export class ShapeVm extends RectWidgetTrait<ShapeData & IRect> implements IConnectionPolicyTrait {
   private readonly shadowGraphics = new Graphics();
   private readonly shapeGraphics = new Graphics();
   private docDisplay: DocDisplay | null = null;
@@ -235,6 +236,14 @@ export class ShapeVm extends RectWidgetTrait<ShapeData & IRect> {
   /** 避障豁免（docs/04-widgets-and-diagrams/symbols-and-network.md）：无填充（fill 'none'）= 只描边
    *  的标注/区域框，不入 collectRouteObstacles；缺省/实填充 = 障碍。读
    *  state 直判（undefined = 缺省填充），与 resolveShapeStyle 同口径 */
+  isConnectionTarget(): boolean {
+    return true;
+  }
+
+  canQuickAdd(): boolean {
+    return true;
+  }
+
   isRouteObstacle(): boolean {
     return this.state.fill !== 'none';
   }

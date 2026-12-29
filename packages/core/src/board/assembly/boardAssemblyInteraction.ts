@@ -19,6 +19,8 @@ import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
 import { HoverController } from '../../platform/hover/hoverController';
+import { delegatedAnchorHostsOf, resolveAnchorFollowHosts } from '../../traits/anchorDelegateTrait';
+import { isAxisMessage, isConnector } from '../../traits/connectorTrait';
 import type { BoardSDK } from '../boardSdk';
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardOutputs } from '../api/boardStreams';
@@ -318,11 +320,11 @@ export function assembleInteraction(
     for (const id of ids) {
       const vm = vmEngine.getVmById(id);
       if (!vm) continue;
-      if (vm.type === 'LINE') {
-        if (vm.isAxisMessage?.()) lineService.refreshLine(id);
+      if (isConnector(vm)) {
+        if (isAxisMessage(vm)) lineService.refreshLine(id);
         continue;
       }
-      for (const host of vm.anchorFollowHosts?.() ?? [id]) {
+      for (const host of resolveAnchorFollowHosts(vm)) {
         const hostVm = host === id ? vm : vmEngine.getVmById(host);
         if (hostVm) lineService.reattach(host, hostVm.getHostGeom());
       }
@@ -342,7 +344,7 @@ export function assembleInteraction(
       { engine, vmEngine },
     );
     lineService.reattach(id, { rect: next, rotation });
-    for (const host of vm?.anchorFollowHosts?.() ?? []) {
+    for (const host of delegatedAnchorHostsOf(vm)) {
       if (host === id) continue;
       const hostVm = vmEngine.getVmById(host);
       if (hostVm) lineService.reattach(host, hostVm.getHostGeom());

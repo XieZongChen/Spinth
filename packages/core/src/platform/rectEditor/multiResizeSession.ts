@@ -11,6 +11,7 @@ import type {
   IVmEngineService,
 } from '../../types';
 import { isWidgetLocked } from '../selector/lockOps';
+import { getResizeAxis } from '../../traits/resizeShapedTrait';
 import type { RectEditorVm } from './rectEditorVm';
 import { computeMultiResize, type CornerDir, type IMultiMemberStart } from './multiResizeMath';
 
@@ -66,7 +67,7 @@ export class MultiResizeSession {
       const vm = this.host.vmEngine.getVmById(id);
       if (!model || !vm || isWidgetLocked(this.host.engine, id)) return false;
       if (model.capabilities.resizable !== true) return false;
-      if (vm.resizeAxis?.() === 'v') return false;
+      if (getResizeAxis(vm) === 'v') return false;
       if (vm.getRotation() !== 0) return false;
       const start = vm.getLocalRect();
       members.push({ id, start, last: start });

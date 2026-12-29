@@ -2,6 +2,7 @@ import { Disposable } from '../../../base/disposable';
 import { markRender } from '../../../common/render';
 import type { IDataEngineService, IEditingService, IVmEngineService } from '../../../types';
 import { htmlToPlainText } from '../../../platform/textEngine/plainText';
+import { isAxisMessage } from '../../../traits/connectorTrait';
 import { ratioAtPoint } from '../route/lineMath';
 import { toPoints } from '../route/linePath';
 import { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT, type LineVm } from '../lineVm';
@@ -65,9 +66,7 @@ export class LineTextEditor extends Disposable {
     };
     // 自消息环（两端锚在同一节点上的轴消息）：编辑框与画布文字同锚在环外侧横段
     const selfLoop =
-      vm.isAxisMessage?.() === true &&
-      data.startNodeId !== null &&
-      data.startNodeId === data.endNodeId;
+      isAxisMessage(vm) && data.startNodeId !== null && data.startNodeId === data.endNodeId;
     const pts = toPoints(data.points);
     const plain = htmlToPlainText(data.text || '');
     // 会话局部状态（闭包隔离：begin 抢占旧会话的 onExit 不波及本次）

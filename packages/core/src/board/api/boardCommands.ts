@@ -5,6 +5,7 @@ import { setTextTheme } from '../../common/theme';
 import type { AlignMode, DistributeAxis } from '../../platform/selector/alignOps';
 import type { ICollapsedPart } from '../../platform/selector/groupOps';
 import type { IBoardCommandHost } from './boardHost';
+import { isConnectorType } from '../../traits/connectorTrait';
 import {
   alignSelection as alignSelectionImpl,
   distributeSelection as distributeSelectionImpl,
@@ -251,7 +252,7 @@ export class BoardCommands {
     this.ctx.engine.transact(() => {
       for (const data of widgets) {
         this.ctx.engine!.add(data);
-        if (data.type === 'LINE') this.ctx.lineService?.refreshLine(data.id);
+        if (isConnectorType(data.type)) this.ctx.lineService?.refreshLine(data.id);
       }
     }, null);
     // 锚定线 reroute 的微任务写与本事务并入同一撤销项；等微任务队列跑完再关窗

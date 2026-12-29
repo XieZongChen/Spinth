@@ -1,5 +1,7 @@
 import { Graphics, Point, Rectangle, Text } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
+import type { IConnectorTrait } from '../../traits/connectorTrait';
 import { hexToNum } from '../../common/color';
 import { rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
 import {
@@ -36,7 +38,10 @@ export { LINE_TEXT_FONT_SIZE, LINE_TEXT_LINE_HEIGHT } from './text/lineVmText';
  * 连接线视图层：STRAIGHT/ELBOWED 双线型渲染 + 圆角拐点 + 逐段箭头 + 线上文字镂空
  * + 虚线 + 锚定端点重算；锚定跟随由 LineService 订阅编排（docs/03-render-and-interaction/connectors-and-routing.md）。
  */
-export class LineVm extends BaseWidgetVm<LineData & IRect> {
+export class LineVm
+  extends BaseWidgetVm<LineData & IRect>
+  implements IConnectorTrait, IConnectionPolicyTrait
+{
   private readonly g = new Graphics();
   private readonly endLabels: LineEndLabelLayer;
   private textSprite: Text | null = null;
@@ -289,6 +294,22 @@ export class LineVm extends BaseWidgetVm<LineData & IRect> {
       y: p.y + this.root.y,
     }));
     return points.length >= 2 ? { kind: 'path', points } : null;
+  }
+
+  isConnectionTarget(): boolean {
+    return false;
+  }
+
+  canQuickAdd(): boolean {
+    return false;
+  }
+
+  isRouteObstacle(): boolean {
+    return false;
+  }
+
+  isAnchored(): boolean {
+    return Boolean(this.state.startNodeId || this.state.endNodeId);
   }
 
   /** 轴消息探针（docs/04-widgets-and-diagrams/sequence-diagram.md）：两端都锚在生命线轴上、可沿轴平移

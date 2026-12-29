@@ -45,7 +45,7 @@ const DRAW_MOVE_THROTTLE_MS = 34;
 
 /** 轴宿主的轴（非轴宿主 / 无轴 = null） */
 const axisOfVm = (
-  vm: { getAxisAnchor?: unknown } | null | undefined,
+  vm: object | null | undefined,
   geom: IHostGeom,
 ): { x: number; top: number; bottom: number } | null =>
   isAxisHost(vm) ? vm.getAxisAnchor(geom) : null;

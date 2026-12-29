@@ -1,5 +1,6 @@
 import { Container, Graphics, type Rectangle } from 'pixi.js';
 import { RectWidgetTrait } from '../../traits/rectWidgetTrait';
+import type { IResizeShapedTrait } from '../../traits/resizeShapedTrait';
 import { rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
 import type { CompartmentData, ResizeDir } from '../../types';
 import {
@@ -21,7 +22,10 @@ import type { HoverGeometry } from '../../platform/hover/hoverVm';
  * 标题/栏文本走独立 Container 的 Pixi Text（无富文本，逐栏 plain 编辑）。
  * 拖拽走 root 预览；内容/主题/编辑态变化全量重绘（单件规模小，无快速路径）。
  */
-export class CompartmentVm extends RectWidgetTrait<CompartmentData & IRect> {
+export class CompartmentVm
+  extends RectWidgetTrait<CompartmentData & IRect>
+  implements IResizeShapedTrait
+{
   private readonly g = new Graphics();
   private readonly textLayer = new Container();
   private editingPart: CompartmentEditingPart = null;
@@ -81,6 +85,10 @@ export class CompartmentVm extends RectWidgetTrait<CompartmentData & IRect> {
   /** 与 compartmentPaint 的 roundRect 圆角一致，整张卡片为一个悬浮轮廓。 */
   getHoverGeometry(_world?: IPoint): HoverGeometry {
     return { kind: 'rect', rect: this.getLocalRect(), rotation: 0, radius: 8 };
+  }
+
+  resizeAxis(): null {
+    return null;
   }
 
   constrainResize(start: IRect, next: IRect, dir: ResizeDir): IRect {

@@ -1,5 +1,6 @@
 import { Graphics, Point, Rectangle } from 'pixi.js';
 import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import type { IConnectionPolicyTrait } from '../../traits/connectionPolicyTrait';
 import { resolveThemeBorder } from '../../common/darkSurface';
 import {
   mapPointsRect,
@@ -22,7 +23,18 @@ function asPoints(v: unknown): Array<[number, number]> {
  * >3 点时以相邻中点为端点、原采样点为控制点逐段 quadraticCurveTo；
  * ≤3 点退化为折线。points 为世界坐标（控件自身不位移，root 恒在原点）。
  */
-export class PenVm extends BaseWidgetVm<PenData & IRect> {
+export class PenVm extends BaseWidgetVm<PenData & IRect> implements IConnectionPolicyTrait {
+  isConnectionTarget(): boolean {
+    return false;
+  }
+
+  canQuickAdd(): boolean {
+    return false;
+  }
+
+  isRouteObstacle(): boolean {
+    return false;
+  }
   private readonly g = new Graphics();
 
   constructor() {

@@ -1,4 +1,5 @@
 import type { IHostGeom } from '../../../common/geometry';
+import { getAxisAnchor } from '../../../traits/axisHostTrait';
 import type { IAxisAnchor } from '../../../types';
 import { axisAnchorPoint, axisPortFor } from './lineAxisAnchor';
 import type { ILineAnchorData } from '../draw/lineQuickAdd';
@@ -63,14 +64,14 @@ export function rewirePortsAfterResize(
       getModelById(id: string): { toJSON(): unknown; update(patch: object): void } | undefined;
     };
     vmEngine: {
-      getVmById(id: string): { getAxisAnchor?(geom?: IHostGeom): IAxisAnchor | null } | undefined;
+      getVmById(id: string): object | undefined;
       getAllVms(): Array<{ id: string; type: string }>;
     };
   },
 ): void {
   const host = ctx.vmEngine.getVmById(hostId);
-  const oldAxis = host?.getAxisAnchor?.(prev) ?? null;
-  const newAxis = host?.getAxisAnchor?.(next) ?? null;
+  const oldAxis = getAxisAnchor(host, prev);
+  const newAxis = getAxisAnchor(host, next);
   if (!oldAxis || !newAxis) return;
   for (const { id, ...patch } of rewiredPorts(
     hostId,

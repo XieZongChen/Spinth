@@ -4,6 +4,7 @@
  * 多选参与数经 `() => number` 回调传入，仅在多选分支按需计算并避免与命令层形成值环。
  */
 import type { IActionBarSchema, WIDGET_REGISTRY } from '../../types';
+import { getAxisAnchor } from '../../traits/axisHostTrait';
 import { WIDGET_RUNTIME } from '../assembly/widgetRuntime';
 import type { IActionBarHost } from './boardHost';
 import { buildMultiSelectItems } from './multiSelectActionBar';
@@ -33,7 +34,7 @@ function buildBaseActionBarSchema(
     type: vm.type,
     items: entry
       ? entry.buildActionBar(data, {
-          axisOf: (id) => host.vmEngine?.getVmById(id)?.getAxisAnchor?.() ?? null,
+          axisOf: (id) => getAxisAnchor(host.vmEngine?.getVmById(id)),
           tree: host.treeService,
         })
       : [],

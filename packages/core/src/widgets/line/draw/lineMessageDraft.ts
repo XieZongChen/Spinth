@@ -1,4 +1,5 @@
 import { genId } from '../../../common/id';
+import { getAxisAnchor } from '../../../traits/axisHostTrait';
 import type { IDataEngineService, IVmEngineService, LineType } from '../../../types';
 import type { IAxisAnchor } from '../../../types/base';
 import type { IHostGeom, IPoint } from '../../../common/geometry';
@@ -137,7 +138,7 @@ export class LineMessageDraft {
       return true;
     }
     const axisOf = (id: string | null): IAxisAnchor | null =>
-      id ? (this.vmEngine.getVmById(id)?.getAxisAnchor?.() ?? null) : null;
+      id ? getAxisAnchor(this.vmEngine.getVmById(id)) : null;
     const startAxis = axisOf(draft.startNodeId);
     const endAxis = axisOf(draft.endNodeId);
     if (!a || !b || !startAxis || !endAxis) return cancel();
