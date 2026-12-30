@@ -65,7 +65,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
   protected readonly scope = 'frame' as const;
   /** 当前创建预设可声明单击默认尺寸（BPMN 池）；拖拽几何始终来自指针，不读此值 */
   protected override get defaultSize(): { width: number; height: number } {
-    const preset = this.createPreset as
+    const preset = this._preset as
       | (((...args: never[]) => Partial<FrameData>) & {
           defaultCreateSize?: { width: number; height: number };
         })
@@ -96,11 +96,22 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
     this.inBatchTransaction = false;
   };
 
-  /** 创建预设（docs/04-widgets-and-diagrams/sequence-diagram.md）：每次 createWidget 合并它的返回值（键
-   *  覆盖缺省）。缺省 null = 容器工具行为不变。时序图的组合片段经 SequenceService
-   *  注入——本服务的 handlers 与容器工具共用同一对象，注入方负责逐事件刷新、离开
-   *  片段种类 / 离开时序图工具时清空 */
-  createPreset: (() => Partial<FrameData>) | null = null;
+  private _preset: (() => Partial<FrameData>) | null = null;
+
+  /** 当前激活的创建预设（只读查询） */
+  get activeCreatePreset(): (() => Partial<FrameData>) | null {
+    return this._preset;
+  }
+
+  /** 声明创建预设，返回释放句柄（仅当当前预设仍为本次声明时清空，不误清外部预设） */
+  claimCreatePreset(preset: () => Partial<FrameData>): { dispose(): void } {
+    this._preset = preset;
+    return {
+      dispose: () => {
+        if (this._preset === preset) this._preset = null;
+      },
+    };
+  }
 
   /** 基类构造是 protected（模板基类不直接实例化）——子类显式公开（SymbolService 同款） */
   constructor(
@@ -183,7 +194,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
 
   override createWidget(x: number, y: number, width: number, height: number): string {
     const id = genId();
-    const preset = this.createPreset?.();
+    const preset = this._preset?.();
     // 组合片段（有预设）创建即置底（docs/04-widgets-and-diagrams/sequence-diagram.md）：它的标题带与边框环
     // 是命中区，在最上层会截走下层消息 / 轴上的点击。键 = layerOps「置底」纯函数对新件
     // 的结果——创建数据一次写对，不多一笔层级写。容器工具（无预设）仍取 genInitialOrder

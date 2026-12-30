@@ -43,10 +43,9 @@ export class UmlService extends MultiKindToolTrait<UmlKind> {
       selector,
       compartment,
     );
-    this.attachDrawPolicyProbe((prev) => () => {
-      if (this.viewport.cursorMode$.value !== 'uml') return prev?.();
-      return isUmlRelationKind(this.currentKind) ? UML_DRAW_POLICIES[this.currentKind] : undefined;
-    });
+    this.registerDrawPolicy(() =>
+      isUmlRelationKind(this.currentKind) ? UML_DRAW_POLICIES[this.currentKind] : undefined,
+    );
     this.syncTarget();
   }
 

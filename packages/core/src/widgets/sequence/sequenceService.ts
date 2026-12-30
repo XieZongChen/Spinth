@@ -56,7 +56,7 @@ import {
   type SequenceKind,
 } from './sequenceOptions';
 
-export type ISequenceLine = Pick<LineService, 'drawHandlers' | 'drawPolicyProbe' | 'reattach'>;
+export type ISequenceLine = Pick<LineService, 'drawHandlers' | 'registerDrawPolicy' | 'reattach'>;
 
 /** 时序图工具要写的协作者（组合根注入）。缺省 = 无激活条图元 / 无片段 */
 export interface ISequenceTools {
@@ -116,12 +116,7 @@ export class SequenceService
     this.engine = tools?.engine ?? null;
     this.history = tools?.history ?? null;
     this.selection = tools?.selector ?? null;
-    this.attachDrawPolicyProbe(
-      () => () =>
-        this.viewport.cursorMode$.value === 'sequence'
-          ? SEQUENCE_DRAW_POLICIES[this.currentKind]
-          : undefined,
-    );
+    this.registerDrawPolicy(() => SEQUENCE_DRAW_POLICIES[this.currentKind]);
     this.syncTarget();
   }
 

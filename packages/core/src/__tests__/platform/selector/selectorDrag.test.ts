@@ -631,7 +631,7 @@ function lineStub(id: string, x0: number, x1: number, axisMessage: boolean): Lin
 }
 
 describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/sequence-diagram.md）', () => {
-  function createLineHarness(vms: LineStub[]) {
+  function createLineHarness(vms: LineStub[], gridSnapOn: () => boolean = () => false) {
     let pressed = vms[0]!;
     const handlers: Record<string, ((e: unknown) => void) | undefined> = {};
     const transact = vi.fn((fn: () => void) => fn());
@@ -665,6 +665,10 @@ describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/seque
       } as never,
       { stopCapturing } as never,
       () => ({ snapForDrag, hideMatches: vi.fn() }) as unknown as RefLineService,
+      () => null,
+      null,
+      () => null,
+      { gridSnapOn },
     );
     selector.dragCommitted$.subscribe(({ ids, dx, dy }) => onDragCommitted(ids, dx, dy));
     selector.initialize();
@@ -727,8 +731,7 @@ describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/seque
 
   it('纵向会话的网格量化只作用 y（x 不被拉到格点）', () => {
     const m1 = lineStub('m1', 255, 645, true);
-    const h = createLineHarness([m1]);
-    h.selector.gridSnapOn = () => true;
+    const h = createLineHarness([m1], () => true);
     h.drag(['m1'], 'm1', 0, 61);
     // x = 255 距格点 256 只差 1：横向若量化会得到 dx = 1；纵向 374 + 61 = 435 → 432
     const [, dx, dy] = m1.applyDragPreview.mock.calls.at(-1) as [unknown, number, number];

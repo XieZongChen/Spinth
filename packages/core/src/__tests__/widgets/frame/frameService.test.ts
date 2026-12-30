@@ -155,7 +155,7 @@ describe('FrameService 创建工具（§4.1）', () => {
     expect(FRAME_DEFAULT_SIZE).toEqual({ width: 320, height: 220 });
   });
 
-  it('createPreset：有预设时合并进创建数据（键覆盖缺省）；置回 null 后缺省不变', () => {
+  it('claimCreatePreset：有预设时合并进创建数据（键覆盖缺省）；释放后缺省不变', () => {
     // 组合片段 = FRAME 预设（docs/04-widgets-and-diagrams/sequence-diagram.md）：{ title: 关键字, fill: 'none' }
     const added: Array<Record<string, unknown>> = [];
     const engine = {
@@ -177,7 +177,7 @@ describe('FrameService 创建工具（§4.1）', () => {
       (
         svc as unknown as { createWidget: (a: number, b: number, c: number, d: number) => string }
       ).createWidget(x, y, w, h);
-    svc.createPreset = () => ({ title: 'alt', fill: 'none' });
+    svc.claimCreatePreset(() => ({ title: 'alt', fill: 'none' }));
     create(100, 50, 320, 220);
     expect(added[0]).toMatchObject({
       type: 'FRAME',
@@ -191,11 +191,11 @@ describe('FrameService 创建工具（§4.1）', () => {
       fill: 'none',
     });
     // 每次创建都重新求值（预设可随种类切换）
-    svc.createPreset = () => ({ title: 'loop', fill: 'none' });
+    const loopClaim = svc.claimCreatePreset(() => ({ title: 'loop', fill: 'none' }));
     create(0, 0, 200, 200);
     expect(added[1]).toMatchObject({ title: 'loop', fill: 'none', x: 0, width: 200 });
     // 预设清空 = 容器工具行为不变
-    svc.createPreset = null;
+    loopClaim.dispose();
     create(10, 10, 320, 220);
     expect('title' in added[2]!).toBe(false);
     expect('fill' in added[2]!).toBe(false);
@@ -221,7 +221,7 @@ describe('FrameService 创建工具（§4.1）', () => {
         { stopCapturing: vi.fn() } as never,
         null,
       );
-      svc.createPreset = preset;
+      svc.claimCreatePreset(preset);
       const world = (x: number, y: number) => ({ world: { x, y, clone: () => ({ x, y }) } });
       return { svc, added, viewport, selector, world };
     };
@@ -279,11 +279,11 @@ describe('FrameService 创建工具（§4.1）', () => {
           createWidget: (a: number, b: number, c: number, d: number) => string;
         }
       ).createWidget(0, 0, 300, 200);
-    svc.createPreset = () => ({ title: 'alt', fill: 'none' });
+    const altClaim = svc.claimCreatePreset(() => ({ title: 'alt', fill: 'none' }));
     create();
     expect(added[0]!.zOrder).not.toBe('a5');
     expect((added[0]!.zOrder as string) < 'a1').toBe(true); // 在所有既有件之下
-    svc.createPreset = null;
+    altClaim.dispose();
     create();
     expect(added[1]!.zOrder).toBe('a5'); // 容器工具：缺省置顶
   });

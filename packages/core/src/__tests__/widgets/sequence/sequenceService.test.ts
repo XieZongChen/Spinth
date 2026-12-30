@@ -126,7 +126,18 @@ describe('SequenceService：转发与种类记忆', () => {
       onPointerUp: (e) => seen.push(e.world.x + 100),
     };
     const lifeline = { handlers: { onPointerDown: () => seen.push(-1) } };
-    const line = { drawHandlers, drawPolicyProbe: null as (() => unknown) | null };
+    let registeredPolicy: (() => unknown) | null = null;
+    const line = {
+      drawHandlers,
+      registerDrawPolicy(p: () => unknown) {
+        registeredPolicy = p;
+        return {
+          dispose: () => {
+            if (registeredPolicy === p) registeredPolicy = null;
+          },
+        };
+      },
+    };
     const cursorMode$ = new BehaviorSubject('line');
     const svc = new SequenceService(
       { registerGlobalEventListener: vi.fn(), cursorMode$ } as never,
@@ -134,8 +145,8 @@ describe('SequenceService：转发与种类记忆', () => {
       lifeline as never,
       line as never,
     );
-    expect(typeof line.drawPolicyProbe).toBe('function');
-    const probe = line.drawPolicyProbe as () => unknown;
+    expect(typeof registeredPolicy).toBe('function');
+    const probe = registeredPolicy! as () => unknown;
     // 生命线种类：无策略，指针仍走生命线服务
     expect(probe()).toBeUndefined();
     svc.handlers.onPointerDown?.(evt(1));
@@ -204,9 +215,17 @@ describe('SequenceService：转发与种类记忆', () => {
       getHostGeom: () => ({ rect: { x: 240, y: 100, width: 120, height: 600 }, rotation: 0 }),
     };
     const lifeline = { handlers: { onPointerDown: () => seen.push('lifeline') } };
+    let actPolicy: (() => unknown) | null = null;
     const line = {
       drawHandlers: { onPointerDown: () => seen.push('line') },
-      drawPolicyProbe: null as (() => unknown) | null,
+      registerDrawPolicy(p: () => unknown) {
+        actPolicy = p;
+        return {
+          dispose: () => {
+            if (actPolicy === p) actPolicy = null;
+          },
+        };
+      },
       reattach: vi.fn(),
     };
     const onToolHint = vi.fn();
@@ -240,7 +259,7 @@ describe('SequenceService：转发与种类记忆', () => {
     );
     svc.hint$.subscribe(onToolHint);
     svc.setKind('activation');
-    expect(line.drawPolicyProbe!()).toBeUndefined(); // 激活条不是拉线图元
+    expect(actPolicy!()).toBeUndefined(); // 激活条不是拉线图元
     svc.handlers.onPointerDown?.(evtAt(300, 300));
     svc.handlers.onPointerUp?.(evtAt(300, 300));
     expect(seen).toEqual([]);
@@ -394,14 +413,34 @@ describe('SequenceService：分隔线与片段的转发（docs/04-widgets-and-di
       cursorMode$,
     };
     const lineSeen: number[] = [];
+    let kindPolicy: (() => unknown) | null = null;
     const line = {
       drawHandlers: { onPointerDown: (e: IPointerEventInfo) => lineSeen.push(e.world.x) },
-      drawPolicyProbe: null as (() => unknown) | null,
+      registerDrawPolicy(p: () => unknown) {
+        kindPolicy = p;
+        return {
+          dispose: () => {
+            if (kindPolicy === p) kindPolicy = null;
+          },
+        };
+      },
+      resolveDrawPolicy: () => kindPolicy?.(),
     };
     const frameSeen: number[] = [];
+    let activePreset: (() => Record<string, unknown>) | null = null;
     const frame = {
       handlers: { onPointerDown: (e: IPointerEventInfo) => frameSeen.push(e.world.x) },
-      createPreset: null as (() => Record<string, unknown>) | null,
+      get activeCreatePreset() {
+        return activePreset;
+      },
+      claimCreatePreset(preset: () => Record<string, unknown>) {
+        activePreset = preset;
+        return {
+          dispose: () => {
+            if (activePreset === preset) activePreset = null;
+          },
+        };
+      },
     };
     const lifeline = { handlers: { onPointerDown: () => lineSeen.push(-1) } };
     const svc = new SequenceService(
@@ -417,15 +456,14 @@ describe('SequenceService：分隔线与片段的转发（docs/04-widgets-and-di
   it('分隔线：指针转发到连线拉线管线，策略 = DIVIDER_POLICY（仅时序图工具激活时给）', () => {
     const h = makeKindHarness();
     h.svc.setKind('divider');
-    const probe = h.line.drawPolicyProbe as () => unknown;
-    expect(probe()).toEqual(DIVIDER_POLICY);
+    expect(h.line.resolveDrawPolicy()).toEqual(DIVIDER_POLICY);
     h.cursorMode$.next('line'); // 通用连线工具与分隔线共用 drawHandlers，不能被劫持
-    expect(probe()).toBeUndefined();
+    expect(h.line.resolveDrawPolicy()).toBeUndefined();
     h.cursorMode$.next('sequence');
     h.svc.handlers.onPointerDown?.(evt(7));
     expect(h.lineSeen).toEqual([7]);
     expect(h.frameSeen).toEqual([]);
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
   });
 
   it('片段：转发到容器工具的 handlers，并逐事件刷新预设为该种类的关键字预设', () => {
@@ -439,7 +477,7 @@ describe('SequenceService：分隔线与片段的转发（docs/04-widgets-and-di
     for (const [kind, title] of kinds) {
       h.svc.setKind(kind);
       h.svc.handlers.onPointerDown?.(evt(1));
-      expect(h.frame.createPreset!()).toEqual({ title, fill: 'none' });
+      expect(h.frame.activeCreatePreset!()).toEqual({ title, fill: 'none' });
     }
     expect(h.frameSeen).toEqual([1, 1, 1, 1]);
     expect(h.lineSeen).toEqual([]);
@@ -449,13 +487,13 @@ describe('SequenceService：分隔线与片段的转发（docs/04-widgets-and-di
     const h = makeKindHarness();
     h.svc.setKind('fragment-par');
     h.svc.handlers.onPointerDown?.(evt(1));
-    expect(h.frame.createPreset).not.toBeNull();
+    expect(h.frame.activeCreatePreset).not.toBeNull();
     h.svc.setKind('lifeline');
     h.svc.handlers.onPointerDown?.(evt(2));
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
     h.svc.setKind('divider');
     h.svc.handlers.onPointerMove?.(evt(3));
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
   });
 
   it('initialize：离开 sequence 模式即清预设；回来后由下一次事件按当前种类刷新', () => {
@@ -464,35 +502,35 @@ describe('SequenceService：分隔线与片段的转发（docs/04-widgets-and-di
     expect(h.registered.get('sequence')).toBe(h.svc.handlers);
     h.svc.setKind('fragment-loop');
     h.svc.handlers.onPointerDown?.(evt(1));
-    expect(h.frame.createPreset).not.toBeNull();
+    expect(h.frame.activeCreatePreset).not.toBeNull();
     // 切到容器工具（C）时不会再有时序图事件——只能靠模式订阅清
     h.cursorMode$.next('cursor');
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
     h.cursorMode$.next('sequence');
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
     h.svc.handlers.onPointerMove?.(evt(2));
-    expect(h.frame.createPreset!()).toEqual({ title: 'loop', fill: 'none' });
+    expect(h.frame.activeCreatePreset!()).toEqual({ title: 'loop', fill: 'none' });
   });
 
   it('外部 FRAME 预设不被切种类 / 离开 sequence / dispose 误清；自身片段预设仍清', () => {
     const h = makeKindHarness();
     const external = (): Record<string, unknown> => ({ title: 'package', fill: 'none' });
-    h.frame.createPreset = external;
+    h.frame.claimCreatePreset(external);
     h.svc.setKind('lifeline');
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
     h.svc.initialize();
     h.cursorMode$.next('cursor');
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
     h.svc.dispose();
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
 
     const h2 = makeKindHarness();
     h2.svc.setKind('fragment-loop');
     h2.svc.handlers.onPointerDown?.(evt(1));
-    expect(h2.frame.createPreset).not.toBeNull();
+    expect(h2.frame.activeCreatePreset).not.toBeNull();
     h2.svc.setKind('lifeline');
     h2.svc.handlers.onPointerDown?.(evt(2));
-    expect(h2.frame.createPreset).toBeNull();
+    expect(h2.frame.activeCreatePreset).toBeNull();
   });
 
   it('种类表与三组选项表一一对应：每个种类恰在一组、每个选项都是合法种类', () => {

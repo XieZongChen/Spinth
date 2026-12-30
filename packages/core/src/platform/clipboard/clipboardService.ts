@@ -106,13 +106,13 @@ export class ClipboardService extends Disposable {
     }
   }
 
-  private readonly pasteImageSubject = this.ownSubject<Blob>();
+  private readonly _img = this.ownSubject<Blob>();
   /** 系统剪贴板检出图片 blob 时发出的只读流 */
-  readonly pasteImage$: Observable<Blob> = this.pasteImageSubject;
+  readonly pasteImage$: Observable<Blob> = this._img;
 
-  private readonly pastePlainTextSubject = this.ownSubject<string>();
+  private readonly _txt = this.ownSubject<string>();
   /** 非结构化纯文本粘贴时发出的只读流 */
-  readonly pastePlainText$: Observable<string> = this.pastePlainTextSubject;
+  readonly pastePlainText$: Observable<string> = this._txt;
 
   private handlePaste(e: ClipboardEvent): void {
     if (this.isEditInputPending()) return;
@@ -125,7 +125,7 @@ export class ClipboardService extends Disposable {
     );
     if (imgFile) {
       e.preventDefault();
-      this.pasteImageSubject.next(imgFile);
+      this._img.next(imgFile);
       return;
     }
     e.preventDefault();
@@ -142,7 +142,7 @@ export class ClipboardService extends Disposable {
       return;
     }
     // 非 JSON 快照的纯文本 → 经 pastePlainText$ 交给文本域建件
-    if (plain.trim()) this.pastePlainTextSubject.next(plain);
+    if (plain.trim()) this._txt.next(plain);
   }
 
   /** SDK 命令入口（右键菜单等 UI 调用；接鼠标落点） */

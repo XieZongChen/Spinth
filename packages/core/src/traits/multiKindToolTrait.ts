@@ -15,29 +15,28 @@ type FramePreset = () => Partial<FrameData>;
 /** 多图元工具对容器服务的窄结构化宿主契约（零 widgets/ 依赖） */
 export interface IMultiKindFrameHost {
   readonly handlers: IPointerHandlers;
-  createPreset: FramePreset | null;
+  readonly activeCreatePreset?: FramePreset | null;
+  claimCreatePreset(preset: FramePreset): { dispose(): void };
 }
 
 /** 多图元工具对连线服务的窄结构化宿主契约（零 widgets/ 依赖） */
 export interface IMultiKindLineHost {
   readonly drawHandlers: IPointerHandlers;
-  drawPolicyProbe: (() => ILineDrawPolicy | undefined) | null;
+  registerDrawPolicy(provider: () => ILineDrawPolicy | undefined): { dispose(): void };
   reattach?(hostId: string, geom: IHostGeom): void;
-  smartFlowResolver?: SmartFlowResolver | null;
+  registerSmartFlowResolver?(resolver: SmartFlowResolver): { dispose(): void };
 }
 
 /**
  * 多图元工具基类（BPMN/UML/Sequence）：kind 状态、handlers 六路转发、
- * FRAME preset 归属、line.drawPolicyProbe 的链式挂载/按引用还原。
+ * FRAME preset 归属声明与释放、连线绘制策略栈注册。
  * 事件到达与 setKind 都先 syncTarget——preset 与子工具 kind 同步是语义。
  */
 export abstract class MultiKindToolTrait<K extends string> extends Disposable {
   private kindState: K;
   readonly kind$: BehaviorSubject<K>;
   readonly handlers: IPointerHandlers;
-  private ownedFramePreset: FramePreset | null = null;
-  private prevProbe: (() => ILineDrawPolicy | undefined) | null = null;
-  private installedProbe: (() => ILineDrawPolicy | undefined) | null = null;
+  private framePresetClaim: { dispose(): void } | null = null;
 
   protected constructor(
     private readonly mode: CursorMode,
@@ -75,7 +74,7 @@ export abstract class MultiKindToolTrait<K extends string> extends Disposable {
   protected abstract isKind(value: string): value is K;
   protected abstract resolveTarget(kind: K): IPointerHandlers;
 
-  /** 子类声明该 kind 要挂的 FRAME 预设；null = 清掉自己写入的预设 */
+  /** 子类声明该 kind 要挂的 FRAME 预设；null = 清掉自己声明的预设 */
   protected resolvePreset(_kind: K): FramePreset | null {
     return null;
   }
@@ -87,27 +86,21 @@ export abstract class MultiKindToolTrait<K extends string> extends Disposable {
   protected syncTarget(): IPointerHandlers {
     const preset = this.resolvePreset(this.kindState);
     if (preset && this.frame) {
-      this.frame.createPreset = preset;
-      this.ownedFramePreset = preset;
+      this.framePresetClaim = this.frame.claimCreatePreset(preset);
     } else {
       this.clearOwnedFramePreset();
     }
     return this.resolveTarget(this.kindState);
   }
 
-  /** 安装 drawPolicyProbe：保存上一层，dispose 时仅按引用还原自己装的那层 */
-  protected attachDrawPolicyProbe(
-    make: (prev: (() => ILineDrawPolicy | undefined) | null) => () => ILineDrawPolicy | undefined,
-  ): void {
+  /** 向连线宿主注册当前模式激活时的 LIFO 绘制策略提供器，dispose 时自动精确注销 */
+  protected registerDrawPolicy(provider: () => ILineDrawPolicy | undefined): void {
     if (!this.line) return;
-    this.prevProbe = this.line.drawPolicyProbe ?? null;
-    this.installedProbe = make(this.prevProbe);
-    this.line.drawPolicyProbe = this.installedProbe;
-    this.addDisposable(() => {
-      if (this.line && this.line.drawPolicyProbe === this.installedProbe) {
-        this.line.drawPolicyProbe = this.prevProbe;
-      }
-    });
+    this.addDisposable(
+      this.line.registerDrawPolicy(() =>
+        this.viewport.cursorMode$.value === this.mode ? provider() : undefined,
+      ),
+    );
   }
 
   initialize(): void {
@@ -121,9 +114,7 @@ export abstract class MultiKindToolTrait<K extends string> extends Disposable {
   }
 
   private clearOwnedFramePreset(): void {
-    if (this.frame && this.ownedFramePreset && this.frame.createPreset === this.ownedFramePreset) {
-      this.frame.createPreset = null;
-    }
-    this.ownedFramePreset = null;
+    this.framePresetClaim?.dispose();
+    this.framePresetClaim = null;
   }
 }

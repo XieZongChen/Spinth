@@ -13,30 +13,30 @@ export interface IInteractionStateSources {
  * 未绑定或销毁后所有查询安全回退为 false。
  */
 export class InteractionStateService extends Disposable implements IInteractionStateReader {
-  private sources: IInteractionStateSources | null = null;
+  private _s: IInteractionStateSources | null = null;
 
   bind(sources: IInteractionStateSources): void {
-    this.sources = sources;
+    this._s = sources;
   }
 
   isDragging(): boolean {
-    return this.sources?.selector.isDragging ?? false;
+    return this._s?.selector.isDragging ?? false;
   }
 
   isResizing(): boolean {
-    return this.sources?.rectEditor.isResizing ?? false;
+    return this._s?.rectEditor.isResizing ?? false;
   }
 
   isRotating(): boolean {
-    return this.sources?.rectEditor.isRotating ?? false;
+    return this._s?.rectEditor.isRotating ?? false;
   }
 
   isEditing(): boolean {
-    return Boolean(this.sources?.editingService.editingWidgetId);
+    return Boolean(this._s?.editingService.editingWidgetId);
   }
 
   isEditInputPending(): boolean {
-    return this.sources?.editingService.richAttachPending ?? false;
+    return this._s?.editingService.richAttachPending ?? false;
   }
 
   isTransformBusy(): boolean {
@@ -53,6 +53,6 @@ export class InteractionStateService extends Disposable implements IInteractionS
 
   override dispose(): void {
     super.dispose();
-    this.sources = null;
+    this._s = null;
   }
 }

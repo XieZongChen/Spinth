@@ -137,7 +137,7 @@ function makeHarness(initial: Model[]) {
     viewport as never,
     vmEngine as never,
     { handlers: {}, enterLabelEdit } as never,
-    { drawHandlers: {}, drawPolicyProbe: () => undefined, reattach } as never,
+    { drawHandlers: {}, registerDrawPolicy: () => ({ dispose: () => {} }), reattach } as never,
     {
       engine: engine as never,
       history: { stopCapturing } as never,

@@ -51,18 +51,18 @@ export class SelectorService extends Disposable implements ISelectorService {
   readonly selected$ = new BehaviorSubject<string[]>([]);
   /** 拖拽中的每帧通知：RectEditor 等跟随框订阅它实时重定位 */
   readonly dragMove$ = new Subject<void>();
-  private readonly activatedSubject = this.ownSubject<ISelectorActivation>();
+  private readonly _act = this.ownSubject<ISelectorActivation>();
   /** 单击「已选中」元素的只读激活事件流（EditRouterService 订阅分派） */
-  readonly activated$: Observable<ISelectorActivation> = this.activatedSubject;
+  readonly activated$: Observable<ISelectorActivation> = this._act;
   private readonly dragCommittedSubject = this.ownSubject<IDragCommit>();
   /** 拖拽松手落库后、stopCapturing 前同步发出的提交流 */
   readonly dragCommitted$: Observable<IDragCommit> = this.dragCommittedSubject;
-  private readonly cloneDragCommittedSubject = this.ownSubject<IDragCommit>();
+  private readonly _cloneDrag = this.ownSubject<IDragCommit>();
   /** Alt+拖拽克隆松手同步发出的提交流 */
-  readonly cloneDragCommitted$: Observable<IDragCommit> = this.cloneDragCommittedSubject;
-  private readonly hintSubject = this.ownSubject<string>();
+  readonly cloneDragCommitted$: Observable<IDragCommit> = this._cloneDrag;
+  private readonly _hint = this.ownSubject<string>();
   /** 锁定拦截与跳过轻提示流 */
-  readonly hint$: Observable<string> = this.hintSubject;
+  readonly hint$: Observable<string> = this._hint;
   /** 按控件族登记的子元素级交互委托表 */
   private readonly familyDelegates = new Map<WidgetFamily, IFamilyInteractionDelegate>();
 
@@ -80,10 +80,6 @@ export class SelectorService extends Disposable implements ISelectorService {
       },
     };
   }
-
-  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap
-   *  服务。缺省关——测试/未组装零行为差） */
-  gridSnapOn: () => boolean = () => false;
 
   private dragState: DragState | null = null;
   /** 拖拽操作上下文（initialize 后构造；ops 无状态——状态归本类字段） */
@@ -122,15 +118,17 @@ export class SelectorService extends Disposable implements ISelectorService {
     /** 容器归属查询惰性获取（docs/04-widgets-and-diagrams/containers-and-frames.md，getGroups 同款解环）：
      *  null = 无容器语义（拖拽/删除不级联、落库不判父——既有单测桩零改动） */
     private getFrames: () => IFrameLookup | null = () => null,
-    deps?: { gestureArbiter?: IGestureArbiterReader },
+    deps?: { gestureArbiter?: IGestureArbiterReader; gridSnapOn?: () => boolean },
   ) {
     super();
     this.getGroups = getGroups;
     this.gestureArbiter = deps?.gestureArbiter ?? null;
+    this.gridSnapOn = deps?.gridSnapOn ?? (() => false);
   }
 
   private getGroups: () => GroupService | null;
   private readonly gestureArbiter: IGestureArbiterReader | null;
+  private readonly gridSnapOn: () => boolean;
 
   initialize(): void {
     this.selectorVm = new SelectorVm(this.viewport.optionLayer, () => this.viewport.vpScale$.value);
@@ -154,7 +152,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       gridSnapOn: () => this.gridSnapOn(),
       getRefLine: () => this.getRefLine(),
       clonePreview: this.clonePreview,
-      onCloneDragCommitted: (ids, dx, dy) => this.cloneDragCommittedSubject.next({ ids, dx, dy }),
+      onCloneDragCommitted: (ids, dx, dy) => this._cloneDrag.next({ ids, dx, dy }),
       onDragCommitted: (ids, dx, dy) => this.dragCommittedSubject.next({ ids, dx, dy }),
       // 容器归属（docs/04-widgets-and-diagrams/containers-and-frames.md）：commitDrag 事务内回写（I6）
       reconcileParents: (ids, rectOf) => this.getFrames()?.reconcileParents(ids, rectOf),
@@ -235,7 +233,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (selected.length === 0) return;
     const ids = filterUnlockedIds(this.engine, selected);
     if (ids.length === 0) {
-      this.hintSubject.next(LOCKED_HINT_CODE);
+      this._hint.next(LOCKED_HINT_CODE);
       return;
     }
     const skipped = selected.length - ids.length;
@@ -243,7 +241,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     const all = frames ? frames.expandForCascade(ids) : ids;
     this.engine.removeByIds(all);
     this.setSelected([]);
-    if (skipped > 0) this.hintSubject.next(lockedSkippedCode(skipped));
+    if (skipped > 0) this._hint.next(lockedSkippedCode(skipped));
   }
 
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */
@@ -341,7 +339,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       ) {
         this.lockedDrag.active = true;
         this.viewport.setHoverCursor?.('not-allowed');
-        this.hintSubject.next(LOCKED_HINT_CODE);
+        this._hint.next(LOCKED_HINT_CODE);
       }
       return;
     }
@@ -394,7 +392,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       if (result === 'click' && !e.shiftKey && !suppressClick && this.familyDragWasSelected) {
         const top = this.vmEngine.getVmByPoint(e.world)[0];
         if (top && this.selected$.value.includes(top.id))
-          this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
+          this._act.next({ id: top.id, type: top.type, world: e.world });
       }
       return;
     }
@@ -428,12 +426,12 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (this.selected$.value.length !== 1) return;
     const top = this.vmEngine.getVmByPoint(e.world)[0];
     if (top && this.selected$.value.includes(top.id)) {
-      this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
+      this._act.next({ id: top.id, type: top.type, world: e.world });
     }
   }
   /** 向轻提示流广播消息（命令层锁定跳过提示复用） */
   emitHint(message: string): void {
-    this.hintSubject.next(message);
+    this._hint.next(message);
   }
 
   private syncSelectionVm(): void {

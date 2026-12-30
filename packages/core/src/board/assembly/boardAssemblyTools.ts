@@ -19,8 +19,8 @@ import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 import { countDanglingLines } from '../../widgets/line/linePrune';
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../boardSdk';
-import type { ICoreServices } from './boardAssemblyCore';
-import type { IInteractionServices } from './boardAssemblyInteraction';
+import { ownService, type ICoreServices } from './boardAssemblyCore';
+import { bindToolOption, type IInteractionServices } from './boardAssemblyInteraction';
 
 /**
  * 装配阶段 10：工具与外围服务（docs/01-architecture/conventions.md 顺序契约步骤 10）。
@@ -54,22 +54,22 @@ export function assembleTools(
   const styleBrush = new BoardStyleBrush(engine, selector, viewport, history);
   sdk.styleBrush = styleBrush;
 
-  const penService = sdk.scope.own(new PenService(viewport, engine, history));
-  sdk.penService = penService;
-  sdk.scope.add(
-    penService.defaultColor$.subscribe((v) => sdk.syncToolOption('pen', 'color', v)),
-    penService.defaultStrokeWidth$.subscribe((v) => sdk.syncToolOption('pen', 'width', String(v))),
-  );
+  const penService = ownService(sdk, 'penService', new PenService(viewport, engine, history));
+  bindToolOption(sdk, penService.defaultColor$, 'pen', 'color');
+  bindToolOption(sdk, penService.defaultStrokeWidth$, 'pen', 'width');
   penService.initialize();
 
-  const eraserService = sdk.scope.own(new EraserService(viewport, engine, vmEngine, history));
-  sdk.eraserService = eraserService;
-  eraserService.initialize();
-  sdk.scope.add(
-    eraserService.radiusPx$.subscribe((v) => sdk.syncToolOption('eraser', 'size', String(v))),
+  const eraserService = ownService(
+    sdk,
+    'eraserService',
+    new EraserService(viewport, engine, vmEngine, history),
   );
+  eraserService.initialize();
+  bindToolOption(sdk, eraserService.radiusPx$, 'eraser', 'size');
 
-  const stickyService = sdk.scope.own(
+  const stickyService = ownService(
+    sdk,
+    'stickyService',
     new StickyService(
       viewport,
       engine,
@@ -79,21 +79,20 @@ export function assembleTools(
       editRouter,
     ),
   );
-  sdk.stickyService = stickyService;
   stickyService.initialize();
-  stickyService.bindGridSnap(gridSnapOn);
-  sdk.scope.add(
-    stickyService.defaultColor$.subscribe((v) => sdk.syncToolOption('sticky', 'color', v)),
-  );
+  bindToolOption(sdk, stickyService.defaultColor$, 'sticky', 'color');
 
   // 资产层：贴图入库、文档只存 spinth-asset:<hash>；AssetStoreService 已在阶段 1 前置创建
-  const imageService = sdk.scope.own(
+  const imageService = ownService(
+    sdk,
+    'imageService',
     new ImageService(viewport, engine, history, selector, assetStore, vmEngine),
   );
-  sdk.imageService = imageService;
   imageService.initialize();
 
-  const contextMenu = sdk.scope.own(
+  const contextMenu = ownService(
+    sdk,
+    'contextMenu',
     new ContextMenuService(
       viewport,
       selector,
@@ -113,29 +112,40 @@ export function assembleTools(
       () => styleBrush.hasStyleBrush,
     ),
   );
-  sdk.contextMenu = contextMenu;
   contextMenu.initialize();
 
   // 物理断网守卫（docs/01-architecture/collaboration-boundary.md）：blockOnOffline 仅协同模式开
-  const network = sdk.scope.own(new NetworkService({ blockOnOffline: !!config.wsUrl }));
-  sdk.network = network;
+  const network = ownService(
+    sdk,
+    'network',
+    new NetworkService({ blockOnOffline: !!config.wsUrl }),
+  );
   network.initialize();
 
-  const keyboard = sdk.scope.own(
+  // UI 模态浮层快捷键闸门（docs/05-ui-and-platform/typography-and-a11y.md）：右键菜单或宿主浮层任一开着，hotkeys 全静默
+  const isUiModalOpen = (): boolean =>
+    contextMenu.options$.value.show || (config.isUiModalOpen?.() ?? false);
+  const isEditBlocked = (): boolean => network.editBlocked$.value;
+  const isEditInputPending = (): boolean => interactionState.isEditInputPending();
+
+  const cmd = sdk.commands;
+  const keyboard = ownService(
+    sdk,
+    'keyboard',
     new KeyboardService(
       viewport,
       {
-        setCursorMode: (mode) => sdk.commands.setCursorMode(mode),
-        zoomIn: () => sdk.commands.zoomIn(),
-        zoomOut: () => sdk.commands.zoomOut(),
-        zoomTo100: () => sdk.commands.setPageScale(1, undefined, true),
-        zoomToFit: () => sdk.commands.zoomToFit(),
-        undo: () => sdk.commands.undo(),
-        redo: () => sdk.commands.redo(),
-        removeSelected: () => sdk.commands.removeSelected(),
-        selectAll: () => sdk.commands.selectAll(),
+        setCursorMode: (mode) => cmd.setCursorMode(mode),
+        zoomIn: () => cmd.zoomIn(),
+        zoomOut: () => cmd.zoomOut(),
+        zoomTo100: () => cmd.setPageScale(1, undefined, true),
+        zoomToFit: () => cmd.zoomToFit(),
+        undo: () => cmd.undo(),
+        redo: () => cmd.redo(),
+        removeSelected: () => cmd.removeSelected(),
+        selectAll: () => cmd.selectAll(),
         duplicateSelected: () => {
-          sdk.commands.duplicateSelected();
+          cmd.duplicateSelected();
         },
         toggleLock: () => sdk.toggleLockSelected(),
         copyStyle: () => sdk.copyStyleFromSelected(),
@@ -147,15 +157,15 @@ export function assembleTools(
             return;
           }
           selector.setSelected([]);
-          sdk.commands.setCursorMode('cursor');
+          cmd.setCursorMode('cursor');
         },
-        bringForward: () => sdk.commands.bringForward(),
-        sendBackward: () => sdk.commands.sendBackward(),
-        bringToFront: () => sdk.commands.bringToFront(),
-        sendToBack: () => sdk.commands.sendToBack(),
-        groupSelection: () => sdk.commands.groupSelection(),
-        ungroupSelection: () => sdk.commands.ungroupSelection(),
-        nudge: (dx, dy, shift) => sdk.commands.nudgeSelected(dx, dy, shift),
+        bringForward: () => cmd.bringForward(),
+        sendBackward: () => cmd.sendBackward(),
+        bringToFront: () => cmd.bringToFront(),
+        sendToBack: () => cmd.sendToBack(),
+        groupSelection: () => cmd.groupSelection(),
+        ungroupSelection: () => cmd.ungroupSelection(),
+        nudge: (dx, dy, shift) => cmd.nudgeSelected(dx, dy, shift),
         eraserSize: (delta) => eraserService.adjustRadius(delta),
         mindAddChild: () => sdk.treeService?.addChild() ?? false,
         mindAddSibling: () => sdk.treeService?.addSibling() ?? false,
@@ -169,23 +179,22 @@ export function assembleTools(
         mindNavigate: (key) => sdk.treeService?.navigate(key) ?? false,
         treeToggleCollapse: () => sdk.treeService?.toggleCollapseFocused(),
       },
-      () => editingService.richAttachPending,
+      { isBlocked: isEditBlocked, isUiModalOpen, isEditInputPending },
     ),
   );
-  sdk.keyboard = keyboard;
-  keyboard.isBlocked = () => network.editBlocked$.value;
-  // UI 模态浮层快捷键闸门（docs/05-ui-and-platform/typography-and-a11y.md）：右键菜单或宿主浮层任一开着，hotkeys 全静默
-  const isUiModalOpen = (): boolean =>
-    contextMenu.options$.value.show || (config.isUiModalOpen?.() ?? false);
-  keyboard.isUiModalOpen = isUiModalOpen;
-  viewport.isEditBlocked = () => network.editBlocked$.value;
-  // 空格临时抓手闸门（与键盘同源）：输入态/模态浮层/在途手势期不切视口平移
-  viewport.isUiModalOpen = isUiModalOpen;
-  viewport.isEditInputPending = () => editingService.richAttachPending;
-  viewport.isInteractionBusy = () => Boolean(selector.isDragging || rectEditor.isResizing);
+  sdk.scope.own(
+    viewport.bindInputGates({
+      isEditBlocked,
+      isUiModalOpen,
+      isEditInputPending,
+      isInteractionBusy: () => interactionState.isCanvasGestureBusy(),
+    }),
+  );
   keyboard.initialize();
 
-  const clipboard = sdk.scope.own(
+  const clipboard = ownService(
+    sdk,
+    'clipboard',
     new ClipboardService(
       engine,
       vmEngine,
@@ -198,7 +207,6 @@ export function assembleTools(
       () => editingService.richAttachPending,
     ),
   );
-  sdk.clipboard = clipboard;
   clipboard.initialize();
   sdk.scope.add(
     clipboard.pasteImage$.subscribe((blob) => void imageService.pasteImage(blob)),
@@ -206,8 +214,11 @@ export function assembleTools(
   );
 
   // Cmd+D 智能等距复写（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
-  const duplicate = sdk.scope.own(new DuplicateService(clipboard, selector, editingService));
-  sdk.duplicate = duplicate;
+  const duplicate = ownService(
+    sdk,
+    'duplicate',
+    new DuplicateService(clipboard, selector, editingService),
+  );
   duplicate.initialize();
   sdk.scope.add(
     selector.cloneDragCommitted$.subscribe(({ ids, dx, dy }) => {
@@ -216,10 +227,11 @@ export function assembleTools(
     }),
   );
 
-  const treeService = sdk.scope.own(
+  const treeService = ownService(
+    sdk,
+    'treeService',
     new TreeService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
-  sdk.treeService = treeService;
   treeService.initialize();
   // 树控件族子元素交互委托注册（docs/04-widgets-and-diagrams/tree-diagrams.md）
   sdk.scope.own(selector.registerFamilyDelegate('tree', treeService));
@@ -227,12 +239,14 @@ export function assembleTools(
   sdk.scope.add(treeService.focusChanged$.subscribe(() => selector.refreshSelectionFrame()));
 
   // 时序图工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：'sequence' 模式由 SequenceService 唯一注册
-  const lifeline = sdk.scope.own(
+  const lifeline = ownService(
+    sdk,
+    'lifeline',
     new LifelineService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
-  sdk.lifeline = lifeline;
-  lifeline.bindGridSnap(gridSnapOn);
-  const sequence = sdk.scope.own(
+  const sequence = ownService(
+    sdk,
+    'sequence',
     new SequenceService(viewport, vmEngine, lifeline, lineService, {
       engine,
       history,
@@ -242,12 +256,12 @@ export function assembleTools(
       interaction: interactionState,
     }),
   );
-  sdk.sequence = sequence;
   sequence.initialize();
+  const refreshLifeline = (): void => sequence.refreshLifelineOverlay();
   sdk.scope.add(
     sequence.hint$.subscribe(emitToolHint),
-    rectEditor.resizeMove$.subscribe(() => sequence.refreshLifelineOverlay()),
-    editingService.session$.subscribe(() => sequence.refreshLifelineOverlay()),
+    rectEditor.resizeMove$.subscribe(refreshLifeline),
+    editingService.session$.subscribe(refreshLifeline),
   );
   // 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子
   sdk.cascade = composeCascadeLookup(frame, sequence);
@@ -256,19 +270,21 @@ export function assembleTools(
     axisOf: (id) => sequence.axisOf(id),
     barsOf: (id) => sequence.barsOf(id),
   });
-  sdk.scope.add(sequence.kind$.subscribe((v) => sdk.syncToolOption('sequence', 'kind', v)));
+  bindToolOption(sdk, sequence.kind$, 'sequence', 'kind');
 
-  // UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：在 sequence 之后构造，包装其 drawPolicyProbe
-  const uml = sdk.scope.own(
+  // UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：在 sequence 之后构造
+  const uml = ownService(
+    sdk,
+    'uml',
     new UmlService(viewport, engine, history, selector, compartment, frame, lineService),
   );
-  sdk.uml = uml;
   uml.initialize();
-  uml.bindGridSnap(gridSnapOn);
-  sdk.scope.add(uml.kind$.subscribe((v) => sdk.syncToolOption('uml', 'kind', v)));
+  bindToolOption(sdk, uml.kind$, 'uml', 'kind');
 
-  // BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：在 UML 之后构造，包装其 drawPolicyProbe
-  const bpmn = sdk.scope.own(
+  // BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：在 UML 之后构造
+  const bpmn = ownService(
+    sdk,
+    'bpmn',
     new BpmnService(
       viewport,
       engine,
@@ -281,13 +297,10 @@ export function assembleTools(
       sdk.widgetsChanged$,
     ),
   );
-  sdk.bpmn = bpmn;
   bpmn.initialize();
-  bpmn.bindGridSnap(gridSnapOn);
-  sdk.scope.add(
-    bpmn.kind$.subscribe((v) => sdk.syncToolOption('bpmn', 'kind', v)),
-    bpmn.validation$.subscribe((v) => sdk.syncToolOption('bpmn', 'validation', v)),
-  );
+  for (const t of [stickyService, lifeline, uml, bpmn]) t.bindGridSnap(gridSnapOn);
+  bindToolOption(sdk, bpmn.kind$, 'bpmn', 'kind');
+  bindToolOption(sdk, bpmn.validation$, 'bpmn', 'validation');
 
   // awareness（docs/01-architecture/collaboration-boundary.md）：仅协同模式（wsProvider 存在）；本地模式零开销
   const wsProvider = engine.wsProvider;

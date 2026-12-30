@@ -49,7 +49,7 @@ export class RectEditorService extends Disposable {
 
   /** 缩放手势逐帧通知（连接点等覆盖层跟随） */
   readonly resizeMove$ = new Subject<void>();
-  gridSnapOn: () => boolean = () => false;
+  private readonly gridSnapOn: () => boolean;
   private readonly interaction: Pick<IInteractionStateReader, 'isEditing'> | null;
 
   /** θ=0 缩放的吸附/量化（数学层经它回调；组装在 resizeMath，依赖延迟取） */
@@ -62,9 +62,9 @@ export class RectEditorService extends Disposable {
   /** 缩放松手落库后、stopCapturing 前同步发出的提交流 */
   readonly resizeCommitted$: Observable<IResizeCommit> = this.resizeCommittedSubject;
 
-  private readonly rotatePreviewSubject = this.ownSubject<void>();
+  private readonly _rotPrev = this.ownSubject<void>();
   /** 旋转预览逐帧流（锚定线与快捷连接点实时跟随） */
-  readonly rotatePreview$: Observable<void> = this.rotatePreviewSubject;
+  readonly rotatePreview$: Observable<void> = this._rotPrev;
 
   private readonly rotateCommittedSubject = this.ownSubject<IRotateCommit>();
   /** 旋转松手落库事务内同步发出的提交流 */
@@ -77,10 +77,14 @@ export class RectEditorService extends Disposable {
     private engine: IDataEngineService,
     private history: IHistoryService,
     private refLine: RefLineService,
-    deps?: { interaction?: Pick<IInteractionStateReader, 'isEditing'> },
+    deps?: {
+      interaction?: Pick<IInteractionStateReader, 'isEditing'>;
+      gridSnapOn?: () => boolean;
+    },
   ) {
     super();
     this.interaction = deps?.interaction ?? null;
+    this.gridSnapOn = deps?.gridSnapOn ?? (() => false);
     this.rotate = new RectEditorRotate(this.rotateHost(), viewport, vmEngine, history);
   }
 
@@ -102,7 +106,7 @@ export class RectEditorService extends Disposable {
         });
       },
       reposition: () => this.reposition(),
-      emitRotatePreview: () => this.rotatePreviewSubject.next(),
+      emitRotatePreview: () => this._rotPrev.next(),
       showAngleBadge: (rect, theta) => this.vm.showAngle(rect, this.viewport.vpScale$.value, theta),
       hideAngleBadge: () => this.vm.hideAngle(),
     };

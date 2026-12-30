@@ -94,7 +94,7 @@ async function makeEnv(widgets: Doc[]) {
     selected$: new BehaviorSubject<string[]>([]),
   } as never);
   const reattach = vi.fn((id: string, geom: never) => follow.reattach(id, geom));
-  const line = { drawHandlers: {}, drawPolicyProbe: null, reattach };
+  const line = { drawHandlers: {}, registerDrawPolicy: () => ({ dispose: () => {} }), reattach };
   const seq = new SequenceService(
     {
       registerGlobalEventListener() {},

@@ -21,23 +21,23 @@ export class GestureArbiterService
   extends Disposable
   implements IGestureArbiterRegistrar, IGestureArbiterReader
 {
-  private entries: IGestureEntry[] = [];
-  private nextSeq = 0;
+  private _e: IGestureEntry[] = [];
+  private _n = 0;
 
   register(priority: number, handler: GestureDownHandler): IDisposable {
-    const entry: IGestureEntry = { priority, seq: this.nextSeq++, handler };
-    this.entries.push(entry);
-    this.entries.sort((a, b) => b.priority - a.priority || a.seq - b.seq);
+    const entry: IGestureEntry = { priority, seq: this._n++, handler };
+    this._e.push(entry);
+    this._e.sort((a, b) => b.priority - a.priority || a.seq - b.seq);
     return {
       dispose: () => {
-        const idx = this.entries.indexOf(entry);
-        if (idx !== -1) this.entries.splice(idx, 1);
+        const idx = this._e.indexOf(entry);
+        if (idx !== -1) this._e.splice(idx, 1);
       },
     };
   }
 
   handlePointerDown(world: IPoint): boolean {
-    for (const entry of this.entries) {
+    for (const entry of this._e) {
       if (entry.handler(world)) return true;
     }
     return false;
@@ -45,6 +45,6 @@ export class GestureArbiterService
 
   override dispose(): void {
     super.dispose();
-    this.entries = [];
+    this._e = [];
   }
 }

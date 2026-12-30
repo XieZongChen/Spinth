@@ -49,16 +49,43 @@ function makeHarness(seed: Record<string, Record<string, unknown>> = {}) {
     getAllVms: () => [...models.keys()].map((id) => ({ id, type: models.get(id)?.type ?? '' })),
   };
   const frameHandlers = { onPointerDown: vi.fn() };
+  let activePreset: (() => Record<string, unknown>) | null = null;
   const frame = {
     handlers: frameHandlers,
-    createPreset: null as (() => Record<string, unknown>) | null,
+    get activeCreatePreset() {
+      return activePreset;
+    },
+    claimCreatePreset(preset: () => Record<string, unknown>) {
+      activePreset = preset;
+      return {
+        dispose: () => {
+          if (activePreset === preset) activePreset = null;
+        },
+      };
+    },
   };
   const lineHandlers = { onPointerDown: vi.fn() };
   const prevProbe = vi.fn(() => ({ style: { lineType: 'STRAIGHT' } }));
-  const line: {
-    drawHandlers: { onPointerDown: ReturnType<typeof vi.fn> };
-    drawPolicyProbe: (() => unknown) | null;
-  } = { drawHandlers: lineHandlers, drawPolicyProbe: prevProbe };
+  const policies: Array<() => unknown> = [prevProbe];
+  const line = {
+    drawHandlers: lineHandlers,
+    registerDrawPolicy(provider: () => unknown) {
+      policies.push(provider);
+      return {
+        dispose: () => {
+          const i = policies.lastIndexOf(provider);
+          if (i !== -1) policies.splice(i, 1);
+        },
+      };
+    },
+    resolveDrawPolicy() {
+      for (let i = policies.length - 1; i >= 0; i--) {
+        const res = policies[i]!();
+        if (res !== undefined) return res;
+      }
+      return undefined;
+    },
+  };
   const viewport = {
     cursorMode$: new BehaviorSubject('bpmn'),
     vpScale$: new BehaviorSubject(1),
@@ -151,7 +178,7 @@ describe('BpmnService（docs/04-widgets-and-diagrams/bpmn.md）', () => {
       h.svc.setKind(kind);
       h.svc.handlers.onPointerDown?.(evt());
       expect(h.frameHandlers.onPointerDown).toHaveBeenCalled();
-      expect(h.frame.createPreset).toBe(
+      expect(h.frame.activeCreatePreset).toBe(
         kind === 'pool' ? BPMN_POOL_PRESET : BPMN_POOL_LANES_PRESET,
       );
     }
@@ -160,36 +187,36 @@ describe('BpmnService（docs/04-widgets-and-diagrams/bpmn.md）', () => {
       h.svc.setKind(kind);
       h.svc.handlers.onPointerDown?.(evt());
       expect(h.lineHandlers.onPointerDown).toHaveBeenCalled();
-      expect(h.line.drawPolicyProbe?.()).toBe(BPMN_DRAW_POLICIES[kind] as never);
+      expect(h.line.resolveDrawPolicy()).toBe(BPMN_DRAW_POLICIES[kind] as never);
     }
   });
 
   it('池预设按引用归属：外部预设不误杀，自己的切换/离开/dispose 清掉', () => {
     const h = makeHarness();
     const external = vi.fn(() => ({ title: 'seq-fragment' }));
-    h.frame.createPreset = external as never;
+    h.frame.claimCreatePreset(external as never);
     h.svc.setKind('task');
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
     h.svc.setKind('pool');
-    expect(h.frame.createPreset).toBe(BPMN_POOL_PRESET);
+    expect(h.frame.activeCreatePreset).toBe(BPMN_POOL_PRESET);
     h.svc.setKind('start-event');
-    expect(h.frame.createPreset).toBeNull();
-    h.frame.createPreset = external as never;
+    expect(h.frame.activeCreatePreset).toBeNull();
+    h.frame.claimCreatePreset(external as never);
     h.svc.setKind('pool-lanes');
-    expect(h.frame.createPreset).toBe(BPMN_POOL_LANES_PRESET);
+    expect(h.frame.activeCreatePreset).toBe(BPMN_POOL_LANES_PRESET);
     h.svc.dispose();
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
   });
 
-  it('drawPolicyProbe 链：bpmn 流返回策略，非 bpmn 模式转发 prev，dispose 摘链', () => {
+  it('drawPolicy 栈：bpmn 流返回策略，非 bpmn 模式回落上一层，dispose 精确出栈', () => {
     const h = makeHarness();
-    const wrapped = h.line.drawPolicyProbe!;
     h.svc.setKind('msg-flow');
-    expect(wrapped()).toBe(BPMN_DRAW_POLICIES['msg-flow']);
+    expect(h.line.resolveDrawPolicy()).toBe(BPMN_DRAW_POLICIES['msg-flow']);
     h.viewport.cursorMode$.next('cursor');
-    expect(wrapped()).toStrictEqual(h.prevProbe());
+    expect(h.line.resolveDrawPolicy()).toStrictEqual(h.prevProbe());
     h.svc.dispose();
-    expect(h.line.drawPolicyProbe).toBe(h.prevProbe);
+    h.viewport.cursorMode$.next('bpmn');
+    expect(h.line.resolveDrawPolicy()).toStrictEqual(h.prevProbe());
   });
 
   it('runValidation / focus / clear 与 widgetsChanged / 离开模式', () => {

@@ -107,9 +107,6 @@ export interface ISelectorService {
     family: WidgetFamily,
     delegate: IFamilyInteractionDelegate,
   ): { dispose(): void };
-  /** 网格吸附开关读取（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap 服务，
-   *  缺省关——拖拽量化路径的 ISelectorDragContext.gridSnapOn 数据源） */
-  gridSnapOn: () => boolean;
   setSelected(ids: string[], options?: { silent?: boolean }): void;
   removeSelected(): void;
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */

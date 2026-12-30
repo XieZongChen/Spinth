@@ -50,20 +50,11 @@ export class BpmnService extends MultiKindToolTrait<BpmnKind> {
   ) {
     super('bpmn', BPMN_DEFAULT_KIND, viewport, frame, line);
     this.createTool = new BpmnCreateService(viewport, engine, history, selector, symbolService);
-    this.attachDrawPolicyProbe((prev) => () => {
-      if (this.viewport.cursorMode$.value !== 'bpmn' || !isBpmnFlowKind(this.currentKind)) {
-        return prev?.();
-      }
-      return BPMN_DRAW_POLICIES[this.currentKind];
-    });
-    if (line) {
-      const prevResolver = line.smartFlowResolver ?? null;
-      line.smartFlowResolver = resolveSmartBpmnFlowPatch;
-      this.addDisposable(() => {
-        if (line.smartFlowResolver === resolveSmartBpmnFlowPatch) {
-          line.smartFlowResolver = prevResolver;
-        }
-      });
+    this.registerDrawPolicy(() =>
+      isBpmnFlowKind(this.currentKind) ? BPMN_DRAW_POLICIES[this.currentKind] : undefined,
+    );
+    if (line?.registerSmartFlowResolver) {
+      this.addDisposable(line.registerSmartFlowResolver(resolveSmartBpmnFlowPatch));
     }
     this.syncTarget();
   }

@@ -45,6 +45,24 @@ import { nearestLineEndpoint } from './route/lineHitTest';
 // 线型/线宽选项表单源在 lineOptions；re-export 保持消费路径（§3.3 先例）
 export { LINE_TYPE_OPTIONS, LINE_WIDTH_STEPS, LINE_WIDTH_OPTIONS } from './lineOptions';
 
+function pushStack<T>(list: T[], item: T): { dispose(): void } {
+  list.push(item);
+  return {
+    dispose: () => {
+      const i = list.lastIndexOf(item);
+      if (i >= 0) list.splice(i, 1);
+    },
+  };
+}
+
+function findTop<T, R>(list: readonly T[], pick: (item: T) => R, empty: R): R {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const r = pick(list[i]!);
+    if (r !== empty) return r;
+  }
+  return empty;
+}
+
 export class LineService extends Disposable {
   /** 工具默认线型（会话级，docs/04-widgets-and-diagrams/widget-system.md——新线默认 ELBOWED 是 拍板）：
    *  双创建链（本服务拉线 + quick-add 连接点建线）共享 */
@@ -101,16 +119,29 @@ export class LineService extends Disposable {
     IInteractionStateReader,
     'isEditing' | 'isTransformBusy'
   > | null;
-  private readonly hintSubject = this.ownSubject<string>();
+  private readonly _hint = this.ownSubject<string>();
   /** 受限工具误操作轻提示流 */
-  readonly hint$: Observable<string> = this.hintSubject;
-  /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
-  gridSnapOn: () => boolean = () => false;
-  /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；时序图工具按图元种类注入——
-   *  SequenceService 转发 drawHandlers 时设值。缺省 / 返回 undefined = 既有连线路径） */
-  drawPolicyProbe: (() => ILineDrawPolicy | undefined) | null = null;
-  /** 域工具注册的智能流型解析回调（如 BpmnService 注入同池顺序流 / 跨池消息流纠偏） */
-  smartFlowResolver: import('../../types').SmartFlowResolver | null = null;
+  readonly hint$: Observable<string> = this._hint;
+  private readonly _snap: () => boolean;
+  private readonly _policies: Array<() => ILineDrawPolicy | undefined> = [];
+  private readonly _flows: Array<import('../../types').SmartFlowResolver> = [];
+
+  /** LIFO 栈式注册拉线策略提供器，返回可释放句柄 */
+  registerDrawPolicy(provider: () => ILineDrawPolicy | undefined): { dispose(): void } {
+    return pushStack(this._policies, provider);
+  }
+
+  /** 自栈顶向下解析当前生效的拉线策略 */
+  resolveDrawPolicy(): ILineDrawPolicy | undefined {
+    return findTop(this._policies, (p) => p(), undefined);
+  }
+
+  /** LIFO 栈式注册智能流型解析器，返回可释放句柄 */
+  registerSmartFlowResolver(resolver: import('../../types').SmartFlowResolver): {
+    dispose(): void;
+  } {
+    return pushStack(this._flows, resolver);
+  }
 
   /** line 模式的指针处理器（只读属性而非 initialize() 内联字面量）：多图元工具的
    *  转发者要拿到同一个对象按当前图元种类分发（docs/04-widgets-and-diagrams/sequence-diagram.md——一个
@@ -144,6 +175,7 @@ export class LineService extends Disposable {
     deps?: {
       gestureArbiter?: IGestureArbiterRegistrar;
       interaction?: Pick<IInteractionStateReader, 'isEditing' | 'isTransformBusy'>;
+      gridSnapOn?: () => boolean;
       quickAdd?: {
         defaultShapeType: () => ShapeType;
         parentOf: (srcId: string) => string | null;
@@ -153,6 +185,7 @@ export class LineService extends Disposable {
   ) {
     super();
     this.interaction = deps?.interaction ?? null;
+    this._snap = deps?.gridSnapOn ?? (() => false);
     this.quickAddDeps = deps?.quickAdd;
     if (deps?.gestureArbiter) {
       this.addDisposable(
@@ -220,11 +253,11 @@ export class LineService extends Disposable {
       quickAddParentOf: (srcId) => this.quickAddDeps?.parentOf(srcId) ?? null,
       adoptQuickAddChild: (parentId, childId, rect) =>
         this.quickAddDeps?.adopt(parentId, childId, rect),
-      gridSnapOn: () => this.gridSnapOn(),
-      getDrawPolicy: () => this.drawPolicyProbe?.(),
+      gridSnapOn: () => this._snap(),
+      getDrawPolicy: () => this.resolveDrawPolicy(),
       onSettled: () => this.anchorFollow?.reattachAll(),
-      onToolHint: (msg) => this.hintSubject.next(msg),
-      resolveSmartFlow: (req) => this.smartFlowResolver?.(req) ?? null,
+      onToolHint: (msg) => this._hint.next(msg),
+      resolveSmartFlow: (req) => findTop(this._flows, (f) => f(req), null),
     });
     // 协作者只构造、不登记（lineCollaborators）；登记序 = 释放序（Disposable 正向
     // 遍历）。overlay.initialize 放在全部构造之后——宿主回调均惰性读取协作者

@@ -4,7 +4,12 @@ import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { markRender } from '../../common/render';
 import { rectsEqual, type IPoint, type IRect } from '../../common/geometry';
-import type { CursorMode, IPointerHandlers, IViewportService } from '../../types';
+import type {
+  CursorMode,
+  IPointerHandlers,
+  IViewportInputGates,
+  IViewportService,
+} from '../../types';
 import { BoardApplication } from './boardApplication';
 import { ViewportPanInput } from './viewportPanInput';
 import { ViewportPointerInput } from './viewportPointerInput';
@@ -62,14 +67,17 @@ export class ViewportService extends Disposable implements IViewportService {
   /** 中键拖拽 / 空格临时抓手（不修改 cursorMode$） */
   private panInput!: ViewportPanInput;
 
-  /** 物理断网判定（组合根注入 NetworkService.editBlocked$；默认直读 navigator） */
-  isEditBlocked: () => boolean = () =>
-    typeof navigator !== 'undefined' ? !navigator.onLine : false;
-  /** 空格临时抓手阻断探针（模态浮层/加载窗口；组合根注入） */
-  isUiModalOpen: () => boolean = () => false;
-  isEditInputPending: () => boolean = () => false;
-  /** 在途手势探针（元素拖拽/框选/缩放手势期不切临时抓手） */
-  isInteractionBusy: () => boolean = () => false;
+  /** 输入闸门（断网阻断 / 模态浮层 / 编辑加载窗口 / 在途手势；经 bindInputGates 托管） */
+  private _gates: IViewportInputGates = {};
+
+  bindInputGates(gates: IViewportInputGates): { dispose(): void } {
+    this._gates = gates;
+    return {
+      dispose: () => {
+        if (this._gates === gates) this._gates = {};
+      },
+    };
+  }
 
   readonly cursorMode$ = new BehaviorSubject<CursorMode>('cursor');
   readonly vpScale$ = new BehaviorSubject(1);
@@ -132,7 +140,8 @@ export class ViewportService extends Disposable implements IViewportService {
       cursorMode$: this.cursorMode$,
       editable$: this.editable$,
       curPos$: this.curPos$,
-      isEditBlocked: () => this.isEditBlocked(),
+      isEditBlocked: () =>
+        this._gates.isEditBlocked?.() ?? (typeof navigator !== 'undefined' && !navigator.onLine),
     });
     this.zoom = new ViewportZoom({
       viewport: this.viewport,
@@ -153,10 +162,12 @@ export class ViewportService extends Disposable implements IViewportService {
       canvas: app.canvas,
       cursorMode$: this.cursorMode$,
       isSpacePanBlocked: () =>
-        this.isUiModalOpen() ||
-        this.isEditInputPending() ||
-        this.isInteractionBusy() ||
-        (this.pointerInput?.isPointerActive ?? false),
+        Boolean(
+          this._gates.isUiModalOpen?.() ||
+          this._gates.isEditInputPending?.() ||
+          this._gates.isInteractionBusy?.() ||
+          this.pointerInput?.isPointerActive,
+        ),
       refreshDragPlugin: () => this.refreshDragPlugin(),
       setRoutingPaused: (paused) => this.pointerInput.setRoutingPaused(paused),
       panBy: (dx, dy) => this.panBy(dx, dy),

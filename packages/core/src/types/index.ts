@@ -18,6 +18,7 @@ export type {
   IImageTexturePort,
   IPointerHandlers,
   IPointerEventInfo,
+  IViewportInputGates,
   IViewportService,
   IEdgeAutoScrollService,
   IDataEngineService,

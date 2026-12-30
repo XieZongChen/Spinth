@@ -131,6 +131,16 @@ export interface IViewportService {
   setView(centerX: number, centerY: number, scale: number): void;
   /** 小地图漫游：立即把视口中心移到世界坐标（只读允许，与抓手平移同语义） */
   panToWorld(x: number, y: number): void;
+  /** 绑定输入闸门（断网阻断 / 模态浮层 / 编辑加载窗口 / 在途手势）；返回可释放句柄 */
+  bindInputGates(gates: IViewportInputGates): { dispose(): void };
+}
+
+/** 视口输入闸门集合（组合根经 bindInputGates 托管，dispose 时自动恢复默认） */
+export interface IViewportInputGates {
+  readonly isEditBlocked?: () => boolean;
+  readonly isUiModalOpen?: () => boolean;
+  readonly isEditInputPending?: () => boolean;
+  readonly isInteractionBusy?: () => boolean;
 }
 
 /** VM 工厂契约（类型化控件工厂，取代运行时 token 解析） */

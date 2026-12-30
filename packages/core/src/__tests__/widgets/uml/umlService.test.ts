@@ -23,11 +23,41 @@ function makeHarness() {
   const frameHandlers = { onPointerDown: vi.fn() };
   const lineHandlers = { onPointerDown: vi.fn() };
   const prevProbe = vi.fn(() => ({ style: { lineType: 'STRAIGHT' } }));
-  const line = { drawHandlers: lineHandlers, drawPolicyProbe: prevProbe };
-  const frame: {
-    handlers: { onPointerDown: ReturnType<typeof vi.fn> };
-    createPreset: (() => Record<string, unknown>) | null;
-  } = { handlers: frameHandlers, createPreset: null };
+  const policies: Array<() => unknown> = [prevProbe];
+  const line = {
+    drawHandlers: lineHandlers,
+    registerDrawPolicy(provider: () => unknown) {
+      policies.push(provider);
+      return {
+        dispose: () => {
+          const i = policies.lastIndexOf(provider);
+          if (i !== -1) policies.splice(i, 1);
+        },
+      };
+    },
+    resolveDrawPolicy() {
+      for (let i = policies.length - 1; i >= 0; i--) {
+        const res = policies[i]!();
+        if (res !== undefined) return res;
+      }
+      return undefined;
+    },
+  };
+  let activePreset: (() => Record<string, unknown>) | null = null;
+  const frame = {
+    handlers: frameHandlers,
+    get activeCreatePreset() {
+      return activePreset;
+    },
+    claimCreatePreset(preset: () => Record<string, unknown>) {
+      activePreset = preset;
+      return {
+        dispose: () => {
+          if (activePreset === preset) activePreset = null;
+        },
+      };
+    },
+  };
   const createCompartment = vi.fn(() => 'new-cpt');
   const compartment = { createCompartment };
   const viewport = {
@@ -84,11 +114,11 @@ describe('UmlService（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () 
     h.svc.setKind('package');
     h.svc.handlers.onPointerDown?.(evt());
     expect(h.frameHandlers.onPointerDown).toHaveBeenCalled();
-    expect(h.frame.createPreset).not.toBeNull();
-    expect(h.frame.createPreset?.()).toEqual(UML_PACKAGE_PRESET());
+    expect(h.frame.activeCreatePreset).not.toBeNull();
+    expect(h.frame.activeCreatePreset?.()).toEqual(UML_PACKAGE_PRESET());
 
     h.svc.setKind('class');
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
     h.svc.handlers.onPointerDown?.(evt());
     h.svc.handlers.onPointerUp?.(evt());
     expect(h.createCompartment).toHaveBeenLastCalledWith(expect.any(Object), {
@@ -120,12 +150,12 @@ describe('UmlService（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () 
     h.svc.setKind('inherit');
     h.svc.handlers.onPointerDown?.(evt());
     expect(h.lineHandlers.onPointerDown).toHaveBeenCalled();
-    expect(h.line.drawPolicyProbe()).toMatchObject({
+    expect(h.line.resolveDrawPolicy()).toMatchObject({
       presetOnly: true,
       style: { endArrow: 'hollow-triangle', dashed: false },
     });
     h.viewport.cursorMode$.next('line');
-    expect(h.line.drawPolicyProbe()).toEqual({ style: { lineType: 'STRAIGHT' } });
+    expect(h.line.resolveDrawPolicy()).toEqual({ style: { lineType: 'STRAIGHT' } });
   });
 
   it('命令通道：setDefaultToolOption(uml, kind) → UmlService.setKind', () => {
@@ -140,21 +170,21 @@ describe('UmlService（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () 
     h.svc.setKind('package');
     h.svc.initialize();
     h.viewport.cursorMode$.next('cursor');
-    expect(h.frame.createPreset).toBeNull();
+    expect(h.frame.activeCreatePreset).toBeNull();
     h.svc.dispose();
-    expect(h.line.drawPolicyProbe).toBe(h.prevProbe);
+    expect(h.line.resolveDrawPolicy()).toEqual({ style: { lineType: 'STRAIGHT' } });
   });
 
   it('外部 FRAME 预设不被切种类 / 离开模式 / dispose 误清', () => {
     const h = makeHarness();
     const external = (): Record<string, unknown> => ({ title: 'alt', fill: 'none' });
-    h.frame.createPreset = external;
+    h.frame.claimCreatePreset(external);
     h.svc.setKind('class');
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
     h.svc.initialize();
     h.viewport.cursorMode$.next('sequence');
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
     h.svc.dispose();
-    expect(h.frame.createPreset).toBe(external);
+    expect(h.frame.activeCreatePreset).toBe(external);
   });
 });

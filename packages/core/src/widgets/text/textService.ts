@@ -111,9 +111,9 @@ export class TextService extends Disposable {
     this.viewport.setCursorMode('cursor');
   }
 
-  private readonly hintSubject = this.ownSubject<string>();
+  private readonly _hint = this.ownSubject<string>();
   /** 锁定拦截轻提示流（组合根订阅转发至工具提示通道） */
-  readonly hint$: Observable<string> = this.hintSubject;
+  readonly hint$: Observable<string> = this._hint;
 
   /** 外部触发进入编辑：所有实现 IInlineEditableTrait 的控件共用统一编辑会话 */
   enterEdit(id: string): void {
@@ -121,7 +121,7 @@ export class TextService extends Disposable {
     const model = this.engine.getModelById(id);
     if (!vm || !model || !isInlineEditable(vm)) return;
     if (isWidgetLocked(this.engine, id)) {
-      this.hintSubject.next(LOCKED_HINT_CODE);
+      this._hint.next(LOCKED_HINT_CODE);
       return;
     }
     this.beginSession(id);

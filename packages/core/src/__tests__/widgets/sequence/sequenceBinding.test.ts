@@ -81,7 +81,11 @@ async function makeEnv(widgets: Doc[]) {
     new SpatialIndex(),
   );
   vmEngine.initialize();
-  const line = { drawHandlers: {}, drawPolicyProbe: null, reattach: vi.fn() };
+  const line = {
+    drawHandlers: {},
+    registerDrawPolicy: () => ({ dispose: () => {} }),
+    reattach: vi.fn(),
+  };
   const seq = new SequenceService(
     {
       registerGlobalEventListener() {},

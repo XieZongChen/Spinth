@@ -5,6 +5,7 @@ import {
   type IDeferredSequenceLookup,
 } from './widgetRuntime';
 import { ViewportService } from '../../platform/viewport/viewportService';
+import type { IDisposable } from '../../base/disposable';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { VmEngineService } from '../../platform/vmEngine/vmEngineService';
 import { TextRenderService } from '../../platform/textEngine/textRenderService';
@@ -27,6 +28,15 @@ export interface ICoreServices {
   readonly sequenceLookup: IDeferredSequenceLookup;
 }
 
+/** 登记服务所有权并写入 BoardSDK 对应槽位（避免漏托管或重复赋值） */
+export function ownService<
+  K extends keyof BoardSDK,
+  T extends NonNullable<BoardSDK[K]> & IDisposable,
+>(sdk: BoardSDK, key: K, svc: T): T {
+  sdk[key] = sdk.scope.own(svc) as BoardSDK[K];
+  return svc;
+}
+
 /**
  * 装配阶段 1：同步构造（docs/01-architecture/conventions.md 顺序契约步骤 1）。
  * vmEngine 必须先于 engine.initialize 订阅，否则 IndexedDB/ws 恢复的数据事件
@@ -36,14 +46,16 @@ export interface ICoreServices {
  */
 export function assembleCore(sdk: BoardSDK): ICoreServices {
   // viewport 先于 engine 登记：LIFO 释放时 engine 先销毁，viewport（renderer）最后销毁
-  const viewport = sdk.scope.own(new ViewportService());
-  const engine = sdk.scope.own(new DataEngineService(createModelFactory()));
+  const viewport = ownService(sdk, 'viewport', new ViewportService());
+  const engine = ownService(sdk, 'engine', new DataEngineService(createModelFactory()));
   // 资产层先于 engine.initialize 创建（初始化恢复的 IMAGE VM 经 IWidgetVmContext 构造注入
   // 纹理缓存，其 source 端口读的是 assetStore）
-  const assetStore = sdk.scope.own(new AssetStoreService());
+  const assetStore = ownService(sdk, 'assetStore', new AssetStoreService());
   // 纹理缓存先于 engine.initialize 创建（恢复期创建的 IMAGE VM 构造期直注同一缓存——
   // 同图多实例共享一份纹理/一份 URL 计数；LIFO 下晚于 vmEngine、早于 assetStore.close 释放）
-  const imageTextures = sdk.scope.own(
+  const imageTextures = ownService(
+    sdk,
+    'imageTextures',
     new ImageTextureService(
       {
         open: async (src) => {
@@ -61,7 +73,7 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
   );
   // 纹理服务先于 engine.initialize 创建（renderer 此刻尚不存在，snapshot 降级 Text 模式，
   // viewport.initialize 后 attach 重评）
-  const textRender = sdk.scope.own(new TextRenderService(viewport));
+  const textRender = ownService(sdk, 'textRender', new TextRenderService(viewport));
   const sequenceLookup = createDeferredSequenceLookup();
   const vmFactory = createVmFactory({
     textRender,
@@ -70,15 +82,12 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
     sequence: sequenceLookup,
   });
 
-  const spatial = sdk.scope.own(new SpatialIndex());
-  const vmEngine = sdk.scope.own(new VmEngineService(engine, vmFactory, viewport, spatial));
-  sdk.engine = engine;
-  sdk.viewport = viewport;
-  sdk.assetStore = assetStore;
-  sdk.imageTextures = imageTextures;
-  sdk.textRender = textRender;
-  sdk.spatial = spatial;
-  sdk.vmEngine = vmEngine;
+  const spatial = ownService(sdk, 'spatial', new SpatialIndex());
+  const vmEngine = ownService(
+    sdk,
+    'vmEngine',
+    new VmEngineService(engine, vmFactory, viewport, spatial),
+  );
 
   vmEngine.initialize();
   // 控件数据变化横切订阅（widgetsChanged$ 广播 + 节点几何变化 → 连线 reattach）。

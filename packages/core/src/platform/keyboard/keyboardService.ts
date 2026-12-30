@@ -34,19 +34,22 @@ const TOOL_MODES: ReadonlySet<CursorMode> = new Set<CursorMode>([
   'bpmn',
 ]);
 
+/** 快捷键服务输入闸门（断网阻断 / 模态浮层 / 编辑加载窗口） */
+export interface IKeyboardGates {
+  readonly isBlocked?: () => boolean;
+  readonly isUiModalOpen?: () => boolean;
+  readonly isEditInputPending?: () => boolean;
+}
+
 /**
  * 快捷键服务（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：声明式注册表 + hotkeys-js 绑定 + filter 全局闸门。
  * 闸门矩阵：输入态不触发；只读模式仅 allowInReadonly。
  */
 export class KeyboardService extends Disposable {
   private defs: IShortcutDef[] = DEFAULT_SHORTCUTS;
-
-  /** 物理断网判定（组合根注入 NetworkService.editBlocked$——两态语义单源，docs/01-architecture/collaboration-boundary.md） */
-  isBlocked: () => boolean = () => (typeof navigator !== 'undefined' ? !navigator.onLine : false);
-
-  /** UI 模态浮层判定（组合根注入「右键菜单开合 ∥ 宿主浮层谓词」，docs/05-ui-and-platform/typography-and-a11y.md
-   *  §5.5/§13.5-1）：任一开着快捷键全静默（D3）——浮层期 hotkeys 不命中画布命令 */
-  isUiModalOpen: () => boolean = () => false;
+  private readonly isBlocked: () => boolean;
+  private readonly isUiModalOpen: () => boolean;
+  private readonly isEditInputPending: () => boolean;
 
   /** capture 相输入态快照：富文本编辑器的 Esc 处理器在冒泡中途 detach 编辑器
    *  （setEditable(false)+blur），event.target 的 isContentEditable 到 document
@@ -62,10 +65,13 @@ export class KeyboardService extends Disposable {
   constructor(
     private viewport: IViewportService,
     private handlers: IShortcutHandlers,
-    /** 加载窗口查询（组合根注入 editingService.richAttachPending；缺省 false） */
-    private readonly isEditInputPending: () => boolean = () => false,
+    gates?: IKeyboardGates,
   ) {
     super();
+    this.isBlocked =
+      gates?.isBlocked ?? (() => typeof navigator !== 'undefined' && !navigator.onLine);
+    this.isUiModalOpen = gates?.isUiModalOpen ?? (() => false);
+    this.isEditInputPending = gates?.isEditInputPending ?? (() => false);
   }
 
   initialize(): void {

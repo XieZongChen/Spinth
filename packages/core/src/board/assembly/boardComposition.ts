@@ -1,6 +1,6 @@
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../boardSdk';
-import { assembleCore, type ICoreServices } from './boardAssemblyCore';
+import { assembleCore, ownService, type ICoreServices } from './boardAssemblyCore';
 import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';
 import { createDocFromSnapshot } from '../../platform/dataEngine/dbProvider';
@@ -46,7 +46,9 @@ export async function composeBoard(
   core.textRender.attachRenderer(core.viewport.renderer!);
 
   // 8.5 视口恢复 / 首次非空画布居中（先于 culling.initialize：首帧直接按最终视口裁剪）
-  sdk.viewportPersist = sdk.scope.own(
+  ownService(
+    sdk,
+    'viewportPersist',
     attachViewportPersistence({
       docId: config.docId,
       viewport: core.viewport,
@@ -94,7 +96,9 @@ function assembleProject(
   config: IBoardConfig,
 ): StorageStatusService {
   const { engine, assetStore } = core;
-  sdk.projectFile = sdk.scope.own(
+  ownService(
+    sdk,
+    'projectFile',
     new ProjectFileService({
       getDoc: () => {
         if (engine.docState$.value !== 'synced') return null;
@@ -111,30 +115,26 @@ function assembleProject(
       },
     }),
   );
-  const storageStatus = sdk.scope.own(new StorageStatusService(createBrowserStorageManager()));
-  sdk.storageStatus = storageStatus;
-  return storageStatus;
+  return ownService(sdk, 'storageStatus', new StorageStatusService(createBrowserStorageManager()));
 }
 
 /** 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 docs/02-data-and-storage/assets.md） */
 function scheduleMaintenance(sdk: BoardSDK, core: ICoreServices, config: IBoardConfig): void {
-  if (config.assetMaintenance !== false && config.editable !== false) {
-    const runMaintenance = (): void => {
-      if (sdk.disposed) return;
-      if (config.editable === false || config.assetMaintenance === false) return;
-      void runAssetMaintenance(sdk, core.engine, config.docId).catch((err) => {
-        console.error('[spinth:asset] 启动维护链失败', err);
-      });
-    };
-    const ric = (
-      globalThis as unknown as {
-        requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
-      }
-    ).requestIdleCallback;
-    if (typeof ric === 'function') {
-      ric(runMaintenance, { timeout: ASSET_MAINTENANCE_DELAY_MS });
-    } else {
-      setTimeout(runMaintenance, ASSET_MAINTENANCE_DELAY_MS);
+  if (config.assetMaintenance === false || config.editable === false) return;
+  const runMaintenance = (): void => {
+    if (sdk.disposed) return;
+    void runAssetMaintenance(sdk, core.engine, config.docId).catch((err) => {
+      console.error('[spinth:asset] 启动维护链失败', err);
+    });
+  };
+  const ric = (
+    globalThis as unknown as {
+      requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
     }
+  ).requestIdleCallback;
+  if (typeof ric === 'function') {
+    ric(runMaintenance, { timeout: ASSET_MAINTENANCE_DELAY_MS });
+  } else {
+    setTimeout(runMaintenance, ASSET_MAINTENANCE_DELAY_MS);
   }
 }
