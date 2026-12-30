@@ -1,6 +1,6 @@
 import { Disposable } from '../../base/disposable';
 import { getResizeAxis, getResizeConstraint } from '../../traits/resizeShapedTrait';
-import { Subject } from 'rxjs';
+import { Subject, type Observable } from 'rxjs';
 import { markRender } from '../../common/render';
 import { armWindowPointerGesture } from '../../common/windowPointerGesture';
 import type { IRect } from '../../common/geometry';
@@ -8,6 +8,8 @@ import type {
   IDataEngineService,
   IHistoryService,
   IInteractionStateReader,
+  IResizeCommit,
+  IRotateCommit,
   ISelectorService,
   IViewportService,
   IVmEngineService,
@@ -56,14 +58,17 @@ export class RectEditorService extends Disposable {
     () => this.gridSnapOn(),
   );
 
-  /** 缩放松手落库后、stopCapturing 前的锚定线重路由钩子（与落库同撤销项） */
-  onResizeCommitted: ((vmId: string, next: IRect, start: IRect) => void) | null = null;
+  private readonly resizeCommittedSubject = this.ownSubject<IResizeCommit>();
+  /** 缩放松手落库后、stopCapturing 前同步发出的提交流 */
+  readonly resizeCommitted$: Observable<IResizeCommit> = this.resizeCommittedSubject;
 
-  /** 旋转预览逐帧钩子（锚定线实时跟随） */
-  onRotatePreview: (() => void) | null = null;
+  private readonly rotatePreviewSubject = this.ownSubject<void>();
+  /** 旋转预览逐帧流（锚定线与快捷连接点实时跟随） */
+  readonly rotatePreview$: Observable<void> = this.rotatePreviewSubject;
 
-  /** 旋转松手落库后、stopCapturing 前的锚定线重路由钩子 */
-  onRotateCommitted: ((vmId: string, theta: number) => void) | null = null;
+  private readonly rotateCommittedSubject = this.ownSubject<IRotateCommit>();
+  /** 旋转松手落库事务内同步发出的提交流 */
+  readonly rotateCommitted$: Observable<IRotateCommit> = this.rotateCommittedSubject;
 
   constructor(
     private viewport: IViewportService,
@@ -93,11 +98,11 @@ export class RectEditorService extends Disposable {
       commitRotate: (vmId, vm, theta) => {
         this.engine.transact(() => {
           vm.commitRotate(theta);
-          this.onRotateCommitted?.(vmId, theta);
+          this.rotateCommittedSubject.next({ id: vmId, theta });
         });
       },
       reposition: () => this.reposition(),
-      emitRotatePreview: () => this.onRotatePreview?.(),
+      emitRotatePreview: () => this.rotatePreviewSubject.next(),
       showAngleBadge: (rect, theta) => this.vm.showAngle(rect, this.viewport.vpScale$.value, theta),
       hideAngleBadge: () => this.vm.hideAngle(),
     };
@@ -113,7 +118,7 @@ export class RectEditorService extends Disposable {
       history: this.history,
       vm: this.vm,
       resizeMove$: this.resizeMove$,
-      onResizeCommitted: (id, next, start) => this.onResizeCommitted?.(id, next, start),
+      onResizeCommitted: (id, next, start) => this.resizeCommittedSubject.next({ id, next, start }),
     });
     this.vm.onHandleDown = (dir, wx, wy, pointerId) => this.startResize(dir, wx, wy, pointerId);
     this.vm.onRotateDown = (wx, wy, pointerId) => {
@@ -350,7 +355,7 @@ export class RectEditorService extends Disposable {
       // 锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）：必须夹在 commitResize（事务已闭、
       // 观察者相 state 已刷新）与 stopCapturing（并入同一撤销项）之间——留给
       // onStateChanged$ 微任务相会裂成第二个 undo 项（拖拽同款）
-      this.onResizeCommitted?.(vmId, lastNext, start);
+      this.resizeCommittedSubject.next({ id: vmId, next: lastNext, start });
     }
     this.resize = null;
     this.history.stopCapturing();

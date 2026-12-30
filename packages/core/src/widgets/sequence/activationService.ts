@@ -1,3 +1,4 @@
+import type { Observable } from 'rxjs';
 import type {
   CursorMode,
   IDataEngineService,
@@ -45,8 +46,9 @@ export class ActivationService extends DragCreateTrait {
   };
   /** 本次手势按下的轴宿主（门禁通过才有值） */
   private host: { id: string; axis: IAxisAnchor } | null = null;
-  /** 受限工具误操作提示（组合根经 syncToolOption 内部通道接入） */
-  onToolHint: ((message: string) => void) | null = null;
+  private readonly hintSubject = this.ownSubject<string>();
+  /** 受限工具误操作轻提示流 */
+  readonly hint$: Observable<string> = this.hintSubject;
 
   constructor(
     viewport: IViewportService,
@@ -74,7 +76,7 @@ export class ActivationService extends DragCreateTrait {
     const vm = hit ? this.vmEngine.getVmById(hit.id) : null;
     const axis = isAxisHost(vm) ? vm.getAxisAnchor() : null;
     if (!hit || !axis || e.world.y < axis.top || e.world.y > axis.bottom) {
-      this.onToolHint?.('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
+      this.hintSubject.next('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
       return;
     }
     this.host = { id: hit.id, axis };

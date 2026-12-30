@@ -238,18 +238,19 @@ describe('undo 裂项守卫：onDragCommitted 夹在 transact 与 stopCapturing 
       fn();
     });
     h.stopCapturing.mockImplementation(() => order.push('stopCapturing'));
-    h.selector.onDragCommitted = vi.fn((ids: string[], dx: number, dy: number) => {
+    const hook = vi.fn((ids: string[], dx: number, dy: number) => {
       order.push(`hook:${ids.join(',')}:${dx},${dy}`);
     });
+    h.selector.dragCommitted$.subscribe(({ ids, dx, dy }) => hook(ids, dx, dy));
     h.gesture(125, 125, [[60, 0]], [60, 0]);
-    expect(h.selector.onDragCommitted).toHaveBeenCalledWith(['w1'], 63, 0);
+    expect(hook).toHaveBeenCalledWith(['w1'], 63, 0);
     expect(order).toEqual(['transact', 'hook:w1:63,0', 'stopCapturing']);
   });
 
   it('未构成拖拽（低于阻尼阈值）：钩子与 stopCapturing 均不触发', () => {
     const h = createHarness();
     const hook = vi.fn();
-    h.selector.onDragCommitted = hook;
+    h.selector.dragCommitted$.subscribe(({ ids, dx, dy }) => hook(ids, dx, dy));
     h.gesture(125, 125, [[3, 2]], [7, 5]);
     expect(hook).not.toHaveBeenCalled();
     expect(h.stopCapturing).not.toHaveBeenCalled();
@@ -665,7 +666,7 @@ describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/seque
       { stopCapturing } as never,
       () => ({ snapForDrag, hideMatches: vi.fn() }) as unknown as RefLineService,
     );
-    selector.onDragCommitted = onDragCommitted as never;
+    selector.dragCommitted$.subscribe(({ ids, dx, dy }) => onDragCommitted(ids, dx, dy));
     selector.initialize();
     const evt = (x: number, y: number): unknown => ({
       world: { x, y, clone: () => ({ x, y }) },

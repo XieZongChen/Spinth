@@ -505,14 +505,26 @@ describe('松手重路由与复写重置（拖拽 / 缩放 / 旋转）', () => {
     });
 
     // 1. 零位移：仍通知 duplicate，但不触发 reattach / refreshLine
-    h.ia.selector.onDragCommitted?.(['shape-1'], 0, 0);
+    (
+      h.ia.selector as unknown as {
+        dragCommittedSubject: Subject<{ ids: string[]; dx: number; dy: number }>;
+      }
+    ).dragCommittedSubject.next({ ids: ['shape-1'], dx: 0, dy: 0 });
     expect(dupDrag).toHaveBeenCalledWith(['shape-1'], 0, 0);
     expect(reattach).not.toHaveBeenCalled();
     expect(refreshLine).not.toHaveBeenCalled();
 
     // 2. 非零位移：轴消息 LINE 走 refreshLine、普通 LINE 跳过、普通件 reattach 自身、带 anchorFollowHosts 展开宿主
     dupDrag.mockClear();
-    h.ia.selector.onDragCommitted?.(['shape-1', 'line-axis', 'line-plain', 'act-1'], 12, 8);
+    (
+      h.ia.selector as unknown as {
+        dragCommittedSubject: Subject<{ ids: string[]; dx: number; dy: number }>;
+      }
+    ).dragCommittedSubject.next({
+      ids: ['shape-1', 'line-axis', 'line-plain', 'act-1'],
+      dx: 12,
+      dy: 8,
+    });
     expect(dupDrag).toHaveBeenCalledWith(['shape-1', 'line-axis', 'line-plain', 'act-1'], 12, 8);
     expect(refreshLine).toHaveBeenCalledTimes(1);
     expect(refreshLine).toHaveBeenCalledWith('line-axis');
@@ -566,7 +578,11 @@ describe('松手重路由与复写重置（拖拽 / 缩放 / 旋转）', () => {
 
     const start: IRect = { x: 100, y: 0, width: 80, height: 100 };
     const next: IRect = { x: 100, y: 0, width: 80, height: 200 };
-    h.ia.rectEditor.onResizeCommitted?.('lifeline-host', next, start);
+    (
+      h.ia.rectEditor as unknown as {
+        resizeCommittedSubject: Subject<{ id: string; next: IRect; start: IRect }>;
+      }
+    ).resizeCommittedSubject.next({ id: 'lifeline-host', next, start });
 
     expect(dupReset).toHaveBeenCalledTimes(1);
     // 轴高从 100 拉到 200，原 y=50（port=0.5）在新轴上应重写为 port=0.25，且早于 reattach 写入
@@ -593,7 +609,11 @@ describe('松手重路由与复写重置（拖拽 / 缩放 / 旋转）', () => {
       rotation: 0.1,
     });
 
-    h.ia.rectEditor.onRotateCommitted?.('rot-shape', 1.25);
+    (
+      h.ia.rectEditor as unknown as {
+        rotateCommittedSubject: Subject<{ id: string; theta: number }>;
+      }
+    ).rotateCommittedSubject.next({ id: 'rot-shape', theta: 1.25 });
 
     expect(dupReset).toHaveBeenCalledTimes(1);
     expect(reattach).toHaveBeenCalledTimes(1);

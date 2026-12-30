@@ -1,3 +1,4 @@
+import type { Observable } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { unionRects, type IRect } from '../../common/geometry';
 import type {
@@ -105,8 +106,13 @@ export class ClipboardService extends Disposable {
     }
   }
 
-  /** 系统剪贴板检出图片 blob 时的回调（组合根接 ImageService.pasteImage） */
-  onPasteImage: ((blob: Blob) => void) | null = null;
+  private readonly pasteImageSubject = this.ownSubject<Blob>();
+  /** 系统剪贴板检出图片 blob 时发出的只读流 */
+  readonly pasteImage$: Observable<Blob> = this.pasteImageSubject;
+
+  private readonly pastePlainTextSubject = this.ownSubject<string>();
+  /** 非结构化纯文本粘贴时发出的只读流 */
+  readonly pastePlainText$: Observable<string> = this.pastePlainTextSubject;
 
   private handlePaste(e: ClipboardEvent): void {
     if (this.isEditInputPending()) return;
@@ -119,7 +125,7 @@ export class ClipboardService extends Disposable {
     );
     if (imgFile) {
       e.preventDefault();
-      this.onPasteImage?.(imgFile);
+      this.pasteImageSubject.next(imgFile);
       return;
     }
     e.preventDefault();
@@ -135,14 +141,9 @@ export class ClipboardService extends Disposable {
       this.pasteSnapshots(snapshots, this.pasteTarget());
       return;
     }
-    // 非 JSON 快照的纯文本 → 建 TEXT（docs/03-render-and-interaction/clipboard-and-shortcuts.md 留白销账）。
-    // 逻辑在 textService（TEXT 域知识；platform 层不得反向 import widgets），
-    // 经回调注入——onPasteImage 同款先例
-    if (plain.trim()) this.onPastePlainText?.(plain);
+    // 非 JSON 快照的纯文本 → 经 pastePlainText$ 交给文本域建件
+    if (plain.trim()) this.pastePlainTextSubject.next(plain);
   }
-
-  /** 纯文本粘贴建 TEXT 的回调（组合根接 textService.pasteText） */
-  onPastePlainText: ((text: string) => void) | null = null;
 
   /** SDK 命令入口（右键菜单等 UI 调用；接鼠标落点） */
   pasteAt(target: { x: number; y: number }): void {

@@ -49,6 +49,7 @@ export interface IInteractionServices {
   readonly textService: TextService;
   readonly editRouter: EditRouterService;
   readonly lineService: LineService;
+  readonly emitToolHint: (message: string) => void;
 }
 
 /** 手势预览汇聚接线（导出供单测直测三路来源；不进包入口/公开面） */
@@ -60,20 +61,21 @@ export function wireGestureMoveStreams({
 }: {
   outputs: Pick<BoardOutputs, 'notifyGestureMove'>;
   selector: Pick<SelectorService, 'dragMove$'>;
-  rectEditor: Pick<RectEditorService, 'resizeMove$' | 'isRotating' | 'onRotatePreview'>;
+  rectEditor: Pick<RectEditorService, 'resizeMove$' | 'isRotating' | 'rotatePreview$'>;
   lineService: Pick<LineService, 'previewFollow' | 'followQuickDots'> | null;
 }): () => void {
   // 拖拽继续走原 selector.dragMove$；缩放松手/旋转只汇入 outputs，不回灌 selector（RectEditor 订阅它用于自身跟随）
   const dragSub = selector.dragMove$.subscribe(() => outputs.notifyGestureMove());
   const resizeSub = rectEditor.resizeMove$.subscribe(() => outputs.notifyGestureMove());
-  rectEditor.onRotatePreview = () => {
+  const rotatePreviewSub = rectEditor.rotatePreview$.subscribe(() => {
     lineService?.previewFollow();
     lineService?.followQuickDots();
     if (rectEditor.isRotating) outputs.notifyGestureMove();
-  };
+  });
   return () => {
     dragSub.unsubscribe();
     resizeSub.unsubscribe();
+    rotatePreviewSub.unsubscribe();
   };
 }
 
@@ -227,7 +229,6 @@ export function assembleInteraction(
     new EditRouterService(viewport, engine, vmEngine, selector, rectEditor, editingService),
   );
   sdk.editRouter = editRouter;
-  sdk.scope.add(editRouter.hint$.subscribe(emitToolHint));
 
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
   const frame = sdk.scope.own(
@@ -278,17 +279,24 @@ export function assembleInteraction(
     symbolService.defaultSymbol$.subscribe((v) => sdk.syncToolOption('symbol', 'kind', v)),
   );
 
-  selector.onLockedHint = emitToolHint;
-  textService.onLockedHint = emitToolHint;
-
   const lineService = sdk.scope.own(
     new LineService(viewport, engine, vmEngine, selector, history, editingService, {
       gestureArbiter,
       interaction: interactionState,
+      quickAdd: {
+        defaultShapeType: () => shapeService.defaultShapeType,
+        parentOf: (id) => frame.liveFrameOf(id),
+        adopt: (parentId, childId, rect) => frame.adoptQuickAddChild(parentId, childId, rect),
+      },
     }),
   );
   sdk.lineService = lineService;
-  lineService.onToolHint = emitToolHint;
+  sdk.scope.add(
+    editRouter.hint$.subscribe(emitToolHint),
+    selector.hint$.subscribe(emitToolHint),
+    textService.hint$.subscribe(emitToolHint),
+    lineService.hint$.subscribe(emitToolHint),
+  );
   // 网格吸附探针接线（docs/04-widgets-and-diagrams/flowchart.md：落库量化共用同一开关）
   const gridSnapOn = () => gridSnap.enabled;
   selector.gridSnapOn = gridSnapOn;
@@ -304,12 +312,6 @@ export function assembleInteraction(
       sdk.syncToolOption('line', 'width', String(v)),
     ),
   );
-  lineService.quickAddShapeTypeProbe = () => shapeService.defaultShapeType;
-  // 容器内 quick-add（docs/04-widgets-and-diagrams/containers-and-frames.md）：新件继承父容器归属，
-  // 超出内容区时同捕获窗撑大父容器
-  lineService.quickAddParentProbe = (id) => frame.liveFrameOf(id);
-  lineService.quickAddAdoptProbe = (parentId, childId, rect) =>
-    frame.adoptQuickAddChild(parentId, childId, rect);
 
   // 缩放 / 编辑态变化同步刷新泳道浮层可见性
   sdk.scope.add(
@@ -318,43 +320,47 @@ export function assembleInteraction(
   );
 
   // 拖拽松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）
-  selector.onDragCommitted = (ids, dx, dy) => {
-    // 智能等距记忆必须在零位移早退之前判定（拖回原位的非副本拖拽也要重置）
-    sdk.duplicate?.onDragCommitted(ids, dx, dy);
-    if (dx === 0 && dy === 0) return;
-    for (const id of ids) {
-      const vm = vmEngine.getVmById(id);
-      if (!vm) continue;
-      if (isConnector(vm)) {
-        if (isAxisMessage(vm)) lineService.refreshLine(id);
-        continue;
+  sdk.scope.add(
+    selector.dragCommitted$.subscribe(({ ids, dx, dy }) => {
+      // 智能等距记忆必须在零位移早退之前判定（拖回原位的非副本拖拽也要重置）
+      sdk.duplicate?.onDragCommitted(ids, dx, dy);
+      if (dx === 0 && dy === 0) return;
+      for (const id of ids) {
+        const vm = vmEngine.getVmById(id);
+        if (!vm) continue;
+        if (isConnector(vm)) {
+          if (isAxisMessage(vm)) lineService.refreshLine(id);
+          continue;
+        }
+        for (const host of resolveAnchorFollowHosts(vm)) {
+          const hostVm = host === id ? vm : vmEngine.getVmById(host);
+          if (hostVm) lineService.reattach(host, hostVm.getHostGeom());
+        }
       }
-      for (const host of resolveAnchorFollowHosts(vm)) {
-        const hostVm = host === id ? vm : vmEngine.getVmById(host);
-        if (hostVm) lineService.reattach(host, hostVm.getHostGeom());
-      }
-    }
-  };
+    }),
+  );
 
   // 缩放松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）
-  rectEditor.onResizeCommitted = (id, next, start) => {
-    sdk.duplicate?.reset();
-    const vm = vmEngine.getVmById(id);
-    const rotation = vm?.getRotation() ?? 0;
-    // 加长保高度（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主缩放后先重写锚定端端口，再重路由
-    rewirePortsAfterResize(
-      id,
-      { rect: start, rotation },
-      { rect: next, rotation },
-      { engine, vmEngine },
-    );
-    lineService.reattach(id, { rect: next, rotation });
-    for (const host of delegatedAnchorHostsOf(vm)) {
-      if (host === id) continue;
-      const hostVm = vmEngine.getVmById(host);
-      if (hostVm) lineService.reattach(host, hostVm.getHostGeom());
-    }
-  };
+  sdk.scope.add(
+    rectEditor.resizeCommitted$.subscribe(({ id, next, start }) => {
+      sdk.duplicate?.reset();
+      const vm = vmEngine.getVmById(id);
+      const rotation = vm?.getRotation() ?? 0;
+      // 加长保高度（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主缩放后先重写锚定端端口，再重路由
+      rewirePortsAfterResize(
+        id,
+        { rect: start, rotation },
+        { rect: next, rotation },
+        { engine, vmEngine },
+      );
+      lineService.reattach(id, { rect: next, rotation });
+      for (const host of delegatedAnchorHostsOf(vm)) {
+        if (host === id) continue;
+        const hostVm = vmEngine.getVmById(host);
+        if (hostVm) lineService.reattach(host, hostVm.getHostGeom());
+      }
+    }),
+  );
 
   // 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：拖拽中锚定线实时跟随；松手急切重路由
   sdk.scope.add(
@@ -364,14 +370,14 @@ export function assembleInteraction(
       rectEditor,
       lineService,
     }),
+    rectEditor.rotateCommitted$.subscribe(({ id, theta }) => {
+      sdk.duplicate?.reset();
+      const vm = vmEngine.getVmById(id);
+      if (!vm) return;
+      // θ 用手势参数而非 vm.getRotation()——state 投影是微任务合批，transact 内同步读是旧值
+      lineService.reattach(id, { rect: vm.getLocalRect(), rotation: theta });
+    }),
   );
-  rectEditor.onRotateCommitted = (id, theta) => {
-    sdk.duplicate?.reset();
-    const vm = vmEngine.getVmById(id);
-    if (!vm) return;
-    // θ 用手势参数而非 vm.getRotation()——state 投影是微任务合批，transact 内同步读是旧值
-    lineService.reattach(id, { rect: vm.getLocalRect(), rotation: theta });
-  };
   lineService.initialize();
 
   // 缩放手势期间四向连接点跟随与锚定线实时跟随
@@ -403,5 +409,6 @@ export function assembleInteraction(
     textService,
     editRouter,
     lineService,
+    emitToolHint,
   };
 }

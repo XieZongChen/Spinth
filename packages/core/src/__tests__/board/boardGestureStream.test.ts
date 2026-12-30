@@ -22,6 +22,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
   it('选择器拖拽/缩放/旋转预览均触发 dragMove$，且不回灌 selector.dragMove$', () => {
     const selectorDrag = new Subject<void>();
     const resizeMove = new Subject<void>();
+    const rotatePreview = new Subject<void>();
     let rotating = false;
     const notifyGestureMove = vi.fn();
     const previewFollow = vi.fn();
@@ -31,10 +32,10 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     };
     const rectEditor = {
       resizeMove$: resizeMove,
+      rotatePreview$: rotatePreview.asObservable(),
       get isRotating() {
         return rotating;
       },
-      onRotatePreview: null as (() => void) | null,
     };
     const dispose = wireGestureMoveStreams({
       outputs: { notifyGestureMove },
@@ -42,7 +43,6 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
       rectEditor,
       lineService: { previewFollow, followQuickDots },
     } as never);
-    expect(rectEditor.onRotatePreview).not.toBeNull();
 
     const selectorObserved = vi.fn();
     const observed = selectorDrag.subscribe(selectorObserved);
@@ -58,7 +58,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
 
     notifyGestureMove.mockClear();
     rotating = true;
-    rectEditor.onRotatePreview?.();
+    rotatePreview.next();
     expect(previewFollow).toHaveBeenCalledTimes(1);
     expect(followQuickDots).toHaveBeenCalledTimes(1);
     expect(notifyGestureMove).toHaveBeenCalledTimes(1);
@@ -66,7 +66,7 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
 
     notifyGestureMove.mockClear();
     rotating = false;
-    rectEditor.onRotatePreview?.();
+    rotatePreview.next();
     expect(previewFollow).toHaveBeenCalledTimes(2);
     expect(followQuickDots).toHaveBeenCalledTimes(2);
     expect(notifyGestureMove).not.toHaveBeenCalled();
@@ -75,7 +75,9 @@ describe('手势预览汇聚到 outputs.dragMove$', () => {
     notifyGestureMove.mockClear();
     selectorDrag.next();
     resizeMove.next();
+    rotatePreview.next();
     expect(notifyGestureMove).not.toHaveBeenCalled();
+    expect(previewFollow).toHaveBeenCalledTimes(2);
     observed.unsubscribe();
   });
 });

@@ -80,7 +80,7 @@ function makeHarness(vms: IVm[]) {
   );
   selector.initialize();
   const cloneHook = vi.fn();
-  selector.onCloneDragCommitted = cloneHook;
+  selector.cloneDragCommitted$.subscribe(({ ids, dx, dy }) => cloneHook(ids, dx, dy));
   const evt = (x: number, y: number, altKey = false): unknown => ({
     world: { x, y, clone: () => ({ x, y }) },
     screen: { x, y },

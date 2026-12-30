@@ -6,6 +6,7 @@ import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
+  IDragCommit,
   IEdgeAutoScrollService,
   IFamilyInteractionDelegate,
   IFrameLookup,
@@ -50,9 +51,18 @@ export class SelectorService extends Disposable implements ISelectorService {
   readonly selected$ = new BehaviorSubject<string[]>([]);
   /** 拖拽中的每帧通知：RectEditor 等跟随框订阅它实时重定位 */
   readonly dragMove$ = new Subject<void>();
-  private readonly activatedSubject = new Subject<ISelectorActivation>();
+  private readonly activatedSubject = this.ownSubject<ISelectorActivation>();
   /** 单击「已选中」元素的只读激活事件流（EditRouterService 订阅分派） */
-  readonly activated$: Observable<ISelectorActivation> = this.activatedSubject.asObservable();
+  readonly activated$: Observable<ISelectorActivation> = this.activatedSubject;
+  private readonly dragCommittedSubject = this.ownSubject<IDragCommit>();
+  /** 拖拽松手落库后、stopCapturing 前同步发出的提交流 */
+  readonly dragCommitted$: Observable<IDragCommit> = this.dragCommittedSubject;
+  private readonly cloneDragCommittedSubject = this.ownSubject<IDragCommit>();
+  /** Alt+拖拽克隆松手同步发出的提交流 */
+  readonly cloneDragCommitted$: Observable<IDragCommit> = this.cloneDragCommittedSubject;
+  private readonly hintSubject = this.ownSubject<string>();
+  /** 锁定拦截与跳过轻提示流 */
+  readonly hint$: Observable<string> = this.hintSubject;
   /** 按控件族登记的子元素级交互委托表 */
   private readonly familyDelegates = new Map<WidgetFamily, IFamilyInteractionDelegate>();
 
@@ -144,8 +154,8 @@ export class SelectorService extends Disposable implements ISelectorService {
       gridSnapOn: () => this.gridSnapOn(),
       getRefLine: () => this.getRefLine(),
       clonePreview: this.clonePreview,
-      onCloneDragCommitted: (ids, dx, dy) => this.onCloneDragCommitted?.(ids, dx, dy),
-      onDragCommitted: (ids, dx, dy) => this.onDragCommitted?.(ids, dx, dy),
+      onCloneDragCommitted: (ids, dx, dy) => this.cloneDragCommittedSubject.next({ ids, dx, dy }),
+      onDragCommitted: (ids, dx, dy) => this.dragCommittedSubject.next({ ids, dx, dy }),
       // 容器归属（docs/04-widgets-and-diagrams/containers-and-frames.md）：commitDrag 事务内回写（I6）
       reconcileParents: (ids, rectOf) => this.getFrames()?.reconcileParents(ids, rectOf),
     };
@@ -225,7 +235,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (selected.length === 0) return;
     const ids = filterUnlockedIds(this.engine, selected);
     if (ids.length === 0) {
-      this.onLockedHint?.(LOCKED_HINT_CODE);
+      this.hintSubject.next(LOCKED_HINT_CODE);
       return;
     }
     const skipped = selected.length - ids.length;
@@ -233,7 +243,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     const all = frames ? frames.expandForCascade(ids) : ids;
     this.engine.removeByIds(all);
     this.setSelected([]);
-    if (skipped > 0) this.onLockedHint?.(lockedSkippedCode(skipped));
+    if (skipped > 0) this.hintSubject.next(lockedSkippedCode(skipped));
   }
 
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */
@@ -331,7 +341,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       ) {
         this.lockedDrag.active = true;
         this.viewport.setHoverCursor?.('not-allowed');
-        this.onLockedHint?.(LOCKED_HINT_CODE);
+        this.hintSubject.next(LOCKED_HINT_CODE);
       }
       return;
     }
@@ -421,12 +431,11 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
     }
   }
-  /** 锁定拦截轻提示（组合根注入 _hint 通道，docs/03-render-and-interaction/selection-and-transform.md） */
-  onLockedHint: ((message: string) => void) | null = null;
-  /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/03-render-and-interaction/selection-and-transform.md） */
-  onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
-  /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset；selector 不直接写库） */
-  onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
+  /** 向轻提示流广播消息（命令层锁定跳过提示复用） */
+  emitHint(message: string): void {
+    this.hintSubject.next(message);
+  }
+
   private syncSelectionVm(): void {
     // 同步逻辑拆至 syncSelectionFrame（审查 400 行拆分，语义逐字搬移）
     syncSelectionFrame({

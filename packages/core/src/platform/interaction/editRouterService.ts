@@ -1,4 +1,4 @@
-import { Subject, type Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 import { Disposable, type IDisposable } from '../../base/disposable';
 import type { IPoint } from '../../common/geometry';
 import type {
@@ -21,9 +21,9 @@ import { isWidgetLocked, LOCKED_HINT_CODE } from '../selector/lockOps';
  */
 export class EditRouterService extends Disposable implements IEditRouterRegistrar {
   private readonly handlers = new Map<string, Partial<Record<EditTrigger, EditHandler>>>();
-  private readonly hintSubject = new Subject<string>();
+  private readonly hintSubject = this.ownSubject<string>();
   /** 锁定拦截轻提示流（组合根订阅并转发至工具提示通道） */
-  readonly hint$: Observable<string> = this.hintSubject.asObservable();
+  readonly hint$: Observable<string> = this.hintSubject;
 
   constructor(
     private readonly viewport: IViewportService,
@@ -126,6 +126,5 @@ export class EditRouterService extends Disposable implements IEditRouterRegistra
   override dispose(): void {
     super.dispose();
     this.handlers.clear();
-    this.hintSubject.complete();
   }
 }

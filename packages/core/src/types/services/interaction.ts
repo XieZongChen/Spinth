@@ -10,6 +10,26 @@ export interface ISelectorActivation {
   readonly world?: IPoint;
 }
 
+/** 拖拽/克隆拖拽松手提交载荷（同步发于模型落库后、stopCapturing 前） */
+export interface IDragCommit {
+  readonly ids: string[];
+  readonly dx: number;
+  readonly dy: number;
+}
+
+/** 缩放松手提交载荷（同步发于 commitResize 后、stopCapturing 前） */
+export interface IResizeCommit {
+  readonly id: string;
+  readonly next: IRect;
+  readonly start: IRect;
+}
+
+/** 旋转松手提交载荷（同步发于 engine.transact 事务内） */
+export interface IRotateCommit {
+  readonly id: string;
+  readonly theta: number;
+}
+
 /** 统一编辑入口触发源：画布双击 / 键盘 Enter / 选中态再单击激活 */
 export type EditTrigger = 'dblclick' | 'enter' | 'activate';
 
@@ -96,17 +116,16 @@ export interface ISelectorService {
   updateSelectionFrame(rect: IRect): void;
   /** 脑图焦点变化驱动的选区框重画（焦点框 = 节点选中视觉，组合根接 focusChanged$） */
   refreshSelectionFrame(): void;
-  /** 锁定拦截轻提示回调（由组合根注入 _hint 通道） */
-  onLockedHint?: ((message: string) => void) | null;
+  /** 锁定拦截与跳过提示流（组合根订阅转发至工具提示通道） */
+  readonly hint$: Observable<string>;
+  /** 发射轻提示（供命令层在锁定过滤跳过部分选中件时复用同一提示通道） */
+  emitHint?(message: string): void;
   /** 单击「已选中」元素的只读激活事件流（编辑路由订阅此流分派） */
   readonly activated$: Observable<ISelectorActivation>;
-  /** 拖拽松手落库后、stopCapturing **前**的钩子（组合根接锚定线急切重路由——
-   *  并入同一撤销项，docs/03-render-and-interaction/selection-and-transform.md；ids = 本次拖拽选中集，dx/dy = 末帧吸附
-   *  修正位移。此时 root 仍携带末帧预览位移 = 提交后位置，getBounds 直接可用） */
-  onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
-  /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset）：selector 只做预览，
-   *  写库统一走克隆内核；ids = 展开前选区，dx/dy = 末帧吸附后的位移 */
-  onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
+  /** 拖拽松手落库后、stopCapturing 前同步发出的提交流（锚定线急切重路由与复写记忆订阅） */
+  readonly dragCommitted$: Observable<IDragCommit>;
+  /** Alt+拖拽克隆松手同步发出的提交流（组合根订阅转交 ClipboardService.cloneByOffset） */
+  readonly cloneDragCommitted$: Observable<IDragCommit>;
   /** 手势忙态（拖拽/框选/脑图拖拽中——悬停指示器抑制用） */
   readonly isDragging: boolean;
   /** 元素拖拽预览中的控件 id（空 = 无预览；框选/脑图节点拖拽恒空）。culling 用

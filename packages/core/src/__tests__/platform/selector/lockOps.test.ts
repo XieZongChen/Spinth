@@ -133,7 +133,7 @@ describe('元素锁定 lockOps', () => {
       );
       selector.initialize();
       const onHint = vi.fn();
-      selector.onLockedHint = onHint;
+      selector.hint$.subscribe(onHint);
 
       const evt = (x: number, y: number) => ({
         world: new Point(x, y),

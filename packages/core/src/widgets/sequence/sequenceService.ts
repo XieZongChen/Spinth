@@ -1,4 +1,7 @@
+import { Subject, type Observable } from 'rxjs';
 import type { IRect } from '../../common/geometry';
+
+const EMPTY_HINT$: Observable<string> = new Subject<string>();
 import {
   GESTURE_PRIORITY,
   type IActivationLookup,
@@ -61,7 +64,6 @@ export interface ISequenceTools {
   history: IHistoryService;
   selector: ISelectorService;
   frame?: IMultiKindFrameHost | null;
-  onToolHint?: (message: string) => void;
   gestureArbiter?: IGestureArbiterRegistrar;
   interaction?: Pick<IInteractionStateReader, 'isCanvasGestureBusy'>;
 }
@@ -84,6 +86,8 @@ export class SequenceService
   private overlayLoading = false;
   private overlayCancelled = false;
   private readonly interaction: Pick<IInteractionStateReader, 'isCanvasGestureBusy'> | null;
+  /** 激活条工具误操作轻提示流（无 activation 协作者时为空流） */
+  readonly hint$: Observable<string>;
 
   constructor(
     viewport: IViewportService,
@@ -107,8 +111,8 @@ export class SequenceService
       : null;
     if (this.activation) {
       this.addDisposable(this.activation);
-      this.activation.onToolHint = tools?.onToolHint ?? null;
     }
+    this.hint$ = this.activation ? this.activation.hint$ : EMPTY_HINT$;
     this.engine = tools?.engine ?? null;
     this.history = tools?.history ?? null;
     this.selection = tools?.selector ?? null;

@@ -1,4 +1,4 @@
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, type Observable } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { GESTURE_PRIORITY, LineTypeSchema } from '../../types';
 import type {
@@ -51,15 +51,11 @@ export class LineService extends Disposable {
   private defaultType: LineType = 'ELBOWED';
   readonly defaultLineType$ = new BehaviorSubject<LineType>('ELBOWED');
 
-  /** quick-add 落新形状的默认型读法（组合根注入 ShapeService 会话态——
-   *  消 quick-add 硬编码 'rect' 与工具坞默认型的漂移，busyProbe 同模式） */
-  quickAddShapeTypeProbe: () => ShapeType = () => 'round-rect';
-
-  /** quick-add 归属探针（docs/04-widgets-and-diagrams/containers-and-frames.md）：源件的存活父容器 id */
-  quickAddParentProbe: (srcId: string) => string | null = () => null;
-
-  /** quick-add 落进父容器：写归属 + 钳制 zOrder + 超出内容区时撑大容器（并入同一捕获窗） */
-  quickAddAdoptProbe: (parentId: string, childId: string, rect: IRect) => void = () => {};
+  private readonly quickAddDeps?: {
+    defaultShapeType: () => ShapeType;
+    parentOf: (srcId: string) => string | null;
+    adopt: (parentId: string, childId: string, rect: IRect) => void;
+  };
 
   /** 工具默认线宽（会话级，docs/04-widgets-and-diagrams/widget-system.md）：四档 1/1.5/2/4，默认 1.5——双创建链共享 */
   private defaultWidth = 1.5;
@@ -105,8 +101,9 @@ export class LineService extends Disposable {
     IInteractionStateReader,
     'isEditing' | 'isTransformBusy'
   > | null;
-  /** 受限工具误操作提示（组合根注入的 syncToolOption 内部通道） */
-  onToolHint?: (message: string) => void;
+  private readonly hintSubject = this.ownSubject<string>();
+  /** 受限工具误操作轻提示流 */
+  readonly hint$: Observable<string> = this.hintSubject;
   /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
   gridSnapOn: () => boolean = () => false;
   /** 拉线策略探针（docs/04-widgets-and-diagrams/sequence-diagram.md；时序图工具按图元种类注入——
@@ -147,10 +144,16 @@ export class LineService extends Disposable {
     deps?: {
       gestureArbiter?: IGestureArbiterRegistrar;
       interaction?: Pick<IInteractionStateReader, 'isEditing' | 'isTransformBusy'>;
+      quickAdd?: {
+        defaultShapeType: () => ShapeType;
+        parentOf: (srcId: string) => string | null;
+        adopt: (parentId: string, childId: string, rect: IRect) => void;
+      };
     },
   ) {
     super();
     this.interaction = deps?.interaction ?? null;
+    this.quickAddDeps = deps?.quickAdd;
     if (deps?.gestureArbiter) {
       this.addDisposable(
         deps.gestureArbiter.register(GESTURE_PRIORITY.LINE_HANDLE, (world) =>
@@ -213,14 +216,14 @@ export class LineService extends Disposable {
       },
       getDefaultLineType: () => this.defaultType,
       getDefaultStrokeWidth: () => this.defaultWidth,
-      getDefaultShapeType: () => this.quickAddShapeTypeProbe(),
-      quickAddParentOf: (srcId) => this.quickAddParentProbe(srcId),
+      getDefaultShapeType: () => this.quickAddDeps?.defaultShapeType() ?? 'round-rect',
+      quickAddParentOf: (srcId) => this.quickAddDeps?.parentOf(srcId) ?? null,
       adoptQuickAddChild: (parentId, childId, rect) =>
-        this.quickAddAdoptProbe(parentId, childId, rect),
+        this.quickAddDeps?.adopt(parentId, childId, rect),
       gridSnapOn: () => this.gridSnapOn(),
       getDrawPolicy: () => this.drawPolicyProbe?.(),
       onSettled: () => this.anchorFollow?.reattachAll(),
-      onToolHint: this.onToolHint,
+      onToolHint: (msg) => this.hintSubject.next(msg),
       resolveSmartFlow: (req) => this.smartFlowResolver?.(req) ?? null,
     });
     // 协作者只构造、不登记（lineCollaborators）；登记序 = 释放序（Disposable 正向

@@ -148,10 +148,10 @@ describe('ActivationService：按下门禁（不建 = 零写入、不切撤销�
     expectNothing(blank);
   });
 
-  it('空白画布点击：触发 onToolHint 且仍零写入', () => {
+  it('空白画布点击：触发 hint$ 且仍零写入', () => {
     const h = makeHarness();
     const hint = vi.fn();
-    h.svc.onToolHint = hint;
+    h.svc.hint$.subscribe(hint);
     h.handlers.onPointerDown!(at(380, 300));
     h.handlers.onPointerUp!(at(380, 300));
     expect(hint).toHaveBeenCalledTimes(1);

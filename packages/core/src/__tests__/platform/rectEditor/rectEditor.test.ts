@@ -251,15 +251,11 @@ describe('RectEditor 缩放编排（docs/06-engineering/testing-and-visual.md �
     let hookStart: unknown = undefined;
     h.vmStub.commitResize.mockImplementation(() => order.push('commitResize'));
     h.stopCapturing.mockImplementation(() => order.push('stopCapturing'));
-    (
-      h.svc as unknown as {
-        onResizeCommitted: ((id: string, next: unknown, start: unknown) => void) | null;
-      }
-    ).onResizeCommitted = (id: string, next: unknown, start: unknown) => {
+    h.svc.resizeCommitted$.subscribe(({ id, next, start }) => {
       order.push(`hook:${id}`);
       hookNext = next;
       hookStart = start;
-    };
+    });
     h.selected$.next(['w1']);
     (
       h.svc as unknown as { vm: { onHandleDown: (d: string, x: number, y: number) => void } }
@@ -340,10 +336,10 @@ describe('RectEditor 旋转手势（docs/03-render-and-interaction/selection-and
     t.fireMove(125, 65);
     let seen: boolean | null = null;
     let calls = 0;
-    t.svc.onRotatePreview = () => {
+    t.svc.rotatePreview$.subscribe(() => {
       calls += 1;
       seen = t.svc.isRotating;
-    };
+    });
     t.fireUp();
     expect(calls).toBe(1);
     expect(seen).toBe(false);
@@ -403,9 +399,7 @@ describe('RectEditor 旋转手势（docs/03-render-and-interaction/selection-and
     const t = h();
     const order: string[] = [];
     t.vmStub.commitRotate = vi.fn(() => order.push('commitRotate'));
-    (
-      t.svc as unknown as { onRotateCommitted: (id: string, th: number) => void }
-    ).onRotateCommitted = () => order.push('hook');
+    t.svc.rotateCommitted$.subscribe(() => order.push('hook'));
     const stop = order.push.bind(order, 'stopCapturing');
     void stop;
     t.selected$.next(['w1']);
@@ -465,7 +459,7 @@ describe('RectEditor.cancelGesture 只读降级收口（docs/02-data-and-storage
     startRotateAt(h.svc, 125, 65);
     h.fireMove(185, 125); // 预览 +90°
     const follow = vi.fn();
-    h.svc.onRotatePreview = follow;
+    h.svc.rotatePreview$.subscribe(follow);
     const beforeRender = getRenderId();
     h.svc.cancelGesture();
     expect(h.vmStub.applyRotatePreview).toHaveBeenLastCalledWith(0); // 起点角度回落
@@ -481,7 +475,7 @@ describe('RectEditor.cancelGesture 只读降级收口（docs/02-data-and-storage
   it('无手势时取消：no-op 不抛、不通知跟随层、不标脏', () => {
     const h = makeHarness();
     const follow = vi.fn();
-    h.svc.onRotatePreview = follow;
+    h.svc.rotatePreview$.subscribe(follow);
     let moveEmits = 0;
     const sub = h.svc.resizeMove$.subscribe(() => (moveEmits += 1));
     const beforeRender = getRenderId();

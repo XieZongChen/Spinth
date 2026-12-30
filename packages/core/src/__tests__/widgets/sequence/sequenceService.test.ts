@@ -236,9 +236,9 @@ describe('SequenceService：转发与种类记忆', () => {
         },
         history: { stopCapturing: vi.fn() },
         selector: { setSelected: vi.fn() },
-        onToolHint,
       } as never,
     );
+    svc.hint$.subscribe(onToolHint);
     svc.setKind('activation');
     expect(line.drawPolicyProbe!()).toBeUndefined(); // 激活条不是拉线图元
     svc.handlers.onPointerDown?.(evtAt(300, 300));

@@ -47,6 +47,7 @@ export function assembleTools(
     editRouter,
     symbolService,
     lineService,
+    emitToolHint,
   } = ia;
   const gridSnapOn = () => gridSnap.enabled;
 
@@ -199,17 +200,21 @@ export function assembleTools(
   );
   sdk.clipboard = clipboard;
   clipboard.initialize();
-  clipboard.onPasteImage = (blob) => imageService.pasteImage(blob);
-  clipboard.onPastePlainText = (text) => textService.pasteText(text);
+  sdk.scope.add(
+    clipboard.pasteImage$.subscribe((blob) => void imageService.pasteImage(blob)),
+    clipboard.pastePlainText$.subscribe((text) => textService.pasteText(text)),
+  );
 
   // Cmd+D 智能等距复写（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
   const duplicate = sdk.scope.own(new DuplicateService(clipboard, selector, editingService));
   sdk.duplicate = duplicate;
   duplicate.initialize();
-  selector.onCloneDragCommitted = (ids, dx, dy) => {
-    const newIds = clipboard.cloneByOffset(ids, dx, dy);
-    if (newIds.length > 0) duplicate.recordExternalClone(newIds, dx, dy);
-  };
+  sdk.scope.add(
+    selector.cloneDragCommitted$.subscribe(({ ids, dx, dy }) => {
+      const newIds = clipboard.cloneByOffset(ids, dx, dy);
+      if (newIds.length > 0) duplicate.recordExternalClone(newIds, dx, dy);
+    }),
+  );
 
   const treeService = sdk.scope.own(
     new TreeService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
@@ -233,7 +238,6 @@ export function assembleTools(
       history,
       selector,
       frame,
-      onToolHint: lineService.onToolHint,
       gestureArbiter,
       interaction: interactionState,
     }),
@@ -241,6 +245,7 @@ export function assembleTools(
   sdk.sequence = sequence;
   sequence.initialize();
   sdk.scope.add(
+    sequence.hint$.subscribe(emitToolHint),
     rectEditor.resizeMove$.subscribe(() => sequence.refreshLifelineOverlay()),
     editingService.session$.subscribe(() => sequence.refreshLifelineOverlay()),
   );

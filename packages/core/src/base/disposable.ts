@@ -1,4 +1,4 @@
-import type { Subscription } from 'rxjs';
+import { Subject, type Subscription } from 'rxjs';
 
 /** 可统一释放的资源：函数 / { dispose } / rxjs Subscription */
 export type Teardown = (() => void) | { dispose(): void } | Subscription;
@@ -16,6 +16,13 @@ export class Disposable implements IDisposable {
 
   protected addDisposable(...items: Teardown[]): void {
     this._disposables.push(...items);
+  }
+
+  /** 创建并托管只读输出流背后的 Subject，dispose() 时自动 complete */
+  protected ownSubject<T>(): Subject<T> {
+    const subject = new Subject<T>();
+    this.addDisposable(() => subject.complete());
+    return subject;
   }
 
   dispose(): void {

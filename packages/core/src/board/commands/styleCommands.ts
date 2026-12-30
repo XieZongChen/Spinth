@@ -15,7 +15,7 @@ export function updateSelectedStyle(ctx: IBoardCommandHost, patch: Record<string
   const ids = filterUnlockedIds(ctx.engine, selected);
   if (ids.length === 0 || !ctx.viewport?.editable$.value) return;
   if (ids.length < selected.length) {
-    ctx.selector?.onLockedHint?.(lockedSkippedCode(selected.length - ids.length));
+    ctx.selector?.emitHint?.(lockedSkippedCode(selected.length - ids.length));
   }
   // 样式编辑不是连拍动作：智能等距记忆回到默认偏移
   ctx.duplicate?.reset();
