@@ -1,7 +1,6 @@
 import { HistoryService } from '../../platform/history/historyService';
-import { isTreeWidgetType } from '../../types';
 import { SelectorService } from '../../platform/selector/selectorService';
-import { SelectorDblClick } from '../../platform/selector/selectorDblClick';
+import { EditRouterService } from '../../platform/interaction/editRouterService';
 import { RectEditorService } from '../../platform/rectEditor/rectEditorService';
 import { GridSnapService } from '../../platform/viewport/gridSnapService';
 import { RefLineService } from '../../platform/refLine/refLineService';
@@ -17,7 +16,7 @@ import { LineService } from '../../widgets/line/lineService';
 import { rewirePortsAfterResize } from '../../widgets/line/anchor/lineAxisResize';
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
-import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
+import { isWidgetLocked } from '../../platform/selector/lockOps';
 import { HoverController } from '../../platform/hover/hoverController';
 import { delegatedAnchorHostsOf, resolveAnchorFollowHosts } from '../../traits/anchorDelegateTrait';
 import { isAxisMessage, isConnector } from '../../traits/connectorTrait';
@@ -44,7 +43,7 @@ export interface IInteractionServices {
   readonly frame: FrameService;
   readonly compartment: CompartmentService;
   readonly textService: TextService;
-  readonly selectorDblClick: SelectorDblClick;
+  readonly editRouter: EditRouterService;
   readonly lineService: LineService;
 }
 
@@ -153,22 +152,6 @@ export function assembleInteraction(
   refLine.initialize();
   selector.initialize();
 
-  const shapeService = sdk.scope.own(new ShapeService(viewport, engine, history, selector));
-  sdk.shapeService = shapeService;
-  shapeService.initialize();
-  // 工具默认参数聚合流（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）
-  sdk.scope.add(
-    shapeService.defaultShapeType$.subscribe((v) => sdk.syncToolOption('shape', 'type', v)),
-  );
-
-  // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateTrait
-  const symbolService = sdk.scope.own(new SymbolService(viewport, engine, history, selector));
-  sdk.symbolService = symbolService;
-  symbolService.initialize();
-  sdk.scope.add(
-    symbolService.defaultSymbol$.subscribe((v) => sdk.syncToolOption('symbol', 'kind', v)),
-  );
-
   const rectEditor = sdk.scope.own(
     new RectEditorService(viewport, vmEngine, selector, engine, history, refLine),
   );
@@ -222,52 +205,64 @@ export function assembleInteraction(
   sdk.hover = hover;
   hover.initialize();
 
+  const emitToolHint = (message: string): void =>
+    sdk.syncToolOption('_hint', 'payload', JSON.stringify({ text: message, at: Date.now() }));
+
+  // 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道；各控件服务自行注册）
+  const editRouter = sdk.scope.own(
+    new EditRouterService(viewport, engine, vmEngine, selector, rectEditor, editingService),
+  );
+  sdk.editRouter = editRouter;
+  sdk.scope.add(editRouter.hint$.subscribe(emitToolHint));
+
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
   const frame = sdk.scope.own(
-    new FrameService(viewport, engine, vmEngine, selector, history, editingService),
+    new FrameService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
   sdk.frame = frame;
   frame.initialize();
 
   // 分栏控件（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏 plain 会话，editingService 之后构造
   const compartment = sdk.scope.own(
-    new CompartmentService(viewport, engine, vmEngine, history, editingService),
+    new CompartmentService(viewport, engine, vmEngine, history, editingService, editRouter),
   );
   sdk.compartment = compartment;
 
   const textService = sdk.scope.own(
-    new TextService(viewport, engine, vmEngine, selector, history, editingService),
+    new TextService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
   sdk.textService = textService;
   textService.initialize();
-
-  const selectorDblClick = sdk.scope.own(
-    new SelectorDblClick(viewport, vmEngine, selector, rectEditor, editingService, textService),
-  );
-  sdk.selectorDblClick = selectorDblClick;
   sdk.scope.add(
     textService.defaultFontSize$.subscribe((v) =>
       sdk.syncToolOption('text', 'fontSize', String(v)),
     ),
   );
 
-  const emitToolHint = (message: string): void =>
-    sdk.syncToolOption('_hint', 'payload', JSON.stringify({ text: message, at: Date.now() }));
+  const enterTextEdit = (id: string): void => textService.enterEdit(id);
+
+  const shapeService = sdk.scope.own(
+    new ShapeService(viewport, engine, history, selector, editRouter, enterTextEdit),
+  );
+  sdk.shapeService = shapeService;
+  shapeService.initialize();
+  // 工具默认参数聚合流（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）
+  sdk.scope.add(
+    shapeService.defaultShapeType$.subscribe((v) => sdk.syncToolOption('shape', 'type', v)),
+  );
+
+  // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateTrait
+  const symbolService = sdk.scope.own(
+    new SymbolService(viewport, engine, history, selector, editRouter, enterTextEdit),
+  );
+  sdk.symbolService = symbolService;
+  symbolService.initialize();
+  sdk.scope.add(
+    symbolService.defaultSymbol$.subscribe((v) => sdk.syncToolOption('symbol', 'kind', v)),
+  );
+
   selector.onLockedHint = emitToolHint;
   textService.onLockedHint = emitToolHint;
-  // 单击已选中：TEXT/STICKY/SHAPE 不再进编辑（双击/Enter 入口见 selectorDblClick + keyboard）；
-  // 保留 SYMBOL 与容器/分栏/生命线/树族既有激活语义。LINE 不走单击激活。
-  selector.onActivate = (id, type, world) => {
-    if (isWidgetLocked(engine, id)) {
-      emitToolHint(LOCKED_HINT_CODE);
-      return;
-    }
-    if (type === 'SYMBOL') textService.enterEdit(id);
-    else if (type === 'FRAME') frame.enterTitleEdit(id, world);
-    else if (type === 'COMPARTMENT' && world) compartment.enterEditAt(id, world);
-    else if (type === 'LIFELINE' && world) sdk.lifeline?.enterLabelEdit(id, world);
-    else if (isTreeWidgetType(type) && world) sdk.treeService?.enterNodeEditAt(id, world);
-  };
 
   const lineService = sdk.scope.own(
     new LineService(viewport, engine, vmEngine, selector, history, editingService),
@@ -395,7 +390,7 @@ export function assembleInteraction(
     frame,
     compartment,
     textService,
-    selectorDblClick,
+    editRouter,
     lineService,
   };
 }

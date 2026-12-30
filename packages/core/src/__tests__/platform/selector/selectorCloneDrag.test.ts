@@ -191,7 +191,7 @@ describe('Alt+拖拽克隆编排', () => {
     const h = makeHarness([a, b]);
     h.setPressed(a);
     const activate = vi.fn();
-    h.selector.onActivate = activate;
+    h.selector.activated$.subscribe(activate);
     h.selector.setSelected(['w1', 'w2']);
 
     h.handlers().onPointerDown?.(h.evt(125, 125, true));

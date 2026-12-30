@@ -4,6 +4,7 @@ import { genId } from '../../common/id';
 import { ShapeTypeSchema, type IActionBarOption, type ShapeType } from '../../types';
 import type {
   IDataEngineService,
+  IEditRouterRegistrar,
   IHistoryService,
   ISelectorService,
   IViewportService,
@@ -65,8 +66,15 @@ export class ShapeService extends DragCreateTrait {
     engine: IDataEngineService,
     history: IHistoryService,
     selector: ISelectorService,
+    editRouter?: IEditRouterRegistrar,
+    enterTextEdit?: (id: string) => void,
   ) {
     super(viewport, engine, history, selector);
+    if (editRouter && enterTextEdit) {
+      this.addDisposable(
+        editRouter.register('SHAPE', ['dblclick', 'enter'], (id) => enterTextEdit(id)),
+      );
+    }
   }
 
   get defaultShapeType(): ShapeType {

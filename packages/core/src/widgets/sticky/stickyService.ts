@@ -4,6 +4,7 @@ import { STICKY_COLOR_PALETTE, STICKY_DEFAULT_COLOR } from './stickyVm';
 import { genId } from '../../common/id';
 import type {
   IDataEngineService,
+  IEditRouterRegistrar,
   IHistoryService,
   ISelectorService,
   IViewportService,
@@ -41,8 +42,14 @@ export class StickyService extends DragCreateTrait {
     history: IHistoryService,
     selector: ISelectorService,
     private readonly onClickCreatedEdit?: (id: string) => void,
+    editRouter?: IEditRouterRegistrar,
   ) {
     super(viewport, engine, history, selector);
+    if (editRouter && onClickCreatedEdit) {
+      this.addDisposable(
+        editRouter.register('STICKY', ['dblclick', 'enter'], (id) => onClickCreatedEdit(id)),
+      );
+    }
   }
 
   /** 单击落点：先回 cursor（避免切模式清掉新选中），再单选，最后直入编辑；

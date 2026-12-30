@@ -1,6 +1,28 @@
-import type { BehaviorSubject, Subject } from 'rxjs';
+import type { BehaviorSubject, Observable, Subject } from 'rxjs';
 import type { IPoint, IRect } from '../../common/geometry';
 import type { ITreeDragDelegate } from './tree';
+
+/** 选中态单击激活事件（由 SelectorService 经 activated$ 广播给 EditRouterService） */
+export interface ISelectorActivation {
+  readonly id: string;
+  readonly type: string;
+  readonly world?: IPoint;
+}
+
+/** 统一编辑入口触发源：画布双击 / 键盘 Enter / 选中态再单击激活 */
+export type EditTrigger = 'dblclick' | 'enter' | 'activate';
+
+/** 控件编辑入口处理器（由各纵向控件服务注册到 EditRouterService） */
+export type EditHandler = (id: string, world?: IPoint) => void;
+
+/** 编辑路由注册端口（纵向控件服务只依赖此窄注册契约） */
+export interface IEditRouterRegistrar {
+  register(
+    type: string,
+    triggers: readonly EditTrigger[],
+    handler: EditHandler,
+  ): { dispose(): void };
+}
 
 /** @internal 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：拖拽进入
  *  视口边缘热区时按帧平移视口并重放最后一次 move 补偿。仅组合根装配，
@@ -37,8 +59,8 @@ export interface ISelectorService {
   refreshSelectionFrame(): void;
   /** 锁定拦截轻提示回调（由组合根注入 _hint 通道） */
   onLockedHint?: ((message: string) => void) | null;
-  /** 单击「已选中」元素的激活回调（编辑入口；由组合根注入；world = 点击世界坐标） */
-  onActivate: ((id: string, type: string, world?: IPoint) => void) | null;
+  /** 单击「已选中」元素的只读激活事件流（编辑路由订阅此流分派） */
+  readonly activated$: Observable<ISelectorActivation>;
   /** 拖拽松手落库后、stopCapturing **前**的钩子（组合根接锚定线急切重路由——
    *  并入同一撤销项，docs/03-render-and-interaction/selection-and-transform.md；ids = 本次拖拽选中集，dx/dy = 末帧吸附
    *  修正位移。此时 root 仍携带末帧预览位移 = 提交后位置，getBounds 直接可用） */

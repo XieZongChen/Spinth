@@ -378,7 +378,7 @@ describe('13 类控件编辑入口矩阵（双击 / onActivate / 键盘 Enter）
         rotation: 0,
       });
 
-      h.ia.selector.onActivate?.(id, type, world);
+      h.ia.editRouter.activate(id, world);
 
       expect(enterText, `onActivate ${type}`).toHaveBeenCalledTimes(type === 'SYMBOL' ? 1 : 0);
       if (type === 'SYMBOL') expect(enterText).toHaveBeenCalledWith(id);
@@ -414,7 +414,7 @@ describe('13 类控件编辑入口矩阵（双击 / onActivate / 键盘 Enter）
         locked: true,
       });
 
-      h.ia.selector.onActivate?.(lockedId, type, world);
+      h.ia.editRouter.activate(lockedId, world);
 
       const hintPayload = h.sdk.defaultToolOptions$.value._hint?.payload;
       expect(hintPayload, `locked hint ${type}`).toBeTruthy();

@@ -32,6 +32,7 @@ import type { KeyboardService } from '../../platform/keyboard/keyboardService';
 import type { GroupService } from '../../platform/selector/groupService';
 import type { TextService } from '../../widgets/text/textService';
 import type { EditingService } from '../../platform/textEngine/editingService';
+import type { EditRouterService } from '../../platform/interaction/editRouterService';
 import type { LineService } from '../../widgets/line/lineService';
 import type { PenService } from '../../widgets/pen/penService';
 import type { EraserService } from '../../widgets/eraser/eraserService';
@@ -91,6 +92,8 @@ export interface IBoardServices {
   group: GroupService | null;
   textService: TextService | null;
   editingService: EditingService | null;
+  /** 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道） */
+  editRouter: EditRouterService | null;
   lineService: LineService | null;
   penService: PenService | null;
   eraserService: EraserService | null;
@@ -158,7 +161,6 @@ export interface IBoardTeardownHost {
   cancelRichEditorPrefetch: (() => void) | null;
   scope: { dispose(): void };
   viewportPersist: { dispose(): void } | null;
-  selectorDblClick: { dispose(): void } | null;
 }
 
 /** 项目文件门面宿主（NOT_READY 守卫读 projectFile） */

@@ -4,6 +4,7 @@ import { genId } from '../../common/id';
 import type {
   IActionBarOption,
   IDataEngineService,
+  IEditRouterRegistrar,
   IHistoryService,
   ISelectorService,
   IViewportService,
@@ -78,8 +79,13 @@ export class SymbolService extends DragCreateTrait {
     engine: IDataEngineService,
     history: IHistoryService,
     selector: ISelectorService,
+    editRouter?: IEditRouterRegistrar,
+    enterTextEdit?: (id: string) => void,
   ) {
     super(viewport, engine, history, selector);
+    if (editRouter && enterTextEdit) {
+      this.addDisposable(editRouter.register('SYMBOL', ['activate'], (id) => enterTextEdit(id)));
+    }
   }
 
   get defaultSymbol(): SymbolKind {

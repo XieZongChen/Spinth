@@ -1,4 +1,4 @@
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, type Observable } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { isTreeWidgetType } from '../../types';
 import { markRender } from '../../common/render';
@@ -11,6 +11,7 @@ import type {
   IHistoryService,
   ITreeDragDelegate,
   IPointerEventInfo,
+  ISelectorActivation,
   ISelectorService,
   IViewportService,
   IVmEngineService,
@@ -47,6 +48,9 @@ export class SelectorService extends Disposable implements ISelectorService {
   readonly selected$ = new BehaviorSubject<string[]>([]);
   /** 拖拽中的每帧通知：RectEditor 等跟随框订阅它实时重定位 */
   readonly dragMove$ = new Subject<void>();
+  private readonly activatedSubject = new Subject<ISelectorActivation>();
+  /** 单击「已选中」元素的只读激活事件流（EditRouterService 订阅分派） */
+  readonly activated$: Observable<ISelectorActivation> = this.activatedSubject.asObservable();
   /** 脑图节点级拖拽代理（组合根晚绑定，避免 selector↔mind 构造环） */
   treeDragDelegate: ITreeDragDelegate | null = null;
 
@@ -377,7 +381,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       ) {
         const top = this.vmEngine.getVmByPoint(e.world)[0];
         if (top && this.selected$.value.includes(top.id))
-          this.onActivate?.(top.id, top.type, e.world);
+          this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
       }
       return;
     }
@@ -411,13 +415,11 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (this.selected$.value.length !== 1) return;
     const top = this.vmEngine.getVmByPoint(e.world)[0];
     if (top && this.selected$.value.includes(top.id)) {
-      this.onActivate?.(top.id, top.type, e.world);
+      this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
     }
   }
   /** 锁定拦截轻提示（组合根注入 _hint 通道，docs/03-render-and-interaction/selection-and-transform.md） */
   onLockedHint: ((message: string) => void) | null = null;
-  /** 编辑激活回调（单击已选中元素时触发；BoardSDK 注入 textService/lineService 编辑入口） */
-  onActivate: ((id: string, type: string, world?: { x: number; y: number }) => void) | null = null;
   /** 拖拽松手落库后、stopCapturing 前的钩子（BoardSDK 注入锚定线急切重路由，docs/03-render-and-interaction/selection-and-transform.md） */
   onDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null = null;
   /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset；selector 不直接写库） */

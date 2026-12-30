@@ -176,7 +176,7 @@ describe('selectorService 拖拽编排（指针流桩）', () => {
   it('手柄手势抑制单击激活：生命周期 = 手势（window up 单源清除，不随下一次 up 消费）', () => {
     const h = createHarness();
     const activate = vi.fn();
-    h.selector.onActivate = activate;
+    h.selector.activated$.subscribe(activate);
     h.selector.setSelected(['w1']);
 
     // RectEditor 手柄 down 被 stopPropagation；手势期置位后，冒泡上来的 up
@@ -200,7 +200,7 @@ describe('selectorService 拖拽编排（指针流桩）', () => {
   it('blur 中途不清抑制：手柄手势跨失焦存活，复窗松手不误进编辑', () => {
     const h = createHarness();
     const activate = vi.fn();
-    h.selector.onActivate = activate;
+    h.selector.activated$.subscribe(activate);
     h.selector.setSelected(['w1']);
 
     // 手柄手势进行中切窗失焦 → viewport blur watchdog 对 mode handlers 发
@@ -215,7 +215,7 @@ describe('selectorService 拖拽编排（指针流桩）', () => {
   it('多指：手势期第二指在已选中件上 down+up（dragState 分支）不激活', () => {
     const h = createHarness();
     const activate = vi.fn();
-    h.selector.onActivate = activate;
+    h.selector.activated$.subscribe(activate);
     h.selector.setSelected(['w1']);
 
     // 第一指拖着手柄缩放中（抑制置位）；第二指点已选中件建 dragState——
@@ -740,7 +740,7 @@ describe('selectorService 一次性单击抑制（树工具建图）', () => {
     const h = createHarness();
     h.selector.setSelected(['w1']);
     const activate = vi.fn();
-    h.selector.onActivate = activate;
+    h.selector.activated$.subscribe(activate);
     h.selector.suppressNextClickActivation();
     h.handlers.onPointerUp?.(h.evt(125, 125));
     expect(activate).not.toHaveBeenCalled();

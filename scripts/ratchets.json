@@ -1,5 +1,5 @@
 {
   "asUnknownAsMax": 65,
-  "horizontalTypeLiteralsMax": 12,
-  "postConstructHooksMax": 22
+  "horizontalTypeLiteralsMax": 2,
+  "postConstructHooksMax": 21
 }

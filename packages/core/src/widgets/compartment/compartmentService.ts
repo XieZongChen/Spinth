@@ -4,6 +4,7 @@ import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
   CompartmentData,
   IDataEngineService,
+  IEditRouterRegistrar,
   IEditingService,
   IHistoryService,
   IVmEngineService,
@@ -34,11 +35,19 @@ export class CompartmentService extends Disposable {
     private readonly vmEngine: IVmEngineService,
     private readonly history: IHistoryService,
     editing: IEditingService | null,
+    editRouter?: IEditRouterRegistrar,
   ) {
     super();
     this.editor = new CompartmentEditor(viewport, engine, vmEngine, history, editing, (id) =>
       this.reflowHeight(id),
     );
+    if (editRouter) {
+      this.addDisposable(
+        editRouter.register('COMPARTMENT', ['activate'], (id, world) => {
+          if (world) this.enterEditAt(id, world);
+        }),
+      );
+    }
   }
 
   /** 建一个 COMPARTMENT（UML 工具 / 测试用）；返回新 id */

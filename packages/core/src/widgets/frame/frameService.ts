@@ -9,6 +9,7 @@ import { isWidgetLocked } from '../../platform/selector/lockOps';
 import type {
   FrameData,
   IDataEngineService,
+  IEditRouterRegistrar,
   IEditingService,
   IFrameLookup,
   IHistoryService,
@@ -107,11 +108,19 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
     selector: ISelectorService,
     history: IHistoryService,
     private readonly editingService: IEditingService | null,
+    editRouter?: IEditRouterRegistrar,
   ) {
     super(viewport, engine, history, selector);
     this.historyRef = history;
     this.selectorRef = selector;
     this.titleEditor = new FrameTitleEditor(viewport, engine, vmEngine, history, editingService);
+    if (editRouter) {
+      this.addDisposable(
+        editRouter.register('FRAME', ['activate'], (id, world) => {
+          this.enterTitleEdit(id, world);
+        }),
+      );
+    }
     this.laneCommands = new FrameLaneCommands({
       engine,
       selector,

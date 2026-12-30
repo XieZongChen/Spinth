@@ -122,17 +122,17 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
       'eraserService.dispose',
       'penService.dispose',
       'lineService.dispose',
-      'selectorDblClick.dispose',
+      'symbolService.dispose',
+      'shapeService.dispose',
       'textService.dispose',
       'compartment.dispose',
       'frame.dispose',
+      'editRouter.dispose',
       'hover.dispose',
       'editingService.dispose',
       'editingService.exitActive', // EditingService.dispose 内部防御性退出当前会话
       'layer.dispose',
       'rectEditor.dispose',
-      'symbolService.dispose',
-      'shapeService.dispose',
       'group.dispose',
       'edgeScroll.dispose',
       'selector.dispose',
@@ -177,7 +177,6 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
     expect(sdk.initialized).toBe(false);
     expect(sdk.cancelRichEditorPrefetch).toBeNull();
     expect(sdk.viewportPersist).toBeNull();
-    expect(sdk.selectorDblClick).toBeNull();
 
     // 二次调用完全幂等
     sdk.dispose();

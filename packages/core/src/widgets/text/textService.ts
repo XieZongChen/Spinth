@@ -5,6 +5,7 @@ import { isWidgetLocked, LOCKED_HINT_CODE } from '../../platform/selector/lockOp
 import { isInlineEditable } from '../../traits/inlineEditableTrait';
 import type {
   IDataEngineService,
+  IEditRouterRegistrar,
   IEditingService,
   IHistoryService,
   IPointerEventInfo,
@@ -65,8 +66,14 @@ export class TextService extends Disposable {
     private selector: ISelectorService,
     private history: IHistoryService,
     private readonly editing: IEditingService,
+    editRouter?: IEditRouterRegistrar,
   ) {
     super();
+    if (editRouter) {
+      this.addDisposable(
+        editRouter.register('TEXT', ['dblclick', 'enter'], (id) => this.enterEdit(id)),
+      );
+    }
   }
 
   initialize(): void {

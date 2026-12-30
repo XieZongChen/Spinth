@@ -2,12 +2,14 @@ import { type BehaviorSubject, type Subject } from 'rxjs';
 import { Disposable } from '../../../base/disposable';
 import type {
   IDataEngineService,
+  IEditRouterRegistrar,
   IEditingService,
   IHistoryService,
   ISelectorService,
   IViewportService,
   IVmEngineService,
 } from '../../../types';
+import { TREE_KINDS } from '../registry';
 import type { TreeMapVm } from './../vm/treeMapVm';
 import type { TreeNodeModel } from './../model/treeNodeModel';
 import type { TreeMapModel, IMindNodeSpec } from './../model/treeMapModel';
@@ -77,8 +79,18 @@ export class TreeService extends Disposable {
     private selector: ISelectorService,
     private history: IHistoryService,
     editing: IEditingService,
+    editRouter?: IEditRouterRegistrar,
   ) {
     super();
+    if (editRouter) {
+      for (const type of Object.keys(TREE_KINDS)) {
+        this.addDisposable(
+          editRouter.register(type, ['activate'], (id, world) => {
+            if (world) this.enterNodeEditAt(id, world);
+          }),
+        );
+      }
+    }
     this.editor = new TreeNodeEditor(
       viewport,
       engine,

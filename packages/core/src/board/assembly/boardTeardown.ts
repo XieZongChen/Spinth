@@ -21,6 +21,5 @@ export function disposeBoard(host: IBoardTeardownHost): void {
 
   // 3. 清理非服务辅助槽位与生命周期标志
   host.viewportPersist = null;
-  host.selectorDblClick = null;
   host.initialized = false;
 }

@@ -42,6 +42,7 @@ export function assembleTools(
     frame,
     compartment,
     textService,
+    editRouter,
     symbolService,
     lineService,
   } = ia;
@@ -66,7 +67,14 @@ export function assembleTools(
   );
 
   const stickyService = sdk.scope.own(
-    new StickyService(viewport, engine, history, selector, (id) => textService.enterEdit(id)),
+    new StickyService(
+      viewport,
+      engine,
+      history,
+      selector,
+      (id) => textService.enterEdit(id),
+      editRouter,
+    ),
   );
   sdk.stickyService = stickyService;
   stickyService.initialize();
@@ -148,17 +156,7 @@ export function assembleTools(
         eraserSize: (delta) => eraserService.adjustRadius(delta),
         mindAddChild: () => sdk.treeService?.addChild() ?? false,
         mindAddSibling: () => sdk.treeService?.addSibling() ?? false,
-        enterEditSelection: () => {
-          if (viewport.cursorMode$.value !== 'cursor') return false;
-          if (editingService.editingWidgetId) return false;
-          const ids = selector.selected$.value;
-          if (ids.length !== 1) return false;
-          const id = ids[0]!;
-          const type = vmEngine.getVmById(id)?.type;
-          if (type !== 'TEXT' && type !== 'STICKY' && type !== 'SHAPE') return false;
-          textService.enterEdit(id);
-          return true;
-        },
+        enterEditSelection: () => editRouter.enterSelected(),
         // 键盘四向连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
         quickAddInDirection: (dir) => {
           if (viewport.cursorMode$.value !== 'cursor') return false;
@@ -212,7 +210,7 @@ export function assembleTools(
   };
 
   const treeService = sdk.scope.own(
-    new TreeService(viewport, engine, vmEngine, selector, history, editingService),
+    new TreeService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
   sdk.treeService = treeService;
   treeService.initialize();
@@ -223,7 +221,7 @@ export function assembleTools(
 
   // 时序图工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：'sequence' 模式由 SequenceService 唯一注册
   const lifeline = sdk.scope.own(
-    new LifelineService(viewport, engine, vmEngine, selector, history, editingService),
+    new LifelineService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
   sdk.lifeline = lifeline;
   lifeline.bindGridSnap(gridSnapOn);
