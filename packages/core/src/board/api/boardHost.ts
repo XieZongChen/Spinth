@@ -33,6 +33,8 @@ import type { GroupService } from '../../platform/selector/groupService';
 import type { TextService } from '../../widgets/text/textService';
 import type { EditingService } from '../../platform/textEngine/editingService';
 import type { EditRouterService } from '../../platform/interaction/editRouterService';
+import type { GestureArbiterService } from '../../platform/interaction/gestureArbiterService';
+import type { InteractionStateService } from '../../platform/interaction/interactionStateService';
 import type { LineService } from '../../widgets/line/lineService';
 import type { PenService } from '../../widgets/pen/penService';
 import type { EraserService } from '../../widgets/eraser/eraserService';
@@ -94,6 +96,10 @@ export interface IBoardServices {
   editingService: EditingService | null;
   /** 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道） */
   editRouter: EditRouterService | null;
+  /** 画布指针按下手势优先级仲裁器 */
+  gestureArbiter: GestureArbiterService | null;
+  /** 交互忙态只读聚合服务 */
+  interactionState: InteractionStateService | null;
   lineService: LineService | null;
   penService: PenService | null;
   eraserService: EraserService | null;

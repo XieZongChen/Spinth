@@ -7,6 +7,7 @@ import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
   IHistoryService,
+  IInteractionStateReader,
   ISelectorService,
   IViewportService,
   IVmEngineService,
@@ -47,8 +48,7 @@ export class RectEditorService extends Disposable {
   /** 缩放手势逐帧通知（连接点等覆盖层跟随） */
   readonly resizeMove$ = new Subject<void>();
   gridSnapOn: () => boolean = () => false;
-  /** 任一图元处于文本编辑态：DOM 编辑器接管期间藏掉选框、手柄与旋转热区 */
-  editingProbe: () => boolean = () => false;
+  private readonly interaction: Pick<IInteractionStateReader, 'isEditing'> | null;
 
   /** θ=0 缩放的吸附/量化（数学层经它回调；组装在 resizeMath，依赖延迟取） */
   private readonly snaps = createResizeSnaps(
@@ -72,8 +72,10 @@ export class RectEditorService extends Disposable {
     private engine: IDataEngineService,
     private history: IHistoryService,
     private refLine: RefLineService,
+    deps?: { interaction?: Pick<IInteractionStateReader, 'isEditing'> },
   ) {
     super();
+    this.interaction = deps?.interaction ?? null;
     this.rotate = new RectEditorRotate(this.rotateHost(), viewport, vmEngine, history);
   }
 
@@ -180,7 +182,7 @@ export class RectEditorService extends Disposable {
     this.targetSub?.unsubscribe();
     this.targetSub = null;
     this.vm.hideAngle();
-    if (this.editingProbe()) {
+    if (this.interaction?.isEditing()) {
       this.multi.clear();
       this.vm.hide();
       this.targetId = null;

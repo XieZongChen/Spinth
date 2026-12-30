@@ -41,6 +41,7 @@ function makeHarness(
   const updateSelectionFrame = vi.fn();
   const stopCapturing = vi.fn();
   let locked = false;
+  let editing = false;
   const engine = {
     getModelById: () => ({
       capabilities: { resizable: true, rotatable: true },
@@ -64,6 +65,7 @@ function makeHarness(
     engine as never,
     { stopCapturing } as never,
     refLine as never,
+    { interaction: { isEditing: () => editing } },
   );
   svc.initialize();
   const fireMove = (x: number, y: number): void => {
@@ -101,6 +103,9 @@ function makeHarness(
     fireLostCaptureId,
     setLocked: (v: boolean) => {
       locked = v;
+    },
+    setEditing: (v: boolean) => {
+      editing = v;
     },
   };
 }
@@ -673,18 +678,18 @@ describe('1.6 resizeRotatedRect：旋转态对侧锚定（resizeMath 纯函数�
     expect(h.svc.__editorFrame).not.toBeNull();
   });
 
-  it('editingProbe 为真时 refreshSelection 隐藏编辑框与旋转热区，退回后恢复', () => {
+  it('交互态处于编辑中时 refreshSelection 隐藏编辑框与旋转热区，退回后恢复', () => {
     const h = makeHarness();
     h.selected$.next(['w1']);
     expect(h.svc.__editorFrame).not.toBeNull();
     expect(h.svc.__rotateHandle).not.toBeNull();
 
-    h.svc.editingProbe = () => true;
+    h.setEditing(true);
     h.svc.refreshSelection();
     expect(h.svc.__editorFrame).toBeNull();
     expect(h.svc.__rotateHandle).toBeNull();
 
-    h.svc.editingProbe = () => false;
+    h.setEditing(false);
     h.svc.refreshSelection();
     expect(h.svc.__editorFrame).not.toBeNull();
     expect(h.svc.__rotateHandle?.visible).toBe(true);

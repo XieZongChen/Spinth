@@ -25,6 +25,41 @@ export interface IEditRouterRegistrar {
   ): { dispose(): void };
 }
 
+/** 画布指针按下仲裁优先级（数值越大越优先：生命线浮层 > 泳道浮层 > 连线端点手柄） */
+export const GESTURE_PRIORITY = {
+  LIFELINE_OVERLAY: 30,
+  LANE_OVERLAY: 20,
+  LINE_HANDLE: 10,
+} as const;
+
+/** 画布指针按下手势处理器：消费返回 true 并短路低优先级处理器 */
+export type GestureDownHandler = (world: IPoint) => boolean;
+
+/** 手势仲裁注册端口（各控件服务在构造期自注册按下处理器） */
+export interface IGestureArbiterRegistrar {
+  register(priority: number, handler: GestureDownHandler): { dispose(): void };
+}
+
+/** 手势仲裁只读分发端口（SelectorService 按下入口统一调用） */
+export interface IGestureArbiterReader {
+  handlePointerDown(world: IPoint): boolean;
+}
+
+/** 交互忙态只读查询契约：聚合拖拽 / 缩放 / 旋转 / 编辑态派生判据 */
+export interface IInteractionStateReader {
+  isDragging(): boolean;
+  isResizing(): boolean;
+  isRotating(): boolean;
+  isEditing(): boolean;
+  isEditInputPending(): boolean;
+  /** 缩放或旋转进行中 */
+  isTransformBusy(): boolean;
+  /** 拖拽或缩放进行中 */
+  isCanvasGestureBusy(): boolean;
+  /** 编辑、拖拽或缩放任一进行中（画布内辅助浮层隐藏判据） */
+  isOverlayBusy(): boolean;
+}
+
 /** @internal 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：拖拽进入
  *  视口边缘热区时按帧平移视口并重放最后一次 move 补偿。仅组合根装配，
  *  selector 在拖拽 move/up/cancel 处上报，不进公开 API */
@@ -72,9 +107,6 @@ export interface ISelectorService {
   /** Alt+拖拽克隆松手（组合根接 ClipboardService.cloneByOffset）：selector 只做预览，
    *  写库统一走克隆内核；ids = 展开前选区，dx/dy = 末帧吸附后的位移 */
   onCloneDragCommitted: ((ids: string[], dx: number, dy: number) => void) | null;
-  /** 连线手势下探（docs/03-render-and-interaction/connectors-and-routing.md，组合根注入 LineService）：单选连线的
-   *  端点手柄抓取——消费返回 true 则 selector 跳过本次手势 */
-  lineGestureHook: ((world: IPoint) => boolean) | null;
   /** 手势忙态（拖拽/框选/脑图拖拽中——悬停指示器抑制用） */
   readonly isDragging: boolean;
   /** 元素拖拽预览中的控件 id（空 = 无预览；框选/脑图节点拖拽恒空）。culling 用

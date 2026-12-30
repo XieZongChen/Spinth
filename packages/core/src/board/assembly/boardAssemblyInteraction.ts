@@ -1,6 +1,8 @@
 import { HistoryService } from '../../platform/history/historyService';
 import { SelectorService } from '../../platform/selector/selectorService';
 import { EditRouterService } from '../../platform/interaction/editRouterService';
+import { GestureArbiterService } from '../../platform/interaction/gestureArbiterService';
+import { InteractionStateService } from '../../platform/interaction/interactionStateService';
 import { RectEditorService } from '../../platform/rectEditor/rectEditorService';
 import { GridSnapService } from '../../platform/viewport/gridSnapService';
 import { RefLineService } from '../../platform/refLine/refLineService';
@@ -32,8 +34,10 @@ export interface IInteractionServices {
   readonly refLine: RefLineService;
   readonly gridSnap: GridSnapService;
   readonly edgeScroll: EdgeAutoScrollService;
+  readonly gestureArbiter: GestureArbiterService;
   readonly selector: SelectorService;
   readonly group: GroupService;
+  readonly interactionState: InteractionStateService;
   readonly shapeService: ShapeService;
   readonly symbolService: SymbolService;
   readonly rectEditor: RectEditorService;
@@ -128,6 +132,9 @@ export function assembleInteraction(
   const edgeScroll = new EdgeAutoScrollService(viewport);
   sdk.edgeScroll = edgeScroll;
 
+  const gestureArbiter = sdk.scope.own(new GestureArbiterService());
+  sdk.gestureArbiter = gestureArbiter;
+
   const selector = sdk.scope.own(
     new SelectorService(
       viewport,
@@ -140,6 +147,7 @@ export function assembleInteraction(
       // 容器归属惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md）：frame 在下方构造，
       // cascade（容器 ∪ 激活条随行）在工具装配阶段合成——未合成时回落 frame
       () => sdk.cascade ?? sdk.frame,
+      { gestureArbiter },
     ),
   );
   // 滚屏 rAF 须先于其上报方 selector 停止：晚于 selector 登记以保证 LIFO 先释放 edgeScroll
@@ -152,8 +160,13 @@ export function assembleInteraction(
   refLine.initialize();
   selector.initialize();
 
+  const interactionState = sdk.scope.own(new InteractionStateService());
+  sdk.interactionState = interactionState;
+
   const rectEditor = sdk.scope.own(
-    new RectEditorService(viewport, vmEngine, selector, engine, history, refLine),
+    new RectEditorService(viewport, vmEngine, selector, engine, history, refLine, {
+      interaction: interactionState,
+    }),
   );
   sdk.rectEditor = rectEditor;
   rectEditor.initialize();
@@ -181,6 +194,7 @@ export function assembleInteraction(
   const editingService = sdk.scope.own(new EditingService(viewport, engine, selector, history));
   sdk.editingService = editingService;
   editingService.initialize({ editable: config.editable !== false });
+  interactionState.bind({ selector, rectEditor, editingService });
   // 编辑会话进入/退出：停滚屏并即时收起或恢复选框/旋转/快捷连接点装饰
   sdk.scope.add(
     editingService.session$.subscribe(() => {
@@ -217,7 +231,10 @@ export function assembleInteraction(
 
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
   const frame = sdk.scope.own(
-    new FrameService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
+    new FrameService(viewport, engine, vmEngine, selector, history, editingService, editRouter, {
+      gestureArbiter,
+      interaction: interactionState,
+    }),
   );
   sdk.frame = frame;
   frame.initialize();
@@ -265,13 +282,12 @@ export function assembleInteraction(
   textService.onLockedHint = emitToolHint;
 
   const lineService = sdk.scope.own(
-    new LineService(viewport, engine, vmEngine, selector, history, editingService),
+    new LineService(viewport, engine, vmEngine, selector, history, editingService, {
+      gestureArbiter,
+      interaction: interactionState,
+    }),
   );
   sdk.lineService = lineService;
-  // 任一图元编辑中：两个选区装饰服务共用同一探针
-  const editingProbe = () => Boolean(editingService.editingWidgetId);
-  rectEditor.editingProbe = editingProbe;
-  lineService.editingProbe = editingProbe;
   lineService.onToolHint = emitToolHint;
   // 网格吸附探针接线（docs/04-widgets-and-diagrams/flowchart.md：落库量化共用同一开关）
   const gridSnapOn = () => gridSnap.enabled;
@@ -295,17 +311,11 @@ export function assembleInteraction(
   lineService.quickAddAdoptProbe = (parentId, childId, rect) =>
     frame.adoptQuickAddChild(parentId, childId, rect);
 
-  // 画布内泳道浮层忙态（编辑 / 缩放 / 拖拽中隐藏）+ 手势下探
-  frame.laneOverlayBusyProbe = () =>
-    Boolean(editingService.editingWidgetId || rectEditor.isResizing || selector.isDragging);
+  // 缩放 / 编辑态变化同步刷新泳道浮层可见性
   sdk.scope.add(
     rectEditor.resizeMove$.subscribe(() => frame.refreshLaneOverlay()),
     editingService.session$.subscribe(() => frame.refreshLaneOverlay()),
   );
-
-  // 连线手势下探（端点手柄抓取）+ 泳道浮层手势（按钮 / 分隔线拖拽）；浮层命中优先
-  selector.lineGestureHook = (world) =>
-    frame.handleLaneGestureDown(world) || lineService.handleGestureDown(world);
 
   // 拖拽松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）
   selector.onDragCommitted = (ids, dx, dy) => {
@@ -362,7 +372,6 @@ export function assembleInteraction(
     // θ 用手势参数而非 vm.getRotation()——state 投影是微任务合批，transact 内同步读是旧值
     lineService.reattach(id, { rect: vm.getLocalRect(), rotation: theta });
   };
-  lineService.busyProbe = () => Boolean(rectEditor.isResizing || rectEditor.isRotating);
   lineService.initialize();
 
   // 缩放手势期间四向连接点跟随与锚定线实时跟随
@@ -379,8 +388,10 @@ export function assembleInteraction(
     refLine,
     gridSnap,
     edgeScroll,
+    gestureArbiter,
     selector,
     group,
+    interactionState,
     shapeService,
     symbolService,
     rectEditor,

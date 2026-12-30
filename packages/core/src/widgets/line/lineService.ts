@@ -1,10 +1,12 @@
 import { BehaviorSubject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
-import { LineTypeSchema } from '../../types';
+import { GESTURE_PRIORITY, LineTypeSchema } from '../../types';
 import type {
   IDataEngineService,
   IEditingService,
+  IGestureArbiterRegistrar,
   IHistoryService,
+  IInteractionStateReader,
   IPointerEventInfo,
   IPointerHandlers,
   ISelectorService,
@@ -99,10 +101,10 @@ export class LineService extends Disposable {
   private endpointDragCtl: LineEndpointDrag | null = null;
   /** 文字/段滑移协作者 */
   private segTextSlide: LineSegTextSlide | null = null;
-  /** 手势忙态探针（组合根注入：rectEditor 缩放中等——悬停指示器抑制） */
-  busyProbe: (() => boolean) | null = null;
-  /** 任一图元文本编辑会话探针（组合根注入）：LINE 浮层与 Quick-Add 同款收起 */
-  editingProbe: () => boolean = () => false;
+  private readonly interaction: Pick<
+    IInteractionStateReader,
+    'isEditing' | 'isTransformBusy'
+  > | null;
   /** 受限工具误操作提示（组合根注入的 syncToolOption 内部通道） */
   onToolHint?: (message: string) => void;
   /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入。缺省关） */
@@ -142,8 +144,20 @@ export class LineService extends Disposable {
     private selector: ISelectorService,
     private history: IHistoryService,
     editing: IEditingService,
+    deps?: {
+      gestureArbiter?: IGestureArbiterRegistrar;
+      interaction?: Pick<IInteractionStateReader, 'isEditing' | 'isTransformBusy'>;
+    },
   ) {
     super();
+    this.interaction = deps?.interaction ?? null;
+    if (deps?.gestureArbiter) {
+      this.addDisposable(
+        deps.gestureArbiter.register(GESTURE_PRIORITY.LINE_HANDLE, (world) =>
+          this.handleGestureDown(world),
+        ),
+      );
+    }
     const editorHost = {
       hideEditOverlays: () => {
         // 编辑期手柄全收（refreshHandles 有编辑守卫不再 show；此处收掉进入前
@@ -184,14 +198,14 @@ export class LineService extends Disposable {
           Boolean(
             this.drawSession.isDrawing ||
             this.editingLineId ||
-            this.editingProbe() ||
+            this.interaction?.isEditing() ||
             this.endpointDragCtl?.active ||
             this.segTextSlide?.segSlideActive ||
             this.segTextSlide?.cornerDragActive ||
             this.selector.isDragging ||
-            (this.busyProbe?.() ?? false),
+            this.interaction?.isTransformBusy(),
           ),
-        isEditing: () => this.editingLineId !== null || this.editingProbe(),
+        isEditing: () => this.editingLineId !== null || Boolean(this.interaction?.isEditing()),
         isDrawing: () => this.drawSession.isDrawing,
         isLocked: (id) => isWidgetLocked(this.engine, id),
         quickAddPlanFor: (srcId, sb, anchor, join) =>

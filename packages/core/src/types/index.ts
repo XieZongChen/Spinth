@@ -11,6 +11,7 @@ export type {
 export type { CursorMode, DocState, WsState } from './services';
 export type { TemplateId } from './template';
 export type { IMinimapItem } from './minimap';
+export { GESTURE_PRIORITY } from './services';
 export type {
   IImageTextureLease,
   ImageTextureResult,
@@ -30,6 +31,10 @@ export type {
   EditTrigger,
   EditHandler,
   IEditRouterRegistrar,
+  GestureDownHandler,
+  IGestureArbiterRegistrar,
+  IGestureArbiterReader,
+  IInteractionStateReader,
   IFamilyInteractionDelegate,
   ITreeDragDelegate,
   IMindDragDelegate,

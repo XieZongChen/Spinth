@@ -35,7 +35,9 @@ export function assembleTools(
   const { engine, viewport, vmEngine, assetStore } = core;
   const {
     history,
+    gestureArbiter,
     selector,
+    interactionState,
     gridSnap,
     rectEditor,
     editingService,
@@ -232,20 +234,16 @@ export function assembleTools(
       selector,
       frame,
       onToolHint: lineService.onToolHint,
+      gestureArbiter,
+      interaction: interactionState,
     }),
   );
   sdk.sequence = sequence;
   sequence.initialize();
-  // 并行生命线浮层（docs/04-widgets-and-diagrams/sequence-diagram.md §3.9）
-  sequence.lifelineOverlayBusyProbe = () =>
-    Boolean(lifeline.editingLabelId || rectEditor.isResizing || selector.isDragging);
   sdk.scope.add(
     rectEditor.resizeMove$.subscribe(() => sequence.refreshLifelineOverlay()),
     editingService.session$.subscribe(() => sequence.refreshLifelineOverlay()),
   );
-  const innerLineGestureHook = selector.lineGestureHook ?? (() => false);
-  selector.lineGestureHook = (world) =>
-    sequence.handleLifelineGestureDown(world) || innerLineGestureHook(world);
   // 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子
   sdk.cascade = composeCascadeLookup(frame, sequence);
   // VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：SequenceService 构造后显式单次绑定

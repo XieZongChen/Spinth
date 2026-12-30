@@ -26,6 +26,8 @@ import { SequenceService } from '../widgets/sequence/sequenceService';
 import { TextService } from '../widgets/text/textService';
 import { EditingService } from '../platform/textEngine/editingService';
 import { EditRouterService } from '../platform/interaction/editRouterService';
+import { GestureArbiterService } from '../platform/interaction/gestureArbiterService';
+import { InteractionStateService } from '../platform/interaction/interactionStateService';
 import { LineService } from '../widgets/line/lineService';
 import { PenService } from '../widgets/pen/penService';
 import { EraserService } from '../widgets/eraser/eraserService';
@@ -114,6 +116,10 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   selector: ISelectorService | null = null;
   /** 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道，交互装配阶段构造） */
   editRouter: EditRouterService | null = null;
+  /** 画布指针按下手势优先级仲裁器（交互装配阶段构造） */
+  gestureArbiter: GestureArbiterService | null = null;
+  /** 交互忙态只读聚合服务（交互装配阶段构造） */
+  interactionState: InteractionStateService | null = null;
   /** 悬停轮廓（未选中图元；交互装配阶段构造） */
   hover: HoverController | null = null;
   shapeService: ShapeService | null = null;

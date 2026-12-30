@@ -7,7 +7,7 @@
 - `vmEngine/`：VM 引擎（订阅 onModelCreated$/onModelRemoved$，工厂建 VM，挂载/卸载 PIXI 树）
 - `viewport/`：视口（PIXI Application、pixi-viewport、按需渲染）
 - `selector/`：选中体系（选框 `SelectionVm`、阻尼拖拽、offset 法、对齐/编组）
-- `interaction/`：统一编辑入口路由（`EditRouterService`，收口双击 / 选中态激活 / Enter 三通道）
+- `interaction/`：交互协调域（`EditRouterService` 编辑路由、`GestureArbiterService` 手势优先级仲裁、`InteractionStateService` 交互忙态聚合）
 - `hover/`：未选中悬停轮廓控制与渲染（`HoverController`、`HoverVm`）
 - `refLine/`：参考线吸附、等间距
 - `rectEditor/`：缩放手柄、旋转手柄、resize/rotate 数学

@@ -1,14 +1,17 @@
 import type { IRect } from '../../common/geometry';
-import type {
-  IActivationLookup,
-  IAxisAnchor,
-  IDataEngineService,
-  IHistoryService,
-  ISelectorService,
-  ISequenceLookup,
-  IViewportService,
-  IVmEngineService,
-  LifelineData,
+import {
+  GESTURE_PRIORITY,
+  type IActivationLookup,
+  type IAxisAnchor,
+  type IDataEngineService,
+  type IGestureArbiterRegistrar,
+  type IHistoryService,
+  type IInteractionStateReader,
+  type ISelectorService,
+  type ISequenceLookup,
+  type IViewportService,
+  type IVmEngineService,
+  type LifelineData,
 } from '../../types';
 import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
@@ -59,6 +62,8 @@ export interface ISequenceTools {
   selector: ISelectorService;
   frame?: IMultiKindFrameHost | null;
   onToolHint?: (message: string) => void;
+  gestureArbiter?: IGestureArbiterRegistrar;
+  interaction?: Pick<IInteractionStateReader, 'isCanvasGestureBusy'>;
 }
 
 /**
@@ -78,8 +83,7 @@ export class SequenceService
   private lifelineOverlay: LifelineQuickOverlay | null = null;
   private overlayLoading = false;
   private overlayCancelled = false;
-  /** 浮层忙态探针（组合根注入：标签编辑 / 缩放 / 拖拽中隐藏） */
-  lifelineOverlayBusyProbe: () => boolean = () => false;
+  private readonly interaction: Pick<IInteractionStateReader, 'isCanvasGestureBusy'> | null;
 
   constructor(
     viewport: IViewportService,
@@ -90,6 +94,14 @@ export class SequenceService
   ) {
     super('sequence', SEQUENCE_DEFAULT_KIND, viewport, tools?.frame ?? null, line);
     this.sequenceLine = line;
+    this.interaction = tools?.interaction ?? null;
+    if (tools?.gestureArbiter) {
+      this.addDisposable(
+        tools.gestureArbiter.register(GESTURE_PRIORITY.LIFELINE_OVERLAY, (world) =>
+          this.handleLifelineGestureDown(world),
+        ),
+      );
+    }
     this.activation = tools
       ? new ActivationService(viewport, tools.engine, tools.history, tools.selector, vmEngine, line)
       : null;
@@ -148,7 +160,8 @@ export class SequenceService
       .then(({ LifelineQuickOverlay }) => {
         if (this.overlayCancelled || !this.viewport.optionLayer) return;
         const overlay = new LifelineQuickOverlay(this.viewport, engine, this.vmEngine, selection, {
-          isBusy: () => this.lifelineOverlayBusyProbe(),
+          isBusy: () =>
+            Boolean(this.lifeline.editingLabelId || this.interaction?.isCanvasGestureBusy()),
           addParallelLifeline: (id) => this.addParallelLifeline(id),
         });
         overlay.initialize();

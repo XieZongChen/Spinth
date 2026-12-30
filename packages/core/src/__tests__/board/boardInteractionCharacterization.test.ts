@@ -271,7 +271,7 @@ describe('指针手势优先链（生命线浮层 > 泳道浮层 > 连线端点�
       calls.push('line');
       return false;
     });
-    expect(h.ia.selector.lineGestureHook?.(world)).toBe(true);
+    expect(h.ia.gestureArbiter.handlePointerDown(world)).toBe(true);
     expect(calls).toEqual(['sequence']);
 
     // 2. 生命线未命中、泳道命中 → 短路连线
@@ -284,7 +284,7 @@ describe('指针手势优先链（生命线浮层 > 泳道浮层 > 连线端点�
       calls.push('frame');
       return true;
     });
-    expect(h.ia.selector.lineGestureHook?.(world)).toBe(true);
+    expect(h.ia.gestureArbiter.handlePointerDown(world)).toBe(true);
     expect(calls).toEqual(['sequence', 'frame']);
 
     // 3. 生命线与泳道均未命中、连线命中 → 返回 true
@@ -297,7 +297,7 @@ describe('指针手势优先链（生命线浮层 > 泳道浮层 > 连线端点�
       calls.push('line');
       return true;
     });
-    expect(h.ia.selector.lineGestureHook?.(world)).toBe(true);
+    expect(h.ia.gestureArbiter.handlePointerDown(world)).toBe(true);
     expect(calls).toEqual(['sequence', 'frame', 'line']);
 
     // 4. 三者均未命中 → 返回 false
@@ -306,7 +306,7 @@ describe('指针手势优先链（生命线浮层 > 泳道浮层 > 连线端点�
       calls.push('line');
       return false;
     });
-    expect(h.ia.selector.lineGestureHook?.(world)).toBe(false);
+    expect(h.ia.gestureArbiter.handlePointerDown(world)).toBe(false);
     expect(calls).toEqual(['sequence', 'frame', 'line']);
   });
 });

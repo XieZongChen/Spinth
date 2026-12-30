@@ -6,16 +6,19 @@ import {
 } from '../../traits/containableTrait';
 import { genId } from '../../common/id';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
-import type {
-  FrameData,
-  IDataEngineService,
-  IEditRouterRegistrar,
-  IEditingService,
-  IFrameLookup,
-  IHistoryService,
-  ISelectorService,
-  IVmEngineService,
-  IViewportService,
+import {
+  GESTURE_PRIORITY,
+  type FrameData,
+  type IDataEngineService,
+  type IEditRouterRegistrar,
+  type IEditingService,
+  type IFrameLookup,
+  type IGestureArbiterRegistrar,
+  type IHistoryService,
+  type IInteractionStateReader,
+  type ISelectorService,
+  type IVmEngineService,
+  type IViewportService,
 } from '../../types';
 import type { IPoint, IRect } from '../../common/geometry';
 import { computeLayerChanges, type ILayerItem } from '../../platform/layer/layerOps';
@@ -80,8 +83,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
   private readonly laneCommands: FrameLaneCommands;
   /** 画布内泳道浮层（单选容器时出现：+ 追加泳道 / + 并列池 / 分隔线拖拽） */
   private laneOverlay: FrameLaneOverlay | null = null;
-  /** 浮层忙态探针（组合根注入：编辑 / 缩放 / 拖拽进行中隐藏浮层） */
-  laneOverlayBusyProbe: () => boolean = () => false;
+  private readonly interaction: Pick<IInteractionStateReader, 'isOverlayBusy'> | null;
   /** 批量上下文标记：Y.Doc 顶层事务进行中（粘贴批 / undo·redo 恢复 / replay·
    *  远端插入）。工具创建（DragCreate 与各 service 的 add）在事务外——add 的
    *  内层事务收尾之后才发 onModelCreated$；批量路径则发在事务体或观察者相里。
@@ -109,16 +111,28 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
     history: IHistoryService,
     private readonly editingService: IEditingService | null,
     editRouter?: IEditRouterRegistrar,
+    deps?: {
+      gestureArbiter?: IGestureArbiterRegistrar;
+      interaction?: Pick<IInteractionStateReader, 'isOverlayBusy'>;
+    },
   ) {
     super(viewport, engine, history, selector);
     this.historyRef = history;
     this.selectorRef = selector;
+    this.interaction = deps?.interaction ?? null;
     this.titleEditor = new FrameTitleEditor(viewport, engine, vmEngine, history, editingService);
     if (editRouter) {
       this.addDisposable(
         editRouter.register('FRAME', ['activate'], (id, world) => {
           this.enterTitleEdit(id, world);
         }),
+      );
+    }
+    if (deps?.gestureArbiter) {
+      this.addDisposable(
+        deps.gestureArbiter.register(GESTURE_PRIORITY.LANE_OVERLAY, (world) =>
+          this.handleLaneGestureDown(world),
+        ),
       );
     }
     this.laneCommands = new FrameLaneCommands({
@@ -155,7 +169,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
         this.vmEngine,
         this.selectorRef,
         {
-          isBusy: () => this.laneOverlayBusyProbe(),
+          isBusy: () => this.interaction?.isOverlayBusy() ?? false,
           appendLane: (id) => this.appendParallelLane(id),
           createSiblingPool: (id) => this.createSiblingPool(id),
           commitLaneRatios: (id, ratios) => this.setLaneRatios(id, ratios),

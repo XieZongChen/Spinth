@@ -3,12 +3,13 @@ import { Disposable } from '../../base/disposable';
 import { widgetFamilyOf } from '../../types';
 import { markRender } from '../../common/render';
 import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
-import type { IPoint, IRect } from '../../common/geometry';
+import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
   IEdgeAutoScrollService,
   IFamilyInteractionDelegate,
   IFrameLookup,
+  IGestureArbiterReader,
   IHistoryService,
   IPointerEventInfo,
   ISelectorActivation,
@@ -111,12 +112,15 @@ export class SelectorService extends Disposable implements ISelectorService {
     /** 容器归属查询惰性获取（docs/04-widgets-and-diagrams/containers-and-frames.md，getGroups 同款解环）：
      *  null = 无容器语义（拖拽/删除不级联、落库不判父——既有单测桩零改动） */
     private getFrames: () => IFrameLookup | null = () => null,
+    deps?: { gestureArbiter?: IGestureArbiterReader },
   ) {
     super();
     this.getGroups = getGroups;
+    this.gestureArbiter = deps?.gestureArbiter ?? null;
   }
 
   private getGroups: () => GroupService | null;
+  private readonly gestureArbiter: IGestureArbiterReader | null;
 
   initialize(): void {
     this.selectorVm = new SelectorVm(this.viewport.optionLayer, () => this.viewport.vpScale$.value);
@@ -239,9 +243,6 @@ export class SelectorService extends Disposable implements ISelectorService {
 
   // ---------- pointer handlers ----------
 
-  /** 连线手势下探（组合根注入 LineService.handleGestureDown） */
-  lineGestureHook: ((world: IPoint) => boolean) | null = null;
-
   get isDragging(): boolean {
     return this.dragState !== null || this.marquee !== null || this.activeFamilyDelegate !== null;
   }
@@ -251,8 +252,8 @@ export class SelectorService extends Disposable implements ISelectorService {
     return this.dragState?.ids ?? [];
   }
   private onPointerDown(e: IPointerEventInfo): void {
-    // 连线手势优先（docs/03-render-and-interaction/connectors-and-routing.md）：单选连线的端点手柄抓取
-    if (this.lineGestureHook?.(e.world)) return;
+    // 画布辅助浮层与连线端点手柄优先仲裁（生命线浮层 > 泳道浮层 > 连线端点）
+    if (this.gestureArbiter?.handlePointerDown(e.world)) return;
     const hits = this.vmEngine.getVmByPoint(e.world);
     const top = hits[0];
     const family = top ? widgetFamilyOf(top.type) : null;

@@ -133,9 +133,11 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
       'editingService.exitActive', // EditingService.dispose 内部防御性退出当前会话
       'layer.dispose',
       'rectEditor.dispose',
+      'interactionState.dispose',
       'group.dispose',
       'edgeScroll.dispose',
       'selector.dispose',
+      'gestureArbiter.dispose',
       'gridSnap.dispose',
       'refLine.dispose',
       'history.dispose',
