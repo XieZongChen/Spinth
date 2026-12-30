@@ -1,8 +1,8 @@
 import type { IPoint, IRect } from '../../common/geometry';
 
-/** 树节点级拖拽代理（docs/04-widgets-and-diagrams/tree-diagrams.md，docs/04-widgets-and-diagrams/tree-diagrams.md）：cursor 指针序列按下在
- *  非根节点上时由 TreeService 接管——selector 经 family 'tree' 判定后委托 */
-export interface ITreeDragDelegate {
+/** 控件族交互委托（docs/04-widgets-and-diagrams/tree-diagrams.md）：由具备子元素级交互的控件族
+ *  按 WidgetFamily 注册到 SelectorService，接管按下命中、子元素拖拽、框选聚焦与焦点选区框 */
+export interface IFamilyInteractionDelegate {
   startDrag(mapId: string, nodeId: string, world: IPoint): boolean;
   dragMove(world: IPoint): boolean;
   /** 'moved' 序列化搬移 / 'new-map' 拖出成新图 / 'click' 单击（焦点落节点，不搬移） / null 未构成序列 */
@@ -34,5 +34,8 @@ export interface ITreeDragDelegate {
   toggleCollapseAt?(mapId: string, nodeId: string): void;
 }
 
-/** 1.0 公开导出别名（docs/04-widgets-and-diagrams/tree-diagrams.md：重命名留别名到主版本） */
-export type IMindDragDelegate = ITreeDragDelegate;
+/** 树节点级拖拽委托别名（保持既有契约名兼容） */
+export type ITreeDragDelegate = IFamilyInteractionDelegate;
+
+/** 1.0 公开导出别名（docs/04-widgets-and-diagrams/tree-diagrams.md：保留至主版本） */
+export type IMindDragDelegate = IFamilyInteractionDelegate;

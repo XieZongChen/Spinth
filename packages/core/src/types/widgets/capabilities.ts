@@ -249,3 +249,9 @@ export function getWidgetStaticTraits(type: string): IWidgetStaticTraits | null 
   if (!Object.prototype.hasOwnProperty.call(WIDGET_REGISTRY, type)) return null;
   return WIDGET_REGISTRY[type as keyof typeof WIDGET_REGISTRY].traits;
 }
+
+/** 安全读取控件族标识（防御未知类型与原型链键） */
+export function widgetFamilyOf(type: string): WidgetFamily | null {
+  if (!Object.prototype.hasOwnProperty.call(WIDGET_REGISTRY, type)) return null;
+  return WIDGET_REGISTRY[type as keyof typeof WIDGET_REGISTRY].family;
+}

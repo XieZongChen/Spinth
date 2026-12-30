@@ -49,13 +49,13 @@ const handleTreeAction: StyleActionHandler = (ctx, ids, patch) => {
     ctx.treeService?.setOrientation(ids[0]!, patch.treeOrientation);
     return true;
   }
-  // 脑图节点级选中的分支色写入分流
-  if (ids.length === 1 && typeof patch.lineColor === 'string' && patch.lineColor.startsWith('#')) {
-    const vm = ctx.vmEngine?.getVmById(ids[0]!);
-    if (vm?.type === 'MIND_MAP' && ctx.treeService?.isNodeFocused()) {
-      ctx.treeService.setFocusedNodeColor(patch.lineColor);
-      return true;
-    }
+  // 树节点级选中的分支色写入分流（由 TreeService 按图种 supportsLineColor 判定）
+  if (
+    ids.length === 1 &&
+    typeof patch.lineColor === 'string' &&
+    ctx.treeService?.applyFocusedNodeLineColor(ids[0]!, patch.lineColor)
+  ) {
+    return true;
   }
   return false;
 };

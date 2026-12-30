@@ -1,24 +1,25 @@
 import { BehaviorSubject, Subject, type Observable } from 'rxjs';
 import { Disposable } from '../../base/disposable';
-import { isTreeWidgetType } from '../../types';
+import { widgetFamilyOf } from '../../types';
 import { markRender } from '../../common/render';
 import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import type { IPoint, IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
   IEdgeAutoScrollService,
+  IFamilyInteractionDelegate,
   IFrameLookup,
   IHistoryService,
-  ITreeDragDelegate,
   IPointerEventInfo,
   ISelectorActivation,
   ISelectorService,
   IViewportService,
   IVmEngineService,
+  WidgetFamily,
 } from '../../types';
 import { SelectorVm, syncSelectionFrame } from './selectorVm';
 import { buildFrameMarqueeFilter, MarqueeSession, type IMarqueeContext } from './selectorMarquee';
-import { treePointerDown } from './selectorTreeGate';
+import { familyPointerDown } from './selectorFamilyGate';
 import { SelectionVm } from './selectionVm';
 import {
   applyDragMove,
@@ -51,8 +52,23 @@ export class SelectorService extends Disposable implements ISelectorService {
   private readonly activatedSubject = new Subject<ISelectorActivation>();
   /** 单击「已选中」元素的只读激活事件流（EditRouterService 订阅分派） */
   readonly activated$: Observable<ISelectorActivation> = this.activatedSubject.asObservable();
-  /** 脑图节点级拖拽代理（组合根晚绑定，避免 selector↔mind 构造环） */
-  treeDragDelegate: ITreeDragDelegate | null = null;
+  /** 按控件族登记的子元素级交互委托表 */
+  private readonly familyDelegates = new Map<WidgetFamily, IFamilyInteractionDelegate>();
+
+  /** 按控件族注册子元素级交互委托，返回可释放句柄 */
+  registerFamilyDelegate(
+    family: WidgetFamily,
+    delegate: IFamilyInteractionDelegate,
+  ): { dispose(): void } {
+    this.familyDelegates.set(family, delegate);
+    return {
+      dispose: () => {
+        if (this.familyDelegates.get(family) === delegate) {
+          this.familyDelegates.delete(family);
+        }
+      },
+    };
+  }
 
   /** 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap
    *  服务。缺省关——测试/未组装零行为差） */
@@ -67,10 +83,10 @@ export class SelectorService extends Disposable implements ISelectorService {
   private marquee: MarqueeSession | null = null;
   /** 框选会话上下文（initialize 后构造） */
   private marqueeCtx!: IMarqueeContext;
-  /** 脑图节点级拖拽进行中（委托 MindService，docs/04-widgets-and-diagrams/tree-diagrams.md） */
-  private treeDragging = false;
-  /** 按下时该脑图是否已选中（松手未拖动 → 激活编辑的判据，同通用拖拽的 wasSelected） */
-  private treeDragWasSelected = false;
+  /** 当前接管指针序列的控件族交互委托 */
+  private activeFamilyDelegate: IFamilyInteractionDelegate | null = null;
+  /** 按下时控件是否已在选区（松手未拖动 → 激活编辑的判据，同通用拖拽的 wasSelected） */
+  private familyDragWasSelected = false;
   /** 手柄/旋转手势抑制单击激活：生命周期 = 手势本身（rectEditor down 置位、
    *  手势终止单源清除）；本类只读判定——blur/多指/pointercancel 都不是手势
    *  终止，泄掉即松手误进编辑（edit 早退保留预览 scale，框与图形脱节）。 */
@@ -132,7 +148,7 @@ export class SelectorService extends Disposable implements ISelectorService {
     this.marqueeCtx = {
       vmEngine: this.vmEngine,
       setSelected: (ids) => this.setSelected(ids),
-      treeDragDelegate: () => this.treeDragDelegate,
+      getFamilyDelegate: (family) => this.familyDelegates.get(family) ?? null,
       selectorVm: this.selectorVm,
       isLocked: (id) => isWidgetLocked(this.engine, id),
     };
@@ -227,7 +243,7 @@ export class SelectorService extends Disposable implements ISelectorService {
   lineGestureHook: ((world: IPoint) => boolean) | null = null;
 
   get isDragging(): boolean {
-    return this.dragState !== null || this.marquee !== null || this.treeDragging;
+    return this.dragState !== null || this.marquee !== null || this.activeFamilyDelegate !== null;
   }
 
   /** 元素拖拽预览中的 id（culling 复核用；框选/脑图拖拽不走 dragState，恒空） */
@@ -239,17 +255,11 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (this.lineGestureHook?.(e.world)) return;
     const hits = this.vmEngine.getVmByPoint(e.world);
     const top = hits[0];
-    // 脑图节点级拖拽优先于整图拖拽（docs/04-widgets-and-diagrams/tree-diagrams.md）：按下在非根节点 → MindService
-    // 接管本次指针序列；根节点/未命中节点落回下方通用路径（整图拖拽/框选）。
-    // 判定体拆至 selectorTreeGate（审查 400 行拆分，逻辑逐字搬移）
-    if (
-      top &&
-      isTreeWidgetType(top.type) &&
-      this.treeDragDelegate &&
-      !isWidgetLocked(this.engine, top.id)
-    ) {
-      const gate = treePointerDown(
-        this.treeDragDelegate,
+    const family = top ? widgetFamilyOf(top.type) : null;
+    const familyDelegate = family ? (this.familyDelegates.get(family) ?? null) : null;
+    if (top && familyDelegate && !isWidgetLocked(this.engine, top.id)) {
+      const gate = familyPointerDown(
+        familyDelegate,
         top,
         e,
         (id) => this.selected$.value.includes(id),
@@ -257,11 +267,10 @@ export class SelectorService extends Disposable implements ISelectorService {
       );
       if (gate.kind === 'consumed') return;
       if (gate.kind === 'dragging') {
-        this.treeDragWasSelected = gate.wasSelected;
-        this.treeDragging = true;
+        this.familyDragWasSelected = gate.wasSelected;
+        this.activeFamilyDelegate = familyDelegate;
         return;
       }
-      // focus-root / pass：落回通用路径（选整图 / 框选）
     }
     if (top) {
       // 选择语义（shift 组切换 / Alt 进组直选 / Alt 已选中延迟拆组）在纯函数内判定
@@ -302,12 +311,10 @@ export class SelectorService extends Disposable implements ISelectorService {
   }
 
   private onPointerMove(e: IPointerEventInfo): void {
-    if (this.treeDragging && this.treeDragDelegate) {
-      this.treeDragDelegate.dragMove(e.world);
-      // 浮层（ActionBar/＋ 按钮）拖拽中隐藏：桥接层订阅 dragMove$（docs/05-ui-and-platform/ui-layer.md），
-      // 脑图节点拖拽同样需要发出，避免拖拽中浮动栏压在节点上
+    if (this.activeFamilyDelegate) {
+      this.activeFamilyDelegate.dragMove(e.world);
       this.dragMove$.next();
-      this.edgeScroll?.update(e.screen, this.treeDragDelegate.isDragMoved ?? false);
+      this.edgeScroll?.update(e.screen, this.activeFamilyDelegate.isDragMoved ?? false);
       return;
     }
     if (this.dragState) {
@@ -354,9 +361,9 @@ export class SelectorService extends Disposable implements ISelectorService {
       this.marquee.cancel();
       this.marquee = null;
     }
-    if (this.treeDragging) {
-      this.treeDragDelegate?.dragCancel?.();
-      this.treeDragging = false;
+    if (this.activeFamilyDelegate) {
+      this.activeFamilyDelegate.dragCancel?.();
+      this.activeFamilyDelegate = null;
     }
     this.syncSelectionVm();
     markRender();
@@ -369,16 +376,11 @@ export class SelectorService extends Disposable implements ISelectorService {
     this.nextClickSuppressed = false;
     const suppressClick = this.suppressClickActivation || once;
     this.edgeScroll?.stop();
-    if (this.treeDragging && this.treeDragDelegate) {
-      const result = this.treeDragDelegate.dragEnd(e.world);
-      this.treeDragging = false;
-      // 未拖动（单击）= 与通用路径同款激活语义：**再点已选中的脑图节点 → 进编辑**
-      if (
-        result === 'click' &&
-        !e.shiftKey &&
-        !suppressClick && // 手势抑制同拦（与 dragState/final 分支统一；防御性——脑图无手柄）
-        this.treeDragWasSelected
-      ) {
+    if (this.activeFamilyDelegate) {
+      const delegate = this.activeFamilyDelegate;
+      this.activeFamilyDelegate = null;
+      const result = delegate.dragEnd(e.world);
+      if (result === 'click' && !e.shiftKey && !suppressClick && this.familyDragWasSelected) {
         const top = this.vmEngine.getVmByPoint(e.world)[0];
         if (top && this.selected$.value.includes(top.id))
           this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
@@ -430,7 +432,13 @@ export class SelectorService extends Disposable implements ISelectorService {
       selectionVm: this.selectionVm,
       ids: this.selected$.value,
       getVmById: (id) => this.vmEngine.getVmById(id),
-      getFocusFrame: () => this.treeDragDelegate?.getFocusFrame?.(),
+      getFocusFrame: () => {
+        for (const d of this.familyDelegates.values()) {
+          const frame = d.getFocusFrame?.();
+          if (frame) return frame;
+        }
+        return null;
+      },
       dragMoved: !!this.dragState?.moved,
       isLocked: (id) => isWidgetLocked(this.engine, id),
     });

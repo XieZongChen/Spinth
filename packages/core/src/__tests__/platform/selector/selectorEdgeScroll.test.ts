@@ -92,7 +92,7 @@ function createHarness(opts: { mind?: boolean; marquee?: boolean } = {}) {
     () => null,
     edgeScroll,
   );
-  selector.treeDragDelegate = opts.mind || opts.marquee ? delegate : null;
+  if (opts.mind || opts.marquee) selector.registerFamilyDelegate('tree', delegate);
   selector.initialize();
 
   const evt = (x: number, y: number): unknown => ({

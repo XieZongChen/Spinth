@@ -107,6 +107,18 @@ export class TreeFocusController extends Disposable {
     this.history.stopCapturing();
   }
 
+  /** 按图种能力判断是否消费焦点节点分支色写入：要求非根焦点、归属 mapId 且支持分支色 */
+  applyFocusedNodeLineColor(mapId: string, hex: string): boolean {
+    if (!hex.startsWith('#')) return false;
+    const f = this.getFocused();
+    if (!f || f.node === f.mapModel.root || f.vm.id !== mapId) return false;
+    if (!f.mapModel.kind.supportsLineColor) return false;
+    const yNode = f.node.yMap;
+    yNode.doc!.transact(() => yNode.set('lineColor', hex));
+    this.history.stopCapturing();
+    return true;
+  }
+
   /** 是否处于「单选脑图且有焦点节点」态（删除等通用命令的节点级分流条件；
    *  根焦点返回 false——根操作与整图等价，走通用路径删整图即可） */
   isNodeFocused(): boolean {

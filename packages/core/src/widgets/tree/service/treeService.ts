@@ -263,6 +263,11 @@ export class TreeService extends Disposable {
     return f.vm.orientation;
   }
 
+  /** 焦点节点分支色写入（ActionBar 样式动作分流入口；不支持分支色或无非根焦点返回 false） */
+  applyFocusedNodeLineColor(mapId: string, hex: string): boolean {
+    return this.focusCtl.applyFocusedNodeLineColor(mapId, hex);
+  }
+
   /** 切换选中树图排列（ActionBar treeOrientation 写入口；一步撤销零节点写） */
   setOrientation(mapId: string, orientation: TreeOrientation): void {
     this.treeOps.setOrientation(mapId, orientation);

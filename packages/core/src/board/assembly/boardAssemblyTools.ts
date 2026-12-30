@@ -214,8 +214,8 @@ export function assembleTools(
   );
   sdk.treeService = treeService;
   treeService.initialize();
-  // 脑图节点级拖拽接线（docs/04-widgets-and-diagrams/tree-diagrams.md）
-  selector.treeDragDelegate = treeService;
+  // 树控件族子元素交互委托注册（docs/04-widgets-and-diagrams/tree-diagrams.md）
+  sdk.scope.own(selector.registerFamilyDelegate('tree', treeService));
   // 脑图焦点变化不改 selected$——选区框经此驱动重画到焦点节点
   sdk.scope.add(treeService.focusChanged$.subscribe(() => selector.refreshSelectionFrame()));
 

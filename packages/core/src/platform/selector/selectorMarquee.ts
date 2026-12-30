@@ -1,6 +1,12 @@
 import { Point, Rectangle } from 'pixi.js';
 import type { IPoint, IRect } from '../../common/geometry';
-import type { IFrameLookup, ITreeDragDelegate, IVmEngineService } from '../../types';
+import {
+  widgetFamilyOf,
+  type IFamilyInteractionDelegate,
+  type IFrameLookup,
+  type IVmEngineService,
+  type WidgetFamily,
+} from '../../types';
 import { marqueeRectOf, type MarqueeState } from './selectorVm';
 import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
 import type { GroupService } from './groupService';
@@ -41,8 +47,8 @@ export interface IMarqueeContext {
   setSelected(ids: string[]): void;
   /** 锁定过滤（锁定底板/容器后框选子件不受影响） */
   isLocked?: (id: string) => boolean;
-  /** 脑图节点级框选委托（组合根晚绑定，惰性读取） */
-  treeDragDelegate(): ITreeDragDelegate | null;
+  /** 按控件族读取子元素级框选委托 */
+  getFamilyDelegate(family: WidgetFamily): IFamilyInteractionDelegate | null;
   /** 框选蓝框视觉 */
   selectorVm: { show(rect: IRect): void; update(rect: IRect): void; hide(): void };
 }
@@ -116,14 +122,14 @@ export class MarqueeSession {
     this.ctx.setSelected(hitIds);
   }
 
-  /** 松手收尾：隐藏蓝框 + 脑图节点级命中委托（框中根本体 = 整图焦点回根、
-   *  框中子节点 bbox = 节点级选中，docs/04-widgets-and-diagrams/tree-diagrams.md 修订——选中集仍归 selector） */
+  /** 松手收尾：隐藏蓝框 + 按控件族委托框选聚焦（选中集仍归 selector 管理） */
   finish(selectedIds: string[]): void {
     const rect = marqueeRectOf(this.state);
     this.ctx.selectorVm.hide();
     for (const id of selectedIds) {
       const vm = this.ctx.vmEngine.getVmById(id);
-      if (vm?.type === 'MIND_MAP') this.ctx.treeDragDelegate()?.focusFromMarquee?.(rect, id);
+      const family = vm ? widgetFamilyOf(vm.type) : null;
+      if (family) this.ctx.getFamilyDelegate(family)?.focusFromMarquee?.(rect, id);
     }
   }
 

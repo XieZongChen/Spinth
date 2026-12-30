@@ -1,6 +1,7 @@
 import type { BehaviorSubject, Observable, Subject } from 'rxjs';
 import type { IPoint, IRect } from '../../common/geometry';
-import type { ITreeDragDelegate } from './tree';
+import type { WidgetFamily } from '../widgets/capabilities';
+import type { IFamilyInteractionDelegate } from './tree';
 
 /** 选中态单击激活事件（由 SelectorService 经 activated$ 广播给 EditRouterService） */
 export interface ISelectorActivation {
@@ -46,8 +47,11 @@ export interface ISelectorService {
   readonly selected$: BehaviorSubject<string[]>;
   /** 拖拽移动中的每帧通知（跟随框订阅它实时重定位） */
   readonly dragMove$: Subject<void>;
-  /** 脑图节点级拖拽代理（组合根晚绑定 MindService——避免 selector↔mind 构造环） */
-  treeDragDelegate: ITreeDragDelegate | null;
+  /** 按控件族注册子元素级交互委托（返回可释放句柄，由组合根纳入 LifetimeScope） */
+  registerFamilyDelegate(
+    family: WidgetFamily,
+    delegate: IFamilyInteractionDelegate,
+  ): { dispose(): void };
   /** 网格吸附开关读取（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap 服务，
    *  缺省关——拖拽量化路径的 ISelectorDragContext.gridSnapOn 数据源） */
   gridSnapOn: () => boolean;
