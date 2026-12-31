@@ -36,6 +36,7 @@ import type { EditRouterService } from '../../platform/interaction/editRouterSer
 import type { GestureArbiterService } from '../../platform/interaction/gestureArbiterService';
 import type { InteractionStateService } from '../../platform/interaction/interactionStateService';
 import type { LineService } from '../../widgets/line/lineService';
+import type { LineAnchorFollowService } from '../../widgets/line/anchor/lineAnchorFollowService';
 import type { PenService } from '../../widgets/pen/penService';
 import type { EraserService } from '../../widgets/eraser/eraserService';
 import type { StickyService } from '../../widgets/sticky/stickyService';
@@ -101,6 +102,7 @@ export interface IBoardServices {
   /** 交互忙态只读聚合服务 */
   interactionState: InteractionStateService | null;
   lineService: LineService | null;
+  lineAnchorFollow: LineAnchorFollowService | null;
   penService: PenService | null;
   eraserService: EraserService | null;
   stickyService: StickyService | null;

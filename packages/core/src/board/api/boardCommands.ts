@@ -62,29 +62,23 @@ export class BoardCommands {
   /** 工具坞二级菜单聚合写通道（按工具+参数分发到各 service setter，docs/04-widgets-and-diagrams/widget-system.md；
    *  线宽笔宽批起一工具多参数——嵌套键分发） */
   setDefaultToolOption(tool: CursorMode, key: string, id: string): void {
-    if (tool === 'shape' && key === 'type')
-      this.ctx.shapeService?.setDefaultShapeType(id as ShapeType);
-    else if (tool === 'symbol' && key === 'kind') this.ctx.symbolService?.setDefaultSymbol(id);
-    else if (tool === 'sequence' && key === 'kind') this.ctx.sequence?.setKind(id);
-    else if (tool === 'uml' && key === 'kind') this.ctx.uml?.setKind(id);
-    else if (tool === 'bpmn' && key === 'kind') this.ctx.bpmn?.setKind(id);
+    const c = this.ctx;
+    if (tool === 'shape' && key === 'type') c.shapeService?.setDefaultShapeType(id as ShapeType);
+    else if (tool === 'symbol' && key === 'kind') c.symbolService?.setDefaultSymbol(id);
+    else if (tool === 'sequence' && key === 'kind') c.sequence?.setKind(id);
+    else if (tool === 'uml' && key === 'kind') c.uml?.setKind(id);
+    else if (tool === 'bpmn' && key === 'kind') c.bpmn?.setKind(id);
     else if (tool === 'bpmn' && key === 'action') {
-      if (id === 'validate') this.ctx.bpmn?.runValidation();
-      else if (id === 'clear-validation') this.ctx.bpmn?.clearValidation();
-    } else if (tool === 'bpmn' && key === 'focus') {
-      this.ctx.bpmn?.focusValidationIssue(Number(id));
-    } else if (tool === 'line' && key === 'type')
-      this.ctx.lineService?.setDefaultLineType(id as LineType);
-    else if (tool === 'line' && key === 'width')
-      this.ctx.lineService?.setDefaultStrokeWidth(Number(id));
-    else if (tool === 'pen' && key === 'color') this.ctx.penService?.setDefaultPenColor(id);
-    else if (tool === 'pen' && key === 'width')
-      this.ctx.penService?.setDefaultStrokeWidth(Number(id));
-    else if (tool === 'sticky' && key === 'color')
-      this.ctx.stickyService?.setDefaultStickyColor(id);
-    else if (tool === 'text' && key === 'fontSize')
-      this.ctx.textService?.setDefaultFontSize(Number(id));
-    else if (tool === 'eraser' && key === 'size') this.ctx.eraserService?.setRadius(Number(id));
+      if (id === 'validate') c.bpmn?.runValidation();
+      else if (id === 'clear-validation') c.bpmn?.clearValidation();
+    } else if (tool === 'bpmn' && key === 'focus') c.bpmn?.focusValidationIssue(Number(id));
+    else if (tool === 'line' && key === 'type') c.lineService?.setDefaultLineType(id as LineType);
+    else if (tool === 'line' && key === 'width') c.lineService?.setDefaultStrokeWidth(Number(id));
+    else if (tool === 'pen' && key === 'color') c.penService?.setDefaultPenColor(id);
+    else if (tool === 'pen' && key === 'width') c.penService?.setDefaultStrokeWidth(Number(id));
+    else if (tool === 'sticky' && key === 'color') c.stickyService?.setDefaultStickyColor(id);
+    else if (tool === 'text' && key === 'fontSize') c.textService?.setDefaultFontSize(Number(id));
+    else if (tool === 'eraser' && key === 'size') c.eraserService?.setRadius(Number(id));
   }
 
   /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好——不写文档、
@@ -99,8 +93,8 @@ export class BoardCommands {
    *  null）是合法图元不清。单事务批量删除 = 一步撤销；返回删除条数。
    */
   pruneDanglingLines(): number {
-    if (!this.assertEditable()) return 0;
-    this.resetDuplicate();
+    if (!this._ed()) return 0;
+    this._rd();
     const ids = danglingLineIds({
       getAllVms: () => this.ctx.vmEngine?.getAllVms() ?? [],
       getModelById: (id) => this.ctx.engine?.getModelById(id),
@@ -150,10 +144,20 @@ export class BoardCommands {
     this.ctx.engine?.setWriteEnabled(false);
   }
 
-  /** 写命令统一只读守卫：键盘 handler 层有闸门，但 react
-   *  命令面（ActionBar/右键菜单）与宿主直调不经键盘——命令层自守不可绕过 */
-  private assertEditable(): boolean {
+  /** 写命令统一只读守卫：命令层自守不可绕过 */
+  private _ed(): boolean {
     return !!this.ctx.viewport?.editable$.value;
+  }
+
+  /** 非连拍编辑动作的统一重置入口（撤销/删除/样式/几何/层级/编组） */
+  private _rd(): void {
+    this.ctx.duplicate?.reset();
+  }
+
+  private _layer(op: 'front' | 'back' | 'forward' | 'backward'): void {
+    if (!this._ed()) return;
+    this._rd();
+    this.ctx.layer?.apply(op);
   }
 
   setPageScale(scale: number, focus?: { x: number; y: number }, immediate?: boolean): void {
@@ -173,20 +177,20 @@ export class BoardCommands {
   }
 
   undo(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
+    if (!this._ed()) return;
+    this._rd();
     this.ctx.history?.undo();
   }
 
   redo(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
+    if (!this._ed()) return;
+    this._rd();
     this.ctx.history?.redo();
   }
 
   /** 全选画布全部存活图元（只读不建选区，防 ActionBar 泄漏进只读画布） */
   selectAll(): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     const ids = filterUnlockedIds(
       this.ctx.engine,
       this.ctx.vmEngine?.getAllVms().map((vm) => vm.id) ?? [],
@@ -197,18 +201,13 @@ export class BoardCommands {
 
   /** Cmd+D / 右键「创建副本」：返回新副本 id；智能等距状态由 DuplicateService 持有 */
   duplicateSelected(): string[] {
-    if (!this.assertEditable()) return [];
+    if (!this._ed()) return [];
     return this.ctx.duplicate?.duplicateSelected() ?? [];
   }
 
-  /** 非连拍编辑动作的统一重置入口（撤销/删除/样式/几何/层级/编组） */
-  private resetDuplicate(): void {
-    this.ctx.duplicate?.reset();
-  }
-
   removeSelected(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
+    if (!this._ed()) return;
+    this._rd();
     const selected = this.ctx.selector?.selected$.value ?? [];
     if (filterUnlockedIds(this.ctx.engine, selected).length === 0) return;
     // 4.9：单选脑图且焦点为子节点 → 删节点（删根/整图仍走通用路径删整图）
@@ -230,24 +229,24 @@ export class BoardCommands {
 
   /** 建子节点并聚焦；根下 direction 决定侧向（Tab 不传 = 默认右侧） */
   mindAddChild(direction?: 'left' | 'right'): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     this.ctx.treeService?.addChild(direction);
   }
 
   /** 建同级节点并聚焦 */
   mindAddSibling(): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     this.ctx.treeService?.addSibling();
   }
 
   /** 空画布一键专业图模板：数据工厂动态加载，单事务落库，一步撤销。 */
   async applyTemplate(id: TemplateId): Promise<void> {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
+    if (!this._ed()) return;
+    this._rd();
     this.ctx.editingService?.exitActive();
     this.ctx.history?.stopCapturing();
     const { buildTemplateWidgets } = await import('../templates');
-    if (!this.assertEditable() || !this.ctx.engine) return;
+    if (!this._ed() || !this.ctx.engine) return;
     const widgets = buildTemplateWidgets(id, () => this.ctx.engine!.genInitialOrder());
     this.ctx.engine.transact(() => {
       for (const data of widgets) {
@@ -264,65 +263,55 @@ export class BoardCommands {
 
   /** html 编辑会话切换内联格式；plain/无会话 no-op（只读命令守卫双保险） */
   toggleRichMark(mark: RichMarkKind): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     this.ctx.editingService?.toggleRichMark(mark);
   }
 
   /** 删焦点节点（根 = 删整图） */
   toggleTreeCollapse(): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     this.ctx.treeService?.toggleCollapseFocused();
   }
 
   setTreeOrientation(o: TreeOrientation): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     const ids = this.ctx.selector?.selected$.value ?? [];
     if (ids.length !== 1) return;
-    // kind 守卫：非树选中不下发——treeOps 侧另有防御，
-    // 双层门禁与 removeSelected 的节点分流同口径
     const vm = this.ctx.vmEngine?.getVmById(ids[0]!);
     if (!vm || !isTreeWidgetType(vm.type)) return;
     this.ctx.treeService?.setOrientation(ids[0]!, o);
   }
 
   mindDeleteFocused(): void {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     this.ctx.treeService?.deleteFocused();
   }
 
   bringToFront(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
-    this.ctx.layer?.apply('front');
+    this._layer('front');
   }
 
   sendToBack(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
-    this.ctx.layer?.apply('back');
+    this._layer('back');
   }
 
   bringForward(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
-    this.ctx.layer?.apply('forward');
+    this._layer('forward');
   }
 
   sendBackward(): void {
-    if (!this.assertEditable()) return;
-    this.resetDuplicate();
-    this.ctx.layer?.apply('backward');
+    this._layer('backward');
   }
 
   /** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）——实现在 alignCommands.ts */
   nudgeSelected(dx: number, dy: number, _shift: boolean): void {
-    this.resetDuplicate();
+    this._rd();
     nudgeSelectedImpl(this.ctx, dx, dy, _shift);
   }
 
   /** 多选几何命令：对齐六向（docs/03-render-and-interaction/selection-and-transform.md）——实现在 alignCommands.ts */
   alignSelection(mode: AlignMode): void {
-    this.resetDuplicate();
+    this._rd();
     alignSelectionImpl(this.ctx, mode);
   }
 
@@ -333,7 +322,7 @@ export class BoardCommands {
 
   /** 多选几何命令：分布两向——实现在 alignCommands.ts */
   distributeSelection(axis: DistributeAxis): void {
-    this.resetDuplicate();
+    this._rd();
     distributeSelectionImpl(this.ctx, axis);
   }
 
@@ -343,8 +332,8 @@ export class BoardCommands {
   }
 
   groupSelection(): void {
-    if (!this.ctx.viewport?.editable$.value) return;
-    this.resetDuplicate();
+    if (!this._ed()) return;
+    this._rd();
     this.ctx.group?.groupSelection();
   }
 
@@ -354,8 +343,8 @@ export class BoardCommands {
   }
 
   ungroupSelection(): void {
-    if (!this.ctx.viewport?.editable$.value) return;
-    this.resetDuplicate();
+    if (!this._ed()) return;
+    this._rd();
     this.ctx.group?.ungroupSelection();
   }
 
@@ -367,12 +356,12 @@ export class BoardCommands {
 
   /** 程序化复制/剪切（右键菜单用；快捷键走 document 原生事件通道） */
   async copySelected(): Promise<void> {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     await this.ctx.clipboard?.copySelected(false);
   }
 
   async cutSelected(): Promise<void> {
-    if (!this.assertEditable()) return;
+    if (!this._ed()) return;
     await this.ctx.clipboard?.copySelected(true);
   }
 

@@ -29,6 +29,7 @@ import { EditRouterService } from '../platform/interaction/editRouterService';
 import { GestureArbiterService } from '../platform/interaction/gestureArbiterService';
 import { InteractionStateService } from '../platform/interaction/interactionStateService';
 import { LineService } from '../widgets/line/lineService';
+import type { LineAnchorFollowService } from '../widgets/line/anchor/lineAnchorFollowService';
 import { PenService } from '../widgets/pen/penService';
 import { EraserService } from '../widgets/eraser/eraserService';
 import { StickyService } from '../widgets/sticky/stickyService';
@@ -89,6 +90,8 @@ import type {
   IFrameLookup,
 } from '../types';
 
+const loadMermaid = () => import('./api/boardMermaid');
+
 /**
  * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
  * 入口——宿主经 createBoard() 拿冻结投影（docs/01-architecture/overview.md）。
@@ -106,38 +109,24 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
    *  构造器只存宿主引用——类字段初始化顺序 = 声明顺序，此刻服务字段尚 null） */
   readonly outputs = new BoardOutputs(this);
   viewport: IViewportService | null = null;
-  /** 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：交互装配阶段构造，selector 上报驱动 */
   edgeScroll: EdgeAutoScrollService | null = null;
-  /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好服务（交互装配阶段构造） */
   gridSnap: GridSnapService | null = null;
   engine: DataEngineService | null = null;
   vmEngine: IVmEngineService | null = null;
   history: IHistoryService | null = null;
   selector: ISelectorService | null = null;
-  /** 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道，交互装配阶段构造） */
   editRouter: EditRouterService | null = null;
-  /** 画布指针按下手势优先级仲裁器（交互装配阶段构造） */
   gestureArbiter: GestureArbiterService | null = null;
-  /** 交互忙态只读聚合服务（交互装配阶段构造） */
   interactionState: InteractionStateService | null = null;
-  /** 悬停轮廓（未选中图元；交互装配阶段构造） */
   hover: HoverController | null = null;
   shapeService: ShapeService | null = null;
   symbolService: SymbolService | null = null;
-  /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：交互装配阶段构造 */
   frame: FrameService | null = null;
-  /** 分栏控件服务（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏编辑 + autoHeight + ActionBar 分流 */
   compartment: CompartmentService | null = null;
-  /** UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：'uml' 模式唯一指针注册者 */
   uml: UmlService | null = null;
-  /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者 + 可选校验 */
   bpmn: BpmnService | null = null;
-  /** 时序图：'sequence' 模式处理器的唯一注册者（docs/04-widgets-and-diagrams/sequence-diagram.md） */
   sequence: SequenceService | null = null;
-  /** 生命线工具（不注册，由 sequence 转发） */
   lifeline: LifelineService | null = null;
-  /** 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子——
-   *  selector / clipboard / layer 的注入点与 alignCommands 都指向它 */
   cascade: IFrameLookup | null = null;
   rectEditor: RectEditorService | null = null;
   refLine: RefLineService | null = null;
@@ -145,9 +134,9 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   group: GroupService | null = null;
   textService: TextService | null = null;
   editingService: EditingService | null = null;
-  /** 启动 idle 富文本预取取消函数（disposeBoard 收口；只读标签为 null） */
   cancelRichEditorPrefetch: (() => void) | null = null;
   lineService: LineService | null = null;
+  lineAnchorFollow: LineAnchorFollowService | null = null;
   penService: PenService | null = null;
   eraserService: EraserService | null = null;
   stickyService: StickyService | null = null;
@@ -155,28 +144,20 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   contextMenu: ContextMenuService | null = null;
   keyboard: KeyboardService | null = null;
   clipboard: ClipboardService | null = null;
-  /** Cmd+D 智能等距复写（剪贴板内核之上；工具装配阶段构造） */
   duplicate: DuplicateService | null = null;
   textRender: TextRenderService | null = null;
   spatial: SpatialIndex | null = null;
   culling: CullingService | null = null;
   awareness: AwarenessService | null = null;
   awarenessVm: AwarenessVm | null = null;
-  /** 格式刷内存态（BoardStyleBrush；null = 未组装） */
   styleBrush: BoardStyleBrush | null = null;
-  private readonly styleBrushFallback = new BehaviorSubject(false);
+  private readonly _sbFall = new BehaviorSubject(false);
   network: NetworkService | null = null;
-  /** 图片资产层（资产服务）：组合根建、vm/service 注入共享 */
   assetStore: AssetStoreService | null = null;
-  /** 图片纹理缓存（同 assetId 共享、引用计数租约）：组合根建，IMAGE VM 注入
-   *  共享；销毁顺序晚于 vmEngine、早于 assetStore.close */
   imageTextures: ImageTextureService | null = null;
   imageService: ImageService | null = null;
-  /** 启动资产维护（dataURL 迁移 + GC）统计——E2E/调试探针 */
   lastAssetMaintenance: IAssetMaintenanceStats | null = null;
-  /** 项目文件（docs/02-data-and-storage/project-file.md）：组合根构造注入，门面方法见 exportProject/importProject */
   projectFile: ProjectFileService | null = null;
-  /** 存储状态（docs/02-data-and-storage/data-engine.md）：组合根构造注入，门面见 storageStatus$/refreshStorageStatus */
   storageStatus: StorageStatusService | null = null;
   initialized = false;
 
@@ -208,20 +189,18 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
    *  内层 key = 参数名、value = 选项 id。写通道在本文件；.value 读取由 DEV 调试
    *  入口的适配器（boardDebug.ts）经 defaultToolOptions$ 完成
    *  （docs/01-architecture/overview.md：写通道不是纯输出，不迁 BoardOutputs） */
-  private readonly defaultToolOptionsBs = new BehaviorSubject<
-    Record<string, Record<string, string>>
-  >({});
+  private readonly _toolOpts = new BehaviorSubject<Record<string, Record<string, string>>>({});
 
   /** @internal 组合根写通道（boardComposition 种子写入；仅组合根调用） */
   syncToolOption(tool: string, key: string, v: string): void {
-    const cur = this.defaultToolOptionsBs.value;
+    const cur = this._toolOpts.value;
     const curTool = cur[tool] ?? {};
     if (curTool[key] === v) return;
-    this.defaultToolOptionsBs.next({ ...cur, [tool]: { ...curTool, [key]: v } });
+    this._toolOpts.next({ ...cur, [tool]: { ...curTool, [key]: v } });
   }
 
   get defaultToolOptions$(): BehaviorSubject<Record<string, Record<string, string>>> {
-    return this.defaultToolOptionsBs;
+    return this._toolOpts;
   }
 
   /** 画布件数（空态引导用——react 层不得读 __debug） */
@@ -284,7 +263,7 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   }
 
   get hasStyleBrush$(): BehaviorSubject<boolean> {
-    return this.styleBrush?.hasStyleBrush$ ?? this.styleBrushFallback;
+    return this.styleBrush?.hasStyleBrush$ ?? this._sbFall;
   }
 
   copyStyleFromSelected(): boolean {
@@ -319,20 +298,17 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
 
   /** 实时校验并预览 Mermaid 源码摘要（只读，按需懒加载） */
   async previewMermaid(source: string): Promise<IMermaidPreviewResult> {
-    const mod = await import('./api/boardMermaid');
-    return mod.previewMermaid(source);
+    return (await loadMermaid()).previewMermaid(source);
   }
 
   /** 导入 Mermaid 文本到当前画布（单事务落库、自动布局与 Spinth 样式优化） */
   async importMermaid(source: string, opts?: IMermaidImportOptions): Promise<IMermaidImportResult> {
-    const mod = await import('./api/boardMermaid');
-    return mod.importMermaid(this, source, opts);
+    return (await loadMermaid()).importMermaid(this, source, opts);
   }
 
   /** 导出当前选区或画布为 Mermaid 文本（纯读，只读态允许） */
   async exportMermaid(opts?: IMermaidExportOptions): Promise<IMermaidExportResult> {
-    const mod = await import('./api/boardMermaid');
-    return mod.exportMermaid(this, opts);
+    return (await loadMermaid()).exportMermaid(this, opts);
   }
 
   /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md） */

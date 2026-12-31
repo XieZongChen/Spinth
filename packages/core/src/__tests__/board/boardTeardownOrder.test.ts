@@ -121,6 +121,7 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
       'stickyService.dispose',
       'eraserService.dispose',
       'penService.dispose',
+      'lineAnchorFollow.dispose',
       'lineService.dispose',
       'symbolService.dispose',
       'shapeService.dispose',

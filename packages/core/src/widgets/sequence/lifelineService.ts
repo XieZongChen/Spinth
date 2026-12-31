@@ -64,12 +64,9 @@ export class LifelineService extends DragCreateTrait {
     }
   }
 
-  /** 误调会覆盖 SequenceService 在 'sequence' 上的注册（整个工具失灵且无报错）——
-   *  直接抛错，不让它静默发生 */
+  /** 误调会覆盖 SequenceService 在 'sequence' 上的注册（docs/04-widgets-and-diagrams/sequence-diagram.md） */
   override initialize(): void {
-    throw new Error(
-      '[LifelineService] 不自行注册指针处理器——由 SequenceService 转发（docs/04-widgets-and-diagrams/sequence-diagram.md）',
-    );
+    throw new Error('LifelineService: delegated by SequenceService');
   }
 
   /** 进入标签编辑（单击已选中生命线的激活通道入口；world 给出时须落在头框内） */

@@ -12,7 +12,7 @@ import type {
 import { LineHoverOverlay, type ILineOverlayHost } from './hover/lineHoverOverlay';
 import { LineDrawSession } from './draw/lineDrawSession';
 import { LineQuickAdd } from './draw/lineQuickAdd';
-import { LineAnchorFollow } from './anchor/lineAnchorFollow';
+import { LineAnchorFollowService } from './anchor/lineAnchorFollowService';
 import { LineEndpointDrag } from './handles/lineEndpointDrag';
 import { LineSegTextSlide } from './text/lineSegTextSlide';
 import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
@@ -33,7 +33,7 @@ export interface ILineCollaborators {
   overlay: LineHoverOverlay;
   drawSession: LineDrawSession;
   quickAdd: LineQuickAdd;
-  anchorFollow: LineAnchorFollow;
+  anchorFollow: LineAnchorFollowService;
   endpointDragCtl: LineEndpointDrag;
   segTextSlide: LineSegTextSlide;
 }
@@ -60,49 +60,57 @@ export function createLineCollaborators(deps: {
   onSettled(): void;
   /** 受限工具误操作提示（组合根注入） */
   onToolHint?(message: string): void;
+  /** 外部注入的锚定跟随服务（组合根共享唯一实例；缺省时由工厂自建） */
+  anchorFollow?: LineAnchorFollowService;
   /** 域工具注册的智能流型解析回调（缺省 = 无智能流型覆写） */
   resolveSmartFlow?: SmartFlowResolver;
 }): ILineCollaborators {
-  const { viewport, engine, vmEngine, selector, history } = deps;
+  const {
+    viewport,
+    engine,
+    vmEngine,
+    selector,
+    history,
+    getDefaultLineType,
+    getDefaultStrokeWidth,
+    getDefaultShapeType,
+    gridSnapOn,
+    onSettled,
+    onToolHint,
+  } = deps;
+  const resolveSmartFlow: SmartFlowResolver = (req) => deps.resolveSmartFlow?.(req) ?? null;
   const overlay = new LineHoverOverlay(viewport, vmEngine, selector, deps.overlayHost);
   const drawSession = new LineDrawSession(viewport, engine, vmEngine, selector, history, {
     overlay,
-    getDefaultLineType: () => deps.getDefaultLineType(),
-    getDefaultStrokeWidth: () => deps.getDefaultStrokeWidth(),
-    // 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md 自由线端点；缺省关）
-    gridSnapOn: () => deps.gridSnapOn(),
+    getDefaultLineType,
+    getDefaultStrokeWidth,
+    gridSnapOn,
     getDrawPolicy: () => deps.getDrawPolicy?.(),
-    // 落定重排（docs/04-widgets-and-diagrams/flowchart.md）：同边余线让位 + 本线终路由
-    // 单源（避障/spread/探针）；settle 事务内调用 = 一步撤销
-    onSettled: () => deps.onSettled(),
-    onToolHint: deps.onToolHint,
-    resolveSmartFlow: (req) => deps.resolveSmartFlow?.(req) ?? null,
+    onSettled,
+    onToolHint,
+    resolveSmartFlow,
   });
-  const anchorFollow = new LineAnchorFollow(engine, vmEngine, selector);
+  const anchorFollow = deps.anchorFollow ?? new LineAnchorFollowService(engine, vmEngine, selector);
   return {
     overlay,
     drawSession,
-    // host 组装走 lineQuickAdd 侧工厂（单文件职责）；会话
-    // 通道/会话默认值/点击落定重排（与拉线 settle 同源，docs/03-render-and-interaction/connectors-and-routing.md）显式注入
     quickAdd: new LineQuickAdd(viewport, engine, vmEngine, selector, history, drawSession, {
       hideOverlays: () => overlay.hideAll(),
-      getDefaultLineType: () => deps.getDefaultLineType(),
-      getDefaultStrokeWidth: () => deps.getDefaultStrokeWidth(),
-      getDefaultShapeType: () => deps.getDefaultShapeType(),
+      getDefaultLineType,
+      getDefaultStrokeWidth,
+      getDefaultShapeType,
       quickAddParentOf: (srcId) => deps.quickAddParentOf?.(srcId) ?? null,
       adoptQuickAddChild: (parentId, childId, rect) =>
         deps.adoptQuickAddChild?.(parentId, childId, rect),
-      onSettled: () => deps.onSettled(),
-      resolveSmartFlow: (req) => deps.resolveSmartFlow?.(req) ?? null,
+      onSettled,
+      resolveSmartFlow,
     }),
     anchorFollow,
     endpointDragCtl: new LineEndpointDrag(viewport, engine, vmEngine, history, overlay, {
       hitTest: (world) => hitWidget(vmEngine, viewport, world),
-      // 网格吸附开关探针（docs/04-widgets-and-diagrams/flowchart.md；组合根注入，缺省关）
-      gridSnapOn: () => deps.gridSnapOn(),
-      // 端点重锚定落定重排（§7.3/§7.5同边自环嵌套档全量重算）
-      onSettled: () => deps.onSettled(),
-      resolveSmartFlow: (req) => deps.resolveSmartFlow?.(req) ?? null,
+      gridSnapOn,
+      onSettled,
+      resolveSmartFlow,
     }),
     segTextSlide: new LineSegTextSlide(viewport, engine, vmEngine, history, overlay),
   };

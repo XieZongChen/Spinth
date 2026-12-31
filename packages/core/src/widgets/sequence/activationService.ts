@@ -61,11 +61,9 @@ export class ActivationService extends DragCreateTrait {
     super(viewport, engine, history, selector);
   }
 
-  /** 同 LifelineService：误调会覆盖 SequenceService 的注册（§9.6 陷阱 6） */
+  /** 同 LifelineService：误调会覆盖 SequenceService 的注册（docs/04-widgets-and-diagrams/sequence-diagram.md） */
   override initialize(): void {
-    throw new Error(
-      '[ActivationService] 不注册指针处理器：由 SequenceService 转发（docs/04-widgets-and-diagrams/sequence-diagram.md）',
-    );
+    throw new Error('ActivationService: delegated by SequenceService');
   }
 
   protected override onPointerDown(e: IPointerEventInfo): void {

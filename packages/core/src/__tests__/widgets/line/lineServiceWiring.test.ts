@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LineService } from '../../../widgets/line/lineService';
 import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
-import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
+import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 import { LineEndpointDrag } from '../../../widgets/line/handles/lineEndpointDrag';
 import { LineSegTextSlide } from '../../../widgets/line/text/lineSegTextSlide';
 
@@ -89,7 +89,7 @@ describe('LineService 装配：drawHandlers 与协作者释放顺序', () => {
     const internals = svc as unknown as Record<string, unknown>;
     const spies = [
       vi.spyOn(internals.quickAdd as LineQuickAdd, 'dispose'),
-      vi.spyOn(internals.anchorFollow as LineAnchorFollow, 'dispose'),
+      vi.spyOn(internals.anchorFollow as LineAnchorFollowService, 'dispose'),
       vi.spyOn(internals.endpointDragCtl as LineEndpointDrag, 'dispose'),
       vi.spyOn(internals.segTextSlide as LineSegTextSlide, 'dispose'),
     ];

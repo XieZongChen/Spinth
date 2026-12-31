@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
+import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 import { flipOppositeJoins } from '../../../widgets/line/route/lineMath';
 import {
   axisAnchorPoint,
@@ -51,7 +51,7 @@ describe('LineAnchorFollow.reattach 同值跳过（幂等守卫）', () => {
       ],
     });
     const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => (id === 'L1' ? pen.model : undefined) } as never,
       { getAllVms: () => [lineVm], getVmById: () => null } as never,
       { selected$: new BehaviorSubject<string[]>([]) } as never,
@@ -107,7 +107,7 @@ describe('LineAnchorFollow.previewFollow 手势期零模型写', () => {
       ],
     });
     const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: () => pen.model } as never,
       {
         getAllVms: () => [lineVm],
@@ -164,7 +164,7 @@ describe('LineAnchorFollow.unbindFrom 删除解绑', () => {
       ],
     });
     const models: Record<string, unknown> = { L1: bound.model, L2: untouched.model };
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => models[id] } as never,
       {
         getAllVms: () => [
@@ -200,7 +200,7 @@ describe('LineAnchorFollow 同边多线单点（决策 B；原 §7.3/G-05 自动
       type: 'LINE',
       previewRoute: vi.fn(),
     }));
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => models.get(id)?.model } as never,
       {
         getAllVms: () => lineVms,
@@ -390,7 +390,7 @@ describe('LineAnchorFollow 加删线全量重排（settle/unbind 触发）', () 
       ]),
     );
     const lineVms = lines.map((l) => ({ id: l.id, type: 'LINE', previewRoute: vi.fn() }));
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => models.get(id)?.model } as never,
       {
         getAllVms: () => lineVms,
@@ -528,7 +528,7 @@ describe('LineAnchorFollow.rerouteLine 切回 ELBOWED（与锚定跟随同一路
       },
     ];
     const lineVms = lines.map((l) => ({ id: l.id, type: 'LINE', previewRoute: vi.fn() }));
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => models.get(id)?.model } as never,
       {
         getAllVms: () => [...nodes, ...lineVms],
@@ -699,7 +699,7 @@ describe('LineAnchorFollow 条边让位（docs/04-widgets-and-diagrams/sequence-
       getHostGeom: () => ({ rect: { x: 800, y: 100, width: 50, height: 50 }, rotation: 0 }),
     };
     const byId: Record<string, object> = { A, B, bar, s1: plain };
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => (id === 'M' ? msg.model : undefined) } as never,
       {
         getAllVms: () => [lineVm, A, B, bar, plain],
@@ -818,7 +818,7 @@ describe('LineAnchorFollow.pinned 正交保形与回退自动路由（docs/03-re
     const byId: Record<string, unknown> = {};
     for (const n of nodes) byId[n.id] = n;
     byId.L1 = lineVm;
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => (id === 'L1' ? line.model : undefined) } as never,
       {
         getAllVms: () => [...nodes, lineVm],
@@ -920,7 +920,7 @@ describe('LineAnchorFollow.previewFollow 容器级联拖拽（selector.previewId
       selected$: new BehaviorSubject<string[]>(selected),
     };
     if (previewIds !== undefined) selector.previewIds = previewIds;
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => (id === 'L1' ? line.model : undefined) } as never,
       {
         getAllVms: () => [child, lineVm],
@@ -1003,7 +1003,7 @@ describe('LineAnchorFollow 对向锚边方位反转自动翻面', () => {
     const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
     const byId: Record<string, unknown> = { L1: lineVm };
     for (const n of nodes) byId[n.id] = n;
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       {
         getModelById: (id: string) =>
           id === 'L1'
@@ -1131,7 +1131,7 @@ describe('LineAnchorFollow 第三方障碍被动避障', () => {
     const lineVm = { id: 'L1', type: 'LINE', previewRoute: vi.fn() };
     const byId: Record<string, unknown> = { L1: lineVm };
     for (const n of nodes) byId[n.id] = n;
-    const follow = new LineAnchorFollow(
+    const follow = new LineAnchorFollowService(
       { getModelById: (id: string) => (id === 'L1' ? line.model : undefined) } as never,
       {
         getAllVms: () => [...nodes, lineVm],

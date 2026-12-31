@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
-import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
+import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 import type { IRect } from '../../../common/geometry';
 
 /**
@@ -45,7 +45,7 @@ function shapeVm(id: string, rect: IRect) {
 
 interface IBench {
   qa: LineQuickAdd;
-  follow: LineAnchorFollow;
+  follow: LineAnchorFollowService;
   lines: Map<string, ReturnType<typeof statefulLineModel>>;
   addedShapes: string[];
   /** 落库载荷（目标控件多态断言用） */
@@ -113,7 +113,7 @@ function makeBench(
       order.push('stopCapturing');
     },
   };
-  const follow = new LineAnchorFollow(
+  const follow = new LineAnchorFollowService(
     engine as never,
     vmEngine as never,
     { selected$: { value: [] } } as never,

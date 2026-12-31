@@ -5,15 +5,13 @@ import {
   type IDeferredSequenceLookup,
 } from './widgetRuntime';
 import { ViewportService } from '../../platform/viewport/viewportService';
-import type { IDisposable } from '../../base/disposable';
+import { createKeyedSubMap, type IDisposable } from '../../base/disposable';
 import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { VmEngineService } from '../../platform/vmEngine/vmEngineService';
 import { TextRenderService } from '../../platform/textEngine/textRenderService';
 import { ImageTextureService, browserImageCodec } from '../../platform/asset/imageTextureService';
 import { SpatialIndex } from '../../platform/spatial/spatialIndex';
 import { AssetStoreService, assetIdOf, isAssetSrc } from '../../platform/asset/assetStoreService';
-import { resolveAnchorFollowHosts } from '../../traits/anchorDelegateTrait';
-import { isConnector } from '../../traits/connectorTrait';
 import type { BoardSDK } from '../boardSdk';
 
 /** 阶段 1 装配产出的非空核心服务包（供后续装配阶段强类型消费，避免 sdk.xxx! 断言） */
@@ -90,33 +88,18 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
   );
 
   vmEngine.initialize();
-  // 控件数据变化横切订阅（widgetsChanged$ 广播 + 节点几何变化 → 连线 reattach）。
-  // 必须先于 engine.initialize 订阅：onVmCreated$ 是普通 Subject，IndexedDB 恢复的
-  // 控件在第 2 步就创建完——订阅晚了会全部漏掉（拖拽松手后 ActionBar 不恢复、
-  // 恢复图形拖动连线不跟随，与 vmEngine 先订同理）。
-  // lineService 此时未建，可选链跳过（初始化完成后的变更才会触发 reattach）。
+  // 控件数据变化横切广播（widgetsChanged$）：须先于 engine.initialize 订阅以覆盖恢复期存量，
+  // 并在模型删除与画布销毁时退订内层 vm.onStateChanged$ 防泄漏
+  const vmSubs = createKeyedSubMap();
   sdk.scope.add(
-    vmEngine.onVmCreated$.subscribe((vm) => {
-      vm.onStateChanged$.subscribe(({ diff }) => {
-        sdk.widgetsChanged$.next();
-        // 线自身变化不触发 reattach（防自环）。切回 ELBOWED 的重路由也不在这里做：
-        // vm diff 是微任务相，晚于切型事务的 stopCapturing——写入会裂成独立撤销项；
-        // undo·redo 落回 ELBOWED 同样带 lineType diff，重路由会覆盖恢复出的历史
-        // 路由并清空重做栈。由 updateSelectedStyle 在切型事务内同步触发
-        if (isConnector(vm)) return;
-        // shapeType 也改变轮廓锚点（菱形/胶囊等）——纳入重路由触发集
-        const geomChanged = ['x', 'y', 'width', 'height', 'rotation', 'shapeType'].some(
-          (k) => k in diff,
-        );
-        if (geomChanged) {
-          // 本件几何变化后要重路由的锚定宿主（经 anchorDelegateTrait 解析，缺省 = 自身）
-          for (const host of resolveAnchorFollowHosts(vm)) {
-            const hostVm = host === vm.id ? vm : vmEngine.getVmById(host);
-            if (hostVm) sdk.lineService?.reattach(host, hostVm.getHostGeom());
-          }
-        }
-      });
-    }),
+    vmEngine.onVmCreated$.subscribe((vm) =>
+      vmSubs.set(
+        vm.id,
+        vm.onStateChanged$.subscribe(() => sdk.widgetsChanged$.next()),
+      ),
+    ),
+    engine.onModelRemoved$.subscribe((ids) => vmSubs.deleteAll(ids)),
+    vmSubs,
   );
   textRender.initialize();
 

@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SequenceService } from '../../../widgets/sequence/sequenceService';
-import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
+import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
 import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
 import {
@@ -90,7 +90,7 @@ async function makeEnv(widgets: Doc[]) {
     new SpatialIndex(),
   );
   vmEngine.initialize();
-  const follow = new LineAnchorFollow(engine, vmEngine, {
+  const follow = new LineAnchorFollowService(engine, vmEngine, {
     selected$: new BehaviorSubject<string[]>([]),
   } as never);
   const reattach = vi.fn((id: string, geom: never) => follow.reattach(id, geom));

@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { wireGestureMoveStreams } from '../../board/assembly/boardAssemblyInteraction';
+import { wireGestureMoveStreams } from '../../widgets/line/anchor/lineAnchorFollowService';
 import { BoardOutputs } from '../../board/api/boardStreams';
 
 describe('手势预览汇聚到 outputs.dragMove$', () => {

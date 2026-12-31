@@ -40,48 +40,46 @@ export function toScreenPoint(
   return host.viewport!.toScreen(p);
 }
 
+function focusedTreeScreen(host: IBoardQueryHost) {
+  const ts = host.treeService;
+  const vp = host.viewport;
+  if (!ts || ts.isDragging || vp!.cursorMode$.value !== 'cursor') return null;
+  const f = ts.getFocusedState();
+  if (!f) return null;
+  const r = f.worldRect;
+  const a = vp!.toScreen({ x: r.x, y: r.y });
+  const c = vp!.toScreen({ x: r.x + r.width, y: r.y + r.height });
+  return { f, vp: vp!, bounds: { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y } };
+}
+
 /**
  * 脑图焦点节点 +/- 按钮定位源（docs/05-ui-and-platform/ui-layer.md）：焦点节点屏幕外接矩形 + 侧向标志。
  * 拉取式（同 getActionBarSchema 模式）——bridge 在焦点/树/视口变化时重算。
  */
 export function getMindAddButtons(host: IBoardQueryHost): IMindAddButtonsState | null {
-  if (!host.treeService) return null;
-  if (host.treeService.isDragging) return null; // 拖拽重排中隐藏
-  if (host.viewport!.cursorMode$.value !== 'cursor') return null;
-  const f = host.treeService.getFocusedState();
-  if (!f) return null;
-  const a = host.viewport!.toScreen({ x: f.worldRect.x, y: f.worldRect.y });
-  const c = host.viewport!.toScreen({
-    x: f.worldRect.x + f.worldRect.width,
-    y: f.worldRect.y + f.worldRect.height,
-  });
-  const sl = host.viewport!.toScreen({ x: f.slotLeft, y: 0 });
-  const sr = host.viewport!.toScreen({ x: f.slotRight, y: 0 });
+  const hit = focusedTreeScreen(host);
+  if (!hit) return null;
+  const { f, vp, bounds } = hit;
   return {
-    bounds: { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y },
+    bounds,
     isRoot: f.isRoot,
     direction: f.direction,
-    slotLeft: sl.x,
-    slotRight: sr.x,
+    slotLeft: vp.toScreen({ x: f.slotLeft, y: 0 }).x,
+    slotRight: vp.toScreen({ x: f.slotRight, y: 0 }).x,
   };
 }
 
 /** 树形图族 + 按钮槽位（docs/04-widgets-and-diagrams/tree-diagrams.md）：四个早退
  *  与旧查询同源；槽位按 kind/orientation 计算（屏幕坐标、未钳制——react 钳制）。
- *  child 槽带逻辑侧：mind horizontal 左/右；mind vertical 上/下（left=上）；
- *  org恒下。按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
+ *  按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
 const TREE_ADD_BTN = 28;
 const TREE_ADD_GAP = 8;
 
 export function getTreeAddButtons(host: IBoardQueryHost): ITreeAddButtonsState | null {
-  if (!host.treeService) return null;
-  if (host.treeService.isDragging) return null;
-  if (host.viewport!.cursorMode$.value !== 'cursor') return null;
-  const f = host.treeService.getFocusedState();
-  if (!f) return null;
-  // 焦点图 kind/orientation：经选区定位 vm（orientation 是图字段）
-  const mapId = f.mapId;
-  const vm = host.vmEngine?.getVmById(mapId);
+  const hit = focusedTreeScreen(host);
+  if (!hit) return null;
+  const { f, bounds } = hit;
+  const vm = host.vmEngine?.getVmById(f.mapId);
   if (!vm) return null;
   const kind = vm.type as ITreeAddButtonsState['kind'];
   const treeKind = TREE_KINDS[kind as keyof typeof TREE_KINDS];
@@ -90,12 +88,6 @@ export function getTreeAddButtons(host: IBoardQueryHost): ITreeAddButtonsState |
     (vm as unknown as { orientation: ITreeAddButtonsState['orientation'] }).orientation ??
     treeKind.defaultOrientation;
 
-  const a = host.viewport!.toScreen({ x: f.worldRect.x, y: f.worldRect.y });
-  const c = host.viewport!.toScreen({
-    x: f.worldRect.x + f.worldRect.width,
-    y: f.worldRect.y + f.worldRect.height,
-  });
-  const bounds = { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y };
   const midX = bounds.x + bounds.width / 2 - TREE_ADD_BTN / 2;
   const midY = bounds.y + bounds.height / 2 - TREE_ADD_BTN / 2;
 
@@ -103,35 +95,24 @@ export function getTreeAddButtons(host: IBoardQueryHost): ITreeAddButtonsState |
   const child = (side: 'left' | 'right' | undefined, left: number, top: number): void => {
     slots.push({ key: 'child', side, left, top });
   };
+  const sibling = (left: number, top: number): void => {
+    if (!f.isRoot) slots.push({ key: 'sibling', left, top });
+  };
   if (!treeKind.supportsSides || orientation === 'top-down') {
-    // org：top-down 布局下 child 恒卡片正下方、sibling 恒右侧
     child(undefined, midX, bounds.y + bounds.height + TREE_ADD_GAP);
-    if (!f.isRoot)
-      slots.push({
-        key: 'sibling',
-        left: bounds.x + bounds.width + TREE_ADD_GAP,
-        top: midY,
-      });
+    sibling(bounds.x + bounds.width + TREE_ADD_GAP, midY);
   } else if (orientation === 'vertical') {
-    // mind vertical：上（left）/下（right）建子、右建同级（spec §8.5 表）
     if (f.isRoot || f.direction === 'left')
       child('left', midX, bounds.y - TREE_ADD_BTN - TREE_ADD_GAP);
     if (f.isRoot || f.direction === 'right')
       child('right', midX, bounds.y + bounds.height + TREE_ADD_GAP);
-    if (!f.isRoot)
-      slots.push({
-        key: 'sibling',
-        left: bounds.x + bounds.width + TREE_ADD_GAP,
-        top: midY,
-      });
+    sibling(bounds.x + bounds.width + TREE_ADD_GAP, midY);
   } else {
-    // mind horizontal（与旧 mindAddLayout 几何一致：侧向中点外 GAP）
     if (f.isRoot || f.direction === 'left')
       child('left', bounds.x - TREE_ADD_BTN - TREE_ADD_GAP, midY);
     if (f.isRoot || f.direction === 'right')
       child('right', bounds.x + bounds.width + TREE_ADD_GAP, midY);
-    if (!f.isRoot)
-      slots.push({ key: 'sibling', left: midX, top: bounds.y + bounds.height + TREE_ADD_GAP });
+    sibling(midX, bounds.y + bounds.height + TREE_ADD_GAP);
   }
   return { kind, orientation, isRoot: f.isRoot, bounds, slots };
 }

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { bboxAnchor, type IHostGeom, type IRect, type JoinDir } from '../../../common/geometry';
 import type { ILineAnchorData } from '../../../widgets/line/draw/lineQuickAdd';
 import { computeEdgePortSlots } from '../../../widgets/line/anchor/linePortSpread';
-import { LineAnchorFollow } from '../../../widgets/line/anchor/lineAnchorFollow';
+import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 
 function line(id: string, patch: Partial<ILineAnchorData>): ILineAnchorData & { id: string } {
   return {
@@ -283,7 +283,7 @@ describe('computeEdgePortSlots 同边多连线智能分组（同类汇合、异�
       getAllVms: () => [...vmMap.values()],
       getVmsInRect: () => [],
     };
-    const follow = new LineAnchorFollow(engine as never, vmEngine as never, {} as never);
+    const follow = new LineAnchorFollowService(engine as never, vmEngine as never, {} as never);
 
     // B 落位后 reattach：L1 从 B.right 翻回 A.right -> B.left；两条线各自独占一边，均应直线居中 y=200
     follow.reattach('B', { rect: nodeRects.get('B')!, rotation: 0 });
