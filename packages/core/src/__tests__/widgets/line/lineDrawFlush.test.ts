@@ -86,12 +86,14 @@ function makeService() {
     session$: new Subject(),
   };
   const svc = new LineService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    selector as never,
-    history as never,
-    editing as never,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: selector as never,
+      history: history as never,
+    },
+    { editing: editing as never },
   );
   svc.initialize();
   const evt = (x: number, y: number): unknown => ({

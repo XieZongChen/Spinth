@@ -24,7 +24,10 @@ function harness() {
   const history = { stopCapturing } as unknown as IHistoryService;
   const selector = { setSelected } as unknown as ISelectorService;
   const onEdit = vi.fn();
-  const svc = new StickyService(viewport, engine, history, selector, onEdit);
+  const svc = new StickyService(
+    { viewport, engine, history, selector },
+    { onClickCreatedEdit: onEdit },
+  );
   return { svc, setCursorMode, setSelected, stopCapturing, onEdit };
 }
 

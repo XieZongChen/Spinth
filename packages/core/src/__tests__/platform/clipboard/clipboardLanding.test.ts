@@ -22,12 +22,14 @@ function makeClipboard(h: Env) {
     vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
   };
   const clip = new ClipboardService(
-    h.engine as unknown as IDataEngineService,
-    h.vmEngine,
-    selector as never,
-    viewport as never,
-    h.history as unknown as IHistoryService,
-    () => h.svc as unknown as IFrameLookup,
+    {
+      engine: h.engine as unknown as IDataEngineService,
+      vmEngine: h.vmEngine,
+      selector: selector as never,
+      viewport: viewport as never,
+      history: h.history as unknown as IHistoryService,
+    },
+    { frames: h.svc as unknown as IFrameLookup },
   );
   return { clip, selector };
 }

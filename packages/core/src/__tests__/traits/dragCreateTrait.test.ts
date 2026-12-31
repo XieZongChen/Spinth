@@ -31,13 +31,13 @@ type Handler = (e: { world: Point }) => void;
  * 这里全部覆写并把调用序记进 calls，与 history.stopCapturing 的相对顺序可断言。
  */
 class GatedService extends DragCreateTrait {
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    history: IHistoryService,
-    selector: ISelectorService,
-  ) {
-    super(viewport, engine, history, selector);
+  constructor(core: {
+    viewport: IViewportService;
+    engine: IDataEngineService;
+    history: IHistoryService;
+    selector: ISelectorService;
+  }) {
+    super(core.viewport, core.engine, core.history, core.selector);
   }
   readonly calls: string[] = [];
   allowPress = false;
@@ -97,7 +97,12 @@ function makeHarness(scale = 1, Ctor: CreateServiceCtor = ShapeService) {
   };
   const history = { stopCapturing: vi.fn() };
   const selector = { setSelected: vi.fn() };
-  const svc = new Ctor(viewport as never, engine as never, history as never, selector as never);
+  const svc = new Ctor({
+    viewport: viewport as never,
+    engine: engine as never,
+    history: history as never,
+    selector: selector as never,
+  });
   svc.initialize();
   return { handlers, registered, added, model, engine, viewport, history, selector, svc };
 }

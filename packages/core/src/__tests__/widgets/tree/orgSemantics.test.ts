@@ -91,17 +91,21 @@ describe('org addChild/addSibling 语义（kind 消费）', () => {
       getNodeRect: () => null,
     };
     const svc = new TreeService(
-      vp as never,
-      engine as never,
-      { getVmById: () => vmStub, getVmByPoint: () => [] } as never,
-      { selected$, setSelected: () => {} } as never,
-      { stopCapturing: () => {} } as never,
-      new EditingService(
-        vp as never,
-        engine as never,
-        { selected$, setSelected: () => {} } as never,
-        { stopCapturing: () => {} } as never,
-      ) as never,
+      {
+        viewport: vp as never,
+        engine: engine as never,
+        vmEngine: { getVmById: () => vmStub, getVmByPoint: () => [] } as never,
+        selector: { selected$, setSelected: () => {} } as never,
+        history: { stopCapturing: () => {} } as never,
+      },
+      {
+        editing: new EditingService(
+          vp as never,
+          engine as never,
+          { selected$, setSelected: () => {} } as never,
+          { stopCapturing: () => {} } as never,
+        ) as never,
+      },
     );
     svc.initialize();
     return svc;

@@ -107,7 +107,16 @@ export class SequenceService
       );
     }
     this.activation = tools
-      ? new ActivationService(viewport, tools.engine, tools.history, tools.selector, vmEngine, line)
+      ? new ActivationService(
+          {
+            viewport,
+            engine: tools.engine,
+            history: tools.history,
+            selector: tools.selector,
+            vmEngine,
+          },
+          { line },
+        )
       : null;
     if (this.activation) {
       this.addDisposable(this.activation);

@@ -43,12 +43,8 @@ function harness(opts: { vmType?: string; locked?: boolean } = {}) {
   const editingService = { editingWidgetId: null } as unknown as IEditingService;
   const rectEditor = { isResizing: false } as unknown as RectEditorService;
   const router = new EditRouterService(
-    viewport,
-    engine,
-    vmEngine,
-    selector,
-    rectEditor,
-    editingService,
+    { viewport, engine, vmEngine, selector },
+    { rectEditor, editingService },
   );
   const hints: string[] = [];
   router.hint$.subscribe((msg) => hints.push(msg));

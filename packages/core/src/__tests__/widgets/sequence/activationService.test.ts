@@ -53,12 +53,14 @@ function makeHarness(opts: { editable?: boolean; shapeOnAxis?: boolean } = {}) {
   };
   const line = { reattach: vi.fn(() => calls.push('reattach')) };
   const svc = new ActivationService(
-    viewport as never,
-    engine as never,
-    history as never,
-    selector as never,
-    vmEngine as never,
-    line,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      history: history as never,
+      selector: selector as never,
+      vmEngine: vmEngine as never,
+    },
+    { line },
   );
   return { svc, handlers: svc.handlers, added, model, calls, viewport, history, selector, line };
 }

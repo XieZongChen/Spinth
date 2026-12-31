@@ -61,11 +61,28 @@ type FrameWidgetSnapshot = {
  *   即正确）。
  * 事务内禁读 vm 几何/zOrder（§6.6-1）——一律 model.toJSON()（权威同步值）。
  */
+/** FrameService 构造核心依赖 */
+export interface IFrameCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** FrameService 构造协作者依赖 */
+export interface IFrameDeps {
+  readonly editingService?: IEditingService | null;
+  readonly editRouter?: IEditRouterRegistrar;
+  readonly gestureArbiter?: IGestureArbiterRegistrar;
+  readonly interaction?: Pick<IInteractionStateReader, 'isOverlayBusy'>;
+}
+
 export class FrameService extends DragCreateTrait implements IFrameLookup {
   protected readonly scope = 'frame' as const;
   /** 当前创建预设可声明单击默认尺寸（BPMN 池）；拖拽几何始终来自指针，不读此值 */
   protected override get defaultSize(): { width: number; height: number } {
-    const preset = this._preset as
+    const preset = this.createPreset as
       | (((...args: never[]) => Partial<FrameData>) & {
           defaultCreateSize?: { width: number; height: number };
         })
@@ -96,50 +113,49 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
     this.inBatchTransaction = false;
   };
 
-  private _preset: (() => Partial<FrameData>) | null = null;
+  private createPreset: (() => Partial<FrameData>) | null = null;
 
   /** 当前激活的创建预设（只读查询） */
   get activeCreatePreset(): (() => Partial<FrameData>) | null {
-    return this._preset;
+    return this.createPreset;
   }
 
   /** 声明创建预设，返回释放句柄（仅当当前预设仍为本次声明时清空，不误清外部预设） */
   claimCreatePreset(preset: () => Partial<FrameData>): { dispose(): void } {
-    this._preset = preset;
+    this.createPreset = preset;
     return {
       dispose: () => {
-        if (this._preset === preset) this._preset = null;
+        if (this.createPreset === preset) this.createPreset = null;
       },
     };
   }
 
+  private readonly vmEngine: IVmEngineService;
+  private readonly editingService: IEditingService | null;
+
   /** 基类构造是 protected（模板基类不直接实例化）——子类显式公开（SymbolService 同款） */
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    selector: ISelectorService,
-    history: IHistoryService,
-    private readonly editingService: IEditingService | null,
-    editRouter?: IEditRouterRegistrar,
-    deps?: {
-      gestureArbiter?: IGestureArbiterRegistrar;
-      interaction?: Pick<IInteractionStateReader, 'isOverlayBusy'>;
-    },
-  ) {
-    super(viewport, engine, history, selector);
-    this.historyRef = history;
-    this.selectorRef = selector;
-    this.interaction = deps?.interaction ?? null;
-    this.titleEditor = new FrameTitleEditor(viewport, engine, vmEngine, history, editingService);
-    if (editRouter) {
+  constructor(core: IFrameCore, deps: IFrameDeps = {}) {
+    super(core.viewport, core.engine, core.history, core.selector);
+    this.vmEngine = core.vmEngine;
+    this.historyRef = core.history;
+    this.selectorRef = core.selector;
+    this.editingService = deps.editingService ?? null;
+    this.interaction = deps.interaction ?? null;
+    this.titleEditor = new FrameTitleEditor(
+      core.viewport,
+      core.engine,
+      core.vmEngine,
+      core.history,
+      this.editingService,
+    );
+    if (deps.editRouter) {
       this.addDisposable(
-        editRouter.register('FRAME', ['activate'], (id, world) => {
+        deps.editRouter.register('FRAME', ['activate'], (id, world) => {
           this.enterTitleEdit(id, world);
         }),
       );
     }
-    if (deps?.gestureArbiter) {
+    if (deps.gestureArbiter) {
       this.addDisposable(
         deps.gestureArbiter.register(GESTURE_PRIORITY.LANE_OVERLAY, (world) =>
           this.handleLaneGestureDown(world),
@@ -147,10 +163,10 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
       );
     }
     this.laneCommands = new FrameLaneCommands({
-      engine,
-      selector,
-      history,
-      editable: () => viewport.editable$.value,
+      engine: core.engine,
+      selector: core.selector,
+      history: core.history,
+      editable: () => core.viewport.editable$.value,
       frameDataOf: (id) => this.frameDataOf(id),
       clampBelowChildren: (frameId) => this.clampFrameBelowChildren(frameId),
     });
@@ -194,7 +210,7 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
 
   override createWidget(x: number, y: number, width: number, height: number): string {
     const id = genId();
-    const preset = this._preset?.();
+    const preset = this.createPreset?.();
     // 组合片段（有预设）创建即置底（docs/04-widgets-and-diagrams/sequence-diagram.md）：它的标题带与边框环
     // 是命中区，在最上层会截走下层消息 / 轴上的点击。键 = layerOps「置底」纯函数对新件
     // 的结果——创建数据一次写对，不多一笔层级写。容器工具（无预设）仍取 genInitialOrder

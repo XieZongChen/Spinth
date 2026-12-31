@@ -96,15 +96,17 @@ function makeEnv(widgets: StubWidget[], opts: { editable?: boolean; selected?: s
   const history = { stopCapturing: vi.fn() };
   const viewport = { editable$: new BehaviorSubject(opts.editable ?? true) };
   const svc = new FrameService(
-    viewport as never,
-    engine as unknown as IDataEngineService,
-    vmEngine as unknown as IVmEngineService,
     {
-      selected$,
-      setSelected: (ids: string[]) => selected$.next(ids),
-    } as unknown as ISelectorService,
-    history as unknown as IHistoryService,
-    null,
+      viewport: viewport as never,
+      engine: engine as unknown as IDataEngineService,
+      vmEngine: vmEngine as unknown as IVmEngineService,
+      selector: {
+        selected$,
+        setSelected: (ids: string[]) => selected$.next(ids),
+      } as unknown as ISelectorService,
+      history: history as unknown as IHistoryService,
+    },
+    { editingService: null },
   );
   return {
     svc,
@@ -131,12 +133,14 @@ describe('FrameService 创建工具（§4.1）', () => {
       genInitialOrder: () => 'a0',
     };
     const svc = new FrameService(
-      {} as never,
-      engine as never,
-      {} as never,
-      {} as never,
-      {} as never,
-      null,
+      {
+        viewport: {} as never,
+        engine: engine as never,
+        vmEngine: {} as never,
+        selector: {} as never,
+        history: {} as never,
+      },
+      { editingService: null },
     );
     (
       svc as unknown as { createWidget: (x: number, y: number, w: number, h: number) => string }
@@ -166,12 +170,14 @@ describe('FrameService 创建工具（§4.1）', () => {
       genInitialOrder: () => 'a0',
     };
     const svc = new FrameService(
-      {} as never,
-      engine as never,
-      { getAllVms: () => [] } as never,
-      {} as never,
-      {} as never,
-      null,
+      {
+        viewport: {} as never,
+        engine: engine as never,
+        vmEngine: { getAllVms: () => [] } as never,
+        selector: {} as never,
+        history: {} as never,
+      },
+      { editingService: null },
     );
     const create = (x: number, y: number, w: number, h: number): string =>
       (
@@ -214,12 +220,14 @@ describe('FrameService 创建工具（§4.1）', () => {
         genInitialOrder: () => 'a0',
       };
       const svc = new FrameService(
-        viewport as never,
-        engine as never,
-        { getAllVms: () => [] } as never,
-        selector as never,
-        { stopCapturing: vi.fn() } as never,
-        null,
+        {
+          viewport: viewport as never,
+          engine: engine as never,
+          vmEngine: { getAllVms: () => [] } as never,
+          selector: selector as never,
+          history: { stopCapturing: vi.fn() } as never,
+        },
+        { editingService: null },
       );
       svc.claimCreatePreset(preset);
       const world = (x: number, y: number) => ({ world: { x, y, clone: () => ({ x, y }) } });
@@ -266,12 +274,14 @@ describe('FrameService 创建工具（§4.1）', () => {
       getBounds: () => ({ x: 0, y: 0, width: 10, height: 10 }),
     }));
     const svc = new FrameService(
-      {} as never,
-      engine as never,
-      { getAllVms: () => vms } as never,
-      {} as never,
-      {} as never,
-      null,
+      {
+        viewport: {} as never,
+        engine: engine as never,
+        vmEngine: { getAllVms: () => vms } as never,
+        selector: {} as never,
+        history: {} as never,
+      },
+      { editingService: null },
     );
     const create = (): string =>
       (

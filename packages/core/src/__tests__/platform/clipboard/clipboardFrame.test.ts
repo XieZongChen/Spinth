@@ -54,42 +54,44 @@ function makeHarness(widgets: Widget[], opts: { selected?: string[]; frames?: bo
   let zSeq = 0;
   const svc = new ClipboardService(
     {
-      getModelById: (id: string) => ({
-        toJSON: () => ({ ...byId.get(id) }),
-        update: (patch: Record<string, unknown>) => updateLog.push({ id, patch }),
-      }),
-      add: (w: Record<string, unknown>) => {
-        added.push({ ...w });
-        zSeq++;
-      },
-      removeByIds: vi.fn(),
-      genInitialOrder: () => `z${zSeq}`,
-      transact: (fn: () => void) => {
-        log.push('tx:begin');
-        fn();
-        log.push('tx:end');
-      },
-    } as never,
-    {
-      getVmById: (id: string) => {
-        const d = byId.get(id)!;
-        return { getBounds: () => ({ x: d.x, y: d.y, width: d.width, height: d.height }) };
-      },
-    } as never,
-    {
-      selected$: new BehaviorSubject(opts.selected ?? widgets.map((w) => w.id)),
-      setSelected: () => {},
-    } as never,
-    {
-      editable$: new BehaviorSubject(true),
-      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
-    } as never,
-    {
-      stopCapturing: vi.fn(() => {
-        log.push('stopCapturing');
-      }),
-    } as never,
-    opts.frames === false ? () => null : () => framesLookup,
+      engine: {
+        getModelById: (id: string) => ({
+          toJSON: () => ({ ...byId.get(id) }),
+          update: (patch: Record<string, unknown>) => updateLog.push({ id, patch }),
+        }),
+        add: (w: Record<string, unknown>) => {
+          added.push({ ...w });
+          zSeq++;
+        },
+        removeByIds: vi.fn(),
+        genInitialOrder: () => `z${zSeq}`,
+        transact: (fn: () => void) => {
+          log.push('tx:begin');
+          fn();
+          log.push('tx:end');
+        },
+      } as never,
+      vmEngine: {
+        getVmById: (id: string) => {
+          const d = byId.get(id)!;
+          return { getBounds: () => ({ x: d.x, y: d.y, width: d.width, height: d.height }) };
+        },
+      } as never,
+      selector: {
+        selected$: new BehaviorSubject(opts.selected ?? widgets.map((w) => w.id)),
+        setSelected: () => {},
+      } as never,
+      viewport: {
+        editable$: new BehaviorSubject(true),
+        vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
+      } as never,
+      history: {
+        stopCapturing: vi.fn(() => {
+          log.push('stopCapturing');
+        }),
+      } as never,
+    },
+    { frames: opts.frames === false ? null : framesLookup },
   );
   return { svc, added, updateLog, framesLookup, log };
 }

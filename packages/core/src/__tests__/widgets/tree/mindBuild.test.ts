@@ -334,17 +334,21 @@ describe('AddButtons 槽位避让（左右按钮曾压住同侧子树）', () =>
       setSelected: () => {},
     };
     const svc = new TreeService(
-      viewport as never,
-      engine as never,
-      vmEngine as never,
-      selector as never,
-      { stopCapturing: () => {} } as never,
-      new EditingService(
-        viewport as never,
-        engine as never,
-        selector as never,
-        { stopCapturing: () => {} } as never,
-      ) as never,
+      {
+        viewport: viewport as never,
+        engine: engine as never,
+        vmEngine: vmEngine as never,
+        selector: selector as never,
+        history: { stopCapturing: () => {} } as never,
+      },
+      {
+        editing: new EditingService(
+          viewport as never,
+          engine as never,
+          selector as never,
+          { stopCapturing: () => {} } as never,
+        ) as never,
+      },
     );
 
     // 文本 → id（id 随机生成，测试里按文本建索引）

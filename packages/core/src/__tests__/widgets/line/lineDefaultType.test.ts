@@ -6,12 +6,14 @@ import { LineService } from '../../../widgets/line/lineService';
 function makeService(): LineService {
   // 构造期未触依赖（initialize 才接线）；四件套字段/流不依赖注入件
   return new LineService(
-    {} as never,
-    {} as never,
-    {} as never,
-    {} as never,
-    {} as never,
-    {} as never,
+    {
+      viewport: {} as never,
+      engine: {} as never,
+      vmEngine: {} as never,
+      selector: {} as never,
+      history: {} as never,
+    },
+    { editing: {} as never },
   );
 }
 

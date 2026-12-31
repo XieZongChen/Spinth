@@ -25,7 +25,10 @@ describe('ContextMenuService 只读语义', () => {
       getVmByPoint: vi.fn(() => opts.hits),
     } as unknown as IVmEngineService;
     const hasClipboard = vi.fn(() => true);
-    const svc = new ContextMenuService(viewport, selector, vmEngine, hasClipboard, () => 'cursor');
+    const svc = new ContextMenuService(
+      { viewport, selector, vmEngine },
+      { hasClipboard, modeGuard: () => 'cursor' },
+    );
     svc.initialize();
     const rightClick = (): void => {
       container.dispatchEvent(

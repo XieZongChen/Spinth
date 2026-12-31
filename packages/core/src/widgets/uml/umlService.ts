@@ -22,26 +22,33 @@ import {
 } from './umlOptions';
 import { UmlCompartmentCreateService } from './umlCompartmentCreateService';
 
+/** UmlService 构造核心依赖 */
+export interface IUmlCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+}
+
+/** UmlService 构造协作者依赖 */
+export interface IUmlDeps {
+  readonly compartment: CompartmentService;
+  readonly frame: IMultiKindFrameHost | null;
+  readonly line: IMultiKindLineHost | null;
+}
+
 /** UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：'uml' 模式唯一指针注册者，按 kind 转发。 */
 export class UmlService extends MultiKindToolTrait<UmlKind> {
   private readonly compartmentTool: UmlCompartmentCreateService;
 
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    history: IHistoryService,
-    selector: ISelectorService,
-    compartment: CompartmentService,
-    frame: IMultiKindFrameHost | null,
-    line: IMultiKindLineHost | null,
-  ) {
-    super('uml', UML_DEFAULT_KIND, viewport, frame, line);
+  constructor(core: IUmlCore, deps: IUmlDeps) {
+    super('uml', UML_DEFAULT_KIND, core.viewport, deps.frame, deps.line);
     this.compartmentTool = new UmlCompartmentCreateService(
-      viewport,
-      engine,
-      history,
-      selector,
-      compartment,
+      core.viewport,
+      core.engine,
+      core.history,
+      core.selector,
+      deps.compartment,
     );
     this.registerDrawPolicy(() =>
       isUmlRelationKind(this.currentKind) ? UML_DRAW_POLICIES[this.currentKind] : undefined,

@@ -19,6 +19,21 @@ import { parsePastePayload, serializeToHtml, type IWidgetSnapshot } from './clip
 import { isEditableTarget } from '../keyboard/shortcuts';
 import { filterUnlockedIds } from '../selector/lockOps';
 
+/** ClipboardService 构造核心依赖 */
+export interface IClipboardCore {
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly viewport: IViewportService;
+  readonly history: IHistoryService;
+}
+
+/** ClipboardService 构造协作者与状态闸门依赖 */
+export interface IClipboardDeps {
+  readonly frames?: IFrameLookup | null;
+  readonly isEditInputPending?: () => boolean;
+}
+
 /**
  * 剪贴板服务（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：document 级 copy/cut/paste 原生事件通道（无需权限）。
  * 结构化数据写 text/html 的 data-spinth 标签 + text/plain JSON 兜底；
@@ -32,26 +47,29 @@ export class ClipboardService extends Disposable {
    *  已被外部来源覆盖 → 弃 buffer 走系统解析） */
   private bufferPlainFingerprint: string | null = null;
 
-  constructor(
-    private engine: IDataEngineService,
-    private vmEngine: IVmEngineService,
-    private selector: ISelectorService,
-    private viewport: IViewportService,
-    private history: IHistoryService,
-    /** 容器归属惰性获取（docs/04-widgets-and-diagrams/containers-and-frames.md）：null = 无容器语义
-     *  （复制不展开、粘贴不重映射——既有单测桩零改动） */
-    private getFrames: () => IFrameLookup | null = () => null,
-    /** html 会话待 attach（加载窗口）：所有剪贴板入口直接 no-op */
-    private readonly isEditInputPending: () => boolean = () => false,
-  ) {
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly viewport: IViewportService;
+  private readonly history: IHistoryService;
+  private readonly frames: IFrameLookup | null;
+  private readonly isEditInputPending: () => boolean;
+
+  constructor(core: IClipboardCore, deps: IClipboardDeps = {}) {
     super();
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.viewport = core.viewport;
+    this.history = core.history;
+    this.frames = deps.frames ?? null;
+    this.isEditInputPending = deps.isEditInputPending ?? (() => false);
   }
 
   /** 复制/剪切展开（§4.7）：选中集里的容器并入全部存活子元素（带子复制；
    *  剪切按展开集删除 = 连子删同款口径） */
   private expandForCopy(ids: string[]): string[] {
-    const frames = this.getFrames();
-    return frames ? frames.expandForCascade(ids) : ids;
+    return this.frames ? this.frames.expandForCascade(ids) : ids;
   }
 
   /** 克隆内核宿主（粘贴/复写/Alt+拖共用同一套重映射实现） */
@@ -60,7 +78,7 @@ export class ClipboardService extends Disposable {
       engine: this.engine,
       vmEngine: this.vmEngine,
       history: this.history,
-      getFrames: this.getFrames,
+      getFrames: () => this.frames,
     };
   }
 

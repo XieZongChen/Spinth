@@ -24,6 +24,21 @@ import { textEditStyleOf } from './textEditSession';
 import { createCanvasMeasurer, measureDoc } from '../../platform/textEngine/measure';
 import { htmlToDoc } from '../../platform/textEngine/htmlDoc';
 
+/** TextService 构造核心依赖 */
+export interface ITextCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** TextService 构造协作者依赖 */
+export interface ITextDeps {
+  readonly editing: IEditingService;
+  readonly editRouter?: IEditRouterRegistrar;
+}
+
 /**
  * 文本控件交互层（docs/03-render-and-interaction/text-and-editing.md）：
  * text 工具落点创建、纯文本粘贴建件，以及所有实现 IInlineEditableTrait 控件的
@@ -59,19 +74,24 @@ export class TextService extends Disposable {
     textAlign: 'left' | 'center' | 'right' | undefined;
   } | null = null;
 
-  constructor(
-    private viewport: IViewportService,
-    private engine: IDataEngineService,
-    private vmEngine: IVmEngineService,
-    private selector: ISelectorService,
-    private history: IHistoryService,
-    private readonly editing: IEditingService,
-    editRouter?: IEditRouterRegistrar,
-  ) {
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
+  private readonly editing: IEditingService;
+
+  constructor(core: ITextCore, deps: ITextDeps) {
     super();
-    if (editRouter) {
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    this.editing = deps.editing;
+    if (deps.editRouter) {
       this.addDisposable(
-        editRouter.register('TEXT', ['dblclick', 'enter'], (id) => this.enterEdit(id)),
+        deps.editRouter.register('TEXT', ['dblclick', 'enter'], (id) => this.enterEdit(id)),
       );
     }
   }

@@ -103,17 +103,21 @@ function makeTwoMaps() {
     setSelected: (ids: string[]) => selector.selected$.next(ids),
   };
   const svc = new TreeService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    selector as never,
-    { stopCapturing: () => {} } as never,
-    new EditingService(
-      viewport as never,
-      engine as never,
-      selector as never,
-      { stopCapturing: () => {} } as never,
-    ) as never,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: selector as never,
+      history: { stopCapturing: () => {} } as never,
+    },
+    {
+      editing: new EditingService(
+        viewport as never,
+        engine as never,
+        selector as never,
+        { stopCapturing: () => {} } as never,
+      ) as never,
+    },
   );
   return { svc, src, tgt, rectOf, selector };
 }

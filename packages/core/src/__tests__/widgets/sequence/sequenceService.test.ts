@@ -334,14 +334,16 @@ describe('LifelineService：不自行注册、创建与标签编辑入口', () =
       editable$: new BehaviorSubject(true),
     };
     const svc = new LifelineService(
-      viewport as never,
-      engine as never,
       {
-        getVmById: () => ({ id: 'l1', type: 'LIFELINE', setLabelEditing: vi.fn() }),
-      } as never,
-      {} as never,
-      { stopCapturing: vi.fn() } as never,
-      editing as never,
+        viewport: viewport as never,
+        engine: engine as never,
+        vmEngine: {
+          getVmById: () => ({ id: 'l1', type: 'LIFELINE', setLabelEditing: vi.fn() }),
+        } as never,
+        selector: {} as never,
+        history: { stopCapturing: vi.fn() } as never,
+      },
+      { editingService: editing as never },
     );
     return { svc, register, added, engine, viewport };
   }

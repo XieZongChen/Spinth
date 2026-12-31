@@ -51,6 +51,20 @@ export const SHAPE_BADGE_OPTIONS: IActionBarOption[] = [
   { id: 'bpmn-subprocess', label: '折叠子流程', text: '折叠' },
 ];
 
+/** ShapeService 构造核心依赖 */
+export interface IShapeCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+}
+
+/** ShapeService 构造协作者依赖 */
+export interface IShapeDeps {
+  readonly editRouter?: IEditRouterRegistrar;
+  readonly enterTextEdit?: (id: string) => void;
+}
+
 export class ShapeService extends DragCreateTrait {
   protected readonly scope = 'shape' as const;
   protected readonly defaultSize = { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
@@ -61,18 +75,12 @@ export class ShapeService extends DragCreateTrait {
   private defaultType: ShapeType = 'round-rect';
   readonly defaultShapeType$ = new BehaviorSubject<ShapeType>('round-rect');
 
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    history: IHistoryService,
-    selector: ISelectorService,
-    editRouter?: IEditRouterRegistrar,
-    enterTextEdit?: (id: string) => void,
-  ) {
-    super(viewport, engine, history, selector);
-    if (editRouter && enterTextEdit) {
+  constructor(core: IShapeCore, deps: IShapeDeps = {}) {
+    super(core.viewport, core.engine, core.history, core.selector);
+    if (deps.editRouter && deps.enterTextEdit) {
+      const enter = deps.enterTextEdit;
       this.addDisposable(
-        editRouter.register('SHAPE', ['dblclick', 'enter'], (id) => enterTextEdit(id)),
+        deps.editRouter.register('SHAPE', ['dblclick', 'enter'], (id) => enter(id)),
       );
     }
   }

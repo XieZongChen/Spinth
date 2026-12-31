@@ -30,6 +30,21 @@ import type { TreeOrientation } from '../../../types/tree';
  * TreeFocusController 焦点 ID 不存 Yjs（瞬态本地状态）。
  */
 
+/** TreeService 构造核心依赖 */
+export interface ITreeCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** TreeService 构造协作者依赖 */
+export interface ITreeDeps {
+  readonly editing: IEditingService;
+  readonly editRouter?: IEditRouterRegistrar;
+}
+
 export class TreeService extends Disposable {
   /** 焦点节点 ID（app.ts awareness 读、测试直接读写——getter/setter 转发保契约，
    *  状态归属 TreeFocusController，拆出；setter 纯赋值不广播，同原字段语义） */
@@ -72,16 +87,21 @@ export class TreeService extends Disposable {
   /** mind 工具域协作者（自本服务拆出，建图与幽灵抑制归属协作者） */
   private readonly toolCtl: TreeToolController;
 
-  constructor(
-    private viewport: IViewportService,
-    private engine: IDataEngineService,
-    private vmEngine: IVmEngineService,
-    private selector: ISelectorService,
-    private history: IHistoryService,
-    editing: IEditingService,
-    editRouter?: IEditRouterRegistrar,
-  ) {
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
+
+  constructor(core: ITreeCore, deps: ITreeDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    const { viewport, engine, vmEngine, selector, history } = core;
+    const { editing, editRouter } = deps;
     if (editRouter) {
       for (const type of Object.keys(TREE_KINDS)) {
         this.addDisposable(

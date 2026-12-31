@@ -49,17 +49,19 @@ function makeSymbolHarness(label: string, color?: string) {
     session$: new Subject<void>(),
   };
   const svc = new TextService(
-    { registerGlobalEventListener: () => {}, setCursorMode: () => {} } as never,
     {
-      getModelById: (id: string) => (id === 'w1' ? model : undefined),
-      add: () => {},
-      genInitialOrder: () => 'a0',
-      transact: (fn: () => void) => fn(),
-    } as never,
-    { getVmById: (id: string) => (id === 'w1' ? vm : undefined) } as never,
-    { selected$: new BehaviorSubject<string[]>([]), setSelected: vi.fn() } as never,
-    { stopCapturing: vi.fn() } as never,
-    editing,
+      viewport: { registerGlobalEventListener: () => {}, setCursorMode: () => {} } as never,
+      engine: {
+        getModelById: (id: string) => (id === 'w1' ? model : undefined),
+        add: () => {},
+        genInitialOrder: () => 'a0',
+        transact: (fn: () => void) => fn(),
+      } as never,
+      vmEngine: { getVmById: (id: string) => (id === 'w1' ? vm : undefined) } as never,
+      selector: { selected$: new BehaviorSubject<string[]>([]), setSelected: vi.fn() } as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
+    { editing },
   );
   return { svc, model, vm, descriptors };
 }

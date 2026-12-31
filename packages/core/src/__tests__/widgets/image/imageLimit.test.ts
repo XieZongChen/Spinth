@@ -8,15 +8,15 @@ import { AssetStoreService } from '../../../platform/asset/assetStoreService';
 /**：图片字节上限——超限 blob 拒绝（data URL 不入 Yjs） */
 describe('ImageService 字节上限', () => {
   it('超 5MB 的 blob：pasteImage 零落库（blobToDataUrl 不被调用）', () => {
-    const svc = new ImageService(
-      {
+    const svc = new ImageService({
+      viewport: {
         editable$: { value: true },
         vpBounds$: { value: { x: 0, y: 0, width: 100, height: 100 } },
       } as never,
-      { add: vi.fn() } as never,
-      { stopCapturing: vi.fn() } as never,
-      { setSelected: vi.fn() } as never,
-    );
+      engine: { add: vi.fn() } as never,
+      history: { stopCapturing: vi.fn() } as never,
+      selector: { setSelected: vi.fn() } as never,
+    });
     const warns: string[] = [];
     const orig = console.warn;
     console.warn = ((...a: unknown[]) =>
@@ -51,21 +51,23 @@ describe('ImageService 字节上限', () => {
         const added: Array<Record<string, unknown>> = [];
         const svc = new ImageService(
           {
-            editable$: { value: true },
-            vpBounds$: { value: { x: 0, y: 0, width: 100, height: 100 } },
-            container: null,
-          } as never,
-          {
-            add: (d: Record<string, unknown>) => {
-              added.push(d);
-              return {} as never;
-            },
-            genInitialOrder: () => 'a0',
-            wsState$: new BehaviorSubject<'off' | 'synced'>(state),
-          } as never,
-          { stopCapturing: vi.fn() } as never,
-          { setSelected: vi.fn() } as never,
-          store,
+            viewport: {
+              editable$: { value: true },
+              vpBounds$: { value: { x: 0, y: 0, width: 100, height: 100 } },
+              container: null,
+            } as never,
+            engine: {
+              add: (d: Record<string, unknown>) => {
+                added.push(d);
+                return {} as never;
+              },
+              genInitialOrder: () => 'a0',
+              wsState$: new BehaviorSubject<'off' | 'synced'>(state),
+            } as never,
+            history: { stopCapturing: vi.fn() } as never,
+            selector: { setSelected: vi.fn() } as never,
+          },
+          { assetStore: store },
         );
         return { svc, added };
       };

@@ -51,39 +51,41 @@ function makeHarness(widgets: Widget[], selected: string[]) {
   let zSeq = 0;
   const svc = new ClipboardService(
     {
-      getModelById: (id: string) => ({ toJSON: () => ({ ...byId.get(id) }) }),
-      add: (w: Record<string, unknown>) => {
-        added.push({ ...w });
-        zSeq++;
-      },
-      removeByIds: vi.fn(),
-      genInitialOrder: () => `z${zSeq}`,
-      transact: (fn: () => void) => {
-        log.push('tx:begin');
-        fn();
-        log.push('tx:end');
-      },
-    } as never,
-    {
-      getVmById: (id: string) => {
-        const d = byId.get(id)!;
-        return { getBounds: () => ({ x: d.x, y: d.y, width: d.width, height: d.height }) };
-      },
-    } as never,
-    {
-      selected$: new BehaviorSubject(selected),
-      setSelected: () => {},
-    } as never,
-    {
-      editable$: new BehaviorSubject(true),
-      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
-    } as never,
-    {
-      stopCapturing: vi.fn(() => {
-        log.push('stopCapturing');
-      }),
-    } as never,
-    () => composeCascadeLookup(frame, seq),
+      engine: {
+        getModelById: (id: string) => ({ toJSON: () => ({ ...byId.get(id) }) }),
+        add: (w: Record<string, unknown>) => {
+          added.push({ ...w });
+          zSeq++;
+        },
+        removeByIds: vi.fn(),
+        genInitialOrder: () => `z${zSeq}`,
+        transact: (fn: () => void) => {
+          log.push('tx:begin');
+          fn();
+          log.push('tx:end');
+        },
+      } as never,
+      vmEngine: {
+        getVmById: (id: string) => {
+          const d = byId.get(id)!;
+          return { getBounds: () => ({ x: d.x, y: d.y, width: d.width, height: d.height }) };
+        },
+      } as never,
+      selector: {
+        selected$: new BehaviorSubject(selected),
+        setSelected: () => {},
+      } as never,
+      viewport: {
+        editable$: new BehaviorSubject(true),
+        vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
+      } as never,
+      history: {
+        stopCapturing: vi.fn(() => {
+          log.push('stopCapturing');
+        }),
+      } as never,
+    },
+    { frames: composeCascadeLookup(frame, seq) },
   );
   return { svc, added, log, seq };
 }

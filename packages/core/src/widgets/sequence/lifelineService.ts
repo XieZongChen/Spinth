@@ -28,6 +28,21 @@ import { LifelineLabelEditor } from './lifelineLabelEditor';
  * 事件按当前图元种类转发到这里（一个 CursorMode 只能有一组处理器）。创建一次
  * 事务写 { type:'LIFELINE', label:'Participant', ...rect }；标签编辑走 LifelineLabelEditor。
  */
+/** LifelineService 构造核心依赖 */
+export interface ILifelineCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** LifelineService 构造协作者依赖 */
+export interface ILifelineDeps {
+  readonly editingService?: IEditingService | null;
+  readonly editRouter?: IEditRouterRegistrar;
+}
+
 export class LifelineService extends DragCreateTrait {
   /** 基类的模式键：只用于基类语义占位——注册由 SequenceService 负责 */
   protected readonly scope = 'sequence' as const;
@@ -44,20 +59,18 @@ export class LifelineService extends DragCreateTrait {
   private readonly labelEditor: LifelineLabelEditor;
 
   /** 基类构造是 protected（模板基类不直接实例化）——子类显式公开（SymbolService 同款） */
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    vmEngine: IVmEngineService,
-    selector: ISelectorService,
-    history: IHistoryService,
-    editingService: IEditingService | null,
-    editRouter?: IEditRouterRegistrar,
-  ) {
-    super(viewport, engine, history, selector);
-    this.labelEditor = new LifelineLabelEditor(viewport, engine, vmEngine, history, editingService);
-    if (editRouter) {
+  constructor(core: ILifelineCore, deps: ILifelineDeps = {}) {
+    super(core.viewport, core.engine, core.history, core.selector);
+    this.labelEditor = new LifelineLabelEditor(
+      core.viewport,
+      core.engine,
+      core.vmEngine,
+      core.history,
+      deps.editingService ?? null,
+    );
+    if (deps.editRouter) {
       this.addDisposable(
-        editRouter.register('LIFELINE', ['activate'], (id, world) => {
+        deps.editRouter.register('LIFELINE', ['activate'], (id, world) => {
           if (world) this.enterLabelEdit(id, world);
         }),
       );

@@ -114,17 +114,21 @@ export function makeService(
   };
   const history = { stopCapturing: () => {} };
   const svc = new TreeService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    selector as never,
-    history as never,
-    new EditingService(
-      viewport as never,
-      engine as never,
-      selector as never,
-      history as never,
-    ) as never,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: selector as never,
+      history: history as never,
+    },
+    {
+      editing: new EditingService(
+        viewport as never,
+        engine as never,
+        selector as never,
+        history as never,
+      ) as never,
+    },
   );
   return { svc, model, rects, engine, layerChildren, alphaCalls, viewport };
 }

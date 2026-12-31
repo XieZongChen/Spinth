@@ -56,20 +56,22 @@ function makeHarness() {
   const transact = vi.fn((fn: () => void) => fn());
   const svc = new TextService(
     {
-      registerGlobalEventListener: () => {},
-      setCursorMode: () => {},
-      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
-    } as never,
-    {
-      getModelById: (id: string) => (id === 'w1' ? model : undefined),
-      add: (w: Record<string, unknown>) => added.push(w),
-      genInitialOrder: () => 'a0',
-      transact,
-    } as never,
-    { getVmById: (id: string) => (id === 'w1' ? vm : undefined) } as never,
-    selector as never,
-    { stopCapturing: vi.fn() } as never,
-    editing,
+      viewport: {
+        registerGlobalEventListener: () => {},
+        setCursorMode: () => {},
+        vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
+      } as never,
+      engine: {
+        getModelById: (id: string) => (id === 'w1' ? model : undefined),
+        add: (w: Record<string, unknown>) => added.push(w),
+        genInitialOrder: () => 'a0',
+        transact,
+      } as never,
+      vmEngine: { getVmById: (id: string) => (id === 'w1' ? vm : undefined) } as never,
+      selector: selector as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
+    { editing },
   );
   return { svc, model, vm, descriptors, exits, styleWatchHandlers, added, selector, transact };
 }

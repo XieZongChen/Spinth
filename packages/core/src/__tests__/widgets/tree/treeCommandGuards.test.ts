@@ -130,17 +130,21 @@ describe('applySelection 对 ORG_CHART 的焦点归属', () => {
       getVmByPoint: () => [],
     };
     const svc = new TreeService(
-      vp as never,
-      engine as never,
-      vmEngine as never,
-      { selected$, setSelected: () => {} } as never,
-      { stopCapturing: () => {} } as never,
-      new EditingService(
-        vp as never,
-        engine as never,
-        { selected$, setSelected: () => {} } as never,
-        { stopCapturing: () => {} } as never,
-      ) as never,
+      {
+        viewport: vp as never,
+        engine: engine as never,
+        vmEngine: vmEngine as never,
+        selector: { selected$, setSelected: () => {} } as never,
+        history: { stopCapturing: () => {} } as never,
+      },
+      {
+        editing: new EditingService(
+          vp as never,
+          engine as never,
+          { selected$, setSelected: () => {} } as never,
+          { stopCapturing: () => {} } as never,
+        ) as never,
+      },
     );
     svc.initialize();
     selected$.next(['org-1']); // 选中 org 图 → applySelection
@@ -194,17 +198,21 @@ describe('applySelection 对 ORG_CHART 的焦点归属', () => {
       getVmByPoint: () => [],
     };
     const svc = new TreeService(
-      vp as never,
-      engine as never,
-      vmEngine as never,
-      { selected$, setSelected: () => {} } as never,
-      { stopCapturing: () => {} } as never,
-      new EditingService(
-        vp as never,
-        engine as never,
-        { selected$, setSelected: () => {} } as never,
-        { stopCapturing: () => {} } as never,
-      ) as never,
+      {
+        viewport: vp as never,
+        engine: engine as never,
+        vmEngine: vmEngine as never,
+        selector: { selected$, setSelected: () => {} } as never,
+        history: { stopCapturing: () => {} } as never,
+      },
+      {
+        editing: new EditingService(
+          vp as never,
+          engine as never,
+          { selected$, setSelected: () => {} } as never,
+          { stopCapturing: () => {} } as never,
+        ) as never,
+      },
     );
     svc.initialize();
     const observedFocus: Array<string | null> = [];

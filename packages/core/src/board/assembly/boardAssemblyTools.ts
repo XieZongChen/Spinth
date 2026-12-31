@@ -65,19 +65,15 @@ export function assembleTools(
     sdk,
     'stickyService',
     new StickyService(
-      viewport,
-      engine,
-      history,
-      selector,
-      (id) => textService.enterEdit(id),
-      editRouter,
+      { viewport, engine, history, selector },
+      { onClickCreatedEdit: (id) => textService.enterEdit(id), editRouter },
     ),
   );
   // 资产层：贴图入库、文档只存 spinth-asset:<hash>；AssetStoreService 已在阶段 1 前置创建
   const imageService = ownService(
     sdk,
     'imageService',
-    new ImageService(viewport, engine, history, selector, assetStore, vmEngine),
+    new ImageService({ viewport, engine, vmEngine, history, selector }, { assetStore }),
   );
   for (const s of [penService, eraserService, stickyService, imageService]) s.initialize();
 
@@ -85,22 +81,22 @@ export function assembleTools(
     sdk,
     'contextMenu',
     new ContextMenuService(
-      viewport,
-      selector,
-      vmEngine,
-      () => sdk.clipboard !== null && sdk.clipboard.hasBuffer,
-      () => viewport.cursorMode$.value,
-      () => editingService.exitActive(),
-      // 断头线计数（docs/04-widgets-and-diagrams/flowchart.md）：右键菜单「清理悬空连线」禁用态
-      () =>
-        countDanglingLines({
-          getAllVms: () => vmEngine.getAllVms(),
-          getModelById: (id) => engine.getModelById(id),
-        }),
-      // 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）
-      () => frame.canDetachSelection(),
-      () => allLockedInSelection(engine, selector.selected$.value),
-      () => styleBrush.hasStyleBrush,
+      { viewport, selector, vmEngine },
+      {
+        hasClipboard: () => sdk.clipboard !== null && sdk.clipboard.hasBuffer,
+        modeGuard: () => viewport.cursorMode$.value,
+        exitEdit: () => editingService.exitActive(),
+        // 断头线计数（docs/04-widgets-and-diagrams/flowchart.md）：右键菜单「清理悬空连线」禁用态
+        countDangling: () =>
+          countDanglingLines({
+            getAllVms: () => vmEngine.getAllVms(),
+            getModelById: (id) => engine.getModelById(id),
+          }),
+        // 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）
+        canDetachSelection: () => frame.canDetachSelection(),
+        isAllLocked: () => allLockedInSelection(engine, selector.selected$.value),
+        hasStyleBrush: () => styleBrush.hasStyleBrush,
+      },
     ),
   );
   contextMenu.initialize();
@@ -192,15 +188,11 @@ export function assembleTools(
     sdk,
     'clipboard',
     new ClipboardService(
-      engine,
-      vmEngine,
-      selector,
-      viewport,
-      history,
-      // 容器复制带子 / 粘贴重映射惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md）；
-      // 级联复合查找在下方时序图装配段合成，未合成时回落 frame
-      () => sdk.cascade ?? frame,
-      () => editingService.richAttachPending,
+      { engine, vmEngine, selector, viewport, history },
+      {
+        frames: frameLookup,
+        isEditInputPending: () => editingService.richAttachPending,
+      },
     ),
   );
   clipboard.initialize();
@@ -216,7 +208,10 @@ export function assembleTools(
   const treeService = ownService(
     sdk,
     'treeService',
-    new TreeService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
+    new TreeService(
+      { viewport, engine, vmEngine, selector, history },
+      { editing: editingService, editRouter },
+    ),
   );
   treeService.initialize();
   // 树控件族子元素交互委托注册（docs/04-widgets-and-diagrams/tree-diagrams.md）
@@ -226,7 +221,10 @@ export function assembleTools(
   const lifeline = ownService(
     sdk,
     'lifeline',
-    new LifelineService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
+    new LifelineService(
+      { viewport, engine, vmEngine, selector, history },
+      { editingService, editRouter },
+    ),
   );
   const sequence = ownService(
     sdk,
@@ -269,7 +267,10 @@ export function assembleTools(
   const uml = ownService(
     sdk,
     'uml',
-    new UmlService(viewport, engine, history, selector, compartment, frame, lineService),
+    new UmlService(
+      { viewport, engine, history, selector },
+      { compartment, frame, line: lineService },
+    ),
   );
   uml.initialize();
 
@@ -278,15 +279,8 @@ export function assembleTools(
     sdk,
     'bpmn',
     new BpmnService(
-      viewport,
-      engine,
-      vmEngine,
-      history,
-      selector,
-      symbolService,
-      frame,
-      lineService,
-      sdk.widgetsChanged$,
+      { viewport, engine, vmEngine, history, selector },
+      { symbolService, frame, line: lineService, widgetsChanged$: sdk.widgetsChanged$ },
     ),
   );
   bpmn.initialize();

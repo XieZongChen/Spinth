@@ -58,6 +58,20 @@ export function isBpmnSymbolKind(id: string): boolean {
   return id.startsWith('bpmn-') || BPMN_SYMBOL_OPTIONS.some((o) => o.id === id);
 }
 
+/** SymbolService 构造核心依赖 */
+export interface ISymbolCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+}
+
+/** SymbolService 构造协作者依赖 */
+export interface ISymbolDeps {
+  readonly editRouter?: IEditRouterRegistrar;
+  readonly enterTextEdit?: (id: string) => void;
+}
+
 /**
  * 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：DragCreateTrait 模板——单击
  * 默认尺寸按下点居中、工具保持可连击；拖拽跟手草稿、松手选中回选择工具；
@@ -74,17 +88,11 @@ export class SymbolService extends DragCreateTrait {
   readonly defaultSymbol$ = new BehaviorSubject<SymbolKind>('net-server');
 
   /** 基类构造是 protected（模板基类不直接实例化）——子类显式公开（ShapeService 同款） */
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    history: IHistoryService,
-    selector: ISelectorService,
-    editRouter?: IEditRouterRegistrar,
-    enterTextEdit?: (id: string) => void,
-  ) {
-    super(viewport, engine, history, selector);
-    if (editRouter && enterTextEdit) {
-      this.addDisposable(editRouter.register('SYMBOL', ['activate'], (id) => enterTextEdit(id)));
+  constructor(core: ISymbolCore, deps: ISymbolDeps = {}) {
+    super(core.viewport, core.engine, core.history, core.selector);
+    if (deps.editRouter && deps.enterTextEdit) {
+      const enter = deps.enterTextEdit;
+      this.addDisposable(deps.editRouter.register('SYMBOL', ['activate'], (id) => enter(id)));
     }
   }
 

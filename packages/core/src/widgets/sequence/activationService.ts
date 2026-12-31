@@ -36,6 +36,20 @@ export type IActivationReroute = Pick<LineService, 'reattach'>;
  * 本服务**不注册指针处理器**：'sequence' 模式由 SequenceService 唯一注册，事件按
  * 当前图元种类转发到这里（与生命线服务同款）。
  */
+/** ActivationService 构造核心依赖 */
+export interface IActivationCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+  readonly vmEngine: IVmEngineService;
+}
+
+/** ActivationService 构造协作者依赖 */
+export interface IActivationDeps {
+  readonly line?: IActivationReroute | null;
+}
+
 export class ActivationService extends DragCreateTrait {
   /** 基类的模式键：只用于基类语义占位——注册由 SequenceService 负责 */
   protected readonly scope: CursorMode = 'sequence';
@@ -46,19 +60,16 @@ export class ActivationService extends DragCreateTrait {
   };
   /** 本次手势按下的轴宿主（门禁通过才有值） */
   private host: { id: string; axis: IAxisAnchor } | null = null;
-  private readonly _hint = this.ownSubject<string>();
+  private readonly hintSubject = this.ownSubject<string>();
   /** 受限工具误操作轻提示流 */
-  readonly hint$: Observable<string> = this._hint;
+  readonly hint$: Observable<string> = this.hintSubject;
+  private readonly vmEngine: IVmEngineService;
+  private readonly line: IActivationReroute | null;
 
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    history: IHistoryService,
-    selector: ISelectorService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly line: IActivationReroute | null,
-  ) {
-    super(viewport, engine, history, selector);
+  constructor(core: IActivationCore, deps: IActivationDeps = {}) {
+    super(core.viewport, core.engine, core.history, core.selector);
+    this.vmEngine = core.vmEngine;
+    this.line = deps.line ?? null;
   }
 
   /** 同 LifelineService：误调会覆盖 SequenceService 的注册（docs/04-widgets-and-diagrams/sequence-diagram.md） */
@@ -74,7 +85,7 @@ export class ActivationService extends DragCreateTrait {
     const vm = hit ? this.vmEngine.getVmById(hit.id) : null;
     const axis = isAxisHost(vm) ? vm.getAxisAnchor() : null;
     if (!hit || !axis || e.world.y < axis.top || e.world.y > axis.bottom) {
-      this._hint.next('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
+      this.hintSubject.next('请先放置生命线，并在生命线虚线轴上点击或下拉添加激活条');
       return;
     }
     this.host = { id: hit.id, axis };

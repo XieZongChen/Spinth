@@ -66,15 +66,17 @@ export function makeFrameEnv() {
   history.initialize();
   const svc = new FrameService(
     {
-      editable$: new BehaviorSubject(true),
-      vpScale$: new BehaviorSubject(1),
-      registerGlobalEventListener: () => {},
-    } as never,
-    engine as unknown as IDataEngineService,
-    vmEngine as unknown as IVmEngineService,
-    { selected$: new BehaviorSubject<string[]>([]) } as never,
-    history,
-    null,
+      viewport: {
+        editable$: new BehaviorSubject(true),
+        vpScale$: new BehaviorSubject(1),
+        registerGlobalEventListener: () => {},
+      } as never,
+      engine: engine as unknown as IDataEngineService,
+      vmEngine: vmEngine as unknown as IVmEngineService,
+      selector: { selected$: new BehaviorSubject<string[]>([]) } as never,
+      history,
+    },
+    { editingService: null },
   );
   svc.initialize();
 

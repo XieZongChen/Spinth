@@ -26,6 +26,20 @@ function rejectOversized(blob: Blob): boolean {
   return false;
 }
 
+/** ImageService 构造核心依赖 */
+export interface IImageCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine?: IVmEngineService | null;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+}
+
+/** ImageService 构造协作者依赖 */
+export interface IImageDeps {
+  readonly assetStore?: AssetStoreService | null;
+}
+
 /**
  * 图片交互层（尾）：拖放文件到画布创建 + 粘贴系统剪贴板图片
  * （ClipboardService 检出 image blob 后经组合根接线调 pasteImage）。
@@ -37,18 +51,20 @@ export class ImageService extends Disposable {
    *  引用（data URL 不再进 Yjs——同步帧/快照/持久化体积塌缩）。可注入 null
    *  （无 IDB 环境）退化 data URL 旧路径 */
   private readonly assets: AssetStoreService | null;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly history: IHistoryService;
+  private readonly selector: ISelectorService;
+  private readonly vmEngine: IVmEngineService | null;
 
-  constructor(
-    private viewport: IViewportService,
-    private engine: IDataEngineService,
-    private history: IHistoryService,
-    private selector: ISelectorService,
-    assetStore: AssetStoreService | null = null,
-    /** 双击手动重试需要按命中点找 IMAGE VM（组合根传 sdk.vmEngine） */
-    private vmEngine: IVmEngineService | null = null,
-  ) {
+  constructor(core: IImageCore, deps: IImageDeps = {}) {
     super();
-    this.assets = assetStore;
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.history = core.history;
+    this.selector = core.selector;
+    this.vmEngine = core.vmEngine ?? null;
+    this.assets = deps.assetStore ?? null;
   }
 
   initialize(): void {

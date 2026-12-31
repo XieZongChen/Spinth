@@ -67,13 +67,17 @@ function makeHarness() {
   const history = { stopCapturing: vi.fn() };
   const selector = { setSelected: vi.fn() };
   const svc = new UmlService(
-    viewport as never,
-    {} as never,
-    history as never,
-    selector as never,
-    compartment as never,
-    frame as never,
-    line as never,
+    {
+      viewport: viewport as never,
+      engine: {} as never,
+      history: history as never,
+      selector: selector as never,
+    },
+    {
+      compartment: compartment as never,
+      frame: frame as never,
+      line: line as never,
+    },
   );
   return {
     svc,

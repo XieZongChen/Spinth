@@ -63,6 +63,29 @@ function findTop<T, R>(list: readonly T[], pick: (item: T) => R, empty: R): R {
   return empty;
 }
 
+/** LineService 构造核心依赖 */
+export interface ILineCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** LineService 构造协作者与策略依赖 */
+export interface ILineServiceDeps {
+  readonly editing: IEditingService;
+  readonly gestureArbiter?: IGestureArbiterRegistrar;
+  readonly interaction?: Pick<IInteractionStateReader, 'isEditing' | 'isTransformBusy'>;
+  readonly gridSnapOn?: () => boolean;
+  readonly anchorFollow?: LineAnchorFollowService;
+  readonly quickAdd?: {
+    readonly defaultShapeType: () => ShapeType;
+    readonly parentOf: (srcId: string) => string | null;
+    readonly adopt: (parentId: string, childId: string, rect: IRect) => void;
+  };
+}
+
 export class LineService extends Disposable {
   /** 工具默认线型（会话级，docs/04-widgets-and-diagrams/widget-system.md）：双创建链共享 */
   private defaultLineTypeValue: LineType = 'ELBOWED';
@@ -165,31 +188,24 @@ export class LineService extends Disposable {
     return this.endLabelEditor?.editingWidgetId ?? this.textEditor?.editingWidgetId ?? null;
   }
 
-  constructor(
-    private viewport: IViewportService,
-    private engine: IDataEngineService,
-    private vmEngine: IVmEngineService,
-    private selector: ISelectorService,
-    private history: IHistoryService,
-    editing: IEditingService,
-    deps?: {
-      gestureArbiter?: IGestureArbiterRegistrar;
-      interaction?: Pick<IInteractionStateReader, 'isEditing' | 'isTransformBusy'>;
-      gridSnapOn?: () => boolean;
-      anchorFollow?: LineAnchorFollowService;
-      quickAdd?: {
-        defaultShapeType: () => ShapeType;
-        parentOf: (srcId: string) => string | null;
-        adopt: (parentId: string, childId: string, rect: IRect) => void;
-      };
-    },
-  ) {
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
+
+  constructor(core: ILineCore, deps: ILineServiceDeps) {
     super();
-    this.interaction = deps?.interaction ?? null;
-    this.gridSnapOn = deps?.gridSnapOn ?? (() => false);
-    this.externalAnchorFollow = deps?.anchorFollow ?? null;
-    this.quickAddDeps = deps?.quickAdd;
-    if (deps?.gestureArbiter) {
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    this.interaction = deps.interaction ?? null;
+    this.gridSnapOn = deps.gridSnapOn ?? (() => false);
+    this.externalAnchorFollow = deps.anchorFollow ?? null;
+    this.quickAddDeps = deps.quickAdd;
+    if (deps.gestureArbiter) {
       this.addDisposable(
         deps.gestureArbiter.register(GESTURE_PRIORITY.LINE_HANDLE, (world) =>
           this.handleGestureDown(world),
@@ -210,13 +226,13 @@ export class LineService extends Disposable {
         }
       },
     };
-    this.textEditor = new LineTextEditor(this.engine, this.vmEngine, editing, editorHost);
+    this.textEditor = new LineTextEditor(this.engine, this.vmEngine, deps.editing, editorHost);
     this.endLabelEditor = new LineEndLabelEditor(
       this.viewport,
       this.engine,
       this.vmEngine,
       this.history,
-      editing,
+      deps.editing,
       editorHost,
     );
     this.addDisposable(this.textEditor, this.endLabelEditor);

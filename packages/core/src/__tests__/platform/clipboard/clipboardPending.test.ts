@@ -19,13 +19,14 @@ describe('ClipboardService 加载窗口闸门', () => {
     const viewport = { editable$: new BehaviorSubject(true) };
     const history = { stopCapturing: vi.fn() };
     const svc = new ClipboardService(
-      engine as never,
-      vmEngine as never,
-      selector as never,
-      viewport as never,
-      history as never,
-      () => null,
-      () => pending,
+      {
+        engine: engine as never,
+        vmEngine: vmEngine as never,
+        selector: selector as never,
+        viewport: viewport as never,
+        history: history as never,
+      },
+      { isEditInputPending: () => pending },
     );
     return { svc, engine, selector, history };
   }

@@ -4,7 +4,12 @@ import { StickyService } from '../../../widgets/sticky/stickyService';
 /** 便签默认底色（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节，二级菜单扩展） */
 
 function makeService(): StickyService {
-  return new StickyService({} as never, {} as never, {} as never, {} as never);
+  return new StickyService({
+    viewport: {} as never,
+    engine: {} as never,
+    history: {} as never,
+    selector: {} as never,
+  });
 }
 
 describe('StickyService 默认底色（会话级工具参数）', () => {

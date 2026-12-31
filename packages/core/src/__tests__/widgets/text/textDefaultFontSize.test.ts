@@ -13,18 +13,20 @@ function makeService(): TextService {
   };
   return new TextService(
     {
-      registerGlobalEventListener: () => {},
-      setCursorMode: () => {},
-      vpBounds$: { subscribe: () => ({ unsubscribe: () => {} }) },
-    } as never,
-    { getModelById: () => undefined } as never,
-    { getVmById: () => undefined } as never,
-    {
-      selected$: { getValue: () => [], subscribe: () => ({ unsubscribe: () => {} }) },
-      setSelected: () => {},
-    } as never,
-    { stopCapturing: () => {} } as never,
-    editing as never,
+      viewport: {
+        registerGlobalEventListener: () => {},
+        setCursorMode: () => {},
+        vpBounds$: { subscribe: () => ({ unsubscribe: () => {} }) },
+      } as never,
+      engine: { getModelById: () => undefined } as never,
+      vmEngine: { getVmById: () => undefined } as never,
+      selector: {
+        selected$: { getValue: () => [], subscribe: () => ({ unsubscribe: () => {} }) },
+        setSelected: () => {},
+      } as never,
+      history: { stopCapturing: () => {} } as never,
+    },
+    { editing: editing as never },
   );
 }
 

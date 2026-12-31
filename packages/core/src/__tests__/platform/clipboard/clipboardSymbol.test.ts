@@ -13,30 +13,30 @@ function makeHarness(snapshots: Array<Record<string, unknown>>) {
   const byId = new Map(snapshots.map((s) => [s.id as string, s]));
   const added: Array<Record<string, unknown>> = [];
   const selectedCalls: string[][] = [];
-  const svc = new ClipboardService(
-    {
+  const svc = new ClipboardService({
+    engine: {
       getModelById: (id: string) => ({ toJSON: () => ({ ...byId.get(id) }) }),
       add: (w: Record<string, unknown>) => added.push({ ...w }),
       removeByIds: () => {},
       genInitialOrder: () => 'z' + Math.random().toString(36).slice(2, 8),
       transact: (fn: () => void) => fn(),
     } as never,
-    {
+    vmEngine: {
       getVmById: (id: string) => {
         const d = byId.get(id)!;
         return { getBounds: () => ({ x: d.x, y: d.y, width: d.width, height: d.height }) };
       },
     } as never,
-    {
+    selector: {
       selected$: new BehaviorSubject(snapshots.map((s) => s.id as string)),
       setSelected: (ids: string[]) => selectedCalls.push(ids),
     } as never,
-    {
+    viewport: {
       editable$: new BehaviorSubject(true),
       vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 1000, height: 600 }),
     } as never,
-    { stopCapturing: vi.fn() } as never,
-  );
+    history: { stopCapturing: vi.fn() } as never,
+  });
   return { svc, added, selectedCalls };
 }
 

@@ -12,12 +12,12 @@ function makeService() {
     },
     genInitialOrder: () => 'a0',
   };
-  const svc = new ShapeService(
-    {} as never, // viewport（构造期未用）
-    engine as never,
-    {} as never, // history
-    {} as never, // selector
-  );
+  const svc = new ShapeService({
+    viewport: {} as never, // viewport（构造期未用）
+    engine: engine as never,
+    history: {} as never, // history
+    selector: {} as never, // selector
+  });
   return { svc, added };
 }
 

@@ -14,6 +14,20 @@ const DEFAULT_SIZE = 180;
 /** 两轴都拖出 ≥24 才视为拖拽创建（低于此为单击）；创建后回缩到阈值下冻结 */
 const STICKY_DRAG_MIN = 24;
 
+/** StickyService 构造核心依赖 */
+export interface IStickyCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+}
+
+/** StickyService 构造协作者依赖 */
+export interface IStickyDeps {
+  readonly onClickCreatedEdit?: (id: string) => void;
+  readonly editRouter?: IEditRouterRegistrar;
+}
+
 /** 便签交互层：sticky 工具单击按默认尺寸落件（以按下点为中心、工具保持可连击）；
  *  拖拽画图（两轴各 ≥24 屏幕 px）完成后选中新件并回选择工具 */
 export class StickyService extends DragCreateTrait {
@@ -36,18 +50,15 @@ export class StickyService extends DragCreateTrait {
     this.defaultColor$.next(hex);
   }
 
-  constructor(
-    viewport: IViewportService,
-    engine: IDataEngineService,
-    history: IHistoryService,
-    selector: ISelectorService,
-    private readonly onClickCreatedEdit?: (id: string) => void,
-    editRouter?: IEditRouterRegistrar,
-  ) {
-    super(viewport, engine, history, selector);
-    if (editRouter && onClickCreatedEdit) {
+  private readonly onClickCreatedEdit?: (id: string) => void;
+
+  constructor(core: IStickyCore, deps: IStickyDeps = {}) {
+    super(core.viewport, core.engine, core.history, core.selector);
+    this.onClickCreatedEdit = deps.onClickCreatedEdit;
+    if (deps.editRouter && deps.onClickCreatedEdit) {
+      const enter = deps.onClickCreatedEdit;
       this.addDisposable(
-        editRouter.register('STICKY', ['dblclick', 'enter'], (id) => onClickCreatedEdit(id)),
+        deps.editRouter.register('STICKY', ['dblclick', 'enter'], (id) => enter(id)),
       );
     }
   }

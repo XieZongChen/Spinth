@@ -6,7 +6,12 @@ import { SymbolService } from '../../../widgets/symbol/symbolService';
 function makeService() {
   const add = vi.fn();
   const engine = { add, genInitialOrder: () => 'a0' };
-  const service = new SymbolService({} as never, engine as never, {} as never, {} as never);
+  const service = new SymbolService({
+    viewport: {} as never,
+    engine: engine as never,
+    history: {} as never,
+    selector: {} as never,
+  });
   return { service, add };
 }
 

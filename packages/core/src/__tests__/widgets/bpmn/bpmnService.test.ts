@@ -96,15 +96,19 @@ function makeHarness(seed: Record<string, Record<string, unknown>> = {}) {
   const selector = { setSelected: vi.fn() };
   const widgetsChanged$ = new Subject<void>();
   const svc = new BpmnService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    history as never,
-    selector as never,
-    symbolService as never,
-    frame as never,
-    line as never,
-    widgetsChanged$,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      history: history as never,
+      selector: selector as never,
+    },
+    {
+      symbolService: symbolService as never,
+      frame: frame as never,
+      line: line as never,
+      widgetsChanged$,
+    },
   );
   return {
     svc,

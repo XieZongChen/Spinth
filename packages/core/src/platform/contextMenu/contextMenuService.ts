@@ -25,6 +25,24 @@ export interface IContextMenuState {
   hasStyleBrush: boolean;
 }
 
+/** ContextMenuService 构造核心依赖 */
+export interface IContextMenuCore {
+  readonly viewport: IViewportService;
+  readonly selector: ISelectorService;
+  readonly vmEngine: IVmEngineService;
+}
+
+/** ContextMenuService 右键菜单状态查询端口 */
+export interface IContextMenuQueries {
+  readonly hasClipboard?: () => boolean;
+  readonly modeGuard?: () => CursorMode;
+  readonly exitEdit?: () => void;
+  readonly countDangling?: () => number;
+  readonly canDetachSelection?: () => boolean;
+  readonly isAllLocked?: () => boolean;
+  readonly hasStyleBrush?: () => boolean;
+}
+
 /**
  * 右键菜单服务：contextmenu 事件 → 状态流（React 层渲染）。
  * 命令走 BoardSDK 公开方法（copySelected/pasteAt/...）。
@@ -42,26 +60,29 @@ export class ContextMenuService extends Disposable {
     hasStyleBrush: false,
   });
 
-  constructor(
-    private viewport: IViewportService,
-    private selector: ISelectorService,
-    private vmEngine: IVmEngineService,
-    private hasClipboard: () => boolean,
-    private modeGuard: () => CursorMode,
-    /** 收口内联编辑会话（组合根注入 editingService.exitActive；docs/05-ui-and-platform/typography-and-a11y.md
-     *  §5.3——画布右键会命中「点已选中件进编辑」路径异步开出编辑器，其挂载
-     *  焦点会抢走菜单首项聚焦；开菜单 = 语境切换，先 flush 尾字收口） */
-    private exitEdit: () => void = () => {},
-    /** 断头线计数（docs/04-widgets-and-diagrams/flowchart.md）：菜单项禁用态判定——
-     *  组合根注入 countDanglingLines(vm+engine 扫描)；缺省 0 = 恒禁用 */
-    private countDangling: () => number = () => 0,
-    /** 「移出容器」可用判定（docs/04-widgets-and-diagrams/containers-and-frames.md）：组合根注入
-     *  frame.canDetachSelection；缺省 false = 恒禁用（桩环境零行为差） */
-    private canDetachSelection: () => boolean = () => false,
-    private isAllLocked: () => boolean = () => false,
-    private hasStyleBrush: () => boolean = () => false,
-  ) {
+  private readonly viewport: IViewportService;
+  private readonly selector: ISelectorService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly hasClipboard: () => boolean;
+  private readonly modeGuard: () => CursorMode;
+  private readonly exitEdit: () => void;
+  private readonly countDangling: () => number;
+  private readonly canDetachSelection: () => boolean;
+  private readonly isAllLocked: () => boolean;
+  private readonly hasStyleBrush: () => boolean;
+
+  constructor(core: IContextMenuCore, queries: IContextMenuQueries = {}) {
     super();
+    this.viewport = core.viewport;
+    this.selector = core.selector;
+    this.vmEngine = core.vmEngine;
+    this.hasClipboard = queries.hasClipboard ?? (() => false);
+    this.modeGuard = queries.modeGuard ?? (() => 'cursor');
+    this.exitEdit = queries.exitEdit ?? (() => {});
+    this.countDangling = queries.countDangling ?? (() => 0);
+    this.canDetachSelection = queries.canDetachSelection ?? (() => false);
+    this.isAllLocked = queries.isAllLocked ?? (() => false);
+    this.hasStyleBrush = queries.hasStyleBrush ?? (() => false);
   }
 
   initialize(): void {

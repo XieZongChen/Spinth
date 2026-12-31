@@ -21,6 +21,20 @@ import {
 import { CompartmentEditor } from './compartmentEditor';
 import type { CompartmentVm } from './compartmentVm';
 
+/** CompartmentService 构造核心依赖 */
+export interface ICompartmentCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly history: IHistoryService;
+}
+
+/** CompartmentService 构造协作者依赖 */
+export interface ICompartmentDeps {
+  readonly editing?: IEditingService | null;
+  readonly editRouter?: IEditRouterRegistrar;
+}
+
 /**
  * COMPARTMENT 服务（docs/04-widgets-and-diagrams/uml-class-and-er.md）：创建、双击逐栏编辑、autoHeight
  * 重排、ActionBar 变体/构造型/分栏样式。逐栏编辑走自有 plain 会话；本服务不改
@@ -28,22 +42,28 @@ import type { CompartmentVm } from './compartmentVm';
  */
 export class CompartmentService extends Disposable {
   private readonly editor: CompartmentEditor;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly history: IHistoryService;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly history: IHistoryService,
-    editing: IEditingService | null,
-    editRouter?: IEditRouterRegistrar,
-  ) {
+  constructor(core: ICompartmentCore, deps: ICompartmentDeps = {}) {
     super();
-    this.editor = new CompartmentEditor(viewport, engine, vmEngine, history, editing, (id) =>
-      this.reflowHeight(id),
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.history = core.history;
+    this.editor = new CompartmentEditor(
+      core.viewport,
+      core.engine,
+      core.vmEngine,
+      core.history,
+      deps.editing ?? null,
+      (id) => this.reflowHeight(id),
     );
-    if (editRouter) {
+    if (deps.editRouter) {
       this.addDisposable(
-        editRouter.register('COMPARTMENT', ['activate'], (id, world) => {
+        deps.editRouter.register('COMPARTMENT', ['activate'], (id, world) => {
           if (world) this.enterEditAt(id, world);
         }),
       );

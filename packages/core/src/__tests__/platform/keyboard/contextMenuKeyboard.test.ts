@@ -33,11 +33,12 @@ function makeSvc(
   }
   const hasClipboard = vi.fn(() => true);
   const svc = new ContextMenuService(
-    vp as unknown as IViewportService,
-    { selected$, setSelected: vi.fn() } as unknown as ISelectorService,
-    { getVmById: (id: string) => vms.get(id) } as unknown as IVmEngineService,
-    hasClipboard,
-    () => 'cursor',
+    {
+      viewport: vp as unknown as IViewportService,
+      selector: { selected$, setSelected: vi.fn() } as unknown as ISelectorService,
+      vmEngine: { getVmById: (id: string) => vms.get(id) } as unknown as IVmEngineService,
+    },
+    { hasClipboard, modeGuard: () => 'cursor' },
   );
   return { svc, editable$, hasClipboard };
 }

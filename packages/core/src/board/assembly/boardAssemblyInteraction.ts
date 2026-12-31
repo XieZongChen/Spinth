@@ -193,17 +193,17 @@ export function assembleInteraction(
   const editRouter = ownService(
     sdk,
     'editRouter',
-    new EditRouterService(viewport, engine, vmEngine, selector, rectEditor, editingService),
+    new EditRouterService({ viewport, engine, vmEngine, selector }, { rectEditor, editingService }),
   );
 
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
   const frame = ownService(
     sdk,
     'frame',
-    new FrameService(viewport, engine, vmEngine, selector, history, editingService, editRouter, {
-      gestureArbiter,
-      interaction: interactionState,
-    }),
+    new FrameService(
+      { viewport, engine, vmEngine, selector, history },
+      { editingService, editRouter, gestureArbiter, interaction: interactionState },
+    ),
   );
   frameLookup.bind(frame);
 
@@ -211,13 +211,19 @@ export function assembleInteraction(
   const compartment = ownService(
     sdk,
     'compartment',
-    new CompartmentService(viewport, engine, vmEngine, history, editingService, editRouter),
+    new CompartmentService(
+      { viewport, engine, vmEngine, history },
+      { editing: editingService, editRouter },
+    ),
   );
 
   const textService = ownService(
     sdk,
     'textService',
-    new TextService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
+    new TextService(
+      { viewport, engine, vmEngine, selector, history },
+      { editing: editingService, editRouter },
+    ),
   );
 
   const enterTextEdit = (id: string): void => textService.enterEdit(id);
@@ -225,14 +231,14 @@ export function assembleInteraction(
   const shapeService = ownService(
     sdk,
     'shapeService',
-    new ShapeService(viewport, engine, history, selector, editRouter, enterTextEdit),
+    new ShapeService({ viewport, engine, history, selector }, { editRouter, enterTextEdit }),
   );
 
   // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateTrait
   const symbolService = ownService(
     sdk,
     'symbolService',
-    new SymbolService(viewport, engine, history, selector, editRouter, enterTextEdit),
+    new SymbolService({ viewport, engine, history, selector }, { editRouter, enterTextEdit }),
   );
   for (const s of [frame, textService, shapeService, symbolService]) s.initialize();
 
@@ -240,17 +246,21 @@ export function assembleInteraction(
   const lineService = ownService(
     sdk,
     'lineService',
-    new LineService(viewport, engine, vmEngine, selector, history, editingService, {
-      gestureArbiter,
-      interaction: interactionState,
-      gridSnapOn,
-      anchorFollow: lineAnchorFollow,
-      quickAdd: {
-        defaultShapeType: () => shapeService.defaultShapeType,
-        parentOf: (id) => frame.liveFrameOf(id),
-        adopt: (parentId, childId, rect) => frame.adoptQuickAddChild(parentId, childId, rect),
+    new LineService(
+      { viewport, engine, vmEngine, selector, history },
+      {
+        editing: editingService,
+        gestureArbiter,
+        interaction: interactionState,
+        gridSnapOn,
+        anchorFollow: lineAnchorFollow,
+        quickAdd: {
+          defaultShapeType: () => shapeService.defaultShapeType,
+          parentOf: (id) => frame.liveFrameOf(id),
+          adopt: (parentId, childId, rect) => frame.adoptQuickAddChild(parentId, childId, rect),
+        },
       },
-    }),
+    ),
   );
   lineService.initialize();
   // 晚于 lineService 登记：LIFO 下先停止锚定跟随订阅，再销毁连线服务本身

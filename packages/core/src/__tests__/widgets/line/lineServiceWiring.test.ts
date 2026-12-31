@@ -56,12 +56,14 @@ function makeService() {
     session$: new Subject(),
   };
   const svc = new LineService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    selector as never,
-    history as never,
-    editing as never,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: selector as never,
+      history: history as never,
+    },
+    { editing: editing as never },
   );
   svc.initialize();
   return { svc, registered };
@@ -184,12 +186,14 @@ function makeDblClickService(opts: {
     session$: new Subject(),
   };
   const svc = new LineService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    selector as never,
-    history as never,
-    editing as never,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: selector as never,
+      history: history as never,
+    },
+    { editing: editing as never },
   );
   svc.initialize();
   // 手柄浮层不参与本组断言：换成记录桩，避免 PIXI 手柄依赖桩 VM 的其余表面

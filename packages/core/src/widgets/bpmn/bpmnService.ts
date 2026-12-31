@@ -31,30 +31,53 @@ import {
 } from './bpmnValidate';
 import { resolveSmartBpmnFlowPatch } from './smartFlow';
 
+/** BpmnService 构造核心依赖 */
+export interface IBpmnCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly history: IHistoryService;
+  readonly selector: ISelectorService;
+}
+
+/** BpmnService 构造协作者依赖 */
+export interface IBpmnDeps {
+  readonly symbolService: Pick<SymbolService, 'createSymbol'>;
+  readonly frame: IMultiKindFrameHost | null;
+  readonly line: IMultiKindLineHost | null;
+  readonly widgetsChanged$: Observable<void>;
+}
+
 /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者，按 kind 转发。 */
 export class BpmnService extends MultiKindToolTrait<BpmnKind> {
   readonly validation$ = new BehaviorSubject<string>('');
   private readonly createTool: BpmnCreateService;
   private lastIssues: IBpmnValidationIssue[] = [];
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly history: IHistoryService;
+  private readonly selector: ISelectorService;
+  private readonly widgetsChanged$: Observable<void>;
 
-  constructor(
-    viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly history: IHistoryService,
-    private readonly selector: ISelectorService,
-    symbolService: Pick<SymbolService, 'createSymbol'>,
-    frame: IMultiKindFrameHost | null,
-    line: IMultiKindLineHost | null,
-    private readonly widgetsChanged$: Observable<void>,
-  ) {
-    super('bpmn', BPMN_DEFAULT_KIND, viewport, frame, line);
-    this.createTool = new BpmnCreateService(viewport, engine, history, selector, symbolService);
+  constructor(core: IBpmnCore, deps: IBpmnDeps) {
+    super('bpmn', BPMN_DEFAULT_KIND, core.viewport, deps.frame, deps.line);
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.history = core.history;
+    this.selector = core.selector;
+    this.widgetsChanged$ = deps.widgetsChanged$;
+    this.createTool = new BpmnCreateService(
+      core.viewport,
+      core.engine,
+      core.history,
+      core.selector,
+      deps.symbolService,
+    );
     this.registerDrawPolicy(() =>
       isBpmnFlowKind(this.currentKind) ? BPMN_DRAW_POLICIES[this.currentKind] : undefined,
     );
-    if (line?.registerSmartFlowResolver) {
-      this.addDisposable(line.registerSmartFlowResolver(resolveSmartBpmnFlowPatch));
+    if (deps.line?.registerSmartFlowResolver) {
+      this.addDisposable(deps.line.registerSmartFlowResolver(resolveSmartBpmnFlowPatch));
     }
     this.syncTarget();
   }

@@ -79,17 +79,21 @@ function makeTwoMapService() {
     getVmByPoint: () => [],
   };
   const svc = new TreeService(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    { selected$, setSelected: (ids: string[]) => selected$.next(ids) } as never,
-    { stopCapturing: () => {} } as never,
-    new EditingService(
-      viewport as never,
-      engine as never,
-      { selected$, setSelected: () => {} } as never,
-      { stopCapturing: () => {} } as never,
-    ) as never,
+    {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: { selected$, setSelected: (ids: string[]) => selected$.next(ids) } as never,
+      history: { stopCapturing: () => {} } as never,
+    },
+    {
+      editing: new EditingService(
+        viewport as never,
+        engine as never,
+        { selected$, setSelected: () => {} } as never,
+        { stopCapturing: () => {} } as never,
+      ) as never,
+    },
   );
   return { svc, a, b, selected$ };
 }

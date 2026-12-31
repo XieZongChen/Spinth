@@ -38,11 +38,17 @@ function makeHarness(data: Record<string, unknown> = {}) {
   };
   const vm = { partAt: () => ({ section: 0 }), setEditingPart: vi.fn() };
   const service = new CompartmentService(
-    { editable$: new BehaviorSubject(true), zoomIn: vi.fn(), zoomOut: vi.fn() } as never,
-    engine as never,
-    { getVmById: () => vm } as never,
-    { stopCapturing: vi.fn() } as never,
-    null,
+    {
+      viewport: {
+        editable$: new BehaviorSubject(true),
+        zoomIn: vi.fn(),
+        zoomOut: vi.fn(),
+      } as never,
+      engine: engine as never,
+      vmEngine: { getVmById: () => vm } as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
+    { editing: null },
   );
   return { service, state, added, rects, model, engine, vm };
 }
@@ -136,11 +142,13 @@ describe('CompartmentService（docs/04-widgets-and-diagrams/uml-class-and-er.md�
   it('只读 enterEditAt 早退；非 COMPARTMENT 早退', () => {
     const h = makeHarness();
     const ro = new CompartmentService(
-      { editable$: new BehaviorSubject(false) } as never,
-      h.engine as never,
-      { getVmById: () => h.vm } as never,
-      { stopCapturing: vi.fn() } as never,
-      null,
+      {
+        viewport: { editable$: new BehaviorSubject(false) } as never,
+        engine: h.engine as never,
+        vmEngine: { getVmById: () => h.vm } as never,
+        history: { stopCapturing: vi.fn() } as never,
+      },
+      { editing: null },
     );
     expect(ro.enterEditAt('c1', { x: 10, y: 10 })).toBe(false);
     h.state.type = 'SHAPE';
