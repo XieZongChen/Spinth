@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BoardCommands } from '../../board/api/boardCommands';
-import type { IBoardCommandHost } from '../../board/api/boardHost';
 import { currentTextTheme, setTextTheme } from '../../common/theme';
+import { createBoardCommandHost } from '../helpers/boardHostStub';
 
 describe('BoardCommands.setTheme', () => {
   afterEach(() => setTextTheme('light'));
@@ -9,10 +9,12 @@ describe('BoardCommands.setTheme', () => {
   it('同步文字主题并刷新 vm 与泳道浮层', () => {
     const refreshAll = vi.fn();
     const refreshLaneOverlay = vi.fn();
-    const commands = new BoardCommands({
-      vmEngine: { refreshAll },
-      frame: { refreshLaneOverlay },
-    } as unknown as IBoardCommandHost);
+    const commands = new BoardCommands(
+      createBoardCommandHost({
+        vmEngine: { refreshAll },
+        frame: { refreshLaneOverlay },
+      }),
+    );
 
     commands.setTheme('dark');
 

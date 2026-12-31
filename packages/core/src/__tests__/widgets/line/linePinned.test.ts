@@ -3,7 +3,7 @@ import { pinKeepMiddle } from '../../../widgets/line/route/lineMath';
 import { lineActionBarItems } from '../../../widgets/line/lineActionBar';
 import { LINE_TYPE_OPTIONS } from '../../../widgets/line/lineOptions';
 import { updateSelectedStyle } from '../../../board/commands/styleCommands';
-import type { IBoardCommandHost } from '../../../board/api/boardHost';
+import { createBoardStyleHost } from '../../helpers/boardHostStub';
 
 /** pinned 路由（docs/03-render-and-interaction/connectors-and-routing.md）：两端锚点重贴、中间拐点保持，U 形不丢 */
 describe('pinKeepMiddle pinned 路由（docs/03-render-and-interaction/connectors-and-routing.md）', () => {
@@ -58,7 +58,7 @@ describe('pinned 折线的「恢复自动路由」入口（ActionBar 选项 + st
     const calls: string[] = [];
     let depth = 0;
     const model = { toJSON: () => ({}), update: vi.fn(() => calls.push('update')) };
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: ['L1'] } },
       viewport: { editable$: { value: true } },
       engine: {
@@ -78,10 +78,10 @@ describe('pinned 折线的「恢复自动路由」入口（ActionBar 选项 + st
           calls.push(`reroute@${depth}`);
         }),
       },
-    } as unknown as IBoardCommandHost;
+    });
     updateSelectedStyle(host, { lineType: 'reroute-auto' });
     expect(calls).toEqual(['reroute@1']);
-    expect(host.history?.stopCapturing).toHaveBeenCalledTimes(1);
+    expect(host.history.stopCapturing).toHaveBeenCalledTimes(1);
     expect(model.update).not.toHaveBeenCalled();
   });
 });

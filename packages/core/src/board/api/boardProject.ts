@@ -14,10 +14,11 @@ import type { IBoardProjectHost } from './boardHost';
 
 /** 组装前/释放后调用项目文件门面 → 统一 NOT_READY（与 getDoc 判空同源） */
 function expectProjectFile(host: IBoardProjectHost): ProjectFileService {
-  if (!host.projectFile) {
+  const services = host.services;
+  if (!services) {
     throw new ProjectFileError('PROJECT_NOT_READY', '画布未初始化或已释放');
   }
-  return host.projectFile;
+  return services.projectFile;
 }
 
 /** 导出当前画布为 .spinth.zip（docs/02-data-and-storage/project-file.md：门面仅委托） */

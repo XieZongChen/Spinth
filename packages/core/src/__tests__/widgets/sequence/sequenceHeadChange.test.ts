@@ -12,6 +12,7 @@ import {
 } from '../../../board/assembly/widgetRuntime';
 import { createEngineForTest } from '../../helpers/createEngineForTest';
 import { updateSelectedStyle } from '../../../board/commands/styleCommands';
+import { createBoardStyleHost } from '../../helpers/boardHostStub';
 import { axisPortFor } from '../../../widgets/line/anchor/lineAxisAnchor';
 import { LINE_END_GAP } from '../../../widgets/line/route/linePath';
 
@@ -116,13 +117,13 @@ async function makeEnv(widgets: Doc[]) {
   /** ActionBar「头部样式」= updateSelectedStyle({ head })，选区 = ids */
   const setHead = (ids: string[], head: 'box' | 'actor'): void => {
     updateSelectedStyle(
-      {
+      createBoardStyleHost({
         selector: { selected$: { value: ids } },
         viewport: { editable$: { value: true } },
         engine,
         history,
         sequence: seq,
-      } as never,
+      }),
       { head },
     );
   };

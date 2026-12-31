@@ -12,24 +12,25 @@ import { TREE_KINDS } from '../../widgets/tree/treeRegistry';
 
 /** 选中元素世界坐标外接矩形（无选中返回 null） */
 export function getSelectionBounds(host: IBoardQueryHost): IRect | null {
-  const ids = host.selector?.selected$.value ?? [];
+  const ids = host.selector.selected$.value;
   // 4.9 节点级选中：ActionBar（含删除按钮）定位到**焦点节点本体**；根焦点同样如此
   // ——既有设计 actionBar 跟的是 selectedBounds，而点根选中的是那个 MIND_NODE。
   // 挂整树 bbox 会让根焦点时的浮动栏飘到整棵树上方（用户实测：删除按钮位置异常）
   if (ids.length === 1) {
-    const vm = host.vmEngine?.getVmById(ids[0]!);
+    const first = ids[0];
+    const vm = first ? host.vmEngine.getVmById(first) : undefined;
     if (vm && isTreeWidgetType(vm.type)) {
-      const st = host.treeService?.getFocusedState();
+      const st = host.treeService.getFocusedState();
       if (st) return st.worldRect;
     }
   }
   const bounds = ids
-    .map((id) => host.vmEngine?.getVmById(id)?.getBounds())
+    .map((id) => host.vmEngine.getVmById(id)?.getBounds())
     .filter((b): b is IRect => !!b);
   return unionRects(bounds);
 }
 
-/** 世界 → 屏幕（canvas 内局部坐标；UI 定位再补画布偏移）。未组装即抛错（维持现状） */
+/** 世界 → 屏幕（canvas 内局部坐标；UI 定位再补画布偏移；宿主已判空） */
 export function toScreenPoint(
   host: IBoardQueryHost,
   p: { x: number; y: number },
@@ -37,19 +38,19 @@ export function toScreenPoint(
   x: number;
   y: number;
 } {
-  return host.viewport!.toScreen(p);
+  return host.viewport.toScreen(p);
 }
 
 function focusedTreeScreen(host: IBoardQueryHost) {
   const ts = host.treeService;
   const vp = host.viewport;
-  if (!ts || ts.isDragging || vp!.cursorMode$.value !== 'cursor') return null;
+  if (ts.isDragging || vp.cursorMode$.value !== 'cursor') return null;
   const f = ts.getFocusedState();
   if (!f) return null;
   const r = f.worldRect;
-  const a = vp!.toScreen({ x: r.x, y: r.y });
-  const c = vp!.toScreen({ x: r.x + r.width, y: r.y + r.height });
-  return { f, vp: vp!, bounds: { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y } };
+  const a = vp.toScreen({ x: r.x, y: r.y });
+  const c = vp.toScreen({ x: r.x + r.width, y: r.y + r.height });
+  return { f, vp, bounds: { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y } };
 }
 
 /**
@@ -79,7 +80,7 @@ export function getTreeAddButtons(host: IBoardQueryHost): ITreeAddButtonsState |
   const hit = focusedTreeScreen(host);
   if (!hit) return null;
   const { f, bounds } = hit;
-  const vm = host.vmEngine?.getVmById(f.mapId);
+  const vm = host.vmEngine.getVmById(f.mapId);
   if (!vm) return null;
   const kind = vm.type as ITreeAddButtonsState['kind'];
   const treeKind = TREE_KINDS[kind as keyof typeof TREE_KINDS];

@@ -1,8 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BoardCommands } from '../../board/api/boardCommands';
-import type { IBoardCommandHost } from '../../board/api/boardHost';
 import { createEngineForTest } from '../helpers/createEngineForTest';
+import { createBoardCommandHost } from '../helpers/boardHostStub';
 
 async function makeEnv(editable = true) {
   const env = await createEngineForTest(
@@ -10,12 +10,16 @@ async function makeEnv(editable = true) {
   );
   const refreshLine = vi.fn();
   const stopCapturing = vi.spyOn(env.history, 'stopCapturing');
-  const commands = new BoardCommands({
-    engine: env.engine,
-    history: env.history,
-    viewport: { editable$: new BehaviorSubject(editable), zoomToFit: vi.fn() },
-    lineService: { refreshLine },
-  } as unknown as IBoardCommandHost);
+  const commands = new BoardCommands(
+    createBoardCommandHost({
+      engine: env.engine,
+      history: env.history,
+      viewport: { editable$: new BehaviorSubject(editable), zoomToFit: vi.fn() },
+      lineService: { refreshLine },
+      editingService: { exitActive: vi.fn() },
+      duplicate: { reset: vi.fn() },
+    }),
+  );
   return { ...env, commands, refreshLine, stopCapturing };
 }
 

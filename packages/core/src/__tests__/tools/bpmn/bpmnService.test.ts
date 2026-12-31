@@ -12,7 +12,7 @@ import {
   BPMN_TASK_KINDS,
 } from '../../../tools/bpmn/bpmnOptions';
 import { BoardCommands } from '../../../board/api/boardCommands';
-import type { IBoardCommandHost } from '../../../board/api/boardHost';
+import { createBoardCommandHost } from '../../helpers/boardHostStub';
 import type { IPointerEventInfo } from '../../../types';
 
 const evt = (x = 10, y = 20): IPointerEventInfo =>
@@ -286,9 +286,9 @@ describe('BpmnService（docs/04-widgets-and-diagrams/bpmn.md）', () => {
     const runValidation = vi.fn();
     const clearValidation = vi.fn();
     const focusValidationIssue = vi.fn();
-    const host = {
+    const host = createBoardCommandHost({
       bpmn: { setKind, runValidation, clearValidation, focusValidationIssue },
-    } as unknown as IBoardCommandHost;
+    });
     const cmd = new BoardCommands(host);
     cmd.setDefaultToolOption('bpmn', 'kind', 'user-task');
     cmd.setDefaultToolOption('bpmn', 'action', 'validate');

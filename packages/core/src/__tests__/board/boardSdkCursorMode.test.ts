@@ -1,6 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../../board/boardSdk';
+import type { IBoardServices } from '../../board/api/boardHost';
 
 /**
  * 回归（实测）：app.setCursorMode 无条件 setSelected([])
@@ -21,8 +22,7 @@ describe('BoardSDK.setCursorMode 选区保持语义', () => {
       setSelected: vi.fn((ids: string[]) => cleared.push(ids)),
       selected$: new BehaviorSubject<string[]>(['w1']),
     };
-    (sdk as unknown as Record<string, unknown>).viewport = viewport;
-    (sdk as unknown as Record<string, unknown>).selector = selector;
+    sdk.services = { viewport, selector } as unknown as IBoardServices;
     return { sdk, viewport, selector };
   }
 

@@ -3,7 +3,7 @@
  * 分布两向 + 参与集解析（锚定线剔除/组折叠）+ 单事务批量位移。
  * BoardCommands 同名方法委托至此（alignCommand.test 的时序断言是护栏）。
  */
-import type { IBoardCommandHost } from '../api/boardHost';
+import type { IBoardAlignHost } from '../api/boardHost';
 import type { IHostGeom, IRect } from '../../common/geometry';
 import { translatePoints } from '../../common/geometry';
 import {
@@ -43,39 +43,32 @@ export interface IAlignParticipant {
  *  容器级联（docs/04-widgets-and-diagrams/containers-and-frames.md）：展开后逐件位移，同事务内跑归属
  *  判定（ids = 展开前选区）——rectOf = getLocalRect() + 位移（事务内 state
  *  是位移前值，加 delta 即落点；未移动的父容器 localRect 即权威值）。 */
-export function nudgeSelected(
-  ctx: IBoardCommandHost,
-  dx: number,
-  dy: number,
-  _shift: boolean,
-): void {
-  if (!ctx.viewport?.editable$.value) return;
-  const ids = filterUnlockedIds(ctx.engine, ctx.selector?.selected$.value ?? []);
+export function nudgeSelected(ctx: IBoardAlignHost, dx: number, dy: number, _shift: boolean): void {
+  if (!ctx.viewport.editable$.value) return;
+  const ids = filterUnlockedIds(ctx.engine, ctx.selector.selected$.value);
   if (ids.length === 0) return;
-  // 级联查找：容器 ∪ 激活条随行（docs/04-widgets-and-diagrams/sequence-diagram.md）；未合成时回落 frame
-  const frames = ctx.cascade ?? ctx.frame;
-  const expanded = frames ? frames.expandForCascade(ids) : ids;
-  ctx.engine!.transact(() => {
+  // 级联查找：容器 ∪ 激活条随行（docs/04-widgets-and-diagrams/sequence-diagram.md）
+  const frames = ctx.cascade;
+  const expanded = frames.expandForCascade(ids);
+  ctx.engine.transact(() => {
     for (const id of expanded) {
-      const vm = ctx.vmEngine?.getVmById(id);
+      const vm = ctx.vmEngine.getVmById(id);
       if (vm) {
         vm.commitDrag(vm.getLocalRect(), dx, dy);
       }
     }
-    if (frames) {
-      const moved = new Set(expanded);
-      frames.reconcileParents(ids, (id) => {
-        const lr = ctx.vmEngine?.getVmById(id)?.getLocalRect() ?? {
-          x: 0,
-          y: 0,
-          width: 0,
-          height: 0,
-        };
-        return moved.has(id)
-          ? { x: lr.x + dx, y: lr.y + dy, width: lr.width, height: lr.height }
-          : lr;
-      });
-    }
+    const moved = new Set(expanded);
+    frames.reconcileParents(ids, (id) => {
+      const lr = ctx.vmEngine.getVmById(id)?.getLocalRect() ?? {
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+      };
+      return moved.has(id)
+        ? { x: lr.x + dx, y: lr.y + dy, width: lr.width, height: lr.height }
+        : lr;
+    });
   });
   // 撤销项切分（①）：按住方向键 key-repeat（几十 ms 间隔）在
   // 500ms captureTimeout 窗口内全部并项——一次 undo 弹回整段位移。
@@ -83,21 +76,21 @@ export function nudgeSelected(
   // 生命线的条边让位）与纵向挪过激活条上下沿的轴消息；普通件的锚定线仍由微任务相
   // 重算（既有行为）
   for (const id of ids) {
-    const vm = ctx.vmEngine?.getVmById(id);
+    const vm = ctx.vmEngine.getVmById(id);
     if (!vm) continue;
-    if (isAxisMessage(vm)) ctx.lineService?.refreshLine(id);
+    if (isAxisMessage(vm)) ctx.lineService.refreshLine(id);
     for (const host of delegatedAnchorHostsOf(vm)) {
-      const hostVm = ctx.vmEngine?.getVmById(host);
-      if (hostVm) ctx.lineService?.reattach(host, hostVm.getHostGeom());
+      const hostVm = ctx.vmEngine.getVmById(host);
+      if (hostVm) ctx.lineService.reattach(host, hostVm.getHostGeom());
     }
   }
-  ctx.history?.stopCapturing();
+  ctx.history.stopCapturing();
 }
 
 /** 多选几何命令：对齐六向（docs/03-render-and-interaction/selection-and-transform.md，参考口径——以参与集最小包围盒为基准）。
  *  参与集 = 选中集剔除锚定线（见 collectAlignParticipants）；参与数 <2 整体 no-op。 */
-export function alignSelection(ctx: IBoardCommandHost, mode: AlignMode): void {
-  if (!ctx.viewport?.editable$.value) return;
+export function alignSelection(ctx: IBoardAlignHost, mode: AlignMode): void {
+  if (!ctx.viewport.editable$.value) return;
   const entries = collectCollapsedParticipants(ctx);
   if (entries.length < 2) return;
   applyGeometryDeltas(
@@ -111,8 +104,8 @@ export function alignSelection(ctx: IBoardCommandHost, mode: AlignMode): void {
 }
 
 /** 多选几何命令：分布两向（沿轴排序后等距化相邻间隙，两端不动）；<3 整体 no-op */
-export function distributeSelection(ctx: IBoardCommandHost, axis: DistributeAxis): void {
-  if (!ctx.viewport?.editable$.value) return;
+export function distributeSelection(ctx: IBoardAlignHost, axis: DistributeAxis): void {
+  if (!ctx.viewport.editable$.value) return;
   const entries = collectCollapsedParticipants(ctx);
   if (entries.length < 3) return;
   applyGeometryDeltas(
@@ -126,8 +119,8 @@ export function distributeSelection(ctx: IBoardCommandHost, axis: DistributeAxis
 }
 
 /** 对齐/分布参与集：锚定线剔除（resolver 单源判定，见 resolveAlignParticipant） */
-function collectAlignParticipants(ctx: IBoardCommandHost): IAlignParticipant[] {
-  const ids = filterUnlockedIds(ctx.engine, ctx.selector?.selected$.value ?? []);
+function collectAlignParticipants(ctx: IBoardAlignHost): IAlignParticipant[] {
+  const ids = filterUnlockedIds(ctx.engine, ctx.selector.selected$.value);
   const parts: IAlignParticipant[] = [];
   for (const id of ids) {
     const p = resolveAlignParticipant(ctx, id);
@@ -140,12 +133,12 @@ function collectAlignParticipants(ctx: IBoardCommandHost): IAlignParticipant[] {
  *  delta 由 applyGeometryDeltas 同值摊回每成员——相对位置不变）；Alt 部分
  *  在集按单体参与（参考：组内选择 = 个体） */
 export function collectCollapsedParticipants(
-  ctx: IBoardCommandHost,
+  ctx: IBoardAlignHost,
 ): ICollapsedPart<IAlignParticipant>[] {
   return collapseGroupParticipants(
     collectAlignParticipants(ctx),
-    (id) => ctx.group?.groupOf(id) ?? undefined,
-    (g) => filterUnlockedIds(ctx.engine, ctx.group?.membersOf(g) ?? []),
+    (id) => ctx.group.groupOf(id),
+    (g) => filterUnlockedIds(ctx.engine, ctx.group.membersOf(g)),
   );
 }
 
@@ -155,15 +148,15 @@ export function collectCollapsedParticipants(
  *  docs/03-render-and-interaction/selection-and-transform.md）返回 null；自由线携带 points 快照（落库走 points 平移而非
  *  commitDrag——LINE 的 commitDrag 是 §4.4 例外的空操作，与「线不可整体
  *  拖动」拍板零冲突）。契约面不暴露 vm.state，LINE 判定走 model.toJSON()。 */
-function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignParticipant | null {
-  const vm = ctx.vmEngine?.getVmById(id);
+function resolveAlignParticipant(ctx: IBoardAlignHost, id: string): IAlignParticipant | null {
+  const vm = ctx.vmEngine.getVmById(id);
   if (!vm) return null;
   // 容器不参与对齐/分布（docs/04-widgets-and-diagrams/containers-and-frames.md，锚定线同款剔除）：
   // delta 只移动容器、子元素留在原地——「容器子集移动」接进 delta 分摊是
   // 后置能力；剔除后参与数不足时六向对齐/两向分布按钮各自禁用（既有逻辑）
   if (isContainerType(vm.type)) return null;
   if (isConnector(vm)) {
-    const data = ctx.engine?.getModelById(id)?.toJSON() as unknown as
+    const data = ctx.engine.getModelById(id)?.toJSON() as unknown as
       | {
           startNodeId?: string | null;
           endNodeId?: string | null;
@@ -198,13 +191,13 @@ function resolveAlignParticipant(ctx: IBoardCommandHost, id: string): IAlignPart
  *  （E2E 实测）；微任务相的重复 reattach 被 points 同值
  *  跳过拦下（lineAnchorFollow）。 */
 function applyGeometryDeltas(
-  ctx: IBoardCommandHost,
+  ctx: IBoardAlignHost,
   entries: ICollapsedPart<IAlignParticipant>[],
   deltas: IDelta[],
 ): void {
   // 位移表（参与体 + 随行件 → 初值矩形与 delta）：绑定判定的 rectOf 全走算术
   const moved = new Map<string, { rect: IRect; dx: number; dy: number }>();
-  ctx.engine!.transact(() => {
+  ctx.engine.transact(() => {
     entries.forEach((entry, i) => {
       const d = deltas[i];
       if (!d || (d.dx === 0 && d.dy === 0)) return; // 已在目标位，省一次写（组参与体整块省）
@@ -213,7 +206,7 @@ function applyGeometryDeltas(
         if (p.linePoints) {
           // 自由线：points 平移（粘贴同款通道，updateSelectedStyle 的 as never 先例）
           ctx.engine
-            ?.getModelById(p.vm.id)
+            .getModelById(p.vm.id)
             ?.update({ points: translatePoints(p.linePoints, d.dx, d.dy) } as never);
         } else {
           p.vm.commitDrag(p.localRect, d.dx, d.dy);
@@ -226,9 +219,9 @@ function applyGeometryDeltas(
     const participants = [...moved.keys()];
     for (const hostId of participants) {
       const host = moved.get(hostId)!;
-      for (const fid of ctx.cascade?.expandForCascade([hostId]) ?? []) {
+      for (const fid of ctx.cascade.expandForCascade([hostId])) {
         if (moved.has(fid) || participants.includes(fid)) continue;
-        const vm = ctx.vmEngine?.getVmById(fid);
+        const vm = ctx.vmEngine.getVmById(fid);
         if (!vm) continue;
         const rect = vm.getLocalRect();
         moved.set(fid, { rect, dx: host.dx, dy: host.dy });
@@ -236,10 +229,10 @@ function applyGeometryDeltas(
       }
     }
     // 参与体里的激活条：绑定重判（归中 / 解绑），与位移同一事务（S7）
-    ctx.sequence?.reconcileActivations(participants, (id) => {
+    ctx.sequence.reconcileActivations(participants, (id) => {
       const m = moved.get(id);
       const r = m?.rect ??
-        ctx.vmEngine?.getVmById(id)?.getLocalRect() ?? { x: 0, y: 0, width: 0, height: 0 };
+        ctx.vmEngine.getVmById(id)?.getLocalRect() ?? { x: 0, y: 0, width: 0, height: 0 };
       return m ? { x: r.x + m.dx, y: r.y + m.dy, width: r.width, height: r.height } : r;
     });
   });
@@ -249,9 +242,11 @@ function applyGeometryDeltas(
   for (let i = 0; i < entries.length; i++) {
     const d = deltas[i];
     if (!d || (d.dx === 0 && d.dy === 0)) continue;
-    for (const p of entries[i]!.members) {
+    const entry = entries[i];
+    if (!entry) continue;
+    for (const p of entry.members) {
       if (p.linePoints) continue;
-      ctx.lineService?.reattach(p.vm.id, {
+      ctx.lineService.reattach(p.vm.id, {
         rect: {
           x: p.localRect.x + d.dx,
           y: p.localRect.y + d.dy,
@@ -262,11 +257,11 @@ function applyGeometryDeltas(
       });
       // 锚定委托宿主（激活条 → 未动的生命线）：条的位置变了，消息让位随之变
       for (const host of delegatedAnchorHostsOf(p.vm)) {
-        const hostVm = host === p.id ? p.vm : ctx.vmEngine?.getVmById(host);
+        const hostVm = host === p.id ? p.vm : ctx.vmEngine.getVmById(host);
         const geom = hostVm?.getHostGeom?.();
-        if (geom && host !== p.id) ctx.lineService?.reattach(host, geom);
+        if (geom && host !== p.id) ctx.lineService.reattach(host, geom);
       }
     }
   }
-  ctx.history?.stopCapturing();
+  ctx.history.stopCapturing();
 }

@@ -4,7 +4,8 @@ import { ShapeBadgeSchema, ShapeSchema } from '../../../types';
 import { drawShapeBadge, shapeBadgeGeometry } from '../../../widgets/shape/shapeBadge';
 import { updateSelectedStyle } from '../../../board/commands/styleCommands';
 import { buildActionBarSchema } from '../../../board/api/boardActionBar';
-import type { IActionBarHost, IBoardCommandHost } from '../../../board/api/boardHost';
+import type { IActionBarHost } from '../../../board/api/boardHost';
+import { createBoardStyleHost } from '../../helpers/boardHostStub';
 
 /** 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：几何坐标、小框早退、schema 迁移、
  *  命令转写与 ActionBar 条件展示。 */
@@ -108,12 +109,12 @@ describe('ShapeSchema.badge：显式值 / 旧文档零迁移', () => {
 describe('updateSelectedStyle：badge 哨兵转写', () => {
   function makeHost() {
     const model = { toJSON: () => ({}), update: vi.fn() };
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: ['S1'] } },
       viewport: { editable$: { value: true } },
       engine: { transact: (fn: () => void) => fn(), getModelById: () => model },
       history: { stopCapturing: vi.fn() },
-    } as unknown as IBoardCommandHost;
+    });
     return { host, model };
   }
 
@@ -138,6 +139,7 @@ describe('SHAPE ActionBar：任务标记仅已有 badge 的 round-rect', () => {
       selector: { selected$: { value: ['w1'] } },
       vmEngine: { getVmById: () => ({ id: 'w1', type: 'SHAPE' }) },
       engine: { getModelById: () => ({ toJSON: () => data }) },
+      styleBrush: { hasStyleBrush: false },
     } as unknown as IActionBarHost;
   }
 

@@ -1,11 +1,12 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../../board/boardSdk';
+import type { IBoardServices } from '../../board/api/boardHost';
 import { nudgeSelected } from '../../board/commands/alignCommands';
 import { composeCascadeLookup } from '../../widgets/sequence/sequenceCascade';
 
 /**
- * 对齐/分布命令层守卫（docs/03-render-and-interaction/selection-and-transform.md；——此前仅 E2E 护栏）：
+ * 对齐/分布命令层守卫（docs/03-render-and-interaction/selection-and-transform.md）：
  * resolveAlignParticipant 单源（锚定线剔除 / 自由线 points 平移通道）、参与数
  * 不足 no-op、零 delta 省写、transact → 位移 → reattach → stopCapturing 时序
  * （急切重路由并入同一撤销项——undo 裂项家族）。纯函数数学由 alignOps.test
@@ -80,15 +81,24 @@ function harness(sel: string[]) {
   const reattach = vi.fn((id: string) => order.push(`reattach:${id}`));
 
   const sdk = new BoardSDK();
-  const w = sdk as unknown as Record<string, unknown>;
-  w.viewport = { editable$: new BehaviorSubject(true) };
-  w.selector = { selected$: new BehaviorSubject(sel) };
-  w.vmEngine = { getVmById: (id: string) => vms[id] };
-  w.engine = { transact, getModelById: (id: string) => models[id] };
-  w.history = { stopCapturing };
-  w.lineService = { reattach };
+  const services: Record<string, unknown> = {
+    viewport: { editable$: new BehaviorSubject(true) },
+    selector: { selected$: new BehaviorSubject(sel) },
+    vmEngine: { getVmById: (id: string) => vms[id] },
+    engine: { transact, getModelById: (id: string) => models[id] },
+    history: { stopCapturing },
+    lineService: { reattach, refreshLine: vi.fn() },
+    cascade: {
+      expandForCascade: (ids: string[]) => ids,
+      reconcileParents: () => {},
+    },
+    group: { groupOf: () => undefined, membersOf: () => [] },
+    sequence: { reconcileActivations: () => {} },
+    duplicate: { reset: () => {} },
+  };
+  sdk.services = services as unknown as IBoardServices;
 
-  return { sdk, order, transact, addShape, addLine, commitDrag, update, reattach };
+  return { sdk, services, order, transact, addShape, addLine, commitDrag, update, reattach };
 }
 
 describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
@@ -199,7 +209,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
     h.addShape('C', { x: 300, y: 120, width: 50, height: 50 });
-    const w = h.sdk as unknown as Record<string, unknown>;
+    const w = h.services;
     w.group = {
       groupOf: (id: string) => (id === 'B' || id === 'C' ? 'G1' : undefined),
       membersOf: (g: string) => (g === 'G1' ? ['B', 'C'] : []),
@@ -227,7 +237,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
     h.addShape('C', { x: 300, y: 120, width: 50, height: 50 }); // G1 未选中的另一成员
-    const w = h.sdk as unknown as Record<string, unknown>;
+    const w = h.services;
     w.group = {
       groupOf: (id: string) => (id === 'B' || id === 'C' ? 'G1' : undefined),
       membersOf: (g: string) => (g === 'G1' ? ['B', 'C'] : []),
@@ -246,7 +256,7 @@ describe('BoardSDK 对齐/分布命令层（编排桩）', () => {
     const h = harness(['F', 'A']);
     const ACommit = vi.fn();
     // 覆写 vm 表：F = 容器（resolver 剔除）、A = 唯一普通参与者 → 参与数 <2 no-op
-    (h.sdk as unknown as Record<string, unknown>).vmEngine = {
+    h.services.vmEngine = {
       getVmById: (id: string) =>
         ({
           F: {
@@ -310,20 +320,24 @@ describe('nudgeSelected 容器级联与事务内归属（docs/04-widgets-and-dia
       order.push(`rectOfF:${JSON.stringify(rectOf('F'))}`);
     });
     const sdk = new BoardSDK();
-    const w = sdk as unknown as Record<string, unknown>;
-    w.viewport = { editable$: new BehaviorSubject(true) };
-    w.selector = { selected$: new BehaviorSubject(['F']) };
-    w.vmEngine = { getVmById: (id: string) => vms[id] };
-    w.engine = { transact, getModelById: (id: string) => models[id] };
-    w.history = { stopCapturing: vi.fn() };
-    w.frame = {
-      isFrame: (id: string) => id === 'F',
-      childIds: () => ['C'],
-      expandForCascade: (ids: string[]) => ids.flatMap((i) => (i === 'F' ? ['F', 'C'] : [i])),
-      reconcileParents,
+    const services: Record<string, unknown> = {
+      viewport: { editable$: new BehaviorSubject(true) },
+      selector: { selected$: new BehaviorSubject(['F']) },
+      vmEngine: { getVmById: (id: string) => vms[id] },
+      engine: { transact, getModelById: (id: string) => models[id] },
+      history: { stopCapturing: vi.fn() },
+      cascade: {
+        expandForCascade: (ids: string[]) => ids.flatMap((i) => (i === 'F' ? ['F', 'C'] : [i])),
+        reconcileParents,
+      },
+      group: { groupOf: () => undefined, membersOf: () => [] },
+      sequence: { reconcileActivations: () => {} },
+      lineService: { reattach: () => {}, refreshLine: () => {} },
+      duplicate: { reset: () => {} },
     };
+    sdk.services = services as unknown as IBoardServices;
 
-    nudgeSelected(sdk as never, 10, 0, false);
+    nudgeSelected(sdk.services!, 10, 0, false);
     // 展开：容器与子各 commitDrag（dx=10）；归属判定对展开前 ['F']
     expect(commitDrag.get('F')).toHaveBeenCalledWith(frameR, 10, 0);
     expect(commitDrag.get('C')).toHaveBeenCalledWith(childR, 10, 0);
@@ -334,7 +348,7 @@ describe('nudgeSelected 容器级联与事务内归属（docs/04-widgets-and-dia
     expect(order).toContain('rectOfF:{"x":10,"y":0,"width":400,"height":300}');
   });
 
-  it('无 frame 服务（老桩）：行为零漂移——只移选中件、不判父', () => {
+  it('级联查找无容器归属：只移选中件、不判父', () => {
     const commitDrag = vi.fn();
     const vms = {
       A: {
@@ -347,20 +361,29 @@ describe('nudgeSelected 容器级联与事务内归属（docs/04-widgets-and-dia
       },
     };
     const sdk = new BoardSDK();
-    const w = sdk as unknown as Record<string, unknown>;
-    w.viewport = { editable$: new BehaviorSubject(true) };
-    w.selector = { selected$: new BehaviorSubject(['A']) };
-    w.vmEngine = { getVmById: (id: string) => vms[id as keyof typeof vms] };
-    w.engine = { transact: (fn: () => void) => fn(), getModelById: () => undefined };
-    w.history = { stopCapturing: vi.fn() };
-    nudgeSelected(sdk as never, 1, 0, false);
+    sdk.services = {
+      viewport: { editable$: new BehaviorSubject(true) },
+      selector: { selected$: new BehaviorSubject(['A']) },
+      vmEngine: { getVmById: (id: string) => vms[id as keyof typeof vms] },
+      engine: { transact: (fn: () => void) => fn(), getModelById: () => undefined },
+      history: { stopCapturing: vi.fn() },
+      cascade: {
+        expandForCascade: (ids: string[]) => ids,
+        reconcileParents: () => {},
+      },
+      group: { groupOf: () => undefined, membersOf: () => [] },
+      sequence: { reconcileActivations: () => {} },
+      lineService: { reattach: () => {}, refreshLine: () => {} },
+      duplicate: { reset: () => {} },
+    } as unknown as IBoardServices;
+    nudgeSelected(sdk.services!, 1, 0, false);
     expect(commitDrag).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagram.md G-11 / §9.6 陷阱 9）', () => {
   type H = ReturnType<typeof harness>;
-  const inject = (h: H): Record<string, unknown> => h.sdk as unknown as Record<string, unknown>;
+  const inject = (h: H): Record<string, unknown> => h.services;
   const vmOf = (h: H, id: string): Record<string, unknown> =>
     (inject(h).vmEngine as { getVmById(id: string): Record<string, unknown> }).getVmById(id);
 
@@ -375,6 +398,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     const w = inject(h);
     w.cascade = {
       expandForCascade: (ids: string[]) => ids.flatMap((i) => [i, ...(i === 'L1' ? ['B1'] : [])]),
+      reconcileParents: () => {},
     };
     const reconcileActivations = vi.fn(() => h.order.push('reconcileSeq'));
     w.sequence = { reconcileActivations };
@@ -439,7 +463,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     const { lookup, seq } = composedCascade(h);
     w.cascade = lookup;
 
-    nudgeSelected(h.sdk as never, 3, 10, false);
+    nudgeSelected(h.sdk.services!, 3, 10, false);
 
     expect(h.commitDrag.get('L1')).toHaveBeenCalledWith(lifeline, 3, 10);
     expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, 3, 10); // 随宿主同 delta
@@ -473,7 +497,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     const { lookup, seq } = composedCascade(h);
     w.cascade = lookup;
 
-    nudgeSelected(h.sdk as never, 3, 0, false);
+    nudgeSelected(h.sdk.services!, 3, 0, false);
 
     expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, 3, 0);
     const [ids, rectOf] = seq.reconcileActivations.mock.calls[0]! as unknown as [
@@ -496,7 +520,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     vmOf(h, 'L1').getHostGeom = () => hostGeom;
     vmOf(h, 'B1').anchorFollowHosts = () => ['L1'];
     const w = inject(h);
-    w.cascade = { expandForCascade: (ids: string[]) => ids };
+    w.cascade = { expandForCascade: (ids: string[]) => ids, reconcileParents: () => {} };
     w.sequence = { reconcileActivations: vi.fn() };
     const reattach = (w.lineService as { reattach: ReturnType<typeof vi.fn> }).reattach;
 
@@ -505,7 +529,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     expect(reattach).toHaveBeenCalledWith('L1', hostGeom);
   });
 
-  it('无 cascade / sequence（老桩）：对齐行为零漂移——只动参与体', () => {
+  it('级联与时序空实现：对齐只动参与体', () => {
     const h = harness(['A', 'B']);
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
     h.addShape('B', { x: 200, y: 80, width: 50, height: 50 });
@@ -541,7 +565,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
     const refreshLine = vi.fn((id: string) => h.order.push(`refresh:${id}`));
     (w.lineService as Record<string, unknown>).refreshLine = refreshLine;
 
-    nudgeSelected(h.sdk as never, 0, 10, false);
+    nudgeSelected(h.sdk.services!, 0, 10, false);
 
     expect(h.commitDrag.get('B1')).toHaveBeenCalledWith(bar, 0, 10);
     expect(h.order).toEqual([
@@ -557,7 +581,7 @@ describe('随行件与条边让位（docs/04-widgets-and-diagrams/sequence-diagr
   it('微移：不带探针的普通件不触发急切重路由（既有行为不变）', () => {
     const h = harness(['A']);
     h.addShape('A', { x: 100, y: 100, width: 50, height: 50 });
-    nudgeSelected(h.sdk as never, 1, 0, false);
+    nudgeSelected(h.sdk.services!, 1, 0, false);
     expect(h.reattach).not.toHaveBeenCalled();
   });
 });

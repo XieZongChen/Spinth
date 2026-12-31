@@ -135,6 +135,7 @@ async function makeEnv(widgets: Doc[]) {
         engine,
         history,
         cascade: compose(seq),
+        lineService: { refreshLine() {}, reattach() {} },
       } as never,
       dx,
       dy,

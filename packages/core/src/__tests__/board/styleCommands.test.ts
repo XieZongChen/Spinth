@@ -1,14 +1,15 @@
 /** updateSelectedStyle 的切回折线编排：重路由并入切型事务（一步撤销），
  *  线型没变不触发。宿主用最小桩——只验证调用次序与事务嵌套深度 */
 import { describe, expect, it, vi } from 'vitest';
-import type { IBoardCommandHost } from '../../board/api/boardHost';
+import type { IBoardStyleHost } from '../../board/api/boardHost';
 import { updateSelectedStyle } from '../../board/commands/styleCommands';
 import { normalizeStylePatch } from '../../board/commands/stylePatchNormalize';
+import { createBoardStyleHost } from '../helpers/boardHostStub';
 
 function makeHost(
   current: string,
   doc: Record<string, unknown> = {},
-): { host: IBoardCommandHost; calls: string[] } {
+): { host: IBoardStyleHost; calls: string[] } {
   const calls: string[] = [];
   let depth = 0;
   const model = {
@@ -17,7 +18,7 @@ function makeHost(
       calls.push('update');
     }),
   };
-  const host = {
+  const host = createBoardStyleHost({
     selector: { selected$: { value: ['L1'] } },
     viewport: { editable$: { value: true } },
     engine: {
@@ -37,7 +38,7 @@ function makeHost(
         calls.push(`reroute@${depth}`);
       }),
     },
-  } as unknown as IBoardCommandHost;
+  });
   return { host, calls };
 }
 
@@ -62,7 +63,7 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
       endJoin: 'right',
     });
     updateSelectedStyle(host, { lineType: 'ELBOWED' });
-    expect(host.lineService?.rerouteLine).not.toHaveBeenCalled();
+    expect(host.lineService.rerouteLine).not.toHaveBeenCalled();
     expect(calls).toEqual(['update']);
   });
 
@@ -78,7 +79,7 @@ describe('updateSelectedStyle：切回折线的重路由编排', () => {
 describe('updateSelectedStyle：字族切换触发高度重排', () => {
   it('fontFamily patch 在主事务后调用 reflowHeight（换行行数会变）', () => {
     const reflowHeight = vi.fn();
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: ['T1'] } },
       viewport: { editable$: { value: true } },
       engine: {
@@ -87,7 +88,7 @@ describe('updateSelectedStyle：字族切换触发高度重排', () => {
       },
       history: { stopCapturing: vi.fn() },
       textService: { reflowHeight },
-    } as unknown as IBoardCommandHost;
+    });
     updateSelectedStyle(host, { fontFamily: 'mono' });
     expect(reflowHeight).toHaveBeenCalledWith('T1');
   });
@@ -98,14 +99,14 @@ describe('updateSelectedStyle：文字位置的「线上」转写（docs/04-widg
     const model = { toJSON: () => ({}), update: vi.fn() };
     const enterEndLabelEdit = vi.fn();
     const applyStyle = vi.fn(() => compartmentHandled);
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: selected } },
       viewport: { editable$: { value: true } },
       engine: { transact: (fn: () => void) => fn(), getModelById: () => model },
       history: { stopCapturing: vi.fn() },
       lineService: { enterEndLabelEdit },
       compartment: { applyStyle },
-    } as unknown as IBoardCommandHost;
+    });
     return { host, model, enterEndLabelEdit, applyStyle };
   }
 
@@ -161,7 +162,7 @@ describe('updateSelectedStyle：文字位置的「线上」转写（docs/04-widg
 describe('updateSelectedStyle：容器泳道分流（docs/04-widgets-and-diagrams/bpmn.md）', () => {
   const makeLaneHost = (selected: string[], data: Record<string, unknown> = {}) => {
     const calls: string[] = [];
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: selected } },
       viewport: { editable$: { value: true } },
       engine: {
@@ -183,7 +184,7 @@ describe('updateSelectedStyle：容器泳道分流（docs/04-widgets-and-diagram
         appendParallelLane: (id: string) => calls.push(`append:${id}`),
         equalizeLanes: (id: string) => calls.push(`equalize:${id}`),
       },
-    } as unknown as IBoardCommandHost;
+    });
     return { host, calls };
   };
 
@@ -234,7 +235,7 @@ describe('updateSelectedStyle：头部样式切换的事务内重算（docs/04-w
         },
       ]),
     );
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: Object.keys(heads) } },
       viewport: { editable$: { value: true } },
       engine: {
@@ -254,7 +255,7 @@ describe('updateSelectedStyle：头部样式切换的事务内重算（docs/04-w
           calls.push(`head:${id}:${old}@${depth}`);
         }),
       },
-    } as unknown as IBoardCommandHost;
+    });
     return { host, calls };
   }
 
@@ -284,7 +285,7 @@ describe('updateSelectedStyle：形状类型切换的收口延后（重路由同
   function makeShapeHost() {
     const update = vi.fn();
     const stopCapturing = vi.fn();
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: ['s1'] } },
       viewport: { editable$: { value: true } },
       engine: {
@@ -296,7 +297,7 @@ describe('updateSelectedStyle：形状类型切换的收口延后（重路由同
         transact: (fn: () => void) => fn(),
       },
       history: { stopCapturing },
-    } as unknown as IBoardCommandHost;
+    });
     return { host, update, stopCapturing };
   }
 
@@ -319,7 +320,7 @@ describe('updateSelectedStyle：形状类型切换的收口延后（重路由同
 describe('updateSelectedStyle：时序图快捷动作分流（docs/04-widgets-and-diagrams/sequence-diagram.md §3）', () => {
   const makeSeqHost = (selected: string[] = ['w1']) => {
     const calls: string[] = [];
-    const host = {
+    const host = createBoardStyleHost({
       selector: { selected$: { value: selected } },
       viewport: { editable$: { value: true } },
       engine: { getModelById: () => undefined, transact: (fn: () => void) => fn() },
@@ -328,7 +329,7 @@ describe('updateSelectedStyle：时序图快捷动作分流（docs/04-widgets-an
         addParallelLifeline: (id: string) => calls.push(`parallel:${id}`),
         createReturnMessage: (id: string) => calls.push(`return:${id}`),
       },
-    } as unknown as IBoardCommandHost;
+    });
     return { host, calls };
   };
 

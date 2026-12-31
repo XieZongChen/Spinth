@@ -11,7 +11,6 @@ import type { IBoardMermaidHost } from './boardHost';
 
 function collectWidgets(host: IBoardMermaidHost, ids?: readonly string[]): IWidgetData[] {
   const engine = host.engine;
-  if (!engine) return [];
   if (ids && ids.length > 0) {
     const out: IWidgetData[] = [];
     for (const id of ids) {
@@ -23,7 +22,7 @@ function collectWidgets(host: IBoardMermaidHost, ids?: readonly string[]): IWidg
 
   const out: IWidgetData[] = [];
   const seen = new Set<string>();
-  const vms = host.vmEngine?.getAllVms() ?? [];
+  const vms = host.vmEngine.getAllVms();
   for (const vm of vms) {
     const m = engine.getModelById(vm.id);
     if (m && !seen.has(vm.id)) {
@@ -77,32 +76,30 @@ export async function importMermaid(
   host: IBoardMermaidHost,
   source: string,
   options: IMermaidImportOptions = {},
+  isDisposed?: () => boolean,
 ): Promise<IMermaidImportResult> {
-  if (!host.engine) {
-    throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
-  }
-  if (host.viewport && !host.viewport.editable$.value) {
+  if (!host.viewport.editable$.value) {
     throw new MermaidError('MERMAID_READONLY', '当前处于只读模式，无法导入 Mermaid');
   }
 
-  host.duplicate?.reset();
-  host.editingService?.exitActive();
-  host.history?.stopCapturing();
+  host.duplicate.reset();
+  host.editingService.exitActive();
+  host.history.stopCapturing();
 
   const mod = await import('../../mermaid');
 
-  // await 后再次检查状态，防止异步期间切只读或销毁
-  if (!host.engine) {
+  // await 后复核销毁与只读状态，防止异步期间并发销毁或切只读
+  if (isDisposed?.()) {
     throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
   }
-  if (host.viewport && !host.viewport.editable$.value) {
+  if (!host.viewport.editable$.value) {
     throw new MermaidError('MERMAID_READONLY', '当前处于只读模式，无法导入 Mermaid');
   }
 
   const { x, y, wasEmpty } = computeImportOffset(host);
   const built = mod.buildMermaidImportWidgets(
     source,
-    () => host.engine!.genInitialOrder(),
+    () => host.engine.genInitialOrder(),
     { x, y },
     options,
   );
@@ -110,7 +107,7 @@ export async function importMermaid(
   const lineIds: string[] = [];
   host.engine.transact(() => {
     for (const data of built.widgets) {
-      host.engine!.add(data);
+      host.engine.add(data);
       if (data.type === 'LINE') lineIds.push(data.id);
     }
   }, null);
@@ -118,24 +115,24 @@ export async function importMermaid(
   // 等 VmEngine 微任务合批刷新全部宿主 VM 的真实几何后再统一重路由连线，
   // 确保同边多线按真实对端坐标排序无交叉，且与导入落在同一步撤销捕获窗内。
   queueMicrotask(() => {
-    if (lineIds.length > 0 && host.engine && host.lineService) {
+    if (lineIds.length > 0) {
       host.engine.transact(() => {
         for (const id of lineIds) {
-          host.lineService?.refreshLine(id);
+          host.lineService.refreshLine(id);
         }
       }, null);
     }
-    host.history?.stopCapturing();
+    host.history.stopCapturing();
   });
 
   const createdIds = built.widgets.map((w) => w.id);
   if (options.focusAfterImport !== false && createdIds.length > 0) {
-    host.selector?.setSelected(createdIds);
+    host.selector.setSelected(createdIds);
     const focusViewport = (): void => {
       if (wasEmpty) {
-        host.viewport?.zoomToFit();
+        host.viewport.zoomToFit();
       } else {
-        host.viewport?.panToWorld(
+        host.viewport.panToWorld(
           built.bounds.x + built.bounds.width / 2,
           built.bounds.y + built.bounds.height / 2,
         );
@@ -162,17 +159,17 @@ export async function importMermaid(
 export async function exportMermaid(
   host: IBoardMermaidHost,
   options: IMermaidExportOptions = {},
+  isDisposed?: () => boolean,
 ): Promise<IMermaidExportResult> {
-  if (!host.engine) {
-    throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
-  }
-
   const scope = options.scope ?? 'auto';
-  const selectedIds = host.selector?.selected$.value ?? [];
+  const selectedIds = host.selector.selected$.value;
   const targetIds =
     scope === 'selection' || (scope === 'auto' && selectedIds.length > 0) ? selectedIds : undefined;
 
   const widgets = collectWidgets(host, targetIds);
   const mod = await import('../../mermaid');
+  if (isDisposed?.()) {
+    throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+  }
   return mod.exportMermaidFromWidgets(widgets, options);
 }

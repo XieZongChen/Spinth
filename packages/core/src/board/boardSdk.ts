@@ -41,24 +41,9 @@ import type {
   ITreeAddButtonsState,
   ShapeType,
 } from '../types';
+import { MermaidError } from '../mermaid/mermaidError';
 
 const loadMermaid = () => import('./api/boardMermaid');
-
-/**
- * 命令/输出流与门面协作模块的共享宿主视图：服务已装配时读取 sdk.services 的单个字段，
- * 未装配时回退到实例上的同名字段（测试注入）。四阶段装配完成后由 sdk.services 统一供源。
- */
-function createServiceHost(sdk: BoardSDK): IBoardCommandHost {
-  return new Proxy({} as IBoardCommandHost, {
-    get(_target, prop) {
-      if (prop === 'getSelectionBounds') return () => sdk.getSelectionBounds();
-      if (typeof prop !== 'string') return undefined;
-      const services = sdk.services;
-      if (services && prop in services) return Reflect.get(services, prop);
-      return Reflect.get(sdk, prop);
-    },
-  });
-}
 
 /**
  * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
@@ -66,14 +51,12 @@ function createServiceHost(sdk: BoardSDK): IBoardCommandHost {
  * 对外只暴露「rxjs 输出流（读）+ 命令方法（写）」，UI 框架通过胶水层消费。
  * 四阶段装配结果统一汇聚到 services；本文件只留服务容器、生命周期、查询与少量组合根入口。
  */
-export class BoardSDK {
-  /** 宿主服务视图（commands / outputs / 门面协作模块共用；装配后读 services） */
-  private readonly serviceHost = createServiceHost(this);
+export class BoardSDK implements IBoardCommandHost {
   /** 命令区实现（由 projectBoardPublicApi 直接投影到公开面） */
-  readonly commands = new BoardCommands(this.serviceHost);
+  readonly commands = new BoardCommands(this);
   /** 输出流区实现（由 projectBoardPublicApi 直接投影到公开面；
    *  构造器只存宿主引用——类字段初始化顺序 = 声明顺序，此刻 services 尚 null） */
-  readonly outputs = new BoardOutputs(this.serviceHost);
+  readonly outputs = new BoardOutputs(this);
   /** 四阶段装配汇聚的强类型非空服务包；未装配或已释放为 null */
   services: IBoardServices | null = null;
   /** 组装/命令层写通道与生命周期字段（保持 public 可写，friend 函数与测试桩注入） */
@@ -148,24 +131,31 @@ export class BoardSDK {
   // 避免与同名门面方法混淆——防未来重构误递归） ----------
 
   getSelectionBounds(): IRect | null {
-    return getSelectionBoundsImpl(this.serviceHost);
+    const services = this.services;
+    return services ? getSelectionBoundsImpl(services) : null;
   }
 
   toScreenPoint(p: { x: number; y: number }): { x: number; y: number } {
-    return toScreenPointImpl(this.serviceHost, p);
+    const services = this.services;
+    if (!services) throw new Error('画布未初始化或已释放');
+    return toScreenPointImpl(services, p);
   }
 
   getMindAddButtons(): IMindAddButtonsState | null {
-    return getMindAddButtonsImpl(this.serviceHost);
+    const services = this.services;
+    return services ? getMindAddButtonsImpl(services) : null;
   }
 
   getTreeAddButtons(): ITreeAddButtonsState | null {
-    return getTreeAddButtonsImpl(this.serviceHost);
+    const services = this.services;
+    return services ? getTreeAddButtonsImpl(services) : null;
   }
 
   /** 小地图快照（只读；不写 Yjs、不泄漏 VM/Model） */
   getMinimapItems(): readonly import('../types').IMinimapItem[] {
-    return collectMinimapItems(this.services?.vmEngine ?? null, this.services?.engine ?? null);
+    const services = this.services;
+    if (!services) return [];
+    return collectMinimapItems(services.vmEngine, services.engine);
   }
 
   /** 小地图漫游（只读允许） */
@@ -199,8 +189,10 @@ export class BoardSDK {
   /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts；
    *  多选参与数经回调按需计算（仅多选分支触发） */
   getActionBarSchema(): IActionBarSchema | null {
+    const services = this.services;
+    if (!services) return null;
     return buildActionBarSchema(
-      this.serviceHost,
+      services,
       () => this.commands.collectCollapsedParticipants().length,
     );
   }
@@ -208,32 +200,57 @@ export class BoardSDK {
   /** ActionBar 样式写入（实现在 styleCommands.ts；
    *  不走 BoardCommands——避免给命令类加一个只有门面在用的方法） */
   updateSelectedStyle(patch: Record<string, unknown>): void {
-    return updateSelectedStyleImpl(this.serviceHost, patch);
+    const services = this.services;
+    if (!services) return;
+    return updateSelectedStyleImpl(services, patch);
   }
 
   /** 导出当前画布为 .spinth.zip（docs/02-data-and-storage/project-file.md）——门面在 boardProject.ts */
   async exportProject(opts?: IProjectExportOptions): Promise<IProjectExportResult> {
-    return exportProjectImpl(this.serviceHost, opts);
+    return exportProjectImpl(this, opts);
   }
 
   /** 导入项目文件为新的本地画布（docs/02-data-and-storage/project-file.md：校验全通过才写库，不触碰当前画布） */
   async importProject(file: Blob, opts?: IProjectImportOptions): Promise<IProjectImportResult> {
-    return importProjectImpl(this.serviceHost, file, opts);
+    return importProjectImpl(this, file, opts);
   }
 
   /** 实时校验并预览 Mermaid 源码摘要（只读，按需懒加载） */
   async previewMermaid(source: string): Promise<IMermaidPreviewResult> {
-    return (await loadMermaid()).previewMermaid(source);
+    if (!this.services || this.disposed) {
+      throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+    }
+    const mod = await loadMermaid();
+    if (!this.services || this.disposed) {
+      throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+    }
+    return mod.previewMermaid(source);
   }
 
   /** 导入 Mermaid 文本到当前画布（单事务落库、自动布局与 Spinth 样式优化） */
   async importMermaid(source: string, opts?: IMermaidImportOptions): Promise<IMermaidImportResult> {
-    return (await loadMermaid()).importMermaid(this.serviceHost, source, opts);
+    const services = this.services;
+    if (!services || this.disposed) {
+      throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+    }
+    const mod = await loadMermaid();
+    if (!this.services || this.disposed) {
+      throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+    }
+    return mod.importMermaid(services, source, opts, () => this.disposed || this.services === null);
   }
 
   /** 导出当前选区或画布为 Mermaid 文本（纯读，只读态允许） */
   async exportMermaid(opts?: IMermaidExportOptions): Promise<IMermaidExportResult> {
-    return (await loadMermaid()).exportMermaid(this.serviceHost, opts);
+    const services = this.services;
+    if (!services || this.disposed) {
+      throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+    }
+    const mod = await loadMermaid();
+    if (!this.services || this.disposed) {
+      throw new MermaidError('MERMAID_NOT_READY', '画布未初始化或已释放');
+    }
+    return mod.exportMermaid(services, opts, () => this.disposed || this.services === null);
   }
 
   /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md） */

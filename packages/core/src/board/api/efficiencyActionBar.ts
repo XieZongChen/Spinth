@@ -13,8 +13,6 @@ export function decorateEfficiencyItems(
   ids: string[],
   host: IActionBarHost,
 ): IActionBarSchema {
-  // 未组装/纯 schema 桩：不注入效率动作（真实 Board 在 assembleTools 建 styleBrush）。
-  if (!host.styleBrush) return schema;
   const locked = allLockedInSelection(host.engine, ids);
   if (locked) {
     return {
@@ -44,7 +42,7 @@ export function decorateEfficiencyItems(
         group: 'action',
       });
     }
-    if (host.styleBrush?.hasStyleBrush && filterUnlockedIds(host.engine, ids).length > 0) {
+    if (host.styleBrush.hasStyleBrush && filterUnlockedIds(host.engine, ids).length > 0) {
       items.push({
         id: 'pasteStyle',
         kind: 'action',

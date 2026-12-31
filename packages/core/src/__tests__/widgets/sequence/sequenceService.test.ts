@@ -12,7 +12,7 @@ import {
   SEQUENCE_MESSAGE_OPTIONS,
 } from '../../../widgets/sequence/sequenceOptions';
 import { BoardCommands } from '../../../board/api/boardCommands';
-import type { IBoardCommandHost } from '../../../board/api/boardHost';
+import { createBoardCommandHost } from '../../helpers/boardHostStub';
 import type { IPointerEventInfo, IPointerHandlers } from '../../../types';
 
 /**
@@ -298,7 +298,7 @@ describe('SequenceService：转发与种类记忆', () => {
 
   it('命令通道：setDefaultToolOption(sequence, kind) → SequenceService.setKind', () => {
     const setKind = vi.fn();
-    const ctx = { sequence: { setKind } } as unknown as IBoardCommandHost;
+    const ctx = createBoardCommandHost({ sequence: { setKind } });
     new BoardCommands(ctx).setDefaultToolOption('sequence', 'kind', 'lifeline');
     expect(setKind).toHaveBeenCalledTimes(1);
     expect(setKind).toHaveBeenCalledWith('lifeline');

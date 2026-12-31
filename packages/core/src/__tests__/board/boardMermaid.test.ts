@@ -4,6 +4,7 @@ import type { IWidgetData } from '../../types';
 import { MermaidError } from '../../mermaid/mermaidError';
 import type { IBoardMermaidHost } from '../../board/api/boardHost';
 import { exportMermaid, importMermaid, previewMermaid } from '../../board/api/boardMermaid';
+import { BoardSDK } from '../../board/boardSdk';
 
 function createStubHost(opts: { editable?: boolean; existing?: IWidgetData[] } = {}) {
   const store = new Map<string, IWidgetData>();
@@ -156,20 +157,24 @@ describe('board/api/boardMermaid', () => {
     });
   });
 
-  it('throws MERMAID_NOT_READY when engine is null', async () => {
-    const emptyHost = {
-      engine: null,
-      vmEngine: null,
-      viewport: null,
-      selector: null,
-      history: null,
-      editingService: null,
-      lineService: null,
-      duplicate: null,
-    } as unknown as IBoardMermaidHost;
+  it('rechecks disposal after lazy import and aborts before writing', async () => {
+    const stub = createStubHost();
+    let disposed = false;
+    const pending = importMermaid(stub.host, 'flowchart TD\n  A', {}, () => disposed);
+    disposed = true;
+    await expect(pending).rejects.toBeInstanceOf(MermaidError);
+    await expect(pending).rejects.toMatchObject({ code: 'MERMAID_NOT_READY' });
+    expect(stub.store.size).toBe(0);
+  });
 
-    await expect(importMermaid(emptyHost, 'flowchart TD\n  A')).rejects.toBeInstanceOf(
-      MermaidError,
-    );
+  it('BoardSDK 未初始化时 Mermaid 门面统一抛 MERMAID_NOT_READY', async () => {
+    const sdk = new BoardSDK();
+    await expect(sdk.previewMermaid('flowchart TD\n  A')).rejects.toMatchObject({
+      code: 'MERMAID_NOT_READY',
+    });
+    await expect(sdk.importMermaid('flowchart TD\n  A')).rejects.toMatchObject({
+      code: 'MERMAID_NOT_READY',
+    });
+    await expect(sdk.exportMermaid()).rejects.toMatchObject({ code: 'MERMAID_NOT_READY' });
   });
 });

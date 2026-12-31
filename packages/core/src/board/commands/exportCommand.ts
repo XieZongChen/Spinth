@@ -3,8 +3,12 @@
  * 纹理上限钳制 / culling 挂起 / finally 恢复顺序是语义。
  */
 import { Rectangle } from 'pixi.js';
-import type { IBoardCommandHost } from '../api/boardHost';
+import type { IBoardServices } from '../api/boardHost';
 import type { IRect } from '../../common/geometry';
+
+type IBoardExportHost = Pick<IBoardServices, 'viewport' | 'culling'> & {
+  getSelectionBounds(): IRect | null;
+};
 
 /** 画布底色 token（导出底色，docs/03-render-and-interaction/render-engine.md）——core 内单源 */
 function canvasTokenColor(): string {
@@ -21,9 +25,9 @@ function canvasTokenColor(): string {
 
 /** 导出 PNG（docs/03-render-and-interaction/render-engine.md）：selection = 选中集包围盒，canvas = 全画布。
  *  纯读零 Yjs 写入；extract.download 内置浏览器下载（恒 PNG）。 */
-export function exportPNG(ctx: IBoardCommandHost, mode: 'selection' | 'canvas'): void {
-  const renderer = ctx.viewport?.renderer;
-  const layer = ctx.viewport?.widgetLayer;
+export function exportPNG(ctx: IBoardExportHost, mode: 'selection' | 'canvas'): void {
+  const renderer = ctx.viewport.renderer;
+  const layer = ctx.viewport.widgetLayer;
   if (!renderer || !layer) return;
   const PAD = 32;
   let b: IRect | null = null;
@@ -49,7 +53,7 @@ export function exportPNG(ctx: IBoardCommandHost, mode: 'selection' | 'canvas'):
     console.warn(`[spinth:export] 超大画布导出降为 ${resolution.toFixed(2)}x（原 2x）`);
   }
   // culling 挂起（extract 重渲染跳过 renderable=false——不挂起则视窗外控件缺失）
-  const restore = ctx.culling?.suspendForExport() ?? (() => {});
+  const restore = ctx.culling.suspendForExport();
   try {
     renderer.extract.download({
       target: layer,

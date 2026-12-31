@@ -1,6 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../../../board/boardSdk';
+import type { IBoardServices } from '../../../board/api/boardHost';
 
 /**
  * 树命令层守卫单测（/，docs/04-widgets-and-diagrams/tree-diagrams.md）：
@@ -24,31 +25,31 @@ function harness(opts: { editable: boolean; selected: string[]; treeVmType?: str
     applySelection: undefined as unknown as (ids: string[]) => void,
   };
   const sdk = new BoardSDK();
-  const w = sdk as unknown as Record<string, unknown>;
   const treeType = opts.treeVmType ?? 'MIND_MAP';
-  w.viewport = { editable$: new BehaviorSubject(opts.editable) };
-  w.selector = { selected$: new BehaviorSubject(opts.selected), setSelected: vi.fn() };
-  w.vmEngine = {
-    getVmById: (id: string) =>
-      id === 'tree-1'
-        ? { id, type: treeType }
-        : id === 'shape-1'
-          ? { id, type: 'SHAPE' }
+  sdk.services = {
+    viewport: { editable$: new BehaviorSubject(opts.editable) },
+    selector: { selected$: new BehaviorSubject(opts.selected), setSelected: vi.fn() },
+    vmEngine: {
+      getVmById: (id: string) =>
+        id === 'tree-1'
+          ? { id, type: treeType }
+          : id === 'shape-1'
+            ? { id, type: 'SHAPE' }
+            : undefined,
+    },
+    engine: {
+      getModelById: (id: string) =>
+        id === 'tree-1'
+          ? {
+              id,
+              kind: { type: treeType, orientations: ['horizontal', 'vertical'] },
+              hasRoot: () => true,
+              root: { id: 'root-1', id2: 0 },
+            }
           : undefined,
-  };
-  w.engine = {
-    getModelById: (id: string) =>
-      id === 'tree-1'
-        ? {
-            id,
-            kind: { type: treeType, orientations: ['horizontal', 'vertical'] },
-            hasRoot: () => true,
-            root: { id: 'root-1', id2: 0 },
-          }
-        : undefined,
-  };
-  w.treeService = svc;
-  w.commands = sdk.commands; // BoardCommands 构造在 app 构造器里已持 ctx 引用
+    },
+    treeService: svc,
+  } as unknown as IBoardServices;
   return { sdk, svc, focusCtl, focusCalls };
 }
 

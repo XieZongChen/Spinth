@@ -1,11 +1,11 @@
-import type { IBoardCommandHost } from '../api/boardHost';
+import type { IBoardStyleHost } from '../api/boardHost';
 
 /**
  * 各控件域的非通用 ActionBar 动作分流器：
  * 返回 true 表示本域已消费该动作（无需进入通用 model.update 事务）。
  */
 export type StyleActionHandler = (
-  ctx: IBoardCommandHost,
+  ctx: IBoardStyleHost,
   ids: readonly string[],
   patch: Record<string, unknown>,
 ) => boolean;
@@ -16,10 +16,10 @@ const handleLineAction: StyleActionHandler = (ctx, ids, patch) => {
   if (patch.lineType === 'reroute-auto') {
     const id = ids[0];
     if (ids.length === 1 && id) {
-      ctx.engine!.transact(() => {
-        ctx.lineService?.rerouteLine(id);
+      ctx.engine.transact(() => {
+        ctx.lineService.rerouteLine(id);
       });
-      ctx.history?.stopCapturing();
+      ctx.history.stopCapturing();
     }
     return true;
   }
@@ -27,7 +27,7 @@ const handleLineAction: StyleActionHandler = (ctx, ids, patch) => {
   if (patch.textSide === 'start-label' || patch.textSide === 'end-label') {
     const id = ids[0];
     if (ids.length === 1 && id) {
-      ctx.lineService?.enterEndLabelEdit(id, patch.textSide === 'start-label' ? 'start' : 'end');
+      ctx.lineService.enterEndLabelEdit(id, patch.textSide === 'start-label' ? 'start' : 'end');
     }
     return true;
   }
@@ -38,7 +38,7 @@ const handleLineAction: StyleActionHandler = (ctx, ids, patch) => {
 const handleTreeAction: StyleActionHandler = (ctx, ids, patch) => {
   // 折叠 toggle（docs/04-widgets-and-diagrams/tree-diagrams.md）
   if (typeof patch.treeCollapsed === 'boolean') {
-    ctx.treeService?.setCollapsedFocused(patch.treeCollapsed);
+    ctx.treeService.setCollapsedFocused(patch.treeCollapsed);
     return true;
   }
   // 排列方向：写图字段 orientation，一步撤销零节点写
@@ -46,14 +46,15 @@ const handleTreeAction: StyleActionHandler = (ctx, ids, patch) => {
     (patch.treeOrientation === 'horizontal' || patch.treeOrientation === 'vertical') &&
     ids.length === 1
   ) {
-    ctx.treeService?.setOrientation(ids[0]!, patch.treeOrientation);
+    const id = ids[0];
+    if (id) ctx.treeService.setOrientation(id, patch.treeOrientation);
     return true;
   }
   // 树节点级选中的分支色写入分流（由 TreeService 按图种 supportsLineColor 判定）
   if (
     ids.length === 1 &&
     typeof patch.lineColor === 'string' &&
-    ctx.treeService?.applyFocusedNodeLineColor(ids[0]!, patch.lineColor)
+    Boolean(ids[0] && ctx.treeService.applyFocusedNodeLineColor(ids[0], patch.lineColor))
   ) {
     return true;
   }
@@ -65,8 +66,8 @@ const handleSequenceAction: StyleActionHandler = (ctx, ids, patch) => {
   if (patch.addParallelLifeline === true || patch.createReturnMessage === true) {
     const id = ids[0];
     if (ids.length === 1 && id) {
-      if (patch.addParallelLifeline === true) ctx.sequence?.addParallelLifeline(id);
-      else ctx.sequence?.createReturnMessage(id);
+      if (patch.addParallelLifeline === true) ctx.sequence.addParallelLifeline(id);
+      else ctx.sequence.createReturnMessage(id);
     }
     return true;
   }
@@ -77,16 +78,16 @@ const handleSequenceAction: StyleActionHandler = (ctx, ids, patch) => {
 const handleFrameAction: StyleActionHandler = (ctx, ids, patch) => {
   // 容器归属清父（docs/04-widgets-and-diagrams/containers-and-frames.md）
   if ('parentId' in patch && patch.parentId === undefined) {
-    ctx.frame?.detachSelection();
+    ctx.frame.detachSelection();
     return true;
   }
   // 容器泳道（docs/04-widgets-and-diagrams/bpmn.md）：数字切换 / 追加 / 等分
   if (patch.laneCount !== undefined) {
     const id = ids[0];
     if (ids.length === 1 && id) {
-      if (patch.laneCount === 'append') ctx.frame?.appendParallelLane(id);
-      else if (patch.laneCount === 'equalize') ctx.frame?.equalizeLanes(id);
-      else ctx.frame?.setLaneCount(id, Number(patch.laneCount));
+      if (patch.laneCount === 'append') ctx.frame.appendParallelLane(id);
+      else if (patch.laneCount === 'equalize') ctx.frame.equalizeLanes(id);
+      else ctx.frame.setLaneCount(id, Number(patch.laneCount));
     }
     return true;
   }
@@ -95,7 +96,8 @@ const handleFrameAction: StyleActionHandler = (ctx, ids, patch) => {
 
 /** COMPARTMENT：变体 / 构造型 / 分栏数（默认栏合并与 autoHeight 重排） */
 const handleCompartmentAction: StyleActionHandler = (ctx, ids, patch) => {
-  return ids.length === 1 && Boolean(ctx.compartment?.applyStyle(ids[0]!, patch));
+  const id = ids[0];
+  return ids.length === 1 && id !== undefined && Boolean(ctx.compartment.applyStyle(id, patch));
 };
 
 const STYLE_ACTION_HANDLERS: readonly StyleActionHandler[] = [
@@ -108,7 +110,7 @@ const STYLE_ACTION_HANDLERS: readonly StyleActionHandler[] = [
 
 /** 尝试将 ActionBar 特殊动作分流给对应控件域；命中返回 true */
 export function dispatchSpecialStyleAction(
-  ctx: IBoardCommandHost,
+  ctx: IBoardStyleHost,
   ids: readonly string[],
   patch: Record<string, unknown>,
 ): boolean {

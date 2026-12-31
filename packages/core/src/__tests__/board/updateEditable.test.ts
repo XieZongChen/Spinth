@@ -1,8 +1,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import type { CursorMode } from '../../types';
-import type { IBoardCommandHost } from '../../board/api/boardHost';
 import { BoardCommands } from '../../board/api/boardCommands';
+import { createBoardCommandHost } from '../helpers/boardHostStub';
 
 /**
  * 运行时只读降级序列（docs/02-data-and-storage/multi-tab-and-readonly.md）：exitActive → 手势收口（恰好一次）→
@@ -34,8 +34,7 @@ describe('BoardCommands.updateEditable 降级序列', () => {
       contextMenu: { close: vi.fn(() => order.push('menuClose')) },
       engine: { setWriteEnabled: vi.fn((v: boolean) => order.push(`write:${v}`)) },
     };
-    // 桩只覆盖用到的字段——显式 cast 声明不完整性，不伪装成合法契约
-    return { commands: new BoardCommands(ctx as unknown as IBoardCommandHost), order, ...ctx };
+    return { commands: new BoardCommands(createBoardCommandHost(ctx)), order, ...ctx };
   }
 
   it('写工具（pen）在途：exitActive → rectCancel → setCursorMode(cursor) → 翻闸门 → setSelected → menuClose → write:false，且不额外 cancel', () => {
@@ -110,15 +109,13 @@ describe('BoardCommands.updateEditable 降级序列', () => {
 });
 
 describe('BoardCommands.setCursorMode 只读钳制', () => {
-  function makeCtx(editable: boolean, withViewport = true) {
-    const viewport = withViewport
-      ? {
-          cursorMode$: new BehaviorSubject<CursorMode>('cursor'),
-          editable$: new BehaviorSubject<boolean>(editable),
-          setCursorMode: vi.fn(),
-          dispatchGestureCancel: vi.fn(),
-        }
-      : undefined;
+  function makeCtx(editable: boolean) {
+    const viewport = {
+      cursorMode$: new BehaviorSubject<CursorMode>('cursor'),
+      editable$: new BehaviorSubject<boolean>(editable),
+      setCursorMode: vi.fn(),
+      dispatchGestureCancel: vi.fn(),
+    };
     const ctx = {
       viewport,
       selector: {
@@ -126,9 +123,8 @@ describe('BoardCommands.setCursorMode 只读钳制', () => {
         setSelected: vi.fn(),
       },
     };
-    // 桩只覆盖用到的字段——显式 cast 声明不完整性，不伪装成合法契约
     return {
-      commands: new BoardCommands(ctx as unknown as IBoardCommandHost),
+      commands: new BoardCommands(createBoardCommandHost(ctx)),
       viewport,
       selector: ctx.selector,
     };
@@ -158,11 +154,13 @@ describe('BoardCommands.setCursorMode 只读钳制', () => {
     expect(t.selector.setSelected).not.toHaveBeenCalled();
   });
 
-  it('无 viewport（未组装/桩）：不钳制不崩，未知当前模式按既有语义保守清选区', () => {
-    const t = makeCtx(true, false);
-    expect(() => t.commands.setCursorMode('pen')).not.toThrow();
-    // vp?.cursorMode$.value === undefined ≠ target → 清选区（与改动前行为一致：
-    // 未知模式保守清；钳制本身无 viewport 时无可观察面，关键是不误判只读）
-    expect(t.selector.setSelected).toHaveBeenCalledWith([]);
+  it('未组装（services 为 null）：不钳制不崩，命令 no-op', () => {
+    const selector = {
+      selected$: new BehaviorSubject<string[]>(['w1']),
+      setSelected: vi.fn(),
+    };
+    const commands = new BoardCommands(createBoardCommandHost(null));
+    expect(() => commands.setCursorMode('pen')).not.toThrow();
+    expect(selector.setSelected).not.toHaveBeenCalled();
   });
 });

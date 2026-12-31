@@ -16,7 +16,11 @@ import type { BoardCommands } from './boardCommands';
 import type { BoardOutputs } from './boardStreams';
 import type { IBoardTeardownHost } from './boardHost';
 
-type BoardPublicSource = BoardSDK & BoardOutputs & BoardCommands;
+/** 仅保留各源公开成员：避免三源私有成员同名冲突使交叉类型的 keyof 退化为 string | number | symbol */
+type PublicSurface<T> = Pick<T, keyof T>;
+type BoardPublicSource = PublicSurface<BoardSDK> &
+  PublicSurface<BoardOutputs> &
+  PublicSurface<BoardCommands>;
 
 export const BOARD_PUBLIC_MEMBERS = [
   // 生命周期

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { UmlService } from '../../../tools/uml/umlService';
 import { UML_PACKAGE_PRESET } from '../../../tools/uml/umlOptions';
 import { BoardCommands } from '../../../board/api/boardCommands';
-import type { IBoardCommandHost } from '../../../board/api/boardHost';
+import { createBoardCommandHost } from '../../helpers/boardHostStub';
 import type { IPointerEventInfo } from '../../../types';
 
 const evt = (x = 10, y = 20): IPointerEventInfo =>
@@ -164,7 +164,7 @@ describe('UmlService（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () 
 
   it('命令通道：setDefaultToolOption(uml, kind) → UmlService.setKind', () => {
     const setKind = vi.fn();
-    const ctx = { uml: { setKind } } as unknown as IBoardCommandHost;
+    const ctx = createBoardCommandHost({ uml: { setKind } });
     new BoardCommands(ctx).setDefaultToolOption('uml', 'kind', 'entity');
     expect(setKind).toHaveBeenCalledWith('entity');
   });

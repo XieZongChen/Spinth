@@ -16,7 +16,7 @@ function buildBaseActionBarSchema(
   host: IActionBarHost,
   collapsedParticipantCount: () => number,
 ): IActionBarSchema | null {
-  const ids = host.selector?.selected$.value ?? [];
+  const ids = host.selector.selected$.value;
   if (ids.length === 0) return null;
   if (ids.length > 1) {
     // 多选：对齐与分布收拢 + 公共样式交集；对齐禁用按可移动参与数（锚定线不计）
@@ -25,8 +25,9 @@ function buildBaseActionBarSchema(
       items: buildMultiSelectItems(host, ids, collapsedParticipantCount()),
     };
   }
-  const vm = host.vmEngine?.getVmById(ids[0]!);
-  const model = vm ? host.engine?.getModelById(vm.id) : undefined;
+  const first = ids[0];
+  const vm = first ? host.vmEngine.getVmById(first) : undefined;
+  const model = vm ? host.engine.getModelById(vm.id) : undefined;
   if (!vm || !model) return null;
   const data = model.toJSON() as unknown as Record<string, unknown>;
   const entry = WIDGET_RUNTIME[vm.type as WidgetType];
@@ -34,7 +35,7 @@ function buildBaseActionBarSchema(
     type: vm.type,
     items: entry
       ? entry.buildActionBar(data, {
-          axisOf: (id) => getAxisAnchor(host.vmEngine?.getVmById(id)),
+          axisOf: (id) => getAxisAnchor(host.vmEngine.getVmById(id)),
           tree: host.treeService,
         })
       : [],
@@ -46,7 +47,7 @@ export function buildActionBarSchema(
   host: IActionBarHost,
   collapsedParticipantCount: () => number,
 ): IActionBarSchema | null {
-  const ids = host.selector?.selected$.value ?? [];
+  const ids = host.selector.selected$.value;
   const schema = buildBaseActionBarSchema(host, collapsedParticipantCount);
   return schema ? decorateEfficiencyItems(schema, ids, host) : null;
 }

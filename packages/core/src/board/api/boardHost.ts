@@ -5,8 +5,10 @@
  * 懒加载字段 `awareness` / `awarenessVm` 可为 null。**本文件只允许 import type**：不得 import app.ts /
  * boardCommands.ts 的值，否则 app ↔ 模块出现值环（rollup 与单测共同兜底）。
  *
- * 测试桩只覆盖用到的字段时必须显式 `as unknown as IBoardCommandHost`——
- * 桩的不完整性可见，不伪装成合法契约。
+ * 宿主契约分两类：嵌套服务容器（命令 / 输出流 / 项目门面 / 销毁宿主）与由
+ * 服务容器投影出的非空窄契约（查询 / ActionBar / 样式 / 对齐 / Mermaid）。
+ * 测试桩只覆盖用到的字段时必须显式类型断言——桩的不完整性可见，不伪装成合法契约；
+ * 命令宿主桩可用 `__tests__/helpers/boardHostStub.ts` 的 createBoardCommandHost。
  */
 import type { IRect } from '../../common/geometry';
 import type {
@@ -127,27 +129,30 @@ export interface IBoardServices {
   styleBrush: BoardStyleBrush;
 }
 
-/** 命令层宿主：服务字段 + 门面查询（导出 PNG 要复用选区包围盒语义） */
-export interface IBoardCommandHost extends IBoardServices {
+/** 命令层宿主：服务容器 + 门面查询（导出 PNG 要复用选区包围盒语义） */
+export interface IBoardCommandHost {
+  readonly services: IBoardServices | null;
   getSelectionBounds(): IRect | null;
 }
 
 /** 输出流宿主：17 条流 getter 实际读取的服务面（defaultShapeType$ 读
  *  shapeService——会话级形状默认型流不在 viewport 上） */
-export type IBoardStreamHost = Pick<
-  IBoardServices,
-  | 'viewport'
-  | 'engine'
-  | 'selector'
-  | 'history'
-  | 'contextMenu'
-  | 'treeService'
-  | 'network'
-  | 'storageStatus'
-  | 'shapeService'
-  | 'gridSnap'
-  | 'editingService'
->;
+export type IBoardStreamHost = {
+  readonly services: Pick<
+    IBoardServices,
+    | 'viewport'
+    | 'engine'
+    | 'selector'
+    | 'history'
+    | 'contextMenu'
+    | 'treeService'
+    | 'network'
+    | 'storageStatus'
+    | 'shapeService'
+    | 'gridSnap'
+    | 'editingService'
+  > | null;
+};
 
 /** 拉取式查询宿主（getSelectionBounds/toScreenPoint/getMindAddButtons） */
 export type IBoardQueryHost = Pick<
@@ -161,18 +166,50 @@ export type IActionBarHost = Pick<
   'selector' | 'vmEngine' | 'engine' | 'group' | 'treeService' | 'styleBrush'
 >;
 
+/** ActionBar 样式写入宿主：通用样式事务 + 各控件域动作分流 */
+export type IBoardStyleHost = Pick<
+  IBoardServices,
+  | 'viewport'
+  | 'selector'
+  | 'engine'
+  | 'history'
+  | 'duplicate'
+  | 'lineService'
+  | 'sequence'
+  | 'textService'
+  | 'treeService'
+  | 'frame'
+  | 'compartment'
+>;
+
+/** 对齐 / 分布 / 微移命令宿主：参与集解析 + 随行件展开 + 锚定线重路由 */
+export type IBoardAlignHost = Pick<
+  IBoardServices,
+  | 'viewport'
+  | 'selector'
+  | 'vmEngine'
+  | 'engine'
+  | 'history'
+  | 'lineService'
+  | 'cascade'
+  | 'group'
+  | 'sequence'
+>;
+
 /** 销毁宿主窄契约：只声明 disposeBoard 实际访问的生命周期与前置收口槽位 */
 export interface IBoardTeardownHost {
   disposed: boolean;
   initialized: boolean;
-  services: IBoardServices | null;
+  services: Pick<IBoardServices, 'editingService'> | null;
   cancelRichEditorPrefetch: (() => void) | null;
   scope: { dispose(): void };
   viewportPersist: { dispose(): void } | null;
 }
 
-/** 项目文件门面宿主（NOT_READY 守卫读 projectFile） */
-export type IBoardProjectHost = Pick<IBoardServices, 'projectFile'>;
+/** 项目文件门面宿主（NOT_READY 守卫读 services） */
+export type IBoardProjectHost = {
+  readonly services: Pick<IBoardServices, 'projectFile'> | null;
+};
 
 /** Mermaid 导入导出门面宿主（懒加载执行，不污染主路径） */
 export type IBoardMermaidHost = Pick<

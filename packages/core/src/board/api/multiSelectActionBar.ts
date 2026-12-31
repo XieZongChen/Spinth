@@ -25,7 +25,7 @@ function sameValue(values: string[]): string {
 }
 
 function modelData(host: IActionBarHost, id: string): Record<string, unknown> | null {
-  const data = host.engine?.getModelById(id)?.toJSON();
+  const data = host.engine.getModelById(id)?.toJSON();
   return (data ?? null) as unknown as Record<string, unknown> | null;
 }
 
@@ -145,7 +145,7 @@ export function buildMultiSelectItems(
       ],
     },
   ];
-  const g = host.group?.getGroupActionState() ?? { id: 'group' as const, disabled: true };
+  const g = host.group.getGroupActionState();
   items.push({
     id: g.id,
     kind: 'action',

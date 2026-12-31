@@ -1,24 +1,29 @@
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../../board/boardSdk';
+import type { IBoardServices } from '../../board/api/boardHost';
 
 /** 全选/复写命令面（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：只读守卫、空画布 no-op、转发。 */
 
 function makeSdk(editable = true) {
   const sdk = new BoardSDK();
-  const w = sdk as unknown as Record<string, unknown>;
   const setSelected = vi.fn();
   const duplicateSelected = vi.fn(() => ['copy-1']);
   const reset = vi.fn();
   const vms: Array<{ id: string }> = [];
-  w.viewport = { editable$: new BehaviorSubject(editable) };
-  w.vmEngine = { getAllVms: () => vms };
   const selected$ = new BehaviorSubject<string[]>([]);
   const removeSelected = vi.fn();
-  w.selector = { setSelected, selected$, removeSelected };
-  w.duplicate = { duplicateSelected, reset };
-  w.history = { undo: vi.fn(), redo: vi.fn() };
-  return { sdk, setSelected, selected$, removeSelected, duplicateSelected, reset, vms };
+  const services: Record<string, unknown> = {
+    viewport: { editable$: new BehaviorSubject(editable) },
+    vmEngine: { getAllVms: () => vms },
+    selector: { setSelected, selected$, removeSelected },
+    duplicate: { duplicateSelected, reset },
+    history: { undo: vi.fn(), redo: vi.fn() },
+    treeService: { isNodeFocused: () => false },
+    editingService: { editingWidgetId: null, exitActive: vi.fn() },
+  };
+  sdk.services = services as unknown as IBoardServices;
+  return { sdk, services, setSelected, selected$, removeSelected, duplicateSelected, reset, vms };
 }
 
 describe('BoardCommands 全选/复写', () => {
@@ -49,8 +54,7 @@ describe('BoardCommands 全选/复写', () => {
   it('编辑态删除：先 discard 退会话再删选中；非编辑目标不触发', () => {
     const h = makeSdk();
     const exitActive = vi.fn();
-    const w = h.sdk as unknown as Record<string, unknown>;
-    w.editingService = { editingWidgetId: 'w1', exitActive };
+    h.services.editingService = { editingWidgetId: 'w1', exitActive };
     h.selected$.next(['w1']);
 
     h.sdk.commands.removeSelected();

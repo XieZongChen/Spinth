@@ -6,8 +6,8 @@ import { WIDGET_RUNTIME } from '../../board/assembly/widgetRuntime';
 import { WIDGET_REGISTRY } from '../../types';
 
 /**
- * ActionBar schema 分支锁（docs/01-architecture/overview.md）：迁移到 boardActionBar.ts
- * 后的逐分支快照——slot 顺序/禁用规则/默认值回退都是 E2E toolbar 之外的
+ * ActionBar schema 分支锁（docs/01-architecture/overview.md）：逐分支快照——
+ * slot 顺序/禁用规则/默认值回退都是 E2E toolbar 之外的
  * 单测护栏。桩只覆盖用到的字段（显式 cast 声明不完整性）。
  */
 function makeHost(opts: {
@@ -33,7 +33,10 @@ function makeHost(opts: {
       getModelById: (id: string) =>
         vm && id === vm.id ? { toJSON: () => opts.data ?? {} } : undefined,
     },
-    group: opts.groupState ? { getGroupActionState: () => opts.groupState } : undefined,
+    group: {
+      getGroupActionState: () => opts.groupState ?? { id: 'group' as const, disabled: true },
+    },
+    styleBrush: { hasStyleBrush: false },
     treeService: {
       isNodeFocused: () => opts.mindNodeFocused ?? false,
       getFocusedLineColor: () => opts.focusedLineColor ?? null,
@@ -66,7 +69,7 @@ describe('buildActionBarSchema 多选分支', () => {
     );
     expect(schema?.type).toBe('*');
     const items = schema?.items ?? [];
-    expect(items.map((i) => i.id)).toEqual(['alignDistribute', 'ungroup']);
+    expect(items.map((i) => i.id)).toEqual(['alignDistribute', 'ungroup', 'toggleLock']);
     const align = items[0]!;
     expect(align.disabled).toBe(false);
     expect(align.options?.slice(0, 6).every((o) => !o.disabled)).toBe(true);
@@ -75,7 +78,7 @@ describe('buildActionBarSchema 多选分支', () => {
     expect(cb).toHaveBeenCalledTimes(1);
   });
 
-  it('3 参与者：分布键可点；group 服务缺省回落禁用编组键', () => {
+  it('3 参与者：分布键可点；未设 groupState 时回落禁用编组键', () => {
     const schema = buildActionBarSchema(makeHost({ selected: ['a', 'b', 'c'] }), () => 3);
     const items = schema?.items ?? [];
     expect(items[0]?.options?.slice(6, 8).every((o) => !o.disabled)).toBe(true);
@@ -111,6 +114,8 @@ describe('buildActionBarSchema 单选分支', () => {
       'textColor',
       'lineHeight',
       'align',
+      'copyStyle',
+      'toggleLock',
     ]);
     expect(s1?.items[0]?.value).toBe('ellipse');
     const s2 = buildActionBarSchema(
@@ -264,6 +269,7 @@ describe('buildActionBarSchema 单选分支', () => {
       'fontSize',
       'textColor',
       'textSide',
+      'toggleLock',
     ]);
     expect(s?.items[0]?.value).toBe('STRAIGHT');
     expect(s?.items.find((i) => i.id === 'dashed')?.kind).toBe('toggle');
@@ -321,6 +327,8 @@ describe('buildActionBarSchema 单选分支', () => {
       'sectionCount',
       'color',
       'borderColor',
+      'copyStyle',
+      'toggleLock',
     ]);
     expect(cls?.items.find((i) => i.id === 'variant')?.options?.map((o) => o.id)).toEqual([
       'class',
@@ -353,7 +361,13 @@ describe('buildActionBarSchema 单选分支', () => {
       }),
       () => 0,
     );
-    expect(entity?.items.map((i) => i.id)).toEqual(['variant', 'color', 'borderColor']);
+    expect(entity?.items.map((i) => i.id)).toEqual([
+      'variant',
+      'color',
+      'borderColor',
+      'copyStyle',
+      'toggleLock',
+    ]);
   });
 
   it('LIFELINE：「头部样式」+「添加并行生命线」动作项；ACTIVATION 仍是空栏', () => {
@@ -362,7 +376,7 @@ describe('buildActionBarSchema 单选分支', () => {
       () => 0,
     );
     expect(s?.type).toBe('LIFELINE');
-    expect(s?.items).toHaveLength(2);
+    expect(s?.items).toHaveLength(4);
     expect(s?.items[0]).toMatchObject({
       id: 'head',
       kind: 'popover',
@@ -392,7 +406,7 @@ describe('buildActionBarSchema 单选分支', () => {
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'ACTIVATION' } }),
       () => 0,
     );
-    expect(bar?.items).toEqual([]);
+    expect(bar?.items.map((i) => i.id)).toEqual(['copyStyle', 'toggleLock']);
   });
 
   it('LINE 水平消息：出「生成返回消息」动作项；虚线返回 / 折线不出', () => {
@@ -448,7 +462,12 @@ describe('buildActionBarSchema 单选分支', () => {
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'PEN' }, data: {} }),
       () => 0,
     );
-    expect(pen?.items.map((i) => i.id)).toEqual(['strokeWidth', 'color']);
+    expect(pen?.items.map((i) => i.id)).toEqual([
+      'strokeWidth',
+      'color',
+      'copyStyle',
+      'toggleLock',
+    ]);
     const sticky = buildActionBarSchema(
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'STICKY' }, data: {} }),
       () => 0,
@@ -460,6 +479,8 @@ describe('buildActionBarSchema 单选分支', () => {
       'textColor',
       'lineHeight',
       'align',
+      'copyStyle',
+      'toggleLock',
     ]);
     expect(sticky?.items[0]?.value).toBe('#fff3b0');
     const text = buildActionBarSchema(
@@ -472,6 +493,8 @@ describe('buildActionBarSchema 单选分支', () => {
       'textColor',
       'lineHeight',
       'align',
+      'copyStyle',
+      'toggleLock',
     ]);
   });
 
@@ -492,7 +515,7 @@ describe('buildActionBarSchema 单选分支', () => {
       makeHost({ selected: ['w1'], vm: { id: 'w1', type: 'MIND_MAP' } }),
       () => 0,
     );
-    expect(root?.items.map((i) => i.id)).toEqual(['treeOrientation']);
+    expect(root?.items.map((i) => i.id)).toEqual(['treeOrientation', 'copyStyle', 'toggleLock']);
   });
 
   it('MIND_MAP：焦点有子时出折叠 toggle（值=collapsed，图标随态翻转）', () => {
@@ -577,7 +600,7 @@ describe('buildActionBarSchema 单选分支', () => {
       () => 0,
     );
     expect(s?.type).toBe('IMAGE');
-    expect(s?.items).toEqual([]);
+    expect(s?.items.map((i) => i.id)).toEqual(['copyStyle', 'toggleLock']);
   });
 
   it('WIDGET_RUNTIME 单选属性栏键集 ≡ WIDGET_REGISTRY 键集（新增控件防漏配护栏）', () => {

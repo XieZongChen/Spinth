@@ -74,4 +74,18 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     sdk.dispose();
     expect(order).toEqual(['third', 'second', 'first', 'frame', 'engine', 'viewport']);
   });
+
+  it('未初始化：查询回落零值、toScreenPoint 抛错、项目门面抛 PROJECT_NOT_READY', async () => {
+    const sdk = new BoardSDK();
+    expect(sdk.getSelectionBounds()).toBeNull();
+    expect(sdk.getMindAddButtons()).toBeNull();
+    expect(sdk.getTreeAddButtons()).toBeNull();
+    expect(sdk.getMinimapItems()).toEqual([]);
+    expect(sdk.modelCount).toBe(0);
+    expect(() => sdk.toScreenPoint({ x: 0, y: 0 })).toThrow('画布未初始化或已释放');
+    await expect(sdk.exportProject()).rejects.toMatchObject({ code: 'PROJECT_NOT_READY' });
+    await expect(sdk.importProject(new Blob([]))).rejects.toMatchObject({
+      code: 'PROJECT_NOT_READY',
+    });
+  });
 });
