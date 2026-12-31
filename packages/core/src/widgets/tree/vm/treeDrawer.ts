@@ -1,11 +1,11 @@
 /**
- * 树连线绘制（自 TreeMapVm 拆出，docs/04-widgets-and-diagrams/tree-diagrams.md）：策略命令 →
+ * 树连线绘制（docs/04-widgets-and-diagrams/tree-diagrams.md）：策略命令 →
  * Graphics 执行。Vm 只喂「模型树 + 布局位置 + kind」，不写算法。
  */
 import { Graphics } from 'pixi.js';
 import { hexToNum } from '../../../common/color';
 import { TreeNodeModel } from '../model/treeNodeModel';
-import type { ITreeKind } from '../registry';
+import type { ITreeKind } from '../treeRegistry';
 import type { ILayoutResult } from '../layout/types';
 import type { IConnectorCmd } from '../connector/types';
 import type { TreeNodeVm } from './treeNodeVm';

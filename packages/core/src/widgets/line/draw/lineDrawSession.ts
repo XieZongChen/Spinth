@@ -187,7 +187,7 @@ export class LineDrawSession extends Disposable {
     // 锚点单源经 vm.getAnchorPoint（ShapeVm 覆写轮廓交点；§7.1 第 3 层）
     const point = this.anchorPointOf(hit, join, port) ?? {
       // 自由起点：网格开时量化（docs/04-widgets-and-diagrams/flowchart.md 自由线端点——
-      // 与自由终点、端点拖拽 lineEndpointDrag 同款）
+      // 与自由终点、端点拖拽 LineEndpointDragService 同款）
       x: this.host.gridSnapOn() ? quantizeGrid(e.world.x) : e.world.x,
       y: this.host.gridSnapOn() ? quantizeGrid(e.world.y) : e.world.y,
     };
@@ -318,7 +318,7 @@ export class LineDrawSession extends Disposable {
       : null) ??
       this.anchorPointOf(hit, join, pick?.port) ?? {
         // 自由终点：网格开时量化（docs/04-widgets-and-diagrams/flowchart.md 自由线端点——
-        // 与端点拖拽 lineEndpointDrag 同款，拉新线与拖旧线端点行为一致）
+        // 与端点拖拽 LineEndpointDragService 同款，拉新线与拖旧线端点行为一致）
         x: this.host.gridSnapOn() ? quantizeGrid(e.world.x) : e.world.x,
         y: this.host.gridSnapOn() ? quantizeGrid(e.world.y) : e.world.y,
       };

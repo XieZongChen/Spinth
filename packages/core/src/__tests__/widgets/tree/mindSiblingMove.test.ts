@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { TreeOps } from '../../../widgets/tree/ops/treeOps';
-import { MindMapModel } from '../../../widgets/tree/model/treeMapModel';
+import { TreeMutationService } from '../../../widgets/tree/treeMutationService';
+import { MindMapModel } from '../../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../../base/dataProcessor';
 import type { IDataEngineService, IHistoryService, ISelectorService } from '../../../types';
 
@@ -35,7 +35,7 @@ function harness() {
     getModelById: (id: string) => models.get(id),
     transact: (fn: () => void) => fn(),
   } as unknown as IDataEngineService;
-  const ops = new TreeOps(
+  const ops = new TreeMutationService(
     engine,
     { stopCapturing: vi.fn() } as unknown as IHistoryService,
     {} as ISelectorService,

@@ -7,12 +7,12 @@ import type {
   IViewportService,
   IPlainEditorStyle,
 } from '../../../types';
-import type { TreeMapVm } from './../vm/treeMapVm';
-import type { TreeMapModel } from './../model/treeMapModel';
-import { findMindNode } from './../model/treeMapModel';
+import type { TreeMapVm } from '../treeMapVm';
+import type { TreeMapModel } from '../treeMapModel';
+import { findMindNode } from '../treeMapModel';
 
 /**
- * 脑图节点文本编辑协作者（docs/04-widgets-and-diagrams/tree-diagrams.md，自 treeService 拆出的协作者；
+ * 脑图节点文本编辑协作者（docs/04-widgets-and-diagrams/tree-diagrams.md；
  *  编辑会话收编统一 EditingService plain 内核）：textarea
  * 生命周期/定位缩放/34ms 节流/blur 落库已在 PlainTextKernel，本类只声明
  * mind 节点的编辑事实——深度决定样式（IPlainEditorStyle）、树落库

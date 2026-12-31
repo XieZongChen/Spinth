@@ -1,10 +1,10 @@
 import { DropArea, type IDropHit, type IDropTarget } from './dropArea';
-import type { TreeNodeModel } from './../model/treeNodeModel';
+import type { TreeNodeModel } from '../model/treeNodeModel';
 import { findMindNode } from '../model/treeSpec';
 import type { IRect } from '../../../common/geometry';
 
 /**
- * 脑图拖拽落点命中（docs/04-widgets-and-diagrams/tree-diagrams.md，自 treeService 拆出的纯函数模块）：
+ * 脑图拖拽落点命中（docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * DropArea 装配与树级 hitTest 不依赖任何服务状态——输入 (model, vm, excludeId)，
  * 输出可复用的热区集。既有设计对应 mindController.hitTestDrop + mindNodeVm/
  * mindRootVm.hitTestDrop。
@@ -29,8 +29,8 @@ export interface IMindTreeDropAreas {
 
 /** 一次装配整棵树的热区（拖拽会话内树结构/节点 rect 静态，可安全缓存复用） */
 export function buildTreeDropAreas(
-  model: import('../registry').ITreeDropModelHost,
-  vm: import('../registry').ITreeDropVmHost,
+  model: import('../treeRegistry').ITreeDropModelHost,
+  vm: import('../treeRegistry').ITreeDropVmHost,
   excludeId: string,
   nodeDirection: NodeDirectionOf,
 ): IMindTreeDropAreas {
@@ -128,7 +128,7 @@ export function buildTreeDropAreas(
 
 /** 世界坐标命中：root 区即返，否则 node 区取距离最小（局部坐标换算在此收口） */
 export function hitTreeDropAreas(
-  vm: import('../registry').ITreeDropVmHost,
+  vm: import('../treeRegistry').ITreeDropVmHost,
   areas: IMindTreeDropAreas,
   world: { x: number; y: number },
 ): IDropTarget | null {
@@ -147,7 +147,7 @@ export function hitTreeDropAreas(
 
 /** 普通节点热区（既有设计 baseNodeVm.buildDropArea + mindNodeVm.hitTestDrop） */
 function buildNodeArea(
-  vm: import('../registry').ITreeDropVmHost,
+  vm: import('../treeRegistry').ITreeDropVmHost,
   node: TreeNodeModel,
   nodeDirection: NodeDirectionOf,
   excluded: Set<string>,

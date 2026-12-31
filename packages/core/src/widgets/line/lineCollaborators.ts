@@ -11,10 +11,10 @@ import type {
 } from '../../types';
 import { LineHoverOverlay, type ILineOverlayHost } from './hover/lineHoverOverlay';
 import { LineDrawSession } from './draw/lineDrawSession';
-import { LineQuickAdd } from './draw/lineQuickAdd';
+import { LineQuickAddService } from './draw/lineQuickAddService';
 import { LineAnchorFollowService } from './anchor/lineAnchorFollowService';
-import { LineEndpointDrag } from './handles/lineEndpointDrag';
-import { LineSegTextSlide } from './text/lineSegTextSlide';
+import { LineEndpointDragService } from './handles/lineEndpointDragService';
+import { LineTextSlideService } from './text/lineTextSlideService';
 import type { ILineDrawPolicy } from './anchor/lineAxisAnchor';
 import { hitWidget } from './route/lineHitTest';
 
@@ -32,10 +32,10 @@ import { hitWidget } from './route/lineHitTest';
 export interface ILineCollaborators {
   overlay: LineHoverOverlay;
   drawSession: LineDrawSession;
-  quickAdd: LineQuickAdd;
+  quickAdd: LineQuickAddService;
   anchorFollow: LineAnchorFollowService;
-  endpointDragCtl: LineEndpointDrag;
-  segTextSlide: LineSegTextSlide;
+  endpointDragCtl: LineEndpointDragService;
+  segTextSlide: LineTextSlideService;
 }
 
 export function createLineCollaborators(deps: {
@@ -97,7 +97,7 @@ export function createLineCollaborators(deps: {
   return {
     overlay,
     drawSession,
-    quickAdd: new LineQuickAdd(
+    quickAdd: new LineQuickAddService(
       { viewport, engine, vmEngine, selector, history },
       {
         session: drawSession,
@@ -113,7 +113,7 @@ export function createLineCollaborators(deps: {
       },
     ),
     anchorFollow,
-    endpointDragCtl: new LineEndpointDrag(
+    endpointDragCtl: new LineEndpointDragService(
       { viewport, engine, vmEngine, history },
       {
         overlay,
@@ -125,6 +125,6 @@ export function createLineCollaborators(deps: {
         },
       },
     ),
-    segTextSlide: new LineSegTextSlide(viewport, engine, vmEngine, history, overlay),
+    segTextSlide: new LineTextSlideService(viewport, engine, vmEngine, history, overlay),
   };
 }

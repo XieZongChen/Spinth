@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
 import { DataProcessor } from '../../../base/dataProcessor';
-import { OrgChartModel, MindMapModel, buildYTree } from '../../../widgets/tree/model/treeMapModel';
-import { TreeService } from '../../../widgets/tree/service/treeService';
+import { OrgChartModel, MindMapModel, buildYTree } from '../../../widgets/tree/treeMapModel';
+import { TreeService } from '../../../widgets/tree/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';
-import { orgKind } from '../../../widgets/tree/kinds/org';
-import { ORG_LINE } from '../../../widgets/tree/connector/org';
+import { orgKind } from '../../../widgets/tree/kinds/orgKind';
+import { ORG_LINE } from '../../../widgets/tree/connector/orgConnector';
 import type { ITreeNodeSpec } from '../../../types/tree';
 
 /** org 语义统一单测（docs/04-widgets-and-diagrams/tree-diagrams.md）：

@@ -18,7 +18,7 @@ export const DEFAULT_IMAGE_KEEP_ALIVE: IImageKeepAliveBudget = {
   maxBytes: 32 * 1024 * 1024,
 };
 
-/** 计时器端口（与 ImageLoadController 的 IImageTimerPort 同形，但独立定义——两个模块互不依赖） */
+/** 计时器端口（与 ImageLoader 的 IImageTimerPort 同形，但独立定义——两个模块互不依赖） */
 export interface IImageKeepAliveTimers {
   /** 返回取消函数 */
   set(fn: () => void, ms: number): () => void;

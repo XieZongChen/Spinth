@@ -55,8 +55,8 @@ import { ActivationVm } from '../../widgets/sequence/activationVm';
 import { CompartmentModel } from '../../widgets/compartment/compartmentModel';
 import { CompartmentVm } from '../../widgets/compartment/compartmentVm';
 import { compartmentActionBarItems } from '../../widgets/compartment/compartmentActionBar';
-import { MindMapModel, OrgChartModel } from '../../widgets/tree/model/treeMapModel';
-import { MindMapVm, OrgChartVm } from '../../widgets/tree/vm/treeMapVm';
+import { MindMapModel, OrgChartModel } from '../../widgets/tree/treeMapModel';
+import { MindMapVm, OrgChartVm } from '../../widgets/tree/treeMapVm';
 import { treeActionBarItems, type ITreeActionBarReader } from '../../widgets/tree/treeActionBar';
 
 /** Vm 构造期可用依赖全集（签名即依赖，漏传编译期报错） */

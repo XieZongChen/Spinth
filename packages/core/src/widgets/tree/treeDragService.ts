@@ -1,29 +1,29 @@
 import type { Sprite } from 'pixi.js';
-import { Disposable } from '../../../base/disposable';
-import { TreeDragGhost } from './treeDragGhost';
-import type { IRect } from '../../../common/geometry';
-import { isTreeWidgetType, type TreeWidgetType } from '../../../types';
+import { Disposable } from '../../base/disposable';
+import { TreeDragGhost } from './drag/treeDragGhost';
+import type { IRect } from '../../common/geometry';
+import { isTreeWidgetType, type TreeWidgetType } from '../../types';
 import type {
   IDataEngineService,
   ISelectorService,
   IViewportService,
   IVmEngineService,
-} from '../../../types';
-import type { TreeMapVm } from './../vm/treeMapVm';
-import type { TreeMapModel, IMindNodeSpec } from './../model/treeMapModel';
-import { findMindNode, nodeDirection, yTreeToSpec } from './../model/treeMapModel';
-import type { ITreeDrop } from '../registry';
-import type { IDropTarget } from './../drop/dropArea';
-import { fakeBlockRect, orgFakeBlockRect, TreeDropPreview } from './../drop/preview';
-import { HORIZONTAL_OFFSET_NODE, HORIZONTAL_OFFSET_ROOT } from './../layout/mindHorizontal';
-import type { TreeOps } from './../ops/treeOps';
+} from '../../types';
+import type { TreeMapVm } from './treeMapVm';
+import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
+import { findMindNode, nodeDirection, yTreeToSpec } from './treeMapModel';
+import type { ITreeDrop } from './treeRegistry';
+import type { IDropTarget } from './drop/dropArea';
+import { fakeBlockRect, orgFakeBlockRect, TreeDropPreview } from './drop/preview';
+import { HORIZONTAL_OFFSET_NODE, HORIZONTAL_OFFSET_ROOT } from './layout/mindHorizontal';
+import type { TreeMutationService } from './treeMutationService';
 
 /**
- * 脑图拖拽重排协作者（自 treeService 拆出， 2）：docs/04-widgets-and-diagrams/tree-diagrams.md——
+ * 脑图拖拽重排服务：docs/04-widgets-and-diagrams/tree-diagrams.md——
  * 节点拖起判定（单轴阈值）+ 拖影快照跟随（generateTexture）+ 全脑图 DropArea
  * 命中（会话级缓存）+ 落点预置块预览 + 松手三分支（moved/new-map/click）。
  * 拖拽会话状态（drag/dropAreaCache/dropPreview）归属本类；树写落库经兄弟直引
- * TreeOps；焦点写入与拖出成图经 host 回调交还宿主。
+ * TreeMutationService；焦点写入与拖出成图经 host 回调交还宿主。
  */
 
 /**
@@ -60,7 +60,7 @@ interface ITreeDragState {
   startRect: { x: number; y: number; width: number; height: number };
 }
 
-/** TreeDragController 构造核心依赖 */
+/** TreeDragService 构造核心依赖 */
 export interface ITreeDragCore {
   readonly viewport: IViewportService;
   readonly engine: IDataEngineService;
@@ -68,13 +68,13 @@ export interface ITreeDragCore {
   readonly selector: ISelectorService;
 }
 
-/** TreeDragController 构造协作者依赖 */
+/** TreeDragService 构造协作者依赖 */
 export interface ITreeDragDeps {
-  readonly treeOps: TreeOps;
+  readonly treeMutation: TreeMutationService;
   readonly host: ITreeDragHost;
 }
 
-export class TreeDragController extends Disposable {
+export class TreeDragService extends Disposable {
   private drag: ITreeDragState | null = null;
   /** 拖拽会话级 DropArea 缓存：dragMove 每 move 重建曾是最热路径（全树 walk ×2 +
    *  O(n) DropArea 分配）。拖拽期间树结构/节点 rect 静态（模型零写入、预览纯视觉），
@@ -93,7 +93,7 @@ export class TreeDragController extends Disposable {
   private readonly engine: IDataEngineService;
   private readonly vmEngine: IVmEngineService;
   private readonly selector: ISelectorService;
-  private readonly treeOps: TreeOps;
+  private readonly treeMutation: TreeMutationService;
   private readonly host: ITreeDragHost;
 
   constructor(core: ITreeDragCore, deps: ITreeDragDeps) {
@@ -102,7 +102,7 @@ export class TreeDragController extends Disposable {
     this.engine = core.engine;
     this.vmEngine = core.vmEngine;
     this.selector = core.selector;
-    this.treeOps = deps.treeOps;
+    this.treeMutation = deps.treeMutation;
     this.host = deps.host;
     this.ghost_ = new TreeDragGhost({
       getVmById: (id) => core.vmEngine.getVmById(id) as TreeMapVm | undefined,
@@ -153,9 +153,8 @@ export class TreeDragController extends Disposable {
     return true;
   }
 
-  // 拖影管理拆至 drag/treeDragGhost.ts（保 400 行；语义逐字
-  // 迁移：惰性创建/快照绝对定位/销毁恢复透明度）。构造器尾部初始化——
-  // viewport 参数属性晚于字段初始化
+  // 拖影管理在 drag/treeDragGhost.ts：惰性创建/快照绝对定位/销毁恢复透明度。
+  // 构造器尾部初始化——viewport 参数属性晚于字段初始化
   private readonly ghost_!: TreeDragGhost;
   /** 拖拽中：对全脑图节点做 DropArea hitTest；返回落点或 null（空白=成新图） */
   dragMove(world: { x: number; y: number }): boolean {
@@ -304,7 +303,7 @@ export class TreeDragController extends Disposable {
     }
     const hit = d.lastTarget;
     if (hit) {
-      const newId = this.treeOps.move(d, hit);
+      const newId = this.treeMutation.move(d, hit);
       // 松手重选被拖节点（docs/04-widgets-and-diagrams/tree-diagrams.md 原文「move → 重选中」；move 序列化重建
       // id 全新生成——曾把焦点清空，getFocused 对 null 惰性回退根 →
       // 拖拽后选中态闪到根节点，用户实测）
@@ -321,7 +320,7 @@ export class TreeDragController extends Disposable {
     // docs/04-widgets-and-diagrams/tree-diagrams.md）：原节点成为新图根（根不落色），其后代升为一级分支由
     // buildYTree 按位重新分配
     this.engine.transact(() => {
-      this.treeOps.removeNode(d.mapId, d.nodeId);
+      this.treeMutation.removeNode(d.mapId, d.nodeId);
     });
     const spec = { ...d.spec };
     delete spec.lineColor;

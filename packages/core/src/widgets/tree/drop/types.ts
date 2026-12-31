@@ -1,5 +1,5 @@
 /** 树落点公共契约（docs/04-widgets-and-diagrams/tree-diagrams.md）：dropArea 三层热区几何的
- *  目标/命中形状——纯数据，策略层（drop/mind、drop/org）与拖拽外壳共用。 */
+ *  目标/命中形状——纯数据，策略层（drop/mindDrop、drop/orgDrop）与拖拽外壳共用。 */
 import type { IRect } from '../../../common/geometry';
 
 export type IDropTarget =

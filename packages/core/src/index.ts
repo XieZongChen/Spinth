@@ -168,11 +168,11 @@ export { STICKY_COLOR_OPTIONS } from './widgets/sticky/stickyVm';
 export { FONT_SIZE_OPTIONS } from './widgets/text/textVm';
 export { ERASER_SIZE_OPTIONS } from './tools/eraser/eraserService';
 
-export { BRANCH_COLORS, branchColorAt } from './widgets/tree/model/treeMapModel';
-export { TREE_ORIENTATION_OPTIONS } from './widgets/tree/kinds/mind';
-export { TREE_KIND_OPTIONS } from './widgets/tree/registry';
+export { BRANCH_COLORS, branchColorAt } from './widgets/tree/treeMapModel';
+export { TREE_ORIENTATION_OPTIONS } from './widgets/tree/kinds/mindKind';
+export { TREE_KIND_OPTIONS } from './widgets/tree/treeRegistry';
 export type { ITreeAddButtonsState } from './types';
-export type { IMindNodeSpec } from './widgets/tree/model/treeMapModel';
+export type { IMindNodeSpec } from './widgets/tree/treeMapModel';
 export { layoutMindTree } from './widgets/tree/layout/mindHorizontal';
 export type { ILayoutNode, ILayoutResult } from './widgets/tree/layout/mindHorizontal';
 export {

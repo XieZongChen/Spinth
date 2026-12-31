@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bboxAnchor, type IHostGeom, type IRect, type JoinDir } from '../../../common/geometry';
-import type { ILineAnchorData } from '../../../widgets/line/draw/lineQuickAdd';
+import type { ILineAnchorData } from '../../../widgets/line/draw/lineQuickAddService';
 import { computeEdgePortSlots } from '../../../widgets/line/anchor/linePortSpread';
 import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 

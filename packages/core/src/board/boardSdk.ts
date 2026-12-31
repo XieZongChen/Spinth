@@ -39,7 +39,7 @@ import type { IAssetMaintenanceStats } from '../platform/asset/assetMigration';
 import { ImageTextureService } from '../platform/asset/imageTextureService';
 import { ProjectFileService } from '../platform/projectFile/projectFileService';
 import { StorageStatusService } from '../platform/storage/storageStatusService';
-import { TreeService } from '../widgets/tree/service/treeService';
+import { TreeService } from '../widgets/tree/treeService';
 import { ContextMenuService } from '../platform/contextMenu/contextMenuService';
 import type { AwarenessService } from '../platform/collab/awarenessService';
 import type { AwarenessVm } from '../platform/collab/awarenessVm';

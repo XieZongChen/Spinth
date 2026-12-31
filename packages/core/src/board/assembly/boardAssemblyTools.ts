@@ -10,7 +10,7 @@ import { PenService } from '../../widgets/pen/penService';
 import { EraserService } from '../../tools/eraser/eraserService';
 import { StickyService } from '../../widgets/sticky/stickyService';
 import { ImageService } from '../../widgets/image/imageService';
-import { TreeService } from '../../widgets/tree/service/treeService';
+import { TreeService } from '../../widgets/tree/treeService';
 import { LifelineService } from '../../widgets/sequence/lifelineService';
 import { SequenceService } from '../../widgets/sequence/sequenceService';
 import { UmlService } from '../../tools/uml/umlService';

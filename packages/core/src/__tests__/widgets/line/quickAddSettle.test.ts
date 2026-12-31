@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
+import { LineQuickAddService } from '../../../widgets/line/draw/lineQuickAddService';
 import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 import type { IRect } from '../../../common/geometry';
 
@@ -44,7 +44,7 @@ function shapeVm(id: string, rect: IRect) {
 }
 
 interface IBench {
-  qa: LineQuickAdd;
+  qa: LineQuickAddService;
   follow: LineAnchorFollowService;
   lines: Map<string, ReturnType<typeof statefulLineModel>>;
   addedShapes: string[];
@@ -133,7 +133,7 @@ function makeBench(
       follow.reattachAll();
     },
   };
-  const qa = new LineQuickAdd(
+  const qa = new LineQuickAddService(
     {
       viewport: {
         vpScale$: { value: 1 },
@@ -322,7 +322,7 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
         if (data.endNodeId === 'occupier') order.push('anchored');
       },
     };
-    const qa = new LineQuickAdd(
+    const qa = new LineQuickAddService(
       {
         viewport: {
           vpScale$: { value: 1 },

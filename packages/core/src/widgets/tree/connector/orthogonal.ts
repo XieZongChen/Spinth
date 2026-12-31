@@ -4,7 +4,7 @@
  * 同一圆角语言）；共线相邻段自动退化（单子竖直连线无水平段、无拐角）。
  * 圆心 = corner + (离开方向 − 进入方向)·r（正交拐角内角平分），起止角取
  * 切点相对圆心的 atan2，ccw = 进入×离开 叉积 < 0——四象限参数与 mind 鱼骨
- * 实战实现逐例同值（connector/mind.ts 四象限表）。
+ * 实战实现逐例同值（connector/mindConnector.ts 四象限表）。
  */
 import type { IConnectorCmd } from './types';
 

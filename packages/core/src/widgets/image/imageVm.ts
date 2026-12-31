@@ -4,11 +4,11 @@ import { markRender } from '../../common/render';
 import type { IRect } from '../../common/geometry';
 import type { ImageData } from '../../types';
 import {
-  ImageLoadController,
+  ImageLoader,
   type IImageLoadHost,
   type IImageTexturePort,
   type ImageLoadState,
-} from './imageLoadController';
+} from './imageLoader';
 
 /** 占位框颜色。empty/loading 是中性灰；failed/missing 是错误语义色——
  *  错误态不是主题色（不随主题切换），独立常量置顶 */
@@ -21,7 +21,7 @@ const MISSING_STROKE = 0xd97706;
 
 /**
  * 图片视图层：几何/占位/sprite 生命周期。加载会话与纹理租约全部委托
- * ImageLoadController（构造期注入纹理端口；未注入保持占位——
+ * ImageLoader（构造期注入纹理端口；未注入保持占位——
  * BoardSDK.initialize 必经 composeBoard，宿主不直接 new VM）。
  * 纹理归缓存租约所有：destroySprite 只销毁 sprite 自身，绝不销毁纹理
  * （同图多实例共享一份 GPU 纹理，docs/02-data-and-storage/assets.md）。
@@ -31,7 +31,7 @@ const MISSING_STROKE = 0xd97706;
 export class ImageVm extends RectWidgetTrait<ImageData & IRect> {
   private readonly placeholder = new Graphics();
   private sprite: Sprite | null = null;
-  private loader: ImageLoadController | null = null;
+  private loader: ImageLoader | null = null;
   private mode: 'empty' | ImageLoadState = 'empty';
 
   constructor(imageTextures?: IImageTexturePort) {
@@ -47,7 +47,7 @@ export class ImageVm extends RectWidgetTrait<ImageData & IRect> {
     });
     this.root.addChild(this.placeholder);
     if (imageTextures) {
-      this.loader = new ImageLoadController(imageTextures, this.hostCallbacks());
+      this.loader = new ImageLoader(imageTextures, this.hostCallbacks());
     }
   }
 
@@ -110,7 +110,7 @@ export class ImageVm extends RectWidgetTrait<ImageData & IRect> {
     markRender();
   }
 
-  /** controller 回调适配：sprite 交接顺序由 controller 契约决定
+  /** ImageLoader 回调适配：sprite 交接顺序由 ImageLoader 契约决定
    *  （onLoaded 先换 sprite；onFailed 先销毁——「新 src + 旧图」是错误状态） */
   private hostCallbacks(): IImageLoadHost {
     return {
@@ -167,9 +167,9 @@ export class ImageVm extends RectWidgetTrait<ImageData & IRect> {
     return this.sprite !== null;
   }
 
-  /** 调试/E2E 探针：加载会话状态（字段以 controller.debug 为单源：
+  /** 调试/E2E 探针：加载会话状态（字段以 loader.debug 为单源：
    *  src/state/attempts/acquires/textureUid——手动重试由 acquires 证伪） */
-  get loadDebug(): ImageLoadController['debug'] | null {
+  get loadDebug(): ImageLoader['debug'] | null {
     return this.loader ? this.loader.debug : null;
   }
 }

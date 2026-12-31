@@ -1,24 +1,19 @@
 import { Graphics, Point } from 'pixi.js';
-import { BaseWidgetVm } from '../../../base/baseWidgetVm';
-import { markRender } from '../../../common/render';
-import {
-  rectContainsPoint,
-  rectsIntersect,
-  type IPoint,
-  type IRect,
-} from '../../../common/geometry';
-import type { IWidgetData, MindMapData, OrgChartData } from '../../../types';
-import type { TreeOrientation } from '../../../types/tree';
-import { TreeNodeModel } from '../model/treeNodeModel';
-import { TreeNodeVm } from './treeNodeVm';
-import { drawTreeConnectors } from './treeDrawer';
-import { buildTreeLayoutSpec, syncTreeBadges } from './treeVmLayout';
-import type { ILayoutResult } from '../layout/types';
-import type { TreeMapModel } from '../model/treeMapModel';
-import type { ITreeKind } from '../registry';
-import { mindKind } from '../kinds/mind';
-import { orgKind } from '../kinds/org';
-import type { HoverGeometry } from '../../../platform/hover/hoverVm';
+import { BaseWidgetVm } from '../../base/baseWidgetVm';
+import { markRender } from '../../common/render';
+import { rectContainsPoint, rectsIntersect, type IPoint, type IRect } from '../../common/geometry';
+import type { IWidgetData, MindMapData, OrgChartData } from '../../types';
+import type { TreeOrientation } from '../../types/tree';
+import { TreeNodeModel } from './model/treeNodeModel';
+import { TreeNodeVm } from './vm/treeNodeVm';
+import { drawTreeConnectors } from './vm/treeDrawer';
+import { buildTreeLayoutSpec, syncTreeBadges } from './vm/treeVmLayout';
+import type { ILayoutResult } from './layout/types';
+import type { TreeMapModel } from './treeMapModel';
+import type { ITreeKind } from './treeRegistry';
+import { mindKind } from './kinds/mindKind';
+import { orgKind } from './kinds/orgKind';
+import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
 /**
  * 树形图整图视图基类（docs/04-widgets-and-diagrams/tree-diagrams.md，编排决策；docs/04-widgets-and-diagrams/tree-diagrams.md）：
@@ -189,7 +184,7 @@ export class TreeMapVm<D extends IWidgetData = IWidgetData> extends BaseWidgetVm
   }
 
   /** 视觉包围盒（含左树负向展开的 bbox 偏移）：选区框/框选/命中粗筛/参考线共用。
-   *  旧实现丢掉 bbox 偏移、以锚点为原点——左树越界部分不在包围盒内 */
+   *  以布局 bbox 为准而非锚点原点，左树越界部分同样纳入包围盒 */
   override getBounds(): IRect {
     const b = this.state;
     const layout = this.lastLayout;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
+import { LineQuickAddService } from '../../../widgets/line/draw/lineQuickAddService';
 import type { IRect } from '../../../common/geometry';
 
 /**
@@ -29,7 +29,7 @@ function makeQuickAdd(
       ]),
     ),
   );
-  return new LineQuickAdd(
+  return new LineQuickAddService(
     {
       viewport: {
         vpScale$: { value: 1 },

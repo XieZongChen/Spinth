@@ -72,7 +72,7 @@ export class TreeNodeModel {
     return out;
   }
 
-  /** 折叠态（缺省 = 展开；写经 TreeOps.setCollapsed 统一事务） */
+  /** 折叠态（缺省 = 展开；写经 TreeMutationService.setCollapsed 统一事务） */
   isCollapsed(): boolean {
     return this.yNode.get('collapsed') === true;
   }

@@ -3,7 +3,7 @@ import { stubPixiCanvasDocument } from '../../helpers/pixiNodeEnv';
 stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
-import { LineEndpointDrag } from '../../../widgets/line/handles/lineEndpointDrag';
+import { LineEndpointDragService } from '../../../widgets/line/handles/lineEndpointDragService';
 import { axisAnchorWithInset } from '../../../widgets/line/anchor/lineAxisAnchor';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 import type { JoinDir } from '../../../widgets/line/route/lineMathTypes';
@@ -51,7 +51,7 @@ function makeDrag(target: 'axis' | 'shape') {
           getAnchorPoint: (join: JoinDir, t: number) => axisAnchorWithInset(AXIS, join, t, 0),
         }
       : { getHostGeom: () => geom };
-  const drag = new LineEndpointDrag(
+  const drag = new LineEndpointDragService(
     {
       viewport: {
         clientToWorld: (x: number, y: number) => ({ x, y }),

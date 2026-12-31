@@ -3,10 +3,10 @@
  * 节点本体三带（左 25% 前插 / 中 50% asChild 追加 / 右 25% 后插）> 子节点
  * 水平缝隙（插该下标）> 父卡片下方 24px 空带（asChild 追加）> 空白（成新图）。
  * 同优先级取距离最近（与 mind DropArea 的 distance 口径一致）。
- * 折叠节点保留为 asChild 目标（落下自动展开，TreeOps.move 内处理）；
+ * 折叠节点保留为 asChild 目标（落下自动展开，TreeMutationService.move 内处理）；
  * 拖起子树与折叠隐藏后代不参与命中。
  */
-import type { ITreeDropModelHost, ITreeDropVmHost } from '../registry';
+import type { ITreeDropModelHost, ITreeDropVmHost } from '../treeRegistry';
 import type { TreeNodeModel } from '../model/treeNodeModel';
 import { findTreeNode } from '../model/treeSpec';
 import { rectContainsPoint, type IRect } from '../../../common/geometry';

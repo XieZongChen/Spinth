@@ -3,7 +3,7 @@ import { markRender } from '../../../common/render';
 import { hexToNum } from '../../../common/color';
 import { CANVAS_FONT_SANS } from '../../../common/font';
 import type { TreeNodeModel } from '../model/treeNodeModel';
-import type { ITreeStyle } from '../registry';
+import type { ITreeStyle } from '../treeRegistry';
 import { MIND_COLORS } from '../kinds/mind/style';
 
 /**

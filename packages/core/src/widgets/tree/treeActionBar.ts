@@ -1,7 +1,7 @@
 import type { IActionBarItem, IActionBarOption, TreeWidgetType } from '../../types';
 import { swatches } from '../../traits/actionBarTrait';
-import { TREE_ORIENTATION_OPTIONS } from './kinds/mind';
-import { BRANCH_COLORS } from './model/treeMapModel';
+import { TREE_ORIENTATION_OPTIONS } from './kinds/mindKind';
+import { BRANCH_COLORS } from './treeMapModel';
 
 /** 树形图 ActionBar 所需的最小焦点只读接口 */
 export interface ITreeActionBarReader {

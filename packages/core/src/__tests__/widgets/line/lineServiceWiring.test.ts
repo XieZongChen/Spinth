@@ -2,10 +2,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LineService } from '../../../widgets/line/lineService';
-import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
+import { LineQuickAddService } from '../../../widgets/line/draw/lineQuickAddService';
 import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
-import { LineEndpointDrag } from '../../../widgets/line/handles/lineEndpointDrag';
-import { LineSegTextSlide } from '../../../widgets/line/text/lineSegTextSlide';
+import { LineEndpointDragService } from '../../../widgets/line/handles/lineEndpointDragService';
+import { LineTextSlideService } from '../../../widgets/line/text/lineTextSlideService';
 
 /**
  * LineService 的装配护栏（docs/04-widgets-and-diagrams/sequence-diagram.md 前置重构）：
@@ -90,10 +90,10 @@ describe('LineService 装配：drawHandlers 与协作者释放顺序', () => {
     const { svc } = makeService();
     const internals = svc as unknown as Record<string, unknown>;
     const spies = [
-      vi.spyOn(internals.quickAdd as LineQuickAdd, 'dispose'),
+      vi.spyOn(internals.quickAdd as LineQuickAddService, 'dispose'),
       vi.spyOn(internals.anchorFollow as LineAnchorFollowService, 'dispose'),
-      vi.spyOn(internals.endpointDragCtl as LineEndpointDrag, 'dispose'),
-      vi.spyOn(internals.segTextSlide as LineSegTextSlide, 'dispose'),
+      vi.spyOn(internals.endpointDragCtl as LineEndpointDragService, 'dispose'),
+      vi.spyOn(internals.segTextSlide as LineTextSlideService, 'dispose'),
     ];
     svc.dispose();
     for (const spy of spies) expect(spy).toHaveBeenCalledTimes(1);

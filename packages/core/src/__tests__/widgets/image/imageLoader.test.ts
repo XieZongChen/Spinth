@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Texture } from 'pixi.js';
 import {
-  ImageLoadController,
+  ImageLoader,
   textureUidOf,
   type IImageLoadHost,
   type IImageTextureLease,
   type IImageTexturePort,
   type IImageTimerPort,
   type ImageTextureResult,
-} from '../../../widgets/image/imageLoadController';
+} from '../../../widgets/image/imageLoader';
 
 /** fake 租约：release 是 spy（幂等语义归缓存层测试；此处断言配对次数） */
 type FakeLease = { texture: Texture; release: ReturnType<typeof vi.fn> };
@@ -88,11 +88,11 @@ function setup() {
   const timers = fakeTimers();
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-  const controller = new ImageLoadController(port, host, timers.port);
+  const controller = new ImageLoader(port, host, timers.port);
   return { acquire, events, timers, controller, warn, info };
 }
 
-describe('ImageLoadController（fake port + fake timer）', () => {
+describe('ImageLoader（fake port + fake timer）', () => {
   it('setSrc 成功：loading → loaded，onLoaded 收到 texture，租约保持', async () => {
     const { acquire, events, controller } = setup();
     acquire.mockResolvedValueOnce(ok(fakeLease(1)));

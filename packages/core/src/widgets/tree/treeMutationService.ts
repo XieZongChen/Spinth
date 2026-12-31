@@ -1,29 +1,29 @@
-import { Disposable } from '../../../base/disposable';
-import type { IDataEngineService, IHistoryService, ISelectorService } from '../../../types';
-import type { TreeMapVm } from './../vm/treeMapVm';
-import type { TreeNodeModel } from './../model/treeNodeModel';
-import type { TreeMapModel, IMindNodeSpec } from './../model/treeMapModel';
-import { nextBranchColor, findMindNode, buildNavTree } from './../model/treeMapModel';
-import { projectSpecFor } from './../model/treeSpec';
-import { rootInsertSide } from './../nav/mind';
-import type { IDropTarget } from './../drop/dropArea';
-import type { TreeOrientation } from '../../../types/tree';
-import { buildFromSpec, buildYNode, rootChildColor, usedBranchColors } from './treeOpsNodes';
+import { Disposable } from '../../base/disposable';
+import type { IDataEngineService, IHistoryService, ISelectorService } from '../../types';
+import type { TreeMapVm } from './treeMapVm';
+import type { TreeNodeModel } from './model/treeNodeModel';
+import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
+import { nextBranchColor, findMindNode, buildNavTree } from './treeMapModel';
+import { projectSpecFor } from './model/treeSpec';
+import { rootInsertSide } from './nav/mindNav';
+import type { IDropTarget } from './drop/dropArea';
+import type { TreeOrientation } from '../../types/tree';
+import { buildFromSpec, buildYNode, rootChildColor, usedBranchColors } from './ops/treeOpsNodes';
 
 /**
- * 脑图树写 + 节点操作协作者（自 treeService 拆出， 1）：
+ * 脑图树写 + 节点操作服务：
  * Yjs 树结构变更域——Tab/Enter/Delete 节点操作（addChild/addSibling/deleteFocused）、
  * 拖拽松手落库（move 序列化重建 / removeNode / buildFromSpec）与一级分支取色。
  * 无自有状态（纯写编排，零订阅零监听）；焦点归属经 host 回调交还宿主。
  */
 
 /** TreeService ↔ 树写域的边界：焦点态读取与写入（含广播/视窗跟随）留在服务侧 */
-export interface ITreeOpsHost {
+export interface ITreeMutationHost {
   getFocused(): { vm: TreeMapVm; mapModel: TreeMapModel; node: TreeNodeModel } | null;
   setFocusedNode(id: string | null): void;
 }
 
-/** move 的入参结构子集（拖拽会话状态满足结构兼容，刀 2 拆出后同源） */
+/** move 的入参结构子集（与拖拽会话状态结构兼容，共享同一份节点快照） */
 export interface ITreeMoveSource {
   /** 拖起的源脑图 id */
   mapId: string;
@@ -35,12 +35,12 @@ export interface ITreeMoveSource {
   lastTargetMapId: string | null;
 }
 
-export class TreeOps extends Disposable {
+export class TreeMutationService extends Disposable {
   constructor(
     private readonly engine: IDataEngineService,
     private readonly history: IHistoryService,
     private readonly selector: ISelectorService,
-    private readonly host: ITreeOpsHost,
+    private readonly host: ITreeMutationHost,
   ) {
     super();
   }

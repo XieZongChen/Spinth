@@ -1,4 +1,4 @@
-import type { ILineAnchorData } from './draw/lineQuickAdd';
+import type { ILineAnchorData } from './draw/lineQuickAddService';
 
 /**
  * 悬空连线扫描与清理（docs/04-widgets-and-diagrams/flowchart.md，G-09）：

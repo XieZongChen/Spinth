@@ -1,6 +1,6 @@
 import { rectsIntersect, type IHostGeom, type IRect } from '../../../common/geometry';
 import type { IDataEngineService, IVmEngineService } from '../../../types';
-import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAddService';
 import {
   anchorOf,
   quantizeJoin,

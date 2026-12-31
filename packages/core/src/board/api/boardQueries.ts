@@ -8,7 +8,7 @@ import { unionRects } from '../../common/geometry';
 import type { IMindAddButtonsState, ITreeAddButtonsState } from '../../types';
 import type { IBoardQueryHost } from './boardHost';
 import { isTreeWidgetType } from '../../types';
-import { TREE_KINDS } from '../../widgets/tree/registry';
+import { TREE_KINDS } from '../../widgets/tree/treeRegistry';
 
 /** 选中元素世界坐标外接矩形（无选中返回 null） */
 export function getSelectionBounds(host: IBoardQueryHost): IRect | null {

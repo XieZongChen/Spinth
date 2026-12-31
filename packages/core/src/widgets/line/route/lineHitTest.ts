@@ -20,7 +20,7 @@ export const ANCHOR_GRAB_TOLERANCE_SCREEN = 8;
  *  线 / 画笔 / isConnectionTarget() === false 的件不参与（isPickable）。
  *  命中返回宿主几何（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——锚点/最近边随旋转感知）；
  *  容差环按世界 AABB（保守外接），轴宿主按到轴段的距离。
- *  消费方：LineDrawSession（拉线起点吸附）与 LineEndpointDrag（重锚定命中）。
+ *  消费方：LineDrawSession（拉线起点吸附）与 LineEndpointDragService（重锚定命中）。
  */
 export function hitWidget(
   vmEngine: IVmEngineService,

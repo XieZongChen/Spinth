@@ -15,7 +15,7 @@ import type {
   IVmEngineService,
 } from '../../../types';
 import type { LineVm } from '../lineVm';
-import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAddService';
 import { routeObstacleRect } from '../route/lineFollowPolicy';
 import {
   collectLineDatas,

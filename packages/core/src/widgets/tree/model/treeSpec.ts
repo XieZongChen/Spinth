@@ -1,12 +1,12 @@
 /**
- * 树序列化与树查询纯函数（docs/04-widgets-and-diagrams/tree-diagrams.md，自 treeMapModel 拆出）：
+ * 树序列化与树查询纯函数（docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * JSON↔Y 树转换、沿链侧向、按 id 找节点、轻量导航树构建。
  * 跨种类写边界（projectSpecFor）随 org 落位。
  */
 import * as Y from 'yjs';
 import type { IMindNodeSpec, ITreeNodeSpec } from '../../../types/tree';
 import type { DataProcessor } from '../../../base/dataProcessor';
-import type { ITreeKind } from '../registry';
+import type { ITreeKind } from '../treeRegistry';
 import type { TreeNodeModel } from './treeNodeModel';
 import type { INavNode } from '../nav/types';
 import { branchColorAt } from '../kinds/mind/colors';
@@ -14,7 +14,7 @@ import { branchColorAt } from '../kinds/mind/colors';
 export type { IMindNodeSpec, ITreeNodeSpec };
 
 /** JSON 树 → 嵌套 Y.Map（id 此处生成：树内节点 id 不走 widgets 语义）。
- *  kind 可选：缺省 = mind 行为（旧测试兼容）；org kind 下
+ *  kind 可选：缺省 = mind 行为；org kind 下
  *  direction/lineColor 不落盘（specs §4.3 按目标 kind 投影、不写脏字段） */
 export function buildYTree(
   processor: DataProcessor,

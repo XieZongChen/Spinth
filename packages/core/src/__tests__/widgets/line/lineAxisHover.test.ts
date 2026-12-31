@@ -5,7 +5,7 @@ import { Container } from 'pixi.js';
 import { canQuickAdd, hitWidget } from '../../../widgets/line/route/lineHitTest';
 import { LineAnchorIndicator } from '../../../widgets/line/anchor/lineAnchorIndicator';
 import { LineHoverOverlay } from '../../../widgets/line/hover/lineHoverOverlay';
-import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
+import { LineQuickAddService } from '../../../widgets/line/draw/lineQuickAddService';
 import { anchorOf } from '../../../widgets/line/route/lineGeometry';
 import type { IHostGeom, IRect } from '../../../common/geometry';
 
@@ -336,7 +336,7 @@ describe('Quick-Add 连接点：锁定与手势忙碌隐藏', () => {
 describe('maybeAnchorGrab：选中轴宿主时点击连接点位置不触发 quick-add', () => {
   function makeQuickAdd(vm: unknown) {
     const beginSession = vi.fn();
-    const qa = new LineQuickAdd(
+    const qa = new LineQuickAddService(
       {
         viewport: {
           vpScale$: { value: 1 },

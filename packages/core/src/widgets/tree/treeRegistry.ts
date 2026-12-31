@@ -1,6 +1,6 @@
 /**
  * 树形图族种类注册表（docs/04-widgets-and-diagrams/tree-diagrams.md D1/D3）：type → kind 配置单源。
- * 骨架（TreeMapModel/TreeMapVm/TreeService/TreeOps）只经 ITreeKind 消费差异，
+ * 骨架（TreeMapModel/TreeMapVm/TreeService/TreeMutationService）只经 ITreeKind 消费差异，
  * 不出现 `if type/kind === ...` 分支；新增种类 = 加 kind 配置 + 注册 + 工厂，
  * 骨架与引擎零改动（specs §3.7 扩展指南）。
  *
@@ -11,8 +11,8 @@
 import type { TreeWidgetType } from '../../types';
 import type { TreeOrientation } from '../../types/tree';
 import type { IDropTarget } from './drop/types';
-import { mindKind } from './kinds/mind';
-import { orgKind } from './kinds/org';
+import { mindKind } from './kinds/mindKind';
+import { orgKind } from './kinds/orgKind';
 import type { ILayoutNode, ILayoutResult } from './layout/types';
 import type { ConnectorCmd, ITreeEdge } from './connector/types';
 import type { INavNode } from './nav/types';
@@ -32,7 +32,7 @@ export interface ITreeConnector {
   path(edge: ITreeEdge): ConnectorCmd[];
 }
 
-/** 导航上下文（focusController 提供 adapter；策略不依赖 Vm/Model 类型） */
+/** 导航上下文（TreeFocusService 提供 adapter；策略不依赖 Vm/Model 类型） */
 export interface ITreeNavCtx {
   root: INavNode;
   byId: Map<string, INavNode>;

@@ -4,7 +4,7 @@ import { layoutMindTreeVertical } from '../../../widgets/tree/layout/mindVertica
 import type { ILayoutNode } from '../../../widgets/tree/layout/types';
 import { DropArea } from '../../../widgets/tree/drop/dropArea';
 import { fakeBlockRect } from '../../../widgets/tree/drop/preview';
-import { mindNavigate, mindNavigateVertical } from '../../../widgets/tree/nav/mind';
+import { mindNavigate, mindNavigateVertical } from '../../../widgets/tree/nav/mindNav';
 import type { INavNode } from '../../../widgets/tree/nav/types';
 
 /** 脑图竖向单测（docs/04-widgets-and-diagrams/tree-diagrams.md）：

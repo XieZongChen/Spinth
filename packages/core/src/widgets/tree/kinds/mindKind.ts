@@ -11,7 +11,7 @@ import type {
   ITreeNav,
   ITreeNavCtx,
   ITreeStyle,
-} from '../registry';
+} from '../treeRegistry';
 import { layoutMindTree } from '../layout/mindHorizontal';
 import { layoutMindTreeVertical } from '../layout/mindVertical';
 import type { ILayoutNode, ILayoutResult } from '../layout/types';
@@ -22,15 +22,15 @@ import {
   nodeConnectorPathVertical,
   rootConnectorCmds,
   rootConnectorCmdsVertical,
-} from '../connector/mind';
+} from '../connector/mindConnector';
 import {
   mindNavigate,
   mindNavigateVertical,
   focusAfterDelete as mindFocusAfterDelete,
-} from '../nav/mind';
+} from '../nav/mindNav';
 import { MIND_COLORS } from './mind/style';
-import { buildTreeDropAreas, hitTreeDropAreas } from '../drop/mind';
-import type { ITreeDropModelHost, ITreeDropVmHost } from '../registry';
+import { buildTreeDropAreas, hitTreeDropAreas } from '../drop/mindDrop';
+import type { ITreeDropModelHost, ITreeDropVmHost } from '../treeRegistry';
 import { nodeDirection } from '../model/treeSpec';
 import { MIND_ROOT_LABEL, mindPresentation, type ITreeNodePresentation } from './mind/style';
 

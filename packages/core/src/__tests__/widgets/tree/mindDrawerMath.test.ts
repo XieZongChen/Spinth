@@ -7,7 +7,7 @@ import {
   nodeConnectorPath,
   NODE_LINE_AGGREGATED,
   ROOT_CURVE_START_PADDING,
-} from '../../../widgets/tree/connector/mind';
+} from '../../../widgets/tree/connector/mindConnector';
 
 describe('脑图连线数学（docs/04-widgets-and-diagrams/tree-diagrams.md）', () => {
   it('f(x)：单调递增、边界 0/1、三段连续', () => {

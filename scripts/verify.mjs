@@ -33,6 +33,7 @@ const pnpm = (name, ...args) => ({ name, cmd: 'pnpm', args });
 const CHEAP_STATIC = [
   pnpm('hygiene', 'hygiene'),
   node('font-units', 'scripts/check-font-units.mjs'),
+  node('core-structure', 'scripts/check-core-structure.mjs'),
   node('doc-refs', 'scripts/check-doc-refs.mjs'),
   pnpm('licenses', 'license:check'),
   node('notices', 'scripts/gen-third-party-notices.mjs', '--check'),

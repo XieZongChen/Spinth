@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IRect } from '../../../common/geometry';
-import { LineQuickAdd } from '../../../widgets/line/draw/lineQuickAdd';
+import { LineQuickAddService } from '../../../widgets/line/draw/lineQuickAddService';
 import {
   BPMN_SEQ_FLOW_LINE_STYLE,
   BPMN_TASK_PAYLOAD,
@@ -191,7 +191,7 @@ describe('plan()：预览尺寸与 provider 同源', () => {
   const SB: IRect = { x: 100, y: 100, width: 120, height: 80 };
 
   function makeQuickAdd(src: Record<string, unknown> | undefined) {
-    return new LineQuickAdd(
+    return new LineQuickAddService(
       {
         viewport: {
           vpScale$: { value: 1 },
@@ -260,7 +260,7 @@ describe('多分支交替错位：步距按目标尺寸（异尺寸源/目标）
     const models = new Map<string, Record<string, unknown>>();
     models.set('src', GATEWAY);
     for (const l of lines) models.set(String(l['id']), { type: 'LINE', ...l });
-    return new LineQuickAdd(
+    return new LineQuickAddService(
       {
         viewport: {
           vpScale$: { value: 1 },

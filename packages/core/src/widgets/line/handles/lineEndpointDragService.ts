@@ -23,7 +23,7 @@ import { resolveAnchorPick } from '../anchor/lineAxisAnchor';
 import { selfLoopSpanOf } from '../route/lineSelfLoopSpan';
 import type { LineVm } from '../lineVm';
 import type { LineHoverOverlay } from '../hover/lineHoverOverlay';
-import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAddService';
 /** 容器泳道名（模型快照 → 泳道列表；非容器/孤儿 undefined） */
 function laneNamesOf(engine: IDataEngineService, id: string): readonly string[] | undefined {
   const data = engine.getModelById(id)?.toJSON();
@@ -32,7 +32,7 @@ function laneNamesOf(engine: IDataEngineService, id: string): readonly string[] 
   return Array.isArray(lanes) ? (lanes as string[]) : undefined;
 }
 /**
- * 端点拖拽协作者（自 lineService 拆出）：
+ * 端点拖拽服务：
  * 单选连线拖端点手柄重锚定 / 拖离解绑。previewRoute 视觉预览 +
  * 松手单事务落库；pointercancel 走 Up 同款收尾（pending 落库语义对打断安全，
  *  S1）。命中判定（hitWidget ①③ 共用）经 host 回调。
@@ -50,7 +50,7 @@ export interface ILineEndpointDragHost {
   resolveSmartFlow?: SmartFlowResolver;
 }
 
-/** LineEndpointDrag 构造核心依赖 */
+/** LineEndpointDragService 构造核心依赖 */
 export interface ILineEndpointDragCore {
   readonly viewport: IViewportService;
   readonly engine: IDataEngineService;
@@ -58,13 +58,13 @@ export interface ILineEndpointDragCore {
   readonly history: IHistoryService;
 }
 
-/** LineEndpointDrag 构造协作者依赖 */
+/** LineEndpointDragService 构造协作者依赖 */
 export interface ILineEndpointDragDeps {
   readonly overlay: LineHoverOverlay;
   readonly host: ILineEndpointDragHost;
 }
 
-export class LineEndpointDrag extends Disposable {
+export class LineEndpointDragService extends Disposable {
   private session: {
     id: string;
     which: 'start' | 'end';

@@ -3,7 +3,7 @@ import type { IRect } from '../../../common/geometry';
 import { markRender } from '../../../common/render';
 import type { IConnectorCmd } from '../connector/types';
 import { executeConnectorCmds } from '../vm/treeDrawer';
-import { ORG_LEVEL_GAP, ORG_SIBLING_GAP } from './../layout/org';
+import { ORG_LEVEL_GAP, ORG_SIBLING_GAP } from '../layout/orgLayout';
 
 /**
  * 脑图拖拽落点预览（docs/04-widgets-and-diagrams/tree-diagrams.md，对齐既有设计 mindDraggerVm.renderFakeNode）：

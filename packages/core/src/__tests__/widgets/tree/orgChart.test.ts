@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { layoutOrgTree, ORG_LEVEL_GAP, ORG_SIBLING_GAP } from '../../../widgets/tree/layout/org';
-import { orgConnectorPath, ORG_LINE } from '../../../widgets/tree/connector/org';
+import {
+  layoutOrgTree,
+  ORG_LEVEL_GAP,
+  ORG_SIBLING_GAP,
+} from '../../../widgets/tree/layout/orgLayout';
+import { orgConnectorPath, ORG_LINE } from '../../../widgets/tree/connector/orgConnector';
 import { orthogonalPath } from '../../../widgets/tree/connector/orthogonal';
-import { orgNavigate, orgFocusAfterDelete } from '../../../widgets/tree/nav/org';
+import { orgNavigate, orgFocusAfterDelete } from '../../../widgets/tree/nav/orgNav';
 import { orgPresentation, ORG_CARD, ORG_TITLE } from '../../../widgets/tree/kinds/org/style';
 import type { ILayoutNode } from '../../../widgets/tree/layout/types';
 import type { INavNode } from '../../../widgets/tree/nav/types';

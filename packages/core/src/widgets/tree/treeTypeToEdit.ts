@@ -1,9 +1,9 @@
-import { isEditableTarget } from '../../../platform/keyboard/shortcuts';
-import type { IViewportService } from '../../../types';
+import { isEditableTarget } from '../../platform/keyboard/shortcuts';
+import type { IViewportService } from '../../types';
 
 /**
- * 选中态键入 → 进编辑（自 treeService 拆出，
- * docs/04-widgets-and-diagrams/tree-diagrams.md 语义逐字迁移）：window keydown/compositionstart 捕获阶段拦下，
+ * 选中态键入 → 进编辑（docs/04-widgets-and-diagrams/tree-diagrams.md）：
+ * window keydown/compositionstart 捕获阶段拦下，
  * IME 三重判定防首键竞态。
  */
 

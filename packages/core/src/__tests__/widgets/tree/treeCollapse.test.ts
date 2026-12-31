@@ -3,8 +3,8 @@ import * as Y from 'yjs';
 import { buildYTree, yTreeToSpec, buildNavTree } from '../../../widgets/tree/model/treeSpec';
 import { TreeNodeModel } from '../../../widgets/tree/model/treeNodeModel';
 import { DataProcessor } from '../../../base/dataProcessor';
-import { TreeOps } from '../../../widgets/tree/ops/treeOps';
-import { MindMapModel } from '../../../widgets/tree/model/treeMapModel';
+import { TreeMutationService } from '../../../widgets/tree/treeMutationService';
+import { MindMapModel } from '../../../widgets/tree/treeMapModel';
 import { makeTreeService } from '../../helpers/mindServiceFixture';
 import type { ITreeNodeSpec } from '../../../types/tree';
 
@@ -125,7 +125,7 @@ describe('折叠：服务行为（fixture 真服务，specs §4.5/§8.3）', () 
   });
 });
 
-describe('折叠：TreeOps 焦点迁移（specs §4.5「焦点移到被折叠节点」）', () => {
+describe('折叠：TreeMutationService 焦点迁移（specs §4.5「焦点移到被折叠节点」）', () => {
   it('折叠 nodeId 时焦点在其后代 → 焦点移到 nodeId', () => {
     const doc = new Y.Doc();
     const processor = new DataProcessor(doc);
@@ -141,7 +141,7 @@ describe('折叠：TreeOps 焦点迁移（specs §4.5「焦点移到被折叠节
     const nodeA = model.root.children[0]!;
     const a1a = nodeA.children[0]!.children[0]!;
     let focusWrite: string | null = a1a.id; // 焦点在 A 的孙层
-    const ops = new TreeOps(
+    const ops = new TreeMutationService(
       { getModelById: () => model, transact: (fn: () => void) => fn() } as never,
       { stopCapturing: () => {} } as never,
       { setSelected: () => {} } as never,

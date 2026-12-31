@@ -10,7 +10,7 @@ import {
   rootInsertSide,
   type INavNode,
   type ISpan,
-} from '../../../widgets/tree/nav/mind';
+} from '../../../widgets/tree/nav/mindNav';
 
 interface ISpec {
   id: string;

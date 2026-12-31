@@ -3,7 +3,7 @@ import type { JoinDir } from '../route/lineMath';
 
 /**
  * 键盘四向 Quick-Add 的方向映射与视口边缘跟随（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
- * 纯逻辑（无 PIXI / 无服务），与 `LineQuickAdd.quickAddInDirection` 共用。
+ * 纯逻辑（无 PIXI / 无服务），与 `LineQuickAddService.quickAddInDirection` 共用。
  */
 
 export type QuickAddDirection = 'up' | 'down' | 'left' | 'right';

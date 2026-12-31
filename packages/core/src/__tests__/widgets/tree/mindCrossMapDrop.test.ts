@@ -5,13 +5,9 @@ stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
-import { TreeService } from '../../../widgets/tree/service/treeService';
+import { TreeService } from '../../../widgets/tree/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';
-import {
-  MindMapModel,
-  buildYTree,
-  type IMindNodeSpec,
-} from '../../../widgets/tree/model/treeMapModel';
+import { MindMapModel, buildYTree, type IMindNodeSpec } from '../../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../../base/dataProcessor';
 
 const spec = (

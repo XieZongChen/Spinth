@@ -1,15 +1,15 @@
 import * as Y from 'yjs';
 import { z } from 'zod';
-import { BaseModel } from '../../../base/baseModel';
-import { WIDGET_REGISTRY, type IWidgetCapabilities, type IWidgetData } from '../../../types';
-import type { MindMapData, OrgChartData } from '../../../types';
-import type { IRect } from '../../../common/geometry';
-import type { DataProcessor } from '../../../base/dataProcessor';
-import { TreeNodeModel } from './treeNodeModel';
-import { buildYTree, type ITreeNodeSpec } from './treeSpec';
-import type { ITreeKind } from '../registry';
-import { mindKind } from '../kinds/mind';
-import { orgKind } from '../kinds/org';
+import { BaseModel } from '../../base/baseModel';
+import { WIDGET_REGISTRY, type IWidgetCapabilities, type IWidgetData } from '../../types';
+import type { MindMapData, OrgChartData } from '../../types';
+import type { IRect } from '../../common/geometry';
+import type { DataProcessor } from '../../base/dataProcessor';
+import { TreeNodeModel } from './model/treeNodeModel';
+import { buildYTree, type ITreeNodeSpec } from './model/treeSpec';
+import type { ITreeKind } from './treeRegistry';
+import { mindKind } from './kinds/mindKind';
+import { orgKind } from './kinds/orgKind';
 
 export {
   buildYTree,
@@ -18,9 +18,9 @@ export {
   findTreeNode,
   findMindNode,
   buildNavTree,
-} from './treeSpec';
-export { BRANCH_COLORS, branchColorAt, nextBranchColor } from '../kinds/mind/colors';
-export type { IMindNodeSpec, ITreeNodeSpec } from '../../../types/tree';
+} from './model/treeSpec';
+export { BRANCH_COLORS, branchColorAt, nextBranchColor } from './kinds/mind/colors';
+export type { IMindNodeSpec, ITreeNodeSpec } from '../../types/tree';
 
 /**
  * 树形图数据层基类（docs/04-widgets-and-diagrams/tree-diagrams.md，docs/04-widgets-and-diagrams/tree-diagrams.md）：树图是 widgets

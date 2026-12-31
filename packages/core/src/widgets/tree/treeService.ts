@@ -1,5 +1,5 @@
 import { type BehaviorSubject, type Subject } from 'rxjs';
-import { Disposable } from '../../../base/disposable';
+import { Disposable } from '../../base/disposable';
 import type {
   IDataEngineService,
   IEditRouterRegistrar,
@@ -8,26 +8,26 @@ import type {
   ISelectorService,
   IViewportService,
   IVmEngineService,
-} from '../../../types';
-import { TREE_KINDS } from '../registry';
-import type { TreeMapVm } from './../vm/treeMapVm';
-import type { TreeNodeModel } from './../model/treeNodeModel';
-import type { TreeMapModel, IMindNodeSpec } from './../model/treeMapModel';
-import { TreeNodeEditor } from './../edit/treeNodeEditor';
-import { TreeOps } from './../ops/treeOps';
-import { TreeDragController } from './../drag/treeDragController';
-import { TreeFocusController } from './../focus/treeFocusController';
-import { TreeToolController } from './../tool/treeToolController';
+} from '../../types';
+import { TREE_KINDS } from './treeRegistry';
+import type { TreeMapVm } from './treeMapVm';
+import type { TreeNodeModel } from './model/treeNodeModel';
+import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
+import { TreeNodeEditor } from './edit/treeNodeEditor';
+import { TreeMutationService } from './treeMutationService';
+import { TreeDragService } from './treeDragService';
+import { TreeFocusService } from './treeFocusService';
+import { TreeToolService } from './treeToolService';
 import { installTypeToEdit } from './treeTypeToEdit';
-import { collectTreeNodesDebug } from '../debug/treeNodesDebug';
-import type { ITreeNodesDebugRow } from '../debug/treeNodesDebug';
-import type { IRect } from '../../../common/geometry';
-import type { TreeOrientation } from '../../../types/tree';
+import { collectTreeNodesDebug } from './debug/treeNodesDebug';
+import type { ITreeNodesDebugRow } from './debug/treeNodesDebug';
+import type { IRect } from '../../common/geometry';
+import type { TreeOrientation } from '../../types/tree';
 
 /**
  * 脑图交互层（docs/04-widgets-and-diagrams/tree-diagrams.md）：mind 工具建图 + Tab/Enter/Delete 节点操作 +
  * 方向键焦点导航 + 节点拖拽重排 + 双击节点文本编辑。
- * TreeFocusController 焦点 ID 不存 Yjs（瞬态本地状态）。
+ * TreeFocusService 焦点 ID 不存 Yjs（瞬态本地状态）。
  */
 
 /** TreeService 构造核心依赖 */
@@ -47,7 +47,7 @@ export interface ITreeDeps {
 
 export class TreeService extends Disposable {
   /** 焦点节点 ID（app.ts awareness 读、测试直接读写——getter/setter 转发保契约，
-   *  状态归属 TreeFocusController，拆出；setter 纯赋值不广播，同原字段语义） */
+   *  状态归属 TreeFocusService；setter 纯赋值不广播） */
   get focusedNodeId(): string | null {
     return this.focusCtl.focusedNodeId;
   }
@@ -58,12 +58,12 @@ export class TreeService extends Disposable {
   get focusChanged$(): Subject<void> {
     return this.focusCtl.focusChanged$;
   }
-  /** mind 幽灵抑制（react ToolGhost 消费；工具域在 TreeToolController，拆出） */
+  /** mind 幽灵抑制（react ToolGhost 消费；工具域在 TreeToolService） */
   get ghostSuppressed$(): BehaviorSubject<boolean> {
     return this.toolCtl.ghostSuppressed$;
   }
-  /** dev 调试探针：焦点树的节点几何（实现拆至 debug/treeNodesDebug.ts，
-   *   保 400 行；docs/04-widgets-and-diagrams/tree-diagrams.md） */
+  /** dev 调试探针：焦点树的节点几何（实现在 debug/treeNodesDebug.ts，
+   *   docs/04-widgets-and-diagrams/tree-diagrams.md） */
   get nodesDebug(): ITreeNodesDebugRow[] {
     const f = this.getFocused();
     return f ? collectTreeNodesDebug(f.vm, f.mapModel.root) : [];
@@ -74,18 +74,18 @@ export class TreeService extends Disposable {
     return this.dragCtl.dropPreviewDebug;
   }
 
-  /** 节点文本编辑 descriptor 工厂（自本服务拆出、收编
+  /** 节点文本编辑 descriptor 工厂（收编
    *  统一会话——深度样式/树落库/键位/焦点回调在此声明，textarea 生命周期在
    *  PlainTextKernel，docs/03-render-and-interaction/text-and-editing.md） */
   private readonly editor: TreeNodeEditor;
-  /** 树写 + 节点操作协作者（自本服务拆出） */
-  private readonly treeOps: TreeOps;
-  /** 拖拽重排协作者（自本服务拆出，会话状态归属协作者） */
-  private readonly dragCtl: TreeDragController;
-  /** 焦点域协作者（自本服务拆出，焦点状态归属协作者） */
-  private readonly focusCtl: TreeFocusController;
-  /** mind 工具域协作者（自本服务拆出，建图与幽灵抑制归属协作者） */
-  private readonly toolCtl: TreeToolController;
+  /** 树写 + 节点操作服务 */
+  private readonly treeMutation: TreeMutationService;
+  /** 拖拽重排服务（会话状态归属本服务） */
+  private readonly dragCtl: TreeDragService;
+  /** 焦点域服务（焦点状态归属本服务） */
+  private readonly focusCtl: TreeFocusService;
+  /** mind 工具域服务（建图与幽灵抑制归属本服务） */
+  private readonly toolCtl: TreeToolService;
 
   private readonly viewport: IViewportService;
   private readonly engine: IDataEngineService;
@@ -136,15 +136,15 @@ export class TreeService extends Disposable {
         editing,
       },
     );
-    this.treeOps = new TreeOps(engine, history, selector, {
+    this.treeMutation = new TreeMutationService(engine, history, selector, {
       getFocused: () => this.getFocused(),
       setFocusedNode: (id) => this.writeFocus(id),
     });
-    this.addDisposable(this.treeOps);
-    this.dragCtl = new TreeDragController(
+    this.addDisposable(this.treeMutation);
+    this.dragCtl = new TreeDragService(
       { viewport, engine, vmEngine, selector },
       {
-        treeOps: this.treeOps,
+        treeMutation: this.treeMutation,
         host: {
           setFocusedNode: (id) => this.writeFocus(id),
           createTreeMap: (x, y, type, spec) => this.createTreeMap(x, y, type, spec),
@@ -152,12 +152,12 @@ export class TreeService extends Disposable {
       },
     );
     this.addDisposable(this.dragCtl);
-    this.focusCtl = new TreeFocusController(
+    this.focusCtl = new TreeFocusService(
       { viewport, engine, vmEngine, selector, history },
       { host: { isDragging: () => this.dragCtl.active } },
     );
     this.addDisposable(this.focusCtl);
-    this.toolCtl = new TreeToolController(
+    this.toolCtl = new TreeToolService(
       { viewport, engine, vmEngine, selector, history },
       { host: { setFocusedNode: (id) => this.writeFocus(id) } },
     );
@@ -184,8 +184,7 @@ export class TreeService extends Disposable {
     // 捕获阶段拦下按键，避免同一按键又被工具快捷键消费（既有设计靠编辑器吃键，
     // spinth 无「选中态 DOM 编辑器」，改在捕获阶段 stopPropagation）
     // （node/无 DOM 环境下 SDK 仍可构造：与 viewportService 的 navigator 守卫同款）
-    // 选中态键入 → 进编辑（实现拆至 service/treeTypeToEdit.ts，
-    // 保 400 行；语义逐字迁移：捕获拦键 + IME 首键三重判定）
+    // 选中态键入 → 进编辑（实现在 treeTypeToEdit.ts：捕获拦键 + IME 首键三重判定）
     if (typeof window !== 'undefined') {
       this.addDisposable(
         installTypeToEdit(this.viewport, {
@@ -199,12 +198,12 @@ export class TreeService extends Disposable {
       this.viewport.cursorMode$.subscribe((mode) => {
         if (mode !== 'mind') this.ghostSuppressed$.next(false);
       }),
-      // 选区变化 → 焦点重置（4.9 节点级选中；逻辑在 TreeFocusController.applySelection）
+      // 选区变化 → 焦点重置（4.9 节点级选中；逻辑在 TreeFocusService.applySelection）
       this.selector.selected$.subscribe((ids) => this.focusCtl.applySelection(ids)),
     );
   }
 
-  // ---- mind 工具：建图与幽灵抑制（docs/04-widgets-and-diagrams/tree-diagrams.md；工具域在 TreeToolController，拆出） ----
+  // ---- mind 工具：建图与幽灵抑制（docs/04-widgets-and-diagrams/tree-diagrams.md；工具域在 TreeToolService） ----
 
   /** 建图入口（dragCtl 拖出成图 host 回调 & E2E 用；聚焦新图根在协作者内） */
   /** 按 kind 建树图（org 工具/E2E 用；dragCtl 拖出成新图走源 kind） */
@@ -219,7 +218,7 @@ export class TreeService extends Disposable {
 
   // ---- 节点操作（Tab/Enter/Delete） ----
 
-  /** 获取当前焦点脑图 Vm + 节点 Model（焦点域在 TreeFocusController，拆出） */
+  /** 获取当前焦点脑图 Vm + 节点 Model（焦点域在 TreeFocusService） */
   private getFocused(): { vm: TreeMapVm; mapModel: TreeMapModel; node: TreeNodeModel } | null {
     return this.focusCtl.getFocused();
   }
@@ -240,34 +239,34 @@ export class TreeService extends Disposable {
   }
 
   /** 焦点节点快照（MindAddButtons 定位源） */
-  getFocusedState(): ReturnType<TreeFocusController['getFocusedState']> {
+  getFocusedState(): ReturnType<TreeFocusService['getFocusedState']> {
     return this.focusCtl.getFocusedState();
   }
 
-  /** Tab / AddButtons：建子节点并聚焦（树写域在 TreeOps，拆出）。
+  /** Tab / AddButtons：建子节点并聚焦（树写域在 TreeMutationService）。
    *  返回 false = 无脑图可建（键盘层不吞 Tab——原生焦点序列放行，
-   *  docs/05-ui-and-platform/typography-and-a11y.md 键盘陷阱修复）。谓词与 treeOps 同源
+   *  docs/05-ui-and-platform/typography-and-a11y.md 键盘陷阱修复）。谓词与 treeMutation 同源
    *  getFocused()（focusedNodeId 空时回退根——有图即建根子），不用
    *  getFocusedState()（其快照依赖几何，桩环境恒 null） */
   addChild(direction?: 'left' | 'right'): boolean {
     if (!this.focusCtl.getFocused()) return false;
-    this.treeOps.addChild(direction);
+    this.treeMutation.addChild(direction);
     return true;
   }
 
   /** Enter / AddButtons：建同级节点（根上退化建子）。返回 false 语义同 addChild */
   addSibling(): boolean {
     if (!this.focusCtl.getFocused()) return false;
-    this.treeOps.addSibling();
+    this.treeMutation.addSibling();
     return true;
   }
 
   /** Delete / AddButtons：删节点（删根 = 删整图） */
   deleteFocused(): void {
-    this.treeOps.deleteFocused();
+    this.treeMutation.deleteFocused();
   }
 
-  // ---- 折叠（docs/04-widgets-and-diagrams/tree-diagrams.md；数据写在 TreeOps，一次切换一步撤销） ----
+  // ---- 折叠（docs/04-widgets-and-diagrams/tree-diagrams.md；数据写在 TreeMutationService，一次切换一步撤销） ----
 
   /** 焦点节点设折叠态（ActionBar treeCollapsed 写入口）。编辑态先退出会话
    *  （commit 落库已输入文本）再写。返回 false = 无焦点/不可折叠（无子） */
@@ -275,7 +274,7 @@ export class TreeService extends Disposable {
     const f = this.getFocused();
     if (!f || f.node.children.length === 0) return false;
     this.exitNodeEdit(true);
-    this.treeOps.setCollapsed(f.mapModel.id, f.node.id, next);
+    this.treeMutation.setCollapsed(f.mapModel.id, f.node.id, next);
     this.emitFocus();
     return true;
   }
@@ -297,7 +296,7 @@ export class TreeService extends Disposable {
 
   /** 切换选中树图排列（ActionBar treeOrientation 写入口；一步撤销零节点写） */
   setOrientation(mapId: string, orientation: TreeOrientation): void {
-    this.treeOps.setOrientation(mapId, orientation);
+    this.treeMutation.setOrientation(mapId, orientation);
   }
 
   /** 焦点节点折叠/展开切换（快捷键 Cmd/Ctrl+. 入口） */
@@ -328,20 +327,20 @@ export class TreeService extends Disposable {
   /** 点击徽标 = 展开该节点（ITreeDragDelegate 契约；编辑中的文本先落库） */
   toggleCollapseAt(mapId: string, nodeId: string): void {
     this.exitNodeEdit(true);
-    this.treeOps.setCollapsed(mapId, nodeId, false);
+    this.treeMutation.setCollapsed(mapId, nodeId, false);
   }
 
   // ---- 方向键导航（docs/04-widgets-and-diagrams/tree-diagrams.md，规则来自 mindNav 纯函数） ----
 
   /**
-   * 智能方向导航（规则在 mindNav 纯函数 + TreeFocusController，拆出）：
+   * 智能方向导航（规则在 mindNav 纯函数 + TreeFocusService）：
    * 返回 true = 本次按键已由脑图消费（键盘层据此跳过 1px 微移）。
    */
   navigate(key: string): boolean {
     return this.focusCtl.navigate(key);
   }
 
-  // ---- 拖拽重排（docs/04-widgets-and-diagrams/tree-diagrams.md；会话状态与落库在 TreeDragController，拆出） ----
+  // ---- 拖拽重排（docs/04-widgets-and-diagrams/tree-diagrams.md；会话状态与落库在 TreeDragService） ----
 
   /** cursor 模式按下在脑图节点上（非根）：启动拖拽 */
   startDrag(mapId: string, nodeId: string, world: { x: number; y: number }): boolean {
@@ -393,7 +392,7 @@ export class TreeService extends Disposable {
     this.focusCtl.focusFromMarquee(rect, mapId);
   }
 
-  // ---- 节点文本编辑（docs/04-widgets-and-diagrams/tree-diagrams.md）——textarea 生命周期在 mindNodeEditor.ts，
+  // ---- 节点文本编辑（docs/04-widgets-and-diagrams/tree-diagrams.md）——textarea 生命周期在 edit/treeNodeEditor.ts，
   //      本服务只保留激活入口与焦点归属（host 回调见构造器） ----
 
   /**
@@ -418,7 +417,7 @@ export class TreeService extends Disposable {
     this.editor.exitNodeEdit(commit);
   }
 
-  /** 焦点变化统一出口：广播 + 视窗跟随（逻辑在 TreeFocusController，拆出） */
+  /** 焦点变化统一出口：广播 + 视窗跟随（逻辑在 TreeFocusService） */
   private emitFocus(): void {
     this.focusCtl.emitFocus();
   }

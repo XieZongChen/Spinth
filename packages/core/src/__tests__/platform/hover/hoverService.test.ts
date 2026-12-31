@@ -15,7 +15,7 @@ import { FRAME_CORNER_RADIUS } from '../../../widgets/frame/frameGeometry';
 import { SymbolVm } from '../../../widgets/symbol/symbolVm';
 import { LineVm } from '../../../widgets/line/lineVm';
 import { PenVm } from '../../../widgets/pen/penVm';
-import { MindMapVm } from '../../../widgets/tree/vm/treeMapVm';
+import { MindMapVm } from '../../../widgets/tree/treeMapVm';
 
 /**
  * 悬停轮廓编排（docs/03-render-and-interaction/selection-and-transform.md）：

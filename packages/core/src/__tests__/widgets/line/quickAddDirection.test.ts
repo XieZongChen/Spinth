@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IRect } from '../../../common/geometry';
 import {
-  LineQuickAdd,
+  LineQuickAddService,
   QUICK_ADD_DIRECTION_JOIN,
   revealPanDelta,
-} from '../../../widgets/line/draw/lineQuickAdd';
+} from '../../../widgets/line/draw/lineQuickAddService';
 
 /** 键盘四向连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
  *  与点击连接点同一管线（草稿线 + plan + 单撤销），外加视口边缘跟随。 */
@@ -110,7 +110,7 @@ function makeBench(
     queueMove: vi.fn(),
     settle: vi.fn(),
   };
-  const qa = new LineQuickAdd(
+  const qa = new LineQuickAddService(
     {
       viewport: viewport as never,
       engine: engine as never,

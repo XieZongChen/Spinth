@@ -3,7 +3,7 @@ import { stubPixiCanvasDocument } from '../../helpers/pixiNodeEnv';
 stubPixiCanvasDocument();
 import { describe, expect, it, vi } from 'vitest';
 import { makeTreeService, spec } from '../../helpers/mindServiceFixture';
-import { createTypeToEditHandlers } from '../../../widgets/tree/service/treeTypeToEdit';
+import { createTypeToEditHandlers } from '../../../widgets/tree/treeTypeToEdit';
 
 /**
  * IME 首键竞态：合成首键不得当普通字符全量替换。

@@ -14,9 +14,9 @@ export type ImageFailureKind = 'decode' | 'missing';
 /** 宿主回调（ImageVm 实现）：加载中旧 sprite 保持可见——防切图闪烁 */
 export interface IImageLoadHost {
   onLoading(src: string): void;
-  /** 先换 sprite，控制器随后释放旧租约 */
+  /** 先换 sprite，加载器随后释放旧租约 */
   onLoaded(src: string, texture: Texture): void;
-  /** 先销毁 sprite（新 src + 旧图并存是错误状态），控制器随后释放旧租约 */
+  /** 先销毁 sprite（新 src + 旧图并存是错误状态），加载器随后释放旧租约 */
   onFailed(src: string, kind: ImageFailureKind): void;
   onEmpty(): void;
 }
@@ -40,16 +40,16 @@ function brief(src: string): string {
 }
 
 /**
- * 图片加载会话控制器（L1 竞态修复核心）：一次 src 变化 = 一个 token 化
+ * 图片加载器（L1 竞态修复核心）：一次 src 变化 = 一个 token 化
  * 会话；**每个成功会话恰好持有一个纹理租约**，迟到会话只释放自己拿到的
- * lease、绝不触碰当前租约。旧实现的单一 heldAssetId 槽位会被迟到解码
- * 误释放新会话的持有（objectURL 计数错位甚至被 revoke）——本类用
- * 「token 校验 + 局部租约」根治该类竞态。
+ * lease、绝不触碰当前租约。单一 heldAssetId 槽位会被迟到解码误释放新会话
+ * 的持有（objectURL 计数错位甚至被 revoke）——本类用「token 校验 + 局部租约」
+ * 规避该类竞态。
  *
  * 不变量：releaseCurrent() 是唯一释放当前租约的地方（commit/fail/empty/
  * dispose 四处调用）；迟到完成只 release 自己的 r.lease，永不调它。
  */
-export class ImageLoadController {
+export class ImageLoader {
   private src = '';
   private state: ImageLoadState = 'idle';
   private token = 0;

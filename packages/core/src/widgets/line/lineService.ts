@@ -22,11 +22,15 @@ import type { IHostGeom, IRect } from '../../common/geometry';
 import type { Point } from 'pixi.js';
 import type { LineHoverOverlay } from './hover/lineHoverOverlay';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
-import type { LineQuickAdd, ILineAnchorData, QuickAddDirection } from './draw/lineQuickAdd';
+import type {
+  LineQuickAddService,
+  ILineAnchorData,
+  QuickAddDirection,
+} from './draw/lineQuickAddService';
 import { createLineCollaborators } from './lineCollaborators';
 import type { LineAnchorFollowService } from './anchor/lineAnchorFollowService';
-import type { LineEndpointDrag } from './handles/lineEndpointDrag';
-import type { LineSegTextSlide } from './text/lineSegTextSlide';
+import type { LineEndpointDragService } from './handles/lineEndpointDragService';
+import type { LineTextSlideService } from './text/lineTextSlideService';
 import { LineTextEditor } from './text/lineTextEditor';
 import { LineEndLabelEditor } from './text/lineEndLabelEditor';
 import type { LineEnd } from './text/lineEndLabel';
@@ -130,14 +134,14 @@ export class LineService extends Disposable {
   /** 拉线状态机协作者（§4.2：line 工具 + quick-add 共用；initialize 内创建） */
   private drawSession!: LineDrawSession;
   /** quick-add 协作者 */
-  private quickAdd: LineQuickAdd | null = null;
+  private quickAdd: LineQuickAddService | null = null;
   /** 锚定跟随服务（组合根共享注入或独立环境自建） */
   private anchorFollow: LineAnchorFollowService | null = null;
   private readonly externalAnchorFollow: LineAnchorFollowService | null;
   /** 端点拖拽协作者 */
-  private endpointDragCtl: LineEndpointDrag | null = null;
+  private endpointDragCtl: LineEndpointDragService | null = null;
   /** 文字/段滑移协作者 */
-  private segTextSlide: LineSegTextSlide | null = null;
+  private segTextSlide: LineTextSlideService | null = null;
   private readonly interaction: Pick<
     IInteractionStateReader,
     'isEditing' | 'isTransformBusy'

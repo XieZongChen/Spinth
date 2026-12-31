@@ -10,11 +10,11 @@ import type {
   ITreeLayout,
   ITreeNav,
   ITreeNavCtx,
-} from '../registry';
-import { layoutOrgTree } from '../layout/org';
-import { ORG_LINE, orgConnectorPath } from '../connector/org';
-import { orgNavigate, orgFocusAfterDelete } from '../nav/org';
-import { buildOrgDropAreas, orgHitTreeDropAreas } from '../drop/org';
+} from '../treeRegistry';
+import { layoutOrgTree } from '../layout/orgLayout';
+import { ORG_LINE, orgConnectorPath } from '../connector/orgConnector';
+import { orgNavigate, orgFocusAfterDelete } from '../nav/orgNav';
+import { buildOrgDropAreas, orgHitTreeDropAreas } from '../drop/orgDrop';
 import { ORG_ROOT_TEXT, orgPresentation } from './org/style';
 
 const orgLayout: ITreeLayout = {

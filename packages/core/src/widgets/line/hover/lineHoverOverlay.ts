@@ -26,7 +26,7 @@ import type { LineVm } from '../lineVm';
  * 承载 refreshHandles / followQuickDots / onCursorHover / 显隐复位原语。
  * 会话状态（drawingId/editingId/endpointDrag/segSlide…）归属宿主——经
  * ILineOverlayHost 的窄语义查询读取；quick-add 决策经 host 回调转发
- * （刀 3 后指向 LineQuickAdd 协作者，本类不感知）。
+ * （指向 LineQuickAddService，本类不感知）。
  * 悬停命中与外移点几何单源在 lineHoverMath（纯函数）。
  */
 
@@ -40,7 +40,7 @@ export interface ILineOverlayHost {
   isDrawing(): boolean;
   /** 宿主被锁定（quick-add/连接点禁用） */
   isLocked?(id: string): boolean;
-  /** quick-add 决策（hover 预览与点击共用——宿主转发 LineQuickAdd） */
+  /** quick-add 决策（hover 预览与点击共用——宿主转发 LineQuickAddService） */
   quickAddPlanFor(
     srcId: string,
     sb: IRect,

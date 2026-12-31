@@ -3,7 +3,7 @@ import { stubPixiCanvasDocument } from '../../helpers/pixiNodeEnv';
 stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
-import { LineSegTextSlide } from '../../../widgets/line/text/lineSegTextSlide';
+import { LineTextSlideService } from '../../../widgets/line/text/lineTextSlideService';
 import { effectivePath } from '../../../widgets/line/route/lineMath';
 import type { LineVm } from '../../../widgets/line/lineVm';
 
@@ -46,7 +46,7 @@ function makeSlide() {
     worldToClient: (x: number, y: number) => ({ x, y }),
     vpScale$: new BehaviorSubject(1),
   };
-  const slide = new LineSegTextSlide(
+  const slide = new LineTextSlideService(
     viewport as never,
     { getModelById: () => ({ update: (p: unknown) => updates.push(p) }) } as never,
     { getVmById: () => vm } as never,

@@ -1,5 +1,5 @@
 import type { IDataEngineService, IVmEngineService } from '../../../types';
-import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAddService';
 
 /**
  * 同边自环嵌套分档（docs/04-widgets-and-diagrams/flowchart.md）。

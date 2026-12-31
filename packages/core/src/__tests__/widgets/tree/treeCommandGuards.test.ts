@@ -80,8 +80,8 @@ describe('树命令只读与 kind 守卫', () => {
 
 import * as Y from 'yjs';
 import { DataProcessor } from '../../../base/dataProcessor';
-import { OrgChartModel, buildYTree } from '../../../widgets/tree/model/treeMapModel';
-import { TreeService } from '../../../widgets/tree/service/treeService';
+import { OrgChartModel, buildYTree } from '../../../widgets/tree/treeMapModel';
+import { TreeService } from '../../../widgets/tree/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';
 
 describe('applySelection 对 ORG_CHART 的焦点归属', () => {

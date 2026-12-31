@@ -1,5 +1,5 @@
 import type { IHostGeom } from '../../../common/geometry';
-import type { ILineAnchorData } from '../draw/lineQuickAdd';
+import type { ILineAnchorData } from '../draw/lineQuickAddService';
 import type { JoinDir } from '../route/lineMathTypes';
 
 /**

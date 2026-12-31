@@ -40,7 +40,7 @@ import type { LineAnchorFollowService } from '../../widgets/line/anchor/lineAnch
 import type { PenService } from '../../widgets/pen/penService';
 import type { EraserService } from '../../tools/eraser/eraserService';
 import type { StickyService } from '../../widgets/sticky/stickyService';
-import type { TreeService } from '../../widgets/tree/service/treeService';
+import type { TreeService } from '../../widgets/tree/treeService';
 import type { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
 import type { ClipboardService } from '../../platform/clipboard/clipboardService';
 import type { DuplicateService } from '../../platform/clipboard/duplicateService';

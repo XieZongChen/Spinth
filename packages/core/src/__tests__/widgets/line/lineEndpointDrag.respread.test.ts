@@ -3,14 +3,14 @@ import { stubPixiCanvasDocument } from '../../helpers/pixiNodeEnv';
 stubPixiCanvasDocument();
 import { describe, expect, it } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
-import { LineEndpointDrag } from '../../../widgets/line/handles/lineEndpointDrag';
+import { LineEndpointDragService } from '../../../widgets/line/handles/lineEndpointDragService';
 import type { LineVm } from '../../../widgets/line/lineVm';
 
 /**
  * 端点重锚定落定重排（docs/04-widgets-and-diagrams/flowchart.md）：把普通线
  * 拖成同边自环会改变既有自环的嵌套档——onUp 必须经 host.onSettled 触发
  * reattachAll（与拉线 settle 同款），否则其他自环停在旧几何与被拖线重叠。
- * 这里直接验证 LineEndpointDrag 的 onUp 调用 host.onSettled + 写库顺序。
+ * 这里直接验证 LineEndpointDragService 的 onUp 调用 host.onSettled + 写库顺序。
  */
 
 function makeDrag(opts: { extraSelfLoop?: boolean } = {}) {
@@ -84,7 +84,7 @@ function makeDrag(opts: { extraSelfLoop?: boolean } = {}) {
         ]
       : []),
   ]);
-  const drag = new LineEndpointDrag(
+  const drag = new LineEndpointDragService(
     {
       viewport: {
         clientToWorld: (x: number, y: number) => ({ x, y }),

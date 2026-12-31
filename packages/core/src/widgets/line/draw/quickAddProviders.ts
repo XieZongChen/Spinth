@@ -9,7 +9,7 @@ import {
 /**
  * 多态 Quick-Add 策略（docs/03-render-and-interaction/connectors-and-routing.md §6.2）：
  * 按源控件数据决定「目标控件 payload + 目标尺寸 + 连线样式」的纯函数单源。
- * 尺寸同步喂给 `LineQuickAdd.plan()`——hover 幽灵矩形与点击落库尺寸 100% 同源。
+ * 尺寸同步喂给 `LineQuickAddService.plan()`——hover 幽灵矩形与点击落库尺寸 100% 同源。
  * 无显式样式的普通 SHAPE 保持既有默认 `#e8f0fb`（旧用例零迁移）。
  */
 
