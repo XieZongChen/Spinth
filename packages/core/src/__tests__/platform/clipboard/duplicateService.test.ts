@@ -91,4 +91,56 @@ describe('DuplicateService 编排', () => {
     h.svc.reset();
     expect(h.svc.step).toEqual({ dx: 24, dy: 24 });
   });
+
+  it('自订阅 dragCommitted$ / resizeCommitted$ / rotateCommitted$ 并在 dispose 后退订', () => {
+    const selected$ = new BehaviorSubject<string[]>(['s1']);
+    const dragCommitted$ = new Subject<{ ids: string[]; dx: number; dy: number }>();
+    const session$ = new Subject<void>();
+    const resizeCommitted$ = new Subject<void>();
+    const rotateCommitted$ = new Subject<void>();
+    const cloneByOffset = vi.fn(() => {
+      selected$.next(['c1']);
+      return ['c1'];
+    });
+    const svc = new DuplicateService(
+      { cloneByOffset },
+      { selected$, dragCommitted$ },
+      { session$ },
+      { resizeCommitted$, rotateCommitted$ },
+    );
+    svc.initialize();
+
+    // dragCommitted$ 记忆副本间距
+    svc.duplicateSelected();
+    dragCommitted$.next({ ids: ['c1'], dx: 60, dy: 10 });
+    expect(svc.step).toEqual({ dx: 84, dy: 34 });
+
+    // 非副本零位移拖拽同样重置步进记忆
+    dragCommitted$.next({ ids: ['other'], dx: 0, dy: 0 });
+    expect(svc.step).toEqual({ dx: 24, dy: 24 });
+
+    // resizeCommitted$ 重置
+    svc.duplicateSelected();
+    dragCommitted$.next({ ids: ['c1'], dx: 30, dy: 0 });
+    expect(svc.step).toEqual({ dx: 54, dy: 24 });
+    resizeCommitted$.next();
+    expect(svc.step).toEqual({ dx: 24, dy: 24 });
+
+    // rotateCommitted$ 重置
+    svc.duplicateSelected();
+    dragCommitted$.next({ ids: ['c1'], dx: 40, dy: 0 });
+    expect(svc.step).toEqual({ dx: 64, dy: 24 });
+    rotateCommitted$.next();
+    expect(svc.step).toEqual({ dx: 24, dy: 24 });
+
+    // dispose 后不再响应任何流
+    svc.duplicateSelected();
+    dragCommitted$.next({ ids: ['c1'], dx: 50, dy: 0 });
+    expect(svc.step).toEqual({ dx: 74, dy: 24 });
+    svc.dispose();
+    dragCommitted$.next({ ids: ['other'], dx: 0, dy: 0 });
+    resizeCommitted$.next();
+    rotateCommitted$.next();
+    expect(svc.step).toEqual({ dx: 74, dy: 24 });
+  });
 });

@@ -73,14 +73,14 @@ export function wireGestureMoveStreams({
   };
 }
 
-/** 工具默认参数流绑定助手（供交互与工具装配阶段复用） */
-export function bindToolOption(
+/** 工具默认参数流批量绑定助手（供交互与工具装配阶段复用） */
+export function bindToolOptions(
   sdk: BoardSDK,
-  stream: Observable<string | number>,
-  tool: string,
-  key: string,
+  list: ReadonlyArray<readonly [Observable<string | number>, string, string]>,
 ): void {
-  sdk.scope.add(stream.subscribe((v) => sdk.syncToolOption(tool, key, String(v))));
+  for (const [stream, tool, key] of list) {
+    sdk.scope.add(stream.subscribe((v) => sdk.syncToolOption(tool, key, String(v))));
+  }
 }
 
 /**
@@ -111,8 +111,10 @@ export function assembleInteraction(
   culling.initialize();
   // 已删件出册：culled 集合死 id 清理；删除也是文档集合变化，统一驱动 widgetsChanged$
   sdk.scope.add(
-    engine.onModelRemoved$.subscribe((ids) => culling.forget(ids)),
-    engine.onModelRemoved$.subscribe(() => sdk.widgetsChanged$.next()),
+    engine.onModelRemoved$.subscribe((ids) => {
+      culling.forget(ids);
+      sdk.widgetsChanged$.next();
+    }),
   );
 
   const history = ownService(sdk, 'history', new HistoryService(engine));
@@ -252,7 +254,6 @@ export function assembleInteraction(
       interaction: interactionState,
     }),
   );
-  frame.initialize();
 
   // 分栏控件（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏 plain 会话，editingService 之后构造
   const compartment = ownService(
@@ -266,8 +267,6 @@ export function assembleInteraction(
     'textService',
     new TextService(viewport, engine, vmEngine, selector, history, editingService, editRouter),
   );
-  textService.initialize();
-  bindToolOption(sdk, textService.defaultFontSize$, 'text', 'fontSize');
 
   const enterTextEdit = (id: string): void => textService.enterEdit(id);
 
@@ -276,8 +275,6 @@ export function assembleInteraction(
     'shapeService',
     new ShapeService(viewport, engine, history, selector, editRouter, enterTextEdit),
   );
-  shapeService.initialize();
-  bindToolOption(sdk, shapeService.defaultShapeType$, 'shape', 'type');
 
   // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateTrait
   const symbolService = ownService(
@@ -285,8 +282,7 @@ export function assembleInteraction(
     'symbolService',
     new SymbolService(viewport, engine, history, selector, editRouter, enterTextEdit),
   );
-  symbolService.initialize();
-  bindToolOption(sdk, symbolService.defaultSymbol$, 'symbol', 'kind');
+  for (const s of [frame, textService, shapeService, symbolService]) s.initialize();
 
   const lineService = ownService(
     sdk,
@@ -307,8 +303,13 @@ export function assembleInteraction(
   }
   for (const t of [shapeService, symbolService, frame]) t.bindGridSnap(gridSnapOn);
 
-  bindToolOption(sdk, lineService.defaultLineType$, 'line', 'type');
-  bindToolOption(sdk, lineService.defaultStrokeWidth$, 'line', 'width');
+  bindToolOptions(sdk, [
+    [textService.defaultFontSize$, 'text', 'fontSize'],
+    [shapeService.defaultShapeType$, 'shape', 'type'],
+    [symbolService.defaultSymbol$, 'symbol', 'kind'],
+    [lineService.defaultLineType$, 'line', 'type'],
+    [lineService.defaultStrokeWidth$, 'line', 'width'],
+  ]);
 
   // 缩放 / 编辑态变化同步刷新泳道浮层可见性
   const refreshLane = (): void => frame.refreshLaneOverlay();
@@ -317,11 +318,9 @@ export function assembleInteraction(
     editingService.session$.subscribe(refreshLane),
   );
 
-  // 拖拽松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）
+  // 拖拽 / 缩放 / 旋转松手的锚定线急切重路由与预览跟随（docs/03-render-and-interaction/selection-and-transform.md）
   sdk.scope.add(
     selector.dragCommitted$.subscribe(({ ids, dx, dy }) => {
-      // 智能等距记忆必须在零位移早退之前判定（拖回原位的非副本拖拽也要重置）
-      sdk.duplicate?.onDragCommitted(ids, dx, dy);
       if (dx === 0 && dy === 0) return;
       for (const id of ids) {
         const vm = vmEngine.getVmById(id);
@@ -336,12 +335,7 @@ export function assembleInteraction(
         }
       }
     }),
-  );
-
-  // 缩放松手的锚定线急切重路由（docs/03-render-and-interaction/selection-and-transform.md）
-  sdk.scope.add(
     rectEditor.resizeCommitted$.subscribe(({ id, next, start }) => {
-      sdk.duplicate?.reset();
       const vm = vmEngine.getVmById(id);
       const rotation = vm?.getRotation() ?? 0;
       // 加长保高度（docs/04-widgets-and-diagrams/sequence-diagram.md）：轴宿主缩放后先重写锚定端端口，再重路由
@@ -358,10 +352,6 @@ export function assembleInteraction(
         if (hostVm) lineService.reattach(host, hostVm.getHostGeom());
       }
     }),
-  );
-
-  // 旋转手势（docs/03-render-and-interaction/selection-and-transform.md）：拖拽中锚定线实时跟随；松手急切重路由
-  sdk.scope.add(
     wireGestureMoveStreams({
       outputs: sdk.outputs,
       selector,
@@ -369,7 +359,6 @@ export function assembleInteraction(
       lineService,
     }),
     rectEditor.rotateCommitted$.subscribe(({ id, theta }) => {
-      sdk.duplicate?.reset();
       const vm = vmEngine.getVmById(id);
       if (!vm) return;
       // θ 用手势参数而非 vm.getRotation()——state 投影是微任务合批，transact 内同步读是旧值

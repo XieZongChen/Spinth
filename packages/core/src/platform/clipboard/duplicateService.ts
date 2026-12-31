@@ -1,5 +1,6 @@
+import type { Observable } from 'rxjs';
 import { Disposable } from '../../base/disposable';
-import type { IEditingService, ISelectorService } from '../../types';
+import type { IDragCommit, IEditingService, ISelectorService } from '../../types';
 import {
   createDuplicateState,
   noteSelection,
@@ -16,31 +17,49 @@ export interface IClipboardClonePort {
   cloneByOffset(ids: string[], dx: number, dy: number): string[];
 }
 
+/** 复写编排所需的变换提交端口（RectEditorService 的窄投影；单测可省略） */
+export interface IDuplicateTransformPort {
+  readonly resizeCommitted$?: Observable<unknown>;
+  readonly rotateCommitted$?: Observable<unknown>;
+}
+
 /**
  * 复写编排（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：
  * 持有智能等距状态；写库交给 ClipboardService 的单一克隆内核。
- * 重置挂点由命令层显式调用（撤销/删除/样式/几何等），拖拽由 onDragCommitted
- * 判定，编辑会话由 session$ 收口——不订阅 widgetsChanged$（克隆自身会触发）。
+ * 拖拽 / 缩放 / 旋转提交与编辑会话由本服务自订阅收口，命令层显式重置其余非连拍写操作
+ * ——不订阅 widgetsChanged$（克隆自身会触发）。
  */
 export class DuplicateService extends Disposable {
   private state: IDuplicateState = createDuplicateState();
 
   constructor(
     private readonly clipboard: IClipboardClonePort,
-    private readonly selector: Pick<ISelectorService, 'selected$'>,
+    private readonly selector: Pick<ISelectorService, 'selected$'> & {
+      readonly dragCommitted$?: Observable<IDragCommit>;
+    },
     private readonly editingService?: Pick<IEditingService, 'session$'>,
+    private readonly rectEditor?: IDuplicateTransformPort,
   ) {
     super();
   }
 
   initialize(): void {
+    const reset = (): void => this.reset();
+    const sel = this.selector;
+    const ed = this.rectEditor;
     this.addDisposable(
-      this.selector.selected$.subscribe((ids) => {
+      sel.selected$.subscribe((ids) => {
         this.state = noteSelection(this.state, ids);
       }),
     );
-    if (this.editingService) {
-      this.addDisposable(this.editingService.session$.subscribe(() => this.reset()));
+    // 不过滤 (0, 0) 零位移：非副本拖回原位同样需要重置步进记忆
+    if (sel.dragCommitted$) {
+      this.addDisposable(
+        sel.dragCommitted$.subscribe(({ ids, dx, dy }) => this.onDragCommitted(ids, dx, dy)),
+      );
+    }
+    for (const s of [this.editingService?.session$, ed?.resizeCommitted$, ed?.rotateCommitted$]) {
+      if (s) this.addDisposable(s.subscribe(reset));
     }
   }
 
@@ -61,7 +80,7 @@ export class DuplicateService extends Disposable {
     return newIds;
   }
 
-  /** 元素拖拽落库（组合根在 onDragCommitted 内调用）：拖动副本集 → 记忆间距 */
+  /** 元素拖拽落库：拖动副本集 → 记忆间距；非副本（含零位移）→ 重置 */
   onDragCommitted(ids: string[], dx: number, dy: number): void {
     this.state = recordDragAfterClone(this.state, ids, this.selector.selected$.value, dx, dy);
   }

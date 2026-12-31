@@ -20,7 +20,7 @@ import { countDanglingLines } from '../../widgets/line/linePrune';
 import type { IBoardConfig } from '../api/boardConfig';
 import type { BoardSDK } from '../boardSdk';
 import { ownService, type ICoreServices } from './boardAssemblyCore';
-import { bindToolOption, type IInteractionServices } from './boardAssemblyInteraction';
+import { bindToolOptions, type IInteractionServices } from './boardAssemblyInteraction';
 
 /**
  * 装配阶段 10：工具与外围服务（docs/01-architecture/conventions.md 顺序契约步骤 10）。
@@ -55,18 +55,11 @@ export function assembleTools(
   sdk.styleBrush = styleBrush;
 
   const penService = ownService(sdk, 'penService', new PenService(viewport, engine, history));
-  bindToolOption(sdk, penService.defaultColor$, 'pen', 'color');
-  bindToolOption(sdk, penService.defaultStrokeWidth$, 'pen', 'width');
-  penService.initialize();
-
   const eraserService = ownService(
     sdk,
     'eraserService',
     new EraserService(viewport, engine, vmEngine, history),
   );
-  eraserService.initialize();
-  bindToolOption(sdk, eraserService.radiusPx$, 'eraser', 'size');
-
   const stickyService = ownService(
     sdk,
     'stickyService',
@@ -79,16 +72,13 @@ export function assembleTools(
       editRouter,
     ),
   );
-  stickyService.initialize();
-  bindToolOption(sdk, stickyService.defaultColor$, 'sticky', 'color');
-
   // 资产层：贴图入库、文档只存 spinth-asset:<hash>；AssetStoreService 已在阶段 1 前置创建
   const imageService = ownService(
     sdk,
     'imageService',
     new ImageService(viewport, engine, history, selector, assetStore, vmEngine),
   );
-  imageService.initialize();
+  for (const s of [penService, eraserService, stickyService, imageService]) s.initialize();
 
   const contextMenu = ownService(
     sdk,
@@ -129,24 +119,35 @@ export function assembleTools(
   const isEditInputPending = (): boolean => interactionState.isEditInputPending();
 
   const cmd = sdk.commands;
+  const forwardKeys = [
+    'zoomIn',
+    'zoomOut',
+    'zoomToFit',
+    'undo',
+    'redo',
+    'removeSelected',
+    'selectAll',
+    'bringForward',
+    'sendBackward',
+    'bringToFront',
+    'sendToBack',
+    'groupSelection',
+    'ungroupSelection',
+  ] as const;
+  const forwarded = Object.fromEntries(forwardKeys.map((k) => [k, () => cmd[k]()])) as Record<
+    (typeof forwardKeys)[number],
+    () => void
+  >;
   const keyboard = ownService(
     sdk,
     'keyboard',
     new KeyboardService(
       viewport,
       {
+        ...forwarded,
         setCursorMode: (mode) => cmd.setCursorMode(mode),
-        zoomIn: () => cmd.zoomIn(),
-        zoomOut: () => cmd.zoomOut(),
         zoomTo100: () => cmd.setPageScale(1, undefined, true),
-        zoomToFit: () => cmd.zoomToFit(),
-        undo: () => cmd.undo(),
-        redo: () => cmd.redo(),
-        removeSelected: () => cmd.removeSelected(),
-        selectAll: () => cmd.selectAll(),
-        duplicateSelected: () => {
-          cmd.duplicateSelected();
-        },
+        duplicateSelected: () => void cmd.duplicateSelected(),
         toggleLock: () => sdk.toggleLockSelected(),
         copyStyle: () => sdk.copyStyleFromSelected(),
         pasteStyle: () => sdk.pasteStyleToSelected(),
@@ -159,12 +160,6 @@ export function assembleTools(
           selector.setSelected([]);
           cmd.setCursorMode('cursor');
         },
-        bringForward: () => cmd.bringForward(),
-        sendBackward: () => cmd.sendBackward(),
-        bringToFront: () => cmd.bringToFront(),
-        sendToBack: () => cmd.sendToBack(),
-        groupSelection: () => cmd.groupSelection(),
-        ungroupSelection: () => cmd.ungroupSelection(),
         nudge: (dx, dy, shift) => cmd.nudgeSelected(dx, dy, shift),
         eraserSize: (delta) => eraserService.adjustRadius(delta),
         mindAddChild: () => sdk.treeService?.addChild() ?? false,
@@ -208,24 +203,14 @@ export function assembleTools(
     ),
   );
   clipboard.initialize();
-  sdk.scope.add(
-    clipboard.pasteImage$.subscribe((blob) => void imageService.pasteImage(blob)),
-    clipboard.pastePlainText$.subscribe((text) => textService.pasteText(text)),
-  );
 
   // Cmd+D 智能等距复写（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
   const duplicate = ownService(
     sdk,
     'duplicate',
-    new DuplicateService(clipboard, selector, editingService),
+    new DuplicateService(clipboard, selector, editingService, rectEditor),
   );
   duplicate.initialize();
-  sdk.scope.add(
-    selector.cloneDragCommitted$.subscribe(({ ids, dx, dy }) => {
-      const newIds = clipboard.cloneByOffset(ids, dx, dy);
-      if (newIds.length > 0) duplicate.recordExternalClone(newIds, dx, dy);
-    }),
-  );
 
   const treeService = ownService(
     sdk,
@@ -235,8 +220,6 @@ export function assembleTools(
   treeService.initialize();
   // 树控件族子元素交互委托注册（docs/04-widgets-and-diagrams/tree-diagrams.md）
   sdk.scope.own(selector.registerFamilyDelegate('tree', treeService));
-  // 脑图焦点变化不改 selected$——选区框经此驱动重画到焦点节点
-  sdk.scope.add(treeService.focusChanged$.subscribe(() => selector.refreshSelectionFrame()));
 
   // 时序图工具（docs/04-widgets-and-diagrams/sequence-diagram.md）：'sequence' 模式由 SequenceService 唯一注册
   const lifeline = ownService(
@@ -259,6 +242,14 @@ export function assembleTools(
   sequence.initialize();
   const refreshLifeline = (): void => sequence.refreshLifelineOverlay();
   sdk.scope.add(
+    clipboard.pasteImage$.subscribe((blob) => void imageService.pasteImage(blob)),
+    clipboard.pastePlainText$.subscribe((text) => textService.pasteText(text)),
+    selector.cloneDragCommitted$.subscribe(({ ids, dx, dy }) => {
+      const newIds = clipboard.cloneByOffset(ids, dx, dy);
+      if (newIds.length > 0) duplicate.recordExternalClone(newIds, dx, dy);
+    }),
+    // 脑图焦点变化不改 selected$——选区框经此驱动重画到焦点节点
+    treeService.focusChanged$.subscribe(() => selector.refreshSelectionFrame()),
     sequence.hint$.subscribe(emitToolHint),
     rectEditor.resizeMove$.subscribe(refreshLifeline),
     editingService.session$.subscribe(refreshLifeline),
@@ -270,7 +261,6 @@ export function assembleTools(
     axisOf: (id) => sequence.axisOf(id),
     barsOf: (id) => sequence.barsOf(id),
   });
-  bindToolOption(sdk, sequence.kind$, 'sequence', 'kind');
 
   // UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md）：在 sequence 之后构造
   const uml = ownService(
@@ -279,7 +269,6 @@ export function assembleTools(
     new UmlService(viewport, engine, history, selector, compartment, frame, lineService),
   );
   uml.initialize();
-  bindToolOption(sdk, uml.kind$, 'uml', 'kind');
 
   // BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：在 UML 之后构造
   const bpmn = ownService(
@@ -299,8 +288,16 @@ export function assembleTools(
   );
   bpmn.initialize();
   for (const t of [stickyService, lifeline, uml, bpmn]) t.bindGridSnap(gridSnapOn);
-  bindToolOption(sdk, bpmn.kind$, 'bpmn', 'kind');
-  bindToolOption(sdk, bpmn.validation$, 'bpmn', 'validation');
+  bindToolOptions(sdk, [
+    [penService.defaultColor$, 'pen', 'color'],
+    [penService.defaultStrokeWidth$, 'pen', 'width'],
+    [eraserService.radiusPx$, 'eraser', 'size'],
+    [stickyService.defaultColor$, 'sticky', 'color'],
+    [sequence.kind$, 'sequence', 'kind'],
+    [uml.kind$, 'uml', 'kind'],
+    [bpmn.kind$, 'bpmn', 'kind'],
+    [bpmn.validation$, 'bpmn', 'validation'],
+  ]);
 
   // awareness（docs/01-architecture/collaboration-boundary.md）：仅协同模式（wsProvider 存在）；本地模式零开销
   const wsProvider = engine.wsProvider;
