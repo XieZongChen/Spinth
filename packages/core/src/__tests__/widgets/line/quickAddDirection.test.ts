@@ -111,13 +111,15 @@ function makeBench(
     settle: vi.fn(),
   };
   const qa = new LineQuickAdd(
-    viewport as never,
-    engine as never,
-    vmEngine as never,
-    { selected$, setSelected } as never,
-    { stopCapturing } as never,
-    session as never,
     {
+      viewport: viewport as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: { selected$, setSelected } as never,
+      history: { stopCapturing } as never,
+    },
+    {
+      session: session as never,
       hideOverlays: vi.fn(),
       getDefaultLineType: () => 'ELBOWED',
       getDefaultStrokeWidth: () => 2,

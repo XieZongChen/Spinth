@@ -64,12 +64,17 @@ function makeHarness(editable = true) {
   const refreshHandles = vi.fn();
   const host: ILineEditorHost = { hideEditOverlays, refreshHandles };
   const editor = new LineEndLabelEditor(
-    { editable$: new BehaviorSubject(editable), zoomIn: vi.fn(), zoomOut: vi.fn() } as never,
-    { getModelById: () => model } as never,
-    { getVmById: () => vm } as never,
-    { stopCapturing } as never,
-    editing,
-    host,
+    {
+      viewport: {
+        editable$: new BehaviorSubject(editable),
+        zoomIn: vi.fn(),
+        zoomOut: vi.fn(),
+      } as never,
+      engine: { getModelById: () => model } as never,
+      vmEngine: { getVmById: () => vm } as never,
+      history: { stopCapturing } as never,
+    },
+    { editing, host },
   );
   return {
     editor,

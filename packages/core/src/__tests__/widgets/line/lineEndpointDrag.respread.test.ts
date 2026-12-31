@@ -86,41 +86,45 @@ function makeDrag(opts: { extraSelfLoop?: boolean } = {}) {
   ]);
   const drag = new LineEndpointDrag(
     {
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-      vpScale$: new BehaviorSubject(1),
-    } as never,
-    { getModelById: (id: string) => modelById.get(id) } as never,
+      viewport: {
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+        vpScale$: new BehaviorSubject(1),
+      } as never,
+      engine: { getModelById: (id: string) => modelById.get(id) } as never,
+      vmEngine: {
+        getAllVms: () => (existingVm ? [existingVm, vm] : [vm]),
+        getVmsInRect: () => [],
+        getVmById: (id: string) =>
+          id === 'L1'
+            ? vm
+            : id === 'A'
+              ? {
+                  getHostGeom: () => ({
+                    rect: { x: 440, y: 316, width: 120, height: 80 },
+                    rotation: 0,
+                  }),
+                }
+              : null,
+      } as never,
+      history: { stopCapturing: () => {} } as never,
+    },
     {
-      getAllVms: () => (existingVm ? [existingVm, vm] : [vm]),
-      getVmsInRect: () => [],
-      getVmById: (id: string) =>
-        id === 'L1'
-          ? vm
-          : id === 'A'
-            ? {
-                getHostGeom: () => ({
-                  rect: { x: 440, y: 316, width: 120, height: 80 },
-                  rotation: 0,
-                }),
-              }
-            : null,
-    } as never,
-    { stopCapturing: () => {} } as never,
-    {
-      showDrawFeedback: () => {},
-      hideDrawFeedback: () => {},
-      refreshHandles: () => {},
-      showEndpointHandles: () => {},
-      hideHandles: () => {},
-      hideAll: () => {},
-    } as never,
-    {
-      hitTest: () => ({
-        id: 'A',
-        geom: { rect: { x: 440, y: 316, width: 120, height: 80 }, rotation: 0 },
-      }),
-      gridSnapOn: () => false,
-      onSettled: () => settledCalls.push(updates.length), // 记录调用时已写入次数
+      overlay: {
+        showDrawFeedback: () => {},
+        hideDrawFeedback: () => {},
+        refreshHandles: () => {},
+        showEndpointHandles: () => {},
+        hideHandles: () => {},
+        hideAll: () => {},
+      } as never,
+      host: {
+        hitTest: () => ({
+          id: 'A',
+          geom: { rect: { x: 440, y: 316, width: 120, height: 80 }, rotation: 0 },
+        }),
+        gridSnapOn: () => false,
+        onSettled: () => settledCalls.push(updates.length), // 记录调用时已写入次数
+      },
     },
   );
   return { drag, state, updates, settledCalls, previewCalls };

@@ -134,19 +134,24 @@ function makeBench(
     },
   };
   const qa = new LineQuickAdd(
-    { vpScale$: { value: 1 }, worldToClient: (p: { x: number; y: number }) => ({ ...p }) } as never,
-    engine as never,
-    vmEngine as never,
-    selector as never,
-    history as never,
     {
-      beginFromQuickAdd: host.beginSession,
-      endSession: host.endSession,
-      queueMove: host.throttledMove,
-      settle: host.settle,
-      startAnchor: host.getStartAnchor(),
-    } as never,
+      viewport: {
+        vpScale$: { value: 1 },
+        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+      } as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: selector as never,
+      history: history as never,
+    },
     {
+      session: {
+        beginFromQuickAdd: host.beginSession,
+        endSession: host.endSession,
+        queueMove: host.throttledMove,
+        settle: host.settle,
+        startAnchor: host.getStartAnchor(),
+      } as never,
       hideOverlays: host.hideOverlays,
       getDefaultLineType: host.getDefaultLineType,
       getDefaultStrokeWidth: host.getDefaultStrokeWidth,
@@ -319,21 +324,23 @@ describe('quick-add 点击落定 onSettled（顺序：update → 重排 → 单�
     };
     const qa = new LineQuickAdd(
       {
-        vpScale$: { value: 1 },
-        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
-      } as never,
-      engine as never,
-      vmEngine as never,
-      { setSelected: (ids: string[]) => order.push(`setSelected:${ids[0]}`) } as never,
-      { stopCapturing: () => order.push('stopCapturing') } as never,
+        viewport: {
+          vpScale$: { value: 1 },
+          worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+        } as never,
+        engine: engine as never,
+        vmEngine: vmEngine as never,
+        selector: { setSelected: (ids: string[]) => order.push(`setSelected:${ids[0]}`) } as never,
+        history: { stopCapturing: () => order.push('stopCapturing') } as never,
+      },
       {
-        beginFromQuickAdd: () => {},
-        endSession: () => {},
-        queueMove: () => {},
-        settle: () => {},
-        startAnchor: host.getStartAnchor(),
-      } as never,
-      {
+        session: {
+          beginFromQuickAdd: () => {},
+          endSession: () => {},
+          queueMove: () => {},
+          settle: () => {},
+          startAnchor: host.getStartAnchor(),
+        } as never,
         hideOverlays: () => {},
         getDefaultLineType: host.getDefaultLineType,
         getDefaultStrokeWidth: host.getDefaultStrokeWidth,

@@ -29,18 +29,37 @@ export type { LineEnd };
  * 工厂——固定端距法向锚点、单行、Enter 恒提交、空串写 undefined、只读早退。
  * 与中部线上文字（html 内核）共用 EditingService 全局单会话，nodeKey 区分两端。
  */
+/** LineEndLabelEditor 构造核心依赖 */
+export interface ILineEndLabelCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly history: IHistoryService;
+}
+
+/** LineEndLabelEditor 构造协作者依赖 */
+export interface ILineEndLabelDeps {
+  readonly editing: IEditingService | null;
+  readonly host: ILineEditorHost;
+}
+
 export class LineEndLabelEditor extends Disposable {
   private myEditingId: string | null = null;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly history: IHistoryService;
+  private readonly editing: IEditingService | null;
+  private readonly host: ILineEditorHost;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly history: IHistoryService,
-    private readonly editing: IEditingService | null,
-    private readonly host: ILineEditorHost,
-  ) {
+  constructor(core: ILineEndLabelCore, deps: ILineEndLabelDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.history = core.history;
+    this.editing = deps.editing;
+    this.host = deps.host;
   }
 
   get editingWidgetId(): string | null {

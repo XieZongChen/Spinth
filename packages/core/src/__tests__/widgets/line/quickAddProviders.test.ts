@@ -193,17 +193,18 @@ describe('plan()：预览尺寸与 provider 同源', () => {
   function makeQuickAdd(src: Record<string, unknown> | undefined) {
     return new LineQuickAdd(
       {
-        vpScale$: { value: 1 },
-        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
-      } as never,
-      {
-        getModelById: (id: string) => (id === 'src' && src ? { toJSON: () => src } : undefined),
-      } as never,
-      { getVmsInRect: () => [], getAllVms: () => [] } as never,
-      { selected$: { value: ['src'] } } as never,
-      {} as never,
-      {} as never,
-      { getDefaultShapeType: () => 'rect' } as never,
+        viewport: {
+          vpScale$: { value: 1 },
+          worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+        } as never,
+        engine: {
+          getModelById: (id: string) => (id === 'src' && src ? { toJSON: () => src } : undefined),
+        } as never,
+        vmEngine: { getVmsInRect: () => [], getAllVms: () => [] } as never,
+        selector: { selected$: { value: ['src'] } } as never,
+        history: {} as never,
+      },
+      { session: {} as never, getDefaultShapeType: () => 'rect' } as never,
     );
   }
 
@@ -261,26 +262,27 @@ describe('多分支交替错位：步距按目标尺寸（异尺寸源/目标）
     for (const l of lines) models.set(String(l['id']), { type: 'LINE', ...l });
     return new LineQuickAdd(
       {
-        vpScale$: { value: 1 },
-        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
-      } as never,
-      {
-        getModelById: (id: string) => {
-          const data = models.get(id);
-          return data ? { toJSON: () => data } : undefined;
-        },
-      } as never,
-      {
-        getVmsInRect: () => [],
-        getAllVms: () =>
-          [...models.entries()]
-            .filter(([, d]) => d['type'] === 'LINE')
-            .map(([id]) => ({ id, type: 'LINE' })),
-      } as never,
-      { selected$: { value: ['src'] } } as never,
-      {} as never,
-      {} as never,
-      { getDefaultShapeType: () => 'rect' } as never,
+        viewport: {
+          vpScale$: { value: 1 },
+          worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+        } as never,
+        engine: {
+          getModelById: (id: string) => {
+            const data = models.get(id);
+            return data ? { toJSON: () => data } : undefined;
+          },
+        } as never,
+        vmEngine: {
+          getVmsInRect: () => [],
+          getAllVms: () =>
+            [...models.entries()]
+              .filter(([, d]) => d['type'] === 'LINE')
+              .map(([id]) => ({ id, type: 'LINE' })),
+        } as never,
+        selector: { selected$: { value: ['src'] } } as never,
+        history: {} as never,
+      },
+      { session: {} as never, getDefaultShapeType: () => 'rect' } as never,
     );
   }
 

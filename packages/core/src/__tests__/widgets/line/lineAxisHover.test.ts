@@ -338,21 +338,23 @@ describe('maybeAnchorGrab：选中轴宿主时点击连接点位置不触发 qui
     const beginSession = vi.fn();
     const qa = new LineQuickAdd(
       {
-        vpScale$: { value: 1 },
-        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
-      } as never,
-      { genInitialOrder: () => 'a0', add: vi.fn() } as never,
-      { getVmById: () => vm } as never,
-      { selected$: new BehaviorSubject<string[]>(['l1']) } as never,
-      {} as never,
+        viewport: {
+          vpScale$: { value: 1 },
+          worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+        } as never,
+        engine: { genInitialOrder: () => 'a0', add: vi.fn() } as never,
+        vmEngine: { getVmById: () => vm } as never,
+        selector: { selected$: new BehaviorSubject<string[]>(['l1']) } as never,
+        history: {} as never,
+      },
       {
-        beginFromQuickAdd: beginSession,
-        endSession: vi.fn(),
-        queueMove: vi.fn(),
-        settle: vi.fn(),
-        startAnchor: null,
-      } as never,
-      {
+        session: {
+          beginFromQuickAdd: beginSession,
+          endSession: vi.fn(),
+          queueMove: vi.fn(),
+          settle: vi.fn(),
+          startAnchor: null,
+        } as never,
         hideOverlays: vi.fn(),
         getDefaultStrokeWidth: () => 2,
         getDefaultLineType: () => 'ELBOWED',

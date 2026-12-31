@@ -228,12 +228,13 @@ export class LineService extends Disposable {
     };
     this.textEditor = new LineTextEditor(this.engine, this.vmEngine, deps.editing, editorHost);
     this.endLabelEditor = new LineEndLabelEditor(
-      this.viewport,
-      this.engine,
-      this.vmEngine,
-      this.history,
-      deps.editing,
-      editorHost,
+      {
+        viewport: this.viewport,
+        engine: this.engine,
+        vmEngine: this.vmEngine,
+        history: this.history,
+      },
+      { editing: deps.editing, host: editorHost },
     );
     this.addDisposable(this.textEditor, this.endLabelEditor);
   }

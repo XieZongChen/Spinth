@@ -72,6 +72,15 @@ export interface ILineDrawHost {
   resolveSmartFlow?: SmartFlowResolver;
 }
 
+/** LineDrawSession 构造核心依赖 */
+export interface ILineDrawCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
 /**
  * 拉线状态机（自 LineService 拆出，docs/01-architecture/conventions.md）：line 工具
  * 按下→拖出→松手 + quick-add 连接点拉线共用管线。持有 drawingId/pendingMove/
@@ -90,17 +99,23 @@ export class LineDrawSession extends Disposable {
   /** 本次手势的拉线策略（pointerDown 时定格；quick-add 入口无策略 = 既有路径） */
   private policy: ILineDrawPolicy | undefined;
   private readonly message: LineMessageDraft;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
 
   constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly selector: ISelectorService,
-    private readonly history: IHistoryService,
+    core: ILineDrawCore,
     private readonly host: ILineDrawHost,
   ) {
     super();
-    this.message = new LineMessageDraft(engine, vmEngine, {
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    this.message = new LineMessageDraft(core.engine, core.vmEngine, {
       onSettled: () => this.host.onSettled?.(),
       stopCapturing: () => this.history.stopCapturing(),
       select: (id) => this.selector.setSelected([id]),

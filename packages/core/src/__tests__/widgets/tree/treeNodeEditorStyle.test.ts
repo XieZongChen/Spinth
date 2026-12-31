@@ -43,12 +43,13 @@ function makeHarness(presentation: ITreeNodePresentation) {
     focusEditedNode: vi.fn(),
   };
   const editor = new TreeNodeEditor(
-    {} as never,
-    { getModelById: () => model } as never,
-    { getVmById: () => vm } as never,
-    { stopCapturing: vi.fn() } as never,
-    host,
-    editing,
+    {
+      viewport: {} as never,
+      engine: { getModelById: () => model } as never,
+      vmEngine: { getVmById: () => vm } as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
+    { host, editing },
   );
   return { editor, descriptors, nodeVm, host };
 }

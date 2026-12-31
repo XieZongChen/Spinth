@@ -27,20 +27,39 @@ export interface ITreeToolHost {
   setFocusedNode(id: string | null): void;
 }
 
+/** TreeToolController 构造核心依赖 */
+export interface ITreeToolCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** TreeToolController 构造协作者依赖 */
+export interface ITreeToolDeps {
+  readonly host: ITreeToolHost;
+}
+
 export class TreeToolController extends Disposable {
   /** mind 幽灵抑制（指针悬停已有脑图——此处点击=选中已有图，幽灵示意隐藏；
    *  视觉由 react 层 ToolGhost 消费，core 只发布语义，架构调整） */
   readonly ghostSuppressed$ = new BehaviorSubject<boolean>(false);
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
+  private readonly host: ITreeToolHost;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly selector: ISelectorService,
-    private readonly history: IHistoryService,
-    private readonly host: ITreeToolHost,
-  ) {
+  constructor(core: ITreeToolCore, deps: ITreeToolDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    this.host = deps.host;
   }
 
   /**

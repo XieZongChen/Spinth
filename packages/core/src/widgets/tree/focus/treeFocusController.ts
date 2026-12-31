@@ -43,6 +43,20 @@ export interface ITreeFocusHost {
   isDragging(): boolean;
 }
 
+/** TreeFocusController 构造核心依赖 */
+export interface ITreeFocusCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
+/** TreeFocusController 构造协作者依赖 */
+export interface ITreeFocusDeps {
+  readonly host: ITreeFocusHost;
+}
+
 export class TreeFocusController extends Disposable {
   /** 焦点节点 ID（选中态导航的目标；null = 无焦点） */
   focusedNodeId: string | null = null;
@@ -50,16 +64,21 @@ export class TreeFocusController extends Disposable {
   readonly focusChanged$ = new Subject<void>();
   /** 焦点高亮当前所在脑图（选区丢图时清除高亮用） */
   private focusMapId: string | null = null;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
+  private readonly host: ITreeFocusHost;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly selector: ISelectorService,
-    private readonly history: IHistoryService,
-    private readonly host: ITreeFocusHost,
-  ) {
+  constructor(core: ITreeFocusCore, deps: ITreeFocusDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    this.host = deps.host;
   }
 
   /** 获取当前焦点树图 Vm + 节点 Model */

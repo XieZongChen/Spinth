@@ -80,38 +80,51 @@ export function createLineCollaborators(deps: {
   } = deps;
   const resolveSmartFlow: SmartFlowResolver = (req) => deps.resolveSmartFlow?.(req) ?? null;
   const overlay = new LineHoverOverlay(viewport, vmEngine, selector, deps.overlayHost);
-  const drawSession = new LineDrawSession(viewport, engine, vmEngine, selector, history, {
-    overlay,
-    getDefaultLineType,
-    getDefaultStrokeWidth,
-    gridSnapOn,
-    getDrawPolicy: () => deps.getDrawPolicy?.(),
-    onSettled,
-    onToolHint,
-    resolveSmartFlow,
-  });
+  const drawSession = new LineDrawSession(
+    { viewport, engine, vmEngine, selector, history },
+    {
+      overlay,
+      getDefaultLineType,
+      getDefaultStrokeWidth,
+      gridSnapOn,
+      getDrawPolicy: () => deps.getDrawPolicy?.(),
+      onSettled,
+      onToolHint,
+      resolveSmartFlow,
+    },
+  );
   const anchorFollow = deps.anchorFollow ?? new LineAnchorFollowService(engine, vmEngine, selector);
   return {
     overlay,
     drawSession,
-    quickAdd: new LineQuickAdd(viewport, engine, vmEngine, selector, history, drawSession, {
-      hideOverlays: () => overlay.hideAll(),
-      getDefaultLineType,
-      getDefaultStrokeWidth,
-      getDefaultShapeType,
-      quickAddParentOf: (srcId) => deps.quickAddParentOf?.(srcId) ?? null,
-      adoptQuickAddChild: (parentId, childId, rect) =>
-        deps.adoptQuickAddChild?.(parentId, childId, rect),
-      onSettled,
-      resolveSmartFlow,
-    }),
+    quickAdd: new LineQuickAdd(
+      { viewport, engine, vmEngine, selector, history },
+      {
+        session: drawSession,
+        hideOverlays: () => overlay.hideAll(),
+        getDefaultLineType,
+        getDefaultStrokeWidth,
+        getDefaultShapeType,
+        quickAddParentOf: (srcId) => deps.quickAddParentOf?.(srcId) ?? null,
+        adoptQuickAddChild: (parentId, childId, rect) =>
+          deps.adoptQuickAddChild?.(parentId, childId, rect),
+        onSettled,
+        resolveSmartFlow,
+      },
+    ),
     anchorFollow,
-    endpointDragCtl: new LineEndpointDrag(viewport, engine, vmEngine, history, overlay, {
-      hitTest: (world) => hitWidget(vmEngine, viewport, world),
-      gridSnapOn,
-      onSettled,
-      resolveSmartFlow,
-    }),
+    endpointDragCtl: new LineEndpointDrag(
+      { viewport, engine, vmEngine, history },
+      {
+        overlay,
+        host: {
+          hitTest: (world) => hitWidget(vmEngine, viewport, world),
+          gridSnapOn,
+          onSettled,
+          resolveSmartFlow,
+        },
+      },
+    ),
     segTextSlide: new LineSegTextSlide(viewport, engine, vmEngine, history, overlay),
   };
 }

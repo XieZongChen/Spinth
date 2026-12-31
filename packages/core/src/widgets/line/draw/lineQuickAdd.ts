@@ -105,22 +105,39 @@ export type ILineQuickAddSession = Pick<
   'beginFromQuickAdd' | 'endSession' | 'queueMove' | 'settle' | 'startAnchor'
 >;
 
+/** LineQuickAdd 构造核心依赖 */
+export interface ILineQuickAddCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly history: IHistoryService;
+}
+
 export class LineQuickAdd extends Disposable {
   /** 连接点手势的路标（client 坐标，区分点击与拖拽） */
   private connectorDownClient: { x: number; y: number } | null = null;
   /** 按下即建的草稿线 id（quick-add / settle 收尾引用——宿主 drawingId 同值） */
   private sessionId: string | null = null;
 
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly history: IHistoryService;
+  private readonly session: ILineQuickAddSession;
+
   constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly selector: ISelectorService,
-    private readonly history: IHistoryService,
-    private readonly session: ILineQuickAddSession,
-    private readonly deps: ILineQuickAddDeps,
+    core: ILineQuickAddCore,
+    private readonly deps: ILineQuickAddDeps & { readonly session: ILineQuickAddSession },
   ) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.history = core.history;
+    this.session = deps.session;
   }
 
   /**

@@ -30,30 +30,34 @@ function makeQuickAdd(
     ),
   );
   return new LineQuickAdd(
-    { vpScale$: { value: 1 }, worldToClient: (p: { x: number; y: number }) => ({ ...p }) } as never,
     {
-      getModelById: (id: string) =>
-        lineModels.has(id) ? { toJSON: () => lineModels.get(id) } : undefined,
-    } as never,
-    {
-      // 真实语义粗筛：与查询矩形相交才返回（stub 全量返回会让远处元素误占位）
-      getVmsInRect: (r: IRect) =>
-        shapeAny.filter((v) => {
-          const b = v.getBounds();
-          return (
-            b.x < r.x + r.width &&
-            b.x + b.width > r.x &&
-            b.y < r.y + r.height &&
-            b.y + b.height > r.y
-          );
-        }),
-      getAllVms: () =>
-        vmStubs.flatMap((s) => (s.lines ?? []).map(([lineId]) => ({ id: lineId, type: 'LINE' }))),
-    } as never,
-    { selected$: { value: ['src'] } } as never,
-    {} as never,
-    {} as never,
-    {} as never,
+      viewport: {
+        vpScale$: { value: 1 },
+        worldToClient: (p: { x: number; y: number }) => ({ ...p }),
+      } as never,
+      engine: {
+        getModelById: (id: string) =>
+          lineModels.has(id) ? { toJSON: () => lineModels.get(id) } : undefined,
+      } as never,
+      vmEngine: {
+        // 真实语义粗筛：与查询矩形相交才返回（stub 全量返回会让远处元素误占位）
+        getVmsInRect: (r: IRect) =>
+          shapeAny.filter((v) => {
+            const b = v.getBounds();
+            return (
+              b.x < r.x + r.width &&
+              b.x + b.width > r.x &&
+              b.y < r.y + r.height &&
+              b.y + b.height > r.y
+            );
+          }),
+        getAllVms: () =>
+          vmStubs.flatMap((s) => (s.lines ?? []).map(([lineId]) => ({ id: lineId, type: 'LINE' }))),
+      } as never,
+      selector: { selected$: { value: ['src'] } } as never,
+      history: {} as never,
+    },
+    { session: {} as never } as never,
   );
 }
 

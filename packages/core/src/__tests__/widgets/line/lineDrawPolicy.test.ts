@@ -167,13 +167,15 @@ function makeHarness(
   };
   const session = new LineDrawSession(
     {
-      vpScale$: new BehaviorSubject(1),
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-    } as never,
-    engine as never,
-    vmEngine as never,
-    { setSelected } as never,
-    { stopCapturing: () => order.push('stopCapturing') } as never,
+      viewport: {
+        vpScale$: new BehaviorSubject(1),
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+      } as never,
+      engine: engine as never,
+      vmEngine: vmEngine as never,
+      selector: { setSelected } as never,
+      history: { stopCapturing: () => order.push('stopCapturing') } as never,
+    },
     host as never,
   );
   const evt = (x: number, y: number): never =>

@@ -50,6 +50,20 @@ export interface ILineEndpointDragHost {
   resolveSmartFlow?: SmartFlowResolver;
 }
 
+/** LineEndpointDrag 构造核心依赖 */
+export interface ILineEndpointDragCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly history: IHistoryService;
+}
+
+/** LineEndpointDrag 构造协作者依赖 */
+export interface ILineEndpointDragDeps {
+  readonly overlay: LineHoverOverlay;
+  readonly host: ILineEndpointDragHost;
+}
+
 export class LineEndpointDrag extends Disposable {
   private session: {
     id: string;
@@ -62,15 +76,21 @@ export class LineEndpointDrag extends Disposable {
     } | null;
   } | null = null;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly history: IHistoryService,
-    private readonly overlay: LineHoverOverlay,
-    private readonly host: ILineEndpointDragHost,
-  ) {
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly history: IHistoryService;
+  private readonly overlay: LineHoverOverlay;
+  private readonly host: ILineEndpointDragHost;
+
+  constructor(core: ILineEndpointDragCore, deps: ILineEndpointDragDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.history = core.history;
+    this.overlay = deps.overlay;
+    this.host = deps.host;
   }
 
   /** 会话进行中（宿主手势守卫/悬停抑制读） */

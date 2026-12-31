@@ -54,12 +54,16 @@ export class CompartmentService extends Disposable {
     this.vmEngine = core.vmEngine;
     this.history = core.history;
     this.editor = new CompartmentEditor(
-      core.viewport,
-      core.engine,
-      core.vmEngine,
-      core.history,
-      deps.editing ?? null,
-      (id) => this.reflowHeight(id),
+      {
+        viewport: core.viewport,
+        engine: core.engine,
+        vmEngine: core.vmEngine,
+        history: core.history,
+      },
+      {
+        editing: deps.editing ?? null,
+        reflow: (id) => this.reflowHeight(id),
+      },
     );
     if (deps.editRouter) {
       this.addDisposable(

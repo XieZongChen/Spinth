@@ -53,30 +53,34 @@ function makeDrag(target: 'axis' | 'shape') {
       : { getHostGeom: () => geom };
   const drag = new LineEndpointDrag(
     {
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-      vpScale$: new BehaviorSubject(1),
-    } as never,
+      viewport: {
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+        vpScale$: new BehaviorSubject(1),
+      } as never,
+      engine: {
+        getModelById: () => ({
+          toJSON: () => state,
+          update: (p: Record<string, unknown>) => updates.push(p),
+        }),
+      } as never,
+      vmEngine: {
+        getAllVms: () => [line],
+        getVmsInRect: () => [],
+        getVmById: (id: string) => (id === 'L1' ? line : hostVm),
+      } as never,
+      history: { stopCapturing: () => {} } as never,
+    },
     {
-      getModelById: () => ({
-        toJSON: () => state,
-        update: (p: Record<string, unknown>) => updates.push(p),
-      }),
-    } as never,
-    {
-      getAllVms: () => [line],
-      getVmsInRect: () => [],
-      getVmById: (id: string) => (id === 'L1' ? line : hostVm),
-    } as never,
-    { stopCapturing: () => {} } as never,
-    {
-      showDrawFeedback: () => {},
-      hideDrawFeedback: () => {},
-      refreshHandles: () => {},
-      showEndpointHandles: () => {},
-      hideHandles: () => {},
-      hideAll: () => {},
-    } as never,
-    { hitTest: () => ({ id: 'A', geom }), gridSnapOn: () => false, onSettled: () => {} },
+      overlay: {
+        showDrawFeedback: () => {},
+        hideDrawFeedback: () => {},
+        refreshHandles: () => {},
+        showEndpointHandles: () => {},
+        hideHandles: () => {},
+        hideAll: () => {},
+      } as never,
+      host: { hitTest: () => ({ id: 'A', geom }), gridSnapOn: () => false, onSettled: () => {} },
+    },
   );
   return { drag, updates };
 }

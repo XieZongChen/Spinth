@@ -31,19 +31,38 @@ export interface ITreeEditorHost {
   focusEditedNode(nodeId: string): void;
 }
 
+/** TreeNodeEditor 构造核心依赖 */
+export interface ITreeNodeEditorCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly history: IHistoryService;
+}
+
+/** TreeNodeEditor 构造协作者依赖 */
+export interface ITreeNodeEditorDeps {
+  readonly host: ITreeEditorHost;
+  readonly editing: IEditingService;
+}
+
 export class TreeNodeEditor extends Disposable {
   /** 本协作者发起的会话（isEditing/editingWidgetId 语义；begin 后赋值） */
   private myEditing: { mapId: string; nodeId: string } | null = null;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly history: IHistoryService;
+  private readonly host: ITreeEditorHost;
+  private readonly editing: IEditingService;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly history: IHistoryService,
-    private readonly host: ITreeEditorHost,
-    private readonly editing: IEditingService,
-  ) {
+  constructor(core: ITreeNodeEditorCore, deps: ITreeNodeEditorDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.history = core.history;
+    this.host = deps.host;
+    this.editing = deps.editing;
   }
 
   /** 是否处于编辑态（编辑态键位分流用） */

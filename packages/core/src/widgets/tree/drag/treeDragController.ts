@@ -60,6 +60,20 @@ interface ITreeDragState {
   startRect: { x: number; y: number; width: number; height: number };
 }
 
+/** TreeDragController 构造核心依赖 */
+export interface ITreeDragCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+}
+
+/** TreeDragController 构造协作者依赖 */
+export interface ITreeDragDeps {
+  readonly treeOps: TreeOps;
+  readonly host: ITreeDragHost;
+}
+
 export class TreeDragController extends Disposable {
   private drag: ITreeDragState | null = null;
   /** 拖拽会话级 DropArea 缓存：dragMove 每 move 重建曾是最热路径（全树 walk ×2 +
@@ -75,20 +89,25 @@ export class TreeDragController extends Disposable {
   }> | null = null;
   /** 拖拽落点预览（docs/04-widgets-and-diagrams/tree-diagrams.md 蓝色落点矩形 + 预连线；惰性创建随 dispose 销毁） */
   private dropPreview: TreeDropPreview | null = null;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly treeOps: TreeOps;
+  private readonly host: ITreeDragHost;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly selector: ISelectorService,
-    private readonly treeOps: TreeOps,
-    private readonly host: ITreeDragHost,
-  ) {
+  constructor(core: ITreeDragCore, deps: ITreeDragDeps) {
     super();
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.treeOps = deps.treeOps;
+    this.host = deps.host;
     this.ghost_ = new TreeDragGhost({
-      getVmById: (id) => vmEngine.getVmById(id) as TreeMapVm | undefined,
-      optionLayer: viewport.optionLayer,
-      renderer: viewport.renderer,
+      getVmById: (id) => core.vmEngine.getVmById(id) as TreeMapVm | undefined,
+      optionLayer: core.viewport.optionLayer,
+      renderer: core.viewport.renderer,
     });
   }
 

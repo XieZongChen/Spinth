@@ -52,12 +52,17 @@ function makeHarness(editable = true) {
   const reflow = vi.fn();
   const stopCapturing = vi.fn();
   const editor = new CompartmentEditor(
-    { editable$: new BehaviorSubject(editable), zoomIn: vi.fn(), zoomOut: vi.fn() } as never,
-    { getModelById: () => model } as never,
-    { getVmById: () => vm } as never,
-    { stopCapturing } as never,
-    editing,
-    reflow,
+    {
+      viewport: {
+        editable$: new BehaviorSubject(editable),
+        zoomIn: vi.fn(),
+        zoomOut: vi.fn(),
+      } as never,
+      engine: { getModelById: () => model } as never,
+      vmEngine: { getVmById: () => vm } as never,
+      history: { stopCapturing } as never,
+    },
+    { editing, reflow },
   );
   return { editor, data, updates, rects, descriptors, editing, parts, reflow, stopCapturing };
 }

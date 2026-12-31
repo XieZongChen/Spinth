@@ -112,48 +112,55 @@ export class TreeService extends Disposable {
       }
     }
     this.editor = new TreeNodeEditor(
-      viewport,
-      engine,
-      vmEngine,
-      history,
+      { viewport, engine, vmEngine, history },
       {
-        // 编辑态 Tab：建子并聚焦（新节点 id 回传给编辑器继续编辑）
-        addChildFocused: () => {
-          this.addChild();
-          return this.focusedNodeId;
-        },
-        // 关闭编辑器后的条件化焦点恢复（交互流已接管则不覆写，docs/04-widgets-and-diagrams/tree-diagrams.md 末条）
-        restoreFocusAfterEdit: (nodeId) => {
-          if (this.focusedNodeId === nodeId || this.focusedNodeId === null) {
+        host: {
+          // 编辑态 Tab：建子并聚焦（新节点 id 回传给编辑器继续编辑）
+          addChildFocused: () => {
+            this.addChild();
+            return this.focusedNodeId;
+          },
+          // 关闭编辑器后的条件化焦点恢复（交互流已接管则不覆写，docs/04-widgets-and-diagrams/tree-diagrams.md 末条）
+          restoreFocusAfterEdit: (nodeId) => {
+            if (this.focusedNodeId === nodeId || this.focusedNodeId === null) {
+              this.focusedNodeId = nodeId;
+              this.emitFocus();
+            }
+          },
+          // 进入编辑即建立焦点态（AddButtons/ActionBar 跟随重算触发）
+          focusEditedNode: (nodeId) => {
             this.focusedNodeId = nodeId;
             this.emitFocus();
-          }
+          },
         },
-        // 进入编辑即建立焦点态（AddButtons/ActionBar 跟随重算触发）
-        focusEditedNode: (nodeId) => {
-          this.focusedNodeId = nodeId;
-          this.emitFocus();
-        },
+        editing,
       },
-      editing,
     );
     this.treeOps = new TreeOps(engine, history, selector, {
       getFocused: () => this.getFocused(),
       setFocusedNode: (id) => this.writeFocus(id),
     });
     this.addDisposable(this.treeOps);
-    this.dragCtl = new TreeDragController(viewport, engine, vmEngine, selector, this.treeOps, {
-      setFocusedNode: (id) => this.writeFocus(id),
-      createTreeMap: (x, y, type, spec) => this.createTreeMap(x, y, type, spec),
-    });
+    this.dragCtl = new TreeDragController(
+      { viewport, engine, vmEngine, selector },
+      {
+        treeOps: this.treeOps,
+        host: {
+          setFocusedNode: (id) => this.writeFocus(id),
+          createTreeMap: (x, y, type, spec) => this.createTreeMap(x, y, type, spec),
+        },
+      },
+    );
     this.addDisposable(this.dragCtl);
-    this.focusCtl = new TreeFocusController(viewport, engine, vmEngine, selector, history, {
-      isDragging: () => this.dragCtl.active,
-    });
+    this.focusCtl = new TreeFocusController(
+      { viewport, engine, vmEngine, selector, history },
+      { host: { isDragging: () => this.dragCtl.active } },
+    );
     this.addDisposable(this.focusCtl);
-    this.toolCtl = new TreeToolController(viewport, engine, vmEngine, selector, history, {
-      setFocusedNode: (id) => this.writeFocus(id),
-    });
+    this.toolCtl = new TreeToolController(
+      { viewport, engine, vmEngine, selector, history },
+      { host: { setFocusedNode: (id) => this.writeFocus(id) } },
+    );
     this.addDisposable(this.toolCtl);
   }
 

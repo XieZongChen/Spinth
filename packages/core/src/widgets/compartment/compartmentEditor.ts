@@ -19,17 +19,37 @@ export type CompartmentEditingPart = 'header' | number;
  * header 单行（Enter 提交）；section 多行（Enter 换行、Cmd/Ctrl+Enter 提交）；
  * 空栏 keep；提交后由 Service reflowHeight 按 autoHeight 重排。
  */
+/** CompartmentEditor 构造核心依赖 */
+export interface ICompartmentEditorCore {
+  readonly viewport: IViewportService;
+  readonly engine: IDataEngineService;
+  readonly vmEngine: IVmEngineService;
+  readonly history: IHistoryService;
+}
+
+/** CompartmentEditor 构造协作者依赖 */
+export interface ICompartmentEditorDeps {
+  readonly editing: IEditingService | null;
+  readonly reflow: (id: string) => void;
+}
+
 export class CompartmentEditor {
   private myEditingId: string | null = null;
+  private readonly viewport: IViewportService;
+  private readonly engine: IDataEngineService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly history: IHistoryService;
+  private readonly editing: IEditingService | null;
+  private readonly reflow: (id: string) => void;
 
-  constructor(
-    private readonly viewport: IViewportService,
-    private readonly engine: IDataEngineService,
-    private readonly vmEngine: IVmEngineService,
-    private readonly history: IHistoryService,
-    private readonly editing: IEditingService | null,
-    private readonly reflow: (id: string) => void,
-  ) {}
+  constructor(core: ICompartmentEditorCore, deps: ICompartmentEditorDeps) {
+    this.viewport = core.viewport;
+    this.engine = core.engine;
+    this.vmEngine = core.vmEngine;
+    this.history = core.history;
+    this.editing = deps.editing;
+    this.reflow = deps.reflow;
+  }
 
   get editingWidgetId(): string | null {
     return this.myEditingId;
