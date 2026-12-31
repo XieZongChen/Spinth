@@ -10,6 +10,7 @@ import {
   type IInteractionServices,
 } from '../../board/assembly/boardAssemblyInteraction';
 import { assembleTools } from '../../board/assembly/boardAssemblyTools';
+import { mergeBoardServices } from '../../board/assembly/boardComposition';
 import { createDeferredSequenceLookup } from '../../board/assembly/widgetRuntime';
 import type { IHostGeom, IPoint, IRect } from '../../common/geometry';
 import { LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
@@ -150,17 +151,16 @@ function createAssembledHarness() {
     sequenceLookup: createDeferredSequenceLookup(),
   } as unknown as ICoreServices;
 
-  sdk.engine = core.engine;
-  sdk.viewport = core.viewport;
-  sdk.vmEngine = core.vmEngine;
-  sdk.spatial = core.spatial;
-  sdk.assetStore = core.assetStore;
-  sdk.imageTextures = core.imageTextures;
-  sdk.textRender = core.textRender;
-
   const config = { docId: 'test-doc' };
   const ia: IInteractionServices = assembleInteraction(sdk, core, config);
-  assembleTools(sdk, core, ia, config);
+  const tools = assembleTools(sdk, core, ia, config);
+  const services = mergeBoardServices(
+    core,
+    { projectFile: {} as never, storageStatus: {} as never },
+    ia,
+    tools,
+  );
+  sdk.services = services;
 
   function registerWidget(
     spec: FakeVmRecord & { locked?: boolean; extra?: Record<string, unknown> },
@@ -218,6 +218,7 @@ function createAssembledHarness() {
   return {
     sdk,
     ia,
+    services,
     canvas,
     viewport,
     registerWidget,
@@ -251,7 +252,7 @@ describe('指针手势优先链（生命线浮层 > 泳道浮层 > 连线端点�
   it('按 sequence → frame → line 顺序下探，任一命中即短路后续', () => {
     const world: IPoint = { x: 120, y: 80 };
     const calls: string[] = [];
-    const seqSpy = vi.spyOn(h.sdk.sequence!, 'handleLifelineGestureDown');
+    const seqSpy = vi.spyOn(h.services.sequence, 'handleLifelineGestureDown');
     const frameSpy = vi.spyOn(h.ia.frame, 'handleLaneGestureDown');
     const lineSpy = vi.spyOn(h.ia.lineService, 'handleGestureDown');
 
@@ -352,10 +353,10 @@ describe('13 类控件编辑入口矩阵（双击 / onActivate / 键盘 Enter）
     const enterFrame = vi.spyOn(h.ia.frame, 'enterTitleEdit').mockImplementation(() => true);
     const enterComp = vi.spyOn(h.ia.compartment, 'enterEditAt').mockImplementation(() => true);
     const enterLifeline = vi
-      .spyOn(h.sdk.lifeline!, 'enterLabelEdit')
+      .spyOn(h.services.lifeline, 'enterLabelEdit')
       .mockImplementation(() => true);
     const enterTree = vi
-      .spyOn(h.sdk.treeService!, 'enterNodeEditAt')
+      .spyOn(h.services.treeService, 'enterNodeEditAt')
       .mockImplementation(() => true);
 
     const world: IPoint = { x: 40, y: 25 };
@@ -426,8 +427,9 @@ describe('13 类控件编辑入口矩阵（双击 / onActivate / 键盘 Enter）
 
   it('键盘 enterEditSelection：仅 TEXT / STICKY / SHAPE 返回 true 并进入文本编辑，且受单选/模式闸门约束', () => {
     const enterText = vi.spyOn(h.ia.textService, 'enterEdit').mockImplementation(() => {});
-    const handlers = (h.sdk.keyboard as unknown as { handlers: { enterEditSelection(): boolean } })
-      .handlers;
+    const handlers = (
+      h.services.keyboard as unknown as { handlers: { enterEditSelection(): boolean } }
+    ).handlers;
 
     for (const type of ALL_TYPES) {
       enterText.mockClear();
@@ -463,7 +465,7 @@ describe('13 类控件编辑入口矩阵（双击 / onActivate / 键盘 Enter）
 
 describe('松手重路由与复写重置（拖拽 / 缩放 / 旋转）', () => {
   it('onDragCommitted：零位移仍通知 duplicate 但不重路由；LINE 仅轴消息 refreshLine；anchorFollowHosts 展开重路由', () => {
-    const dupDrag = vi.spyOn(h.sdk.duplicate!, 'onDragCommitted');
+    const dupDrag = vi.spyOn(h.services.duplicate, 'onDragCommitted');
     const reattach = vi.spyOn(h.ia.lineService, 'reattach').mockImplementation(() => {});
     const refreshLine = vi.spyOn(h.ia.lineService, 'refreshLine').mockImplementation(() => {});
 
@@ -541,7 +543,7 @@ describe('松手重路由与复写重置（拖拽 / 缩放 / 旋转）', () => {
   });
 
   it('onResizeCommitted：重置 duplicate、先 rewirePortsAfterResize 再 reattach，并展开 anchorFollowHosts（去重自身）', () => {
-    const dupReset = vi.spyOn(h.sdk.duplicate!, 'reset');
+    const dupReset = vi.spyOn(h.services.duplicate, 'reset');
     const reattach = vi.spyOn(h.ia.lineService, 'reattach').mockImplementation(() => {});
 
     h.registerWidget({
@@ -596,7 +598,7 @@ describe('松手重路由与复写重置（拖拽 / 缩放 / 旋转）', () => {
   });
 
   it('onRotateCommitted：重置 duplicate，并以手势传入的 theta 参数（而非 vm 旧 rotation）调 reattach', () => {
-    const dupReset = vi.spyOn(h.sdk.duplicate!, 'reset');
+    const dupReset = vi.spyOn(h.services.duplicate, 'reset');
     const reattach = vi.spyOn(h.ia.lineService, 'reattach').mockImplementation(() => {});
 
     h.registerWidget({

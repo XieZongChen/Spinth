@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { BoardSDK } from '../../board/boardSdk';
+import type { IBoardServices } from '../../board/api/boardHost';
 import {
   BOARD_PUBLIC_MEMBERS,
   projectBoardPublicApi,
@@ -114,7 +115,7 @@ describe('projectBoardPublicApi 运行时投影', () => {
     const sdk = new BoardSDK();
     const api = projectBoardPublicApi(sdk);
     expect(api.modelCount).toBe(0); // engine 未组装：fallback 0
-    (sdk as unknown as Record<string, unknown>).engine = { modelCount: 7 };
+    sdk.services = { engine: { modelCount: 7 } } as unknown as IBoardServices;
     expect(api.modelCount).toBe(7); // 投影不缓存，读到注入后的值
   });
 

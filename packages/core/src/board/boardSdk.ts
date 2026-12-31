@@ -1,52 +1,10 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LifetimeScope } from '../base/disposable';
 import type { IRect } from '../common/geometry';
-import { DataEngineService } from '../platform/dataEngine/dataEngineService';
-import type { GroupService } from '../platform/selector/groupService';
-import type { HoverService } from '../platform/hover/hoverService';
 import { BoardCommands } from './api/boardCommands';
 import { BoardOutputs } from './api/boardStreams';
 import { composeBoard } from './assembly/boardComposition';
-import { RectEditorService } from '../platform/rectEditor/rectEditorService';
-import { RefLineService } from '../platform/refLine/refLineService';
-import type { EdgeAutoScrollService } from '../platform/viewport/edgeAutoScrollService';
-import { GridSnapService } from '../platform/viewport/gridSnapService';
-import { LayerService } from '../platform/layer/layerService';
-import { KeyboardService } from '../platform/keyboard/keyboardService';
-import { ClipboardService } from '../platform/clipboard/clipboardService';
-import type { DuplicateService } from '../platform/clipboard/duplicateService';
-import { ShapeService } from '../widgets/shape/shapeService';
-import { SymbolService } from '../widgets/symbol/symbolService';
-import { FrameService } from '../widgets/frame/frameService';
-import { CompartmentService } from '../widgets/compartment/compartmentService';
-import { UmlService } from '../tools/uml/umlService';
-import { BpmnService } from '../tools/bpmn/bpmnService';
-import { LifelineService } from '../widgets/sequence/lifelineService';
-import { SequenceService } from '../widgets/sequence/sequenceService';
-import { TextService } from '../widgets/text/textService';
-import { EditingService } from '../platform/textEngine/editingService';
-import { EditRouterService } from '../platform/interaction/editRouterService';
-import { GestureArbiterService } from '../platform/interaction/gestureArbiterService';
-import { InteractionStateService } from '../platform/interaction/interactionStateService';
-import { LineService } from '../widgets/line/lineService';
-import type { LineAnchorFollowService } from '../widgets/line/anchor/lineAnchorFollowService';
-import { PenService } from '../widgets/pen/penService';
-import { EraserService } from '../tools/eraser/eraserService';
-import { StickyService } from '../widgets/sticky/stickyService';
-import { ImageService } from '../widgets/image/imageService';
-import { AssetStoreService } from '../platform/asset/assetStoreService';
 import type { IAssetMaintenanceStats } from '../platform/asset/assetMigration';
-import { ImageTextureService } from '../platform/asset/imageTextureService';
-import { ProjectFileService } from '../platform/projectFile/projectFileService';
-import { StorageStatusService } from '../platform/storage/storageStatusService';
-import { TreeService } from '../widgets/tree/treeService';
-import { ContextMenuService } from '../platform/contextMenu/contextMenuService';
-import type { AwarenessService } from '../platform/collab/awarenessService';
-import type { AwarenessVm } from '../platform/collab/awarenessVm';
-import { NetworkService } from '../platform/collab/networkService';
-import { TextRenderService } from '../platform/textEngine/textRenderService';
-import { SpatialIndexService } from '../platform/spatial/spatialIndexService';
-import { CullingService } from '../platform/spatial/cullingService';
 import type {
   IProjectExportOptions,
   IProjectExportResult,
@@ -71,7 +29,6 @@ import {
   toScreenPoint as toScreenPointImpl,
 } from './api/boardQueries';
 import { disposeBoard } from './assembly/boardTeardown';
-import { BoardStyleBrush } from './api/boardStyleBrush';
 import { collectMinimapItems } from '../platform/minimap/minimapItems';
 import { toggleLockSelection } from '../platform/selector/lockOps';
 import {
@@ -80,85 +37,48 @@ import {
 } from './api/boardProject';
 import type {
   IActionBarSchema,
-  IHistoryService,
   IMindAddButtonsState,
   ITreeAddButtonsState,
-  ISelectorService,
   ShapeType,
-  IViewportService,
-  IVmEngineService,
-  IFrameLookup,
 } from '../types';
 
 const loadMermaid = () => import('./api/boardMermaid');
 
 /**
+ * 命令/输出流与门面协作模块的共享宿主视图：服务已装配时读取 sdk.services 的单个字段，
+ * 未装配时回退到实例上的同名字段（测试注入）。四阶段装配完成后由 sdk.services 统一供源。
+ */
+function createServiceHost(sdk: BoardSDK): IBoardCommandHost {
+  return new Proxy({} as IBoardCommandHost, {
+    get(_target, prop) {
+      if (prop === 'getSelectionBounds') return () => sdk.getSelectionBounds();
+      if (typeof prop !== 'string') return undefined;
+      const services = sdk.services;
+      if (services && prop in services) return Reflect.get(services, prop);
+      return Reflect.get(sdk, prop);
+    },
+  });
+}
+
+/**
  * BoardSDK — 内部组合根门面（docs/04-widgets-and-diagrams/widget-system.md）：显式装配全部服务，不导出到包
  * 入口——宿主经 createBoard() 拿冻结投影（docs/01-architecture/overview.md）。
  * 对外只暴露「rxjs 输出流（读）+ 命令方法（写）」，UI 框架通过胶水层消费。
- * 输出流与命令实现在 outputs / commands，由 projectBoardPublicApi 三源投影；
- * 本文件只留字段、生命周期、查询与少量组合根入口。
+ * 四阶段装配结果统一汇聚到 services；本文件只留服务容器、生命周期、查询与少量组合根入口。
  */
-export class BoardSDK implements IBoardServices, IBoardCommandHost {
-  // ---------- @internal 组装/命令层（组装区）共享服务字段 ----------
-  // 字段保持 public 可写：组合根 friend 函数（composeBoard/disposeBoard 等）
-  // 以字段赋值装配、core 桩测以字段注入——禁止改成 private/#private。
+export class BoardSDK {
+  /** 宿主服务视图（commands / outputs / 门面协作模块共用；装配后读 services） */
+  private readonly serviceHost = createServiceHost(this);
   /** 命令区实现（由 projectBoardPublicApi 直接投影到公开面） */
-  readonly commands = new BoardCommands(this);
+  readonly commands = new BoardCommands(this.serviceHost);
   /** 输出流区实现（由 projectBoardPublicApi 直接投影到公开面；
-   *  构造器只存宿主引用——类字段初始化顺序 = 声明顺序，此刻服务字段尚 null） */
-  readonly outputs = new BoardOutputs(this);
-  viewport: IViewportService | null = null;
-  edgeScroll: EdgeAutoScrollService | null = null;
-  gridSnap: GridSnapService | null = null;
-  engine: DataEngineService | null = null;
-  vmEngine: IVmEngineService | null = null;
-  history: IHistoryService | null = null;
-  selector: ISelectorService | null = null;
-  editRouter: EditRouterService | null = null;
-  gestureArbiter: GestureArbiterService | null = null;
-  interactionState: InteractionStateService | null = null;
-  hover: HoverService | null = null;
-  shapeService: ShapeService | null = null;
-  symbolService: SymbolService | null = null;
-  frame: FrameService | null = null;
-  compartment: CompartmentService | null = null;
-  uml: UmlService | null = null;
-  bpmn: BpmnService | null = null;
-  sequence: SequenceService | null = null;
-  lifeline: LifelineService | null = null;
-  cascade: IFrameLookup | null = null;
-  rectEditor: RectEditorService | null = null;
-  refLine: RefLineService | null = null;
-  layer: LayerService | null = null;
-  group: GroupService | null = null;
-  textService: TextService | null = null;
-  editingService: EditingService | null = null;
+   *  构造器只存宿主引用——类字段初始化顺序 = 声明顺序，此刻 services 尚 null） */
+  readonly outputs = new BoardOutputs(this.serviceHost);
+  /** 四阶段装配汇聚的强类型非空服务包；未装配或已释放为 null */
+  services: IBoardServices | null = null;
+  /** 组装/命令层写通道与生命周期字段（保持 public 可写，friend 函数与测试桩注入） */
   cancelRichEditorPrefetch: (() => void) | null = null;
-  lineService: LineService | null = null;
-  lineAnchorFollow: LineAnchorFollowService | null = null;
-  penService: PenService | null = null;
-  eraserService: EraserService | null = null;
-  stickyService: StickyService | null = null;
-  treeService: TreeService | null = null;
-  contextMenu: ContextMenuService | null = null;
-  keyboard: KeyboardService | null = null;
-  clipboard: ClipboardService | null = null;
-  duplicate: DuplicateService | null = null;
-  textRender: TextRenderService | null = null;
-  spatial: SpatialIndexService | null = null;
-  culling: CullingService | null = null;
-  awareness: AwarenessService | null = null;
-  awarenessVm: AwarenessVm | null = null;
-  styleBrush: BoardStyleBrush | null = null;
-  private readonly styleBrushFallback$ = new BehaviorSubject(false);
-  network: NetworkService | null = null;
-  assetStore: AssetStoreService | null = null;
-  imageTextures: ImageTextureService | null = null;
-  imageService: ImageService | null = null;
   lastAssetMaintenance: IAssetMaintenanceStats | null = null;
-  projectFile: ProjectFileService | null = null;
-  storageStatus: StorageStatusService | null = null;
   initialized = false;
 
   /** 任意控件数据变化（低频：落库/远端/undo；拖拽中不触发）——ActionBar 等刷新触发器 */
@@ -177,10 +97,10 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
     await composeBoard(this, config, root, throwIfAborted);
   }
 
-  // ---------- 会话态查询与写通道（直读服务字段，不走委托基类） ----------
+  // ---------- 会话态查询与写通道（直读 services，不走委托基类） ----------
 
   get defaultShapeType(): ShapeType {
-    return this.shapeService?.defaultShapeType ?? 'round-rect';
+    return this.services?.shapeService.defaultShapeType ?? 'round-rect';
   }
 
   /** 工具默认参数聚合表（各 service 会话态流合成；docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节）——
@@ -190,6 +110,7 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
    *  入口的适配器（boardDebug.ts）经 defaultToolOptions$ 完成
    *  （docs/01-architecture/overview.md：写通道不是纯输出，不迁 BoardOutputs） */
   private readonly toolOptions$ = new BehaviorSubject<Record<string, Record<string, string>>>({});
+  private readonly styleBrushFallback$ = new BehaviorSubject(false);
 
   /** @internal 组合根写通道（boardComposition 种子写入；仅组合根调用） */
   syncToolOption(tool: string, key: string, v: string): void {
@@ -205,95 +126,99 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
 
   /** 画布件数（空态引导用——react 层不得读 __debug） */
   get modelCount(): number {
-    return this.engine?.modelCount ?? 0;
+    return this.services?.engine.modelCount ?? 0;
   }
 
   /** 手动重试落盘（幂等） */
   retryPersist(): void {
-    this.engine?.retryPersist();
+    this.services?.engine.retryPersist();
   }
 
   /** 刷新存储状态（面板打开/窗口可见/写失败时由宿主调用；并发合并） */
   refreshStorageStatus(): void {
-    void this.storageStatus?.refresh();
+    void this.services?.storageStatus.refresh();
   }
 
   /** 用户手势申请持久化（单飞；结果经 storageStatus$ 的 persistOutcome 到达） */
   requestStoragePersist(): void {
-    void this.storageStatus?.requestPersist();
+    void this.services?.storageStatus.requestPersist();
   }
 
   // ---------- 查询（实现在 boardQueries.ts；实现导入带 Impl 后缀，
   // 避免与同名门面方法混淆——防未来重构误递归） ----------
 
   getSelectionBounds(): IRect | null {
-    return getSelectionBoundsImpl(this);
+    return getSelectionBoundsImpl(this.serviceHost);
   }
 
   toScreenPoint(p: { x: number; y: number }): { x: number; y: number } {
-    return toScreenPointImpl(this, p);
+    return toScreenPointImpl(this.serviceHost, p);
   }
 
   getMindAddButtons(): IMindAddButtonsState | null {
-    return getMindAddButtonsImpl(this);
+    return getMindAddButtonsImpl(this.serviceHost);
   }
 
   getTreeAddButtons(): ITreeAddButtonsState | null {
-    return getTreeAddButtonsImpl(this);
+    return getTreeAddButtonsImpl(this.serviceHost);
   }
 
   /** 小地图快照（只读；不写 Yjs、不泄漏 VM/Model） */
   getMinimapItems(): readonly import('../types').IMinimapItem[] {
-    return collectMinimapItems(this.vmEngine, this.engine);
+    return collectMinimapItems(this.services?.vmEngine ?? null, this.services?.engine ?? null);
   }
 
   /** 小地图漫游（只读允许） */
   panToWorld(x: number, y: number): void {
-    this.viewport?.panToWorld(x, y);
+    this.services?.viewport.panToWorld(x, y);
   }
 
   /** 锁/解锁当前选中（全锁→解锁；否则锁全部未锁；涉组时按整组原子生效） */
   toggleLockSelected(): void {
-    if (!this.viewport?.editable$.value) return;
-    const raw = this.selector?.selected$.value ?? [];
+    const services = this.services;
+    if (!services || !services.viewport.editable$.value) return;
+    const raw = services.selector.selected$.value;
     if (raw.length === 0) return;
-    const ids = this.group ? this.group.expandIds(raw) : raw;
-    this.editingService?.exitActive();
-    toggleLockSelection(this.engine, this.history, ids);
+    const ids = services.group.expandIds(raw);
+    services.editingService.exitActive();
+    toggleLockSelection(services.engine, services.history, ids);
   }
 
   get hasStyleBrush$(): BehaviorSubject<boolean> {
-    return this.styleBrush?.hasStyleBrush$ ?? this.styleBrushFallback$;
+    return this.services?.styleBrush.hasStyleBrush$ ?? this.styleBrushFallback$;
   }
 
   copyStyleFromSelected(): boolean {
-    return this.styleBrush?.copyStyleFromSelected() ?? false;
+    return this.services?.styleBrush.copyStyleFromSelected() ?? false;
   }
 
   pasteStyleToSelected(): boolean {
-    return this.styleBrush?.pasteStyleToSelected() ?? false;
+    return this.services?.styleBrush.pasteStyleToSelected() ?? false;
   }
 
   /** ActionBar schema v2（docs/05-ui-and-platform/ui-layer.md）——构建器在 boardActionBar.ts；
    *  多选参与数经回调按需计算（仅多选分支触发） */
   getActionBarSchema(): IActionBarSchema | null {
-    return buildActionBarSchema(this, () => this.commands.collectCollapsedParticipants().length);
+    return buildActionBarSchema(
+      this.serviceHost,
+      () => this.commands.collectCollapsedParticipants().length,
+    );
   }
 
   /** ActionBar 样式写入（实现在 styleCommands.ts；
    *  不走 BoardCommands——避免给命令类加一个只有门面在用的方法） */
   updateSelectedStyle(patch: Record<string, unknown>): void {
-    return updateSelectedStyleImpl(this, patch);
+    return updateSelectedStyleImpl(this.serviceHost, patch);
   }
 
   /** 导出当前画布为 .spinth.zip（docs/02-data-and-storage/project-file.md）——门面在 boardProject.ts */
   async exportProject(opts?: IProjectExportOptions): Promise<IProjectExportResult> {
-    return exportProjectImpl(this, opts);
+    return exportProjectImpl(this.serviceHost, opts);
   }
 
   /** 导入项目文件为新的本地画布（docs/02-data-and-storage/project-file.md：校验全通过才写库，不触碰当前画布） */
   async importProject(file: Blob, opts?: IProjectImportOptions): Promise<IProjectImportResult> {
-    return importProjectImpl(this, file, opts);
+    return importProjectImpl(this.serviceHost, file, opts);
   }
 
   /** 实时校验并预览 Mermaid 源码摘要（只读，按需懒加载） */
@@ -303,12 +228,12 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
 
   /** 导入 Mermaid 文本到当前画布（单事务落库、自动布局与 Spinth 样式优化） */
   async importMermaid(source: string, opts?: IMermaidImportOptions): Promise<IMermaidImportResult> {
-    return (await loadMermaid()).importMermaid(this, source, opts);
+    return (await loadMermaid()).importMermaid(this.serviceHost, source, opts);
   }
 
   /** 导出当前选区或画布为 Mermaid 文本（纯读，只读态允许） */
   async exportMermaid(opts?: IMermaidExportOptions): Promise<IMermaidExportResult> {
-    return (await loadMermaid()).exportMermaid(this, opts);
+    return (await loadMermaid()).exportMermaid(this.serviceHost, opts);
   }
 
   /** 销毁序列唯一真源在 boardTeardown.ts（docs/01-architecture/overview.md） */

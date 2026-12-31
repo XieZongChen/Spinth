@@ -1,10 +1,10 @@
 /**
  * BoardSDK 宿主窄契约（docs/01-architecture/overview.md）：门面各协作模块（命令/流/
- * 查询/销毁/调试/项目门面）对宿主的依赖面——字段名即契约，组装前为 null、
- * 键始终存在。**本文件只允许 import type**：不得 import app.ts /
+ * 查询/销毁/调试/项目门面）对宿主的依赖面。四阶段装配汇聚到
+ * `sdk.services`：未组装时容器为 null，容器内单机服务字段一律非空，仅协同
+ * 懒加载字段 `awareness` / `awarenessVm` 可为 null。**本文件只允许 import type**：不得 import app.ts /
  * boardCommands.ts 的值，否则 app ↔ 模块出现值环（rollup 与单测共同兜底）。
  *
- * 字段必填但可空（`T | null`）而非 optional：组装前字段存在只是值为 null。
  * 测试桩只覆盖用到的字段时必须显式 `as unknown as IBoardCommandHost`——
  * 桩的不完整性可见，不伪装成合法契约。
  */
@@ -60,71 +60,71 @@ import type { GridSnapService } from '../../platform/viewport/gridSnapService';
 import type { HoverService } from '../../platform/hover/hoverService';
 import type { BoardStyleBrush } from './boardStyleBrush';
 
-/** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */
+/** BoardSDK.services 的强类型非空服务包；仅协同懒加载字段可为 null */
 export interface IBoardServices {
-  viewport: IViewportService | null;
+  viewport: IViewportService;
   /** 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：交互装配阶段构造，selector 上报驱动 */
-  edgeScroll: EdgeAutoScrollService | null;
+  edgeScroll: EdgeAutoScrollService;
   /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好，不写文档 */
-  gridSnap: GridSnapService | null;
-  engine: DataEngineService | null;
-  vmEngine: IVmEngineService | null;
-  rectEditor: RectEditorService | null;
-  history: IHistoryService | null;
-  selector: ISelectorService | null;
+  gridSnap: GridSnapService;
+  engine: DataEngineService;
+  vmEngine: IVmEngineService;
+  rectEditor: RectEditorService;
+  history: IHistoryService;
+  selector: ISelectorService;
   /** 未选中图元悬停轮廓（docs/03-render-and-interaction/selection-and-transform.md） */
-  hover: HoverService | null;
-  shapeService: ShapeService | null;
-  symbolService: SymbolService | null;
+  hover: HoverService;
+  shapeService: ShapeService;
+  symbolService: SymbolService;
   /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：几何归属层，组是选择层 */
-  frame: FrameService | null;
+  frame: FrameService;
   /** 分栏控件服务（docs/04-widgets-and-diagrams/uml-class-and-er.md） */
-  compartment: CompartmentService | null;
+  compartment: CompartmentService;
   /** UML / ER 工具（docs/04-widgets-and-diagrams/uml-class-and-er.md） */
-  uml: UmlService | null;
+  uml: UmlService;
   /** BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md）：'bpmn' 模式唯一指针注册者 + 可选校验 */
-  bpmn: BpmnService | null;
-  sequence: SequenceService | null;
-  lifeline: LifelineService | null;
+  bpmn: BpmnService;
+  sequence: SequenceService;
+  lifeline: LifelineService;
   /** 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子。
-   *  selector / clipboard / layer 的注入点与 alignCommands 都指向它；未组装
-   *  （无时序图的组合）为 null，调用方回落到 frame */
-  cascade: IFrameLookup | null;
-  refLine: RefLineService | null;
-  layer: LayerService | null;
-  group: GroupService | null;
-  textService: TextService | null;
-  editingService: EditingService | null;
+   *  selector / clipboard / layer 的注入点与 alignCommands 都指向它；工具装配
+   *  阶段始终构造并绑定到 frameLookup */
+  cascade: IFrameLookup;
+  refLine: RefLineService;
+  layer: LayerService;
+  group: GroupService;
+  textService: TextService;
+  editingService: EditingService;
   /** 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道） */
-  editRouter: EditRouterService | null;
+  editRouter: EditRouterService;
   /** 画布指针按下手势优先级仲裁器 */
-  gestureArbiter: GestureArbiterService | null;
+  gestureArbiter: GestureArbiterService;
   /** 交互忙态只读聚合服务 */
-  interactionState: InteractionStateService | null;
-  lineService: LineService | null;
-  lineAnchorFollow: LineAnchorFollowService | null;
-  penService: PenService | null;
-  eraserService: EraserService | null;
-  stickyService: StickyService | null;
-  treeService: TreeService | null;
-  contextMenu: ContextMenuService | null;
-  keyboard: KeyboardService | null;
-  clipboard: ClipboardService | null;
+  interactionState: InteractionStateService;
+  lineService: LineService;
+  lineAnchorFollow: LineAnchorFollowService;
+  penService: PenService;
+  eraserService: EraserService;
+  stickyService: StickyService;
+  treeService: TreeService;
+  contextMenu: ContextMenuService;
+  keyboard: KeyboardService;
+  clipboard: ClipboardService;
   /** Cmd+D 智能等距复写（组合根构造；剪贴板内核之上） */
-  duplicate: DuplicateService | null;
-  culling: CullingService | null;
-  network: NetworkService | null;
-  storageStatus: StorageStatusService | null;
-  projectFile: ProjectFileService | null;
-  assetStore: AssetStoreService | null;
-  imageTextures: ImageTextureService | null;
-  imageService: ImageService | null;
-  textRender: TextRenderService | null;
-  spatial: SpatialIndexService | null;
+  duplicate: DuplicateService;
+  culling: CullingService;
+  network: NetworkService;
+  storageStatus: StorageStatusService;
+  projectFile: ProjectFileService;
+  assetStore: AssetStoreService;
+  imageTextures: ImageTextureService;
+  imageService: ImageService;
+  textRender: TextRenderService;
+  spatial: SpatialIndexService;
   awareness: AwarenessService | null;
   awarenessVm: AwarenessVm | null;
   /** 格式刷内存态（不是文档服务） */
-  styleBrush: BoardStyleBrush | null;
+  styleBrush: BoardStyleBrush;
 }
 
 /** 命令层宿主：服务字段 + 门面查询（导出 PNG 要复用选区包围盒语义） */
@@ -165,7 +165,7 @@ export type IActionBarHost = Pick<
 export interface IBoardTeardownHost {
   disposed: boolean;
   initialized: boolean;
-  editingService: Pick<EditingService, 'exitActive'> | null;
+  services: IBoardServices | null;
   cancelRichEditorPrefetch: (() => void) | null;
   scope: { dispose(): void };
   viewportPersist: { dispose(): void } | null;
@@ -186,27 +186,3 @@ export type IBoardMermaidHost = Pick<
   | 'lineService'
   | 'duplicate'
 >;
-
-/** DEV 调试入口适配器（@spinth/core/dev）：只读服务 + 会话工具默认值（defaultToolOptions$ 的 .value） */
-export interface IBoardDebugHost extends Pick<
-  IBoardServices,
-  | 'engine'
-  | 'vmEngine'
-  | 'selector'
-  | 'rectEditor'
-  | 'viewport'
-  | 'textRender'
-  | 'culling'
-  | 'shapeService'
-  | 'eraserService'
-  | 'lineService'
-  | 'refLine'
-  | 'treeService'
-  | 'awareness'
-  | 'imageTextures'
-  | 'assetStore'
-  | 'hover'
-  | 'editingService'
-> {
-  defaultToolOptions$: { value: Record<string, Record<string, string>> };
-}

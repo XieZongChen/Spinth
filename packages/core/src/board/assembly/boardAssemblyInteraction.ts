@@ -23,16 +23,23 @@ import { isWidgetLocked } from '../../platform/selector/lockOps';
 import { HoverService } from '../../platform/hover/hoverService';
 import type { BoardSDK } from '../boardSdk';
 import type { IBoardConfig } from '../api/boardConfig';
-import { ownService, type ICoreServices } from './boardAssemblyCore';
+import type { ICoreServices } from './boardAssemblyCore';
 import { createDeferredFrameLookup, type IDeferredFrameLookup } from './widgetRuntime';
 
 /** 阶段 9 装配产出的非空交互服务包（供工具装配阶段强类型消费，避免 sdk.xxx! 断言） */
 export interface IInteractionServices {
+  readonly culling: CullingService;
   readonly history: HistoryService;
   readonly gridSnap: GridSnapService;
+  readonly edgeScroll: EdgeAutoScrollService;
   readonly gestureArbiter: GestureArbiterService;
   readonly selector: SelectorService;
+  readonly group: GroupService;
   readonly interactionState: InteractionStateService;
+  readonly layer: LayerService;
+  readonly refLine: RefLineService;
+  readonly hover: HoverService;
+  readonly shapeService: ShapeService;
   readonly symbolService: SymbolService;
   readonly rectEditor: RectEditorService;
   readonly editingService: EditingService;
@@ -70,15 +77,14 @@ export function assembleInteraction(
   // 视口 culling（docs/03-render-and-interaction/performance.md）：vpBounds/数据/创建变化 → renderable 翻转
   // （装配晚于 IndexedDB 恢复，initialize 内立即全量一次）；预览 id 闭包晚绑定
   // selector（构造顺序 culling 先于 selector，首帧取空、不改变初始行为）
-  const culling = ownService(
-    sdk,
-    'culling',
+  let selector: SelectorService | null = null;
+  const culling = sdk.scope.own(
     new CullingService(
       viewport,
       vmEngine,
       spatial,
       [sdk.widgetsChanged$, vmEngine.onVmCreated$],
-      () => sdk.selector?.previewIds ?? [],
+      () => selector?.previewIds ?? [],
     ),
   );
   culling.initialize();
@@ -90,16 +96,14 @@ export function assembleInteraction(
     }),
   );
 
-  const history = ownService(sdk, 'history', new HistoryService(engine));
+  const history = sdk.scope.own(new HistoryService(engine));
   history.initialize();
 
-  const refLine = ownService(sdk, 'refLine', new RefLineService(viewport, vmEngine, engine));
+  const refLine = sdk.scope.own(new RefLineService(viewport, vmEngine, engine));
 
   // 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好——会话态 +
   // localStorage；浏览器环境直连 localStorage（SSR/测试注入 null 走缺省关）
-  const gridSnap = ownService(
-    sdk,
-    'gridSnap',
+  const gridSnap = sdk.scope.own(
     new GridSnapService(typeof localStorage !== 'undefined' ? localStorage : null),
   );
   if (typeof localStorage !== 'undefined') {
@@ -108,76 +112,54 @@ export function assembleInteraction(
 
   // 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md）：先于 selector 构造
   const edgeScroll = new EdgeAutoScrollService(viewport);
-  sdk.edgeScroll = edgeScroll;
 
   const gridSnapOn = () => gridSnap.enabled;
-  const gestureArbiter = ownService(sdk, 'gestureArbiter', new GestureArbiterService());
+  const gestureArbiter = sdk.scope.own(new GestureArbiterService());
   const groupLookup = createGroupLookup(engine, vmEngine);
   const frameLookup = createDeferredFrameLookup();
 
-  const selector = ownService(
-    sdk,
-    'selector',
+  const selectorService = sdk.scope.own(
     new SelectorService(
       { viewport, vmEngine, engine, history },
       { refLine, groups: groupLookup, frames: frameLookup, edgeScroll, gestureArbiter, gridSnapOn },
     ),
   );
+  selector = selectorService;
   // 滚屏 rAF 须先于其上报方 selector 停止：晚于 selector 登记以保证 LIFO 先释放 edgeScroll
   sdk.scope.own(edgeScroll);
 
   // 编组（docs/03-render-and-interaction/selection-and-transform.md）：选择聚合层服务
-  ownService(sdk, 'group', new GroupService(engine, vmEngine, selector, history));
+  const group = sdk.scope.own(new GroupService(engine, vmEngine, selectorService, history));
   refLine.initialize();
-  selector.initialize();
+  selectorService.initialize();
 
-  const interactionState = ownService(sdk, 'interactionState', new InteractionStateService());
+  const interactionState = sdk.scope.own(new InteractionStateService());
 
-  const rectEditor = ownService(
-    sdk,
-    'rectEditor',
+  const rectEditor = sdk.scope.own(
     new RectEditorService(
-      { viewport, vmEngine, selector, engine, history },
+      { viewport, vmEngine, selector: selectorService, engine, history },
       { refLine, interaction: interactionState, gridSnapOn },
     ),
   );
   rectEditor.initialize();
-  // 锁定/解锁/undo 不改变选区：widgetsChanged$ 驱动手柄与旋转热区实时重算。
-  sdk.scope.add(
-    sdk.widgetsChanged$.subscribe(() => {
-      rectEditor.refreshSelection();
-      sdk.lineService?.refreshOverlay();
-    }),
-  );
 
-  ownService(sdk, 'layer', new LayerService(engine, vmEngine, selector, history, frameLookup));
+  const layer = sdk.scope.own(
+    new LayerService(engine, vmEngine, selectorService, history, frameLookup),
+  );
 
   // 统一编辑会话（docs/03-render-and-interaction/text-and-editing.md）
-  const editingService = ownService(
-    sdk,
-    'editingService',
-    new EditingService(viewport, engine, selector, history),
+  const editingService = sdk.scope.own(
+    new EditingService(viewport, engine, selectorService, history),
   );
   editingService.initialize({ editable: config.editable !== false });
-  interactionState.bind({ selector, rectEditor, editingService });
-  // 编辑会话进入/退出：停滚屏并即时收起或恢复选框/旋转/快捷连接点装饰及泳道浮层
-  sdk.scope.add(
-    editingService.session$.subscribe(() => {
-      edgeScroll.stop();
-      rectEditor.refreshSelection();
-      sdk.lineService?.refreshOverlay();
-      sdk.frame?.refreshLaneOverlay();
-    }),
-  );
+  interactionState.bind({ selector: selectorService, rectEditor, editingService });
 
   // 悬停轮廓（未选中图元，docs/03-render-and-interaction/selection-and-transform.md）：挂在 optionLayer 最低层
-  const hover = ownService(
-    sdk,
-    'hover',
+  const hover = sdk.scope.own(
     new HoverService({
       viewport,
       vmEngine,
-      selector,
+      selector: selectorService,
       editingService,
       isViewportPanning: () => viewport.isPanning,
       isInteractionBusy: () => rectEditor.isResizing,
@@ -190,64 +172,59 @@ export function assembleInteraction(
     sdk.syncToolOption('_hint', 'payload', JSON.stringify({ text: message, at: Date.now() }));
 
   // 统一编辑入口路由（双击 / 选中态激活 / Enter 三通道；各控件服务自行注册）
-  const editRouter = ownService(
-    sdk,
-    'editRouter',
-    new EditRouterService({ viewport, engine, vmEngine, selector }, { rectEditor, editingService }),
+  const editRouter = sdk.scope.own(
+    new EditRouterService(
+      { viewport, engine, vmEngine, selector: selectorService },
+      { rectEditor, editingService },
+    ),
   );
 
   // 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：editingService 之后
-  const frame = ownService(
-    sdk,
-    'frame',
+  const frame = sdk.scope.own(
     new FrameService(
-      { viewport, engine, vmEngine, selector, history },
+      { viewport, engine, vmEngine, selector: selectorService, history },
       { editingService, editRouter, gestureArbiter, interaction: interactionState },
     ),
   );
   frameLookup.bind(frame);
 
   // 分栏控件（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏 plain 会话，editingService 之后构造
-  const compartment = ownService(
-    sdk,
-    'compartment',
+  const compartment = sdk.scope.own(
     new CompartmentService(
       { viewport, engine, vmEngine, history },
       { editing: editingService, editRouter },
     ),
   );
 
-  const textService = ownService(
-    sdk,
-    'textService',
+  const textService = sdk.scope.own(
     new TextService(
-      { viewport, engine, vmEngine, selector, history },
+      { viewport, engine, vmEngine, selector: selectorService, history },
       { editing: editingService, editRouter },
     ),
   );
 
   const enterTextEdit = (id: string): void => textService.enterEdit(id);
 
-  const shapeService = ownService(
-    sdk,
-    'shapeService',
-    new ShapeService({ viewport, engine, history, selector }, { editRouter, enterTextEdit }),
+  const shapeService = sdk.scope.own(
+    new ShapeService(
+      { viewport, engine, history, selector: selectorService },
+      { editRouter, enterTextEdit },
+    ),
   );
 
   // 符号工具（docs/04-widgets-and-diagrams/symbols-and-network.md）：同基类 DragCreateTrait
-  const symbolService = ownService(
-    sdk,
-    'symbolService',
-    new SymbolService({ viewport, engine, history, selector }, { editRouter, enterTextEdit }),
+  const symbolService = sdk.scope.own(
+    new SymbolService(
+      { viewport, engine, history, selector: selectorService },
+      { editRouter, enterTextEdit },
+    ),
   );
   for (const s of [frame, textService, shapeService, symbolService]) s.initialize();
 
-  const lineAnchorFollow = new LineAnchorFollowService(engine, vmEngine, selector);
-  const lineService = ownService(
-    sdk,
-    'lineService',
+  const lineAnchorFollow = new LineAnchorFollowService(engine, vmEngine, selectorService);
+  const lineService = sdk.scope.own(
     new LineService(
-      { viewport, engine, vmEngine, selector, history },
+      { viewport, engine, vmEngine, selector: selectorService, history },
       {
         editing: editingService,
         gestureArbiter,
@@ -264,10 +241,25 @@ export function assembleInteraction(
   );
   lineService.initialize();
   // 晚于 lineService 登记：LIFO 下先停止锚定跟随订阅，再销毁连线服务本身
-  ownService(sdk, 'lineAnchorFollow', lineAnchorFollow);
+  sdk.scope.own(lineAnchorFollow);
   lineAnchorFollow.initialize({ lineService, rectEditor, outputs: sdk.outputs });
 
-  for (const s of [editRouter.hint$, selector.hint$, textService.hint$, lineService.hint$]) {
+  // 锁定/解锁/undo 不改变选区：widgetsChanged$ 驱动手柄与旋转热区实时重算；
+  // 编辑会话进入/退出：停滚屏并即时收起或恢复选框/旋转/快捷连接点装饰及泳道浮层
+  sdk.scope.add(
+    sdk.widgetsChanged$.subscribe(() => {
+      rectEditor.refreshSelection();
+      lineService.refreshOverlay();
+    }),
+    editingService.session$.subscribe(() => {
+      edgeScroll.stop();
+      rectEditor.refreshSelection();
+      lineService.refreshOverlay();
+      frame.refreshLaneOverlay();
+    }),
+  );
+
+  for (const s of [editRouter.hint$, selectorService.hint$, textService.hint$, lineService.hint$]) {
     sdk.scope.add(s.subscribe(emitToolHint));
   }
   for (const t of [shapeService, symbolService, frame]) t.bindGridSnap(gridSnapOn);
@@ -284,11 +276,18 @@ export function assembleInteraction(
   sdk.scope.add(rectEditor.resizeMove$.subscribe(() => frame.refreshLaneOverlay()));
 
   return {
+    culling,
     history,
     gridSnap,
+    edgeScroll,
     gestureArbiter,
-    selector,
+    selector: selectorService,
+    group,
     interactionState,
+    layer,
+    refLine,
+    hover,
+    shapeService,
     symbolService,
     rectEditor,
     editingService,

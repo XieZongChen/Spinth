@@ -12,14 +12,15 @@ export function disposeBoard(host: IBoardTeardownHost): void {
   host.disposed = true;
 
   // 1. 编辑会话先收口（flush 尾字——先于服务释放，避免 detach 依赖已拆组件）
-  host.editingService?.exitActive();
+  host.services?.editingService?.exitActive();
   host.cancelRichEditorPrefetch?.();
   host.cancelRichEditorPrefetch = null;
 
   // 2. 统一按创建逆序释放全部服务与横切订阅
   host.scope.dispose();
 
-  // 3. 清理非服务辅助槽位与生命周期标志
+  // 3. 清空服务包、非服务辅助槽位与生命周期标志
+  host.services = null;
   host.viewportPersist = null;
   host.initialized = false;
 }

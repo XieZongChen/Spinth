@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import { BoardSDK } from '../../board/boardSdk';
+import type { IBoardServices } from '../../board/api/boardHost';
 
 /**
  * 命令层只读守卫 + dispose 幂等（Board.tsx StrictMode
@@ -9,15 +10,16 @@ import { BoardSDK } from '../../board/boardSdk';
 describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
   it('editable=false：写命令 no-op（引擎/服务零触碰）', () => {
     const sdk = new BoardSDK();
-    const w = sdk as unknown as Record<string, unknown>;
     const undo = vi.fn();
     const removeSelected = vi.fn();
     const apply = vi.fn();
-    w.viewport = { editable$: { value: false } };
-    w.history = { undo, redo: vi.fn() };
-    w.selector = { removeSelected };
-    w.layer = { apply };
-    w.treeService = { isNodeFocused: () => false };
+    sdk.services = {
+      viewport: { editable$: { value: false } },
+      history: { undo, redo: vi.fn() },
+      selector: { removeSelected },
+      layer: { apply },
+      treeService: { isNodeFocused: () => false },
+    } as unknown as IBoardServices;
     sdk.commands.undo();
     sdk.commands.redo();
     sdk.commands.removeSelected();
@@ -37,7 +39,7 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     const keyboardDispose = vi.fn();
     const editing = sdk.scope.own({ exitActive: editingExit, dispose: editingDispose });
     sdk.scope.own({ dispose: keyboardDispose });
-    w.editingService = editing;
+    sdk.services = { editingService: editing } as unknown as IBoardServices;
     w.cancelRichEditorPrefetch = cancelPrefetch;
 
     sdk.dispose();
@@ -46,6 +48,7 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     expect(editingDispose).toHaveBeenCalledTimes(1);
     expect(keyboardDispose).toHaveBeenCalledTimes(1);
     expect(w.cancelRichEditorPrefetch).toBeNull();
+    expect(sdk.services).toBeNull();
 
     expect(() => sdk.dispose()).not.toThrow(); // 幂等
     expect(editingExit).toHaveBeenCalledTimes(1);

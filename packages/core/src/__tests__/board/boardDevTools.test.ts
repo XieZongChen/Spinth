@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createBoard } from '../../createBoard';
 import { getBoardRuntime } from '../../board/api/boardRuntime';
 import type { BoardPublicApi } from '../../board/api/boardPublicApi';
+import type { IBoardServices } from '../../board/api/boardHost';
 // 经 dev 子路径入口导入：覆盖 re-export（coverage 不豁免 dev.ts）
 import { attachBoardDebug, BOARD_DEBUG_ENTRY, createBoardDebugApi } from '../../dev';
 
@@ -28,11 +29,12 @@ describe('boardDevTools DEV 调试入口', () => {
     // assetStore 桩需带 debugLeases：快照聚合读租约表
     const fakeAssetStore = { tag: 'assetStore', debugLeases: () => ({}) };
     const fakeMaintenance = { migrated: 1, removed: 0, when: 0 };
-    const w = sdk as unknown as Record<string, unknown>;
-    w.engine = fakeEngine;
-    w.viewport = fakeViewport;
-    w.assetStore = fakeAssetStore;
-    w.lastAssetMaintenance = fakeMaintenance;
+    sdk.services = {
+      engine: fakeEngine,
+      viewport: fakeViewport,
+      assetStore: fakeAssetStore,
+    } as unknown as IBoardServices;
+    sdk.lastAssetMaintenance = fakeMaintenance;
 
     const bag = createBoardDebugApi(board).__debug as unknown as Record<string, unknown>;
     expect(bag.engine).toBe(fakeEngine);

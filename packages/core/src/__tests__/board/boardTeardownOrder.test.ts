@@ -5,13 +5,8 @@ import { BoardSDK } from '../../board/boardSdk';
 import { assembleCore } from '../../board/assembly/boardAssemblyCore';
 import { assembleInteraction } from '../../board/assembly/boardAssemblyInteraction';
 import { assembleTools } from '../../board/assembly/boardAssemblyTools';
-import { ProjectFileService } from '../../platform/projectFile/projectFileService';
-import {
-  StorageStatusService,
-  createBrowserStorageManager,
-} from '../../platform/storage/storageStatusService';
+import { assembleProject, mergeBoardServices } from '../../board/assembly/boardComposition';
 import { attachViewportPersistence } from '../../platform/viewport/viewportPersist';
-import { SPINTH_VERSION } from '../../version';
 
 /**
  * 画布全量销毁顺序锁与防漏托管护栏（docs/01-architecture/overview.md）：
@@ -41,16 +36,7 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
     });
 
     // 2. 与 composeBoard 同序装配项目文件、存储状态与视口持久化
-    sdk.projectFile = sdk.scope.own(
-      new ProjectFileService({
-        getDoc: () => null,
-        assetStore: core.assetStore,
-        appVersion: SPINTH_VERSION,
-        createDoc: async () => {},
-        flushCurrentDoc: async () => {},
-      }),
-    );
-    sdk.storageStatus = sdk.scope.own(new StorageStatusService(createBrowserStorageManager()));
+    const project = assembleProject(sdk, core, config);
     sdk.viewportPersist = sdk.scope.own(
       attachViewportPersistence({
         docId: config.docId,
@@ -63,7 +49,8 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
 
     // 3. 真实交互与工具装配
     const ia = assembleInteraction(sdk, core, config);
-    assembleTools(sdk, core, ia, config);
+    const tools = assembleTools(sdk, core, ia, config);
+    sdk.services = mergeBoardServices(core, project, ia, tools);
     sdk.initialized = true;
 
     const order: string[] = [];
@@ -87,7 +74,7 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
 
     // 动态为 sdk 上全部具备 dispose() 的服务挂探针（防漏托管通用护栏）
     const disposableServices: Array<[string, ReturnType<typeof vi.spyOn>]> = [];
-    for (const [key, value] of Object.entries(sdk as unknown as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(sdk.services!)) {
       if (key === 'scope' || value === null || typeof value !== 'object') continue;
       const maybe = value as { dispose?: unknown };
       if (typeof maybe.dispose !== 'function') continue;
@@ -97,6 +84,15 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
         orig();
       });
       disposableServices.push([key, spy]);
+    }
+    {
+      const persist = sdk.viewportPersist!;
+      const orig = persist.dispose.bind(persist);
+      const spy = vi.spyOn(persist, 'dispose').mockImplementation(() => {
+        order.push('viewportPersist.dispose');
+        orig();
+      });
+      disposableServices.push(['viewportPersist', spy]);
     }
 
     expect(disposableServices.length).toBeGreaterThanOrEqual(35);
@@ -178,6 +174,7 @@ describe('disposeBoard 真实装配销毁顺序锁与防漏托管护栏', () => 
     // 生命周期收尾标志与辅助槽位清理
     expect(sdk.disposed).toBe(true);
     expect(sdk.initialized).toBe(false);
+    expect(sdk.services).toBeNull();
     expect(sdk.cancelRichEditorPrefetch).toBeNull();
     expect(sdk.viewportPersist).toBeNull();
 

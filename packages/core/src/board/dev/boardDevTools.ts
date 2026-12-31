@@ -20,11 +20,13 @@ export const BOARD_DEBUG_ENTRY = Symbol.for('spinth:core-dev-debug');
 
 export type BoardDebugSnapshot = ReturnType<typeof buildBoardDebugSnapshot>;
 
+type BoardDebugServices = NonNullable<BoardSDK['services']>;
+
 /** 四类逃生口：只挂在 __debug 上，且不可枚举（Object.keys / JSON.stringify 不可见） */
 export interface IBoardDebugEscapes {
-  readonly engine: BoardSDK['engine'];
-  readonly viewport: BoardSDK['viewport'];
-  readonly assetStore: BoardSDK['assetStore'];
+  readonly engine: BoardDebugServices['engine'] | null;
+  readonly viewport: BoardDebugServices['viewport'] | null;
+  readonly assetStore: BoardDebugServices['assetStore'] | null;
   readonly lastAssetMaintenance: BoardSDK['lastAssetMaintenance'];
 }
 
@@ -37,9 +39,17 @@ export interface IBoardDebugApi {
 function buildBoardDebugBag(sdk: BoardSDK): BoardDebugBag {
   const bag = buildBoardDebugSnapshot(sdk) as unknown as BoardDebugBag;
   Object.defineProperties(bag, {
-    engine: { get: () => sdk.engine, enumerable: false, configurable: true },
-    viewport: { get: () => sdk.viewport, enumerable: false, configurable: true },
-    assetStore: { get: () => sdk.assetStore, enumerable: false, configurable: true },
+    engine: { get: () => sdk.services?.engine ?? null, enumerable: false, configurable: true },
+    viewport: {
+      get: () => sdk.services?.viewport ?? null,
+      enumerable: false,
+      configurable: true,
+    },
+    assetStore: {
+      get: () => sdk.services?.assetStore ?? null,
+      enumerable: false,
+      configurable: true,
+    },
     lastAssetMaintenance: {
       get: () => sdk.lastAssetMaintenance,
       enumerable: false,
