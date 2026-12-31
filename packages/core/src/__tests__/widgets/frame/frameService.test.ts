@@ -7,7 +7,7 @@ import {
   BPMN_POOL_LANES_DEFAULT_SIZE,
   BPMN_POOL_LANES_PRESET,
   BPMN_POOL_PRESET,
-} from '../../../widgets/bpmn/bpmnOptions';
+} from '../../../tools/bpmn/bpmnOptions';
 import type {
   IDataEngineService,
   IHistoryService,

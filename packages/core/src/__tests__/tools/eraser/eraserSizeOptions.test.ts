@@ -3,7 +3,7 @@ import {
   ERASER_RADIUS_DEFAULT_PX,
   ERASER_SIZE_OPTIONS,
   EraserService,
-} from '../../../widgets/eraser/eraserService';
+} from '../../../tools/eraser/eraserService';
 
 /** 橡皮大小档位（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节，——唯一「调参即刻生效」项） */
 

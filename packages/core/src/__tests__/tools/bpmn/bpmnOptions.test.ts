@@ -23,7 +23,7 @@ import {
   isBpmnKind,
   isBpmnPoolKind,
   isBpmnTaskKind,
-} from '../../../widgets/bpmn/bpmnOptions';
+} from '../../../tools/bpmn/bpmnOptions';
 
 /** BPMN 工具菜单/预设单源（docs/04-widgets-and-diagrams/bpmn.md） */
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { EraserService } from '../../../widgets/eraser/eraserService';
+import { EraserService } from '../../../tools/eraser/eraserService';
 
 /**
  * 分段橡皮 service 落库守卫（docs/04-widgets-and-diagrams/widget-system.md；——切割几何

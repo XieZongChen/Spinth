@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BpmnCreateService } from '../../../widgets/bpmn/bpmnCreateService';
-import { BPMN_TASK_MIN_SIZE } from '../../../widgets/bpmn/bpmnOptions';
+import { BpmnCreateService } from '../../../tools/bpmn/bpmnCreateService';
+import { BPMN_TASK_MIN_SIZE } from '../../../tools/bpmn/bpmnOptions';
 
 /** BPMN 事件/任务手势创建（docs/04-widgets-and-diagrams/bpmn.md）：符号 preset、SHAPE 字段与最小尺寸 */
 

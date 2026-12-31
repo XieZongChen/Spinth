@@ -1,4 +1,4 @@
-import type { CompartmentService } from '../compartment/compartmentService';
+import type { CompartmentService } from '../../widgets/compartment/compartmentService';
 import type {
   IDataEngineService,
   IHistoryService,

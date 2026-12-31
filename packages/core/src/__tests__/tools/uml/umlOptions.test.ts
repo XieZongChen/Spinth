@@ -9,7 +9,7 @@ import {
   isUmlElementKind,
   isUmlKind,
   isUmlRelationKind,
-} from '../../../widgets/uml/umlOptions';
+} from '../../../tools/uml/umlOptions';
 
 describe('UML / ER 选项与关系策略（docs/04-widgets-and-diagrams/uml-class-and-er.md）', () => {
   it('三组菜单顺序与 id 单源', () => {

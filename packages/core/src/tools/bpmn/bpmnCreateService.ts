@@ -6,13 +6,13 @@ import type {
   ISelectorService,
   IViewportService,
 } from '../../types';
-import type { SymbolService } from '../symbol/symbolService';
+import type { SymbolService } from '../../widgets/symbol/symbolService';
 import {
   SYMBOL_DEFAULT_HEIGHT,
   SYMBOL_DEFAULT_WIDTH,
   SYMBOL_MIN_HEIGHT,
   SYMBOL_MIN_WIDTH,
-} from '../symbol/symbolGeometry';
+} from '../../widgets/symbol/symbolGeometry';
 import {
   BPMN_TASK_BADGES,
   BPMN_TASK_DEFAULT_SIZE,

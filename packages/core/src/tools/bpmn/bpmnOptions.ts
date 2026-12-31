@@ -1,5 +1,5 @@
 import type { FrameData, IActionBarOption, ILineDrawPolicy, ShapeBadge } from '../../types';
-import type { SymbolKind } from '../symbol/symbolGlyphs.generated';
+import type { SymbolKind } from '../../widgets/symbol/symbolGlyphs.generated';
 import { BPMN_MSG_FLOW_STYLE, BPMN_SEQ_FLOW_STYLE } from './smartFlow';
 
 /** BPMN 2.0 核心子集（docs/04-widgets-and-diagrams/bpmn.md）：工具坞菜单、创建预设、拉线策略单源。
@@ -81,7 +81,7 @@ export const BPMN_TASK_BADGES: Readonly<Partial<Record<BpmnTaskKind, ShapeBadge>
   subprocess: 'bpmn-subprocess',
 };
 
-export { isBpmnEndEvent } from '../symbol/symbolGeometry';
+export { isBpmnEndEvent } from '../../widgets/symbol/symbolGeometry';
 
 export const BPMN_TASK_DEFAULT_SIZE = { width: 140, height: 72 } as const;
 export const BPMN_TASK_MIN_SIZE = { width: 80, height: 48 } as const;

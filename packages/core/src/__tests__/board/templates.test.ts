@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTemplateWidgets } from '../../board/templates';
 import { WIDGET_REGISTRY, type IWidgetData } from '../../types';
 import type { ITreeNodeSpec } from '../../types/tree';
-import { validateBpmnDiagram, type IBpmnWidgetSnapshot } from '../../widgets/bpmn/bpmnValidate';
+import { validateBpmnDiagram, type IBpmnWidgetSnapshot } from '../../tools/bpmn/bpmnValidate';
 
 const IDS = ['flowchart', 'mindmap', 'orgchart', 'sequence', 'uml-er', 'bpmn'] as const;
 

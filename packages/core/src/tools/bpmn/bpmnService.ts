@@ -12,7 +12,7 @@ import {
   type IMultiKindFrameHost,
   type IMultiKindLineHost,
 } from '../../traits/multiKindToolTrait';
-import type { SymbolService } from '../symbol/symbolService';
+import type { SymbolService } from '../../widgets/symbol/symbolService';
 import { BpmnCreateService } from './bpmnCreateService';
 import {
   BPMN_DEFAULT_KIND,

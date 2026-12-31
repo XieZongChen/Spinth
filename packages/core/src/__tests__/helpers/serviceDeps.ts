@@ -5,7 +5,7 @@ import type { IRectEditorCore, IRectEditorDeps } from '../../platform/rectEditor
 import type { IContextMenuQueries } from '../../platform/contextMenu/contextMenuService';
 import type { IFrameDeps } from '../../widgets/frame/frameService';
 import type { ILineServiceDeps } from '../../widgets/line/lineService';
-import type { IBpmnDeps } from '../../widgets/bpmn/bpmnService';
+import type { IBpmnDeps } from '../../tools/bpmn/bpmnService';
 
 /** 无吸附副作用的参考线空桩（纯选择/缩放测试复用） */
 export function createNoopSnapService(): ISnapService {

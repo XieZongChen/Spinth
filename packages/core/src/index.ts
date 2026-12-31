@@ -143,8 +143,8 @@ export {
   UML_RELATION_OPTIONS,
   ER_RELATION_OPTIONS,
   UML_KINDS,
-} from './widgets/uml/umlOptions';
-export type { UmlKind } from './widgets/uml/umlOptions';
+} from './tools/uml/umlOptions';
+export type { UmlKind } from './tools/uml/umlOptions';
 // BPMN 工具（docs/04-widgets-and-diagrams/bpmn.md——工具坞二级菜单单源 + 可选校验纯函数）
 export {
   BPMN_EVENT_GATEWAY_OPTIONS,
@@ -152,21 +152,21 @@ export {
   BPMN_FLOW_OPTIONS,
   BPMN_VALIDATE_OPTIONS,
   BPMN_KINDS,
-} from './widgets/bpmn/bpmnOptions';
-export type { BpmnKind } from './widgets/bpmn/bpmnOptions';
-export { validateBpmnDiagram } from './widgets/bpmn/bpmnValidate';
+} from './tools/bpmn/bpmnOptions';
+export type { BpmnKind } from './tools/bpmn/bpmnOptions';
+export { validateBpmnDiagram } from './tools/bpmn/bpmnValidate';
 export type {
   BpmnRuleId,
   IBpmnValidationIssue,
   IBpmnValidationPayload,
   IBpmnWidgetSnapshot,
-} from './widgets/bpmn/bpmnValidate';
+} from './tools/bpmn/bpmnValidate';
 // 工具默认参数选项单源（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节——工具坞二级菜单与 ActionBar 同源）
 export { LINE_TYPE_OPTIONS, LINE_WIDTH_OPTIONS } from './widgets/line/lineService';
 export { PEN_COLOR_OPTIONS, PEN_WIDTH_OPTIONS } from './widgets/pen/penService';
 export { STICKY_COLOR_OPTIONS } from './widgets/sticky/stickyVm';
 export { FONT_SIZE_OPTIONS } from './widgets/text/textVm';
-export { ERASER_SIZE_OPTIONS } from './widgets/eraser/eraserService';
+export { ERASER_SIZE_OPTIONS } from './tools/eraser/eraserService';
 
 export { BRANCH_COLORS, branchColorAt } from './widgets/tree/model/treeMapModel';
 export { TREE_ORIENTATION_OPTIONS } from './widgets/tree/kinds/mind';

@@ -11,8 +11,8 @@ import {
   MESSAGE_SYNC_POLICY,
   type ILineDrawPolicy,
 } from '../../../widgets/line/anchor/lineAxisAnchor';
-import { UML_DRAW_POLICIES } from '../../../widgets/uml/umlOptions';
-import { BPMN_DRAW_POLICIES } from '../../../widgets/bpmn/bpmnOptions';
+import { UML_DRAW_POLICIES } from '../../../tools/uml/umlOptions';
+import { BPMN_DRAW_POLICIES } from '../../../tools/bpmn/bpmnOptions';
 import type { IRect } from '../../../common/geometry';
 import type { JoinDir } from '../../../widgets/line/route/lineMathTypes';
 

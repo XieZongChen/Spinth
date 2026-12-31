@@ -64,7 +64,7 @@ export default tseslint.config(
   },
 
   // ---- packages/core：框架无关 SDK 与内部分层 ----
-  // 依赖方向严格单向：types / common ← base ← platform ← widgets ← board（+ mermaid）
+  // 依赖方向严格单向：types / common ← base ← traits ← platform ← widgets ← tools ← board（+ mermaid）
   {
     files: ['packages/core/**/*.ts'],
     rules: {
@@ -89,13 +89,15 @@ export default tseslint.config(
                 '../platform/**',
                 '../widgets',
                 '../widgets/**',
+                '../tools',
+                '../tools/**',
                 '../board',
                 '../board/**',
                 '../mermaid',
                 '../mermaid/**',
               ],
               message:
-                'core 分层约束：types / common 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：types / common 是最底层，禁止依赖 base / traits / platform / widgets / tools / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -120,6 +122,8 @@ export default tseslint.config(
                 '../../platform/**',
                 '../../widgets',
                 '../../widgets/**',
+                '../../tools',
+                '../../tools/**',
                 '../../board',
                 '../../board/**',
                 '../../mermaid',
@@ -132,13 +136,15 @@ export default tseslint.config(
                 '../../../platform/**',
                 '../../../widgets',
                 '../../../widgets/**',
+                '../../../tools',
+                '../../../tools/**',
                 '../../../board',
                 '../../../board/**',
                 '../../../mermaid',
                 '../../../mermaid/**',
               ],
               message:
-                'core 分层约束：types / common 是最底层，禁止依赖 base / platform / widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：types / common 是最底层，禁止依赖 base / traits / platform / widgets / tools / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -161,13 +167,15 @@ export default tseslint.config(
                 '**/platform/**',
                 '**/widgets',
                 '**/widgets/**',
+                '**/tools',
+                '**/tools/**',
                 '**/board',
                 '**/board/**',
                 '**/mermaid',
                 '**/mermaid/**',
               ],
               message:
-                'core 分层约束：base 禁止依赖 platform / widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：base 禁止依赖 traits / platform / widgets / tools / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -188,13 +196,15 @@ export default tseslint.config(
                 '**/platform/**',
                 '**/widgets',
                 '**/widgets/**',
+                '**/tools',
+                '**/tools/**',
                 '**/board',
                 '**/board/**',
                 '**/mermaid',
                 '**/mermaid/**',
               ],
               message:
-                'core 分层约束：traits 仅可依赖 types / common / base，禁止依赖 platform / widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：traits 仅可依赖 types / common / base，禁止依赖 platform / widgets / tools / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -213,13 +223,15 @@ export default tseslint.config(
               group: [
                 '**/widgets',
                 '**/widgets/**',
+                '**/tools',
+                '**/tools/**',
                 '**/board',
                 '**/board/**',
                 '**/mermaid',
                 '**/mermaid/**',
               ],
               message:
-                'core 分层约束：platform 禁止依赖 widgets / board（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：platform 禁止依赖 widgets / tools / board（见 docs/01-architecture/conventions.md）',
             },
           ],
         },
@@ -235,9 +247,34 @@ export default tseslint.config(
           patterns: [
             CORE_UI_FRAMEWORK_IMPORT,
             {
+              group: [
+                '**/tools',
+                '**/tools/**',
+                '**/board',
+                '**/board/**',
+                '**/mermaid',
+                '**/mermaid/**',
+              ],
+              message:
+                'core 分层约束：widgets 禁止依赖 tools / board / 组合根（见 docs/01-architecture/conventions.md）',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/core/src/tools/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            CORE_UI_FRAMEWORK_IMPORT,
+            {
               group: ['**/board', '**/board/**', '**/mermaid', '**/mermaid/**'],
               message:
-                'core 分层约束：widgets 禁止依赖 board / 组合根（见 docs/01-architecture/conventions.md）',
+                'core 分层约束：tools 禁止依赖 board / 组合根与 mermaid（见 docs/01-architecture/conventions.md）',
             },
           ],
         },

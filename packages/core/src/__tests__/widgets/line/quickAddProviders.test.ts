@@ -10,7 +10,7 @@ import {
   resolveQuickAddSpec,
   type IQuickAddSource,
 } from '../../../widgets/line/draw/quickAddProviders';
-import { BPMN_TASK_DEFAULT_SIZE, isBpmnEndEvent } from '../../../widgets/bpmn/bpmnOptions';
+import { BPMN_TASK_DEFAULT_SIZE, isBpmnEndEvent } from '../../../tools/bpmn/bpmnOptions';
 import { BRANCH_STAGGER_GAP } from '../../../widgets/line/handles/lineHandles';
 
 /** 多态 Quick-Add 策略（docs/03-render-and-interaction/connectors-and-routing.md §6.2）：

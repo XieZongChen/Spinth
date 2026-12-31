@@ -5,7 +5,7 @@ import {
   isBpmnWidgetJson,
   resolveSmartBpmnFlowPatch,
   type IResolveSmartBpmnFlowArgs,
-} from '../../../widgets/bpmn/smartFlow';
+} from '../../../tools/bpmn/smartFlow';
 
 /** BPMN 智能流型（docs/04-widgets-and-diagrams/bpmn.md §2.4）：跨池 → 消息流、
  *  同池消息流 → 顺序流；普通容器图零干扰 */

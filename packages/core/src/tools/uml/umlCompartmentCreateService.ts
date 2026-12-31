@@ -5,8 +5,11 @@ import type {
   ISelectorService,
   IViewportService,
 } from '../../types';
-import type { CompartmentService } from '../compartment/compartmentService';
-import { CLASS_DEFAULT_SIZE, ENTITY_DEFAULT_SIZE } from '../compartment/compartmentLayout';
+import type { CompartmentService } from '../../widgets/compartment/compartmentService';
+import {
+  CLASS_DEFAULT_SIZE,
+  ENTITY_DEFAULT_SIZE,
+} from '../../widgets/compartment/compartmentLayout';
 import type { UmlElementKind } from './umlOptions';
 
 /** Uml 模式的 COMPARTMENT 创建手势（docs/04-widgets-and-diagrams/uml-class-and-er.md）：复用 DragCreateTrait

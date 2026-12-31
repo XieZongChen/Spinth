@@ -2,8 +2,8 @@
 import { BehaviorSubject, skip } from 'rxjs';
 import { Point } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
-import { UmlService } from '../../../widgets/uml/umlService';
-import { UML_PACKAGE_PRESET } from '../../../widgets/uml/umlOptions';
+import { UmlService } from '../../../tools/uml/umlService';
+import { UML_PACKAGE_PRESET } from '../../../tools/uml/umlOptions';
 import { BoardCommands } from '../../../board/api/boardCommands';
 import type { IBoardCommandHost } from '../../../board/api/boardHost';
 import type { IPointerEventInfo } from '../../../types';

@@ -2,7 +2,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { Point } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
-import { BpmnService } from '../../../widgets/bpmn/bpmnService';
+import { BpmnService } from '../../../tools/bpmn/bpmnService';
 import {
   BPMN_DRAW_POLICIES,
   BPMN_EVENT_GATEWAY_KINDS,
@@ -10,7 +10,7 @@ import {
   BPMN_POOL_LANES_PRESET,
   BPMN_POOL_PRESET,
   BPMN_TASK_KINDS,
-} from '../../../widgets/bpmn/bpmnOptions';
+} from '../../../tools/bpmn/bpmnOptions';
 import { BoardCommands } from '../../../board/api/boardCommands';
 import type { IBoardCommandHost } from '../../../board/api/boardHost';
 import type { IPointerEventInfo } from '../../../types';

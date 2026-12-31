@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateBpmnDiagram, type IBpmnWidgetSnapshot } from '../../../widgets/bpmn/bpmnValidate';
+import { validateBpmnDiagram, type IBpmnWidgetSnapshot } from '../../../tools/bpmn/bpmnValidate';
 
 /** BPMN 四条语义规则（docs/04-widgets-and-diagrams/bpmn.md）：纯快照输入，空画布/普通流程图零误报 */
 
