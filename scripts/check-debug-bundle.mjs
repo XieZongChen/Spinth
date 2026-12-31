@@ -9,7 +9,7 @@
  *   存在于 dev 入口（debugSnapshot 快照键，DCE 剥离）——任何构建产物必须 0 处
  *   （生产侧 getter 走中性名 routeObstaclesProbe，字段 recentObstacles）。
  * - 首屏分包形态（docs/03-render-and-interaction/performance.md）：`index.html` 的 modulepreload 不得含
- *   `tiptap-*.js`（富文本内核动态加载；对 richTextEditor 的静态值导入一回归，
+ *   `tiptap-*.js`（富文本内核动态加载；对 richTextKernel 的静态值导入一回归，
  *   首屏就重新预加载整包），且该 chunk 必须仍在产物里（内核随产物发布）。
  * 用法：node scripts/check-debug-bundle.mjs [distDir]（默认 packages/app/dist）。
  * 退出码：0 通过 / 1 校验失败（含 dist 缺失）。纯 Node，不 import TS。

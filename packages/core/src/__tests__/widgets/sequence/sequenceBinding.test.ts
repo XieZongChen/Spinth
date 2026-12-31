@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SequenceService } from '../../../widgets/sequence/sequenceService';
 import { composeCascadeLookup } from '../../../widgets/sequence/sequenceCascade';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
-import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
+import { SpatialIndexService } from '../../../platform/spatial/spatialIndexService';
 import {
   createDeferredSequenceLookup,
   createVmFactory,
@@ -78,7 +78,7 @@ async function makeEnv(widgets: Doc[]) {
     engine,
     vmFactory,
     { addWidget() {}, removeWidget() {}, setZOrder() {} } as never,
-    new SpatialIndex(),
+    new SpatialIndexService(),
   );
   vmEngine.initialize();
   const line = {

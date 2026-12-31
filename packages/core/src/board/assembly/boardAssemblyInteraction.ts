@@ -20,7 +20,7 @@ import { LineAnchorFollowService } from '../../widgets/line/anchor/lineAnchorFol
 import { CullingService } from '../../platform/spatial/cullingService';
 import { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import { isWidgetLocked } from '../../platform/selector/lockOps';
-import { HoverController } from '../../platform/hover/hoverController';
+import { HoverService } from '../../platform/hover/hoverService';
 import type { BoardSDK } from '../boardSdk';
 import type { IBoardConfig } from '../api/boardConfig';
 import { ownService, type ICoreServices } from './boardAssemblyCore';
@@ -174,7 +174,7 @@ export function assembleInteraction(
   const hover = ownService(
     sdk,
     'hover',
-    new HoverController({
+    new HoverService({
       viewport,
       vmEngine,
       selector,

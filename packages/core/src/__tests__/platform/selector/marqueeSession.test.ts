@@ -4,7 +4,7 @@ import {
   MARQUEE_TRACTION_SCREEN,
   MarqueeSession,
   type IMarqueeContext,
-} from '../../../platform/selector/selectorMarquee';
+} from '../../../platform/selector/marqueeSession';
 import { DRAG_TRACTION_SCREEN } from '../../../common/interaction';
 import type { IRect } from '../../../common/geometry';
 

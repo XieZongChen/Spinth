@@ -29,7 +29,7 @@ export type TextEditMode = 'select' | 'edit';
 
 export type { IEditorFrameStyle, IEditorAttachStyle } from '../../types';
 
-export interface IRichTextEditorCallbacks {
+export interface IRichTextKernelCallbacks {
   /** 内容变更（throttle 由上层负责） */
   onUpdate(html: string): void;
   /** Cmd/Ctrl+Z / Shift+Cmd+Z（转发给 Yjs UndoManager，不走 TipTap history） */
@@ -41,13 +41,13 @@ export interface IRichTextEditorCallbacks {
   onFormatChange?(state: Omit<IRichFormatState, 'widgetId'>): void;
 }
 
-export class RichTextEditor extends Disposable {
+export class RichTextKernel extends Disposable {
   readonly editor: Editor;
   private dom: HTMLDivElement;
 
   constructor(
     private viewport: IViewportService,
-    private callbacks: IRichTextEditorCallbacks,
+    private callbacks: IRichTextKernelCallbacks,
   ) {
     super();
     // 全局唯一容器（docs/03-render-and-interaction/text-and-editing.md）

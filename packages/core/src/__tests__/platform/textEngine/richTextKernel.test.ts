@@ -2,7 +2,7 @@
 // 回归：docs/03-render-and-interaction/text-and-editing.md 三态契约「Esc / 点击外部退出编辑」——点外退出布线曾缺失（验收发现）
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
-import { RichTextEditor } from '../../../platform/textEngine/richTextEditor';
+import { RichTextKernel } from '../../../platform/textEngine/richTextKernel';
 import type { IViewportService } from '../../../types';
 import { CANVAS_FONT_MONO } from '../../../common/font';
 
@@ -41,10 +41,10 @@ afterEach(() => {
   document.getElementById('spinth-text-layer')?.remove();
 });
 
-describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
+describe('RichTextKernel 内联格式（ActionBar 保活）', () => {
   it('ActionBar 内 pointerdown 不退出编辑', async () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     ed.attachAndRemember({ x: 10, y: 10, width: 200, height: 40 }, '<p>hi</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -62,7 +62,7 @@ describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
 
   it('toggleMark 产出 u/s/ul，getFormatState 同步五态并广播', async () => {
     const onFormatChange = vi.fn();
-    const ed = new RichTextEditor(fakeViewport(), { ...fakeCallbacks(), onFormatChange });
+    const ed = new RichTextKernel(fakeViewport(), { ...fakeCallbacks(), onFormatChange });
     ed.attachAndRemember({ x: 0, y: 0, width: 200, height: 40 }, '<p>hello</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -93,7 +93,7 @@ describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
 
   it('toggleMark(bulletList) 同步 state/广播 true，再次 toggle 恢复 false', async () => {
     const onFormatChange = vi.fn();
-    const ed = new RichTextEditor(fakeViewport(), { ...fakeCallbacks(), onFormatChange });
+    const ed = new RichTextKernel(fakeViewport(), { ...fakeCallbacks(), onFormatChange });
     ed.attachAndRemember({ x: 0, y: 0, width: 200, height: 40 }, '<p>hello</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -115,7 +115,7 @@ describe('RichTextEditor 内联格式（ActionBar 保活）', () => {
 describe('单行控件（SYMBOL）：ProseMirror 层拦截 Enter / Shift+Enter', () => {
   it('Enter 与 Shift+Enter 均提交退出，HTML 保持单段且 onUpdate 无脏内容', async () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>hello</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -142,7 +142,7 @@ describe('单行控件（SYMBOL）：ProseMirror 层拦截 Enter / Shift+Enter',
     ed.dispose();
 
     const cb2 = fakeCallbacks();
-    const ed2 = new RichTextEditor(fakeViewport(), cb2);
+    const ed2 = new RichTextKernel(fakeViewport(), cb2);
     ed2.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>hello</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -159,7 +159,7 @@ describe('几何重定位保留选区（move/syncTransform 不回灌内容）', 
   it('cursor:end 初始落末尾；move/vpScale 重放后选区仍在中间', async () => {
     const cb = fakeCallbacks();
     const vp = fakeViewport();
-    const ed = new RichTextEditor(vp, cb);
+    const ed = new RichTextKernel(vp, cb);
     ed.attachAndRemember({ x: 0, y: 0, width: 200, height: 40 }, '<p>hello world</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -188,10 +188,10 @@ describe('几何重定位保留选区（move/syncTransform 不回灌内容）', 
   });
 });
 
-describe('RichTextEditor 点外退出（onExit 布线）', () => {
+describe('RichTextKernel 点外退出（onExit 布线）', () => {
   it('edit 态：点击编辑器外部触发 onExit，点击编辑器内部不触发', async () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     ed.attachAndRemember({ x: 10, y: 10, width: 200, height: 40 }, '<p>hi</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -211,7 +211,7 @@ describe('RichTextEditor 点外退出（onExit 布线）', () => {
 
   it('select 态（DOM 透明只承接键盘）：点外不触发 onExit', async () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'select', {
       fontSize: 16,
       color: '#333333',
@@ -227,7 +227,7 @@ describe('RichTextEditor 点外退出（onExit 布线）', () => {
 
   it('preview 态（未 attach / 已 detach）：点外不触发 onExit', () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     pointerDownOn(document.body);
     expect(cb.onExit).not.toHaveBeenCalled();
 
@@ -245,7 +245,7 @@ describe('RichTextEditor 点外退出（onExit 布线）', () => {
 
   it('attach 的 fontFamily 显式写到编辑器 DOM；缺省回到 sans', async () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'select', {
       fontSize: 16,
       color: '#333333',
@@ -264,7 +264,7 @@ describe('RichTextEditor 点外退出（onExit 布线）', () => {
 
   it('dispose 后移除 document 监听', async () => {
     const cb = fakeCallbacks();
-    const ed = new RichTextEditor(fakeViewport(), cb);
+    const ed = new RichTextKernel(fakeViewport(), cb);
     ed.attachAndRemember({ x: 0, y: 0, width: 100, height: 20 }, '<p>x</p>', 'edit', {
       fontSize: 16,
       color: '#333333',
@@ -282,7 +282,7 @@ describe('画布缩放下的世界尺寸（transform 承载 scale，width/height
     'vpScale=%s：style.width/height 等于世界宽高，box-sizing=border-box',
     async (s) => {
       const cb = fakeCallbacks();
-      const ed = new RichTextEditor(fakeViewport(s), cb);
+      const ed = new RichTextKernel(fakeViewport(s), cb);
       ed.attachAndRemember({ x: 10, y: 20, width: 200, height: 40 }, '<p>x</p>', 'edit', {
         fontSize: 16,
         color: '#333333',

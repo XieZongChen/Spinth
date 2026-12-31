@@ -3,10 +3,13 @@ import 'fake-indexeddb/auto';
 import * as Y from 'yjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AssetStoreService, assetSrcOf } from '../../../platform/asset/assetStoreService';
-import { DbProvider, scanDocAssetRefs } from '../../../platform/dataEngine/dbProvider';
+import {
+  DbProviderService,
+  scanDocAssetRefs,
+} from '../../../platform/dataEngine/dbProviderService';
 import { collectLiveAssetRefs, runAssetGc } from '../../../platform/asset/assetGc';
 
-/** 资产 GC：mark-sweep 真链路——DbProvider 落盘 → 盘上重建扫描 */
+/** 资产 GC：mark-sweep 真链路——DbProviderService 落盘 → 盘上重建扫描 */
 describe('资产 GC mark-sweep', () => {
   const pngBlob = (seed: string): Blob =>
     new Blob([new Uint8Array([...seed].map((c) => c.charCodeAt(0)))], { type: 'image/png' });
@@ -15,7 +18,7 @@ describe('资产 GC mark-sweep', () => {
    *  之后——update 监听是 attach 挂的，之前的写不落盘） */
   async function persistDocWithImageRef(docId: string, src: string): Promise<void> {
     const yDoc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, yDoc);
     const arr = yDoc.getArray('widgets');
     yDoc.transact(() => {

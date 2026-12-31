@@ -45,19 +45,19 @@ import type { ContextMenuService } from '../../platform/contextMenu/contextMenuS
 import type { ClipboardService } from '../../platform/clipboard/clipboardService';
 import type { DuplicateService } from '../../platform/clipboard/duplicateService';
 import type { CullingService } from '../../platform/spatial/cullingService';
-import type { NetworkService } from '../../platform/network/networkService';
+import type { NetworkService } from '../../platform/collab/networkService';
 import type { StorageStatusService } from '../../platform/storage/storageStatusService';
 import type { ProjectFileService } from '../../platform/projectFile/projectFileService';
 import type { TextRenderService } from '../../platform/textEngine/textRenderService';
-import type { SpatialIndex } from '../../platform/spatial/spatialIndex';
-import type { AwarenessService } from '../../platform/awareness/awarenessService';
-import type { AwarenessVm } from '../../platform/awareness/awarenessVm';
+import type { SpatialIndexService } from '../../platform/spatial/spatialIndexService';
+import type { AwarenessService } from '../../platform/collab/awarenessService';
+import type { AwarenessVm } from '../../platform/collab/awarenessVm';
 import type { ImageService } from '../../widgets/image/imageService';
 import type { AssetStoreService } from '../../platform/asset/assetStoreService';
 import type { ImageTextureService } from '../../platform/asset/imageTextureService';
 import type { EdgeAutoScrollService } from '../../platform/viewport/edgeAutoScrollService';
 import type { GridSnapService } from '../../platform/viewport/gridSnapService';
-import type { HoverController } from '../../platform/hover/hoverController';
+import type { HoverService } from '../../platform/hover/hoverService';
 import type { BoardStyleBrush } from './boardStyleBrush';
 
 /** BoardSDK 的全部服务字段（组装前为 null；键始终存在） */
@@ -73,7 +73,7 @@ export interface IBoardServices {
   history: IHistoryService | null;
   selector: ISelectorService | null;
   /** 未选中图元悬停轮廓（docs/03-render-and-interaction/selection-and-transform.md） */
-  hover: HoverController | null;
+  hover: HoverService | null;
   shapeService: ShapeService | null;
   symbolService: SymbolService | null;
   /** 容器工具与归属服务（docs/04-widgets-and-diagrams/containers-and-frames.md）：几何归属层，组是选择层 */
@@ -120,7 +120,7 @@ export interface IBoardServices {
   imageTextures: ImageTextureService | null;
   imageService: ImageService | null;
   textRender: TextRenderService | null;
-  spatial: SpatialIndex | null;
+  spatial: SpatialIndexService | null;
   awareness: AwarenessService | null;
   awarenessVm: AwarenessVm | null;
   /** 格式刷内存态（不是文档服务） */

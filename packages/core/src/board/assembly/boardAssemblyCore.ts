@@ -10,7 +10,7 @@ import { DataEngineService } from '../../platform/dataEngine/dataEngineService';
 import { VmEngineService } from '../../platform/vmEngine/vmEngineService';
 import { TextRenderService } from '../../platform/textEngine/textRenderService';
 import { ImageTextureService, browserImageCodec } from '../../platform/asset/imageTextureService';
-import { SpatialIndex } from '../../platform/spatial/spatialIndex';
+import { SpatialIndexService } from '../../platform/spatial/spatialIndexService';
 import { AssetStoreService, assetIdOf, isAssetSrc } from '../../platform/asset/assetStoreService';
 import type { BoardSDK } from '../boardSdk';
 
@@ -21,7 +21,7 @@ export interface ICoreServices {
   readonly assetStore: AssetStoreService;
   readonly imageTextures: ImageTextureService;
   readonly textRender: TextRenderService;
-  readonly spatial: SpatialIndex;
+  readonly spatial: SpatialIndexService;
   readonly vmEngine: VmEngineService;
   readonly sequenceLookup: IDeferredSequenceLookup;
 }
@@ -80,7 +80,7 @@ export function assembleCore(sdk: BoardSDK): ICoreServices {
     sequence: sequenceLookup,
   });
 
-  const spatial = ownService(sdk, 'spatial', new SpatialIndex());
+  const spatial = ownService(sdk, 'spatial', new SpatialIndexService());
   const vmEngine = ownService(
     sdk,
     'vmEngine',

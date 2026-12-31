@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import { DbProvider } from '../../../platform/dataEngine/dbProvider';
+import { DbProviderService } from '../../../platform/dataEngine/dbProviderService';
 import { writeWidget } from '../../helpers/dbProviderFixture';
 
 /**
@@ -9,7 +9,7 @@ import { writeWidget } from '../../helpers/dbProviderFixture';
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
-describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-readonly.md）', () => {
+describe('DbProviderService 只读写保护（docs/02-data-and-storage/multi-tab-and-readonly.md）', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -18,7 +18,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const docId = `t-ro-drop-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc, { readOnly: true });
     writeWidget(doc, 'a', 'x'); // 模拟闸门漏过的写
     await db.flushPendingWrites();
@@ -36,7 +36,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const docId = `t-ro-resume-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc, { readOnly: true });
     writeWidget(doc, 'dropped', 'x'); // 只读期间被丢弃
     expect(db.persistState$.value).toBe('saved');
@@ -57,7 +57,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
     const docId = `t-ro-restore-${Date.now()}`;
     {
       const doc = new Y.Doc();
-      const db = new DbProvider();
+      const db = new DbProviderService();
       await db.attach(docId, doc);
       writeWidget(doc, 'a', 'hello');
       writeWidget(doc, 'b', 'world');
@@ -66,7 +66,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
       doc.destroy();
     }
     const doc2 = new Y.Doc();
-    const db2 = new DbProvider();
+    const db2 = new DbProviderService();
     await db2.attach(docId, doc2, { readOnly: true });
     expect(
       (doc2.getArray('widgets').toArray() as Y.Map<unknown>[]).map((m) => m.get('id')),
@@ -100,7 +100,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
 
     // 只读 attach：旧库 update 应用到内存，但不写新库、不删旧库
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc, { readOnly: true });
     expect((doc.getArray('widgets').toArray() as Y.Map<unknown>[]).map((m) => m.get('id'))).toEqual(
       ['legacy'],
@@ -124,7 +124,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
   it('切只读冲刷已缓冲写：audit=1 且 persistState 回 saved（不滞留 saving）', async () => {
     const docId = `t-ro-flush-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', 'x'); // 100ms 写聚合窗口内——仍在缓冲
     expect(db.persistState$.value).toBe('saving');
@@ -139,7 +139,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const docId = `t-ro-flush2-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', 'x');
     db.setReadOnly(true);
@@ -155,7 +155,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
   it('只读（直设私有）后 dispose 冲刷不丢——dispose 是唯一落盘入口', async () => {
     const docId = `t-ro-flush3-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', 'x');
     // 直设私有 readOnly（绕过 setReadOnly 的主动冲刷），让 dispose 的冲刷
@@ -167,7 +167,7 @@ describe('DbProvider 只读写保护（docs/02-data-and-storage/multi-tab-and-re
     // 该增量确实经 dispose 落了盘（固定 sleep 在慢环境会假红）
     const readIds = async (): Promise<string[]> => {
       const probe = new Y.Doc();
-      const probeDb = new DbProvider();
+      const probeDb = new DbProviderService();
       try {
         await probeDb.attach(docId, probe);
         return (probe.getArray('widgets').toArray() as Y.Map<unknown>[]).map(

@@ -32,7 +32,7 @@ const EXTS = new Set(['.ts', '.tsx', '.css']);
 /** 文件级白名单：路径（仓库相对、posix）→ 理由 */
 const ALLOWLIST = new Map([
   [
-    'packages/core/src/platform/textEngine/richTextEditor.ts',
+    'packages/core/src/platform/textEngine/richTextKernel.ts',
     'DOM 富文本编辑层字号必须与 PIXI 画布逐像素对齐（WYSIWYG），rem 会随根字号漂移',
   ],
   [
@@ -175,7 +175,7 @@ const FIXTURES = [
   },
   {
     name: '白名单文件（编辑层 px）',
-    rel: 'packages/core/src/platform/textEngine/richTextEditor.ts',
+    rel: 'packages/core/src/platform/textEngine/richTextKernel.ts',
     text: 'this.dom.style.fontSize = `${style.fontSize}px`;',
     expect: [],
   },

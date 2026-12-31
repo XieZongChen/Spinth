@@ -5,7 +5,7 @@ import { BoardStyleBrush } from '../api/boardStyleBrush';
 import { allLockedInSelection } from '../../platform/selector/lockOps';
 import { DuplicateService } from '../../platform/clipboard/duplicateService';
 import { ContextMenuService } from '../../platform/contextMenu/contextMenuService';
-import { NetworkService } from '../../platform/network/networkService';
+import { NetworkService } from '../../platform/collab/networkService';
 import { PenService } from '../../widgets/pen/penService';
 import { EraserService } from '../../tools/eraser/eraserService';
 import { StickyService } from '../../widgets/sticky/stickyService';
@@ -300,8 +300,8 @@ export function assembleTools(
   const wsProvider = engine.wsProvider;
   if (wsProvider) {
     void Promise.all([
-      import('../../platform/awareness/awarenessService'),
-      import('../../platform/awareness/awarenessVm'),
+      import('../../platform/collab/awarenessService'),
+      import('../../platform/collab/awarenessVm'),
     ])
       .then(([{ AwarenessService }, { AwarenessVm }]) => {
         if (sdk.disposed) return;

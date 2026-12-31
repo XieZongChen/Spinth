@@ -2,7 +2,7 @@ import type { Point, Rectangle } from 'pixi.js';
 import { Subject } from 'rxjs';
 import { Disposable } from '../../base/disposable';
 import { markRender } from '../../common/render';
-import type { SpatialIndex } from '../spatial/spatialIndex';
+import type { SpatialIndexService } from '../spatial/spatialIndexService';
 import type {
   IBaseModel,
   IBaseWidgetVm,
@@ -36,7 +36,7 @@ export class VmEngineService extends Disposable implements IVmEngineService {
     private engine: IDataEngineService,
     private vmFactory: IVmFactory,
     private viewport: Pick<IViewportService, 'addWidget' | 'removeWidget' | 'setZOrder'>,
-    private spatial: SpatialIndex,
+    private spatial: SpatialIndexService,
   ) {
     super();
   }

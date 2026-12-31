@@ -13,7 +13,7 @@ import { assembleTools } from '../../board/assembly/boardAssemblyTools';
 import { createDeferredSequenceLookup } from '../../board/assembly/widgetRuntime';
 import type { IHostGeom, IPoint, IRect } from '../../common/geometry';
 import { LOCKED_HINT_CODE } from '../../platform/selector/lockOps';
-import { SpatialIndex } from '../../platform/spatial/spatialIndex';
+import { SpatialIndexService } from '../../platform/spatial/spatialIndexService';
 import {
   WIDGET_REGISTRY,
   type CursorMode,
@@ -137,7 +137,7 @@ function createAssembledHarness() {
     dispose: vi.fn(),
   };
 
-  const spatial = new SpatialIndex();
+  const spatial = new SpatialIndexService();
 
   const core = {
     engine,

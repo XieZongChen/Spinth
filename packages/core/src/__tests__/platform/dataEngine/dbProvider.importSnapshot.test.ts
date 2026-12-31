@@ -2,16 +2,16 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import {
-  DbProvider,
+  DbProviderService,
   createDocFromSnapshot,
   DocExistsError,
-} from '../../../platform/dataEngine/dbProvider';
+} from '../../../platform/dataEngine/dbProviderService';
 import { listDocDbs } from '../../helpers/projectFileFixtures';
 
 /** createDocFromSnapshot（docs/02-data-and-storage/project-file.md）：一次性创建新文档库的最小写入面 */
 
 describe('createDocFromSnapshot', () => {
-  it('新库写入一条全量 update + 一条审计；DbProvider.attach 能恢复', async () => {
+  it('新库写入一条全量 update + 一条审计；DbProviderService.attach 能恢复', async () => {
     const source = new Y.Doc();
     const widgets = source.getArray('widgets');
     source.transact(() => {
@@ -26,7 +26,7 @@ describe('createDocFromSnapshot', () => {
 
     // 恢复链路与正常启动完全同构：attach → 内容一致
     const reopened = new Y.Doc({ guid: 'snap-basic' });
-    const provider = new DbProvider();
+    const provider = new DbProviderService();
     await provider.attach('snap-basic', reopened);
     expect(reopened.getArray('widgets').length).toBe(1);
     expect((reopened.getArray('widgets').get(0) as Y.Map<unknown>).get('id')).toBe('s1');
@@ -43,7 +43,7 @@ describe('createDocFromSnapshot', () => {
       DocExistsError,
     );
     // 原库仍可正常打开（第二次调用未产生写入）
-    const provider = new DbProvider();
+    const provider = new DbProviderService();
     const doc = new Y.Doc();
     await provider.attach('snap-exists', doc);
     await expect(provider.readAuditLog()).resolves.toHaveLength(1);

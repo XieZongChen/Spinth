@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SequenceService } from '../../../widgets/sequence/sequenceService';
 import { LineAnchorFollowService } from '../../../widgets/line/anchor/lineAnchorFollowService';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
-import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
+import { SpatialIndexService } from '../../../platform/spatial/spatialIndexService';
 import {
   createDeferredSequenceLookup,
   createVmFactory,
@@ -87,7 +87,7 @@ async function makeEnv(widgets: Doc[]) {
     engine,
     vmFactory,
     { addWidget() {}, removeWidget() {}, setZOrder() {} } as never,
-    new SpatialIndex(),
+    new SpatialIndexService(),
   );
   vmEngine.initialize();
   const follow = new LineAnchorFollowService(engine, vmEngine, {
@@ -202,7 +202,7 @@ describe('切换头部样式：锚定消息保高度（docs/04-widgets-and-diagr
     expect(env.doc('b-over').lifelineId).toBe('l1');
 
     env.setHead(['l1'], 'actor');
-    // 此前要等下一次 reconcile（拖动 / 微移 / 对齐）才解绑——绑定与 head 分属两步撤销
+    // setHead 在同事务内立即重判绑定（b-band 解绑、b-over 保持）；绑定与 head 分属两步撤销
     expect(env.doc('b-band').lifelineId).toBeUndefined();
     expect(env.doc('b-over').lifelineId).toBe('l1');
 

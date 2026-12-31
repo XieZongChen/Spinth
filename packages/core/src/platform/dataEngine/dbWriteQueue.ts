@@ -6,7 +6,7 @@ import { type IAuditEntry, STORE_ALL, STORE_UPDATES } from './dbSchema';
  * （笔画采样 60ms/次 ≈ 16-25 写/秒、文本节流 34ms/次），低端磁盘上有 jank 风险。
  * 小窗聚合：窗口内的 update 收集进缓冲，单事务批量落盘（顺序保持）。
  * 状态（缓冲/timer/退避）归本队列；落盘成功经 host.onFlushed 回调宿主
- * （pendingCount 累加 + compaction 调度归 DbProvider）。
+ * （pendingCount 累加 + compaction 调度归 DbProviderService）。
  */
 
 /** 写聚合窗口：窗口内的 update 收集进缓冲，单事务批量落盘 */
@@ -37,7 +37,7 @@ export class DbWriteQueue {
     private readonly persistState$: BehaviorSubject<'saved' | 'saving' | 'failed'>,
   ) {}
 
-  /** 测试探针：与旧 DbProvider 字段同名语义（断言路径迁移用） */
+  /** 测试探针：下次失败重试延迟（指数退避状态） */
   get retryDelayMs(): number {
     return this.nextRetryDelayMs;
   }

@@ -3,7 +3,7 @@ import * as Y from 'yjs';
 import { Awareness } from 'y-protocols/awareness';
 import { DataEngineService } from '../../../platform/dataEngine/dataEngineService';
 import { DataProcessor } from '../../../base/dataProcessor';
-import { DbProvider } from '../../../platform/dataEngine/dbProvider';
+import { DbProviderService } from '../../../platform/dataEngine/dbProviderService';
 import { yRectSet, type IYRectEntry } from '../../../base/yRect';
 import { generateKeyBetween } from 'fractional-indexing';
 import { ShapeModel } from '../../../widgets/shape/shapeModel';
@@ -244,9 +244,9 @@ describe('1.4 yRectSet 同 key 并发残渣自愈', () => {
 });
 
 it('writeEnabled 透传：initialize 与 setWriteEnabled 联动 db 只读（docs/02-data-and-storage/multi-tab-and-readonly.md）', async () => {
-  // 桩掉 DbProvider（不开真实 IndexedDB），只验证透传契约
-  const attachSpy = vi.spyOn(DbProvider.prototype, 'attach').mockResolvedValue(undefined);
-  const roSpy = vi.spyOn(DbProvider.prototype, 'setReadOnly').mockImplementation(() => {});
+  // 桩掉 DbProviderService（不开真实 IndexedDB），只验证透传契约
+  const attachSpy = vi.spyOn(DbProviderService.prototype, 'attach').mockResolvedValue(undefined);
+  const roSpy = vi.spyOn(DbProviderService.prototype, 'setReadOnly').mockImplementation(() => {});
   const emptyFactory = {
     has: () => false,
     createModel: (t: string) => {
@@ -269,7 +269,7 @@ it('writeEnabled 透传：initialize 与 setWriteEnabled 联动 db 只读（docs
 });
 
 it('syncProviderFactory 注入：create 参数、状态回调与 destroy 收口', async () => {
-  const attachSpy = vi.spyOn(DbProvider.prototype, 'attach').mockResolvedValue(undefined);
+  const attachSpy = vi.spyOn(DbProviderService.prototype, 'attach').mockResolvedValue(undefined);
   const awareness = new Awareness(new Y.Doc());
   let statusCb: ((event: { status: string }) => void) | undefined;
   let syncCb: (() => void) | undefined;

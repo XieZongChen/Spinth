@@ -45,7 +45,7 @@ const COMPACT_THRESHOLD = 500;
 /** compaction 防抖（写入风暴时不反复快照） */
 const COMPACT_DEBOUNCE_MS = 1000;
 
-export class DbProvider extends Disposable {
+export class DbProviderService extends Disposable {
   private db: IDBDatabase | null = null;
   private doc: Y.Doc | null = null;
   private pendingCount = 0;
@@ -319,7 +319,10 @@ export class DbProvider extends Disposable {
       const getAllReq = updatesStore.getAll();
       getAllReq.onsuccess = (): void => {
         if (
-          !DbProvider.sameUpdates(expected, getAllReq.result as Array<Uint8Array | ArrayBuffer>)
+          !DbProviderService.sameUpdates(
+            expected,
+            getAllReq.result as Array<Uint8Array | ArrayBuffer>,
+          )
         ) {
           resolve(false); // 间隙写入——本事务空提交（无写请求），安全
           return;

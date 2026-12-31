@@ -3,7 +3,7 @@ import { LifetimeScope } from '../base/disposable';
 import type { IRect } from '../common/geometry';
 import { DataEngineService } from '../platform/dataEngine/dataEngineService';
 import type { GroupService } from '../platform/selector/groupService';
-import type { HoverController } from '../platform/hover/hoverController';
+import type { HoverService } from '../platform/hover/hoverService';
 import { BoardCommands } from './api/boardCommands';
 import { BoardOutputs } from './api/boardStreams';
 import { composeBoard } from './assembly/boardComposition';
@@ -41,11 +41,11 @@ import { ProjectFileService } from '../platform/projectFile/projectFileService';
 import { StorageStatusService } from '../platform/storage/storageStatusService';
 import { TreeService } from '../widgets/tree/service/treeService';
 import { ContextMenuService } from '../platform/contextMenu/contextMenuService';
-import type { AwarenessService } from '../platform/awareness/awarenessService';
-import type { AwarenessVm } from '../platform/awareness/awarenessVm';
-import { NetworkService } from '../platform/network/networkService';
+import type { AwarenessService } from '../platform/collab/awarenessService';
+import type { AwarenessVm } from '../platform/collab/awarenessVm';
+import { NetworkService } from '../platform/collab/networkService';
 import { TextRenderService } from '../platform/textEngine/textRenderService';
-import { SpatialIndex } from '../platform/spatial/spatialIndex';
+import { SpatialIndexService } from '../platform/spatial/spatialIndexService';
 import { CullingService } from '../platform/spatial/cullingService';
 import type {
   IProjectExportOptions,
@@ -118,7 +118,7 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   editRouter: EditRouterService | null = null;
   gestureArbiter: GestureArbiterService | null = null;
   interactionState: InteractionStateService | null = null;
-  hover: HoverController | null = null;
+  hover: HoverService | null = null;
   shapeService: ShapeService | null = null;
   symbolService: SymbolService | null = null;
   frame: FrameService | null = null;
@@ -146,7 +146,7 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   clipboard: ClipboardService | null = null;
   duplicate: DuplicateService | null = null;
   textRender: TextRenderService | null = null;
-  spatial: SpatialIndex | null = null;
+  spatial: SpatialIndexService | null = null;
   culling: CullingService | null = null;
   awareness: AwarenessService | null = null;
   awarenessVm: AwarenessVm | null = null;

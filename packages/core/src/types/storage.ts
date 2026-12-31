@@ -1,6 +1,6 @@
 /**
  * 存储状态公共契约（docs/02-data-and-storage/data-engine.md）：浏览器持久化授权与站点配额的可见化。
- * 区分两种状态：persistState$ 是文档写 IndexedDB 的落盘状态（DbProvider）；
+ * 区分两种状态：persistState$ 是文档写 IndexedDB 的落盘状态（DbProviderService）；
  * IStorageStatus 是浏览器持久化授权 + 站点配额估算（navigator.storage）。
  * 状态边界只做编译期类型约束——这些值不进入文档与网络，无需运行时 schema。
  * IStorageManager 为注入端口，测试替身与浏览器实现同源。

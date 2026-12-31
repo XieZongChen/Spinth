@@ -3,7 +3,10 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { AssetStoreService } from '../../../platform/asset/assetStoreService';
-import { DbProvider, createDocFromSnapshot } from '../../../platform/dataEngine/dbProvider';
+import {
+  DbProviderService,
+  createDocFromSnapshot,
+} from '../../../platform/dataEngine/dbProviderService';
 import { hashProjectBytes } from '../../../platform/projectFile/projectManifest';
 import { importProject } from '../../../platform/projectFile/projectImport';
 import { ProjectFileError } from '../../../platform/projectFile/projectFileError';
@@ -72,7 +75,7 @@ describe('importProject', () => {
 
     // 新文档按启动链路恢复：内容一致、IMAGE src 仍是 spinth-asset: 引用
     const reopened = new Y.Doc({ guid: result.docId });
-    const provider = new DbProvider();
+    const provider = new DbProviderService();
     await provider.attach(result.docId, reopened);
     const widgets = reopened.getArray('widgets');
     expect(widgets.length).toBe(5);

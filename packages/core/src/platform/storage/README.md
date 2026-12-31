@@ -6,5 +6,5 @@
 阈值/压力/格式化的唯一实现源。不轮询——只在启动、面板打开、窗口可见、
 写失败时刷新。
 
-语义边界：`persistState$`（DbProvider）是文档写 IndexedDB 的落盘状态；
+语义边界：`persistState$`（DbProviderService）是文档写 IndexedDB 的落盘状态；
 `IStorageStatus` 是浏览器持久化授权 + 站点配额，两者不可合成一个状态。

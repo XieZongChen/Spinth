@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  RichTextEditorLoader,
-  richTextEditorLoader,
+  RichTextKernelLoader,
+  richTextKernelLoader,
   scheduleRichEditorPrefetch,
   scheduleRichEditorPrefetchFor,
-} from '../../../platform/textEngine/richTextEditorLoader';
+} from '../../../platform/textEngine/richTextKernelLoader';
 
 /**
  * 富文本内核加载器（docs/03-render-and-interaction/text-and-editing.md）：单例 Promise / 失败可重试 / 预取吞错 /
@@ -14,7 +14,7 @@ import {
 /** 内核类的替身 */
 class FakeEditor {}
 
-type KernelModule = { RichTextEditor: unknown };
+type KernelModule = { RichTextKernel: unknown };
 
 /** 手握 resolve / reject 的导入桩——慢加载与失败都由测试推进 */
 function controlledImport() {
@@ -36,10 +36,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('RichTextEditorLoader', () => {
+describe('RichTextKernelLoader', () => {
   it('单例：并发与重复调用共用一次 import，结果缓存后不再导入', async () => {
     const { importModule, pending } = controlledImport();
-    const loader = new RichTextEditorLoader(importModule as never);
+    const loader = new RichTextKernelLoader(importModule as never);
 
     const p1 = loader.load();
     const p2 = loader.load();
@@ -47,7 +47,7 @@ describe('RichTextEditorLoader', () => {
     expect(importModule).toHaveBeenCalledTimes(1);
     expect(loader.loaded).toBeNull();
 
-    pending[0]!.resolve({ RichTextEditor: FakeEditor });
+    pending[0]!.resolve({ RichTextKernel: FakeEditor });
     await expect(p1).resolves.toBe(FakeEditor);
     await expect(p2).resolves.toBe(FakeEditor);
     expect(loader.loaded).toBe(FakeEditor);
@@ -59,7 +59,7 @@ describe('RichTextEditorLoader', () => {
 
   it('失败清缓存：下一次 load 重新发起 import 并可成功', async () => {
     const { importModule, pending } = controlledImport();
-    const loader = new RichTextEditorLoader(importModule as never);
+    const loader = new RichTextKernelLoader(importModule as never);
     const err = new Error('chunk load failed');
 
     const first = loader.load();
@@ -69,13 +69,13 @@ describe('RichTextEditorLoader', () => {
 
     const second = loader.load();
     expect(importModule).toHaveBeenCalledTimes(2);
-    pending[1]!.resolve({ RichTextEditor: FakeEditor });
+    pending[1]!.resolve({ RichTextKernel: FakeEditor });
     await expect(second).resolves.toBe(FakeEditor);
   });
 
   it('prefetch 吞错：记 console.error，不产生未处理拒绝', async () => {
     const { importModule, pending } = controlledImport();
-    const loader = new RichTextEditorLoader(importModule as never);
+    const loader = new RichTextKernelLoader(importModule as never);
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const err = new Error('offline');
 
@@ -99,7 +99,7 @@ describe('scheduleRichEditorPrefetch', () => {
     const cancel = vi.fn();
     vi.stubGlobal('requestIdleCallback', ric);
     vi.stubGlobal('cancelIdleCallback', cancel);
-    const prefetch = vi.spyOn(richTextEditorLoader, 'prefetch').mockImplementation(() => {});
+    const prefetch = vi.spyOn(richTextKernelLoader, 'prefetch').mockImplementation(() => {});
 
     const cancelSchedule = scheduleRichEditorPrefetch();
     expect(ric).toHaveBeenCalledWith(expect.any(Function), { timeout: 3000 });
@@ -115,7 +115,7 @@ describe('scheduleRichEditorPrefetch', () => {
   it('无 requestIdleCallback：setTimeout 兜底，取消后不再预取', () => {
     vi.stubGlobal('requestIdleCallback', undefined);
     vi.useFakeTimers();
-    const prefetch = vi.spyOn(richTextEditorLoader, 'prefetch').mockImplementation(() => {});
+    const prefetch = vi.spyOn(richTextKernelLoader, 'prefetch').mockImplementation(() => {});
 
     scheduleRichEditorPrefetch();
     vi.advanceTimersByTime(2999);
@@ -135,7 +135,7 @@ describe('scheduleRichEditorPrefetchFor（启动收尾入口）', () => {
     const ric = vi.fn(() => 1);
     vi.stubGlobal('requestIdleCallback', ric);
     vi.stubGlobal('cancelIdleCallback', vi.fn());
-    vi.spyOn(richTextEditorLoader, 'prefetch').mockImplementation(() => {});
+    vi.spyOn(richTextKernelLoader, 'prefetch').mockImplementation(() => {});
     return ric;
   }
 

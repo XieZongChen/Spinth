@@ -6,7 +6,7 @@ import {
   AwarenessService,
   PEER_COLORS,
   type IAwarenessState,
-} from '../../../platform/awareness/awarenessService';
+} from '../../../platform/collab/awarenessService';
 import type { CursorMode } from '../../../types';
 
 /**

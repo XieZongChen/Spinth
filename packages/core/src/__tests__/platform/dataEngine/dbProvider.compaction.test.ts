@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { DbProvider } from '../../../platform/dataEngine/dbProvider';
+import { DbProviderService } from '../../../platform/dataEngine/dbProviderService';
 import { writeWidget } from '../../helpers/dbProviderFixture';
 
 /**
@@ -13,7 +13,7 @@ describe('compaction 乐观双事务（可注入 compute）', () => {
   it("间隙写入竞态：Tx A 后他标签插一条 → U'≠U 重试 → 快照含全部数据", async () => {
     const docId = `t-opt-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', '1');
     await db.flushPendingWrites();
@@ -57,7 +57,7 @@ describe('compaction 乐观双事务（可注入 compute）', () => {
   it('compute 抛错 → 退同步路径成功（快照完整、pendingCount=1）', async () => {
     const docId = `t-fb-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'b', '2');
     const s = db as unknown as {

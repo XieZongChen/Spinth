@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject } from 'rxjs';
 import { EditingService } from '../../../platform/textEngine/editingService';
-import { richTextEditorLoader } from '../../../platform/textEngine/richTextEditorLoader';
+import { richTextKernelLoader } from '../../../platform/textEngine/richTextKernelLoader';
 import type { IEditSessionDescriptor } from '../../../types';
 
 /**
@@ -50,7 +50,7 @@ function makeHarness() {
 
 describe('EditingService 统一编辑会话（docs/03-render-and-interaction/text-and-editing.md）', () => {
   beforeAll(async () => {
-    await richTextEditorLoader.load();
+    await richTextKernelLoader.load();
   });
 
   it('richFormatState$：html 挂载发射五态、toggle 更新、退出复位 null', () => {
@@ -99,7 +99,7 @@ describe('EditingService 统一编辑会话（docs/03-render-and-interaction/tex
   });
 
   it('内核已就绪：begin 同步 attach（不待微任务，docs/03-render-and-interaction/text-and-editing.md 快路径回归锁）', () => {
-    expect(richTextEditorLoader.loaded).not.toBeNull();
+    expect(richTextKernelLoader.loaded).not.toBeNull();
     const { svc, desc } = makeHarness();
     svc.begin(desc());
     const dom = document.querySelector<HTMLElement>('#spinth-text-layer > div');

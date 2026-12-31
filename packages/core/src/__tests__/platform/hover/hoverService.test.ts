@@ -4,7 +4,7 @@ import { Container, Graphics } from 'pixi.js';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { getRenderId } from '../../../common/render';
 import { SELECTION_COLOR, SELECTION_RADIUS } from '../../../common/selectionStyle';
-import { HoverController } from '../../../platform/hover/hoverController';
+import { HoverService } from '../../../platform/hover/hoverService';
 import type { HoverGeometry } from '../../../platform/hover/hoverVm';
 import type { CursorMode, ShapeType } from '../../../types';
 import { ShapeVm } from '../../../widgets/shape/shapeVm';
@@ -106,7 +106,7 @@ function makeHarness() {
     isInteractionBusy: () => state.busy,
     isLocked: () => state.locked,
   };
-  const controller = new HoverController(host as never);
+  const controller = new HoverService(host as never);
   controller.initialize();
   return {
     controller,
@@ -133,7 +133,7 @@ function makeHarness() {
 
 const graphicsOf = (layer: Container): Graphics => layer.children[0] as Graphics;
 
-describe('HoverController 显隐与绘制', () => {
+describe('HoverService 显隐与绘制', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

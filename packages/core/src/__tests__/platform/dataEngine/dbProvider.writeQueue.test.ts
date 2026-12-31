@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { DbProvider } from '../../../platform/dataEngine/dbProvider';
+import { DbProviderService } from '../../../platform/dataEngine/dbProviderService';
 import { writeWidget, flush } from '../../helpers/dbProviderFixture';
 
 /**
@@ -13,7 +13,7 @@ describe('写入守卫 ignoreOrigin（docs/01-architecture/collaboration-boundar
   it('登记的 origin apply 不落盘（审计/增量均不增长）', async () => {
     const docId = `t-ignore-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     const replayOrigin = Symbol('replay-test');
     db.ignoreOrigin(replayOrigin);
@@ -39,7 +39,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
   it('窗口内多次写缓冲合并：flush 前不落盘，冲刷后顺序保持', async () => {
     const docId = `t-batch-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', '1');
     writeWidget(doc, 'b', '2');
@@ -71,7 +71,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
     g.dispatchEvent = target.dispatchEvent.bind(target);
     const docId = `t-pagehide-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'ph', 'v');
     expect((await db.readAuditLog()).length).toBe(0); // 仍在缓冲
@@ -99,7 +99,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
     g.document = { visibilityState: 'hidden' }; // node 无 document——垫片
     const docId = `t-vis-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'vis', 'v');
     expect((await db.readAuditLog()).length).toBe(0); // 仍在缓冲
@@ -117,11 +117,11 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
   it('写失败指数退避：重试延迟翻倍封顶 5s，成功复位；缓冲退回队首保序', async () => {
     const docId = `t-backoff-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'bk', 'v');
-    // 探针访问路径迁移：写缓冲/退避状态自 DbProvider 私有字段移入 DbWriteQueue
-    // （db 字段替换 Proxy 仍有效——getDb() 闭包读 provider 实例属性）
+    // 写缓冲与退避状态由 DbWriteQueue 私有字段持有；替换 s.db 的 Proxy 仍有效——
+    // getDb() 闭包读 provider 实例属性
     const s = db as unknown as {
       db: IDBDatabase;
       writeQueue: { retryDelayMs: number; buffered: number };
@@ -155,7 +155,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
   it('1.15 persistState$ 状态机：saved →（写入）saving →（失败）failed →（恢复成功）saved', async () => {
     const docId = `t-pstate-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     expect(db.persistState$.value).toBe('saved');
     await db.attach(docId, doc);
     writeWidget(doc, 'ps', 'v');
@@ -171,7 +171,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
           : Reflect.get(t, k),
     });
     await db.flushPendingWrites();
-    expect(db.persistState$.value).toBe('failed'); // 写失败可见（此前静默）
+    expect(db.persistState$.value).toBe('failed'); // 写失败可见
     s.db = real;
     await db.flushPendingWrites();
     expect(db.persistState$.value).toBe('saved'); // oncomplete 后回 saved
@@ -182,7 +182,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
   it('审计治理：compaction 后 allupdates 收敛为快照锚点，replay 含快照行完整恢复', async () => {
     const docId = `t-govern-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', '1');
     writeWidget(doc, 'b', '2');
@@ -195,7 +195,7 @@ describe('写聚合（docs/02-data-and-storage/data-engine.md）', () => {
 
     // replay 语义不变：顺序 apply（快照行 + 增量行）→ 完整恢复
     const doc2 = new Y.Doc();
-    const db2 = new DbProvider();
+    const db2 = new DbProviderService();
     await db2.attach(docId, doc2, { replay: true });
     expect((doc2.getArray('widgets').toArray() as Y.Map<unknown>[]).length).toBe(0);
     for (const e of await db2.readAuditLog()) Y.applyUpdate(doc2, e.u);

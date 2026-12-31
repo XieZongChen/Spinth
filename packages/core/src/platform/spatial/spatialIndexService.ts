@@ -11,7 +11,7 @@ import type { IRect } from '../../common/geometry';
 
 export const SPATIAL_CELL_SIZE = 512;
 
-export class SpatialIndex extends Disposable {
+export class SpatialIndexService extends Disposable {
   private readonly cells = new Map<string, Set<string>>();
   /** id → 当前占据格（update 时 diff 清旧格） */
   private readonly itemCells = new Map<string, string[]>();

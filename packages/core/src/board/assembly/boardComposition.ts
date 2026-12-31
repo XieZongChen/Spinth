@@ -3,7 +3,7 @@ import type { BoardSDK } from '../boardSdk';
 import { assembleCore, ownService, type ICoreServices } from './boardAssemblyCore';
 import { assembleInteraction } from './boardAssemblyInteraction';
 import { assembleTools } from './boardAssemblyTools';
-import { createDocFromSnapshot } from '../../platform/dataEngine/dbProvider';
+import { createDocFromSnapshot } from '../../platform/dataEngine/dbProviderService';
 import {
   ASSET_MAINTENANCE_DELAY_MS,
   runAssetMaintenance,
@@ -14,7 +14,7 @@ import {
   createBrowserStorageManager,
 } from '../../platform/storage/storageStatusService';
 import { SPINTH_VERSION } from '../../version';
-import { scheduleRichEditorPrefetchFor } from '../../platform/textEngine/richTextEditorLoader';
+import { scheduleRichEditorPrefetchFor } from '../../platform/textEngine/richTextKernelLoader';
 import { attachViewportPersistence } from '../../platform/viewport/viewportPersist';
 
 /**

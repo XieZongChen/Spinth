@@ -40,7 +40,7 @@ export interface IDataEngineService {
     wsUrl?: string;
     syncProviderFactory?: ISyncProviderFactory;
     userName?: string;
-    /** false = 只读标签：DbProvider 拒绝文档写入（docs/02-data-and-storage/multi-tab-and-readonly.md）。默认可写 */
+    /** false = 只读标签：DbProviderService 拒绝文档写入（docs/02-data-and-storage/multi-tab-and-readonly.md）。默认可写 */
     writeEnabled?: boolean;
   }): Promise<void>;
   dispose(): void;

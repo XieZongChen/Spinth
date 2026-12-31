@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { DbProvider } from '../../../platform/dataEngine/dbProvider';
+import { DbProviderService } from '../../../platform/dataEngine/dbProviderService';
 import { writeWidget, flush } from '../../helpers/dbProviderFixture';
 
 /**
@@ -9,12 +9,12 @@ import { writeWidget, flush } from '../../helpers/dbProviderFixture';
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
-describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md）', () => {
+describe('DbProviderService 双 store（docs/01-architecture/collaboration-boundary.md）', () => {
   it('attach → 写入 → 重新 attach 数据完整恢复', async () => {
     const docId = `t-restore-${Date.now()}`;
     {
       const doc = new Y.Doc();
-      const db = new DbProvider();
+      const db = new DbProviderService();
       await db.attach(docId, doc);
       writeWidget(doc, 'a', 'hello');
       writeWidget(doc, 'b', 'world');
@@ -24,7 +24,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     }
     {
       const doc2 = new Y.Doc();
-      const db2 = new DbProvider();
+      const db2 = new DbProviderService();
       await db2.attach(docId, doc2);
       const items = doc2.getArray('widgets').toArray() as Y.Map<unknown>[];
       expect(items.map((m) => m.get('id'))).toEqual(['a', 'b']);
@@ -39,7 +39,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     // 第一会话：1 次用户写 → audit 记 1 条
     {
       const doc = new Y.Doc();
-      const db = new DbProvider();
+      const db = new DbProviderService();
       await db.attach(docId, doc);
       writeWidget(doc, 'a', 'x');
       await db.flushPendingWrites();
@@ -49,7 +49,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     // 第二会话：恢复（origin=self）不得追加 audit——长度保持 1
     {
       const doc2 = new Y.Doc();
-      const db2 = new DbProvider();
+      const db2 = new DbProviderService();
       await db2.attach(docId, doc2);
       const audit = await db2.readAuditLog();
       expect(audit.length).toBe(1);
@@ -63,7 +63,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
   it('审计日志：每条本地 update 记录 {u, t}，顺序保持', async () => {
     const docId = `t-audit-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     writeWidget(doc, 'a', '1');
     writeWidget(doc, 'b', '2');
@@ -84,7 +84,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
   it('compaction：增量超阈值后收敛为单条快照，恢复无损', async () => {
     const docId = `t-compact-${Date.now()}`;
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     // 501 次写（>500 阈值）→ compactNow 确定性触发（冲刷 + 快照 + 审计收敛），
     // 不与 1s debounce 赛跑（负载下 timer 延迟会让 dispose 抢在 compact 前清掉它）
@@ -93,7 +93,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     db.dispose();
 
     const doc2 = new Y.Doc();
-    const db2 = new DbProvider();
+    const db2 = new DbProviderService();
     await db2.attach(docId, doc2);
     const items = doc2.getArray('widgets').toArray() as Y.Map<unknown>[];
     expect(items.length).toBe(501);
@@ -130,7 +130,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     });
 
     const doc = new Y.Doc();
-    const db = new DbProvider();
+    const db = new DbProviderService();
     await db.attach(docId, doc);
     const items = doc.getArray('widgets').toArray() as Y.Map<unknown>[];
     expect(items.map((m) => m.get('id'))).toEqual(['legacy']);
@@ -179,7 +179,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     // 首次 attach：迁移 + 在迁移态之上写一条新编辑
     {
       const doc = new Y.Doc();
-      const db = new DbProvider();
+      const db = new DbProviderService();
       await db.attach(docId, doc);
       writeWidget(doc, 'post-migrate', 'new');
       await db.flushPendingWrites();
@@ -188,7 +188,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     }
     // 二次 attach（修复前：新库空 + 旧库已删 → 连迁移后的新编辑一并读不出）
     const doc2 = new Y.Doc();
-    const db2 = new DbProvider();
+    const db2 = new DbProviderService();
     await db2.attach(docId, doc2);
     const ids = (doc2.getArray('widgets').toArray() as Y.Map<unknown>[]).map((m) => m.get('id'));
     expect(ids.sort()).toEqual(['legacy-1', 'post-migrate']);
@@ -201,8 +201,8 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     const docId = `t-dual-live-${Date.now()}`;
     const docA = new Y.Doc();
     const docB = new Y.Doc();
-    const a = new DbProvider();
-    const b = new DbProvider();
+    const a = new DbProviderService();
+    const b = new DbProviderService();
     await a.attach(docId, docA);
     await b.attach(docId, docB); // 双活：各自持有独立 Y.Doc、共享同一 IndexedDB
 
@@ -214,7 +214,7 @@ describe('DbProvider 双 store（docs/01-architecture/collaboration-boundary.md�
     await a.compactNow(); // 修复前：快照只含 A 内存态 → clear 抹掉 B1
 
     const docC = new Y.Doc();
-    const c = new DbProvider();
+    const c = new DbProviderService();
     await c.attach(docId, docC);
     const ids = (docC.getArray('widgets').toArray() as Y.Map<unknown>[]).map((m) => m.get('id'));
     expect(ids.sort()).toEqual(['A1', 'B1']); // 修复前 B1 永久丢失
@@ -234,7 +234,7 @@ describe('replay 模式（docs/01-architecture/collaboration-boundary.md）', ()
     const log: Array<{ u: Uint8Array; t: number }> = [];
     {
       const doc = new Y.Doc();
-      const db = new DbProvider();
+      const db = new DbProviderService();
       await db.attach(docId, doc);
       writeWidget(doc, 'r1', 'a');
       writeWidget(doc, 'r2', 'b');
@@ -247,7 +247,7 @@ describe('replay 模式（docs/01-architecture/collaboration-boundary.md）', ()
     // replay 模式 attach：不 apply 普通恢复
     {
       const doc2 = new Y.Doc();
-      const db2 = new DbProvider();
+      const db2 = new DbProviderService();
       await db2.attach(docId, doc2, { replay: true });
       expect((doc2.getArray('widgets').toArray() as Y.Map<unknown>[]).length).toBe(0); // 未恢复
       // 手动回放审计（engine.replayFromAudit 等价路径）

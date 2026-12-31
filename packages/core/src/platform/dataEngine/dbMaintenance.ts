@@ -10,7 +10,7 @@ import {
   STORE_UPDATES,
 } from './dbSchema';
 
-/** 本源维护函数（资产 GC 扫描 / 项目导入写入面）：不建 DbProvider 实例、
+/** 本源维护函数（资产 GC 扫描 / 项目导入写入面）：不建 DbProviderService 实例、
  *  不挂监听、不触发 compaction——独立于打开中的文档。 */
 
 /**
@@ -91,7 +91,7 @@ export class DocExistsError extends Error {
 
 /**
  * 一次性从全量快照创建新文档库（项目文件导入的写入面，docs/02-data-and-storage/project-file.md）。
- * 与 `DbProvider.attach` 的区别：不建实例、不挂监听、不触发 compaction——导入
+ * 与 `DbProviderService.attach` 的区别：不建实例、不挂监听、不触发 compaction——导入
  * 是「原子创建新文档」，需要最小、可回滚的写入面：
  * 1. docId 校验 `[A-Za-z0-9_-]{1,128}`；
  * 2. open version 1，onupgradeneeded 标记新建；已存在（未触发 upgrade）→ 关库

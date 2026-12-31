@@ -2,7 +2,7 @@ import type * as Y from 'yjs';
 import { forEachAssetFieldInMap } from '../../traits/assetHolderTrait';
 import type { AssetStoreService } from './assetStoreService';
 import { assetIdOf, isAssetSrc } from './assetStoreService';
-import { listPersistedDocIds, scanDocAssetRefs } from '../dataEngine/dbProvider';
+import { listPersistedDocIds, scanDocAssetRefs } from '../dataEngine/dbProviderService';
 
 /** 孤儿宽限基线（「只删早于本次 session 的孤儿」）：调用方传
  *  页面加载时刻（performance.timeOrigin）——本会话内 put 的孤儿一律保留

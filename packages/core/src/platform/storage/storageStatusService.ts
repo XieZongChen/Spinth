@@ -3,7 +3,7 @@
  * status$ 流（persisted 授权 + estimate 配额）。不轮询——只在启动、面板
  * 打开、窗口可见、persistState 转 failed 时由宿主调 refresh()。
  *
- * 语义边界（D2）：persistState$ 是文档写 IndexedDB 的状态（DbProvider）；
+ * 语义边界（D2）：persistState$ 是文档写 IndexedDB 的状态（DbProviderService）；
  * 本服务是浏览器持久化授权 + 站点配额，两者不混同。
  */
 

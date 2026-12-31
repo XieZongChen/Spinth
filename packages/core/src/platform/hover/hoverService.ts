@@ -41,7 +41,7 @@ export interface IHoverHost {
  * 只读视口指针观察流做命中/抑制判定，不在交互预览期写任何数据。
  * 显隐闸门与命中规则集中在此，HoverVm 只负责画。
  */
-export class HoverController extends Disposable {
+export class HoverService extends Disposable {
   private vm: HoverVm | null = null;
   private lastWorld: IPoint | null = null;
   private currentId: string | null = null;

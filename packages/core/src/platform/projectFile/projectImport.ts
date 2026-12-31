@@ -5,7 +5,7 @@
  */
 
 import * as Y from 'yjs';
-import { DocExistsError } from '../dataEngine/dbProvider';
+import { DocExistsError } from '../dataEngine/dbProviderService';
 import type { AssetStoreService } from '../asset/assetStoreService';
 import {
   DEFAULT_PROJECT_FILE_LIMITS,

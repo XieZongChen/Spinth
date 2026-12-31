@@ -4,8 +4,8 @@ import { withAssetGcLock } from '../../../platform/asset/assetGc';
 
 /**
  * 资产 GC 单写者锁（docs/02-data-and-storage/assets.md）：Web Locks 的 ifAvailable 在锁被占用时仍会
- * 调用 callback，但传入 null。此前的实现忽略 lock 参数，导致第二个标签也执行
- * GC——这组测试锁死「null = 跳过」的行为。
+ * 调用 callback，并传入 null。`withAssetGcLock` 显式跳过 null 锁，这组测试锁死
+ * 「null = 跳过」的行为。
  */
 
 type LockStub = {

@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { AssetStoreService } from '../../../platform/asset/assetStoreService';
-import { createDocFromSnapshot } from '../../../platform/dataEngine/dbProvider';
+import { createDocFromSnapshot } from '../../../platform/dataEngine/dbProviderService';
 import { ProjectFileService } from '../../../platform/projectFile/projectFileService';
 import { ProjectFileError } from '../../../platform/projectFile/projectFileError';
 import { buildProject, widgetMap } from '../../helpers/projectFileFixtures';

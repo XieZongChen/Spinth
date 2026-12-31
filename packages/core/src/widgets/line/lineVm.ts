@@ -52,7 +52,7 @@ export class LineVm
    */
   private _textEditing = false;
   /**
-   * 编辑器框实测尺寸（世界坐标数值同 CSS 布局尺寸，见 RichTextEditor.layoutSize
+   * 编辑器框实测尺寸（世界坐标数值同 CSS 布局尺寸，见 RichTextKernel.layoutSize
    * 单位注释）。编辑期间镂空按**框矩形**而非文字 bbox——框含 padding/border 比
    * 文字大一圈，且新文字未落库时 bbox 不存在（线会从框下穿过）。
    */

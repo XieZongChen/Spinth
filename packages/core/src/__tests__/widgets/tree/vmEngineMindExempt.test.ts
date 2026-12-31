@@ -7,7 +7,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { VmEngineService } from '../../../platform/vmEngine/vmEngineService';
-import { SpatialIndex } from '../../../platform/spatial/spatialIndex';
+import { SpatialIndexService } from '../../../platform/spatial/spatialIndexService';
 import type { IBaseModel, IBaseWidgetVm, IWidgetData } from '../../../types';
 
 /**
@@ -44,7 +44,7 @@ function makeVm(init: VmStubInit): IBaseWidgetVm {
 function makeEngine(vms: IBaseWidgetVm[]) {
   const created$ = new Subject<IBaseModel<IWidgetData>>();
   const byType = new Map<string, IBaseWidgetVm>(vms.map((vm) => [vm.type, vm]));
-  const spatial = new SpatialIndex();
+  const spatial = new SpatialIndexService();
   const engine = new VmEngineService(
     { onModelCreated$: created$, onModelRemoved$: new Subject<string[]>() } as never,
     {

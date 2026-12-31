@@ -2,8 +2,8 @@
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EditingService } from '../../../platform/textEngine/editingService';
-import { RichTextEditorLoader } from '../../../platform/textEngine/richTextEditorLoader';
-import type { RichTextEditorCtor } from '../../../platform/textEngine/richTextEditorLoader';
+import { RichTextKernelLoader } from '../../../platform/textEngine/richTextKernelLoader';
+import type { RichTextKernelCtor } from '../../../platform/textEngine/richTextKernelLoader';
 import type { IEditSessionDescriptor } from '../../../types';
 
 /**
@@ -38,7 +38,7 @@ class FakeEditor {
   getFormatState() {
     return { bold: false, italic: false, underline: false, strike: false, bulletList: false };
   }
-  /** 真 RichTextEditor 继承 Disposable——服务 dispose 时经 dispose() 回收 */
+  /** 真 RichTextKernel 继承 Disposable——服务 dispose 时经 dispose() 回收 */
   dispose() {
     calls.push('editor-dispose');
   }
@@ -46,9 +46,9 @@ class FakeEditor {
     return { width: 120, height: 20 };
   }
 }
-const FakeCtor = FakeEditor as unknown as RichTextEditorCtor;
+const FakeCtor = FakeEditor as unknown as RichTextKernelCtor;
 
-type KernelModule = { RichTextEditor: RichTextEditorCtor };
+type KernelModule = { RichTextKernel: RichTextKernelCtor };
 type Deferred = { resolve: (m: KernelModule) => void; reject: (e: unknown) => void };
 
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -63,7 +63,7 @@ function makeHarness() {
         deferred.push({ resolve, reject });
       }),
   );
-  const loader = new RichTextEditorLoader(importModule as never);
+  const loader = new RichTextKernelLoader(importModule as never);
   const selected$ = new BehaviorSubject<string[]>([]);
   const cursorMode$ = new BehaviorSubject<string>('cursor');
   const engine = {
@@ -99,7 +99,7 @@ function makeHarness() {
     selected$,
     cursorMode$,
     desc,
-    settle: () => deferred.shift()!.resolve({ RichTextEditor: FakeCtor }),
+    settle: () => deferred.shift()!.resolve({ RichTextKernel: FakeCtor }),
     fail: (e: unknown) => deferred.shift()!.reject(e),
   };
 }

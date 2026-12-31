@@ -6,7 +6,7 @@
  * 进入启动路径，这里先红，提醒补 editBlocked 交互矩阵（docs/01-architecture/collaboration-boundary.md）。
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { NetworkService } from '../../../platform/network/networkService';
+import { NetworkService } from '../../../platform/collab/networkService';
 
 // jsdom 的 navigator.onLine 默认 true 且 dispatchEvent 不会改它——
 // defineProperty 直写 + 手动派发 window 事件驱动 update 回调

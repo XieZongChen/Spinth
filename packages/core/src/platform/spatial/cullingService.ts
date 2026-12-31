@@ -3,7 +3,7 @@ import { markRender } from '../../common/render';
 import { rectsIntersect } from '../../common/geometry';
 import { isTreeWidgetType } from '../../types';
 import type { IViewportService, IVmEngineService } from '../../types';
-import { SpatialIndex } from './spatialIndex';
+import { SpatialIndexService } from './spatialIndexService';
 
 /**
  * 视口 culling（docs/03-render-and-interaction/performance.md，4.8 P0）：vpBounds$ 变化 → 索引查可视格 →
@@ -34,7 +34,7 @@ export class CullingService extends Disposable {
   constructor(
     private viewport: IViewportService,
     private vmEngine: IVmEngineService,
-    private index: SpatialIndex,
+    private index: SpatialIndexService,
     /** 重评触发流（数据几何变化 / 新 vm 创建 / 恢复） */
     private onChange: ISubscribable[],
     /** 元素拖拽预览 id 提供者（组合根闭包晚绑定 selector；缺省空——旧桩零改动） */

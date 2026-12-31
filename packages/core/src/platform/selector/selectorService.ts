@@ -22,7 +22,7 @@ import type {
   WidgetFamily,
 } from '../../types';
 import { SelectorVm, syncSelectionFrame } from './selectorVm';
-import { buildFrameMarqueeFilter, MarqueeSession, type IMarqueeContext } from './selectorMarquee';
+import { buildFrameMarqueeFilter, MarqueeSession, type IMarqueeContext } from './marqueeSession';
 import { familyPointerDown } from './selectorFamilyGate';
 import { SelectionVm } from './selectionVm';
 import {

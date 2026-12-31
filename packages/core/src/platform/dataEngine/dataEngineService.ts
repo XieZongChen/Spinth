@@ -9,7 +9,7 @@ const REPLAY_ORIGIN = Symbol('spinth-replay');
 import { Disposable } from '../../base/disposable';
 import type { IBaseModel, IDataEngineService, DocState, IWidgetData, WsState } from '../../types';
 import { DataProcessor } from '../../base/dataProcessor';
-import { DbProvider } from './dbProvider';
+import { DbProviderService } from './dbProviderService';
 
 /** Model 工厂契约（由 DataEngineService 传入已初始化的 DataProcessor 构造 Model） */
 export interface IModelFactory {
@@ -30,7 +30,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
   }
   /** 隔离区：未知类型/建模失败被跳过的 id——升级后重开自动恢复 */
   readonly quarantinedIds = new Set<string>();
-  private db = new DbProvider();
+  private db = new DbProviderService();
   private processorRef!: DataProcessor;
 
   /** Model 工厂由组合根注入；processor 在 initialize 后创建，建 Model 时传入 */

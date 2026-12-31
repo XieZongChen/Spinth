@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { writeFileSync } from 'node:fs';
 import { AssetStoreService } from '../../../platform/asset/assetStoreService';
-import { DbProvider, createDocFromSnapshot } from '../../../platform/dataEngine/dbProvider';
+import {
+  DbProviderService,
+  createDocFromSnapshot,
+} from '../../../platform/dataEngine/dbProviderService';
 import { exportProject } from '../../../platform/projectFile/projectExport';
 import { importProject } from '../../../platform/projectFile/projectImport';
 import { ProjectFileService } from '../../../platform/projectFile/projectFileService';
@@ -87,7 +90,7 @@ describe('project round-trip', () => {
 
     // 4. 启动链路恢复：类型逐件对齐、IMAGE src 均为 spinth-asset: 引用（A4）
     const reopened = new Y.Doc({ guid: imported.docId });
-    const provider = new DbProvider();
+    const provider = new DbProviderService();
     await provider.attach(imported.docId, reopened);
     const restored = reopened.getArray('widgets').toArray() as Y.Map<unknown>[];
     expect(restored).toHaveLength(8);

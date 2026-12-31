@@ -10,12 +10,12 @@ import type {
   IRichFormatState,
   RichMarkKind,
 } from '../../types';
-import type { RichTextEditor, IEditorAttachStyle } from './richTextEditor';
+import type { RichTextKernel, IEditorAttachStyle } from './richTextKernel';
 import {
-  richTextEditorLoader,
-  type IRichTextEditorLoader,
-  type RichTextEditorCtor,
-} from './richTextEditorLoader';
+  richTextKernelLoader,
+  type IRichTextKernelLoader,
+  type RichTextKernelCtor,
+} from './richTextKernelLoader';
 import { PlainTextKernel } from './plainTextKernel';
 import { htmlToPlainText } from './plainText';
 import { isEditableTarget, isHostChromeTarget } from '../keyboard/shortcuts';
@@ -27,7 +27,7 @@ import { isEditableTarget, isHostChromeTarget } from '../keyboard/shortcuts';
  * begin 抢占旧会话时走完整退出序列，零残留。退出序列时序敏感（桩测试锁定）：
  * clearTimeout → flush（尾字）→ 空文本策略 → onExit 钩子 → 内核 detach。
  *
- * 双内核（docs/03-render-and-interaction/text-and-editing.md）：html = RichTextEditor/TipTap（TEXT/STICKY/LINE）；
+ * 双内核（docs/03-render-and-interaction/text-and-editing.md）：html = RichTextKernel/TipTap（TEXT/STICKY/LINE）；
  * plain = PlainTextKernel/textarea（mind 节点）——34ms 节流在各自内核
  * 内单源（html 走本类 timer，plain 走 kernel timer），退出统一经 exitActive。
  *
@@ -43,7 +43,7 @@ export class EditingService extends Disposable implements IEditingService {
   /** 编辑器实例首会话按需创建：不触碰另一内核的 DOM 前置——node/垫片环境的纯
    *  文本测试不实例化 TipTap，单机纯画布文档零富文本初始化。待装载会话期间为
    *  null（docs/03-render-and-interaction/text-and-editing.md），html 分支不得对它做非空断言 */
-  private richEditor: RichTextEditor | null = null;
+  private richEditor: RichTextKernel | null = null;
   private plainKernel: PlainTextKernel | null = null;
   private session: IEditSessionDescriptor | null = null;
   /** 会话代次：begin / exit / dispose 递增——待装载的 attach 续体凭它判断自己
@@ -63,7 +63,7 @@ export class EditingService extends Disposable implements IEditingService {
     private readonly selector: ISelectorService,
     private readonly history: IHistoryService,
     // 缺省 = 模块级默认加载器；单测注入可控加载器驱动待装载路径
-    private readonly richLoader: IRichTextEditorLoader = richTextEditorLoader,
+    private readonly richLoader: IRichTextKernelLoader = richTextKernelLoader,
   ) {
     super();
   }
@@ -86,7 +86,7 @@ export class EditingService extends Disposable implements IEditingService {
     );
   }
 
-  private ensureRichEditor(Ctor: RichTextEditorCtor): RichTextEditor {
+  private ensureRichEditor(Ctor: RichTextKernelCtor): RichTextKernel {
     if (!this.richEditor) {
       this.richEditor = new Ctor(this.viewport, {
         onUpdate: (html) => {
@@ -203,7 +203,7 @@ export class EditingService extends Disposable implements IEditingService {
    * 不等节流）；getRect 可以依赖框尺寸（LINE 侧别文字：编辑框离线 = 框高 / 2 +
    * 留隙）——量到框后重取一次，矩形没变 editor.move 不动，其余描述符零行为变化。
    */
-  private attachRichSession(editor: RichTextEditor, d: IEditSessionDescriptor): void {
+  private attachRichSession(editor: RichTextKernel, d: IEditSessionDescriptor): void {
     this.clearPendingOutsideExit();
     editor.attachAndRemember(d.getRect(), d.getContent(), 'edit', d.style as IEditorAttachStyle);
     d.onFrameChange?.(editor.layoutSize);
