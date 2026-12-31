@@ -151,7 +151,7 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   awareness: AwarenessService | null = null;
   awarenessVm: AwarenessVm | null = null;
   styleBrush: BoardStyleBrush | null = null;
-  private readonly _sbFall = new BehaviorSubject(false);
+  private readonly styleBrushFallback$ = new BehaviorSubject(false);
   network: NetworkService | null = null;
   assetStore: AssetStoreService | null = null;
   imageTextures: ImageTextureService | null = null;
@@ -189,18 +189,18 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
    *  内层 key = 参数名、value = 选项 id。写通道在本文件；.value 读取由 DEV 调试
    *  入口的适配器（boardDebug.ts）经 defaultToolOptions$ 完成
    *  （docs/01-architecture/overview.md：写通道不是纯输出，不迁 BoardOutputs） */
-  private readonly _toolOpts = new BehaviorSubject<Record<string, Record<string, string>>>({});
+  private readonly toolOptions$ = new BehaviorSubject<Record<string, Record<string, string>>>({});
 
   /** @internal 组合根写通道（boardComposition 种子写入；仅组合根调用） */
   syncToolOption(tool: string, key: string, v: string): void {
-    const cur = this._toolOpts.value;
+    const cur = this.toolOptions$.value;
     const curTool = cur[tool] ?? {};
     if (curTool[key] === v) return;
-    this._toolOpts.next({ ...cur, [tool]: { ...curTool, [key]: v } });
+    this.toolOptions$.next({ ...cur, [tool]: { ...curTool, [key]: v } });
   }
 
   get defaultToolOptions$(): BehaviorSubject<Record<string, Record<string, string>>> {
-    return this._toolOpts;
+    return this.toolOptions$;
   }
 
   /** 画布件数（空态引导用——react 层不得读 __debug） */
@@ -263,7 +263,7 @@ export class BoardSDK implements IBoardServices, IBoardCommandHost {
   }
 
   get hasStyleBrush$(): BehaviorSubject<boolean> {
-    return this.styleBrush?.hasStyleBrush$ ?? this._sbFall;
+    return this.styleBrush?.hasStyleBrush$ ?? this.styleBrushFallback$;
   }
 
   copyStyleFromSelected(): boolean {

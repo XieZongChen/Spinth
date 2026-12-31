@@ -65,40 +65,40 @@ function findTop<T, R>(list: readonly T[], pick: (item: T) => R, empty: R): R {
 
 export class LineService extends Disposable {
   /** 工具默认线型（会话级，docs/04-widgets-and-diagrams/widget-system.md）：双创建链共享 */
-  private _dt: LineType = 'ELBOWED';
+  private defaultLineTypeValue: LineType = 'ELBOWED';
   readonly defaultLineType$ = new BehaviorSubject<LineType>('ELBOWED');
 
-  private readonly _qa?: {
+  private readonly quickAddDeps?: {
     defaultShapeType: () => ShapeType;
     parentOf: (srcId: string) => string | null;
     adopt: (parentId: string, childId: string, rect: IRect) => void;
   };
 
   /** 工具默认线宽（会话级，docs/04-widgets-and-diagrams/widget-system.md）：四档 1/1.5/2/4，默认 1.5——双创建链共享 */
-  private _dw = 1.5;
+  private defaultStrokeWidthValue = 1.5;
   readonly defaultStrokeWidth$ = new BehaviorSubject<number>(1.5);
 
   get defaultStrokeWidth(): number {
-    return this._dw;
+    return this.defaultStrokeWidthValue;
   }
 
   /** 工具坞/ActionBar 写通道：档位制（非档位值静默拒绝） */
   setDefaultStrokeWidth(w: number): void {
     if (!LINE_WIDTH_STEPS.includes(w as (typeof LINE_WIDTH_STEPS)[number])) return;
-    if (w === this._dw) return;
-    this._dw = w;
+    if (w === this.defaultStrokeWidthValue) return;
+    this.defaultStrokeWidthValue = w;
     this.defaultStrokeWidth$.next(w);
   }
 
   get defaultLineType(): LineType {
-    return this._dt;
+    return this.defaultLineTypeValue;
   }
 
   /** 工具坞二级菜单写通道（zod 校验；非手势无编辑冲突面，不做模式自查） */
   setDefaultLineType(t: LineType): void {
     const parsed = LineTypeSchema.parse(t);
-    if (parsed === this._dt) return;
-    this._dt = parsed;
+    if (parsed === this.defaultLineTypeValue) return;
+    this.defaultLineTypeValue = parsed;
     this.defaultLineType$.next(parsed);
   }
 
@@ -110,34 +110,37 @@ export class LineService extends Disposable {
   private quickAdd: LineQuickAdd | null = null;
   /** 锚定跟随服务（组合根共享注入或独立环境自建） */
   private anchorFollow: LineAnchorFollowService | null = null;
-  private readonly _af: LineAnchorFollowService | null;
+  private readonly externalAnchorFollow: LineAnchorFollowService | null;
   /** 端点拖拽协作者 */
   private endpointDragCtl: LineEndpointDrag | null = null;
   /** 文字/段滑移协作者 */
   private segTextSlide: LineSegTextSlide | null = null;
-  private readonly _ia: Pick<IInteractionStateReader, 'isEditing' | 'isTransformBusy'> | null;
-  private readonly _hint = this.ownSubject<string>();
+  private readonly interaction: Pick<
+    IInteractionStateReader,
+    'isEditing' | 'isTransformBusy'
+  > | null;
+  private readonly hintSubject = this.ownSubject<string>();
   /** 受限工具误操作轻提示流 */
-  readonly hint$: Observable<string> = this._hint;
-  private readonly _snap: () => boolean;
-  private readonly _policies: Array<() => ILineDrawPolicy | undefined> = [];
-  private readonly _flows: Array<import('../../types').SmartFlowResolver> = [];
+  readonly hint$: Observable<string> = this.hintSubject;
+  private readonly gridSnapOn: () => boolean;
+  private readonly drawPolicies: Array<() => ILineDrawPolicy | undefined> = [];
+  private readonly smartFlowResolvers: Array<import('../../types').SmartFlowResolver> = [];
 
   /** LIFO 栈式注册拉线策略提供器，返回可释放句柄 */
   registerDrawPolicy(provider: () => ILineDrawPolicy | undefined): { dispose(): void } {
-    return pushStack(this._policies, provider);
+    return pushStack(this.drawPolicies, provider);
   }
 
   /** 自栈顶向下解析当前生效的拉线策略 */
   resolveDrawPolicy(): ILineDrawPolicy | undefined {
-    return findTop(this._policies, (p) => p(), undefined);
+    return findTop(this.drawPolicies, (p) => p(), undefined);
   }
 
   /** LIFO 栈式注册智能流型解析器，返回可释放句柄 */
   registerSmartFlowResolver(resolver: import('../../types').SmartFlowResolver): {
     dispose(): void;
   } {
-    return pushStack(this._flows, resolver);
+    return pushStack(this.smartFlowResolvers, resolver);
   }
 
   /** line 模式的指针处理器（只读属性而非 initialize() 内联字面量）：多图元工具的
@@ -155,11 +158,11 @@ export class LineService extends Disposable {
   };
 
   /** 线上文字编辑协作者 */
-  private _te: LineTextEditor | null = null;
+  private textEditor: LineTextEditor | null = null;
   /** 两端标签 plain 编辑协作者 */
-  private _ee: LineEndLabelEditor | null = null;
-  private get _edId(): string | null {
-    return this._ee?.editingWidgetId ?? this._te?.editingWidgetId ?? null;
+  private endLabelEditor: LineEndLabelEditor | null = null;
+  private get activeEditingId(): string | null {
+    return this.endLabelEditor?.editingWidgetId ?? this.textEditor?.editingWidgetId ?? null;
   }
 
   constructor(
@@ -182,10 +185,10 @@ export class LineService extends Disposable {
     },
   ) {
     super();
-    this._ia = deps?.interaction ?? null;
-    this._snap = deps?.gridSnapOn ?? (() => false);
-    this._af = deps?.anchorFollow ?? null;
-    this._qa = deps?.quickAdd;
+    this.interaction = deps?.interaction ?? null;
+    this.gridSnapOn = deps?.gridSnapOn ?? (() => false);
+    this.externalAnchorFollow = deps?.anchorFollow ?? null;
+    this.quickAddDeps = deps?.quickAdd;
     if (deps?.gestureArbiter) {
       this.addDisposable(
         deps.gestureArbiter.register(GESTURE_PRIORITY.LINE_HANDLE, (world) =>
@@ -207,8 +210,8 @@ export class LineService extends Disposable {
         }
       },
     };
-    this._te = new LineTextEditor(this.engine, this.vmEngine, editing, editorHost);
-    this._ee = new LineEndLabelEditor(
+    this.textEditor = new LineTextEditor(this.engine, this.vmEngine, editing, editorHost);
+    this.endLabelEditor = new LineEndLabelEditor(
       this.viewport,
       this.engine,
       this.vmEngine,
@@ -216,7 +219,7 @@ export class LineService extends Disposable {
       editing,
       editorHost,
     );
-    this.addDisposable(this._te, this._ee);
+    this.addDisposable(this.textEditor, this.endLabelEditor);
   }
 
   initialize(): void {
@@ -231,31 +234,32 @@ export class LineService extends Disposable {
         isSessionBusy: () =>
           Boolean(
             this.drawSession.isDrawing ||
-            this._edId ||
-            this._ia?.isEditing() ||
+            this.activeEditingId ||
+            this.interaction?.isEditing() ||
             this.endpointDragCtl?.active ||
             this.segTextSlide?.segSlideActive ||
             this.segTextSlide?.cornerDragActive ||
             this.selector.isDragging ||
-            this._ia?.isTransformBusy(),
+            this.interaction?.isTransformBusy(),
           ),
-        isEditing: () => this._edId !== null || Boolean(this._ia?.isEditing()),
+        isEditing: () => this.activeEditingId !== null || Boolean(this.interaction?.isEditing()),
         isDrawing: () => this.drawSession.isDrawing,
         isLocked: (id) => isWidgetLocked(this.engine, id),
         quickAddPlanFor: (srcId, sb, anchor, join) =>
           this.quickAdd!.plan(srcId, sb, anchor, join, null),
       },
-      getDefaultLineType: () => this._dt,
-      getDefaultStrokeWidth: () => this._dw,
-      getDefaultShapeType: () => this._qa?.defaultShapeType() ?? 'round-rect',
-      quickAddParentOf: (srcId) => this._qa?.parentOf(srcId) ?? null,
-      adoptQuickAddChild: (parentId, childId, rect) => this._qa?.adopt(parentId, childId, rect),
-      gridSnapOn: () => this._snap(),
+      getDefaultLineType: () => this.defaultLineTypeValue,
+      getDefaultStrokeWidth: () => this.defaultStrokeWidthValue,
+      getDefaultShapeType: () => this.quickAddDeps?.defaultShapeType() ?? 'round-rect',
+      quickAddParentOf: (srcId) => this.quickAddDeps?.parentOf(srcId) ?? null,
+      adoptQuickAddChild: (parentId, childId, rect) =>
+        this.quickAddDeps?.adopt(parentId, childId, rect),
+      gridSnapOn: () => this.gridSnapOn(),
       getDrawPolicy: () => this.resolveDrawPolicy(),
       onSettled: () => this.anchorFollow?.reattachAll(),
-      onToolHint: (msg) => this._hint.next(msg),
-      anchorFollow: this._af ?? undefined,
-      resolveSmartFlow: (req) => findTop(this._flows, (f) => f(req), null),
+      onToolHint: (msg) => this.hintSubject.next(msg),
+      anchorFollow: this.externalAnchorFollow ?? undefined,
+      resolveSmartFlow: (req) => findTop(this.smartFlowResolvers, (f) => f(req), null),
     });
     // 协作者只构造、不登记（lineCollaborators）；登记序 = 释放序（Disposable 正向
     // 遍历）。外部注入的 anchorFollow 由组合根托管生命周期并负责 dragMove$ / onModelRemoved$ 订阅
@@ -272,22 +276,22 @@ export class LineService extends Disposable {
       this.endpointDragCtl,
       this.segTextSlide,
     ];
-    if (!this._af) owned.splice(3, 0, this.anchorFollow);
+    if (!this.externalAnchorFollow) owned.splice(3, 0, this.anchorFollow);
     this.addDisposable(...owned);
     this.overlay.initialize();
     if (typeof window !== 'undefined') {
       // 双击连线进文字编辑（拍板：单击一律不进编辑）：原生 dblclick
       // 只在两次完整 click 时触发——「单击选中后立即按下拖动」不产生该事件，
       // 天然无伪双击（自定义 350ms/8px 判定方案正因吞拖拽被否）
-      window.addEventListener('dblclick', this._dbl, true);
-      this.addDisposable(() => window.removeEventListener('dblclick', this._dbl, true));
+      window.addEventListener('dblclick', this.onLineDblClick, true);
+      this.addDisposable(() => window.removeEventListener('dblclick', this.onLineDblClick, true));
     }
     // 单选连线 → 端点手柄（线几何变化时跟随）
     this.addDisposable(
       this.selector.selected$.subscribe((ids) => this.overlay?.refreshHandles(ids)),
     );
     // 独立单测环境（未注入外部 anchorFollow）保留拖拽预览跟随与删除解绑兜底订阅
-    if (!this._af) {
+    if (!this.externalAnchorFollow) {
       this.addDisposable(
         this.selector.dragMove$.subscribe(() => this.anchorFollow?.previewFollow()),
         this.engine.onModelRemoved$.subscribe((ids) => this.anchorFollow?.unbindFrom(ids)),
@@ -311,7 +315,7 @@ export class LineService extends Disposable {
   /** 双击连线 → 进文字编辑（双击位置处创建新文字 / 已有文字保持原 ratio）。
    *  原生 dblclick 只由两次完整 click 触发；第二拍 down-up 的段滑移/文字
    *  会话 moved<4 无操作，随后本事件接管（拍板：单击不进编辑） */
-  private _dbl = (e: MouseEvent): void => {
+  private onLineDblClick = (e: MouseEvent): void => {
     // 只认画布双击：capture 相 window 监听会收到 DOM 控件（工具栏/ActionBar）
     // 的双击，坐标换算到画布后若线恰在其后方会误进编辑（A3）
     if (!(e.target instanceof HTMLCanvasElement)) return;
@@ -319,14 +323,14 @@ export class LineService extends Disposable {
       !this.viewport.editable$.value ||
       this.viewport.cursorMode$.value !== 'cursor' ||
       this.drawSession.isDrawing ||
-      this._edId
+      this.activeEditingId
     )
       return;
     const world = this.viewport.clientToWorld(e.clientX, e.clientY);
     for (const vm of this.vmEngine.getVmByPoint({ x: world.x, y: world.y } as Point)) {
       if (vm.type === 'LINE') {
         // 双击内部拐点 = 恢复自动路由（手滑 pinned 的唯一反悔入口）：优先于文字/标签
-        if (this._restore(vm.id, world)) return;
+        if (this.tryRestoreAutoRoute(vm.id, world)) return;
         // 两端标签优先于中部文字：命中标签盒进 plain 对应端，否则沿用 html 中部
         const end = (vm as LineVm).hitTestEndLabel(world as Point);
         if (end && this.enterEndLabelEdit(vm.id, end)) return;
@@ -337,7 +341,7 @@ export class LineService extends Disposable {
   };
 
   /** 双击内部拐点恢复自动路由（docs/03-render-and-interaction/connectors-and-routing.md） */
-  private _restore(id: string, world: { x: number; y: number }): boolean {
+  private tryRestoreAutoRoute(id: string, world: { x: number; y: number }): boolean {
     const selected = this.selector.selected$.value;
     if (selected.length !== 1 || selected[0] !== id) return false;
     // 锁定件不改文档（与 ActionBar / 快捷样式通道同闸，锁态双击交回既有编辑逻辑）
@@ -375,7 +379,7 @@ export class LineService extends Disposable {
   } {
     const overlay = this.overlay?.getDebugState();
     const id =
-      this._edId ??
+      this.activeEditingId ??
       this.selector.selected$.value.find((sid) => this.vmEngine.getVmById(sid)?.type === 'LINE');
     const vm = id ? this.vmEngine.getVmById(id) : null;
     return {
@@ -456,16 +460,16 @@ export class LineService extends Disposable {
   /** 双击已选中的线 → 进入中部文字编辑（转发协作者） */
   enterTextEdit(id: string, world?: { x: number; y: number }): void {
     if (!this.viewport.editable$.value || isWidgetLocked(this.engine, id)) return;
-    this._te?.enterTextEdit(id, world);
+    this.textEditor?.enterTextEdit(id, world);
   }
 
   /** 两端标签编辑入口（ActionBar / 双击标签）；true = 已开会话 */
   enterEndLabelEdit(id: string, end: LineEnd): boolean {
     if (isWidgetLocked(this.engine, id)) return false;
-    return this._ee?.enterEndLabelEdit(id, end) ?? false;
+    return this.endLabelEditor?.enterEndLabelEdit(id, end) ?? false;
   }
 
   get editingWidgetId(): string | null {
-    return this._edId;
+    return this.activeEditingId;
   }
 }

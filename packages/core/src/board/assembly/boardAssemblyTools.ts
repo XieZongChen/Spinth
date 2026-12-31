@@ -42,6 +42,7 @@ export function assembleTools(
     rectEditor,
     editingService,
     frame,
+    frameLookup,
     compartment,
     textService,
     editRouter,
@@ -255,7 +256,9 @@ export function assembleTools(
     editingService.session$.subscribe(refreshLifeline),
   );
   // 级联复合查找（docs/04-widgets-and-diagrams/sequence-diagram.md）：容器钩子 ∪ 激活条随行钩子
-  sdk.cascade = composeCascadeLookup(frame, sequence);
+  const cascade = composeCascadeLookup(frame, sequence);
+  sdk.cascade = cascade;
+  frameLookup.bind(cascade);
   // VM 只读查询（docs/04-widgets-and-diagrams/sequence-diagram.md）：SequenceService 构造后显式单次绑定
   core.sequenceLookup.bind({
     axisOf: (id) => sequence.axisOf(id),

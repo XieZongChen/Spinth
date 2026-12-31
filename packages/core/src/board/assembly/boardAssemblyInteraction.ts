@@ -8,7 +8,7 @@ import { RectEditorService } from '../../platform/rectEditor/rectEditorService';
 import { GridSnapService } from '../../platform/viewport/gridSnapService';
 import { RefLineService } from '../../platform/refLine/refLineService';
 import { LayerService } from '../../platform/layer/layerService';
-import { GroupService } from '../../platform/selector/groupService';
+import { GroupService, createGroupLookup } from '../../platform/selector/groupService';
 import { ShapeService } from '../../widgets/shape/shapeService';
 import { SymbolService } from '../../widgets/symbol/symbolService';
 import { FrameService } from '../../widgets/frame/frameService';
@@ -24,6 +24,7 @@ import { HoverController } from '../../platform/hover/hoverController';
 import type { BoardSDK } from '../boardSdk';
 import type { IBoardConfig } from '../api/boardConfig';
 import { ownService, type ICoreServices } from './boardAssemblyCore';
+import { createDeferredFrameLookup, type IDeferredFrameLookup } from './widgetRuntime';
 
 /** 阶段 9 装配产出的非空交互服务包（供工具装配阶段强类型消费，避免 sdk.xxx! 断言） */
 export interface IInteractionServices {
@@ -36,6 +37,7 @@ export interface IInteractionServices {
   readonly rectEditor: RectEditorService;
   readonly editingService: EditingService;
   readonly frame: FrameService;
+  readonly frameLookup: IDeferredFrameLookup;
   readonly compartment: CompartmentService;
   readonly textService: TextService;
   readonly editRouter: EditRouterService;
@@ -91,12 +93,7 @@ export function assembleInteraction(
   const history = ownService(sdk, 'history', new HistoryService(engine));
   history.initialize();
 
-  // refLine 与 selector 相互依赖，通过闭包延迟读取解环
-  const refLine = ownService(
-    sdk,
-    'refLine',
-    new RefLineService(viewport, vmEngine, () => sdk.selector!, engine),
-  );
+  const refLine = ownService(sdk, 'refLine', new RefLineService(viewport, vmEngine, engine));
 
   // 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md）：视图偏好——会话态 +
   // localStorage；浏览器环境直连 localStorage（SSR/测试注入 null 走缺省关）
@@ -115,22 +112,15 @@ export function assembleInteraction(
 
   const gridSnapOn = () => gridSnap.enabled;
   const gestureArbiter = ownService(sdk, 'gestureArbiter', new GestureArbiterService());
+  const groupLookup = createGroupLookup(engine, vmEngine);
+  const frameLookup = createDeferredFrameLookup();
 
   const selector = ownService(
     sdk,
     'selector',
     new SelectorService(
-      viewport,
-      vmEngine,
-      engine,
-      history,
-      () => refLine,
-      () => sdk.group!,
-      edgeScroll,
-      // 容器归属惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md）：frame 在下方构造，
-      // cascade（容器 ∪ 激活条随行）在工具装配阶段合成——未合成时回落 frame
-      () => sdk.cascade ?? sdk.frame,
-      { gestureArbiter, gridSnapOn },
+      { viewport, vmEngine, engine, history },
+      { refLine, groups: groupLookup, frames: frameLookup, edgeScroll, gestureArbiter, gridSnapOn },
     ),
   );
   // 滚屏 rAF 须先于其上报方 selector 停止：晚于 selector 登记以保证 LIFO 先释放 edgeScroll
@@ -146,10 +136,10 @@ export function assembleInteraction(
   const rectEditor = ownService(
     sdk,
     'rectEditor',
-    new RectEditorService(viewport, vmEngine, selector, engine, history, refLine, {
-      interaction: interactionState,
-      gridSnapOn,
-    }),
+    new RectEditorService(
+      { viewport, vmEngine, selector, engine, history },
+      { refLine, interaction: interactionState, gridSnapOn },
+    ),
   );
   rectEditor.initialize();
   // 锁定/解锁/undo 不改变选区：widgetsChanged$ 驱动手柄与旋转热区实时重算。
@@ -160,18 +150,7 @@ export function assembleInteraction(
     }),
   );
 
-  ownService(
-    sdk,
-    'layer',
-    new LayerService(
-      engine,
-      vmEngine,
-      selector,
-      history,
-      // 容器钳制惰性解环（docs/04-widgets-and-diagrams/containers-and-frames.md）：frame 后构造
-      () => sdk.cascade ?? sdk.frame,
-    ),
-  );
+  ownService(sdk, 'layer', new LayerService(engine, vmEngine, selector, history, frameLookup));
 
   // 统一编辑会话（docs/03-render-and-interaction/text-and-editing.md）
   const editingService = ownService(
@@ -226,6 +205,7 @@ export function assembleInteraction(
       interaction: interactionState,
     }),
   );
+  frameLookup.bind(frame);
 
   // 分栏控件（docs/04-widgets-and-diagrams/uml-class-and-er.md）：逐栏 plain 会话，editingService 之后构造
   const compartment = ownService(
@@ -303,6 +283,7 @@ export function assembleInteraction(
     rectEditor,
     editingService,
     frame,
+    frameLookup,
     compartment,
     textService,
     editRouter,

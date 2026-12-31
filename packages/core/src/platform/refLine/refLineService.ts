@@ -3,7 +3,7 @@ import { Disposable } from '../../base/disposable';
 import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
-  ISelectorService,
+  ISnapService,
   IViewportService,
   IVmEngineService,
 } from '../../types';
@@ -30,11 +30,19 @@ const ADSORB_DISTANCE_SCREEN = 6;
  *  像素，吸附只剩幻影抖动（既有设计先例，误差修复一并收口） */
 const MIN_ADSORB_DISTANCE_WORLD = 1;
 
+function sameStringSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const id of a) {
+    if (!b.has(id)) return false;
+  }
+  return true;
+}
+
 /**
- * 参考线服务（docs/03-render-and-interaction/snapping-and-refline.md）：懒重建参照线集（选中/视口/数据变化置脏），
+ * 参考线服务（docs/03-render-and-interaction/snapping-and-refline.md）：懒重建参照线集（视口/数据/排除集变化置脏），
  * 向拖拽（snapForDrag）与缩放（snapForResize）提供吸附与命中线绘制。
  */
-export class RefLineService extends Disposable {
+export class RefLineService extends Disposable implements ISnapService {
   private vm!: RefLineVm;
   private refLines: IRefLineSet = { v: [], h: [] };
   /** 参照物原始矩形（等间距配对用——6 线集丢了矩形形状，docs/03-render-and-interaction/snapping-and-refline.md） */
@@ -46,13 +54,13 @@ export class RefLineService extends Disposable {
   /** 粘滞会话状态：上一帧命中线（docs/03-render-and-interaction/snapping-and-refline.md）。Service 持有、显式传参给纯函数，
    *  纯函数保持幂等（docs/03-render-and-interaction/selection-and-transform.md 规则 3）；hideMatches / 深缩放跳过时清空 */
   private sticky: IStickyRefLines = { v: [], h: [] };
+  /** 上次建线使用的排除 ID 集（与本次传入不一致时触发重建） */
+  private lastExcludedIds = new Set<string>();
   private dirty = true;
 
   constructor(
     private viewport: IViewportService,
     private vmEngine: IVmEngineService,
-    /** 惰性获取 selector：与 SelectorService 相互依赖，组合根用 getter 解环 */
-    private getSelector: () => ISelectorService,
     private engine: IDataEngineService,
   ) {
     super();
@@ -64,13 +72,10 @@ export class RefLineService extends Disposable {
       this.dirty = true;
     };
     this.addDisposable(
-      this.getSelector().selected$.subscribe(markDirty),
       this.viewport.vpBounds$.subscribe(markDirty),
       this.engine.onModelCreated$.subscribe(markDirty),
       this.engine.onModelRemoved$.subscribe(markDirty),
-      // 几何变化置脏（docs/03-render-and-interaction/snapping-and-refline.md）：本地交互面 pointerdown 必 setSelected（selected$
-      // 无 diff、每次发射）天然重建——本通道补的是**拖拽/缩放进行中**的其他元素
-      // 几何变化（协同远端移动等选中/视窗/增删都不触发的窗口）与语义正确性
+      // 几何变化置脏（docs/03-render-and-interaction/snapping-and-refline.md）：拖拽/缩放进行中其他元素几何变化时重建参照线
       this.engine.onModelUpdated$.subscribe(markDirty),
     );
   }
@@ -79,7 +84,13 @@ export class RefLineService extends Disposable {
    *  内合并——同轴比较两者偏差，**更小者胜**（docs/03-render-and-interaction/snapping-and-refline.md：弱对齐不再截胡
    *  更准的等距解；平局对齐胜，语义更强）；异轴并存。
    *  axis = 'v'（纵向会话，docs/04-widgets-and-diagrams/sequence-diagram.md）：横向不匹配、dx 原样返回 */
-  snapForDrag(initialRect: IRect, dx: number, dy: number, axis?: 'v'): ISnapResult {
+  snapForDrag(
+    initialRect: IRect,
+    dx: number,
+    dy: number,
+    axis?: 'v',
+    excludeIds: Iterable<string> = [],
+  ): ISnapResult {
     const threshold = this.currentThreshold();
     this.lastGaps = [];
     if (threshold === null) {
@@ -87,7 +98,7 @@ export class RefLineService extends Disposable {
       this.lastSegments = { v: [], h: [] };
       return { dx, dy, matchedV: [], matchedH: [] };
     }
-    this.rebuildIfDirty();
+    this.rebuildIfDirty(excludeIds);
     const align = snapRect(initialRect, dx, dy, this.refLines, threshold, this.sticky);
     const spacing = snapEqualSpacing(initialRect, dx, dy, this.referenceRects, threshold);
     // 纵向会话：消息端点本就对齐生命线中心线，不限制轴向每帧都会画竖参考线、
@@ -169,6 +180,7 @@ export class RefLineService extends Disposable {
   snapForResize(
     rect: IRect,
     dir: string,
+    excludeIds: Iterable<string> = [],
   ): {
     rect: IRect;
     matchedV: number[];
@@ -181,7 +193,7 @@ export class RefLineService extends Disposable {
       this.lastSegments = { v: [], h: [] };
       return { rect, matchedV: [], matchedH: [] };
     }
-    this.rebuildIfDirty();
+    this.rebuildIfDirty(excludeIds);
     const result = snapResize(rect, dir, this.refLines, threshold);
     this.lastSegments = {
       v: result.matchedVSegments ?? [],
@@ -201,6 +213,7 @@ export class RefLineService extends Disposable {
     this.lastGaps = [];
     this.lastSegments = { v: [], h: [] };
     this.sticky = { v: [], h: [] };
+    this.dirty = true;
     this.vm.hide();
   }
 
@@ -216,20 +229,17 @@ export class RefLineService extends Disposable {
     this.vm.show(vSegments, hSegments, gaps, this.viewport.vpScale$.value);
   }
 
-  /** 可视区内参照物（剔除选中集）→ 6 线集（docs/03-render-and-interaction/snapping-and-refline.md；
+  /** 可视区内参照物（剔除显式传入的排除集）→ 6 线集（docs/03-render-and-interaction/snapping-and-refline.md；
    *  收集走空间索引粗筛——O(全量) → O(可视格)，docs/03-render-and-interaction/performance.md） */
-  private rebuildIfDirty(): void {
-    if (!this.dirty) return;
+  private rebuildIfDirty(excludeIds: Iterable<string>): void {
+    const excluded = new Set<string>(excludeIds);
+    if (!this.dirty && sameStringSet(this.lastExcludedIds, excluded)) return;
     this.dirty = false;
+    this.lastExcludedIds = excluded;
     const bounds = this.viewport.vpBounds$.value;
-    // 排除面 = 选中集 ∪ 拖拽预览集（docs/04-widgets-and-diagrams/containers-and-frames.md）：拖容器时
-    // 子元素不在选区却跟着动——只排 selected$ 会把它们当参照物，容器吸到
-    // 自己的子元素上。previewIds 在拖拽期间恒为展开集（框选/脑图恒空数组）
-    const sel = this.getSelector();
-    const selected = new Set<string>([...sel.selected$.value, ...(sel.previewIds ?? [])]);
     const rects: IRect[] = [];
     for (const vm of this.vmEngine.getVmsInRect(bounds)) {
-      if (selected.has(vm.id)) continue;
+      if (excluded.has(vm.id)) continue;
       if (!REFERENCE_TYPES.has(vm.type)) continue;
       // 旋转件不产参照线（docs/03-render-and-interaction/selection-and-transform.md 降级项）：AABB 边不是视觉边，
       // 吸附/等间距语义失真——LINE/PEN 豁免同款先例

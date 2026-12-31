@@ -136,14 +136,14 @@ export interface ILineAnchorFollowCoordinationDeps {
  */
 export class LineAnchorFollowService extends Disposable {
   /** 探针：最后一帧预览路由（E2E 断言拖动中跟随） */
-  private _pf: Array<[number, number]> | null = null;
+  private lastPreviewFollow: Array<[number, number]> | null = null;
 
   /** 探针：最近一次 ELBOWED 重路由的第三方避障集合（docs/04-widgets-and-diagrams/flowchart.md
    *  §8.2/§14——E2E 断言避障真的生效；null = 未触发重路由）。 */
-  private _obs: IRect[] | null = null;
+  private recentObstacles: IRect[] | null = null;
 
   /** 单线重算的显式依赖面（构造后固定） */
-  private readonly _rd: ILineRouteDeps;
+  private readonly routeDeps: ILineRouteDeps;
 
   constructor(
     private readonly engine: IDataEngineService,
@@ -151,11 +151,11 @@ export class LineAnchorFollowService extends Disposable {
     private readonly selector: ISelectorService,
   ) {
     super();
-    this._rd = {
+    this.routeDeps = {
       engine,
       vmEngine,
       onObstacles: (obstacles) => {
-        this._obs = obstacles.map((r) => ({ ...r }));
+        this.recentObstacles = obstacles.map((r) => ({ ...r }));
       },
     };
   }
@@ -235,11 +235,11 @@ export class LineAnchorFollowService extends Disposable {
   }
 
   get previewFollowDebug(): Array<[number, number]> | null {
-    return this._pf;
+    return this.lastPreviewFollow;
   }
 
   get routeObstaclesProbe(): IRect[] | null {
-    return this._obs;
+    return this.recentObstacles;
   }
 
   /** 解绑：线的 startNodeId/endNodeId 指向被删形状 → 置 null（points 不动）。
@@ -268,14 +268,14 @@ export class LineAnchorFollowService extends Disposable {
       },
       (id) => removed.has(id),
     );
-    this._respread((id) => patched.has(id) || removed.has(id));
+    this.respreadAll((id) => patched.has(id) || removed.has(id));
   }
 
   /** 节点移动时重算关联线。
    *  宿主几何 = IHostGeom（局部矩形 + θ，docs/03-render-and-interaction/selection-and-transform.md——旋转宿主锚点随边中点转）。
    *  被移动件不是本线端点时按第三方障碍做被动避障重算（挡进/让开避障查询盒）。 */
   reattach(nodeId: string, geom: IHostGeom): void {
-    const { loops, portSlots } = this._rctx(undefined, (id) =>
+    const { loops, portSlots } = this.buildRouteContext(undefined, (id) =>
       id === nodeId ? geom : hostGeomOf(this.vmEngine, id),
     );
     const movingVm = this.vmEngine.getVmById(nodeId);
@@ -287,14 +287,14 @@ export class LineAnchorFollowService extends Disposable {
       const involved = data.startNodeId === nodeId || data.endNodeId === nodeId;
       const outcome = involved
         ? computeLineRoute(
-            this._rd,
+            this.routeDeps,
             data,
             data.startNodeId === nodeId ? geom : null,
             data.endNodeId === nodeId ? geom : null,
             loops,
             portSlots,
           )
-        : computeObstacleRoute(this._rd, data, movingObstacles, loops);
+        : computeObstacleRoute(this.routeDeps, data, movingObstacles, loops);
       if (outcome) {
         if (
           outcome.joins &&
@@ -306,16 +306,16 @@ export class LineAnchorFollowService extends Disposable {
       }
     });
     // 任一线发生锚边翻面后，原边与目标边的端口分组拓扑变化：立即重算全量槽位（samePoints 同值零写）
-    if (joinFlipped) this._respread(() => false);
+    if (joinFlipped) this.respreadAll(() => false);
   }
 
-  private _routeAnchored(
+  private routeAnchored(
     data: ILineAnchorData,
     loops: ISelfLoopSpans,
     portSlots: IEdgePortSlots,
   ): ILineRouteOutcome | null {
     return computeLineRoute(
-      this._rd,
+      this.routeDeps,
       data,
       hostGeomOf(this.vmEngine, data.startNodeId),
       hostGeomOf(this.vmEngine, data.endNodeId),
@@ -324,14 +324,14 @@ export class LineAnchorFollowService extends Disposable {
     );
   }
 
-  private _respread(skip: (id: string) => boolean): void {
-    const { loops, portSlots } = this._rctx(skip);
+  private respreadAll(skip: (id: string) => boolean): void {
+    const { loops, portSlots } = this.buildRouteContext(skip);
     forEachLine(
       this.engine,
       this.vmEngine,
       (_vm, model, data) => {
         if (!data.startNodeId && !data.endNodeId) return; // 纯自由线无锚定语义
-        const outcome = this._routeAnchored(data, loops, portSlots);
+        const outcome = this.routeAnchored(data, loops, portSlots);
         if (outcome) writeOutcome(model, data, outcome);
       },
       skip,
@@ -341,7 +341,7 @@ export class LineAnchorFollowService extends Disposable {
   /** 拉线落定重排入口（LineDrawSession.onSettled → LineService）：settle 事务
    *  关闭前调用——重排写入并入创建事务 = 加线让位一步撤销 */
   reattachAll(): void {
-    this._respread(() => false);
+    this.respreadAll(() => false);
   }
 
   /** 单线按锚点重算（轴消息平移后的兜底重算，docs/04-widgets-and-diagrams/sequence-diagram.md）。 */
@@ -350,8 +350,8 @@ export class LineAnchorFollowService extends Disposable {
     if (!model) return;
     const data = model.toJSON() as unknown as ILineAnchorData & { id: string };
     if (!data.startNodeId && !data.endNodeId) return;
-    const { loops, portSlots } = this._rctx();
-    const outcome = this._routeAnchored(data, loops, portSlots);
+    const { loops, portSlots } = this.buildRouteContext();
+    const outcome = this.routeAnchored(data, loops, portSlots);
     if (outcome) writeOutcome(model, data, outcome);
   }
 
@@ -371,7 +371,7 @@ export class LineAnchorFollowService extends Disposable {
         moving.add(host);
       }
     }
-    this._pf = null;
+    this.lastPreviewFollow = null;
     // 被动避障候选：移动中的实体障碍（当帧 AABB 取预览几何——索引格仍是旧位置）
     const movingObstacles: IMovingObstacle[] = [];
     for (const id of moving) {
@@ -379,15 +379,15 @@ export class LineAnchorFollowService extends Disposable {
       const rect = vm ? routeObstacleRect(vm, vm.getHostGeom()) : null;
       if (rect) movingObstacles.push({ id, rect });
     }
-    const { loops, portSlots } = this._rctx();
+    const { loops, portSlots } = this.buildRouteContext();
     forEachLine(this.engine, this.vmEngine, (lvm, _model, data) => {
       const startMoving = !!data.startNodeId && moving.has(data.startNodeId);
       const endMoving = !!data.endNodeId && moving.has(data.endNodeId);
       const outcome =
         !startMoving && !endMoving
-          ? computeObstacleRoute(this._rd, data, movingObstacles, loops)
+          ? computeObstacleRoute(this.routeDeps, data, movingObstacles, loops)
           : computeLineRoute(
-              this._rd,
+              this.routeDeps,
               data,
               startMoving ? hostGeomOf(this.vmEngine, data.startNodeId) : null,
               endMoving ? hostGeomOf(this.vmEngine, data.endNodeId) : null,
@@ -396,11 +396,11 @@ export class LineAnchorFollowService extends Disposable {
             );
       if (!outcome) return;
       (lvm as LineVm).previewRoute(outcome.points.map((p) => ({ x: p[0], y: p[1] })));
-      this._pf = outcome.points;
+      this.lastPreviewFollow = outcome.points;
     });
   };
 
-  private _rctx(
+  private buildRouteContext(
     skip?: (id: string) => boolean,
     geomOf?: (nodeId: string) => IHostGeom | null,
   ): { loops: ISelfLoopSpans; portSlots: IEdgePortSlots } {
@@ -427,8 +427,8 @@ export class LineAnchorFollowService extends Disposable {
     const data = model.toJSON() as unknown as ILineAnchorData & { id: string };
     if (data.lineType !== 'ELBOWED') return;
     if (!data.startNodeId && !data.endNodeId) return;
-    const { loops, portSlots } = this._rctx();
-    const outcome = this._routeAnchored({ ...data, pinned: false }, loops, portSlots);
+    const { loops, portSlots } = this.buildRouteContext();
+    const outcome = this.routeAnchored({ ...data, pinned: false }, loops, portSlots);
     if (!outcome) return;
     writeOutcome(model, data, { ...outcome, unpin: data.pinned });
   }

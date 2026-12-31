@@ -1,7 +1,6 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { SelectorService } from '../../../platform/selector/selectorService';
-import type { RefLineService } from '../../../platform/refLine/refLineService';
 import type { IEdgeAutoScrollService } from '../../../types';
 
 /**
@@ -46,6 +45,7 @@ function createHarness(opts: { mind?: boolean; marquee?: boolean } = {}) {
   const edgeScroll = { update, stop, scrolling: false, dispose: vi.fn() } as IEdgeAutoScrollService;
   /** 脑图 delegate（T30/P3）：isDragMoved 可切换 */
   const delegate = {
+    hitItem: () => 'node-child',
     startDrag: vi.fn(() => true),
     dragMove: vi.fn(() => true),
     dragEnd: vi.fn(() => 'moved' as const),
@@ -59,38 +59,41 @@ function createHarness(opts: { mind?: boolean; marquee?: boolean } = {}) {
 
   const selector = new SelectorService(
     {
-      optionLayer: { addChild: () => {} },
-      vpScale$: { value: 1 },
-      registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
-        handlers = h;
-      },
-    } as never,
+      viewport: {
+        optionLayer: { addChild: () => {} },
+        vpScale$: { value: 1 },
+        registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
+          handlers = h;
+        },
+      } as never,
+      vmEngine: {
+        getAllVms: () => [anyVm],
+        getVmById: () => anyVm,
+        // marquee 模式：down 落空白（不命中任何 vm）→ 走框选分支
+        getVmByPoint: () => (opts.marquee ? [] : [anyVm]),
+        getVmByRect: () => [anyVm],
+      } as never,
+      engine: {
+        onModelCreated$: new Subject(),
+        onModelRemoved$: new Subject(),
+        transact: (fn: () => void) => fn(),
+        removeByIds: vi.fn(),
+      } as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
     {
-      getAllVms: () => [anyVm],
-      getVmById: () => anyVm,
-      // marquee 模式：down 落空白（不命中任何 vm）→ 走框选分支
-      getVmByPoint: () => (opts.marquee ? [] : [anyVm]),
-      getVmByRect: () => [anyVm],
-    } as never,
-    {
-      onModelCreated$: new Subject(),
-      onModelRemoved$: new Subject(),
-      transact: (fn: () => void) => fn(),
-      removeByIds: vi.fn(),
-    } as never,
-    { stopCapturing: vi.fn() } as never,
-    () =>
-      ({
+      refLine: {
         snapForDrag: vi.fn((_r: unknown, dx: number, dy: number) => ({
           dx,
           dy,
           matchedV: [],
           matchedH: [],
         })),
+        snapForResize: vi.fn((rect: unknown) => ({ rect, matchedV: [], matchedH: [] })),
         hideMatches: vi.fn(),
-      }) as unknown as RefLineService,
-    () => null,
-    edgeScroll,
+      } as never,
+      edgeScroll,
+    },
   );
   if (opts.mind || opts.marquee) selector.registerFamilyDelegate('tree', delegate);
   selector.initialize();

@@ -1,4 +1,3 @@
-import type { Point } from 'pixi.js';
 import type { IFamilyInteractionDelegate, IPointerEventInfo } from '../../types';
 
 /**
@@ -27,17 +26,15 @@ export function familyPointerDown(
     delegate.toggleCollapseAt?.(top.id, toggleId);
     return { kind: 'consumed' };
   }
-  const node = (top as unknown as { hitNode(p: Point): { model: { id: string } } | null }).hitNode(
-    e.world,
-  );
+  const itemId = delegate.hitItem?.(top.id, e.world) ?? null;
   const wasSelected = isSelected(top.id);
-  if (node && delegate.startDrag(top.id, node.model.id, e.world)) {
-    delegate.focusNode?.(top.id, node.model.id);
+  if (itemId && delegate.startDrag(top.id, itemId, e.world)) {
+    delegate.focusNode?.(top.id, itemId);
     setSelected([top.id]);
     return { kind: 'dragging', wasSelected };
   }
-  if (node) {
+  if (itemId) {
     delegate.focusRoot?.(top.id);
   }
-  return { kind: node ? 'focus-root' : 'pass' };
+  return { kind: itemId ? 'focus-root' : 'pass' };
 }

@@ -167,7 +167,11 @@ export interface IResizeSnaps {
 
 /** 参考线吸附端口（RefLineService 的结构子集） */
 export interface IResizeSnapSource {
-  snapForResize(rect: IRect, dir: string): { rect: IRect; matchedV: number[]; matchedH: number[] };
+  snapForResize(
+    rect: IRect,
+    dir: string,
+    excludeIds?: Iterable<string>,
+  ): { rect: IRect; matchedV: number[]; matchedH: number[] };
 }
 
 /** 组装吸附/量化钩子：参考线先、网格后——参考线命中的轴不量化
@@ -175,10 +179,11 @@ export interface IResizeSnapSource {
 export function createResizeSnaps(
   refLine: () => IResizeSnapSource,
   gridSnapOn: () => boolean,
+  excludeIds?: () => Iterable<string>,
 ): IResizeSnaps {
   return {
     apply: (start, rect, dir) => {
-      const snapped = refLine().snapForResize(rect, dir);
+      const snapped = refLine().snapForResize(rect, dir, excludeIds?.());
       if (!gridSnapOn()) return snapped.rect;
       return quantizeResizeRect(
         start,

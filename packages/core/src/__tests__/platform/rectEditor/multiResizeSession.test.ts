@@ -47,16 +47,23 @@ function makeSvc() {
   const updateSelectionFrame = vi.fn();
   const svc = new RectEditorService(
     {
-      optionLayer: { addChild: () => {}, removeChild: () => {} },
-      vpScale$: new BehaviorSubject(1),
-      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-    } as never,
-    { getVmById: (id: string) => vms.get(id) } as never,
-    { selected$, dragMove$, updateSelectionFrame, suppressClickActivation: false } as never,
-    engine as never,
-    { stopCapturing: vi.fn() } as never,
-    { snapForResize: (r: unknown) => ({ rect: r }), hideMatches: vi.fn() } as never,
+      viewport: {
+        optionLayer: { addChild: () => {}, removeChild: () => {} },
+        vpScale$: new BehaviorSubject(1),
+        vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+      } as never,
+      vmEngine: { getVmById: (id: string) => vms.get(id) } as never,
+      selector: {
+        selected$,
+        dragMove$,
+        updateSelectionFrame,
+        suppressClickActivation: false,
+      } as never,
+      engine: engine as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
+    { refLine: { snapForResize: (r: unknown) => ({ rect: r }), hideMatches: vi.fn() } as never },
   );
   svc.initialize();
   return {

@@ -22,23 +22,29 @@ function makeHarness(rect: IRect, scale = 1, vertical = false) {
   };
   const svc = new RectEditorService(
     {
-      optionLayer: { addChild: () => {}, removeChild: () => {} },
-      vpScale$: new BehaviorSubject(scale),
-      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-    } as never,
-    { getVmById: () => vmStub } as never,
+      viewport: {
+        optionLayer: { addChild: () => {}, removeChild: () => {} },
+        vpScale$: new BehaviorSubject(scale),
+        vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+      } as never,
+      vmEngine: { getVmById: () => vmStub } as never,
+      selector: {
+        selected$: new BehaviorSubject<string[]>(['a1']),
+        dragMove$: new Subject<void>(),
+        updateSelectionFrame: vi.fn(),
+      } as never,
+      engine: {
+        getModelById: () => ({ capabilities: { resizable: true, rotatable: false } }),
+      } as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
     {
-      selected$: new BehaviorSubject<string[]>(['a1']),
-      dragMove$: new Subject<void>(),
-      updateSelectionFrame: vi.fn(),
-    } as never,
-    { getModelById: () => ({ capabilities: { resizable: true, rotatable: false } }) } as never,
-    { stopCapturing: vi.fn() } as never,
-    {
-      snapForResize: vi.fn((r: IRect) => ({ rect: r })),
-      hideMatches: vi.fn(),
-    } as never,
+      refLine: {
+        snapForResize: vi.fn((r: IRect) => ({ rect: r })),
+        hideMatches: vi.fn(),
+      } as never,
+    },
   );
   svc.initialize();
   return svc as unknown as {

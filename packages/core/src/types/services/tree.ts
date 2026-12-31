@@ -30,6 +30,8 @@ export interface IFamilyInteractionDelegate {
   /** 折叠徽标命中（docs/04-widgets-and-diagrams/tree-diagrams.md）：selector 按下树节点、启动拖拽
    *  会话**之前**先问——命中返回徽标节点 id，selector 走展开分支不建拖拽会话 */
   hitToggle?(mapId: string, world: IPoint): string | null;
+  /** 子元素命中（selector 控件族按下分流门消费，返回命中的子元素 id 或 null） */
+  hitItem?(widgetId: string, world: IPoint): string | null;
   /** 点击徽标 = 展开该节点（selector 展开分支调用；先退出编辑会话再写） */
   toggleCollapseAt?(mapId: string, nodeId: string): void;
 }

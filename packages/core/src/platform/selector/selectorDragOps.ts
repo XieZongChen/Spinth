@@ -9,11 +9,11 @@ import type {
   IDataEngineService,
   IHistoryService,
   IPointerEventInfo,
+  ISnapService,
   IViewportService,
   IVmEngineService,
 } from '../../types';
 import type { SelectionVm } from './selectionVm';
-import type { RefLineService } from '../refLine/refLineService';
 import type { ICloneGhost, SelectorClonePreview } from './selectorClonePreview';
 import { filterUnlockedIds } from './lockOps';
 
@@ -54,7 +54,7 @@ export interface ISelectorDragContext {
   readonly history: IHistoryService;
   readonly selectionVm: SelectionVm;
   readonly dragMove$: Subject<void>;
-  getRefLine(): RefLineService;
+  readonly refLine: ISnapService;
   onDragCommitted(ids: string[], dx: number, dy: number): void;
   /** 网格吸附开关读取（docs/04-widgets-and-diagrams/flowchart.md；组合根注入 gridSnap 服务） */
   gridSnapOn(): boolean;
@@ -138,9 +138,12 @@ export function applyDragMove(
     if (Math.hypot(dx, dy) < DRAG_TRACTION_SCREEN / (ctx.viewport.vpScale$.value || 1)) return;
     d.moved = true;
   }
-  // 参考线吸附（docs/03-render-and-interaction/snapping-and-refline.md）：作用于选区外接矩形的期望位移；纵向会话只做纵向
-  // （轴向实参——消息端点本就对齐生命线中心线，横向不限制每帧都画竖参考线）
-  const snapped = ctx.getRefLine().snapForDrag(d.initialUnion, dx, dy, d.axis);
+  // 参考线吸附（docs/03-render-and-interaction/snapping-and-refline.md）：作用于选区外接矩形的期望位移；
+  // 排除面 = 展开前选区 ∪ 级联拖拽集（拖容器时排除随行子元素）
+  const snapped = ctx.refLine.snapForDrag(d.initialUnion, dx, dy, d.axis, [
+    ...d.selectedIds,
+    ...d.ids,
+  ]);
   dx = snapped.dx;
   dy = snapped.dy;
   // 网格吸附（docs/04-widgets-and-diagrams/flowchart.md）：优先级「参考线先、网格后」——
@@ -309,5 +312,5 @@ export function cancelDrag(ctx: ISelectorDragContext, state: DragState): void {
     const init = state.initial.get(id);
     if (vm && init) vm.applyDragPreview(init, 0, 0);
   }
-  ctx.getRefLine().hideMatches();
+  ctx.refLine.hideMatches();
 }

@@ -16,6 +16,7 @@ import type {
   IAxisAnchor,
   IBaseModel,
   IBaseWidgetVm,
+  IFrameLookup,
   IImageTexturePort,
   ISequenceLookup,
   IVmFactory,
@@ -79,6 +80,27 @@ export function createDeferredSequenceLookup(): IDeferredSequenceLookup {
     },
     axisOf: (id) => target?.axisOf(id) ?? null,
     barsOf: (id) => target?.barsOf(id) ?? [],
+  };
+}
+
+/** 显式晚绑定容器归属查询门面：未绑定前为安全空实现，FrameService / 级联复合就绪后显式 bind */
+export interface IDeferredFrameLookup extends IFrameLookup {
+  bind(target: IFrameLookup): void;
+}
+
+export function createDeferredFrameLookup(): IDeferredFrameLookup {
+  let target: IFrameLookup | null = null;
+  return {
+    bind(next: IFrameLookup): void {
+      target = next;
+    },
+    isFrame: (id) => target?.isFrame(id) ?? false,
+    childIds: (frameId) => target?.childIds(frameId) ?? [],
+    expandForCascade: (ids) => target?.expandForCascade(ids) ?? ids,
+    reconcileParents: (ids, rectOf) => target?.reconcileParents(ids, rectOf),
+    adoptByLanding: (ids) => target?.adoptByLanding(ids),
+    computeLayerClamps: (post) => target?.computeLayerClamps(post) ?? [],
+    createMarqueeFrameFilter: (groups) => target?.createMarqueeFrameFilter(groups) ?? null,
   };
 }
 

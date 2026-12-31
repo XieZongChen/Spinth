@@ -2,7 +2,6 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { SelectorService } from '../../../platform/selector/selectorService';
 import { createDragState } from '../../../platform/selector/selectorDragOps';
-import type { RefLineService } from '../../../platform/refLine/refLineService';
 
 /**
  * 编排层指针流回归（质量护栏补强，docs/06-engineering/testing-and-visual.md）：
@@ -54,26 +53,28 @@ function createHarness(
 
   const selector = new SelectorService(
     {
-      optionLayer: { addChild: () => {} },
-      vpScale$: { value: 1 },
-      registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
-        handlers = h;
-      },
-    } as never,
-    {
-      getAllVms: () => [anyVm],
-      getVmById: () => anyVm,
-      getVmByPoint: () => [anyVm],
-      getVmByRect: () => [anyVm],
-    } as never,
-    {
-      onModelCreated$: new Subject(),
-      onModelRemoved$: new Subject(),
-      transact,
-      removeByIds: vi.fn(),
-    } as never,
-    { stopCapturing } as never,
-    () => ({ snapForDrag, hideMatches }) as unknown as RefLineService,
+      viewport: {
+        optionLayer: { addChild: () => {} },
+        vpScale$: { value: 1 },
+        registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
+          handlers = h;
+        },
+      } as never,
+      vmEngine: {
+        getAllVms: () => [anyVm],
+        getVmById: () => anyVm,
+        getVmByPoint: () => [anyVm],
+        getVmByRect: () => [anyVm],
+      } as never,
+      engine: {
+        onModelCreated$: new Subject(),
+        onModelRemoved$: new Subject(),
+        transact,
+        removeByIds: vi.fn(),
+      } as never,
+      history: { stopCapturing } as never,
+    },
+    { refLine: { snapForDrag, hideMatches } as never },
   );
   selector.initialize();
 
@@ -276,25 +277,27 @@ describe('选中元素被 undo 删除 → 选区清理（框残留原地）', ()
     const onModelRemoved$ = new Subject<string[]>();
     const selector = new SelectorService(
       {
-        optionLayer: { addChild: (c: unknown) => layerChildren.push(c) },
-        vpScale$: { value: 1 },
-        registerGlobalEventListener: () => {},
-      } as never,
+        viewport: {
+          optionLayer: { addChild: (c: unknown) => layerChildren.push(c) },
+          vpScale$: { value: 1 },
+          registerGlobalEventListener: () => {},
+        } as never,
+        vmEngine: {
+          getAllVms: () => [shapeVm],
+          getVmById: () => shapeVm,
+          getVmByPoint: () => [shapeVm],
+          getVmByRect: () => [shapeVm],
+        } as never,
+        engine: {
+          onModelCreated$: new Subject(),
+          onModelRemoved$,
+          transact: (fn: () => void) => fn(),
+          removeByIds: vi.fn(),
+        } as never,
+        history: { stopCapturing: vi.fn() } as never,
+      },
       {
-        getAllVms: () => [shapeVm],
-        getVmById: () => shapeVm,
-        getVmByPoint: () => [shapeVm],
-        getVmByRect: () => [shapeVm],
-      } as never,
-      {
-        onModelCreated$: new Subject(),
-        onModelRemoved$,
-        transact: (fn: () => void) => fn(),
-        removeByIds: vi.fn(),
-      } as never,
-      { stopCapturing: vi.fn() } as never,
-      () =>
-        ({
+        refLine: {
           snapForDrag: vi.fn((_r: unknown, dx: number, dy: number) => ({
             dx,
             dy,
@@ -302,7 +305,8 @@ describe('选中元素被 undo 删除 → 选区清理（框残留原地）', ()
             matchedH: [],
           })),
           hideMatches: vi.fn(),
-        }) as never,
+        } as never,
+      },
     );
     selector.initialize();
     // optionLayer 子序：SelectorVm → ClonePreview → SelectionVm
@@ -394,37 +398,39 @@ describe('容器拖拽带子（docs/04-widgets-and-diagrams/containers-and-frame
 
     const selector = new SelectorService(
       {
-        optionLayer: { addChild: () => {} },
-        vpScale$: { value: 1 },
-        registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
-          handlers = h;
-        },
-      } as never,
+        viewport: {
+          optionLayer: { addChild: () => {} },
+          vpScale$: { value: 1 },
+          registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
+            handlers = h;
+          },
+        } as never,
+        vmEngine: {
+          getAllVms: () => vms,
+          getVmById: (id: string) => vms.find((v) => v.id === id),
+          getVmByPoint: (world: { x: number; y: number }) =>
+            // 标题带命中容器（y < 28 内）；否则命中 child；再否则 other
+            world.y < 28 && world.x < 300 ? [frameVm] : world.x < 300 ? [childVm] : [otherVm],
+          getVmByRect: () => vms,
+        } as never,
+        engine: {
+          onModelCreated$: new Subject(),
+          onModelRemoved$: new Subject(),
+          transact,
+          removeByIds,
+          getModelById: (id: string) => ({
+            toJSON: () =>
+              id === 'f1'
+                ? { id, type: 'FRAME', x: 0, y: 0, width: 300, height: 200 }
+                : id === 'c1'
+                  ? { id, type: 'SHAPE', x: 10, y: 40, width: 50, height: 50, parentId: 'f1' }
+                  : { id, type: 'SHAPE', x: 500, y: 500, width: 50, height: 50 },
+          }),
+        } as never,
+        history: { stopCapturing: vi.fn() } as never,
+      },
       {
-        getAllVms: () => vms,
-        getVmById: (id: string) => vms.find((v) => v.id === id),
-        getVmByPoint: (world: { x: number; y: number }) =>
-          // 标题带命中容器（y < 28 内）；否则命中 child；再否则 other
-          world.y < 28 && world.x < 300 ? [frameVm] : world.x < 300 ? [childVm] : [otherVm],
-        getVmByRect: () => vms,
-      } as never,
-      {
-        onModelCreated$: new Subject(),
-        onModelRemoved$: new Subject(),
-        transact,
-        removeByIds,
-        getModelById: (id: string) => ({
-          toJSON: () =>
-            id === 'f1'
-              ? { id, type: 'FRAME', x: 0, y: 0, width: 300, height: 200 }
-              : id === 'c1'
-                ? { id, type: 'SHAPE', x: 10, y: 40, width: 50, height: 50, parentId: 'f1' }
-                : { id, type: 'SHAPE', x: 500, y: 500, width: 50, height: 50 },
-        }),
-      } as never,
-      { stopCapturing: vi.fn() } as never,
-      () =>
-        ({
+        refLine: {
           snapForDrag: vi.fn((_r: unknown, dx: number, dy: number) => ({
             dx,
             dy,
@@ -432,10 +438,9 @@ describe('容器拖拽带子（docs/04-widgets-and-diagrams/containers-and-frame
             matchedH: [],
           })),
           hideMatches: vi.fn(),
-        }) as never,
-      () => null,
-      null,
-      () => framesLookup,
+        } as never,
+        frames: framesLookup,
+      },
     );
     selector.initialize();
     // dragCtx 的 reconcileParents 闭包转发到 framesLookup（构造后注入探针顺序）
@@ -543,27 +548,29 @@ describe('容器拖拽带子（docs/04-widgets-and-diagrams/containers-and-frame
     let handlers: Record<string, ((e: unknown) => void) | undefined> = {};
     const selector = new SelectorService(
       {
-        optionLayer: { addChild: () => {} },
-        vpScale$: { value: 1 },
-        registerGlobalEventListener: (_m: string, h: Record<string, (e: unknown) => void>) => {
-          handlers = h;
-        },
-      } as never,
+        viewport: {
+          optionLayer: { addChild: () => {} },
+          vpScale$: { value: 1 },
+          registerGlobalEventListener: (_m: string, h: Record<string, (e: unknown) => void>) => {
+            handlers = h;
+          },
+        } as never,
+        vmEngine: {
+          getAllVms: () => [frameVm],
+          getVmById: () => frameVm,
+          getVmByPoint: () => [frameVm],
+          getVmByRect: () => [frameVm],
+        } as never,
+        engine: {
+          onModelCreated$: new Subject(),
+          onModelRemoved$: new Subject(),
+          transact: (fn: () => void) => fn(),
+          removeByIds: vi.fn(),
+        } as never,
+        history: { stopCapturing: vi.fn() } as never,
+      },
       {
-        getAllVms: () => [frameVm],
-        getVmById: () => frameVm,
-        getVmByPoint: () => [frameVm],
-        getVmByRect: () => [frameVm],
-      } as never,
-      {
-        onModelCreated$: new Subject(),
-        onModelRemoved$: new Subject(),
-        transact: (fn: () => void) => fn(),
-        removeByIds: vi.fn(),
-      } as never,
-      { stopCapturing: vi.fn() } as never,
-      () =>
-        ({
+        refLine: {
           snapForDrag: vi.fn((_r: unknown, dx: number, dy: number) => ({
             dx,
             dy,
@@ -571,7 +578,8 @@ describe('容器拖拽带子（docs/04-widgets-and-diagrams/containers-and-frame
             matchedH: [],
           })),
           hideMatches: vi.fn(),
-        }) as never,
+        } as never,
+      },
     );
     selector.initialize();
     selector.setSelected(['f1']);
@@ -645,30 +653,31 @@ describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/seque
     }));
     const selector = new SelectorService(
       {
-        optionLayer: { addChild: () => {} },
-        vpScale$: { value: 1 },
-        registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
-          Object.assign(handlers, h);
-        },
-      } as never,
+        viewport: {
+          optionLayer: { addChild: () => {} },
+          vpScale$: { value: 1 },
+          registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
+            Object.assign(handlers, h);
+          },
+        } as never,
+        vmEngine: {
+          getAllVms: () => vms,
+          getVmById: (id: string) => vms.find((v) => v.id === id),
+          getVmByPoint: () => [pressed],
+          getVmByRect: () => vms,
+        } as never,
+        engine: {
+          onModelCreated$: new Subject(),
+          onModelRemoved$: new Subject(),
+          transact,
+          removeByIds: vi.fn(),
+        } as never,
+        history: { stopCapturing } as never,
+      },
       {
-        getAllVms: () => vms,
-        getVmById: (id: string) => vms.find((v) => v.id === id),
-        getVmByPoint: () => [pressed],
-        getVmByRect: () => vms,
-      } as never,
-      {
-        onModelCreated$: new Subject(),
-        onModelRemoved$: new Subject(),
-        transact,
-        removeByIds: vi.fn(),
-      } as never,
-      { stopCapturing } as never,
-      () => ({ snapForDrag, hideMatches: vi.fn() }) as unknown as RefLineService,
-      () => null,
-      null,
-      () => null,
-      { gridSnapOn },
+        refLine: { snapForDrag, hideMatches: vi.fn() } as never,
+        gridSnapOn,
+      },
     );
     selector.dragCommitted$.subscribe(({ ids, dx, dy }) => onDragCommitted(ids, dx, dy));
     selector.initialize();
@@ -699,7 +708,7 @@ describe('线选区拖拽（轴消息平移，docs/04-widgets-and-diagrams/seque
     expect(m1.applyDragPreview).toHaveBeenLastCalledWith(init, 0, 60);
     expect(m1.commitDrag).toHaveBeenCalledTimes(1);
     expect(m1.commitDrag).toHaveBeenCalledWith(init, 0, 60);
-    expect(h.snapForDrag).toHaveBeenCalledWith(init, 0, 60, 'v');
+    expect(h.snapForDrag).toHaveBeenCalledWith(init, 0, 60, 'v', expect.arrayContaining(['m1']));
     expect(h.onDragCommitted).toHaveBeenCalledWith(['m1'], 0, 60);
     expect(h.transact).toHaveBeenCalledTimes(1);
     expect(h.stopCapturing).toHaveBeenCalledTimes(1);

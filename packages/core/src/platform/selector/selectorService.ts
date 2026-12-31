@@ -11,10 +11,12 @@ import type {
   IFamilyInteractionDelegate,
   IFrameLookup,
   IGestureArbiterReader,
+  IGroupLookup,
   IHistoryService,
   IPointerEventInfo,
   ISelectorActivation,
   ISelectorService,
+  ISnapService,
   IViewportService,
   IVmEngineService,
   WidgetFamily,
@@ -33,8 +35,6 @@ import {
 } from './selectorDragOps';
 import { SelectorClonePreview } from './selectorClonePreview';
 import { planSelectionDown } from './selectorSelectionPlan';
-import type { RefLineService } from '../refLine/refLineService';
-import type { GroupService } from './groupService';
 import {
   allLockedInSelection,
   filterUnlockedIds,
@@ -42,6 +42,24 @@ import {
   LOCKED_HINT_CODE,
   lockedSkippedCode,
 } from './lockOps';
+
+/** SelectorService 构造核心依赖 */
+export interface ISelectorCore {
+  readonly viewport: IViewportService;
+  readonly vmEngine: IVmEngineService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+}
+
+/** SelectorService 构造协作者与策略依赖 */
+export interface ISelectorDeps {
+  readonly refLine: ISnapService;
+  readonly groups?: IGroupLookup | null;
+  readonly frames?: IFrameLookup | null;
+  readonly edgeScroll?: IEdgeAutoScrollService | null;
+  readonly gestureArbiter?: IGestureArbiterReader;
+  readonly gridSnapOn?: () => boolean;
+}
 
 /**
  * 选中服务（docs/03-render-and-interaction/selection-and-transform.md）：cursor 模式的点选/框选/拖拽。
@@ -51,18 +69,18 @@ export class SelectorService extends Disposable implements ISelectorService {
   readonly selected$ = new BehaviorSubject<string[]>([]);
   /** 拖拽中的每帧通知：RectEditor 等跟随框订阅它实时重定位 */
   readonly dragMove$ = new Subject<void>();
-  private readonly _act = this.ownSubject<ISelectorActivation>();
+  private readonly activatedSubject = this.ownSubject<ISelectorActivation>();
   /** 单击「已选中」元素的只读激活事件流（EditRouterService 订阅分派） */
-  readonly activated$: Observable<ISelectorActivation> = this._act;
+  readonly activated$: Observable<ISelectorActivation> = this.activatedSubject;
   private readonly dragCommittedSubject = this.ownSubject<IDragCommit>();
   /** 拖拽松手落库后、stopCapturing 前同步发出的提交流 */
   readonly dragCommitted$: Observable<IDragCommit> = this.dragCommittedSubject;
-  private readonly _cloneDrag = this.ownSubject<IDragCommit>();
+  private readonly cloneDragCommittedSubject = this.ownSubject<IDragCommit>();
   /** Alt+拖拽克隆松手同步发出的提交流 */
-  readonly cloneDragCommitted$: Observable<IDragCommit> = this._cloneDrag;
-  private readonly _hint = this.ownSubject<string>();
+  readonly cloneDragCommitted$: Observable<IDragCommit> = this.cloneDragCommittedSubject;
+  private readonly hintSubject = this.ownSubject<string>();
   /** 锁定拦截与跳过轻提示流 */
-  readonly hint$: Observable<string> = this._hint;
+  readonly hint$: Observable<string> = this.hintSubject;
   /** 按控件族登记的子元素级交互委托表 */
   private readonly familyDelegates = new Map<WidgetFamily, IFamilyInteractionDelegate>();
 
@@ -105,30 +123,30 @@ export class SelectorService extends Disposable implements ISelectorService {
   /** Alt+拖拽克隆虚影（交互层视觉代理；原件不动） */
   private clonePreview!: SelectorClonePreview;
 
-  constructor(
-    private viewport: IViewportService,
-    private vmEngine: IVmEngineService,
-    private engine: IDataEngineService,
-    private history: IHistoryService,
-    /** 惰性获取参考线服务：与 RefLineService 相互依赖，组合根用 getter 解环 */
-    private getRefLine: () => RefLineService,
-    /** 编组服务惰性获取（docs/03-render-and-interaction/selection-and-transform.md）：null = 无组语义（单测桩环境老行为） */
-    getGroups: () => GroupService | null = () => null,
-    private edgeScroll: IEdgeAutoScrollService | null = null,
-    /** 容器归属查询惰性获取（docs/04-widgets-and-diagrams/containers-and-frames.md，getGroups 同款解环）：
-     *  null = 无容器语义（拖拽/删除不级联、落库不判父——既有单测桩零改动） */
-    private getFrames: () => IFrameLookup | null = () => null,
-    deps?: { gestureArbiter?: IGestureArbiterReader; gridSnapOn?: () => boolean },
-  ) {
-    super();
-    this.getGroups = getGroups;
-    this.gestureArbiter = deps?.gestureArbiter ?? null;
-    this.gridSnapOn = deps?.gridSnapOn ?? (() => false);
-  }
-
-  private getGroups: () => GroupService | null;
+  private readonly viewport: IViewportService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly engine: IDataEngineService;
+  private readonly history: IHistoryService;
+  private readonly refLine: ISnapService;
+  private readonly groups: IGroupLookup | null;
+  private readonly frames: IFrameLookup | null;
+  private readonly edgeScroll: IEdgeAutoScrollService | null;
   private readonly gestureArbiter: IGestureArbiterReader | null;
   private readonly gridSnapOn: () => boolean;
+
+  constructor(core: ISelectorCore, deps: ISelectorDeps) {
+    super();
+    this.viewport = core.viewport;
+    this.vmEngine = core.vmEngine;
+    this.engine = core.engine;
+    this.history = core.history;
+    this.refLine = deps.refLine;
+    this.groups = deps.groups ?? null;
+    this.frames = deps.frames ?? null;
+    this.edgeScroll = deps.edgeScroll ?? null;
+    this.gestureArbiter = deps.gestureArbiter ?? null;
+    this.gridSnapOn = deps.gridSnapOn ?? (() => false);
+  }
 
   initialize(): void {
     this.selectorVm = new SelectorVm(this.viewport.optionLayer, () => this.viewport.vpScale$.value);
@@ -150,12 +168,12 @@ export class SelectorService extends Disposable implements ISelectorService {
       selectionVm: this.selectionVm,
       dragMove$: this.dragMove$,
       gridSnapOn: () => this.gridSnapOn(),
-      getRefLine: () => this.getRefLine(),
+      refLine: this.refLine,
       clonePreview: this.clonePreview,
-      onCloneDragCommitted: (ids, dx, dy) => this._cloneDrag.next({ ids, dx, dy }),
+      onCloneDragCommitted: (ids, dx, dy) => this.cloneDragCommittedSubject.next({ ids, dx, dy }),
       onDragCommitted: (ids, dx, dy) => this.dragCommittedSubject.next({ ids, dx, dy }),
       // 容器归属（docs/04-widgets-and-diagrams/containers-and-frames.md）：commitDrag 事务内回写（I6）
-      reconcileParents: (ids, rectOf) => this.getFrames()?.reconcileParents(ids, rectOf),
+      reconcileParents: (ids, rectOf) => this.frames?.reconcileParents(ids, rectOf),
     };
     this.marqueeCtx = {
       vmEngine: this.vmEngine,
@@ -233,15 +251,14 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (selected.length === 0) return;
     const ids = filterUnlockedIds(this.engine, selected);
     if (ids.length === 0) {
-      this._hint.next(LOCKED_HINT_CODE);
+      this.hintSubject.next(LOCKED_HINT_CODE);
       return;
     }
     const skipped = selected.length - ids.length;
-    const frames = this.getFrames();
-    const all = frames ? frames.expandForCascade(ids) : ids;
+    const all = this.frames ? this.frames.expandForCascade(ids) : ids;
     this.engine.removeByIds(all);
     this.setSelected([]);
-    if (skipped > 0) this._hint.next(lockedSkippedCode(skipped));
+    if (skipped > 0) this.hintSubject.next(lockedSkippedCode(skipped));
   }
 
   /** 缩放流程中由 RectEditor 调用：选区框实时跟随被缩放的形状 */
@@ -287,12 +304,11 @@ export class SelectorService extends Disposable implements ISelectorService {
         topId: top.id,
         e,
         current: this.selected$.value,
-        groups: this.getGroups(),
+        groups: this.groups,
       });
       if (plan.selectionChanged) this.setSelected(plan.ids);
       // 容器级联展开：会话 ids = 展开后全集（预览/落库/取消带子），selectedIds 保持展开前
-      const frames = this.getFrames();
-      const sessionIds = frames ? frames.expandForCascade(plan.ids) : plan.ids;
+      const sessionIds = this.frames ? this.frames.expandForCascade(plan.ids) : plan.ids;
       const dragState = createDragState(this.dragCtx, sessionIds, e, plan.wasSelected, plan.ids, {
         cloneCandidate: plan.cloneCandidate,
         altClickTarget: plan.altClickTarget,
@@ -308,13 +324,12 @@ export class SelectorService extends Disposable implements ISelectorService {
       }
       // 容器归并闭包按手势建一次（docs/04-widgets-and-diagrams/containers-and-frames.md；构建拆至
       // buildFrameMarqueeFilter——平台层不 import widgets/frame）
-      const groups = this.getGroups();
       this.marquee = new MarqueeSession(
         this.marqueeCtx,
         e.world,
         e.screen,
-        groups,
-        buildFrameMarqueeFilter(this.getFrames(), groups),
+        this.groups,
+        buildFrameMarqueeFilter(this.frames, this.groups),
       );
     }
   }
@@ -339,7 +354,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       ) {
         this.lockedDrag.active = true;
         this.viewport.setHoverCursor?.('not-allowed');
-        this._hint.next(LOCKED_HINT_CODE);
+        this.hintSubject.next(LOCKED_HINT_CODE);
       }
       return;
     }
@@ -392,7 +407,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       if (result === 'click' && !e.shiftKey && !suppressClick && this.familyDragWasSelected) {
         const top = this.vmEngine.getVmByPoint(e.world)[0];
         if (top && this.selected$.value.includes(top.id))
-          this._act.next({ id: top.id, type: top.type, world: e.world });
+          this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
       }
       return;
     }
@@ -401,7 +416,7 @@ export class SelectorService extends Disposable implements ISelectorService {
       // 未拖动 = Alt 延迟拆组或单击激活；拖动 = 普通落库/Alt 克隆
       const finish = finishDragGesture(this.dragCtx, d, e.altKey);
       this.dragState = null;
-      this.getRefLine().hideMatches();
+      this.refLine.hideMatches();
       this.syncSelectionVm();
       if (finish.kind === 'alt-click') {
         this.setSelected([finish.id]);
@@ -426,12 +441,12 @@ export class SelectorService extends Disposable implements ISelectorService {
     if (this.selected$.value.length !== 1) return;
     const top = this.vmEngine.getVmByPoint(e.world)[0];
     if (top && this.selected$.value.includes(top.id)) {
-      this._act.next({ id: top.id, type: top.type, world: e.world });
+      this.activatedSubject.next({ id: top.id, type: top.type, world: e.world });
     }
   }
   /** 向轻提示流广播消息（命令层锁定跳过提示复用） */
   emitHint(message: string): void {
-    this._hint.next(message);
+    this.hintSubject.next(message);
   }
 
   private syncSelectionVm(): void {

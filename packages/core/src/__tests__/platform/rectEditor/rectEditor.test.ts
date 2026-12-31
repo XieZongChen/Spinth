@@ -55,17 +55,18 @@ function makeHarness(
   };
   const svc = new RectEditorService(
     {
-      optionLayer: { addChild: () => {}, removeChild: () => {} },
-      vpScale$,
-      vpBounds$,
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-    } as never,
-    { getVmById: () => vmStub } as never,
-    { selected$, dragMove$, updateSelectionFrame } as never,
-    engine as never,
-    { stopCapturing } as never,
-    refLine as never,
-    { interaction: { isEditing: () => editing } },
+      viewport: {
+        optionLayer: { addChild: () => {}, removeChild: () => {} },
+        vpScale$,
+        vpBounds$,
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+      } as never,
+      vmEngine: { getVmById: () => vmStub } as never,
+      selector: { selected$, dragMove$, updateSelectionFrame } as never,
+      engine: engine as never,
+      history: { stopCapturing } as never,
+    },
+    { refLine: refLine as never, interaction: { isEditing: () => editing } },
   );
   svc.initialize();
   const fireMove = (x: number, y: number): void => {

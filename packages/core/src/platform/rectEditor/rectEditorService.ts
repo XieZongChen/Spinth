@@ -11,6 +11,7 @@ import type {
   IResizeCommit,
   IRotateCommit,
   ISelectorService,
+  ISnapService,
   IViewportService,
   IVmEngineService,
 } from '../../types';
@@ -21,7 +22,22 @@ import { inverseRotatePoint, rotatedRectBounds } from './rotateMath';
 import { RectEditorRotate, type IRectEditorRotateHost } from './rectEditorRotate';
 import { MultiResizeSession } from './multiResizeSession';
 import { isWidgetLocked } from '../selector/lockOps';
-import type { RefLineService } from '../refLine/refLineService';
+
+/** RectEditorService 构造核心依赖 */
+export interface IRectEditorCore {
+  readonly viewport: IViewportService;
+  readonly vmEngine: IVmEngineService;
+  readonly selector: ISelectorService;
+  readonly engine: IDataEngineService;
+  readonly history: IHistoryService;
+}
+
+/** RectEditorService 构造协作者与策略依赖 */
+export interface IRectEditorDeps {
+  readonly refLine: ISnapService;
+  readonly interaction?: Pick<IInteractionStateReader, 'isEditing'>;
+  readonly gridSnapOn?: () => boolean;
+}
 
 interface ResizeState {
   vmId: string;
@@ -56,36 +72,44 @@ export class RectEditorService extends Disposable {
   private readonly snaps = createResizeSnaps(
     () => this.refLine,
     () => this.gridSnapOn(),
+    () => (this.resize ? [this.resize.vmId] : this.targetId ? [this.targetId] : []),
   );
 
   private readonly resizeCommittedSubject = this.ownSubject<IResizeCommit>();
   /** 缩放松手落库后、stopCapturing 前同步发出的提交流 */
   readonly resizeCommitted$: Observable<IResizeCommit> = this.resizeCommittedSubject;
 
-  private readonly _rotPrev = this.ownSubject<void>();
+  private readonly rotatePreviewSubject = this.ownSubject<void>();
   /** 旋转预览逐帧流（锚定线与快捷连接点实时跟随） */
-  readonly rotatePreview$: Observable<void> = this._rotPrev;
+  readonly rotatePreview$: Observable<void> = this.rotatePreviewSubject;
 
   private readonly rotateCommittedSubject = this.ownSubject<IRotateCommit>();
   /** 旋转松手落库事务内同步发出的提交流 */
   readonly rotateCommitted$: Observable<IRotateCommit> = this.rotateCommittedSubject;
 
-  constructor(
-    private viewport: IViewportService,
-    private vmEngine: IVmEngineService,
-    private selector: ISelectorService,
-    private engine: IDataEngineService,
-    private history: IHistoryService,
-    private refLine: RefLineService,
-    deps?: {
-      interaction?: Pick<IInteractionStateReader, 'isEditing'>;
-      gridSnapOn?: () => boolean;
-    },
-  ) {
+  private readonly viewport: IViewportService;
+  private readonly vmEngine: IVmEngineService;
+  private readonly selector: ISelectorService;
+  private readonly engine: IDataEngineService;
+  private readonly history: IHistoryService;
+  private readonly refLine: ISnapService;
+
+  constructor(core: IRectEditorCore, deps: IRectEditorDeps) {
     super();
-    this.interaction = deps?.interaction ?? null;
-    this.gridSnapOn = deps?.gridSnapOn ?? (() => false);
-    this.rotate = new RectEditorRotate(this.rotateHost(), viewport, vmEngine, history);
+    this.viewport = core.viewport;
+    this.vmEngine = core.vmEngine;
+    this.selector = core.selector;
+    this.engine = core.engine;
+    this.history = core.history;
+    this.refLine = deps.refLine;
+    this.interaction = deps.interaction ?? null;
+    this.gridSnapOn = deps.gridSnapOn ?? (() => false);
+    this.rotate = new RectEditorRotate(
+      this.rotateHost(),
+      core.viewport,
+      core.vmEngine,
+      core.history,
+    );
   }
 
   /** 旋转手势宿主适配 */
@@ -106,7 +130,7 @@ export class RectEditorService extends Disposable {
         });
       },
       reposition: () => this.reposition(),
-      emitRotatePreview: () => this._rotPrev.next(),
+      emitRotatePreview: () => this.rotatePreviewSubject.next(),
       showAngleBadge: (rect, theta) => this.vm.showAngle(rect, this.viewport.vpScale$.value, theta),
       hideAngleBadge: () => this.vm.hideAngle(),
     };

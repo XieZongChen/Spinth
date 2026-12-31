@@ -39,6 +39,8 @@ export type {
   IGestureArbiterRegistrar,
   IGestureArbiterReader,
   IInteractionStateReader,
+  ISnapService,
+  IGroupLookup,
   IFamilyInteractionDelegate,
   ITreeDragDelegate,
   IMindDragDelegate,

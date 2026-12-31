@@ -16,7 +16,7 @@ interface StubVm {
   rect: { x: number; y: number; width: number; height: number };
 }
 
-function createService(stubVms: StubVm[], selected: string[] = []) {
+function createService(stubVms: StubVm[]) {
   const vms = stubVms.map((s) => ({
     id: s.id,
     type: s.type,
@@ -29,11 +29,6 @@ function createService(stubVms: StubVm[], selected: string[] = []) {
     optionLayer: { addChild: () => {}, removeChild: () => {} },
     vpScale$,
     vpBounds$,
-  };
-  const selector = {
-    selected$: new BehaviorSubject<string[]>(selected),
-    /** 拖拽预览集（docs/04-widgets-and-diagrams/containers-and-frames.md 排除面；测试可改写） */
-    previewIds: [] as readonly string[],
   };
   const engine = {
     onModelCreated$: new Subject<IBaseModel>(),
@@ -54,14 +49,9 @@ function createService(stubVms: StubVm[], selected: string[] = []) {
         );
       }),
   };
-  const svc = new RefLineService(
-    viewport as never,
-    vmEngine as never,
-    () => selector as never,
-    engine as never,
-  );
+  const svc = new RefLineService(viewport as never, vmEngine as never, engine as never);
   svc.initialize();
-  return { svc, selector };
+  return { svc };
 }
 
 /** 参照物在 (100,100) 50×50；拖拽矩形从 (0,0) 50×50 位移 dx=96 → 左边 96 vs 参照左边 100，阈值内应吸附到 100 */
@@ -205,11 +195,10 @@ describe('refLineService 参照物类型矩阵', () => {
   });
 
   it('选中集从参照物中剔除', () => {
-    const { svc } = createService(
-      [{ id: 'ref', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } }],
-      ['ref'],
-    );
-    const r = svc.snapForDrag({ x: 0, y: 0, width: 50, height: 50 }, 96, 0);
+    const { svc } = createService([
+      { id: 'ref', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },
+    ]);
+    const r = svc.snapForDrag({ x: 0, y: 0, width: 50, height: 50 }, 96, 0, undefined, ['ref']);
     expect(r.matchedV).toHaveLength(0);
     expect(r.dx).toBe(96);
     svc.dispose();
@@ -254,27 +243,23 @@ describe('refLineService 等间距让位标记（docs/04-widgets-and-diagrams/fl
   });
 });
 
-describe('参照物排除面 = selected$ ∪ previewIds（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
-  it('拖容器时子元素不在选区却在预览集——不进参照物（容器不吸自己的子元素）', () => {
-    const { svc, selector } = createService([
+describe('参照物排除集显式传参（docs/04-widgets-and-diagrams/containers-and-frames.md）', () => {
+  it('拖容器时传入选区与级联子元素排除集——不进参照物（容器不吸自己的子元素）', () => {
+    const { svc } = createService([
       { id: 'c1', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },
       { id: 'z9', type: 'SHAPE', rect: { x: 300, y: 100, width: 50, height: 50 } },
     ]);
-    // 拖容器 f1（选中 ['f1']）、子元素 c1 被携带（previewIds 含展开集）
-    selector.selected$.next(['f1']);
-    (selector as unknown as { previewIds: readonly string[] }).previewIds = ['f1', 'c1'];
-    // 拖拽矩形从 (0,100) 位移 dx=96：若 c1 是参照物会吸到 x=100
-    const r = svc.snapForDrag({ x: 0, y: 100, width: 50, height: 50 }, 96, 0);
-    svc.dispose();
+    // 拖拽矩形从 (0,100) 位移 dx=96：排除 ['f1', 'c1'] 时 c1 不作参照物
+    const r = svc.snapForDrag({ x: 0, y: 100, width: 50, height: 50 }, 96, 0, undefined, [
+      'f1',
+      'c1',
+    ]);
     expect(r.matchedV).toHaveLength(0); // c1 被排除——无吸附
     expect(r.dx).toBe(96);
 
-    // 对照：无预览集时 c1 照常是参照物（回归确认排除面只扩未缩）
-    const svc2 = createService([
-      { id: 'c1', type: 'SHAPE', rect: { x: 100, y: 100, width: 50, height: 50 } },
-    ]);
-    const r2 = svc2.svc.snapForDrag({ x: 0, y: 100, width: 50, height: 50 }, 96, 0);
-    svc2.svc.dispose();
+    // 连续两次不同 excludeIds 调用自动重建参照线（不排除 c1 时立即恢复吸附）
+    const r2 = svc.snapForDrag({ x: 0, y: 100, width: 50, height: 50 }, 96, 0, undefined, ['z9']);
+    svc.dispose();
     expect(r2.matchedV.length).toBeGreaterThan(0);
     expect(r2.dx).toBe(100);
   });

@@ -37,7 +37,6 @@ function makeCtx(
     vpScale$: new BehaviorSubject(1),
     vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 2000, height: 2000 }),
   };
-  const selector = { selected$: new BehaviorSubject<string[]>(['drag']) };
   const engine = {
     onModelCreated$: new Subject<IBaseModel>(),
     onModelRemoved$: new Subject<string[]>(),
@@ -57,12 +56,7 @@ function makeCtx(
       }),
     getVmById: (id: string) => (id === 'drag' ? dragVm : undefined),
   };
-  const refLine = new RefLineService(
-    viewport as never,
-    vmEngine as never,
-    () => selector as never,
-    engine as never,
-  );
+  const refLine = new RefLineService(viewport as never, vmEngine as never, engine as never);
   refLine.initialize();
   const ctx: ISelectorDragContext = {
     viewport: viewport as never,
@@ -71,7 +65,7 @@ function makeCtx(
     history: { stopCapturing: () => {} } as never,
     selectionVm: { moveTo: () => {} } as never,
     dragMove$: new Subject<void>(),
-    getRefLine: () => refLine,
+    refLine,
     onDragCommitted: () => {},
     gridSnapOn: () => gridOn,
   };
@@ -107,7 +101,13 @@ describe('applyDragMove 网格让位契约（docs/04-widgets-and-diagrams/flowch
     ];
     const { ctx, refLine } = makeCtx(refs, true);
     // x=75 两侧间隙 25 等距：spacingV=true、matchedV 空
-    const snap = ctx.getRefLine().snapForDrag({ x: 60, y: 100, width: 50, height: 50 }, 15, 0);
+    const snap = ctx.refLine.snapForDrag(
+      { x: 60, y: 100, width: 50, height: 50 },
+      15,
+      0,
+      undefined,
+      ['drag'],
+    );
     expect(snap.spacingV).toBe(true);
     const out = runMove(ctx);
     expect(out.dx).toBe(15); // 等距解保持，不被量化成 quantize(75)−60 = 20

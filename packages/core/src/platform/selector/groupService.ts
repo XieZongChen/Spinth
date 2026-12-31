@@ -4,6 +4,7 @@ import { genId } from '../../common/id';
 import type { IRect } from '../../common/geometry';
 import type {
   IDataEngineService,
+  IGroupLookup,
   IHistoryService,
   ISelectorService,
   IVmEngineService,
@@ -18,40 +19,19 @@ import {
 } from './groupOps';
 import { isWidgetLocked } from './lockOps';
 
-/**
- * 编组业务服务（docs/03-render-and-interaction/selection-and-transform.md，拍板）：命令（建组/解组）+ 组籍查询 +
- * 选择层接线的语义包装。组是选择聚合层——拖动/删除/复制/层级等平铺机制
- * 零改动（docs/03-render-and-interaction/selection-and-transform.md）。
- * 组籍无索引：groupOf 单模型 O(1) 读、membersOf O(n) 扫描（点击/命令频率
- * 可接受）；marquee 每帧过滤用手势级一次性索引（createMarqueeFilter）。
- */
-export class GroupService extends Disposable {
-  constructor(
-    private engine: IDataEngineService,
-    private vmEngine: IVmEngineService,
-    private selector: ISelectorService,
-    private history: IHistoryService,
-  ) {
-    super();
-  }
-
-  /** id → groupId（无组/已删 = undefined；toJSON 实时投影无副本） */
-  groupOf(id: string): string | undefined {
-    const data = this.engine.getModelById(id)?.toJSON() as { groupId?: string } | undefined;
+/** 无 selector 依赖的纯编组查询端口（供 SelectorService 构造直注，消除与 GroupService 的循环依赖） */
+export function createGroupLookup(
+  engine: IDataEngineService,
+  vmEngine: IVmEngineService,
+): IGroupLookup {
+  const groupOf = (id: string): string | undefined => {
+    const data = engine.getModelById(id)?.toJSON() as { groupId?: string } | undefined;
     return data?.groupId;
-  }
-
-  /** groupId → 存活成员（zOrder 序——选中顺序语义，docs/03-render-and-interaction/selection-and-transform.md） */
-  membersOf(groupId: string): string[] {
-    return this.indexMembers().get(groupId) ?? [];
-  }
-
-  /** 全量组索引：groupId → 成员（zOrder 序）。命令/一次性索引共用 */
-  private indexMembers(): Map<string, string[]> {
+  };
+  const indexMembers = (): Map<string, string[]> => {
     const byGroup = new Map<string, Array<{ id: string; z: string }>>();
-    for (const vm of this.vmEngine.getAllVms()) {
-      const g = (this.engine.getModelById(vm.id)?.toJSON() as { groupId?: string } | undefined)
-        ?.groupId;
+    for (const vm of vmEngine.getAllVms()) {
+      const g = (engine.getModelById(vm.id)?.toJSON() as { groupId?: string } | undefined)?.groupId;
       if (!g) continue;
       const list = byGroup.get(g);
       if (list) list.push({ id: vm.id, z: vm.root.zOrder ?? '' });
@@ -66,6 +46,57 @@ export class GroupService extends Disposable {
       );
     }
     return out;
+  };
+  const membersOf = (groupId: string): string[] => indexMembers().get(groupId) ?? [];
+  return {
+    groupOf,
+    membersOf,
+    expandIds: (ids) => expandIdsToGroups(ids, groupOf, membersOf),
+    toggleIds: (ids, hitId) => toggleIdWithGroups(ids, hitId, groupOf, membersOf),
+    createMarqueeFilter: () => {
+      const byGroup = indexMembers();
+      const byId = new Map<string, string>();
+      for (const [g, members] of byGroup) {
+        for (const m of members) byId.set(m, g);
+      }
+      const boundsOf = (id: string): IRect =>
+        vmEngine.getVmById(id)?.getBounds() ?? { x: 0, y: 0, width: 0, height: 0 };
+      const lookupGroup = (id: string) => byId.get(id);
+      const lookupMembers = (g: string) => byGroup.get(g) ?? [];
+      return (hitIds, marquee) =>
+        filterMarqueeByGroups(hitIds, marquee, boundsOf, lookupGroup, lookupMembers);
+    },
+  };
+}
+
+/**
+ * 编组业务服务（docs/03-render-and-interaction/selection-and-transform.md，拍板）：命令（建组/解组）+ 组籍查询 +
+ * 选择层接线的语义包装。组是选择聚合层——拖动/删除/复制/层级等平铺机制
+ * 零改动（docs/03-render-and-interaction/selection-and-transform.md）。
+ * 组籍无索引：groupOf 单模型 O(1) 读、membersOf O(n) 扫描（点击/命令频率
+ * 可接受）；marquee 每帧过滤用手势级一次性索引（createMarqueeFilter）。
+ */
+export class GroupService extends Disposable implements IGroupLookup {
+  private readonly lookup: IGroupLookup;
+
+  constructor(
+    private engine: IDataEngineService,
+    private vmEngine: IVmEngineService,
+    private selector: ISelectorService,
+    private history: IHistoryService,
+  ) {
+    super();
+    this.lookup = createGroupLookup(engine, vmEngine);
+  }
+
+  /** id → groupId（无组/已删 = undefined；toJSON 实时投影无副本） */
+  groupOf(id: string): string | undefined {
+    return this.lookup.groupOf(id);
+  }
+
+  /** groupId → 存活成员（zOrder 序——选中顺序语义，docs/03-render-and-interaction/selection-and-transform.md） */
+  membersOf(groupId: string): string[] {
+    return this.lookup.membersOf(groupId);
   }
 
   /** 可组性单源（docs/03-render-and-interaction/selection-and-transform.md）：类型能力位 groupable + 非锁定 + 锚定连接线运行时排除 */
@@ -84,37 +115,18 @@ export class GroupService extends Disposable {
 
   /** 点击扩展（docs/03-render-and-interaction/selection-and-transform.md）：组员 → 存活成员全集 */
   expandIds(ids: string[]): string[] {
-    return expandIdsToGroups(
-      ids,
-      (id) => this.groupOf(id),
-      (g) => this.membersOf(g),
-    );
+    return this.lookup.expandIds(ids);
   }
 
   /** shift 组原子切换（docs/03-render-and-interaction/selection-and-transform.md） */
   toggleIds(ids: string[], hitId: string): string[] {
-    return toggleIdWithGroups(
-      ids,
-      hitId,
-      (id) => this.groupOf(id),
-      (g) => this.membersOf(g),
-    );
+    return this.lookup.toggleIds(ids, hitId);
   }
 
   /** marquee 过滤闭包（docs/03-render-and-interaction/selection-and-transform.md）：组索引按手势建一次（拖框期间组籍/
    *  成员不变，几何读取走实时 getBounds），过程与松手同口径 */
   createMarqueeFilter(): (hitIds: string[], marquee: IRect) => string[] {
-    const byGroup = this.indexMembers();
-    const byId = new Map<string, string>();
-    for (const [g, members] of byGroup) {
-      for (const m of members) byId.set(m, g);
-    }
-    const boundsOf = (id: string): IRect =>
-      this.vmEngine.getVmById(id)?.getBounds() ?? { x: 0, y: 0, width: 0, height: 0 };
-    const groupOf = (id: string) => byId.get(id);
-    const membersOf = (g: string) => byGroup.get(g) ?? [];
-    return (hitIds, marquee) =>
-      filterMarqueeByGroups(hitIds, marquee, boundsOf, groupOf, membersOf);
+    return this.lookup.createMarqueeFilter();
   }
 
   // ---------- 命令（docs/03-render-and-interaction/selection-and-transform.md） ----------

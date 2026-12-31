@@ -4,7 +4,6 @@ import { Container, Graphics } from 'pixi.js';
 import { SelectorService } from '../../../platform/selector/selectorService';
 import { SELECTION_RADIUS } from '../../../common/selectionStyle';
 import { SelectorClonePreview } from '../../../platform/selector/selectorClonePreview';
-import type { RefLineService } from '../../../platform/refLine/refLineService';
 
 /**
  * Alt+拖拽克隆编排（docs/03-render-and-interaction/selection-and-transform.md）：
@@ -48,35 +47,39 @@ function makeHarness(vms: IVm[]) {
   const stopCapturing = vi.fn();
   const selector = new SelectorService(
     {
-      optionLayer: { addChild: (c: Graphics) => layerChildren.push(c) },
-      vpScale$: { value: 1 },
-      registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
-        Object.assign(handlers, h);
-      },
-    } as never,
+      viewport: {
+        optionLayer: { addChild: (c: Graphics) => layerChildren.push(c) },
+        vpScale$: { value: 1 },
+        registerGlobalEventListener: (_mode: string, h: Record<string, (e: unknown) => void>) => {
+          Object.assign(handlers, h);
+        },
+      } as never,
+      vmEngine: {
+        getAllVms: () => vms,
+        getVmById: (id: string) => vms.find((v) => v.id === id),
+        getVmByPoint: () => [pressed],
+        getVmByRect: () => vms,
+      } as never,
+      engine: {
+        onModelCreated$: new Subject(),
+        onModelRemoved$: new Subject(),
+        transact,
+        removeByIds: vi.fn(),
+      } as never,
+      history: { stopCapturing } as never,
+    },
     {
-      getAllVms: () => vms,
-      getVmById: (id: string) => vms.find((v) => v.id === id),
-      getVmByPoint: () => [pressed],
-      getVmByRect: () => vms,
-    } as never,
-    {
-      onModelCreated$: new Subject(),
-      onModelRemoved$: new Subject(),
-      transact,
-      removeByIds: vi.fn(),
-    } as never,
-    { stopCapturing } as never,
-    () =>
-      ({
+      refLine: {
         snapForDrag: vi.fn((_r: unknown, dx: number, dy: number) => ({
           dx,
           dy,
           matchedV: [],
           matchedH: [],
         })),
+        snapForResize: vi.fn((rect: unknown) => ({ rect, matchedV: [], matchedH: [] })),
         hideMatches: vi.fn(),
-      }) as unknown as RefLineService,
+      } as never,
+    },
   );
   selector.initialize();
   const cloneHook = vi.fn();

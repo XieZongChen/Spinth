@@ -290,6 +290,14 @@ export class TreeService extends Disposable {
     return hit ? hit.model.id : null;
   }
 
+  /** 子节点命中（selector 控件族按下分流门消费） */
+  hitItem(mapId: string, world: { x: number; y: number }): string | null {
+    const vm = this.vmEngine.getVmById(mapId) as TreeMapVm | undefined;
+    if (!vm) return null;
+    const hit = vm.hitNode({ x: world.x, y: world.y } as never);
+    return hit ? hit.model.id : null;
+  }
+
   /** 点击徽标 = 展开该节点（ITreeDragDelegate 契约；编辑中的文本先落库） */
   toggleCollapseAt(mapId: string, nodeId: string): void {
     this.exitNodeEdit(true);

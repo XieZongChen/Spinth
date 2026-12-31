@@ -50,33 +50,37 @@ function makeSelector(vms: ReturnType<typeof stubVm>[]) {
   const layerChildren: Graphics[] = [];
   const selector = new SelectorService(
     {
-      optionLayer: { addChild: (c: Graphics) => layerChildren.push(c) },
-      vpScale$: { value: 1 },
-      registerGlobalEventListener: () => {},
-    } as never,
+      viewport: {
+        optionLayer: { addChild: (c: Graphics) => layerChildren.push(c) },
+        vpScale$: { value: 1 },
+        registerGlobalEventListener: () => {},
+      } as never,
+      vmEngine: {
+        getAllVms: () => vms,
+        getVmById: (id: string) => vms.find((v) => v.id === id),
+        getVmByPoint: () => [],
+        getVmByRect: () => [],
+      } as never,
+      engine: {
+        onModelCreated$: new Subject(),
+        onModelRemoved$: new Subject(),
+        transact: (fn: () => void) => fn(),
+        removeByIds: vi.fn(),
+      } as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
     {
-      getAllVms: () => vms,
-      getVmById: (id: string) => vms.find((v) => v.id === id),
-      getVmByPoint: () => [],
-      getVmByRect: () => [],
-    } as never,
-    {
-      onModelCreated$: new Subject(),
-      onModelRemoved$: new Subject(),
-      transact: (fn: () => void) => fn(),
-      removeByIds: vi.fn(),
-    } as never,
-    { stopCapturing: vi.fn() } as never,
-    () =>
-      ({
+      refLine: {
         snapForDrag: vi.fn((_r: unknown, dx: number, dy: number) => ({
           dx,
           dy,
           matchedV: [],
           matchedH: [],
         })),
+        snapForResize: vi.fn((rect: unknown) => ({ rect, matchedV: [], matchedH: [] })),
         hideMatches: vi.fn(),
-      }) as never,
+      } as never,
+    },
   );
   selector.initialize();
   // layerChildren：[0] = SelectorVm（框选），[1] = 克隆虚影，[2] = SelectionVm（选区框）的 graphics

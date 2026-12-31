@@ -114,22 +114,24 @@ describe('元素锁定 lockOps', () => {
       const setHoverCursor = vi.fn();
       const selector = new SelectorService(
         {
-          optionLayer: { addChild: () => {} },
-          vpScale$: { value: 1 },
-          setHoverCursor,
-          registerGlobalEventListener: (_m: string, h: typeof handlers) => {
-            handlers = h;
-          },
-        } as never,
-        {
-          getAllVms: () => [vmA, vmB],
-          getVmById: (id: string) => (id === 'a' ? vmA : id === 'b' ? vmB : undefined),
-          getVmByPoint: () => [vmA],
-          getVmByRect: () => [],
-        } as never,
-        e.engine,
-        e.history,
-        () => ({ hideMatches: vi.fn() }) as never,
+          viewport: {
+            optionLayer: { addChild: () => {} },
+            vpScale$: { value: 1 },
+            setHoverCursor,
+            registerGlobalEventListener: (_m: string, h: typeof handlers) => {
+              handlers = h;
+            },
+          } as never,
+          vmEngine: {
+            getAllVms: () => [vmA, vmB],
+            getVmById: (id: string) => (id === 'a' ? vmA : id === 'b' ? vmB : undefined),
+            getVmByPoint: () => [vmA],
+            getVmByRect: () => [],
+          } as never,
+          engine: e.engine,
+          history: e.history,
+        },
+        { refLine: { hideMatches: vi.fn() } as never },
       );
       selector.initialize();
       const onHint = vi.fn();

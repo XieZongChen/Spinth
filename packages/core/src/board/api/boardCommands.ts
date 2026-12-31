@@ -93,8 +93,8 @@ export class BoardCommands {
    *  null）是合法图元不清。单事务批量删除 = 一步撤销；返回删除条数。
    */
   pruneDanglingLines(): number {
-    if (!this._ed()) return 0;
-    this._rd();
+    if (!this.isEditable()) return 0;
+    this.resetDuplicate();
     const ids = danglingLineIds({
       getAllVms: () => this.ctx.vmEngine?.getAllVms() ?? [],
       getModelById: (id) => this.ctx.engine?.getModelById(id),
@@ -145,18 +145,18 @@ export class BoardCommands {
   }
 
   /** 写命令统一只读守卫：命令层自守不可绕过 */
-  private _ed(): boolean {
+  private isEditable(): boolean {
     return !!this.ctx.viewport?.editable$.value;
   }
 
   /** 非连拍编辑动作的统一重置入口（撤销/删除/样式/几何/层级/编组） */
-  private _rd(): void {
+  private resetDuplicate(): void {
     this.ctx.duplicate?.reset();
   }
 
-  private _layer(op: 'front' | 'back' | 'forward' | 'backward'): void {
-    if (!this._ed()) return;
-    this._rd();
+  private applyLayer(op: 'front' | 'back' | 'forward' | 'backward'): void {
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     this.ctx.layer?.apply(op);
   }
 
@@ -177,20 +177,20 @@ export class BoardCommands {
   }
 
   undo(): void {
-    if (!this._ed()) return;
-    this._rd();
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     this.ctx.history?.undo();
   }
 
   redo(): void {
-    if (!this._ed()) return;
-    this._rd();
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     this.ctx.history?.redo();
   }
 
   /** 全选画布全部存活图元（只读不建选区，防 ActionBar 泄漏进只读画布） */
   selectAll(): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     const ids = filterUnlockedIds(
       this.ctx.engine,
       this.ctx.vmEngine?.getAllVms().map((vm) => vm.id) ?? [],
@@ -201,13 +201,13 @@ export class BoardCommands {
 
   /** Cmd+D / 右键「创建副本」：返回新副本 id；智能等距状态由 DuplicateService 持有 */
   duplicateSelected(): string[] {
-    if (!this._ed()) return [];
+    if (!this.isEditable()) return [];
     return this.ctx.duplicate?.duplicateSelected() ?? [];
   }
 
   removeSelected(): void {
-    if (!this._ed()) return;
-    this._rd();
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     const selected = this.ctx.selector?.selected$.value ?? [];
     if (filterUnlockedIds(this.ctx.engine, selected).length === 0) return;
     // 4.9：单选脑图且焦点为子节点 → 删节点（删根/整图仍走通用路径删整图）
@@ -229,24 +229,24 @@ export class BoardCommands {
 
   /** 建子节点并聚焦；根下 direction 决定侧向（Tab 不传 = 默认右侧） */
   mindAddChild(direction?: 'left' | 'right'): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     this.ctx.treeService?.addChild(direction);
   }
 
   /** 建同级节点并聚焦 */
   mindAddSibling(): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     this.ctx.treeService?.addSibling();
   }
 
   /** 空画布一键专业图模板：数据工厂动态加载，单事务落库，一步撤销。 */
   async applyTemplate(id: TemplateId): Promise<void> {
-    if (!this._ed()) return;
-    this._rd();
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     this.ctx.editingService?.exitActive();
     this.ctx.history?.stopCapturing();
     const { buildTemplateWidgets } = await import('../templates');
-    if (!this._ed() || !this.ctx.engine) return;
+    if (!this.isEditable() || !this.ctx.engine) return;
     const widgets = buildTemplateWidgets(id, () => this.ctx.engine!.genInitialOrder());
     this.ctx.engine.transact(() => {
       for (const data of widgets) {
@@ -263,18 +263,18 @@ export class BoardCommands {
 
   /** html 编辑会话切换内联格式；plain/无会话 no-op（只读命令守卫双保险） */
   toggleRichMark(mark: RichMarkKind): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     this.ctx.editingService?.toggleRichMark(mark);
   }
 
   /** 删焦点节点（根 = 删整图） */
   toggleTreeCollapse(): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     this.ctx.treeService?.toggleCollapseFocused();
   }
 
   setTreeOrientation(o: TreeOrientation): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     const ids = this.ctx.selector?.selected$.value ?? [];
     if (ids.length !== 1) return;
     const vm = this.ctx.vmEngine?.getVmById(ids[0]!);
@@ -283,35 +283,35 @@ export class BoardCommands {
   }
 
   mindDeleteFocused(): void {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     this.ctx.treeService?.deleteFocused();
   }
 
   bringToFront(): void {
-    this._layer('front');
+    this.applyLayer('front');
   }
 
   sendToBack(): void {
-    this._layer('back');
+    this.applyLayer('back');
   }
 
   bringForward(): void {
-    this._layer('forward');
+    this.applyLayer('forward');
   }
 
   sendBackward(): void {
-    this._layer('backward');
+    this.applyLayer('backward');
   }
 
   /** 键盘微移（docs/03-render-and-interaction/clipboard-and-shortcuts.md）——实现在 alignCommands.ts */
   nudgeSelected(dx: number, dy: number, _shift: boolean): void {
-    this._rd();
+    this.resetDuplicate();
     nudgeSelectedImpl(this.ctx, dx, dy, _shift);
   }
 
   /** 多选几何命令：对齐六向（docs/03-render-and-interaction/selection-and-transform.md）——实现在 alignCommands.ts */
   alignSelection(mode: AlignMode): void {
-    this._rd();
+    this.resetDuplicate();
     alignSelectionImpl(this.ctx, mode);
   }
 
@@ -322,7 +322,7 @@ export class BoardCommands {
 
   /** 多选几何命令：分布两向——实现在 alignCommands.ts */
   distributeSelection(axis: DistributeAxis): void {
-    this._rd();
+    this.resetDuplicate();
     distributeSelectionImpl(this.ctx, axis);
   }
 
@@ -332,8 +332,8 @@ export class BoardCommands {
   }
 
   groupSelection(): void {
-    if (!this._ed()) return;
-    this._rd();
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     this.ctx.group?.groupSelection();
   }
 
@@ -343,8 +343,8 @@ export class BoardCommands {
   }
 
   ungroupSelection(): void {
-    if (!this._ed()) return;
-    this._rd();
+    if (!this.isEditable()) return;
+    this.resetDuplicate();
     this.ctx.group?.ungroupSelection();
   }
 
@@ -356,12 +356,12 @@ export class BoardCommands {
 
   /** 程序化复制/剪切（右键菜单用；快捷键走 document 原生事件通道） */
   async copySelected(): Promise<void> {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     await this.ctx.clipboard?.copySelected(false);
   }
 
   async cutSelected(): Promise<void> {
-    if (!this._ed()) return;
+    if (!this.isEditable()) return;
     await this.ctx.clipboard?.copySelected(true);
   }
 

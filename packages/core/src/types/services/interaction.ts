@@ -80,6 +80,39 @@ export interface IInteractionStateReader {
   isOverlayBusy(): boolean;
 }
 
+/** 参考线吸附窄契约（解耦选择/缩放服务与具体 RefLineService 实现） */
+export interface ISnapService {
+  snapForDrag(
+    initialRect: IRect,
+    dx: number,
+    dy: number,
+    axis?: 'v',
+    excludeIds?: Iterable<string>,
+  ): {
+    dx: number;
+    dy: number;
+    matchedV: number[];
+    matchedH: number[];
+    spacingV?: boolean;
+    spacingH?: boolean;
+  };
+  snapForResize(
+    rect: IRect,
+    dir: string,
+    excludeIds?: Iterable<string>,
+  ): { rect: IRect; matchedV: number[]; matchedH: number[] };
+  hideMatches(): void;
+}
+
+/** 编组只读查询与框选过滤契约（解耦 SelectorService 与 GroupService） */
+export interface IGroupLookup {
+  groupOf(id: string): string | undefined;
+  membersOf(groupId: string): string[];
+  expandIds(ids: string[]): string[];
+  toggleIds(ids: string[], hitId: string): string[];
+  createMarqueeFilter(): (hitIds: string[], marquee: IRect) => string[];
+}
+
 /** @internal 边缘自动滚屏（docs/03-render-and-interaction/selection-and-transform.md，docs/03-render-and-interaction/selection-and-transform.md）：拖拽进入
  *  视口边缘热区时按帧平移视口并重放最后一次 move 补偿。仅组合根装配，
  *  selector 在拖拽 move/up/cancel 处上报，不进公开 API */

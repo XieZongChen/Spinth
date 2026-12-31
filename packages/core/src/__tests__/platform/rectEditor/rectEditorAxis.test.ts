@@ -40,20 +40,22 @@ function makeHarness(opts: { vertical?: boolean; snapWidth?: number; snapHeight?
   };
   const svc = new RectEditorService(
     {
-      optionLayer: { addChild: () => {}, removeChild: () => {} },
-      vpScale$: new BehaviorSubject(1),
-      vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
-      clientToWorld: (x: number, y: number) => ({ x, y }),
-    } as never,
-    { getVmById: () => vmStub } as never,
-    {
-      selected$: new BehaviorSubject<string[]>(['a1']),
-      dragMove$: new Subject<void>(),
-      updateSelectionFrame: vi.fn(),
-    } as never,
-    engine as never,
-    { stopCapturing: vi.fn() } as never,
-    refLine as never,
+      viewport: {
+        optionLayer: { addChild: () => {}, removeChild: () => {} },
+        vpScale$: new BehaviorSubject(1),
+        vpBounds$: new BehaviorSubject({ x: 0, y: 0, width: 800, height: 600 }),
+        clientToWorld: (x: number, y: number) => ({ x, y }),
+      } as never,
+      vmEngine: { getVmById: () => vmStub } as never,
+      selector: {
+        selected$: new BehaviorSubject<string[]>(['a1']),
+        dragMove$: new Subject<void>(),
+        updateSelectionFrame: vi.fn(),
+      } as never,
+      engine: engine as never,
+      history: { stopCapturing: vi.fn() } as never,
+    },
+    { refLine: refLine as never },
   );
   svc.initialize();
   return {

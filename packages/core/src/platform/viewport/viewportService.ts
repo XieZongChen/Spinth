@@ -68,13 +68,13 @@ export class ViewportService extends Disposable implements IViewportService {
   private panInput!: ViewportPanInput;
 
   /** 输入闸门（断网阻断 / 模态浮层 / 编辑加载窗口 / 在途手势；经 bindInputGates 托管） */
-  private _gates: IViewportInputGates = {};
+  private inputGates: IViewportInputGates = {};
 
   bindInputGates(gates: IViewportInputGates): { dispose(): void } {
-    this._gates = gates;
+    this.inputGates = gates;
     return {
       dispose: () => {
-        if (this._gates === gates) this._gates = {};
+        if (this.inputGates === gates) this.inputGates = {};
       },
     };
   }
@@ -141,7 +141,8 @@ export class ViewportService extends Disposable implements IViewportService {
       editable$: this.editable$,
       curPos$: this.curPos$,
       isEditBlocked: () =>
-        this._gates.isEditBlocked?.() ?? (typeof navigator !== 'undefined' && !navigator.onLine),
+        this.inputGates.isEditBlocked?.() ??
+        (typeof navigator !== 'undefined' && !navigator.onLine),
     });
     this.zoom = new ViewportZoom({
       viewport: this.viewport,
@@ -163,9 +164,9 @@ export class ViewportService extends Disposable implements IViewportService {
       cursorMode$: this.cursorMode$,
       isSpacePanBlocked: () =>
         Boolean(
-          this._gates.isUiModalOpen?.() ||
-          this._gates.isEditInputPending?.() ||
-          this._gates.isInteractionBusy?.() ||
+          this.inputGates.isUiModalOpen?.() ||
+          this.inputGates.isEditInputPending?.() ||
+          this.inputGates.isInteractionBusy?.() ||
           this.pointerInput?.isPointerActive,
         ),
       refreshDragPlugin: () => this.refreshDragPlugin(),

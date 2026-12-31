@@ -4,12 +4,12 @@ import {
   widgetFamilyOf,
   type IFamilyInteractionDelegate,
   type IFrameLookup,
+  type IGroupLookup,
   type IVmEngineService,
   type WidgetFamily,
 } from '../../types';
 import { marqueeRectOf, type MarqueeState } from './selectorVm';
 import { DRAG_TRACTION_SCREEN } from '../../common/interaction';
-import type { GroupService } from './groupService';
 
 /**
  * 容器归并闭包构建（docs/04-widgets-and-diagrams/containers-and-frames.md，自 selectorService 拆出）：
@@ -18,7 +18,7 @@ import type { GroupService } from './groupService';
  */
 export function buildFrameMarqueeFilter(
   frames: IFrameLookup | null,
-  groups: GroupService | null,
+  groups: IGroupLookup | null,
 ): ((hitIds: string[], marquee: IRect) => string[]) | null {
   return (
     frames?.createMarqueeFrameFilter(
@@ -71,7 +71,7 @@ export class MarqueeSession {
     private readonly ctx: IMarqueeContext,
     start: Point,
     startScreen: IPoint,
-    groups: GroupService | null,
+    groups: IGroupLookup | null,
     frameFilter: ((hitIds: string[], rect: IRect) => string[]) | null = null,
   ) {
     this.state = { start: start.clone(), cur: start.clone() };
