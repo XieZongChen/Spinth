@@ -65,7 +65,7 @@ type CursorMode =
 
 ## 5. 空间索引与视口裁剪（Culling）
 
-- `SpatialIndex` 以固定世界格宽 `512` 维护 `Map<cellKey, Set<widgetId>>`，随 VM 增删与几何变更增量更新，服务于点击命中、框选初筛与参考线候选收集。
+- `SpatialIndexService` 以固定世界格宽 `512` 维护 `Map<cellKey, Set<widgetId>>`，随 VM 增删与几何变更增量更新，服务于点击命中、框选初筛与参考线候选收集。
 - `CullingService` 订阅 `vpBounds$`，在视口外扩 `256px` 防抖边距内计算可见格并按 diff 翻转控件 `renderable`（不改 `visible`，保留事件与状态语义）。
 - 豁免规则：
   - 树形图（`family: 'tree'`：`MIND_MAP` / `ORG_CHART`）整体豁免 culling；

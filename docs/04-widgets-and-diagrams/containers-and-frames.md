@@ -65,11 +65,11 @@
 - **标题与泳道名编辑**：双击或再点已选中标题/泳道表头进入 `EditingService` `plain` 内核（`nodeKey: 'title'` 或 `'lane:i'`；单行、Enter 恒提交、Esc 丢弃、空名保留；编辑时仅隐藏对应标题防止重影）。编辑器透明底透出 PIXI 标题带与微灰 tint，字重与画布 `normal` 一致；单行编辑盒在表头带内垂直居中、高为 `FRAME_TITLE_LINE_HEIGHT`，与画布 `anchor(0, 0.5)` 同源。两种朝向的泳道表头都可编辑（列泳道的表头格在 `y = 28..56` 内按列命中）。
 - **画布内泳道浮层（`FrameLaneOverlay`）**：单选未锁定容器且处于 `cursor` 模式、非编辑/缩放/拖拽期间出现两个屏幕恒定尺寸（`20px`）按钮——「**+ 追加并行泳道**」（行泳道在池/泳道表头列下方外侧、列泳道在泳道表头带右沿外；`(lanes?.length ?? 1) < 8` 时显示，单容器也可一键升级为双泳道）与「**+ 并列池**」（行泳道容器右缘中点、列泳道容器底缘中点；相邻 `24px` 建同尺寸/同表头朝向/同泳道结构的池并选中）。两者都是单事务 + 收口 = 一步撤销。
   - **无损追加**：既有各道的像素跨度与分隔线世界坐标一像素不动，新道落在原有范围之外，容器沿生长轴变长——单容器左向新道 = `max(120, round(高 × 0.5))`、右向 `220`；已有 k 道时新道 = 最后一道跨度（下限 `120`）。写入的 `laneRatios` 是各道像素跨度，渲染按总和归一化，因此无损且可继续拖拽/等分。
-  - **分隔线拖拽**：悬停容差 `6 / vpScale`，光标 `ns-resize`（行泳道）/ `ew-resize`（列泳道）并高亮该线；按下只调整**相邻两道**的跨度分配（其余分隔线世界坐标纹丝不动，每道最小跨度 `48px`）。拖拽期只走 `FrameVm.previewLaneRatios` 的视觉预览（**零 Yjs 写**），松手单事务写 `laneRatios` + `stopCapturing`，手势取消回弹。按钮离容器边 `12` 屏幕 px、分隔线命中带避开首末 `10` 屏幕 px 贴边带，因此不与 `RectEditor` 的四角/外边框热区冲突。
-  - **容器不出四向连线快捷点**：`FrameVm.canQuickAdd()` 恒 `false`（普通拉线工具的落点不受影响，仍走 `isConnectionTarget` 探针）。
+  - **分隔线拖拽**：悬停容差 `6 / vpScale`，光标 `ns-resize`（行泳道）/ `ew-resize`（列泳道）并高亮该线；按下只调整**相邻两道**的跨度分配（其余分隔线世界坐标纹丝不动，每道最小跨度 `48px`）。拖拽期只走 `FrameVm.previewLaneRatios` 的视觉预览（**零 Yjs 写**），松手单事务写 `laneRatios` + `stopCapturing`，手势取消回弹。按钮离容器边 `12` 屏幕 px、分隔线命中带避开首末 `10` 屏幕 px 贴边带，因此不与 `RectEditorService` 的四角/外边框热区冲突。
+  - **容器不出四向连线快捷点**：`FrameVm.canQuickAdd()` 恒 `false`（普通拉线工具的落点不受影响，仍经 `traits/connectionPolicyTrait.ts` 的 `isConnectionTarget(vm)` 判定）。
 - **容器内连接点 Quick-Add 自动归属与扩容**：在容器内的图形上用连接点连续建步骤时，新节点继承源节点的 `parentId`，并把父容器 `zOrder` 钳制在子元素之下；若新节点（外扩 `24px` 内边距）超出内容区，同一撤销捕获窗内扩父容器 `x / y / width / height`——多泳道按扩展前各道的**绝对像素位置**重算 `laneRatios`：行泳道只撑首/末道、列泳道只撑首/末列，其余分隔线世界坐标不动。一次 undo 同时回退新节点、连线与容器扩容。
 - **ActionBar**：单选容器提供背景色、边框色、边框线型、边框宽度、标题位置（顶/左）五项，以及两种朝向都有的「泳道」popover：`1 / 2 / 3 / 4`（单步撤销、保留已有泳道名、**增长无损撑大**容器——既有各道跨度不变）、`追加泳道 (+)`（动作项，不足 8 道时出现）、`等分泳道高度/宽度`（动作项，存在 `laneRatios` 时出现，清比例回落等分）。
-- **跨图种预设机制（`FrameService.createPreset`）**：
+- **跨图种预设机制（`FrameService.claimCreatePreset`）**：
   - 普通容器工具（快捷键 `C`）无预设，默认置顶创建；
-  - 时序图组合片段（`alt / opt / loop / par`、`fill: 'none'`）、UML 包（`package`）、BPMN 单/多泳道池复用 `FrameService` 处理器并注入 `createPreset`（带预设创建的容器默认置底防遮挡）；
-  - 各复合工具服务严格按**自身预设引用归属**清理 `createPreset`，离开工具或切换图元时互不误杀。
+  - 时序图组合片段（`alt / opt / loop / par`、`fill: 'none'`）、UML 包（`package`）、BPMN 单/多泳道池复用 `FrameService` 处理器并声明创建预设（带预设创建的容器默认置底防遮挡）；
+  - `claimCreatePreset` 返回 `IDisposable` 租约，释放只清本次声明、不误清外部预设；各复合工具服务按自身租约归属安全释放，离开工具或切换图元时互不误杀。

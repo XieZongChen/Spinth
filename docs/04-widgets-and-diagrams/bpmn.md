@@ -57,9 +57,9 @@ Quick-Add 在 BPMN 图元上生成「白底深框圆角普通任务 + 顺序流�
 
 `BpmnService` 是 `'bpmn'` 模式唯一指针注册者；按 `B` 或从图表库「BPMN 2.0」组进入后，图表库按钮上方二级菜单分为四组（15 种图元 + 1 个校验动作，图标两两互异）：
 
-1. **事件与网关（6）**：经 `DragCreateServiceBase` 子类调 `SymbolService.createSymbol`；
-2. **任务与池泳道（6）**：普通/人工/服务任务、折叠子流程、单泳道池、双泳道池（池预设按自身引用归属清理，不误杀 UML 包与时序片段）；
-3. **流（3）**：链式挂接 `line.drawPolicyProbe`（保留 UML / 时序既有探针，仅拦截 `'bpmn'` 模式，`presetOnly + ELBOWED`）；
+1. **事件与网关（6）**：经 `DragCreateTrait` 子类调 `SymbolService.createSymbol`；
+2. **任务与池泳道（6）**：普通/人工/服务任务、折叠子流程、单泳道池、双泳道池（池预设按自身 `claimCreatePreset` 租约释放，不误杀 UML 包与时序片段）；
+3. **流（3）**：经 `MultiKindToolTrait.registerDrawPolicy` 向 `LineService.registerDrawPolicy` 注册拉线策略提供器（仅 `'bpmn'` 模式且当前为流种类时生效，`presetOnly + ELBOWED`），与 UML / 时序提供器按 LIFO 栈共存；
 4. **校验流程**：触发按需静态校验，零写操作。
 
 ### 3.2 纯函数可选校验与面板交互（`bpmnValidate.ts`）

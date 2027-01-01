@@ -40,7 +40,7 @@ const LineArrowSchema = z.enum([
 - **同边多线智能分组（`linePortSpread.ts`）**：同一锚边（锚边长 `>= 48px`）上未显式写入 `startPort / endPort` 的多条非自环连线按「方向（进/出）+ 虚实线型 + 该端箭头」判定样式签名——**同类汇合**于边中点 `0.5`（清爽总线感），**异类收紧分开**于边中段（如 2 条在 `0.34 / 0.66`，按对端正交中心坐标升序分配，防端头叠糊并消除交叉）；显式拖动端点写入的 `port` 与轴宿主（`LIFELINE`）豁免，不污染 Yjs 字段。
 - **悬停与连线拾取**：`isConnectionTarget() === false` 的控件（如 `ACTIVATION`）透传给下层宿主；悬停普通控件显示四向轮廓外移连接点（外移 24 屏幕 px，与真实锚点同源），悬停轴宿主在轴上指针高度显示单点（且无 quick-add 资格）。
 - **节点移动与删除联动**：宿主状态变更经微任务合并重算关联线；拖离宿主将 `nodeId/join` 置 null 转为自由端；删除宿主节点时同捕获窗内将对应端解绑且保持原 `points`（形成断头线，可经右键「清理悬空连线」一键单事务删除）。
-- **拖拽 / 缩放期实时跟随**：拖动（含容器级联子元素——移动集合取 `selector.previewIds`）与缩放（单选、多选一致）期间，锚定线按预览几何重算、只重绘视觉（零 Yjs 写）；松手由 `reattach` / `onResizeCommitted` 写入真值并覆盖预览，与手势同一次撤销。
+- **拖拽 / 缩放期实时跟随**：拖动（含容器级联子元素——移动集合取 `selector.previewIds`）与缩放（单选、多选一致）期间，锚定线按预览几何重算、只重绘视觉（零 Yjs 写）；松手由 `LineAnchorFollowService` 订阅 `selector.dragCommitted$` 与 `rectEditor.resizeCommitted$ / rotateCommitted$` 后经 `reattach` 写入真值并覆盖预览，与手势同一次撤销。
 - **第三方障碍被动重算**：被拖动的控件不是某条线的端点、但作为实体障碍挡进或让开该线的避障查询盒（或该线已是多点绕行形态）时，预览与落库都重算该线（`samePoints` 同值守卫保证未受影响的线零写入），障碍拖开即恢复直通。
 
 ## 3. 正交避障路由、自环与曲线
@@ -97,11 +97,11 @@ const LineArrowSchema = z.enum([
 ### 6.1 拉线创建与策略注入（`ILineDrawPolicy`）
 
 - 默认拉线：按下吸附悬停锚点或自由起点 → 拖动实时更新终点与路由 → 起终点重合（`< 4px`）且非自环则取消删除，否则落盘并保持连线工具激活。
-- **策略注入（`drawPolicyProbe`）**：支持时序图消息（必须落轴、高度锁定、非跟踪草稿不入 undo 栈）、时序图分隔线（`freeEnds` 忽略控件命中）及 UML/BPMN 关系预设（`presetOnly` 仅套样式走常规落定）。
+- **策略注入（`LineService.registerDrawPolicy`）**：各复合工具在构造期向 `LineService` 注册 LIFO 绘制策略提供器（仅当前工具模式生效，栈顶非空策略优先、返回句柄释放）；支持时序图消息（必须落轴、高度锁定、非跟踪草稿不入 undo 栈）、时序图分隔线（`freeEnds` 忽略控件命中）及 UML/BPMN 关系预设（`presetOnly` 仅套样式走常规落定）。
 
 ### 6.2 连接点 Quick-Add 与多态目标
 
-从悬停连接点按下并拖动 = 拉线；轻点（位移 `< 4px`）= 触发 `quickAddPlan`（hover 预览与点击同源决策）：若目标方向已被占则直接连线，否则新建目标控件并交替错开成列；落定触发 `onSettled → reattachAll()` 并在微任务收尾 `stopCapturing()`，确保一次 quick-add（建控件 + 建线 + 重路由）严格为一个撤销单元。
+从悬停连接点按下并拖动 = 拉线；轻点（位移 `< 4px`）= 触发 `quickAddPlan`（hover 预览与点击同源决策）：若目标方向已被占则直接连线，否则新建目标控件并交替错开成列；落定触发 `LineAnchorFollowService.reattachAll()` 全量重排并在微任务收尾 `stopCapturing()`，确保一次 quick-add（建控件 + 建线 + 重路由）严格为一个撤销单元。
 
 目标控件的类型、尺寸与连线样式由纯函数 `resolveQuickAddSpec`（`quickAddProviders.ts`）按源控件数据单源决定，`targetSize` 同时驱动幽灵矩形与落库尺寸（预览即结果）：
 
@@ -114,7 +114,7 @@ const LineArrowSchema = z.enum([
 | 网络 `SYMBOL`                                 | 同尺寸同种类符号（继承 `color`，标签留空）                                                                                                                                                                                   | 开放箭头                       |
 | `STICKY`                                      | 同尺寸同底色便签（文本留空）                                                                                                                                                                                                 | 开放箭头                       |
 
-- **结束事件不出出边 Quick-Add 点**（`SymbolVm.canQuickAdd()` 读 `BPMN_NO_OUTGOING_QUICK_ADD`）：`bpmn-end-event` 没有后续活动，仍可手动拉关联/消息虚线。
+- **结束事件不出出边 Quick-Add 点**（`SymbolVm.canQuickAdd()` 经 `isBpmnEndEvent(symbol)` 判定）：`bpmn-end-event` 没有后续活动，仍可手动拉关联/消息虚线。
 - **键盘四向连续建图**：单选具备 Quick-Add 资格的未锁定控件时，`Mod+Alt+方向键` 从对应边触发同一条管线（建线 + 建/连件 + 选中 + 视口边缘跟随），与点击连接点共用 `targetSize` 与落定收口；`Enter` 进文字编辑、`Esc` 退回选中态即可纯键盘连续出图。
 - **同池/跨池智能流型**：BPMN 场景（BPMN 流工具 / 显式 BPMN 图元 / 两个不同的多泳道池）在拉线落定与端点重锚定时自动选用顺序流或消息流，普通容器之间的连线不受影响（判据与 `bpmnValidate` 规则 1/2 同源，见 [bpmn.md](../04-widgets-and-diagrams/bpmn.md) §2.4）。
 
@@ -129,4 +129,4 @@ const LineArrowSchema = z.enum([
 
 ## 7. 模块职责与挂账
 
-`packages/core/src/widgets/line/` 按子域拆分为 `route/`（走廊路由、`linePinnedRoute` 保形、`lineJoinFlip` 翻面、`lineFollowPolicy` 跟随策略、箭头几何、描边）、`anchor/`（`lineAnchorFollow` 跟随编排、`lineRouteSolver` 单线重算、轴锚定、轴消息、缩放重写）、`draw/`（拉线会话、消息草稿、quick-add）、`handles/`（端点/拐点/胶囊数学）、`hover/`（浮层与 hover 判定）与 `text/`（中部与两端标签编辑、滑移）。挂账项：多拐点中间折叠展示。
+`packages/core/src/widgets/line/` 按子域拆分为 `route/`（走廊路由、`linePinnedRoute` 保形、`lineJoinFlip` 翻面、`lineFollowPolicy` 跟随策略、箭头几何、描边）、`anchor/`（`lineAnchorFollowService` 跟随编排、`lineRouteSolver` 单线重算、轴锚定、轴消息、缩放重写）、`draw/`（拉线会话、消息草稿、quick-add）、`handles/`（端点/拐点/胶囊数学）、`hover/`（浮层与 hover 判定）与 `text/`（中部与两端标签编辑、滑移）。挂账项：多拐点中间折叠展示。

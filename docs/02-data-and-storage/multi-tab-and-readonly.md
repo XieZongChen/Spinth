@@ -28,7 +28,7 @@
 
 ## 3. 只读语义与可交互面矩阵
 
-只读态在**呈现层（react/app）、语义交互层（core）、磁盘层（DbProvider）、维护链（GC）**四处同时生效，遵循两条核心设计原则：
+只读态在**呈现层（react/app）、语义交互层（core）、磁盘层（DbProviderService）、维护链（GC）**四处同时生效，遵循两条核心设计原则：
 
 - **分层守门**：`core` 消灭只读下不该存在的状态（选区、写工具、在途手势、元素右键菜单）；`react/app` 消灭看起来可点但静默无响应的 UI 入口；命令层守卫作为最终安全网。
 - **持久铬件禁用，浮动件隐藏**：常驻工具栏与菜单项置灰禁用（避免布局跳动）；附着于选区/焦点的浮层（`ActionBar`、`TreeAddButtons`）随对象不存在直接隐藏。
@@ -57,7 +57,7 @@
 
 ### 3.2 磁盘与维护链只读守卫
 
-- **磁盘层（`DbProvider`）**：`writeEnabled === false` 时丢弃新产生的文档 update、跳过 compaction 与旧库迁移写（旧库数据仅加载到内存）；此前已入队缓冲的增量仍正常 flush 落盘，不滞留未落盘状态。
+- **磁盘层（`DbProviderService`）**：只读态（`writeEnabled === false`）丢弃新产生的文档 update、跳过 compaction 与旧库迁移写（旧库数据仅加载到内存）；写缓冲中已有的增量经 `flushPendingWrites()` 立即冲刷落盘，`pagehide` / `visibilitychange` / `dispose` 同源冲刷，不滞留未落盘状态。
 - **维护链**：`assetMaintenance` 仅在可写标签启用（app 壳与 `composeBoard` 双重校验），只读标签不跑存量迁移与孤儿 GC。
 
 ### 3.3 运行时降级收口序列（`updateEditable(false)`）

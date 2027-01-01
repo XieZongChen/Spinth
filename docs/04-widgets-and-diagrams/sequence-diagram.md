@@ -59,11 +59,11 @@ UML 时序图采用**图元套件架构**（不建封闭式语义布局控件）
 
 - 按快捷键 `Q` 或从图表库「UML 时序图」组进入（`CursorMode: 'sequence'`），`SequenceService` 为唯一指针注册者，图表库按钮上方展开二级菜单并按三组组织：**图元**（生命线 / 激活条 / 分隔线）、**消息**（同步 / 异步 / 返回）、**片段**（`alt / opt / loop / par`）。
 - 激活条创建须按下在生命线轴段内（距轴底不足 `16px` 不建），拖拽定高、单击默认向下 `80px`（不量化网格）。
-- 切离 `'sequence'` 模式或切换非片段种类时，按自身预设引用安全清空 `FrameService.createPreset`，不污染容器、UML 或 BPMN 工具。
+- 切离 `'sequence'` 模式或切换非片段种类时，释放自身持有的 `FrameService.claimCreatePreset` 租约（`IDisposable`），不污染容器、UML 或 BPMN 工具。
 
 ### 3.9 并行生命线快捷创建
 
-单选未锁生命线时，画布内浮层在头框右侧 `12` 屏幕 px 处显示圆形 `+`（半径 `10` 屏幕 px；`optionLayer` 上 `eventMode:'none'` 图形，指针经 selector 手势 hook 转发，与容器泳道浮层同范式）；ActionBar 同步提供「添加并行生命线」动作项。
+单选未锁生命线时，画布内浮层在头框右侧 `12` 屏幕 px 处显示圆形 `+`（半径 `10` 屏幕 px；`optionLayer` 上 `eventMode:'none'` 图形）；指针按下经 `GestureArbiterService` 按优先级降序分发（同优先级按注册先后、首个返回 `true` 者消费手势），`SequenceService` 在构造期以 `GESTURE_PRIORITY.LIFELINE_OVERLAY` 自注册（高于容器泳道浮层的 `LANE_OVERLAY` 与连线端点手柄的 `LINE_HANDLE`），与容器泳道浮层同范式；ActionBar 同步提供「添加并行生命线」动作项。
 
 创建规则：新生命线 `y / width / height / head` 与源完全一致（等高同头），`x` 默认 `源 x + max(宽 + 60, 180)`，与右侧纵向重叠的生命线逐个让到「其右缘 + 180」保证零重叠；`label: 'Participant'`。单事务 + `stopCapturing`，创建后选中并自动进入头部 `plain` 标签编辑（直接打字、Enter 提交）。
 

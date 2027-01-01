@@ -4,9 +4,9 @@
 
 树形图族涵盖 `WIDGET_REGISTRY` 中 `family: 'tree'` 的全部控件（当前为 `MIND_MAP` 与 `ORG_CHART`）。整棵树作为一个顶层 widget 存在，节点不是独立 widget，不进 `yWidgets` 数组、不占 `zOrder`，整体豁免空间索引与视口 culling。
 
-- **三张单源注册表**：`WIDGET_REGISTRY`（`family: 'tree'` + schema + capabilities）、`WIDGET_RUNTIME`（Model/Vm 工厂）、`TREE_KINDS`（`widgets/tree/registry.ts` 种类策略表，与 `family: 'tree'` 双向编译锁，缺一处即编译失败）。
-- **引擎唯一判据**：`isTreeWidgetType()` 统一分流 `vmEngine` 查询豁免、culling 豁免与 `selector` 节点拖拽接管。
-- **策略接口（`ITreeKind`）**：骨架（`TreeMapModel` / `TreeMapVm` / `TreeService` / `TreeOps`）**零种类分支**，全部差异经策略注入：
+- **三张单源注册表**：`WIDGET_REGISTRY`（`family: 'tree'` + schema + capabilities + traits）、`WIDGET_RUNTIME`（Model/Vm 工厂与单选 ActionBar 构建器）、`TREE_KINDS`（`widgets/tree/treeRegistry.ts` 种类策略表，与 `family: 'tree'` 双向编译锁，缺一处即编译失败）。
+- **引擎唯一判据**：`isTreeWidgetType()` 统一分流 `vmEngine` 查询豁免与 culling 豁免；`SelectorService` 的子元素级交互委托按 `WidgetFamily` 分派，树族在组合根装配期经 `selector.registerFamilyDelegate('tree', treeService)` 注册，接管节点按下命中、拖拽重排、框选聚焦与焦点选区框。
+- **策略接口（`ITreeKind`）**：骨架（`TreeMapModel` / `TreeMapVm` / `TreeService` / `TreeMutationService`）**零种类分支**，全部差异经策略注入：
   - `layout(orientation)`：纯函数布局算法；
   - `connector(orientation)`：输出纯绘图指令数组（`IConnectorCmd`: `moveTo / lineTo / arc / cubicTo`），VM 仅负责执行，使贝塞尔曲线与预览路径均可脱离 PIXI 单测；
   - `nav(orientation)`：方向键导航与删后焦点落点；
@@ -48,7 +48,7 @@ MIND_MAP / ORG_CHART（顶层 Y.Map）
 
 ### 3.2 组织架构图（`ORG_CHART`）
 
-- **层对齐布局（`org.ts`，`top-down`）**：自底向上累计子树宽度，按层统一确定 `y` 坐标（层顶 = 上层最大底边 + `56`），自顶向下分配 `x` 槽位（父居子跨度中心，兄弟间隙 `24`，单子同中线垂直连线）。
+- **层对齐布局（`orgLayout.ts`，`top-down`）**：自底向上累计子树宽度，按层统一确定 `y` 坐标（层顶 = 上层最大底边 + `56`），自顶向下分配 `x` 槽位（父居子跨度中心，兄弟间隙 `24`，单子同中线垂直连线）。
 - **卡片样式与正交总线**：节点采用白卡 `#ffffff` + 描边 `#cbd5e1` 卡片样式；连线采用正交总线（父底中心 → 中间横线 `midY` → 子顶中心，`R8` 圆角折线），线宽 `2`、默认色 `#64748b`。
 
 ## 4. 交互设计：焦点、折叠、拖拽与导航

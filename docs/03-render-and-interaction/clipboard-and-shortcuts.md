@@ -16,10 +16,10 @@
   > 同文档内部缓冲 buffer
   > text/plain 的 spinth JSON 快照
   > text/html 的 data-spinth 标签
-  > 普通纯文本（经 onPastePlainText 回调新建 TEXT 控件）
+  > 普通纯文本（经 pastePlainText$ 流新建 TEXT 控件）
 ```
 
-- **纯文本粘贴**：转义 `<>&`、换行转 `<br>` 包裹 `<p>`，在视口中心创建宽 240 × `measureDoc` 实测高度的 `TEXT` 控件（单事务并选中）；通过回调解耦，确保 `platform` 不反向依赖 `widgets`。
+- **纯文本粘贴**：转义 `<>&`、换行转 `<br>` 包裹 `<p>`，在视口中心创建宽 240 × `measureDoc` 实测高度的 `TEXT` 控件（单事务并选中）；经 `pastePlainText$` 流解耦，组合根订阅后转交 `TextService.pasteText`，确保 `platform` 不反向依赖 `widgets`。
 - **视口中心落点**：批量粘贴保持相对布局并居中于当前 `vpBounds` 中心，重新生成全部 id，新件 `zOrder` 依次置顶。
 - **双通道与守卫**：快捷键走原生 `document` `copy/cut/paste` 事件（可读取粘贴文件），右键菜单走 Async Clipboard API（`navigator.clipboard`）；只读、断网阻断、右键菜单打开或富文本待装载窗口（`richAttachPending`）内全部静默拒绝。
 
@@ -35,9 +35,9 @@
 ### 1.3 复写与智能等距连拍
 
 - `Cmd+D` / 右键「创建副本」经 `DuplicateService` 调克隆内核：默认位移 `{ dx: 24, dy: 24 }`（世界坐标），新副本自动选中。
-- **智能等距状态机**（`duplicateStep.ts` 纯函数）：首次复写使用默认偏移；若紧接着拖动这批副本（拖拽落库经 `onDragCommitted`），下一次偏移 = 本次偏移 + 拖拽位移，使「原件 → 首副本 → 下一副本」保持等距。选区切走、撤销/重做、删除、样式/对齐/层级/编组等非连拍编辑、缩放手势与编辑会话开始时重置回 `(24, 24)`。
+- **智能等距状态机**（`duplicateStep.ts` 纯函数）：首次复写使用默认偏移；若紧接着拖动这批副本，下一次偏移 = 本次偏移 + 拖拽位移，使「原件 → 首副本 → 下一副本」保持等距。`DuplicateService` 自订阅 `selector.dragCommitted$` 记录拖拽落库位移，并自订阅 `rectEditor.resizeCommitted$` / `rotateCommitted$` 与 `editingService.session$` 重置；选区切走、撤销/重做、删除、样式/对齐/层级/编组等非连拍编辑同样重置回 `(24, 24)`。
 - **撤销边界**：克隆前 `stopCapturing()`、写入与落点归属后再次 `stopCapturing()`，一次用户动作 = 一步完整撤销。
-- **Alt+拖拽复用**：`selector` 只做零写库虚影预览，松手调 `ClipboardService.cloneByOffset` 走同一内核；原件不动、副本选中、取消零残留。落库的非零位移同时记入智能等距状态，紧接 `Cmd+D` 可沿该向量继续等距连拍（详见 [selection-and-transform.md](selection-and-transform.md) §3.3）。
+- **Alt+拖拽复用**：`selector` 只做零写库虚影预览，松手经 `selector.cloneDragCommitted$` 同步流发出 `{ ids, dx, dy }`，组合根订阅后调 `ClipboardService.cloneByOffset` 走同一内核并调用 `DuplicateService.recordExternalClone`；原件不动、副本选中、取消零残留。落库的非零位移同时记入智能等距状态，紧接 `Cmd+D` 可沿该向量继续等距连拍（详见 [selection-and-transform.md](selection-and-transform.md) §3.3）。
 
 ## 2. 声明式快捷键体系
 

@@ -79,7 +79,7 @@ interface IDataEngineService {
 - **Origin 与撤销切分**：`Y.UndoManager` 仅跟踪 `origin === null` 的用户写入；修复/迁移/恢复/replay 使用非 null origin。在语义操作边界（拖拽结束、连续建节点、单次粘贴）调用 `stopCapturing()` 切分撤销步。
 - **局部校验与几何保护**：`BaseModel.update(patch)` 仅校验变更字段子集（`schema.pick` 按键集缓存，见 [performance.md](../03-render-and-interaction/performance.md)）；对坐标（`WIDGET_POS_MAX`）、尺寸（`WIDGET_SIZE_MIN/MAX`）、文本长度（`TEXT_MAX_CHARS`）与点数（`POINTS_MAX`）执行越界 clamp/截断。
 
-## 4. IndexedDB 持久化（DbProvider）
+## 4. IndexedDB 持久化（DbProviderService）
 
 每个文档独占一个数据库 `spinth-doc:<docId>`，内设两个对象仓库：
 
@@ -93,7 +93,7 @@ interface IDataEngineService {
 - **写聚合与退避**：100ms 写聚合窗口单事务批量落盘；失败批退回队首并按指数退避重试（上限 5s）；`persistState$` 准确反映 `saving` / `failed` / `saved`。
 - **Worker Compaction**：优先在独立 Web Worker 内计算全量快照（不可用时退回同步路径）；合并阶段在同一 IDB 事务内先 `getAll` 重读，合并其他路径已落盘增量。
 - **生命周期冲刷**：`pagehide`、`visibilitychange(hidden)` 与 `dispose()` 触发 best-effort flush。
-- **只读保护**：`writeEnabled === false` 时丢弃新文档 update、跳过 compaction 与旧库迁移写，但允许冲刷此前已进入写缓冲的增量，避免状态滞留（详见 [multi-tab-and-readonly.md](multi-tab-and-readonly.md)）。
+- **只读保护**：`writeEnabled === false` 时丢弃新产生的文档 update、跳过 compaction 与旧库迁移写，但允许冲刷写缓冲中已有的增量，避免状态滞留（详见 [multi-tab-and-readonly.md](multi-tab-and-readonly.md)）。
 - **无文档级 LRU 淘汰**：单机模式下本地数据库是唯一数据副本，严禁自动删除用户历史文档库。
 - **本地画布管理**：origin 级工具 `listPersistedDocIds()` / `deletePersistedDoc(docId)`（不进 BoardPublicApi）。删除当前文档前须卸载 Board 释放本标签 IDB 连接；其他标签占用时 `onblocked` 明确失败。`localStorage` 的 `spinth.boards.v1` 保存 `{ docId, title, createdAt, updatedAt }`，标题继续镜像旧键 `spinth:title:<docId>`；打开抽屉时与 IndexedDB 枚举对账：补录旧库、清理非当前死记录，`indexedDB.databases()` 不可用时安全回退本地列表。
 

@@ -4,9 +4,9 @@
 
 `packages/app/src/{store,a11y,components}` 是画布 SDK 与 DOM UI 之间的胶水层，遵循两条核心边界：
 
-- **只读镜像（`spinthStore.ts` + `bridge.ts`）**：zustand 单 store 无 reducer/action，仅接收 `@spinth/core` `BoardPublicApi` 推送的 rxjs 输出流与拉取式聚合结果（`syncActionBar`、`syncMindButtons`）；高频视口流不经 React 渲染，由点阵与工具幽灵通过命令式订阅直接写入 DOM `ref`。
+- **只读镜像（`spinthStore.ts` + `bridge.ts`）**：zustand 单 store 无 reducer/action，仅接收 `@spinth/core` `BoardPublicApi` 推送的 rxjs 输出流与拉取式聚合结果（`syncSchema`、`syncTreeButtons`）；高频视口流不经 React 渲染，由点阵与工具幽灵通过命令式订阅直接写入 DOM `ref`。
 - **命令分离（`commands.ts`）**：纯转发 `createBoard()` 公开方法，不产生本地业务状态。
-- **手势期隐藏浮层**：公开 `dragMove$` 汇聚选择器拖拽、`RectEditor.resizeMove$` 缩放预览与旋转预览（缩放/旋转不回灌 `selector.dragMove$`），收到后桥接层将 `actionBar` 与 `treeAddButtons` 置 `null`，避免手势期遮挡；松手落库后随 `widgetsChanged$` 自动重算恢复。
+- **手势期隐藏浮层**：公开 `dragMove$` 经 `LineAnchorFollowService` 的 `wireGestureMoveStreams` 汇聚选择器拖拽、`RectEditorService.resizeMove$` 缩放预览与 `rotatePreview$` 旋转预览（缩放/旋转不回灌 `selector.dragMove$`），收到后桥接层将 `actionBar` 与 `treeAddButtons` 置 `null`，避免手势期遮挡；松手落库后随 `widgetsChanged$` 自动重算恢复。
 
 ## 2. 画布–DOM 坐标同步与浮层定位
 

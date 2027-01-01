@@ -59,8 +59,8 @@ UML 类图与 ER 图建立在两项跨图种连线底座与一个分栏控件之
 ## 4. 工具坞入口与交互编排
 
 - 按快捷键 `U` 或从图表库「UML 类图与 ER」组进入（`CursorMode: 'uml'`），`UmlService` 为唯一指针注册者，图表库按钮上方展开二级菜单并分三组：
-  1. **图元**：类（`class`）、接口（`interface`）、ER 实体（`entity`）、包（`package`，经 `FrameService.createPreset` 注入无填充容器预设）；
+  1. **图元**：类（`class`）、接口（`interface`）、ER 实体（`entity`）、包（`package`，经 `FrameService.claimCreatePreset` 租约注入无填充容器预设）；
   2. **UML 关系**：继承、实现、关联、聚合、组合、依赖（`presetOnly` 转发 `LineService`，默认 `ELBOWED`）；
   3. **ER 关系**：`1:1`、`1:N`、`0..1:N`、`N:M`。
-- 离开 `'uml'` 模式或切走 `package` 时按自身预设引用归属清理 `FrameService.createPreset`。
+- 离开 `'uml'` 模式或切走 `package` 时释放自身持有的 `FrameService.claimCreatePreset` 租约（`IDisposable`），不误清外部预设。
 - 真实样本 `uml-class-sample`（3 类 + 1 接口 + 1 包）与 `er-sample`（3 实体表 + 1:N / N:M）纳入双平台视觉基线。

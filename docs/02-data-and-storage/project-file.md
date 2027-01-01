@@ -68,7 +68,7 @@ spinth-<safeDocId>-<YYYYMMDD-HHmmss>.spinth.zip
 
 1. 同步调用 `Y.encodeStateAsUpdate(yDoc)` 冻结一致性快照（其后继续编辑不影响导出）。
 2. 扫描 `yWidgets` 收集全部被引用的 `spinth-asset:<sha256>`（去重排序），同时统计 `http(s):` / `data:` 数量生成 warning；空画布允许导出并附 `EMPTY_PROJECT` warning。
-3. 逐一从 `AssetStore` 读取原始字节，重算 SHA-256 并校验 MIME 与单资产/总量限额（防止产出导入侧拒收的损坏包）。
+3. 逐一从 `AssetStoreService` 读取原始字节，重算 SHA-256 并校验 MIME 与单资产/总量限额（防止产出导入侧拒收的损坏包）。
 4. 构建 `manifest.json`，动态加载 `fflate` 打包并校验最终 ZIP 大小，返回 `{ blob, fileName, manifest, stats, warnings }` 由应用壳触发 `<a download>` 下载。
 
 ### 3.2 导入流程（全校验先于落盘）

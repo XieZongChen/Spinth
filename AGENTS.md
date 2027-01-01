@@ -48,10 +48,10 @@ Node >= 24，pnpm 11.28.5。
 1. **文档即规格**：实现前先读对应 `docs/` 域文档；实现与文档不一致时先改文档或说明理由。
 2. **接口先行**：先在 `packages/core/src/types/` 写 TS interface + zod schema。
 3. **数据流铁律**：禁止绕过 Yjs 直接改 VM/PIXI；拖拽/缩放只允许视觉预览，松手必须经 Model 写回。
-4. **显式依赖**：构造函数注入，通过 ServiceRegistry 获取依赖；禁止装饰器 DI 和全局单例。
+4. **显式依赖**：构造函数注入，在组合根按顺序手工装配，生命周期由 LifetimeScope 按创建逆序释放；控件 Model/Vm 经类型化工厂（createModelFactory / createVmFactory）创建；服务间通知走 rx 流、询问走构造注入的窄接口；禁止装饰器 DI、服务定位器（运行时按 token 取依赖）、构造后补线与全局单例。
 5. **单文件单职责**：非测试代码目标 < 600 行，超过就拆 Service/Vm/工具；测试文件按文件/功能域拆分，不套用 600 行上限。
 6. **测试护栏**：纯逻辑有 vitest；编排有桩测试；整机链路有 Playwright。代码提交前 `pnpm verify`，改交互补跑 `pnpm test:e2e`。
-7. **新增控件 = 三件套**：`xxxModel.ts` + `xxxVm.ts` + `xxxService.ts` + 注册；不改 dataEngine/vmEngine。
+7. **新增控件 = 三件套**：widgets/<name>/ 下 xxxModel.ts + xxxVm.ts + xxxService.ts (+ xxxActionBar.ts) + WIDGET_REGISTRY / WIDGET_RUNTIME 注册；无持久化模型的纯工具/复合工具放 tools/<name>/；跨控件横向能力抽入 traits/*Trait.ts；不改 dataEngine/vmEngine。
 8. **单机优先**：启动主路径不启用服务端、账号或远端同步；协同相关代码不得进入默认启动路径。本地文档必须能离线编辑、刷新恢复。
 
 ## 渲染同步铁律
@@ -65,7 +65,7 @@ Node >= 24，pnpm 11.28.5。
 ## 代码风格
 
 - TS strict（含 `noUncheckedIndexedAccess`）。
-- 文件：`xxxService.ts / xxxVm.ts / xxxModel.ts`；接口 `I` 前缀；rx 流 `$` 后缀；常量 UPPER_SNAKE。
+- 文件：横向能力统一 traits/*Trait.ts（仅限 traits/）；纵向与平台常驻协调类统一 xxxService.ts（禁用 Controller / Manager / Coordinator），视图 xxxVm.ts，模型 xxxModel.ts，无状态操作纯函数 xxxOps.ts；接口 I 前缀；rx 流 $ 后缀；常量 UPPER_SNAKE。
 - 注释只陈述**当前事实**与“为什么”（不变量、边界条件、时序契约、算法出处），不复述“是什么”；禁止写迁移/重构叙事（“自 xx 迁出/迁入”“随迁”“迁移前”“此前……”“末尾追加”）、过程编号（`Step N` / `Batch N` / 批次轮次）与日期，历史由 git 提交信息承载并由 `pnpm hygiene` 拦截。
 - 提交信息：`feat|fix|docs|refactor|test|chore: 中文描述`（带 `-s` DCO 签名）。
 

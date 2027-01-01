@@ -13,23 +13,27 @@
 
 - `@spinth/app` 内所有图标统一经 `components/Icon.tsx` 的语义名注册表消费，仅 `components/icons/lucideIcons.tsx` 豁免直接导入 `lucide-react`。
 - `@spinth/app` 内部分层由 ESLint 守卫：仅 `store/`、`a11y/`、`components/` 可消费 `@spinth/core` 公开 API；应用壳业务域（`boards/`、`project/`、`storage/`、`notices/`、`App.tsx`、`main.tsx`、`tabSession.ts`）禁止直引 `@spinth/core` 主入口与 `/dev`，仅放行非 UI 子路径 `@spinth/core/host`。
-- `@spinth/core` 内部分层同样由 `eslint.config.js` 的 `no-restricted-imports` 强制单向：`types / common` ← `base`（含 `DataProcessor`、`yRect` 数据写入原语）← `platform` ← `widgets` ← `board`（组合根与门面）。下层禁止反向导入上层（含 `import type`）。
+- `@spinth/core` 内部分层由 `eslint.config.js` 的 `no-restricted-imports` 强制七层严格单向：`types / common` ← `base`（含 `LifetimeScope`、`DataProcessor`、`yRect` 数据写入原语）← `traits` ← `platform` ← `widgets` ← `tools` ← `board`（组合根与门面，及懒加载 `mermaid`）。下层禁止反向导入上层（含 `import type`）。
+- 横向层（`traits/`、`platform/`、`board/`）禁止具体控件类型字面量分支，组合根（`board/assembly/`）禁止构造后补线赋值，两处均由 `eslint.config.js` 的 `no-restricted-syntax`（`error`）守卫（测试、模板、开发入口与按类型纵向分派的 `widgetRuntime.ts` 等豁免项见该规则块）；控件差异统一经 `WIDGET_REGISTRY` 静态特征、`traits/*Trait.ts` 守卫或 `WIDGET_RUNTIME` 纵向分派表达。
 - 新增依赖前必须明确归属层级；越层导入视为架构错误。
 
 ## 2. 目录结构与文件规模
 
 ```text
 packages/core/src/
+├── index.ts / host.ts / dev.ts / createBoard.ts / version.ts   包入口与唯一构造入口
 ├── types/        契约层：I*Service / I*Vm / I*Model + zod schema（接口先行）
-├── base/         Disposable、BaseVm、BaseWidgetVm、BaseModel、DataProcessor、yRect
-├── board/        boardSdk.ts · api/（门面、宿主契约、公共投影）· assembly/（组合根、tokens、widgetRuntime 与销毁）· commands/ · dev/ · templates/
-├── mermaid/      离线 Mermaid 解析、布局（@dagrejs/dagre）、样式优化与导出（按需懒加载）
-├── platform/     横向平台服务（dataEngine / vmEngine / viewport / selector / hover / refLine /
-│                 rectEditor / textEngine / clipboard / keyboard / history / layer / minimap /
-│                 registry / spatial / storage / projectFile / tabSession / contextMenu / network / awareness）
-├── widgets/      控件三件套与公共套件（kit / shape / sticky / text / line / pen / image / symbol /
-│                 frame / sequence / compartment / uml / bpmn / tree / eraser）
-└── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle / id / deepDiff）
+├── common/       白板域共享纯工具（render / geometry / interaction / grid / color / theme / darkSurface / selectionStyle / id / deepDiff）
+├── base/         Disposable、LifetimeScope、BaseVm、BaseWidgetVm、BaseModel、DataProcessor、yRect、projection、schemaPickCache
+├── traits/       横向能力层（17 个 *Trait.ts：Vm 契约与集中守卫、数据/静态特征查询、横向复用骨架）
+├── platform/     横向平台服务（asset / clipboard / collab / contextMenu / dataEngine / history / hover /
+│                 interaction / keyboard / layer / minimap / projectFile / rectEditor / refLine / selector /
+│                 spatial / storage / tabSession / textEngine / viewport / vmEngine）
+├── widgets/      11 个持久化控件切片（shape / sticky / text / line / pen / image / symbol / frame /
+│                 sequence / compartment / tree），每片含 *Model.ts / *Vm.ts / *Service.ts 三件套
+├── tools/        无持久化模型的纯工具与复合图编排（eraser / uml / bpmn）
+├── board/        boardSdk.ts · api/（门面、宿主契约、公共投影）· assembly/（组合根、装配阶段、widgetRuntime 与销毁）· commands/ · dev/ · templates/
+└── mermaid/      离线 Mermaid 解析、布局（@dagrejs/dagre）、样式优化与导出（按需懒加载）
 
 packages/app/src/
 ├── App.tsx / main.tsx / index.css / theme.ts / tabSession.ts / siteBase.ts / treeAddLayout.ts
@@ -51,11 +55,17 @@ packages/app/src/
 
 ## 3. 命名与编码规范
 
-- 控件三件套命名：`xxxModel.ts`（Yjs 数据）、`xxxVm.ts`（PIXI 视图）、`xxxService.ts`（交互编排）。
+- 文件角色后缀（由 `scripts/check-core-structure.mjs` 静态守卫）：
+  - 横向能力统一 `traits/*Trait.ts`（仅 `traits/` 允许，文件名小驼峰且以 `Trait.ts` 结尾）；
+  - 持久化控件三件套：`xxxModel.ts`（Yjs 数据）、`xxxVm.ts`（PIXI 视图）、`xxxService.ts`（交互编排），每个 `widgets/<slice>/` 根目录齐备；
+  - 纵向与平台常驻协调类统一 `xxxService.ts`；文件名禁用 `Controller / Manager / Coordinator / Router / Arbiter` 后缀，导出 class 禁用 `Controller / Manager / Coordinator` 结尾；
+  - 其余角色后缀：`*ActionBar.ts`（属性栏选项构建）、`*Session.ts`（交互会话状态）、`*Editor.ts / *Kernel.ts`（编辑协作者与编辑内核）、`*Overlay.ts / *Handles.ts`（画布浮层与手柄）、`*Ops.ts`（无状态纯函数与常量，禁止 `class` 声明）。
+- 目录与文件名白名单：顶层子目录仅允许 `types / common / base / traits / platform / widgets / tools / board / mermaid / __tests__`；`widgets/` 根目录不放散落 `.ts`；禁止裸 `mind.ts` / `org.ts` 文件名。
 - 类型与标识：接口 `I` 前缀；rxjs 流 `$` 后缀；常量 `UPPER_SNAKE_CASE`。
 - 魔法数字必须提炼为具名常量，并用注释说明物理/交互约束来源。
 - TypeScript 严格模式开启 `noUncheckedIndexedAccess`、`verbatimModuleSyntax`、`isolatedModules`；纯类型导入必须使用 `import type`。
 - 注释只陈述**当前事实**与「为什么」（不变量、边界条件、时序契约、算法出处），不复述代码字面含义；禁止写迁移/重构叙事（「自 xx 迁出/迁入」「随迁」「迁移前」「此前……」「末尾追加」）、过程编号（`Step N`、`Batch N`、批次/轮次）或日期，历史由 git 提交承载并由 `pnpm hygiene` 自动拦截。
+- 结构门禁 `scripts/check-core-structure.mjs` 在 `verify` 阶段 1 执行，先跑内置正负夹具自检；规则覆盖顶层目录白名单、Traits 命名、角色后缀与导出 class 命名、`*Ops.ts` 无 class、widgets 切片三件套与根目录洁净、裸图种文件名。
 
 ## 4. 技术栈选型
 
@@ -64,7 +74,7 @@ packages/app/src/
 | 渲染         | `pixi.js` ^8 / `pixi-viewport` ^6                                                            | 无限画布、按需渲染、Graphics 原生 AA           |
 | UI 与状态    | `react` ^19 / `zustand` ^5 / Tailwind CSS 4 / `@floating-ui/react` ^0.27 / `lucide-react` ^1 | 只读状态镜像 + 语义令牌换肤 + 浮层定位与图标库 |
 | 富文本       | `@tiptap/core` + `starter-kit` + `text-style` + `color` ^3                                   | 按需动态加载 chunk，不进首屏预加载             |
-| 数据与持久化 | `yjs` ^13.6 + `fractional-indexing` ^3 + 自研 IndexedDB `DbProvider`                         | 双 store（增量 + 审计），不使用 `y-indexeddb`  |
+| 数据与持久化 | `yjs` ^13.6 + `fractional-indexing` ^3 + 自研 IndexedDB `DbProviderService`                  | 双 store（增量 + 审计），不使用 `y-indexeddb`  |
 | 归档与互操作 | `fflate`（按需动态 import） / `@dagrejs/dagre` ^3（按需动态 import）                         | `.spinth.zip` 项目归档与 Mermaid 分层自动布局  |
 | 校验         | `zod` ^4                                                                                     | schema 与 TS 类型同源 + 局部校验缓存           |
 | 快捷键       | `hotkeys-js` ^3                                                                              | 声明式注册表 + 统一输入闸门                    |
@@ -81,19 +91,30 @@ UI 状态本质是 SDK rxjs 流的只读投影，更新入口为命令式 push�
 
 控件与项目文件 schema 只声明一次，通过 `z.infer` 推导 TS 类型；恢复、剪贴板、导入和远端数据统一经运行时校验，避免类型定义与校验逻辑漂移。
 
-### ADR-3：轻量 ServiceRegistry 显式注入
+### ADR-3：组合根显式构造注入、类型化工厂与 `LifetimeScope`
 
-不使用装饰器 DI 或 `reflect-metadata`；依赖经构造函数显式注入、在组合根装配，依赖图直观、可测且 tree-shaking 友好。
+不使用装饰器 DI、`reflect-metadata` 或运行时 token 服务定位器；依赖全部经构造函数显式注入，并在组合根按阶段手工装配：
 
-### ADR-4：服务架构三形态分流
+- **控件工厂**：`WIDGET_RUNTIME` 提供类型化 `createModel` / `createVm` 工厂；`createModelFactory()` 向 Model 注入 `DataProcessor`，`createVmFactory(ctx: IWidgetVmContext)` 以 `textRender / imageTextures / vpScale / sequence` 窄端口上下文构造 Vm。
+- **服务装配**：组合根按 core → project → interaction → tools 四阶段返回强类型非空服务包，经 `mergeBoardServices` 原子汇聚为 `sdk.services: IBoardServices`（仅协同懒加载的 `awareness` / `awarenessVm` 可为 null）。
+- **生命周期**：全部服务与横切订阅由 `LifetimeScope` 托管，销毁时按创建逆序（LIFO）释放；`boardTeardown.ts` 先退出编辑会话并取消富文本预取，再 `scope.dispose()`，最后清空服务包并复位生命周期标志。
 
-按「一个实现 vs 一族变体」选择抽象形态，避免过度继承：
+依赖图直观、可测且 tree-shaking 友好。
+
+### ADR-4：横纵正交分层与服务通信四形态
+
+横向复用与纵向控件正交分层，按能力归属选择表达形态，避免过度继承与类型分支：
 
 ```text
-多个同构实现 + 共享流程骨架 → 模板方法基类（DragCreateServiceBase）
-多个可替换算法 / 映射       → 函数 / 策略注册表（WIDGET_REGISTRY / TREE_KINDS / Icon / shortcuts）
-单一横向能力                → 组合式 Service + 纯函数工具模块（ops / math）
+横向复用骨架与契约守卫 → traits/*Trait.ts（DragCreateTrait / MultiKindToolTrait / RectWidgetTrait / I*Trait + is* 守卫）
+可替换策略与图种差异     → WIDGET_REGISTRY / WIDGET_RUNTIME / TREE_KINDS 注册表
+跨服务询问与通知         → (core, deps) 窄接口构造注入 + 只读 $ 流
+跨服务交互协调           → InteractionStateService（忙态）/ GestureArbiterService（手势优先级）/ EditRouterService（编辑入口）
 ```
+
+- 横向层（`traits/`、`platform/`、`board/`）不识别具体控件类型：静态特征查 `WIDGET_REGISTRY[type]`，实例能力查 `traits/*Trait.ts` 守卫，Model/Vm 工厂与单选 ActionBar 构建走 `WIDGET_RUNTIME`。
+- 跨服务询问经 `(core, deps)` 构造注入窄接口，通知经只读 `$` 流，服务不反查组合根容器。
+- 交互协调服务由组合根构造并注入：忙态经 `InteractionStateService.bind(sources)` 绑定只读源，手势优先级由各控件服务向 `GestureArbiterService.register(priority, handler)` 自注册，编辑入口由各控件服务向 `EditRouterService.register(type, triggers, handler)` 自注册。
 
 ### ADR-5：Workspace 源码直引
 

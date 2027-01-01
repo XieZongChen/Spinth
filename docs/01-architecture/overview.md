@@ -26,7 +26,7 @@ spinth 是一个**本地优先的白板、思维导图与常见图编辑器**。
 Y.Doc ──────────────→ IndexedDB（本地持久化）
    │ observeDeep / onModelCreated$ / onModelRemoved$
    ▼
-VmEngine ── ServiceRegistry 工厂 ──→ WidgetVm.setModel()
+VmEngine ── WIDGET_RUNTIME 类型化工厂 ──→ WidgetVm.setModel()
    │                                  │ yData.observeDeep → setState
    ▼                                  ▼
 PIXI 舞台                         diff → render() → markRender()
@@ -52,11 +52,12 @@ PIXI 舞台                         diff → render() → markRender()
 
 `BoardSDK` 内部按组合根与职责模块拆分为单职责文件（分布于 `packages/core/src/board/{api,assembly,commands,dev,templates}/` 及 `board/boardSdk.ts`）：
 
-- **宿主窄契约（`board/api/boardHost.ts`）**：定义 `IBoardServices` 及按用途 `Pick` 的窄子集（`IBoardCommandHost`、`IBoardStreamHost`、`IBoardQueryHost`、`IActionBarHost`、`IBoardTeardownHost`、`IBoardProjectHost`、`IBoardMermaidHost`、`IBoardDebugHost`），消除 `any` 传递并避免循环依赖。
-- **装配与销毁（`board/assembly/boardComposition.ts`、`boardAssembly*.ts`、`boardTeardown.ts`）**：通过 `ServiceRegistry` 显式构造注入，禁止全局单例与装饰器 DI。销毁顺序为语义契约：先退出编辑会话，再注销视图/服务，纹理缓存晚于 `vmEngine`，`assetStore` 最后关闭。
-- **输出流、查询与门面（`board/api/boardStreams.ts`、`boardQueries.ts`、`boardActionBar.ts`、`boardProject.ts`、`boardMermaid.ts`、`boardPublicApi.ts`）**：`BoardOutputs` 统一管理对外 rxjs 输出流及组装前兜底；`buildActionBarSchema` 产出纯数据 schema；查询方法全部纯函数化；`boardMermaid.ts` 按需动态加载 `mermaid/` 子域。
+- **宿主窄契约（`board/api/boardHost.ts`）**：`IBoardServices` 汇聚 48 个强类型服务字段，单机服务的 46 个字段恒非空，仅协同懒加载字段 `awareness` / `awarenessVm` 可为 null。宿主契约分两类：容器级宿主（`IBoardCommandHost`、`IBoardStreamHost`、`IBoardProjectHost`、`IBoardTeardownHost`）持有 `services` 容器，后两者按 `Pick` 收窄到所需服务；切片级宿主（`IBoardQueryHost`、`IActionBarHost`、`IBoardStyleHost`、`IBoardAlignHost`、`IBoardMermaidHost`）是由服务容器投影出的非空 `Pick`。导出命令另声明本地 `IBoardExportHost` 窄面，消除 `any` 传递并避免循环依赖。
+- **装配与销毁（`board/assembly/boardComposition.ts`、`boardAssemblyCore.ts`、`boardAssemblyInteraction.ts`、`boardAssemblyTools.ts`、`boardTeardown.ts`）**：四阶段（core → project → interaction → tools）各自返回强类型非空服务包 `ICoreServices` / `IProjectServices` / `IInteractionServices` / `IToolServices`，经 `mergeBoardServices` 原子汇聚到 `sdk.services`；`LifetimeScope` 托管全部服务与横切订阅，销毁按创建逆序（LIFO）释放。`boardTeardown.ts` 收敛为前置编辑会话收口（flush 尾字并取消富文本预取）与 `scope.dispose()`，随后清空服务包并复位生命周期标志。
+- **单源运行时注册表（`board/assembly/widgetRuntime.ts`）**：单源承载 `WIDGET_RUNTIME`；`createModelFactory()` 与 `createVmFactory(ctx: IWidgetVmContext)` 类型化创建 Model/Vm（上下文注入 `textRender / imageTextures / vpScale / sequence` 窄端口），单选 `buildActionBar(data, ctx)` 随纵向注册项分派；类型层 `types/` 不反向 import `widgets/`。
+- **横向与工具层职责**：`traits/` 收敛跨控件的 Vm 契约与集中守卫、静态特征查询及复用骨架（17 个 `*Trait.ts`）；`platform/` 承载与具体控件无关的引擎和常驻服务——`platform/asset` 负责资产库、图片纹理缓存/空闲保活与孤儿 GC，`platform/interaction` 负责编辑路由、手势优先级仲裁与交互忙态聚合，`platform/collab` 承载后置协同的网络守卫、awareness 与远端光标渲染；`tools/` 承载无持久化模型的纯工具与复合图编排（`eraser / uml / bpmn`）。
+- **输出流、查询与门面（`board/api/boardStreams.ts`、`boardQueries.ts`、`boardActionBar.ts`、`boardProject.ts`、`boardMermaid.ts`、`boardPublicApi.ts`）**：`BoardOutputs` 统一管理对外 rxjs 输出流及组装前兜底；`buildActionBarSchema` 产出纯数据 schema（单选经 `WIDGET_RUNTIME[type].buildActionBar` 分派，多选聚合对齐分布与公共样式）；查询方法全部纯函数化；`boardMermaid.ts` 按需动态加载 `mermaid/` 子域。
 - **命令拆分（`board/api/boardCommands.ts` 与 `board/commands/{alignCommands,exportCommand,styleCommands}.ts`）**：几何对齐/微移、PNG 导出、选中样式分发各自独立。
-- **单源运行时注册表（`board/assembly/widgetRuntime.ts`）**：合并 widget 的 token 与 Model/Vm 工厂，类型层 `types/` 不反向 import `widgets/`。
 
 ## 5. 运行时公共面与调试边界
 
@@ -70,7 +71,7 @@ PIXI 舞台                         diff → render() → markRender()
         │
         │  WeakMap<BoardPublicApi, BoardSDK>（仅 core 内部可查）
         ▼
-   BoardSDK（内部类，不从包入口导出）── 服务字段 / 组合根 / Yjs / PIXI
+   BoardSDK（内部类，不从包入口导出）── sdk.services 服务容器 / 组合根 / Yjs / PIXI
 ```
 
 - `@spinth/core` 包入口只导出 `createBoard(): BoardPublicApi`，不导出内部 `BoardSDK` 类。
@@ -87,13 +88,13 @@ PIXI 舞台                         diff → render() → markRender()
 
 ## 6. 核心概念索引
 
-| 概念                  | 职责与含义                                                 | 规格文档                                                                                                                   |
-| --------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Y.Doc / DataProcessor | 单一数据源、统一写入口、事务即撤销单位                     | [data-engine.md](../02-data-and-storage/data-engine.md)                                                                    |
-| 资产引用              | `spinth-asset:<sha256>` 内容寻址存储与纹理保活             | [assets.md](../02-data-and-storage/assets.md)                                                                              |
-| 项目文件与 Mermaid    | `.spinth.zip` 离线归档与五类 Mermaid 图种双向导入导出      | [project-file.md](../02-data-and-storage/project-file.md)、[mermaid-interop.md](../02-data-and-storage/mermaid-interop.md) |
-| 多标签与只读          | Web Locks 单写者、只读跟随与呈现/语义双门禁                | [multi-tab-and-readonly.md](../02-data-and-storage/multi-tab-and-readonly.md)                                              |
-| 按需渲染与视口        | `renderId` 脏计数、PIXI 8 分层、空间索引与 culling         | [render-engine.md](../03-render-and-interaction/render-engine.md)                                                          |
-| 交互几何与渲染同步    | 拖拽/缩放预览落库 per-type 契约与六条同步原则              | [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)                                      |
-| 三态文本与编辑会话    | PIXI 纹理 / DOM 双内核（TipTap + plain）与 descriptor 协议 | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)                                                    |
-| 控件三件套与注册表    | Model / Vm / Service、能力位与七类图专题设计               | [widget-system.md](../04-widgets-and-diagrams/widget-system.md)                                                            |
+| 概念                    | 职责与含义                                                     | 规格文档                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Y.Doc / DataProcessor   | 单一数据源、统一写入口、事务即撤销单位                         | [data-engine.md](../02-data-and-storage/data-engine.md)                                                                    |
+| 资产引用                | `spinth-asset:<sha256>` 内容寻址存储与纹理保活                 | [assets.md](../02-data-and-storage/assets.md)                                                                              |
+| 项目文件与 Mermaid      | `.spinth.zip` 离线归档与五类 Mermaid 图种双向导入导出          | [project-file.md](../02-data-and-storage/project-file.md)、[mermaid-interop.md](../02-data-and-storage/mermaid-interop.md) |
+| 多标签与只读            | Web Locks 单写者、只读跟随与呈现/语义双门禁                    | [multi-tab-and-readonly.md](../02-data-and-storage/multi-tab-and-readonly.md)                                              |
+| 按需渲染与视口          | `renderId` 脏计数、PIXI 8 分层、空间索引与 culling             | [render-engine.md](../03-render-and-interaction/render-engine.md)                                                          |
+| 交互几何与渲染同步      | 拖拽/缩放预览落库 per-type 契约与六条同步原则                  | [selection-and-transform.md](../03-render-and-interaction/selection-and-transform.md)                                      |
+| 三态文本与编辑会话      | PIXI 纹理 / DOM 双内核（TipTap + plain）与 descriptor 协议     | [text-and-editing.md](../03-render-and-interaction/text-and-editing.md)                                                    |
+| 控件三件套与 Trait 体系 | Model / Vm / Service、能力位与静态特征、Trait 与七类图专题设计 | [widget-system.md](../04-widgets-and-diagrams/widget-system.md)                                                            |

@@ -5,7 +5,7 @@
 ## 1. 首次接手阅读路径
 
 1. [AGENTS.md](../AGENTS.md) — 仓库最高优先级开发约定、八条铁律与常用命令。
-2. [01-architecture/overview.md](01-architecture/overview.md) — 产品定位、数据流铁律、三层分包与公共面边界。
+2. [01-architecture/overview.md](01-architecture/overview.md) — 产品定位、数据流铁律、两层分包与公共面边界。
 3. [01-architecture/roadmap.md](01-architecture/roadmap.md) — 当前能力基线、七类常见图底座与远期边界。
 4. [01-architecture/conventions.md](01-architecture/conventions.md) — 依赖方向、命名规范、技术栈、ADR 与门禁。
 
@@ -40,7 +40,7 @@
 
 | 文档                                                                   | 核心主题                                                   |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [overview.md](01-architecture/overview.md)                             | 产品定位、数据流铁律、三层分包、运行时公共面投影与调试边界 |
+| [overview.md](01-architecture/overview.md)                             | 产品定位、数据流铁律、两层分包、运行时公共面投影与调试边界 |
 | [conventions.md](01-architecture/conventions.md)                       | 仓库约定、目录边界、命名规范、技术栈、ADR 与门禁           |
 | [roadmap.md](01-architecture/roadmap.md)                               | 当前能力基线、七类图共享底座、挂账项与长期产品决策         |
 | [collaboration-boundary.md](01-architecture/collaboration-boundary.md) | 未来协同扩展边界、Awareness 与单机断网不变量               |
@@ -69,16 +69,16 @@
 
 ### `04-widgets-and-diagrams/` — 控件体系与七类常见图专题
 
-| 文档                                                                         | 核心主题                                                            |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [widget-system.md](04-widgets-and-diagrams/widget-system.md)                 | 控件三件套、注册表与能力位、VmEngine、基础图元与分段橡皮            |
-| [tree-diagrams.md](04-widgets-and-diagrams/tree-diagrams.md)                 | 树形图族共享骨架、`TREE_KINDS` 策略、脑图与组织架构图设计及扩展指南 |
-| [containers-and-frames.md](04-widgets-and-diagrams/containers-and-frames.md) | 容器 `FRAME`、单层 `parentId` 归属、级联操作、多泳道与跨图种预设    |
-| [symbols-and-network.md](04-widgets-and-diagrams/symbols-and-network.md)     | 符号控件 `SYMBOL` 两段几何与内置 SVG 资产管线、网络拓扑图设计       |
-| [flowchart.md](04-widgets-and-diagrams/flowchart.md)                         | 标准流程图 ISO 5807 映射、白底黑框样式、避障/网格与断头线清理       |
-| [sequence-diagram.md](04-widgets-and-diagrams/sequence-diagram.md)           | UML 时序图：生命线、轴锚定消息、激活条随行与让位、组合片段与分隔线  |
-| [uml-class-and-er.md](04-widgets-and-diagrams/uml-class-and-er.md)           | UML 类图与 ER 图：`COMPARTMENT` 分栏控件、ER 徽标解析、关系箭头与包 |
-| [bpmn.md](04-widgets-and-diagrams/bpmn.md)                                   | BPMN 2.0 核心子集：事件/网关/任务角标/多泳道池/三类流型与可选校验   |
+| 文档                                                                         | 核心主题                                                                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [widget-system.md](04-widgets-and-diagrams/widget-system.md)                 | 控件三件套、注册表与能力位/静态特征、Trait 体系、VmEngine、基础图元与分段橡皮 |
+| [tree-diagrams.md](04-widgets-and-diagrams/tree-diagrams.md)                 | 树形图族共享骨架、`TREE_KINDS` 策略、脑图与组织架构图设计及扩展指南           |
+| [containers-and-frames.md](04-widgets-and-diagrams/containers-and-frames.md) | 容器 `FRAME`、单层 `parentId` 归属、级联操作、多泳道与跨图种预设              |
+| [symbols-and-network.md](04-widgets-and-diagrams/symbols-and-network.md)     | 符号控件 `SYMBOL` 两段几何与内置 SVG 资产管线、网络拓扑图设计                 |
+| [flowchart.md](04-widgets-and-diagrams/flowchart.md)                         | 标准流程图 ISO 5807 映射、白底黑框样式、避障/网格与断头线清理                 |
+| [sequence-diagram.md](04-widgets-and-diagrams/sequence-diagram.md)           | UML 时序图：生命线、轴锚定消息、激活条随行与让位、组合片段与分隔线            |
+| [uml-class-and-er.md](04-widgets-and-diagrams/uml-class-and-er.md)           | UML 类图与 ER 图：`COMPARTMENT` 分栏控件、ER 徽标解析、关系箭头与包           |
+| [bpmn.md](04-widgets-and-diagrams/bpmn.md)                                   | BPMN 2.0 核心子集：事件/网关/任务角标/多泳道池/三类流型与可选校验             |
 
 ### `05-ui-and-platform/` — UI 层与设计系统
 

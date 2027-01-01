@@ -18,7 +18,7 @@
   - 自定义只给字号令牌（不覆写行高，继承根 `1.5`）：`text-3xs`（`0.625rem` / 10px）、`text-2xs`（`0.6875rem` / 11px）、`text-md`（`0.8125rem` / 13px）、`text-brand`（`0.9375rem` / 15px 悬浮岛字标）；需要继承根行高的 12px 场景写 `text-[0.75rem]`。
 - **弹性容器配套**：文字撑高的容器不写死 `px` 高度（菜单行使用 `min-h-[2.125rem]`、右键菜单宽 `13.5rem + max-w-[calc(100vw-1rem)]`、Tooltip `w-max` + 视口上限折行）；依赖面板尺寸的浮层采用实测重定位。
 - **px 合理保留区**：文档世界字号（由视口 zoom 缩放）、PIXI 文本渲染、DOM 编辑浮层（须与画布逐像素对齐）、Canvas 测量字体串、交互几何阈值、1px 描边/阴影、媒体查询断点与图标尺寸。
-- **自动化护栏**：`scripts/check-font-units.mjs` 纳入 `pnpm verify` 与 CI gate，拦截三包源码与 `index.html` 中四类非白名单 `px` 字号写法。
+- **自动化护栏**：`scripts/check-font-units.mjs` 纳入 `pnpm verify` 与 CI gate，拦截 `@spinth/core`、`@spinth/app` 两包源码与 `packages/app/index.html` 中四类非白名单 `px` 字号写法。
 
 ## 3. 语义色角色拆分与对比度规范
 

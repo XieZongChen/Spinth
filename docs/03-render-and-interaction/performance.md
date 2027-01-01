@@ -23,9 +23,9 @@
 
 ### 2.1 动态分包与预取策略
 
-`@tiptap/*` 与 `prosemirror-*` 仅被 `richTextEditor.ts` 引用，通过 `richTextEditorLoader.ts` 运行时动态加载：
+`@tiptap/*` 与 `prosemirror-*` 仅被 `richTextKernel.ts` 引用，通过 `richTextKernelLoader.ts` 运行时动态加载：
 
-- **单例加载器（`RichTextEditorLoader`）**：提供同步 `loaded` 检查、`load()` 单例 Promise（并发调用共享同一次 import；失败自动清缓存允许重试）以及静默吞错的 `prefetch()`。
+- **单例加载器（`RichTextKernelLoader`）**：提供同步 `loaded` 检查、`load()` 单例 Promise（并发调用共享同一次 import；失败自动清缓存允许重试）以及静默吞错的 `prefetch()`。
 - **独立预取调度**：
   1. 启动完成后通过 `requestIdleCallback`（3s 超时兜底）预取一次（只读标签页不预取；独立于可被关闭的资产维护链）；
   2. 用户首次产生非空选区或切换工具时幂等触发 `prefetch()`（不维护控件类型白名单，已就绪即 O(1) 早退）。
@@ -44,7 +44,7 @@
 
 ## 3. 首屏 JS 预算与产物门禁
 
-- **预算上限**：`scripts/bundle-budget.json`（单源，当前 `494,592 B` / `483.0 KiB`）守护 `dist/index.html` 入口脚本与全部 `modulepreload` chunk 的 `gzip` 体积之和，由 `scripts/check-bundle-budget.mjs` 在构建门禁中执行。
+- **预算上限**：`scripts/bundle-budget.json`（单源，当前 `500,000 B` / `488.3 KiB`）守护 `dist/index.html` 入口脚本与全部 `modulepreload` chunk 的 `gzip` 体积之和，由 `scripts/check-bundle-budget.mjs` 在构建门禁中执行。
 - **演进纪律**：默认只允许下调预算；仅明确的功能增量允许人工上调并同步说明，禁止因依赖膨胀或无意义静态耦合放宽预算。
 
 ## 4. 有意保留的取舍与关注项

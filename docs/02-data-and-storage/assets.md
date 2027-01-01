@@ -18,18 +18,20 @@ src = "spinth-asset:<sha256>"
 图片加载与纹理生命周期按四层解耦，严格分离「渲染视图」「加载会话」「GPU 纹理租约」「磁盘存储」所有权：
 
 ```text
-ImageVm（PIXI sprite / 占位视觉 / 几何）
-  └─ ImageLoadController（token 会话 / 当前租约 / 重试计时）
-       └─ ImageTextureCache（按 assetId 引用计数 / 空闲保活池 / in-flight 去重）
+ImageVm（widgets/image/imageVm.ts：PIXI sprite / 占位视觉 / 几何）
+  └─ ImageLoader（widgets/image/imageLoader.ts：token 会话 / 当前租约 / 重试计时）
+       └─ ImageTextureService（platform/asset/imageTextureService.ts：按 assetId 引用计数 / 空闲保活池 / in-flight 去重）
             ├─ IImageCodec（Image.decode + Texture.from）
-            └─ AssetStore（IndexedDB 读写 + objectURL 引用计数）
+            └─ AssetStoreService（platform/asset/assetStoreService.ts：IndexedDB 读写 + objectURL 引用计数）
 ```
+
+`ImageVm` 经 `IWidgetVmContext.imageTextures` 在构造期显式注入纹理端口（`WIDGET_RUNTIME.IMAGE.createVm`），不自行创建纹理服务；端口未注入时保持占位。
 
 核心不变量：
 
 1. **会话 token 隔离竞态**：每次 `src` 变更递增 token 生成独立加载会话。迟到或过期会话（token 失配 / VM 已销毁 / `src` 已切走）完成时，**只释放自己拿到的局部租约**，绝不覆盖新图或误释放当前会话租约。
 2. **防闪烁切换**：`src` 切换加载期间保留旧 sprite 显示；新图解码就绪后先替换 sprite 再释放旧租约；加载失败时立即销毁旧 sprite 切到错误占位，杜绝「新 src 显示旧图」。
-3. **单一纹理所有权**：`ImageVm.destroySprite()` 只销毁 `Sprite`，绝不销毁纹理；纹理销毁由 `ImageTextureCache` 统一掌控。组合根销毁顺序恒为 `vmEngine.dispose → imageTextures.dispose → assetStore.close`。
+3. **单一纹理所有权**：`ImageVm.destroySprite()` 只销毁 `Sprite`，绝不销毁纹理；纹理销毁由 `ImageTextureService` 统一掌控。组合根销毁顺序恒为 `vmEngine → imageTextures → assetStore`（`LifetimeScope` LIFO）；`AssetStoreService.dispose()` 转调 `close()`，释放全部 objectURL 并关闭 IndexedDB 连接。
 4. **绕过 PIXI URL 推断**：不使用 PIXI `Assets` 自动加载器（无扩展名 blob URL 无法推断 parser），统一经 `Image.decode()` + `Texture.from()` 解码建纹。
 
 ## 3. 纹理共享与空闲保活池
@@ -95,4 +97,4 @@ ImageVm（PIXI sprite / 占位视觉 / 几何）
 
 ## 6. 与项目文件的协作
 
-项目导出打包当前文档实际引用的 `spinth-asset:` 原始字节并在导出前重算 SHA-256 校验；导入时经 `AssetStore.put()` 内容寻址写回并自动去重，文档始终保持短引用（详见 [project-file.md](project-file.md)）。
+项目导出打包当前文档实际引用的 `spinth-asset:` 原始字节并在导出前重算 SHA-256 校验；导入时经 `AssetStoreService.put()` 内容寻址写回并自动去重，文档始终保持短引用（详见 [project-file.md](project-file.md)）。

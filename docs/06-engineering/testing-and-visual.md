@@ -32,7 +32,7 @@
 
 本地与 CI 按「本地增量快反馈 + CI 全量乱序兜底」分工：
 
-- **本地 `pre-push`（`scripts/pre-push-gate.mjs`）**：纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`）；常规改动交 `scripts/verify.mjs --incremental`（阶段 1 静态快检含 `hygiene / font-units / doc-refs / licenses / notices / symbols / visual-baselines / casts / prettier`），按 `scripts/lib/change-scope.mjs` 收窄——单测走 `vitest related` 沿模块依赖图选择、lint/typecheck/prettier 命中 `.cache/` 本地缓存、纯测试/文档改动跳过生产构建。改动 `package.json` / lockfile / `vitest|vite|tsconfig|eslint|prettier` 配置 / 门禁脚本 / `fileTeardown.ts`、删除源码文件、改动超过 60 文件或推送新分支无基线时自动回退全量。
+- **本地 `pre-push`（`scripts/pre-push-gate.mjs`）**：纯 `.md` 推送走文档快检（`hygiene + doc-refs + prettier`）；常规改动交 `scripts/verify.mjs --incremental`（阶段 1 静态快检含 `hygiene / font-units / core-structure / doc-refs / licenses / notices / symbols / visual-baselines / casts / prettier`），按 `scripts/lib/change-scope.mjs` 收窄——单测走 `vitest related` 沿模块依赖图选择、lint/typecheck/prettier 命中 `.cache/` 本地缓存、纯测试/文档改动跳过生产构建。改动 `package.json` / lockfile / `vitest|vite|tsconfig|eslint|prettier` 配置 / 门禁脚本 / `fileTeardown.ts`、删除源码文件、改动超过 60 文件或推送新分支无基线时自动回退全量。
 - **手动命令**：`pnpm verify` 跑全量（含 `pnpm build` 内嵌的 `check-debug-bundle.mjs` 与 `check-bundle-budget.mjs`，见 [performance.md](../03-render-and-interaction/performance.md) §3）；`pnpm verify:fast` 对相对上游分支的已提交与未提交改动跑增量门禁。
 - **CI（`.github/workflows/ci.yml`）**：每次 push / PR 跑全量门禁，单测与 coverage 合并为一次 `pnpm test:coverage --sequence.shuffle.files`。
 
