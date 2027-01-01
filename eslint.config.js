@@ -24,7 +24,7 @@ const LUCIDE_IMPORT = {
     '图标统一经 components/Icon.tsx 的语义名注册表引入，禁止直接 import 图标库（见 docs/05-ui-and-platform/ui-layer.md §4）',
 };
 
-/** 横向层禁止直接按控件类型字面量分支（配套 scripts/check-arch-ratchets.mjs） */
+/** 横向层禁止直接按控件类型字面量分支 */
 const HORIZONTAL_TYPE_LITERAL_SYNTAX = {
   selector:
     ':not(TSLiteralType) > Literal[value=/^(SHAPE|TEXT|STICKY|LINE|PEN|IMAGE|SYMBOL|FRAME|LIFELINE|ACTIVATION|COMPARTMENT|MIND_MAP|ORG_CHART)$/]',
@@ -32,7 +32,7 @@ const HORIZONTAL_TYPE_LITERAL_SYNTAX = {
     '横向层不认具体控件类型：改用 WIDGET_REGISTRY 静态能力或横向 Trait（docs/04-widgets-and-diagrams/widget-system.md）',
 };
 
-/** 组合根禁止构造后补线赋值（配套 scripts/check-arch-ratchets.mjs） */
+/** 组合根禁止构造后补线赋值 */
 const POST_CONSTRUCT_HOOK_SYNTAX = {
   selector:
     "AssignmentExpression[operator='='][left.type='MemberExpression'][left.computed=false][left.property.name=/^(on[A-Z]\\w*|\\w*(Probe|Delegate|Hook|Guard))$/]",
@@ -44,7 +44,7 @@ const POST_CONSTRUCT_HOOK_SYNTAX = {
  * spinth ESLint flat config
  *
  * 包边界铁律（详见 AGENTS.md 与 docs/01-architecture/conventions.md）：
- *  - packages/core  框架无关 SDK：禁止 import 任何 UI 框架 / 状态库，内部五层严格单向
+ *  - packages/core  框架无关 SDK：禁止 import 任何 UI 框架 / 状态库，内部七层严格单向
  *  - packages/app   UI 与应用壳：禁止直接操作 PIXI / Yjs；仅 store / a11y / components 可消费 @spinth/core 公开 API，
  *                   壳层功能域（boards / project / storage / notices / App）只消费内部 UI 层与 @spinth/core/host
  */
@@ -291,7 +291,7 @@ export default tseslint.config(
     },
   },
 
-  // ---- 架构护栏预警（与 scripts/check-arch-ratchets.mjs 范围和白名单严格一致） ----
+  // ---- 架构护栏（横向层与组合根范围及白名单） ----
   {
     files: [
       'packages/core/src/traits/**/*.ts',
@@ -308,7 +308,7 @@ export default tseslint.config(
       'packages/core/src/board/assembly/widgetRuntime.ts',
     ],
     rules: {
-      'no-restricted-syntax': ['warn', HORIZONTAL_TYPE_LITERAL_SYNTAX],
+      'no-restricted-syntax': ['error', HORIZONTAL_TYPE_LITERAL_SYNTAX],
     },
   },
   {
@@ -320,13 +320,13 @@ export default tseslint.config(
       'packages/core/src/board/assembly/widgetRuntime.ts',
     ],
     rules: {
-      'no-restricted-syntax': ['warn', HORIZONTAL_TYPE_LITERAL_SYNTAX, POST_CONSTRUCT_HOOK_SYNTAX],
+      'no-restricted-syntax': ['error', HORIZONTAL_TYPE_LITERAL_SYNTAX, POST_CONSTRUCT_HOOK_SYNTAX],
     },
   },
   {
     files: ['packages/core/src/board/assembly/widgetRuntime.ts'],
     rules: {
-      'no-restricted-syntax': ['warn', POST_CONSTRUCT_HOOK_SYNTAX],
+      'no-restricted-syntax': ['error', POST_CONSTRUCT_HOOK_SYNTAX],
     },
   },
 
