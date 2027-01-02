@@ -199,6 +199,8 @@ function createAssembledHarness() {
       ...(spec.type === 'LINE'
         ? {
             hitTestEndLabel: () => null,
+            isAnchored: () => false,
+            isAxisMessage: spec.isAxisMessage ?? (() => false),
             state: {
               points: [
                 [spec.rect.x, spec.rect.y],
@@ -207,7 +209,6 @@ function createAssembledHarness() {
             },
           }
         : {}),
-      ...(spec.isAxisMessage ? { isAxisMessage: spec.isAxisMessage } : {}),
       ...(spec.anchorFollowHosts ? { anchorFollowHosts: spec.anchorFollowHosts } : {}),
       ...(spec.getAxisAnchor ? { getAxisAnchor: spec.getAxisAnchor } : {}),
     } as unknown as IBaseWidgetVm;

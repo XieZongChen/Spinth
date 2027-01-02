@@ -61,8 +61,8 @@ export interface SpinthUiState {
   };
   /** 脑图焦点节点 +/- 按钮（docs/05-ui-and-platform/ui-layer.md）：null = 无焦点/拖拽中隐藏 */
   treeAddButtons: ITreeAddButtonsState | null;
-  /** mind 幽灵抑制（指针悬停已有脑图——ToolGhost 消费，core 语义镜像） */
-  mindGhostSuppressed: boolean;
+  /** 树形图幽灵抑制（指针悬停已有树形图——ToolGhost 消费，core 语义镜像） */
+  treeGhostSuppressed: boolean;
   /** 工具默认参数聚合（docs/04-widgets-and-diagrams/widget-system.md 工具默认参数节——key = CursorMode；Toolbar 常驻二级菜单/ToolGhost 消费） */
   defaultToolOptions: Record<string, Record<string, string>>;
   /** 网格吸附开关（docs/04-widgets-and-diagrams/flowchart.md 视图偏好——ContextMenu 勾选项消费） */
@@ -105,6 +105,6 @@ export const useSpinthStore = create<SpinthUiState>(() => ({
   treeAddButtons: null,
   gridSnap: false,
   richFormatState: null,
-  mindGhostSuppressed: false,
+  treeGhostSuppressed: false,
   defaultToolOptions: {},
 }));

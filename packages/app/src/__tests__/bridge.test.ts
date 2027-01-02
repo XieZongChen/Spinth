@@ -34,7 +34,7 @@ function createMockSdk() {
   const sdk = {
     modelCount: 1,
     docState$: noop$,
-    mindGhostSuppressed$: noop$,
+    treeGhostSuppressed$: noop$,
     wsState$: noop$,
     editBlocked$: noop$,
     persistState$: noop$,
@@ -52,7 +52,7 @@ function createMockSdk() {
     richFormatState$: noop$,
     hasStyleBrush$: noop$,
     widgetsChanged$: noop$,
-    mindFocusChanged$: noop$,
+    treeFocusChanged$: noop$,
     dragMove$,
     getActionBarSchema: vi.fn(() => null),
     getSelectionBounds: vi.fn(() => null),

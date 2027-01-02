@@ -24,7 +24,6 @@ import { buildActionBarSchema } from './api/boardActionBar';
 import { updateSelectedStyle as updateSelectedStyleImpl } from './commands/styleCommands';
 import {
   getSelectionBounds as getSelectionBoundsImpl,
-  getMindAddButtons as getMindAddButtonsImpl,
   getTreeAddButtons as getTreeAddButtonsImpl,
   toScreenPoint as toScreenPointImpl,
 } from './api/boardQueries';
@@ -35,12 +34,7 @@ import {
   exportProject as exportProjectImpl,
   importProject as importProjectImpl,
 } from './api/boardProject';
-import type {
-  IActionBarSchema,
-  IMindAddButtonsState,
-  ITreeAddButtonsState,
-  ShapeType,
-} from '../types';
+import type { IActionBarSchema, ITreeAddButtonsState, ShapeType } from '../types';
 import { MermaidError } from '../mermaid/mermaidError';
 
 const loadMermaid = () => import('./api/boardMermaid');
@@ -139,11 +133,6 @@ export class BoardSDK implements IBoardCommandHost {
     const services = this.services;
     if (!services) throw new Error('画布未初始化或已释放');
     return toScreenPointImpl(services, p);
-  }
-
-  getMindAddButtons(): IMindAddButtonsState | null {
-    const services = this.services;
-    return services ? getMindAddButtonsImpl(services) : null;
   }
 
   getTreeAddButtons(): ITreeAddButtonsState | null {

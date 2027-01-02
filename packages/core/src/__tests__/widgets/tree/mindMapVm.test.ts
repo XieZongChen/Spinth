@@ -5,12 +5,12 @@ stubPixiCanvasDocument();
 import { describe, expect, it, vi } from 'vitest';
 import { Graphics } from 'pixi.js';
 import * as Y from 'yjs';
-import { MindMapModel, buildYTree, type IMindNodeSpec } from '../../../widgets/tree/treeMapModel';
+import { MindMapModel, buildYTree, type ITreeNodeSpec } from '../../../widgets/tree/treeMapModel';
 import { MindMapVm } from '../../../widgets/tree/treeMapVm';
 import { DataProcessor } from '../../../base/dataProcessor';
 
 /** 纯数据层测试：TreeMapModel 树构建 + TreeMapVm 位置/包围盒（不依赖 BoardSDK） */
-function makeMapModel(spec: IMindNodeSpec): {
+function makeMapModel(spec: ITreeNodeSpec): {
   model: MindMapModel;
   doc: Y.Doc;
   processor: DataProcessor;
@@ -30,7 +30,7 @@ function makeMapModel(spec: IMindNodeSpec): {
   return { model, doc, processor };
 }
 
-function spec(text: string, kids?: IMindNodeSpec[], direction?: 'left' | 'right'): IMindNodeSpec {
+function spec(text: string, kids?: ITreeNodeSpec[], direction?: 'left' | 'right'): ITreeNodeSpec {
   return { text, children: kids, direction };
 }
 

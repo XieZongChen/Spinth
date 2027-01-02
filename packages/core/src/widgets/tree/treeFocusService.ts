@@ -12,7 +12,7 @@ import { isTreeWidgetType } from '../../types';
 import type { TreeMapVm } from './treeMapVm';
 import type { TreeNodeModel } from './model/treeNodeModel';
 import type { TreeMapModel } from './treeMapModel';
-import { findMindNode, buildNavTree } from './treeMapModel';
+import { findTreeNode, buildNavTree } from './treeMapModel';
 import { MIND_COLORS } from './vm/treeNodeVm';
 import { focusFollowDelta } from './nav/mindNav';
 import {
@@ -91,7 +91,7 @@ export class TreeFocusService extends Disposable {
     const vm = this.vmEngine.getVmById(mapId) as TreeMapVm | undefined;
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
     if (!vm || !model?.hasRoot()) return null;
-    const node = findMindNode(model.root, this.focusedNodeId ?? model.root.id);
+    const node = findTreeNode(model.root, this.focusedNodeId ?? model.root.id);
     if (!node) {
       this.focusedNodeId = null; // 自愈：焦点指向已删除节点（如 undo）时清空
       return null;
@@ -153,7 +153,7 @@ export class TreeFocusService extends Disposable {
 
   /**
    * 方向键导航（策略经 kind 分派，docs/04-widgets-and-diagrams/tree-diagrams.md）：横向语义见
-   * nav/mindNav.ts mindNavigate；返回 true = 本次按键已由树消费（键盘层据此跳过
+   * nav/mindNav.ts treeNavigate；返回 true = 本次按键已由树消费（键盘层据此跳过
    * 1px 微移——既有设计方向键在树选中态下同样不会平移整图）。
    */
   navigate(key: string): boolean {

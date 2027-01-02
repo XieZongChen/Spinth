@@ -24,7 +24,7 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
     sdk.commands.redo();
     sdk.commands.removeSelected();
     sdk.commands.bringToFront();
-    sdk.commands.mindAddChild();
+    sdk.commands.treeAddChild();
     expect(undo).not.toHaveBeenCalled();
     expect(removeSelected).not.toHaveBeenCalled();
     expect(apply).not.toHaveBeenCalled();
@@ -78,7 +78,6 @@ describe('BoardSDK 命令层守卫与 dispose 幂等', () => {
   it('未初始化：查询回落零值、toScreenPoint 抛错、项目门面抛 PROJECT_NOT_READY', async () => {
     const sdk = new BoardSDK();
     expect(sdk.getSelectionBounds()).toBeNull();
-    expect(sdk.getMindAddButtons()).toBeNull();
     expect(sdk.getTreeAddButtons()).toBeNull();
     expect(sdk.getMinimapItems()).toEqual([]);
     expect(sdk.modelCount).toBe(0);

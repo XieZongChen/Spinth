@@ -162,13 +162,13 @@ export class BoardOutputs {
     this._gestureMove$.next();
   }
 
-  /** mind 幽灵抑制（指针悬停已有脑图）——ToolGhost 消费 */
-  get mindGhostSuppressed$(): BehaviorSubject<boolean> {
+  /** 树形图幽灵抑制（指针悬停已有树形图）——ToolGhost 消费 */
+  get treeGhostSuppressed$(): BehaviorSubject<boolean> {
     return this.bs<boolean>(16, false, this.host.services?.treeService.ghostSuppressed$);
   }
 
-  /** 脑图焦点节点变化（导航/建删/点击落点——AddButtons 重算触发器之一） */
-  get mindFocusChanged$(): Subject<void> {
+  /** 树形图焦点节点变化（导航/建删/点击落点——TreeAddButtons 重算触发器之一） */
+  get treeFocusChanged$(): Subject<void> {
     return this.subj<void>(17, this.host.services?.treeService.focusChanged$);
   }
 }

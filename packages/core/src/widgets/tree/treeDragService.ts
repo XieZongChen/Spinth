@@ -10,8 +10,8 @@ import type {
   IVmEngineService,
 } from '../../types';
 import type { TreeMapVm } from './treeMapVm';
-import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
-import { findMindNode, nodeDirection, yTreeToSpec } from './treeMapModel';
+import type { TreeMapModel, ITreeNodeSpec } from './treeMapModel';
+import { findTreeNode, nodeDirection, yTreeToSpec } from './treeMapModel';
 import type { ITreeDrop } from './treeRegistry';
 import type { IDropTarget } from './drop/dropArea';
 import { fakeBlockRect, orgFakeBlockRect, TreeDropPreview } from './drop/preview';
@@ -37,7 +37,7 @@ const DRAG_THRESHOLD_SCREEN = 10;
 export interface ITreeDragHost {
   setFocusedNode(id: string | null): void;
   /** 拖出成新图按源 kind（specs §8.3） */
-  createTreeMap(x: number, y: number, type: TreeWidgetType, rootSpec?: IMindNodeSpec): string;
+  createTreeMap(x: number, y: number, type: TreeWidgetType, rootSpec?: ITreeNodeSpec): string;
 }
 
 interface ITreeDragState {
@@ -46,7 +46,7 @@ interface ITreeDragState {
   /** 拖起节点 id */
   nodeId: string;
   /** 节点 JSON 快照（move 的序列化源） */
-  spec: IMindNodeSpec;
+  spec: ITreeNodeSpec;
   /** 拖起时指针（世界坐标） */
   startWorld: { x: number; y: number };
   /** 最后命中 drop 目标（松手落库用——docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
@@ -132,7 +132,7 @@ export class TreeDragService extends Disposable {
   startDrag(mapId: string, nodeId: string, world: { x: number; y: number }): boolean {
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
     if (!model?.hasRoot()) return false;
-    const node = findMindNode(model.root, nodeId);
+    const node = findTreeNode(model.root, nodeId);
     if (!node || node === model.root) return false; // 根不可拖
     const vm = this.vmEngine.getVmById(mapId) as TreeMapVm | undefined;
     const rect = vm?.getNodeRect(nodeId) ?? null;
@@ -201,7 +201,7 @@ export class TreeDragService extends Disposable {
     // 落点归一化：dest = 承接新节点的父；index = 插入下标；direction = 该侧
     const destId = hit.kind === 'asChild' ? hit.nodeId : hit.parentId;
     const index = hit.index;
-    const dest = findMindNode(model.root, destId);
+    const dest = findTreeNode(model.root, destId);
     const destRect = dest ? vm.getNodeRect(dest.id) : null;
     if (!dest || !destRect) {
       this.dropPreview?.hide();

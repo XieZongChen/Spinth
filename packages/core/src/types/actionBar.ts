@@ -58,19 +58,6 @@ export interface IActionBarSchema {
   lockedOnly?: boolean;
 }
 
-/** 脑图焦点节点 +/- 按钮定位源（docs/05-ui-and-platform/ui-layer.md；bounds = canvas 局部坐标，同 ActionBar 语义） */
-export interface IMindAddButtonsState {
-  bounds: { x: number; y: number; width: number; height: number };
-  /** 根节点：左右均显示建子按钮、无同级/删除 */
-  isRoot: boolean;
-  /** 焦点节点侧向（沿父链继承；isRoot 时恒 right） */
-  direction: 'left' | 'right';
-  /** 左/右建子按钮的 x 基准边（canvas 局部坐标）：焦点节点边缘与同侧子树
-   *  最远端取外——按钮不再压住子节点（样式实测） */
-  slotLeft: number;
-  slotRight: number;
-}
-
 /** 树形图族 + 按钮槽位（docs/04-widgets-and-diagrams/tree-diagrams.md）：槽位由 core
  *  按 kind/orientation 计算（屏幕坐标、未钳制——钳制是 react 层职责）；
  *  child 槽带逻辑侧（mind vertical 时 left=上、right=下；org 无侧） */

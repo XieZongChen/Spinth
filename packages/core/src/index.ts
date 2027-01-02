@@ -44,7 +44,6 @@ export type {
   IActionBarItem,
   IActionBarOption,
   ActionBarItemKind,
-  IMindAddButtonsState,
   IRichFormatState,
   RichMarkKind,
   TemplateId,
@@ -172,7 +171,7 @@ export { BRANCH_COLORS, branchColorAt } from './widgets/tree/treeMapModel';
 export { TREE_ORIENTATION_OPTIONS } from './widgets/tree/kinds/mindKind';
 export { TREE_KIND_OPTIONS } from './widgets/tree/treeRegistry';
 export type { ITreeAddButtonsState } from './types';
-export type { IMindNodeSpec } from './widgets/tree/treeMapModel';
+export type { ITreeNodeSpec } from './widgets/tree/treeMapModel';
 export { layoutMindTree } from './widgets/tree/layout/mindHorizontal';
 export type { ILayoutNode, ILayoutResult } from './widgets/tree/layout/mindHorizontal';
 export {

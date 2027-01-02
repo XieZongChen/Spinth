@@ -209,17 +209,13 @@ export const spinthCommands = {
   ungroupSelection(): void {
     board?.ungroupSelection();
   },
-  // ---- 脑图节点（MindAddButtons 入口，docs/04-widgets-and-diagrams/tree-diagrams.md） ----
+  // ---- 树形图节点（TreeAddButtons 入口，docs/04-widgets-and-diagrams/tree-diagrams.md） ----
   /** 建子节点并聚焦；根下 direction 决定侧向 */
-  mindAddChild(direction?: 'left' | 'right'): void {
-    board?.mindAddChild(direction);
+  treeAddChild(direction?: 'left' | 'right'): void {
+    board?.treeAddChild(direction);
   },
   /** 建同级节点并聚焦 */
-  mindAddSibling(): void {
-    board?.mindAddSibling();
-  },
-  /** 删焦点节点（根 = 删整图） */
-  mindDeleteFocused(): void {
-    board?.mindDeleteFocused();
+  treeAddSibling(): void {
+    board?.treeAddSibling();
   },
 };

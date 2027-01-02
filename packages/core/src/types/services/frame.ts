@@ -2,7 +2,7 @@ import type { IRect } from '../../common/geometry';
 
 /** 容器归属查询/级联接口（docs/04-widgets-and-diagrams/containers-and-frames.md）：平台层（selector/
  *  clipboard/layer/alignCommands）只依赖此接口，不 import widgets/frame——
- *  分层纪律同 ITreeDragDelegate 先例；实现是 FrameService（组合根晚绑定注入） */
+ *  分层纪律同 IFamilyInteractionDelegate 先例；实现是 FrameService（组合根晚绑定注入） */
 export interface IFrameLookup {
   isFrame(id: string): boolean;
   /** 容器的全部存活子元素（保持 zOrder 升序；无子 = []）。锚定线运行时排除

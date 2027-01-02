@@ -9,13 +9,12 @@ import { TREE_ADD_BTN, clampTreeAddSlots } from './treeAddLayout';
  * 树形图焦点节点 + 按钮（docs/05-ui-and-platform/ui-layer.md + docs/04-widgets-and-diagrams/tree-diagrams.md）：
  * 槽位由 core getTreeAddButtons 按 kind/orientation 计算（mind 横向左/右+下、
  * 竖向上/下+右；org 下+右），本组件只钳制与渲染。
- * 删除走上方 ActionBar 的删除按钮（与 MindAddButtons 时期同决策）。
+ * 删除走上方 ActionBar 的删除按钮。
  * bounds/slots 是 canvas 局部坐标（画布顶边为 0，挂 <main> 内直接使用）。
  */
 
 /** 槽位动作：文案随 kind/物理轴——org 无侧「添加子主题」；
- *  mind horizontal 左/右（沿用 MindAddButtons 旧文案，mindSelect.spec 等
- *  选择器零迁移）；vertical 上/下 */
+ *  mind horizontal 左/右；vertical 上/下 */
 function slotAction(
   slot: { key: 'child' | 'sibling'; side?: 'left' | 'right' },
   kind: 'MIND_MAP' | 'ORG_CHART',
@@ -25,7 +24,7 @@ function slotAction(
   onClick: () => void;
 } {
   if (slot.key === 'sibling') {
-    return { title: '添加同级主题', onClick: () => spinthCommands.mindAddSibling() };
+    return { title: '添加同级主题', onClick: () => spinthCommands.treeAddSibling() };
   }
   const title =
     kind === 'ORG_CHART'
@@ -37,7 +36,7 @@ function slotAction(
         : slot.side === 'left'
           ? '添加左侧子主题'
           : '添加右侧子主题';
-  return { title, onClick: () => spinthCommands.mindAddChild(slot.side) };
+  return { title, onClick: () => spinthCommands.treeAddChild(slot.side) };
 }
 
 export function TreeAddButtons() {

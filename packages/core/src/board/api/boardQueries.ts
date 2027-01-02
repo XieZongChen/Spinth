@@ -1,11 +1,10 @@
 /**
  * BoardSDK 拉取式查询（docs/01-architecture/overview.md）——getSelectionBounds /
- * toScreenPoint / getMindAddButtons（脑图焦点分支与四个
- * 早退逐字保留）。对 app.ts 只允许 import type；BoardSDK 同名方法一行委托。
+ * toScreenPoint / getTreeAddButtons。对 app.ts 只允许 import type；BoardSDK 同名方法一行委托。
  */
 import type { IRect } from '../../common/geometry';
 import { unionRects } from '../../common/geometry';
-import type { IMindAddButtonsState, ITreeAddButtonsState } from '../../types';
+import type { ITreeAddButtonsState } from '../../types';
 import type { IBoardQueryHost } from './boardHost';
 import { isTreeWidgetType } from '../../types';
 import { TREE_KINDS } from '../../widgets/tree/treeRegistry';
@@ -53,26 +52,9 @@ function focusedTreeScreen(host: IBoardQueryHost) {
   return { f, vp, bounds: { x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y } };
 }
 
-/**
- * 脑图焦点节点 +/- 按钮定位源（docs/05-ui-and-platform/ui-layer.md）：焦点节点屏幕外接矩形 + 侧向标志。
- * 拉取式（同 getActionBarSchema 模式）——bridge 在焦点/树/视口变化时重算。
- */
-export function getMindAddButtons(host: IBoardQueryHost): IMindAddButtonsState | null {
-  const hit = focusedTreeScreen(host);
-  if (!hit) return null;
-  const { f, vp, bounds } = hit;
-  return {
-    bounds,
-    isRoot: f.isRoot,
-    direction: f.direction,
-    slotLeft: vp.toScreen({ x: f.slotLeft, y: 0 }).x,
-    slotRight: vp.toScreen({ x: f.slotRight, y: 0 }).x,
-  };
-}
-
-/** 树形图族 + 按钮槽位（docs/04-widgets-and-diagrams/tree-diagrams.md）：四个早退
- *  与旧查询同源；槽位按 kind/orientation 计算（屏幕坐标、未钳制——react 钳制）。
- *  按钮几何常量与 react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
+/** 树形图族 + 按钮槽位（docs/04-widgets-and-diagrams/tree-diagrams.md）：槽位按
+ *  kind/orientation 计算（屏幕坐标、未钳制——react 钳制）。按钮几何常量与
+ *  react treeAddLayout 单源语义（BTN 28/GAP 8）。 */
 const TREE_ADD_BTN = 28;
 const TREE_ADD_GAP = 8;
 

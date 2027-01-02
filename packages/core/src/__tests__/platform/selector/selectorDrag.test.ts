@@ -321,7 +321,19 @@ describe('选中元素被 undo 删除 → 选区清理（框残留原地）', ()
 });
 
 describe('createDragState 纯线选区不建会话', () => {
-  type VmLike = { type: string; getLocalRect?: () => unknown; getBounds?: () => unknown };
+  type VmLike = {
+    type: string;
+    isAnchored?: () => boolean;
+    isAxisMessage?: () => boolean;
+    getLocalRect?: () => unknown;
+    getBounds?: () => unknown;
+  };
+  const lineVm = (extra: Partial<VmLike> = {}): VmLike => ({
+    type: 'LINE',
+    isAnchored: () => false,
+    isAxisMessage: () => false,
+    ...extra,
+  });
   const mkCtx = (vms: Record<string, VmLike>) =>
     ({ vmEngine: { getVmById: (id: string) => vms[id] ?? null } }) as never;
   const EVT = {
@@ -330,14 +342,9 @@ describe('createDragState 纯线选区不建会话', () => {
   } as never;
 
   it('纯线选区（单线/多线）→ null：空操作会话只带来 ActionBar 停隐副作用', () => {
-    expect(createDragState(mkCtx({ l1: { type: 'LINE' } }), ['l1'], EVT, true)).toBeNull();
+    expect(createDragState(mkCtx({ l1: lineVm() }), ['l1'], EVT, true)).toBeNull();
     expect(
-      createDragState(
-        mkCtx({ l1: { type: 'LINE' }, l2: { type: 'LINE' } }),
-        ['l1', 'l2'],
-        EVT,
-        true,
-      ),
+      createDragState(mkCtx({ l1: lineVm(), l2: lineVm() }), ['l1', 'l2'], EVT, true),
     ).toBeNull();
   });
 
@@ -345,7 +352,7 @@ describe('createDragState 纯线选区不建会话', () => {
     const rect = () => ({ x: 0, y: 0, width: 10, height: 10 });
     const ctx = mkCtx({
       s1: { type: 'SHAPE', getLocalRect: rect, getBounds: rect },
-      l1: { type: 'LINE', getLocalRect: rect, getBounds: rect },
+      l1: lineVm({ getLocalRect: rect, getBounds: rect }),
     });
     expect(createDragState(ctx, ['s1', 'l1'], EVT, true)).not.toBeNull();
   });
@@ -614,6 +621,8 @@ describe('容器拖拽带子（docs/04-widgets-and-diagrams/containers-and-frame
 interface LineStub {
   id: string;
   type: 'LINE';
+  isAnchored: () => boolean;
+  isAxisMessage: () => boolean;
   getBounds: () => { x: number; y: number; width: number; height: number };
   getLocalRect: () => { x: number; y: number; width: number; height: number };
   applyDragPreview: ReturnType<typeof vi.fn>;
@@ -628,13 +637,14 @@ function lineStub(id: string, x0: number, x1: number, axisMessage: boolean): Lin
   return {
     id,
     type: 'LINE',
+    isAnchored: () => false,
+    isAxisMessage: () => axisMessage,
     getBounds: () => ({ ...rect }),
     getLocalRect: () => ({ ...rect }),
     applyDragPreview: vi.fn(),
     commitDrag: vi.fn(),
     onSelected$: new BehaviorSubject(false),
     onStateChanged$: new Subject(),
-    ...(axisMessage ? { isAxisMessage: () => true } : {}),
   };
 }
 

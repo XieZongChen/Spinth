@@ -7,14 +7,14 @@ import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
 import { TreeService } from '../../../widgets/tree/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';
-import { MindMapModel, buildYTree, type IMindNodeSpec } from '../../../widgets/tree/treeMapModel';
+import { MindMapModel, buildYTree, type ITreeNodeSpec } from '../../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../../base/dataProcessor';
 
 const spec = (
   text: string,
-  kids?: IMindNodeSpec[],
+  kids?: ITreeNodeSpec[],
   direction?: 'left' | 'right',
-): IMindNodeSpec => ({
+): ITreeNodeSpec => ({
   text,
   children: kids,
   direction,
@@ -23,7 +23,7 @@ const spec = (
 function makeTwoMaps() {
   const doc = new Y.Doc();
   const processor = new DataProcessor(doc);
-  const mk = (id: string, tree: IMindNodeSpec) => {
+  const mk = (id: string, tree: ITreeNodeSpec) => {
     const model = new MindMapModel(processor);
     const yMap = doc.getMap<unknown>(id);
     doc.transact(() => {

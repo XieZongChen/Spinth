@@ -56,7 +56,7 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
   };
   const subs = [
     sdk.docState$.subscribe((v) => store.setState({ docState: v })),
-    sdk.mindGhostSuppressed$.subscribe((v) => store.setState({ mindGhostSuppressed: v })),
+    sdk.treeGhostSuppressed$.subscribe((v) => store.setState({ treeGhostSuppressed: v })),
     sdk.wsState$.subscribe((v) => store.setState({ wsState: v })),
     sdk.editBlocked$.subscribe((v) => store.setState({ editBlocked: v })),
     sdk.persistState$.subscribe((v) => store.setState({ persistState: v })),
@@ -102,11 +102,11 @@ export function connectBoard(sdk: BoardPublicApi): () => void {
       // 空态引导：画布件数镜像——0→显示引导，首件即隐
       store.setState({ modelCount: sdk.modelCount });
     }),
-    // 脑图焦点变化：浮动操作栏（含删除按钮）也要重算——根/子节点焦点切换不改
+    // 树形图焦点变化：浮动操作栏（含删除按钮）也要重算——根/子节点焦点切换不改
     // selected$（单选脑图始终是同一个 id），只刷 ＋ 按钮会让 ActionBar 停在旧节点上方。
     // invalidate 先行：schema 缓存按选中集键控，焦点切子节点→根时
     // 选中集不变、schema 却变（lineColor 等）——缓存不失效则 ActionBar 残留旧值
-    sdk.mindFocusChanged$.subscribe(() => {
+    sdk.treeFocusChanged$.subscribe(() => {
       invalidateSchema();
       syncSchema();
       syncTreeButtons();

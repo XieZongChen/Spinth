@@ -25,6 +25,3 @@ export interface ITreeNodeSpec {
   collapsed?: boolean;
   children?: ITreeNodeSpec[];
 }
-
-/** 1.0 公开导出别名（docs/04-widgets-and-diagrams/tree-diagrams.md：公开面只增不删，重命名留别名） */
-export type IMindNodeSpec = ITreeNodeSpec;

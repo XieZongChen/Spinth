@@ -8,7 +8,7 @@ export interface IFamilyInteractionDelegate {
   /** 'moved' 序列化搬移 / 'new-map' 拖出成新图 / 'click' 单击（焦点落节点，不搬移） / null 未构成序列 */
   dragEnd(world: IPoint): 'moved' | 'new-map' | 'click' | null;
   /** 手势取消：pointercancel/blur/切工具——复位拖拽会话与预览，
-   *  不落库不建图；未实现者由 selector 兜底置 mindDragging=false */
+   *  不落库不建图；未实现者直接跳过（可选钩子），selector 负责结束委托会话 */
   dragCancel?(): void;
   /** 按下根节点（4.9：整图选中 + 焦点重置根；startDrag 对根返回 false 后触发） */
   focusRoot?(mapId: string): void;
@@ -35,9 +35,3 @@ export interface IFamilyInteractionDelegate {
   /** 点击徽标 = 展开该节点（selector 展开分支调用；先退出编辑会话再写） */
   toggleCollapseAt?(mapId: string, nodeId: string): void;
 }
-
-/** 树节点级拖拽委托别名（保持既有契约名兼容） */
-export type ITreeDragDelegate = IFamilyInteractionDelegate;
-
-/** 1.0 公开导出别名（docs/04-widgets-and-diagrams/tree-diagrams.md：保留至主版本） */
-export type IMindDragDelegate = IFamilyInteractionDelegate;

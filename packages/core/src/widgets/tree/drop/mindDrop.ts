@@ -1,6 +1,6 @@
 import { DropArea, type IDropHit, type IDropTarget } from './dropArea';
 import type { TreeNodeModel } from '../model/treeNodeModel';
-import { findMindNode } from '../model/treeSpec';
+import { findTreeNode } from '../model/treeSpec';
 import type { IRect } from '../../../common/geometry';
 
 /**
@@ -13,7 +13,7 @@ import type { IRect } from '../../../common/geometry';
  * - 根节点按**左右半区**各建一个热区，命中即返回（根不参与距离比较，distance 视为 0）；
  * - 非根节点：逐节点热区 hitTest，跨候选取 distance 最小者（既有设计 hitTestChildrenDrop）；
  * - 拖起子树全量排除（自身 + 后代都不能作为落点）；excludeId 空 = 无排除（跨图目标树，
- *   findMindNode 对 falsy 回退返回根——不判空会把目标图整棵树自排除）。
+ *   findTreeNode 对 falsy 回退返回根——不判空会把目标图整棵树自排除）。
  *
  * 热区见 dropArea.ts：本体 + 上下 80px/朝子侧 120px 扩区 + 父区全高带 + 子节点零宽竖条。
  * 扩区把「兄弟之间的缝隙」也纳入命中——这是既有设计不会「拖到缝隙就拆成新图」的原因。
@@ -39,7 +39,7 @@ export function buildTreeDropAreas(
     excluded.add(n.id);
     for (const c of n.children) collect(c);
   };
-  const dragNode = excludeId ? findMindNode(model.root, excludeId) : null;
+  const dragNode = excludeId ? findTreeNode(model.root, excludeId) : null;
   if (dragNode) collect(dragNode);
 
   // 折叠隐藏后代集（specs §8.4：不参与命中；折叠节点本身保留为目标——

@@ -10,7 +10,7 @@ import type {
   IVmEngineService,
 } from '../../types';
 import type { TreeMapVm } from './treeMapVm';
-import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
+import type { TreeMapModel, ITreeNodeSpec } from './treeMapModel';
 import { TREE_KINDS } from './treeRegistry';
 import { isTreeWidgetType, type TreeWidgetType } from '../../types';
 
@@ -106,7 +106,7 @@ export class TreeToolService extends Disposable {
   }
 
   /** 建树图（kind 决定 type/根文案；新图 orientation 取 kind 默认——specs §8.3） */
-  createTreeMap(x: number, y: number, type: TreeWidgetType, rootSpec?: IMindNodeSpec): string {
+  createTreeMap(x: number, y: number, type: TreeWidgetType, rootSpec?: ITreeNodeSpec): string {
     const kind = TREE_KINDS[type];
     const id = genId();
     this.engine.add({

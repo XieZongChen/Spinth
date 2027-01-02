@@ -1,7 +1,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { SelectorService } from '../../../platform/selector/selectorService';
-import type { ITreeDragDelegate } from '../../../types';
+import type { IFamilyInteractionDelegate } from '../../../types';
 
 /**
  * 回归（审查）：4.4 拖拽重排的 startDrag/dragMove/dragEnd 曾是
@@ -28,7 +28,7 @@ function makeHarness(opts: { startDragOk: boolean } = { startDragOk: true }) {
     onSelected$: new BehaviorSubject(false),
   };
   let nodeSelectedFlag = false;
-  const delegate: ITreeDragDelegate = {
+  const delegate: IFamilyInteractionDelegate = {
     hitItem: (_mapId, world) => (world.y < 200 ? 'node-child' : 'node-root'),
     startDrag: vi.fn(
       (_mapId: string, nodeId: string) => opts.startDragOk && nodeId !== 'node-root',
@@ -162,7 +162,7 @@ describe('节点级选中的整树框隐藏（4.9 视觉对齐既有设计）', 
       onStateChanged$: new (await import('rxjs')).Subject(),
       onSelected$: new BehaviorSubject(false),
     };
-    const delegate: ITreeDragDelegate = {
+    const delegate: IFamilyInteractionDelegate = {
       hitItem: () => 'node-child',
       startDrag: vi.fn(() => true),
       dragMove: vi.fn(() => true),

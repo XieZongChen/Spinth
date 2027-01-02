@@ -30,7 +30,12 @@ function makeStubVm(spec: {
     getLocalRect: () => ({ ...spec.rect }),
     getRotation: () => rotation,
     getHostGeom: (): IHostGeom => ({ rect: { ...spec.rect }, rotation }),
-    ...(spec.isAxisMessage ? { isAxisMessage: spec.isAxisMessage } : {}),
+    ...(spec.type === 'LINE'
+      ? {
+          isAnchored: () => false,
+          isAxisMessage: spec.isAxisMessage ?? (() => false),
+        }
+      : {}),
     ...(spec.anchorFollowHosts ? { anchorFollowHosts: spec.anchorFollowHosts } : {}),
   } as unknown as IBaseWidgetVm;
   return { id: spec.id, type: spec.type, rect: spec.rect, rotation, state$, vm };

@@ -7,7 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
 import { TreeService } from '../../../widgets/tree/treeService';
 import { EditingService } from '../../../platform/textEngine/editingService';
-import { MindMapModel, buildYTree, type IMindNodeSpec } from '../../../widgets/tree/treeMapModel';
+import { MindMapModel, buildYTree, type ITreeNodeSpec } from '../../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../../base/dataProcessor';
 
 /**
@@ -35,7 +35,7 @@ function makeTwoMapService() {
       yMap.set('id', id);
       yMap.set('type', 'MIND_MAP');
       yMap.set('zOrder', 'a0');
-      yMap.set('root', buildYTree(processor, { text } satisfies IMindNodeSpec));
+      yMap.set('root', buildYTree(processor, { text } satisfies ITreeNodeSpec));
     });
     model.initializeY(yMap);
     const vm: MapVmStub = {

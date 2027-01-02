@@ -3,7 +3,7 @@ import { Texture } from 'pixi.js';
 import * as Y from 'yjs';
 import { TreeService } from '../../widgets/tree/treeService';
 import { EditingService } from '../../platform/textEngine/editingService';
-import { MindMapModel, buildYTree, type IMindNodeSpec } from '../../widgets/tree/treeMapModel';
+import { MindMapModel, buildYTree, type ITreeNodeSpec } from '../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../base/dataProcessor';
 import { mindPresentation } from '../../widgets/tree/kinds/mind/style';
 import { mindViewportStub } from './mindViewportStub';
@@ -32,7 +32,7 @@ interface FixedRectVm {
 }
 
 export function makeService(
-  specTree: IMindNodeSpec,
+  specTree: ITreeNodeSpec,
   opts: { fallbackRect?: { x: number; y: number; width: number; height: number } } = {},
 ) {
   const doc = new Y.Doc();
@@ -131,8 +131,8 @@ export function makeService(
 
 export function spec(
   text: string,
-  kids?: IMindNodeSpec[],
+  kids?: ITreeNodeSpec[],
   direction?: 'left' | 'right',
-): IMindNodeSpec {
+): ITreeNodeSpec {
   return { text, children: kids, direction };
 }

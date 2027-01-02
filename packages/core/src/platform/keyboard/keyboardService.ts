@@ -101,8 +101,8 @@ export class KeyboardService extends Disposable {
     ): void => {
       hotkeys(keys, (event) => {
         // 键盘可达性（4.1）：聚焦 UI 控件时 Enter/Space/
-        // Tab/方向键是原生行为——放行不吞（tab/enter 绑定的脑图建子/同级只在
-        // 画布焦点态生效，与脑图焦点不共存于按钮焦点，零语义损失）
+        // Tab/方向键是原生行为——放行不吞（tab/enter 绑定的树形图建子/同级只在
+        // 画布焦点态生效，与树形图焦点不共存于按钮焦点，零语义损失）
         if (
           isInteractiveUiTarget(event.target) &&
           NATIVE_UI_KEYS.has((event.key ?? '').toLowerCase())
@@ -115,7 +115,7 @@ export class KeyboardService extends Disposable {
           if (!this.viewport.editable$.value) return;
           if (this.isBlocked()) return;
         }
-        // handler 返回 false = 未消费（脑图 tab/enter 无焦点态，docs/05-ui-and-platform/typography-and-a11y.md
+        // handler 返回 false = 未消费（树形图 tab/enter 无焦点态，docs/05-ui-and-platform/typography-and-a11y.md
         // §5.9 键盘陷阱修复）：不 preventDefault，Tab/Enter 走原生焦点序列；
         // void/true = 消费，维持吞键。preventDefault 在 dispatch 完成前仍生效
         const acted = handler(event);
@@ -164,9 +164,9 @@ export class KeyboardService extends Disposable {
       'layer.back': () => h.sendToBack(),
       'edit.group': () => h.groupSelection(),
       'edit.ungroup': () => h.ungroupSelection(),
-      'mind.addChild': () => h.mindAddChild(),
-      // 脑图焦点优先；无焦点时单选图形/便签/文本进入编辑；两者都未消费则放行原生 Enter
-      'mind.addSibling': () => h.mindAddSibling() || h.enterEditSelection(),
+      'tree.addChild': () => h.treeAddChild(),
+      // 树形图焦点优先；无焦点时单选图形/便签/文本进入编辑；两者都未消费则放行原生 Enter
+      'tree.addSibling': () => h.treeAddSibling() || h.enterEditSelection(),
       'tree.toggleCollapse': () => h.treeToggleCollapse(),
       // 键盘连续建图：方向键生长（未命中资格时返回 false → 不吞键）
       'edit.growRight': () => h.quickAddInDirection('right'),
@@ -180,14 +180,14 @@ export class KeyboardService extends Disposable {
     };
   }
 
-  /** 方向键微移：脑图焦点优先消费；shift 放大步长 */
+  /** 方向键微移：树形图焦点优先消费；shift 放大步长 */
   private nudge(e: KeyboardEvent, dx: number, dy: number): void {
     // 带 Mod+Alt 的方向键归「键盘生长」组合（hotkeys-js 对未声明修饰键不排斥——
     // 不挡会同时触发 1px 微移与 Quick-Add）
     if (e.altKey && (e.metaKey || e.ctrlKey)) return;
-    // 脑图焦点存在时方向键 = 节点导航（docs/04-widgets-and-diagrams/tree-diagrams.md）：由脑图消费掉，
-    // 不做 1px 微移——既有设计在脑图选中态下方向键同样是焦点导航
-    if (this.handlers.mindNavigate(e.key)) return;
+    // 树形图焦点存在时方向键 = 节点导航（docs/04-widgets-and-diagrams/tree-diagrams.md）：由树消费掉，
+    // 不做 1px 微移
+    if (this.handlers.treeNavigate(e.key)) return;
     const step = e.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP;
     this.handlers.nudge(dx * step, dy * step, e.shiftKey);
   }

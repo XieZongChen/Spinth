@@ -208,7 +208,7 @@ export function focusFollowDelta(node: IScreenRect, win: IScreenRect): { x: numb
  * 兄弟（到边界上溯叔节点）；根节点 ←/→ 分别取左/右子树里视图最近的子节点。
  * 竖向键位映射（物理轴换、逻辑侧语义不变）。
  */
-export function mindNavigate(
+export function treeNavigate(
   currentId: string,
   key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
   ctx: {
@@ -253,7 +253,7 @@ export function mindNavigate(
 /**
  * mind 竖向方向键映射（docs/04-widgets-and-diagrams/tree-diagrams.md）：物理键换轴、逻辑侧
  * 语义不变——↑↓ = 子/父（按侧：上侧 ↑ 子、下侧 ↓ 子）、←→ = 兄弟（到边界上溯叔）；
- * 根 ↑/↓ 取上/下侧最近子。映射到横向语义后复用 mindNavigate（行为冻结源），
+ * 根 ↑/↓ 取上/下侧最近子。映射到横向语义后复用 treeNavigate（行为冻结源），
  * spanOf 由调用方按 orientation 提供主轴区间（竖向 = x 区间）。
  */
 const VERTICAL_KEY_MAP: Record<
@@ -266,10 +266,10 @@ const VERTICAL_KEY_MAP: Record<
   ArrowRight: 'ArrowDown', // 后兄弟
 };
 
-export function mindNavigateVertical(
+export function treeNavigateVertical(
   currentId: string,
   key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
-  ctx: Parameters<typeof mindNavigate>[2],
+  ctx: Parameters<typeof treeNavigate>[2],
 ): string | null {
-  return mindNavigate(currentId, VERTICAL_KEY_MAP[key], ctx);
+  return treeNavigate(currentId, VERTICAL_KEY_MAP[key], ctx);
 }

@@ -121,7 +121,7 @@ describe('13 类真实 Vm 运行时契约 Trait 矩阵', () => {
     });
   });
 
-  it('IConnectorTrait：仅 LINE 实现，兼容轻量测试桩并统一锚定连线数据判定', () => {
+  it('IConnectorTrait：仅 LINE 实现，纯 Trait 守卫并统一锚定连线数据判定', () => {
     withAllVms((vms) => {
       expect(ALL_TYPES.filter((t) => isConnectorVm(vms.get(t)))).toEqual(['LINE']);
       expect(ALL_TYPES.filter((t) => isConnector(vms.get(t)))).toEqual(['LINE']);
@@ -129,9 +129,10 @@ describe('13 类真实 Vm 运行时契约 Trait 矩阵', () => {
       expect(isAxisMessage(vms.get('LINE'))).toBe(false);
       expect(isAxisMessage(vms.get('SHAPE'))).toBe(false);
     });
-    // 轻量测试桩回退静态类型声明
-    expect(isConnector({ type: 'LINE' })).toBe(true);
+    // 纯 Trait 守卫：无 Trait 方法的轻量对象不再按静态类型兜底
+    expect(isConnector({ type: 'LINE' })).toBe(false);
     expect(isConnector({ type: 'SHAPE' })).toBe(false);
+    expect(isConnector({ isAnchored: () => false, isAxisMessage: () => false })).toBe(true);
     expect(isAnchoredConnectorData({ type: 'LINE', startNodeId: 's1' })).toBe(true);
     expect(isAnchoredConnectorData({ type: 'LINE', startNodeId: null, endNodeId: null })).toBe(
       false,

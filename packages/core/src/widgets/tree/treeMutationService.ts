@@ -2,8 +2,8 @@ import { Disposable } from '../../base/disposable';
 import type { IDataEngineService, IHistoryService, ISelectorService } from '../../types';
 import type { TreeMapVm } from './treeMapVm';
 import type { TreeNodeModel } from './model/treeNodeModel';
-import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
-import { nextBranchColor, findMindNode, buildNavTree } from './treeMapModel';
+import type { TreeMapModel, ITreeNodeSpec } from './treeMapModel';
+import { nextBranchColor, findTreeNode, buildNavTree } from './treeMapModel';
 import { projectSpecFor } from './model/treeSpec';
 import { rootInsertSide } from './nav/mindNav';
 import type { IDropTarget } from './drop/dropArea';
@@ -30,7 +30,7 @@ export interface ITreeMoveSource {
   /** 拖起节点 id */
   nodeId: string;
   /** 节点 JSON 快照（序列化重建的源） */
-  spec: IMindNodeSpec;
+  spec: ITreeNodeSpec;
   /** 命中目标所属脑图（跨图拖拽用；null = 未命中/与源图相同） */
   lastTargetMapId: string | null;
 }
@@ -148,17 +148,17 @@ export class TreeMutationService extends Disposable {
     // 跨种类投影（specs §4.3）：mind→org 剥 direction/lineColor；org→mind
     // 落根层按落点侧/分配色写入。同 kind 时透传（org→org 也剥侧向冗余）
     const destKind = model.kind;
-    const project = (direction?: 'left' | 'right', lineColor?: string): IMindNodeSpec =>
+    const project = (direction?: 'left' | 'right', lineColor?: string): ITreeNodeSpec =>
       projectSpecFor(destKind, d.spec, { direction, lineColor });
     let newId: string | null = null;
     if (target.kind === 'asChild') {
-      const dest = findMindNode(model.root, target.nodeId);
+      const dest = findTreeNode(model.root, target.nodeId);
       if (!dest) return null;
       const destChildren = dest.yChildList;
       const isRoot = dest === model.root;
       // 同父内前移补偿（既有设计 mindController.move 的 fixedIndex）：
       // 删除自身会让目标下标左移一位，不补偿就会落到落点指示的后一位
-      const self = findMindNode(model.root, d.nodeId);
+      const self = findTreeNode(model.root, d.nodeId);
       const selfParent = self?.getParent() ?? null;
       let insertAt = Math.min(target.index, destChildren.length);
       if (self && selfParent === dest) {
@@ -180,7 +180,7 @@ export class TreeMutationService extends Disposable {
         newId = String(yNew.get('id'));
       });
     } else {
-      const parent = findMindNode(model.root, target.parentId);
+      const parent = findTreeNode(model.root, target.parentId);
       if (!parent) return null;
       const parentChildren = parent.yChildList;
       const insertAt = Math.min(target.index, parentChildren.length);
@@ -219,7 +219,7 @@ export class TreeMutationService extends Disposable {
   setCollapsed(mapId: string, nodeId: string, next: boolean): void {
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
     if (!model?.hasRoot()) return;
-    const node = findMindNode(model.root, nodeId);
+    const node = findTreeNode(model.root, nodeId);
     if (!node || node.children.length === 0) return;
     if (node.isCollapsed() === next) return;
     node.yMap.doc!.transact(() => node.yMap.set('collapsed', next));

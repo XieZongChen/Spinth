@@ -13,7 +13,7 @@ import {
   buildYTree,
   BRANCH_COLORS,
   nextBranchColor,
-  type IMindNodeSpec,
+  type ITreeNodeSpec,
 } from '../../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../../base/dataProcessor';
 
@@ -22,7 +22,7 @@ import { DataProcessor } from '../../../base/dataProcessor';
  * 移入普通节点清空继承新父」）。
  */
 
-function makeService(specTree: IMindNodeSpec) {
+function makeService(specTree: ITreeNodeSpec) {
   const doc = new Y.Doc();
   const processor = new DataProcessor(doc);
   const model = new MindMapModel(processor);
@@ -96,9 +96,9 @@ function makeService(specTree: IMindNodeSpec) {
 
 const spec = (
   text: string,
-  kids?: IMindNodeSpec[],
+  kids?: ITreeNodeSpec[],
   direction?: 'left' | 'right',
-): IMindNodeSpec => ({
+): ITreeNodeSpec => ({
   text,
   children: kids,
   direction,
@@ -172,7 +172,7 @@ describe('move 颜色规则（docs/04-widgets-and-diagrams/tree-diagrams.md）',
     svc.dragMove({ x: 800, y: 800 }); // 空白
     expect(svc.dragEnd({ x: 800, y: 800 })).toBe('new-map');
     expect(adds.length).toBe(1);
-    const rootSpec = adds[0]!.root as IMindNodeSpec;
+    const rootSpec = adds[0]!.root as ITreeNodeSpec;
     expect(rootSpec.lineColor).toBeUndefined(); // 新图根不带拖来色
     // 原二级「子」升为一级分支——由 buildYTree 按位分配（children 交给建树路径）
     svc.dispose();

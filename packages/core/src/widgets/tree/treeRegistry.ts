@@ -14,7 +14,7 @@ import type { IDropTarget } from './drop/types';
 import { mindKind } from './kinds/mindKind';
 import { orgKind } from './kinds/orgKind';
 import type { ILayoutNode, ILayoutResult } from './layout/types';
-import type { ConnectorCmd, ITreeEdge } from './connector/types';
+import type { IConnectorCmd, ITreeEdge } from './connector/types';
 import type { INavNode } from './nav/types';
 import type { ITreeNodePresentation } from './kinds/mind/style';
 
@@ -29,7 +29,7 @@ export interface ITreeLayoutResult extends ILayoutResult {
 
 /** 连线策略：输出纯命令数组（Vm 只负责 Graphics 执行；预览与实物同源） */
 export interface ITreeConnector {
-  path(edge: ITreeEdge): ConnectorCmd[];
+  path(edge: ITreeEdge): IConnectorCmd[];
 }
 
 /** 导航上下文（TreeFocusService 提供 adapter；策略不依赖 Vm/Model 类型） */

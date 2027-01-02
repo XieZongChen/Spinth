@@ -8,9 +8,6 @@ export type IConnectorCmd =
   | { op: 'arc'; cx: number; cy: number; r: number; start: number; end: number; ccw: boolean }
   | { op: 'cubicTo'; c1x: number; c1y: number; c2x: number; c2y: number; x: number; y: number };
 
-/** 兼容别名（1.0 公开导出名） */
-export type ConnectorCmd = IConnectorCmd;
-
 /** 连线策略入参：父子矩形（同一坐标系）+ 侧向（org 为 null）+ 子层深 +
  *  线色（mind 分支色由调用方沿父链取好传入；org 固定色由 kind 提供、Vm 填充） */
 export interface ITreeEdge {

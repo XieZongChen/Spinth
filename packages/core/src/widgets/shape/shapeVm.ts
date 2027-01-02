@@ -34,7 +34,7 @@ import { insetRectOf } from './shapeGeometry';
 import { drawShapeGraphics, drawShapeShadow, SHAPE_SHADOW_OFFSET_Y } from './shapeGraphics';
 import { outlinePolyline } from './shapeOutlinePolylines';
 import { defaultTextColorForFill } from './shapeStyle';
-export { SHAPE_TEXT_PADDING, insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
+export { insetRectOf, shapeHeightFromTextHeight } from './shapeGeometry';
 // 字色解析单源移至 shapeStyle（shapeBadge / 编辑器同源）；re-export 保旧 import 路径
 export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR } from './shapeStyle';
 

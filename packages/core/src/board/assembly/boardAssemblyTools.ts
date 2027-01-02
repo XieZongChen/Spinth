@@ -127,7 +127,7 @@ export function assembleTools(
   const network = sdk.scope.own(new NetworkService({ blockOnOffline: !!config.wsUrl }));
   network.initialize();
 
-  // 树服务构造先于快捷键绑定以支撑 mind* 命令直读；scope 登记仍在 duplicate 之后
+  // 树服务构造先于快捷键绑定以支撑 tree* 命令直读；scope 登记仍在 duplicate 之后
   const treeService = new TreeService(
     { viewport, engine, vmEngine, selector, history },
     { editing: editingService, editRouter },
@@ -181,8 +181,8 @@ export function assembleTools(
         },
         nudge: (dx, dy, shift) => cmd.nudgeSelected(dx, dy, shift),
         eraserSize: (delta) => eraserService.adjustRadius(delta),
-        mindAddChild: () => treeService.addChild(),
-        mindAddSibling: () => treeService.addSibling(),
+        treeAddChild: () => treeService.addChild(),
+        treeAddSibling: () => treeService.addSibling(),
         enterEditSelection: () => editRouter.enterSelected(),
         // 键盘四向连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）
         quickAddInDirection: (dir) => {
@@ -190,7 +190,7 @@ export function assembleTools(
           if (editingService.editingWidgetId) return false;
           return lineService.quickAddInDirection(dir);
         },
-        mindNavigate: (key) => treeService.navigate(key),
+        treeNavigate: (key) => treeService.navigate(key),
         treeToggleCollapse: () => treeService.toggleCollapseFocused(),
       },
       { isBlocked: isEditBlocked, isUiModalOpen, isEditInputPending },

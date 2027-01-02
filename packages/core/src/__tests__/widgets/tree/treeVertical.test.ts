@@ -4,7 +4,7 @@ import { layoutMindTreeVertical } from '../../../widgets/tree/layout/mindVertica
 import type { ILayoutNode } from '../../../widgets/tree/layout/types';
 import { DropArea } from '../../../widgets/tree/drop/dropArea';
 import { fakeBlockRect } from '../../../widgets/tree/drop/preview';
-import { mindNavigate, mindNavigateVertical } from '../../../widgets/tree/nav/mindNav';
+import { treeNavigate, treeNavigateVertical } from '../../../widgets/tree/nav/mindNav';
 import type { INavNode } from '../../../widgets/tree/nav/types';
 
 /** 脑图竖向单测（docs/04-widgets-and-diagrams/tree-diagrams.md）：
@@ -146,17 +146,17 @@ describe('竖向导航键位映射（specs §8.1 表）', () => {
   };
 
   it('上侧子树：↑ = 子、↓ = 父；下侧镜像', () => {
-    expect(mindNavigateVertical('up1', 'ArrowUp', ctx)).toBe('up1a');
-    expect(mindNavigateVertical('up1a', 'ArrowDown', ctx)).toBe('up1');
-    expect(mindNavigateVertical('dn1', 'ArrowUp', ctx)).toBe('root');
+    expect(treeNavigateVertical('up1', 'ArrowUp', ctx)).toBe('up1a');
+    expect(treeNavigateVertical('up1a', 'ArrowDown', ctx)).toBe('up1');
+    expect(treeNavigateVertical('dn1', 'ArrowUp', ctx)).toBe('root');
     // 等价性：竖向 ↑ = 横向 ←（同侧子）
-    expect(mindNavigate('up1', 'ArrowLeft', ctx)).toBe('up1a');
+    expect(treeNavigate('up1', 'ArrowLeft', ctx)).toBe('up1a');
   });
 
   it('根：↑/↓ 取上/下侧最近子；←→ 兄弟', () => {
-    expect(mindNavigateVertical('root', 'ArrowUp', ctx)).toBe('up1');
-    expect(mindNavigateVertical('root', 'ArrowDown', ctx)).toBe('dn1');
-    expect(mindNavigateVertical('up1a', 'ArrowRight', ctx)).toBeNull(); // 独子无后兄弟
+    expect(treeNavigateVertical('root', 'ArrowUp', ctx)).toBe('up1');
+    expect(treeNavigateVertical('root', 'ArrowDown', ctx)).toBe('dn1');
+    expect(treeNavigateVertical('up1a', 'ArrowRight', ctx)).toBeNull(); // 独子无后兄弟
   });
 });
 

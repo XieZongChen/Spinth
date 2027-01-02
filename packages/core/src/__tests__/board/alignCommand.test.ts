@@ -66,6 +66,8 @@ function harness(sel: string[]) {
     vms[id] = {
       id,
       type: 'LINE',
+      isAnchored: () => Boolean(opts.anchoredTo),
+      isAxisMessage: () => false,
       getBounds: () => ({ ...bounds }),
       getLocalRect: () => ({ ...bounds }),
       getRotation: () => 0,

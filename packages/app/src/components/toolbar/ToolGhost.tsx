@@ -107,7 +107,7 @@ function OutlineBody({
 
 export function ToolGhost() {
   const cursorMode = useSpinthStore((s) => s.cursorMode);
-  const suppressed = useSpinthStore((s) => s.mindGhostSuppressed);
+  const suppressed = useSpinthStore((s) => s.treeGhostSuppressed);
   const toolOptions = useSpinthStore((s) => s.defaultToolOptions);
   const ref = useRef<HTMLDivElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number } | null>(null);

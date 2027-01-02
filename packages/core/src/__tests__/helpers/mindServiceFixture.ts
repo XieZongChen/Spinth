@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import * as Y from 'yjs';
 import { TreeService } from '../../widgets/tree/treeService';
 import { EditingService } from '../../platform/textEngine/editingService';
-import { MindMapModel, buildYTree, type IMindNodeSpec } from '../../widgets/tree/treeMapModel';
+import { MindMapModel, buildYTree, type ITreeNodeSpec } from '../../widgets/tree/treeMapModel';
 import { DataProcessor } from '../../base/dataProcessor';
 import { mindPresentation } from '../../widgets/tree/kinds/mind/style';
 
@@ -57,7 +57,7 @@ export function makeService() {
 }
 
 /** 真树服务：真 Yjs 文档 + TreeMapModel + vm 桩（getNodeRect 恒定 rect、root 于 (100,50)） */
-export function makeTreeService(specTree: IMindNodeSpec) {
+export function makeTreeService(specTree: ITreeNodeSpec) {
   const doc = new Y.Doc();
   const processor = new DataProcessor(doc);
   const model = new MindMapModel(processor);
@@ -164,8 +164,8 @@ export function makeTreeService(specTree: IMindNodeSpec) {
 
 export function spec(
   text: string,
-  kids?: IMindNodeSpec[],
+  kids?: ITreeNodeSpec[],
   direction?: 'left' | 'right',
-): IMindNodeSpec {
+): ITreeNodeSpec {
   return { text, children: kids, direction };
 }

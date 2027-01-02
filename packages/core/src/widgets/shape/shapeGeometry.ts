@@ -23,8 +23,6 @@ import {
 /** 卡片水平/垂直文字内边距（水平舒展 14px、垂直紧凑 10px，140×72 卡片双行不挤） */
 export const SHAPE_TEXT_PAD_X = 14;
 export const SHAPE_TEXT_PAD_Y = 10;
-/** 兼容导出：水平内边距别名 */
-export const SHAPE_TEXT_PADDING = SHAPE_TEXT_PAD_X;
 
 /** 文字区域内接矩形（渲染 maxWidth 与编辑框 getRect 两处同源；既有设计
  *  shapeTextCompute 行为：rect/round 四边 padding、ellipse 内接矩形

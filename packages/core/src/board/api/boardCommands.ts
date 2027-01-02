@@ -163,7 +163,7 @@ export class BoardCommands {
     // ③ 先翻闸门：其后所有派生状态（工具坞/菜单/schema 拉取）第一次计算就
     //    看到只读，不存在"先可写一帧"
     services.viewport.editable$.next(false);
-    // ④ 清选区：选区框/ActionBar/MindAddButtons 连带消失（②若走了
+    // ④ 清选区：选区框/ActionBar/TreeAddButtons 连带消失（②若走了
     //    setCursorMode 已顺带清一次，这里幂等）；关掉已打开的右键菜单
     //    （元素菜单的写项在只读下全 no-op，开着只剩死按钮）
     services.selector.setSelected([]);
@@ -262,17 +262,17 @@ export class BoardCommands {
     services.selector.removeSelected();
   }
 
-  // ---- 脑图节点（MindAddButtons / 快捷键共用入口，docs/04-widgets-and-diagrams/tree-diagrams.md） ----
+  // ---- 树形图节点（TreeAddButtons / 快捷键共用入口，docs/04-widgets-and-diagrams/tree-diagrams.md） ----
 
   /** 建子节点并聚焦；根下 direction 决定侧向（Tab 不传 = 默认右侧） */
-  mindAddChild(direction?: 'left' | 'right'): void {
+  treeAddChild(direction?: 'left' | 'right'): void {
     const services = this.editableServices();
     if (!services) return;
     services.treeService.addChild(direction);
   }
 
   /** 建同级节点并聚焦 */
-  mindAddSibling(): void {
+  treeAddSibling(): void {
     const services = this.editableServices();
     if (!services) return;
     services.treeService.addSibling();
@@ -315,7 +315,7 @@ export class BoardCommands {
     services.editingService.toggleRichMark(mark);
   }
 
-  /** 删焦点节点（根 = 删整图） */
+  /** 折叠/展开焦点子树（根/子节点统一经 TreeService） */
   toggleTreeCollapse(): void {
     const services = this.editableServices();
     if (!services) return;
@@ -332,12 +332,6 @@ export class BoardCommands {
     const vm = services.vmEngine.getVmById(id);
     if (!vm || !isTreeWidgetType(vm.type)) return;
     services.treeService.setOrientation(id, o);
-  }
-
-  mindDeleteFocused(): void {
-    const services = this.editableServices();
-    if (!services) return;
-    services.treeService.deleteFocused();
   }
 
   bringToFront(): void {

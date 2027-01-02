@@ -16,11 +16,10 @@ export {
   yTreeToSpec,
   nodeDirection,
   findTreeNode,
-  findMindNode,
   buildNavTree,
 } from './model/treeSpec';
 export { BRANCH_COLORS, branchColorAt, nextBranchColor } from './kinds/mind/colors';
-export type { IMindNodeSpec, ITreeNodeSpec } from '../../types/tree';
+export type { ITreeNodeSpec } from '../../types/tree';
 
 /**
  * 树形图数据层基类（docs/04-widgets-and-diagrams/tree-diagrams.md，docs/04-widgets-and-diagrams/tree-diagrams.md）：树图是 widgets

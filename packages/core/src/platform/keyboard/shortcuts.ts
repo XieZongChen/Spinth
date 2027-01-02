@@ -41,17 +41,17 @@ export interface IShortcutHandlers {
   nudge(dx: number, dy: number, shift: boolean): void;
   /** 橡皮大小调整（方括号；仅 eraser 模式生效，服务内自查） */
   eraserSize(delta: number): void;
-  /** 脑图 Tab 建子节点；返回 false = 无脑图焦点未消费（键盘层放行原生 Tab，
+  /** 树形图 Tab 建子节点；返回 false = 无树形图焦点未消费（键盘层放行原生 Tab，
    *  docs/05-ui-and-platform/typography-and-a11y.md 键盘陷阱修复——body 焦点下 Tab 原先被吞死） */
-  mindAddChild(): boolean;
-  /** 脑图 Enter 建同级节点；返回 false 语义同上 */
-  mindAddSibling(): boolean;
+  treeAddChild(): boolean;
+  /** 树形图 Enter 建同级节点；返回 false 语义同上 */
+  treeAddSibling(): boolean;
   /** 单选 TEXT/STICKY/SHAPE 按 Enter 进编辑；返回 false = 未消费，放行原生 Enter */
   enterEditSelection(): boolean;
   /** 键盘四向连续 Quick-Add（Mod+Alt+方向键）；true = 已建线+建/连件 */
   quickAddInDirection(dir: 'up' | 'down' | 'left' | 'right'): boolean;
-  /** 脑图方向键焦点导航；返回 true = 已被脑图消费（跳过 1px 微移） */
-  mindNavigate(key: string): boolean;
+  /** 树形图方向键焦点导航；返回 true = 已被树消费（跳过 1px 微移） */
+  treeNavigate(key: string): boolean;
   /** 折叠/展开焦点子树（docs/04-widgets-and-diagrams/tree-diagrams.md Cmd/Ctrl+.；无焦点 no-op） */
   treeToggleCollapse(): void;
   /** 编组（docs/03-render-and-interaction/selection-and-transform.md）：≥2 全可组才建 */
@@ -129,9 +129,9 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   // preventDefault 拦截默认行为，参考同款）
   ...mod('edit.group', 'g', '编组'),
   ...mod('edit.ungroup', 'shift+g', '解组'),
-  // 脑图节点（docs/04-widgets-and-diagrams/tree-diagrams.md，选中 MIND_MAP 时生效）
-  { id: 'mind.addChild', keys: 'tab', description: '建子节点' },
-  { id: 'mind.addSibling', keys: 'enter', description: '建同级节点 / 进入编辑' },
+  // 树形图节点（docs/04-widgets-and-diagrams/tree-diagrams.md，选中树形图时生效）
+  { id: 'tree.addChild', keys: 'tab', description: '建子节点' },
+  { id: 'tree.addSibling', keys: 'enter', description: '建同级节点 / 进入编辑' },
   ...mod('tree.toggleCollapse', '.', '折叠/展开焦点子树'),
   // 键盘连续建图（docs/03-render-and-interaction/clipboard-and-shortcuts.md）：单选可 Quick-Add
   // 控件时按方向从该边生长一个节点；与微移（纯方向键）互不干扰
@@ -140,7 +140,7 @@ export const DEFAULT_SHORTCUTS: IShortcutDef[] = [
   ...mod('edit.growDown', 'alt+down', '向下生长节点（Quick-Add）'),
   ...mod('edit.growUp', 'alt+up', '向上生长节点（Quick-Add）'),
   // 微移（八向组合由 hotkeys-js 逗号分隔逐个绑定）
-  // 脑图焦点存在时方向键先走 mind.navigate（键盘层在 handler 内分流，docs/04-widgets-and-diagrams/tree-diagrams.md）
+  // 树形图焦点存在时方向键先走 treeNavigate（键盘层在 handler 内分流，docs/04-widgets-and-diagrams/tree-diagrams.md）
   { id: 'move.up', keys: 'up', description: '上移 1px' },
   { id: 'move.down', keys: 'down', description: '下移 1px' },
   { id: 'move.left', keys: 'left', description: '左移 1px' },

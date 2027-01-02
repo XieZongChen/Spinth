@@ -24,8 +24,8 @@ import {
   rootConnectorCmdsVertical,
 } from '../connector/mindConnector';
 import {
-  mindNavigate,
-  mindNavigateVertical,
+  treeNavigate,
+  treeNavigateVertical,
   focusAfterDelete as mindFocusAfterDelete,
 } from '../nav/mindNav';
 import { MIND_COLORS } from './mind/style';
@@ -73,7 +73,7 @@ const horizontalNav: ITreeNav = {
     currentId: string,
     key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
     ctx: ITreeNavCtx,
-  ): string | null => mindNavigate(currentId, key, ctx),
+  ): string | null => treeNavigate(currentId, key, ctx),
   focusAfterDelete: mindFocusAfterDeleteAdapted,
 };
 const verticalNav: ITreeNav = {
@@ -81,7 +81,7 @@ const verticalNav: ITreeNav = {
     currentId: string,
     key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
     ctx: ITreeNavCtx,
-  ): string | null => mindNavigateVertical(currentId, key, ctx),
+  ): string | null => treeNavigateVertical(currentId, key, ctx),
   focusAfterDelete: mindFocusAfterDeleteAdapted,
 };
 const mindStyle: ITreeStyle = {

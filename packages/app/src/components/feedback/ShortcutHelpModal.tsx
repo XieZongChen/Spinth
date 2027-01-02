@@ -67,8 +67,7 @@ function groupsOf(all: IShortcutDef[]): Group[] {
     else if (d.id === 'ui.zoom.wheel' || d.id === 'ui.pan.shift-wheel') view.push(d);
     else if (d.id.startsWith('tool.')) tools.push(d);
     else if (d.id.startsWith('view.')) view.push(d);
-    else if (d.id.startsWith('mind.') || d.id.startsWith('tree.') || d.id.startsWith('move.'))
-      mind.push(d);
+    else if (d.id.startsWith('tree.') || d.id.startsWith('move.')) mind.push(d);
     else edit.push(d);
   }
   view.push(

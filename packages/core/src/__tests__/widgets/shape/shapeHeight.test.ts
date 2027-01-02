@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { CANVAS_FONT_SANS } from '../../../common/font';
 import {
   insetRectOf,
-  resolveShapeTextStyle,
   shapeHeightFromTextHeight,
+  SHAPE_TEXT_PAD_X,
+} from '../../../widgets/shape/shapeGeometry';
+import {
+  resolveShapeTextStyle,
   SHAPE_TEXT_FONT_SIZE,
   SHAPE_LINE_HEIGHT,
   SHAPE_TEXT_COLOR,
-  SHAPE_TEXT_PADDING,
 } from '../../../widgets/shape/shapeVm';
 
 /** 图形内文字（docs/03-render-and-interaction/text-and-editing.md）：撑高公式 + 排版解析（override → 图形常量默认） */
@@ -77,8 +79,8 @@ describe('resolveShapeTextStyle（override → 图形常量默认）', () => {
     );
   });
 
-  it('padding 常量语义：rect 内缩 = w - 2×15', () => {
+  it('padding 常量语义：rect 内缩 = w - 2×SHAPE_TEXT_PAD_X', () => {
     const r = insetRectOf('rect', 100, 100);
-    expect(r.width).toBe(100 - SHAPE_TEXT_PADDING * 2);
+    expect(r.width).toBe(100 - SHAPE_TEXT_PAD_X * 2);
   });
 });

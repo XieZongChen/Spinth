@@ -9,7 +9,7 @@ import type {
 } from '../../../types';
 import type { TreeMapVm } from '../treeMapVm';
 import type { TreeMapModel } from '../treeMapModel';
-import { findMindNode } from '../treeMapModel';
+import { findTreeNode } from '../treeMapModel';
 
 /**
  * 脑图节点文本编辑协作者（docs/04-widgets-and-diagrams/tree-diagrams.md；
@@ -90,7 +90,7 @@ export class TreeNodeEditor extends Disposable {
   ): void {
     const vm = this.vmEngine.getVmById(mapId) as TreeMapVm | undefined;
     const model = this.engine.getModelById(mapId) as TreeMapModel | undefined;
-    const node = model?.hasRoot() ? findMindNode(model.root, nodeId) : null;
+    const node = model?.hasRoot() ? findTreeNode(model.root, nodeId) : null;
     const rect = vm?.getNodeRect(nodeId) ?? null;
     const nodeVm = vm?.getNodeVm(nodeId) ?? null;
     if (!vm || !node || !rect || !nodeVm) return;
@@ -133,7 +133,7 @@ export class TreeNodeEditor extends Disposable {
         // 重取（undo 删除后闭包 node 失效）；setText → observeSelf → refresh +
         // relayout（既有链路，树自动重排——kernel 随后重取 getRect 跟随）
         const m = this.engine.getModelById(mapId) as TreeMapModel | undefined;
-        const n = m?.hasRoot() ? findMindNode(m.root, nodeId) : null;
+        const n = m?.hasRoot() ? findTreeNode(m.root, nodeId) : null;
         if (n && n.toJSON().text !== text) {
           n.setText(text);
           committed = true;

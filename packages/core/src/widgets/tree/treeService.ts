@@ -12,7 +12,7 @@ import type {
 import { TREE_KINDS } from './treeRegistry';
 import type { TreeMapVm } from './treeMapVm';
 import type { TreeNodeModel } from './model/treeNodeModel';
-import type { TreeMapModel, IMindNodeSpec } from './treeMapModel';
+import type { TreeMapModel, ITreeNodeSpec } from './treeMapModel';
 import { TreeNodeEditor } from './edit/treeNodeEditor';
 import { TreeMutationService } from './treeMutationService';
 import { TreeDragService } from './treeDragService';
@@ -211,7 +211,7 @@ export class TreeService extends Disposable {
     x: number,
     y: number,
     type: 'MIND_MAP' | 'ORG_CHART',
-    rootSpec?: IMindNodeSpec,
+    rootSpec?: ITreeNodeSpec,
   ): string {
     return this.toolCtl.createTreeMap(x, y, type, rootSpec);
   }
@@ -324,7 +324,7 @@ export class TreeService extends Disposable {
     return hit ? hit.model.id : null;
   }
 
-  /** 点击徽标 = 展开该节点（ITreeDragDelegate 契约；编辑中的文本先落库） */
+  /** 点击徽标 = 展开该节点（IFamilyInteractionDelegate 契约；编辑中的文本先落库） */
   toggleCollapseAt(mapId: string, nodeId: string): void {
     this.exitNodeEdit(true);
     this.treeMutation.setCollapsed(mapId, nodeId, false);
@@ -361,13 +361,13 @@ export class TreeService extends Disposable {
     return this.dragCtl.active;
   }
 
-  /** ITreeDragDelegate.isDragMoved（docs/03-render-and-interaction/selection-and-transform.md）：节点拖拽已过
+  /** IFamilyInteractionDelegate.isDragMoved（docs/03-render-and-interaction/selection-and-transform.md）：节点拖拽已过
    *  判拖阈值——边缘自动滚屏的启用条件（缺省视为未拖起） */
   get isDragMoved(): boolean {
     return this.dragCtl.moved;
   }
 
-  /** 按下子节点即建立节点级选中态（selector 委托；ITreeDragDelegate 契约） */
+  /** 按下子节点即建立节点级选中态（selector 委托；IFamilyInteractionDelegate 契约） */
   focusNode(_mapId: string, nodeId: string): void {
     this.focusCtl.focusNode(_mapId, nodeId);
   }

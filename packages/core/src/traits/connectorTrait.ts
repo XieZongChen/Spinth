@@ -16,10 +16,9 @@ export function isConnectorType(type: string): boolean {
   return getWidgetStaticTraits(type)?.connector === true;
 }
 
-/** 判定 VM 是否为连接线：优先 Trait 守卫，回退静态类型声明兼容轻量测试桩 */
-export function isConnector(vm: { readonly type: string } | null | undefined): boolean {
-  if (!vm) return false;
-  return isConnectorVm(vm) || isConnectorType(vm.type);
+/** 判定 VM 是否为连接线：纯 Trait 守卫（LineVm 实现 IConnectorTrait） */
+export function isConnector(vm: object | null | undefined): boolean {
+  return isConnectorVm(vm);
 }
 
 /** 两端均锚在生命线轴上的直线消息（支持沿轴平移） */

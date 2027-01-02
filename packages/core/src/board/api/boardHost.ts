@@ -154,7 +154,7 @@ export type IBoardStreamHost = {
   > | null;
 };
 
-/** 拉取式查询宿主（getSelectionBounds/toScreenPoint/getMindAddButtons） */
+/** 拉取式查询宿主（getSelectionBounds/toScreenPoint/getTreeAddButtons） */
 export type IBoardQueryHost = Pick<
   IBoardServices,
   'viewport' | 'vmEngine' | 'selector' | 'treeService'
