@@ -5,8 +5,8 @@ import { WIDGET_REGISTRY } from './capabilities';
 /**
  * 控件判别联合 + 摊平几何：直接从 WIDGET_REGISTRY 派生——schema 即类型唯一来源
  * （ADR-2），加类型只需注册表加一项（等价锁单测随之收口）；各 XxxData 别名保留
- * （消费面广、语义同源——本就是 z.infer<各自 schema>）。加控件仍需 tokens.ts/app.ts
- * 登记 token（引擎零改动）。
+ * （消费面广、语义同源——本就是 z.infer<各自 schema>）。加控件仍需在 widgetRuntime.ts
+ * 登记工厂（引擎零改动）。
  */
 export type IWidgetData = z.infer<typeof WidgetDataUnion> & IRect;
 

@@ -171,6 +171,32 @@ describe('PenModel points Y.Array 化（docs/03-render-and-interaction/performan
   });
 
   describe('PenVm 渲染（strokeWidth 改名回归）', () => {
+    it('三点残段：走中点二次贝塞尔 + 尾段 lineTo，而非纯 lineTo 折线', () => {
+      const vm = new PenVm();
+      const g = (vm as unknown as { g: Graphics }).g;
+      const move = vi.spyOn(g, 'moveTo');
+      const quad = vi.spyOn(g, 'quadraticCurveTo');
+      const line = vi.spyOn(g, 'lineTo');
+      vm.render(
+        {} as never,
+        {
+          points: [
+            [0, 0],
+            [10, 10],
+            [20, 0],
+          ],
+          strokeWidth: 4,
+          color: '#1f2937',
+        } as never,
+      );
+      expect(move).toHaveBeenCalledWith(0, 0);
+      expect(quad).toHaveBeenCalledTimes(1);
+      expect(quad).toHaveBeenCalledWith(10, 10, 15, 5);
+      expect(line).toHaveBeenCalledTimes(1);
+      expect(line).toHaveBeenCalledWith(20, 0);
+      vm.dispose();
+    });
+
     it('描边用 strokeWidth 而非几何 rect.width（改名残留回归）', async () => {
       // 笔画宽 5；几何 width 300——若误读 next.width 会把 300 当线宽
       const doc = new Y.Doc();

@@ -10,7 +10,7 @@ import type { IWidgetCapabilities } from '../../types';
 /**
  * 画笔数据层（docs/03-render-and-interaction/performance.md，4.8 P1）：points 存 Y.Array<[x,y]>——采样逐点
  * push 增量（update 帧只含新点，O(n²)→O(n)）；整笔变换（拖拽/缩放松手）
- * 走 setPoints 全量替换（低频）。undo 粒度不变：采样间隔 60ms 落在
+ * 走 setPoints 全量替换（低频）。undo 粒度不变：采样间隔 16ms 落在
  * UndoManager captureTimeout(500ms) 合并窗口内 + 落笔 stopCapturing 切分。
  */
 export class PenModel extends BaseModel<PenData & IRect> {

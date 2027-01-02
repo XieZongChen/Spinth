@@ -20,8 +20,8 @@ function asPoints(v: unknown): Array<[number, number]> {
 
 /**
  * 画笔视图层：中点二次贝塞尔平滑（既有设计同款，docs/04-widgets-and-diagrams/widget-system.md）：
- * >3 点时以相邻中点为端点、原采样点为控制点逐段 quadraticCurveTo；
- * ≤3 点退化为折线。points 为世界坐标（控件自身不位移，root 恒在原点）。
+ * ≥3 点时以相邻中点为端点、原采样点为控制点逐段 quadraticCurveTo 并补尾段 lineTo；
+ * ≤2 点退化为折线。points 为世界坐标（控件自身不位移，root 恒在原点）。
  */
 export class PenVm extends BaseWidgetVm<PenData & IRect> implements IConnectionPolicyTrait {
   isConnectionTarget(): boolean {
@@ -71,7 +71,7 @@ export class PenVm extends BaseWidgetVm<PenData & IRect> implements IConnectionP
     g.clear();
     const safe = Array.isArray(pts) ? pts : [];
     if (safe.length === 0) return;
-    if (safe.length <= 3) {
+    if (safe.length <= 2) {
       g.moveTo(safe[0]![0], safe[0]![1]);
       for (let i = 1; i < safe.length; i++) g.lineTo(safe[i]![0], safe[i]![1]);
     } else {

@@ -13,8 +13,10 @@ import type {
 } from '../../types';
 import type { PenModel } from './penModel';
 
-/** 采样节流（既有设计 60ms 同款） */
-const SAMPLE_MS = 60;
+/** 采样节流间隔（对齐 60fps 指针帧率） */
+const SAMPLE_MS = 16;
+/** 最小屏幕采样步长（px）：低于此位移的慢速拖动/抖动不产生新采样点 */
+const MIN_SAMPLE_DIST_PX = 2.5;
 
 export const PEN_COLOR_OPTIONS = PEN_COLOR_PALETTE.map((hex) => ({
   id: hex,
@@ -31,7 +33,7 @@ export const PEN_WIDTH_OPTIONS: IActionBarOption[] = PEN_WIDTH_STEPS.map((n) => 
   icon: `pen-width-${n}`,
 }));
 
-/** 画笔交互层：pen 工具按下起笔 → move 节流采样全量写 → up 收笔 */
+/** 画笔交互层：pen 工具按下起笔 → move 节流 + 最小步长采样 → up 收笔 */
 export class PenService extends Disposable {
   /** 工具默认颜色（会话级，docs/04-widgets-and-diagrams/widget-system.md——初始 #1f2937 = 原创建硬编码值） */
   private defaultColor = '#1f2937';
@@ -43,6 +45,7 @@ export class PenService extends Disposable {
 
   private drawingId: string | null = null;
   private lastSample = 0;
+  private lastPt: [number, number] | null = null;
 
   get defaultPenColor(): string {
     return this.defaultColor;
@@ -92,6 +95,7 @@ export class PenService extends Disposable {
     const id = genId();
     this.drawingId = id;
     this.lastSample = 0;
+    this.lastPt = [e.world.x, e.world.y];
     this.engine.add({
       id,
       type: 'PEN',
@@ -107,13 +111,19 @@ export class PenService extends Disposable {
     if (!this.drawingId) return;
     const now = performance.now();
     if (now - this.lastSample < SAMPLE_MS) return;
+    const minWorldDist = MIN_SAMPLE_DIST_PX / (this.viewport.vpScale$.value || 1);
+    const last = this.lastPt;
+    if (last && Math.hypot(e.world.x - last[0], e.world.y - last[1]) < minWorldDist) return;
+    const pt: [number, number] = [e.world.x, e.world.y];
     this.lastSample = now;
+    this.lastPt = pt;
     const model = this.engine.getModelById(this.drawingId) as PenModel | undefined;
     // Y.Array 增量 push（update 帧只含新点，docs/03-render-and-interaction/performance.md）
-    model?.appendPoint([e.world.x, e.world.y]);
+    model?.appendPoint(pt);
   }
 
   private onPointerUp(e?: IPointerEventInfo): void {
+    this.lastPt = null;
     if (!this.drawingId) return;
     const model = this.engine.getModelById(this.drawingId) as PenModel | undefined;
     if (model) {
