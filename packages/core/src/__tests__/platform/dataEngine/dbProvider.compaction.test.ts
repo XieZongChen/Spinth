@@ -5,7 +5,7 @@ import { DbProviderService } from '../../../platform/dataEngine/dbProviderServic
 import { writeWidget } from '../../helpers/dbProviderFixture';
 
 /**
- * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志/迁移。
+ * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志。
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
@@ -78,5 +78,5 @@ describe('compaction 乐观双事务（可注入 compute）', () => {
   }, 15_000);
 });
 
-/** 只读写保护（docs/02-data-and-storage/multi-tab-and-readonly.md）：只读标签不落任何文档增量、不跑迁移写；
+/** 只读写保护（docs/02-data-and-storage/multi-tab-and-readonly.md）：只读标签不落任何文档增量、跳过 compaction；
  *  切回可写恢复写入路径 */

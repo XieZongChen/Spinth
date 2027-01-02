@@ -6,14 +6,10 @@ import type { IRect } from '../common/geometry';
  * 唯一写入口（docs/02-data-and-storage/data-engine.md）：所有方法包 Y.transact（事务 = 撤销粒度），
  * 写前 diff 同值跳过。业务代码不允许绕过本类直接操作 Yjs。
  */
-/** 修补/迁移写 origin：内部维护性写入（补 rect/points 迁移等）
+/** 修补写 origin：内部维护性写入（补 rect/points 自愈等）
  *  ——非 null origin 不被 UndoManager 默认 trackedOrigins=[null] 捕获，
  *  修补不产生幽灵撤销步（用户首次 undo 撤的应是自己而非修补） */
 export const REPAIR_ORIGIN = Symbol('spinth-repair');
-
-/** 存量 dataURL 迁移写 origin：与 REPAIR_ORIGIN 同纪律——
- *  维护性写入不进 undo 栈（用户 undo 撤的应是自己，不是文档格式迁移） */
-export const MIGRATE_ORIGIN = Symbol('spinth-migrate');
 
 export class DataProcessor {
   constructor(private yDoc: Y.Doc) {}

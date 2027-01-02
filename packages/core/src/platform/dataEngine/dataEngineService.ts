@@ -192,7 +192,7 @@ export class DataEngineService extends Disposable implements IDataEngineService 
     return this._yDoc.transact(fn, origin);
   }
 
-  /** 维护写（迁移等）后的立即 compaction（磁盘塌缩）——同 dbProvider 测试/运维入口 */
+  /** 立即 compaction（磁盘塌缩）——同 dbProvider 测试/运维入口 */
   compactNow(): Promise<void> {
     return this.db.compactNow();
   }

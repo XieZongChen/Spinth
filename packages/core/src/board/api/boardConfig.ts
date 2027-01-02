@@ -13,7 +13,7 @@ export interface IBoardConfig {
   syncProviderFactory?: ISyncProviderFactory;
   userName?: string;
   editable?: boolean;
-  /** 启动资产维护链（存量迁移 + GC，默认开）。DEV/测试环境建议关——
+  /** 启动资产维护链（孤儿资产 GC，默认开）。DEV/测试环境建议关——
    *  GC 全库扫描（indexedDB.databases() × 每 doc 盘上重建）在并行页面下
    *  是 IO 压力源，E2E 仅专项用例显式开启 */
   assetMaintenance?: boolean;

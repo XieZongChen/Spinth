@@ -5,7 +5,7 @@ import { DbProviderService } from '../../../platform/dataEngine/dbProviderServic
 import { writeWidget } from '../../helpers/dbProviderFixture';
 
 /**
- * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志/迁移。
+ * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志。
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
@@ -73,52 +73,6 @@ describe('DbProviderService 只读写保护（docs/02-data-and-storage/multi-tab
     ).toEqual(['a', 'b']);
     db2.dispose();
     doc2.destroy();
-  });
-
-  it('只读跳过 legacy 迁移写与删旧库（主写者完成迁移）', async () => {
-    const docId = `t-ro-migrate-${Date.now()}`;
-    // 手工造旧库（同迁移用例的造法）
-    const oldDoc = new Y.Doc();
-    writeWidget(oldDoc, 'legacy', 'old-data');
-    const update = Y.encodeStateAsUpdate(oldDoc);
-    await new Promise<void>((resolve, reject) => {
-      const req = indexedDB.open(docId, 1);
-      req.onupgradeneeded = (): void => {
-        req.result.createObjectStore('updates', { autoIncrement: true });
-      };
-      req.onsuccess = (): void => {
-        const tx = req.result.transaction('updates', 'readwrite');
-        tx.objectStore('updates').add(update);
-        tx.oncomplete = (): void => {
-          req.result.close();
-          resolve();
-        };
-        tx.onerror = (): void => reject(tx.error);
-      };
-      req.onerror = (): void => reject(req.error);
-    });
-
-    // 只读 attach：旧库 update 应用到内存，但不写新库、不删旧库
-    const doc = new Y.Doc();
-    const db = new DbProviderService();
-    await db.attach(docId, doc, { readOnly: true });
-    expect((doc.getArray('widgets').toArray() as Y.Map<unknown>[]).map((m) => m.get('id'))).toEqual(
-      ['legacy'],
-    );
-    expect(await db.readAuditLog()).toHaveLength(0); // 新库未写入
-    db.dispose();
-    doc.destroy();
-    oldDoc.destroy();
-    // 旧库仍在（后续可写标签可完成迁移）
-    const exists = await new Promise<boolean>((resolve) => {
-      const req = indexedDB.open(docId);
-      req.onsuccess = (): void => {
-        req.result.close();
-        resolve(true);
-      };
-      req.onupgradeneeded = (): void => resolve(false);
-    });
-    expect(exists).toBe(true);
   });
 
   it('切只读冲刷已缓冲写：audit=1 且 persistState 回 saved（不滞留 saving）', async () => {

@@ -181,7 +181,7 @@ test('只读标签不跑资产维护链：leader 跑过（assetMaint=1）、foll
   await ready(pageB);
   await waitRole(pageB, 'follower');
 
-  // leader 侧维护链跑过（idle 调度 3s + 迁移/GC 秒级）
+  // leader 侧维护链跑过（idle 调度 3s + GC 秒级）
   const maintOf = (p: Page) =>
     p.evaluate(() => {
       const w = window as unknown as {

@@ -5,7 +5,7 @@ import { DbProviderService } from '../../../platform/dataEngine/dbProviderServic
 import { writeWidget, flush } from '../../helpers/dbProviderFixture';
 
 /**
- * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志/迁移。
+ * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志。
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 

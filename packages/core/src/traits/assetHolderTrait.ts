@@ -5,7 +5,7 @@ export function assetFieldsOf(type: string): readonly string[] {
   return getWidgetStaticTraits(type)?.assetFields ?? [];
 }
 
-/** 遍历单个 Y.Map 记录上的全部字符串资产字段（GC / 迁移 / 离线扫描 / 项目导出共用单源） */
+/** 遍历单个 Y.Map 记录上的全部字符串资产字段（GC / 离线扫描 / 项目导出共用单源） */
 export function forEachAssetFieldInMap(
   map: { get(key: string): unknown },
   visitor: (field: string, value: string) => void,

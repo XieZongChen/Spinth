@@ -10,7 +10,6 @@ import {
   STORE_UPDATES,
 } from './dbSchema';
 import { DbWriteQueue } from './dbWriteQueue';
-import { readLegacyUpdates } from './dbMaintenance';
 
 // 库/存储基建单源在 dbSchema；写聚合队列在 dbWriteQueue；维护函数在
 // dbMaintenance（下方 re-export 保持既有 import 路径）
@@ -23,7 +22,7 @@ export {
 } from './dbMaintenance';
 
 /**
- * IndexedDB 持久化（docs/01-architecture/collaboration-boundary.md，双 store 版，自研替换 y-indexeddb）：
+ * IndexedDB 持久化（docs/01-architecture/collaboration-boundary.md，双 store 自研实现）：
  *
  * 每 doc 一个库（spinth-doc:<docId>），两个 store：
  * - updates：增量日志；≥ COMPACT_THRESHOLD 条时 debounce 1s compaction
@@ -36,7 +35,6 @@ export {
  * origin !== 本实例才落盘——db 恢复/replay 回流的 update 不重复写。
  * compaction 的 encodeStateAsUpdate 是读操作，不触发 update 事件。
  *
- * 迁移：检测旧版 y-indexeddb 库（库名 = docId，store 'updates'）→ 导入后删旧库。
  * 不做 doc 级 LRU 整库删（docs/02-data-and-storage/data-engine.md / docs/03-render-and-interaction/performance.md 定案）：单机版本地即唯一副本。
  */
 
@@ -58,11 +56,11 @@ export class DbProviderService extends Disposable {
    *  传输语义 = 盘上增量列表 → 全量快照（compactWorker.computeSnapshot 纯函数同款） */
   private snapshotCompute:
     ((updates: Array<Uint8Array | ArrayBuffer>) => Promise<Uint8Array>) | null = null;
-  /** 只读标签（docs/02-data-and-storage/multi-tab-and-readonly.md）：拒绝一切文档写入——update 丢弃、flush/compaction/
-   *  legacy 迁移写跳过；persistState$ 保持 saved（没有真实未落盘发生） */
+  /** 只读标签（docs/02-data-and-storage/multi-tab-and-readonly.md）：拒绝一切文档写入——update 丢弃、
+   *  compaction 跳过；persistState$ 保持 saved（没有真实未落盘发生） */
   private readOnly = false;
   private readOnlyWarned = false;
-  /** origin 标记：本实例触发的 update（恢复/迁移回放）不回流落盘 */
+  /** origin 标记：本实例触发的 update（恢复/回放）不回流落盘 */
   private readonly self = Symbol('spinth-db');
   /** 落盘状态：saving=缓冲有未落盘 op；failed=写失败退避重试中（配额满/私密模式需向用户显式暴露，
    *  避免误以为已保存）。仅写事务 oncomplete 后回 saved */
@@ -102,11 +100,6 @@ export class DbProviderService extends Disposable {
     opts?: { replay?: boolean; readOnly?: boolean },
   ): Promise<void> {
     this.readOnly = opts?.readOnly === true;
-    // 旧库迁移改为「先读入内存 → 开新库 → 合并态
-    // 快照落新库（写事务确认后）→ 删旧库」——原实现读入内存后立即删旧库且不
-    // 向新库写任何内容，首次打开看似正常（内存有数据）、二次刷新全丢且旧库
-    // 已删不可恢复
-    const legacy = await readLegacyUpdates(docId, yDoc, this.self);
     this.db = await openDb(DOC_DB_PREFIX + docId, [STORE_UPDATES, STORE_ALL]);
     this.doc = yDoc;
 
@@ -121,24 +114,6 @@ export class DbProviderService extends Disposable {
       }
     }
     this.pendingCount = updates.length;
-
-    if (legacy && !this.readOnly) {
-      // 合并态（legacy + 既有 updates）快照落新库：clear+add 幂等（迁移中途
-      // 崩溃旧库仍在，重迁无害——allupdates 可能多一行快照，replay 幂等）。
-      // 只读标签跳过写与删旧库：旧库 update 已在 readLegacyUpdates 应用到内存，
-      // 主写者标签会完成迁移（docs/02-data-and-storage/multi-tab-and-readonly.md）
-      const snapshot = Y.encodeStateAsUpdate(yDoc);
-      const wtx = this.db.transaction([STORE_UPDATES, STORE_ALL], 'readwrite');
-      wtx.objectStore(STORE_UPDATES).clear();
-      wtx.objectStore(STORE_UPDATES).add(snapshot);
-      wtx.objectStore(STORE_ALL).add({ u: snapshot, t: Date.now() } satisfies IAuditEntry);
-      await new Promise<void>((resolve, reject) => {
-        wtx.oncomplete = (): void => resolve();
-        wtx.onerror = (): void => reject(wtx.error);
-      });
-      this.pendingCount = 1;
-      indexedDB.deleteDatabase(docId); // 快照确认落盘后才删旧库
-    }
 
     yDoc.on('update', this.onDocUpdate);
     this.addDisposable(() => yDoc.off('update', this.onDocUpdate));
@@ -179,7 +154,7 @@ export class DbProviderService extends Disposable {
   }
 
   private onDocUpdate = (update: Uint8Array, origin: unknown): void => {
-    if (this.skipOrigins.has(origin)) return; // db 恢复/迁移/replay 回放不落盘
+    if (this.skipOrigins.has(origin)) return; // db 恢复/replay 回放不落盘
     if (this.readOnly) {
       // 只读标签兜底：UI/命令闸门有十来处，漏一处就是第二个写者（Yjs 会合并，
       // 但 undo 栈与用户预期都会坏）——磁盘层最后防线，首次提示一次

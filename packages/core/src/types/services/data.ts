@@ -62,9 +62,9 @@ export interface IDataEngineService {
   readonly wsState$: BehaviorSubject<WsState>;
 
   /** @internal · SDK 写面收窄：命令层事务入口，宿主勿调；
-   *  origin 非 null 不进 undo 栈（维护写，如 dataURL 迁移） */
+   *  origin 非 null 不进 undo 栈（如修复/恢复/回放等维护写） */
   transact<T>(fn: () => T, origin?: unknown): T;
-  /** @internal 维护写后的立即 compaction（磁盘塌缩） */
+  /** @internal 立即冲刷写缓冲并 compaction（测试/运维入口） */
   compactNow(): Promise<void>;
   readonly yWidgets: Y.Array<unknown>;
   /** 底层 Y.Doc（HistoryService 事务监听等内部消费） */

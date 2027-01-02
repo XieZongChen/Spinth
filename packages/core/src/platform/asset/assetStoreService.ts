@@ -3,7 +3,7 @@ import type { IDisposable } from '../../base/disposable';
 /** 图片资产引用前缀（资产服务首版）：
  *  `src = 'spinth-asset:<sha256-hex>'` 指向本地 AssetStoreService（IndexedDB 独立库），
  *  区别于 data:/http(s):/blob: 前缀——渲染层（imageVm）按此前缀分流解析。
- *  schema 不动（src 仍是 string）：旧文档 data URL 照常渲染，零迁移 */
+ *  schema 不动（src 仍是 string）：data:/http(s): 由渲染层直渲，不自动改写文档 */
 export const ASSET_SRC_PREFIX = 'spinth-asset:';
 
 export function isAssetSrc(src: string): boolean {

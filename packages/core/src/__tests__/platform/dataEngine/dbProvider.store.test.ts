@@ -5,7 +5,7 @@ import { DbProviderService } from '../../../platform/dataEngine/dbProviderServic
 import { writeWidget, flush } from '../../helpers/dbProviderFixture';
 
 /**
- * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志/迁移。
+ * 双 store 持久化（docs/01-architecture/collaboration-boundary.md）：恢复/写入守卫/compaction/审计日志。
  * fake-indexeddb 提供完整 IndexedDB 语义（含事务原子性）。
  */
 
@@ -104,97 +104,6 @@ describe('DbProviderService 双 store（docs/01-architecture/collaboration-bound
     db2.dispose();
     doc.destroy();
     doc2.destroy();
-  }, 15000);
-
-  it('迁移：旧版 y-indexeddb 库（库名=docId）导入后删除', async () => {
-    const docId = `t-migrate-${Date.now()}`;
-    // 手工造旧库：库名 docId，store 'updates'，一条 update 数据
-    const oldDoc = new Y.Doc();
-    writeWidget(oldDoc, 'legacy', 'old-data');
-    const update = Y.encodeStateAsUpdate(oldDoc);
-    await new Promise<void>((resolve, reject) => {
-      const req = indexedDB.open(docId, 1);
-      req.onupgradeneeded = (): void => {
-        req.result.createObjectStore('updates', { autoIncrement: true });
-      };
-      req.onsuccess = (): void => {
-        const tx = req.result.transaction('updates', 'readwrite');
-        tx.objectStore('updates').add(update);
-        tx.oncomplete = (): void => {
-          req.result.close();
-          resolve();
-        };
-        tx.onerror = (): void => reject(tx.error);
-      };
-      req.onerror = (): void => reject(req.error);
-    });
-
-    const doc = new Y.Doc();
-    const db = new DbProviderService();
-    await db.attach(docId, doc);
-    const items = doc.getArray('widgets').toArray() as Y.Map<unknown>[];
-    expect(items.map((m) => m.get('id'))).toEqual(['legacy']);
-    await flush();
-    db.dispose();
-    doc.destroy();
-    oldDoc.destroy();
-    // 旧库已删（open 触发 upgradeneeded = 不存在）
-    const exists = await new Promise<boolean>((resolve) => {
-      const req = indexedDB.open(docId);
-      req.onupgradeneeded = (): void => {
-        req.transaction?.abort();
-        resolve(false);
-      };
-      req.onsuccess = (): void => {
-        req.result.close();
-        resolve(true);
-      };
-    });
-    expect(exists).toBe(false);
-  });
-
-  it('迁移后二次 attach 数据在位：合并态快照落新库后才删旧库', async () => {
-    const docId = `t-migrate2-${Date.now()}`;
-    // 造旧库（同上用例）
-    const oldDoc = new Y.Doc();
-    writeWidget(oldDoc, 'legacy-1', 'old-data');
-    const update = Y.encodeStateAsUpdate(oldDoc);
-    await new Promise<void>((resolve, reject) => {
-      const req = indexedDB.open(docId, 1);
-      req.onupgradeneeded = (): void => {
-        req.result.createObjectStore('updates', { autoIncrement: true });
-      };
-      req.onsuccess = (): void => {
-        const tx = req.result.transaction('updates', 'readwrite');
-        tx.objectStore('updates').add(update);
-        tx.oncomplete = (): void => {
-          req.result.close();
-          resolve();
-        };
-        tx.onerror = (): void => reject(tx.error);
-      };
-      req.onerror = (): void => reject(req.error);
-    });
-
-    // 首次 attach：迁移 + 在迁移态之上写一条新编辑
-    {
-      const doc = new Y.Doc();
-      const db = new DbProviderService();
-      await db.attach(docId, doc);
-      writeWidget(doc, 'post-migrate', 'new');
-      await db.flushPendingWrites();
-      db.dispose();
-      doc.destroy();
-    }
-    // 二次 attach（修复前：新库空 + 旧库已删 → 连迁移后的新编辑一并读不出）
-    const doc2 = new Y.Doc();
-    const db2 = new DbProviderService();
-    await db2.attach(docId, doc2);
-    const ids = (doc2.getArray('widgets').toArray() as Y.Map<unknown>[]).map((m) => m.get('id'));
-    expect(ids.sort()).toEqual(['legacy-1', 'post-migrate']);
-    db2.dispose();
-    doc2.destroy();
-    oldDoc.destroy();
   }, 15000);
 
   it('双活标签 compaction 不互删：A compact 前在同一事务内重读合并 B 已落盘增量', async () => {

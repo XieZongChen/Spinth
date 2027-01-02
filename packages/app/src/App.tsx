@@ -80,7 +80,7 @@ export function App() {
   // 本地文档路由：?doc=xxx 选择文档；默认 docId 随机并稳定在 sessionStorage。
   const params = new URLSearchParams(window.location.search);
   const docId = params.get('doc') ?? getDefaultDocId();
-  // 资产维护链：生产默认开（启动 idle 迁移+GC）；DEV 默认关
+  // 资产维护链：生产默认开（启动 idle 孤儿 GC）；DEV 默认关
   const isProd = (import.meta as unknown as { env?: { PROD?: boolean } }).env?.PROD;
   const assetMaintenanceBase = isProd !== false || params.get('assetMaint') === '1';
 

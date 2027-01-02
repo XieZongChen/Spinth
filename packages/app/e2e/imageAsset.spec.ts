@@ -1,4 +1,4 @@
-/** 资产服务 E2E（docs/02-data-and-storage/assets.md）：引用入库/存量迁移/objectURL 配平/GC */
+/** 资产服务 E2E（docs/02-data-and-storage/assets.md）：引用入库/objectURL 配平/GC */
 import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { imageState, persisted, PNG_B64 } from './helpers/imageProbeE2e';
@@ -50,7 +50,7 @@ test('资产服务：贴图入资产库——src 是 spinth-asset 引用非 data
     ),
   );
   expect(src).toMatch(/^spinth-asset:[0-9a-f]{64}$/); // 引用格式（sha256 hex）
-  expect(src.length).toBeLessThan(100); // 文档内体积塌缩（data URL 此前是 KB 级）
+  expect(src.length).toBeLessThan(100); // 文档内体积塌缩（短引用替代 KB 级内联 data URL）
   await persisted(page); // reload 前先落盘（写聚合窗口竞态，见 persisted 注释）
 
   // 刷新恢复：资产库持久（IndexedDB spinth-assets）+ 渲染命中（sprite 出现）
@@ -77,8 +77,7 @@ test('资产服务：贴图入资产库——src 是 spinth-asset 引用非 data
       { timeout: 15_000 },
     )
     .toMatch(/^spinth-asset:/);
-  // 真渲染断言（P0 修复配套）：sprite 已建非占位——此前只查 vmStates.length，
-  // 图片链整体不可用时测试照样绿（审查实证）
+  // 真渲染断言：sprite 已建非占位——只查 vmStates.length 会漏检图片链整体不可用
   await expect
     .poll(
       () =>
@@ -94,135 +93,6 @@ test('资产服务：贴图入资产库——src 是 spinth-asset 引用非 data
     )
     .toBe(true);
   // e2e 卫生：清本例 doc 库（GC 全库扫描，防库数随回归次数累积）
-  await page.evaluate((id) => {
-    void indexedDB.deleteDatabase(`spinth-doc:${id}`);
-  }, docId);
-});
-
-test('存量迁移：旧式 dataURL 文档 → 启动迁移改引用 + 不入 undo + 幂等', async ({ page }) => {
-  const docId = `e2e-mig-${Date.now()}`;
-  // 第一段不开维护链（assetMaint=1 会让 requestIdleCallback 空闲即跑——抢在
-  // 「造存量→读前提」之前把 dataURL 迁掉，前提断言翻车）；导航时再开启
-  await page.goto(`/?doc=${docId}`);
-  await waitForSynced(page);
-
-  // 造旧式文档：engine.add 直写 data URL（资产路径之前的存量形态）
-  await page.evaluate((b64) => {
-    const w = window as unknown as {
-      __spinthDebug: {
-        __debug: {
-          engine: {
-            transact(fn: () => void): void;
-            add(d: unknown): void;
-            genInitialOrder(): string;
-          };
-        };
-      };
-    };
-    const engine = w.__spinthDebug.__debug.engine;
-    engine.transact(() => {
-      engine.add({
-        id: 'w-mig-e2e',
-        type: 'IMAGE',
-        zOrder: engine.genInitialOrder(),
-        src: `data:image/png;base64,${b64}`,
-        x: 100,
-        y: 100,
-        width: 10,
-        height: 10,
-      });
-    });
-  }, PNG_B64);
-  await expect.poll(async () => (await imageState(page)).count, { timeout: 5_000 }).toBe(1);
-  const before = await page.evaluate(() =>
-    String(
-      (
-        window as unknown as {
-          __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
-        }
-      ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'IMAGE')?.src ?? '',
-    ),
-  );
-  expect(before.startsWith('data:')).toBe(true); // 前提：确是存量形态
-  await persisted(page); // reload 前必须落盘（否则存量随页面卸载丢）
-
-  // 导航重启（带 assetMaint=1 开维护链）→ 启动 idle 迁移：dataURL → spinth-asset 引用
-  await page.goto(`/?doc=${docId}&assetMaint=1`);
-  await waitForSynced(page);
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            (
-              window as unknown as {
-                __spinthDebug: { __debug: { lastAssetMaintenance: { migrated: number } | null } };
-              }
-            ).__spinthDebug.__debug.lastAssetMaintenance?.migrated ?? -1,
-        ),
-      { timeout: 20_000 },
-    )
-    .toBe(1);
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          String(
-            (
-              window as unknown as {
-                __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
-              }
-            ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'IMAGE')?.src ?? '',
-          ),
-        ),
-      { timeout: 8_000 },
-    )
-    .toMatch(/^spinth-asset:[0-9a-f]{64}$/);
-  // 真渲染断言：迁移改写后经 resolver 解码出 sprite（非灰框占位）
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            (
-              window as unknown as {
-                __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
-              }
-            ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'IMAGE')?.hasSprite ?? false,
-        ),
-      { timeout: 8_000 },
-    )
-    .toBe(true);
-
-  // 再 reload：幂等（已无存量，migrated=0）且引用持久
-  await persisted(page); // 迁移改写的 src 同样先落盘
-  await page.reload();
-  await waitForSynced(page);
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            (
-              window as unknown as {
-                __spinthDebug: { __debug: { lastAssetMaintenance: { migrated: number } | null } };
-              }
-            ).__spinthDebug.__debug.lastAssetMaintenance?.migrated ?? -1,
-        ),
-      { timeout: 20_000 },
-    )
-    .toBe(0);
-  const after = await page.evaluate(() =>
-    String(
-      (
-        window as unknown as {
-          __spinthDebug: { __debug: { vmStates: Array<Record<string, unknown>> } };
-        }
-      ).__spinthDebug.__debug.vmStates.find((v) => v.type === 'IMAGE')?.src ?? '',
-    ),
-  );
-  expect(after).toMatch(/^spinth-asset:/);
-  // e2e 卫生：清本例 doc 库（GC 每轮全库扫描，库数随回归次数累积会拖慢后续轮）
   await page.evaluate((id) => {
     void indexedDB.deleteDatabase(`spinth-doc:${id}`);
   }, docId);
@@ -353,7 +223,7 @@ test('objectURL 配平回归：删图进保活持 1/1、到期归零 revoke；un
 
 test('资产 GC：删图 → 下会话启动清孤儿 blob', async ({ page }) => {
   const docId = `e2e-gc-${Date.now()}`;
-  await page.goto(`/?doc=${docId}&assetMaint=1`); // 维护链专项开启（同上）
+  await page.goto(`/?doc=${docId}&assetMaint=1`); // 维护链专项开启（assetMaint 默认 DEV 关）
   await waitForSynced(page);
 
   // 尾部盐唯一化：内容寻址下共用 PNG 会跨 doc 共享 blob（正确行为）——
@@ -409,7 +279,7 @@ test('资产 GC：删图 → 下会话启动清孤儿 blob', async ({ page }) =>
   await expect.poll(async () => (await imageState(page)).count, { timeout: 5_000 }).toBe(0);
   await persisted(page); // 删除更新先落盘（否则 reload 后引用仍在，GC 不删）
 
-  // reload → 启动维护链：无存量迁移，GC 清孤儿（唯一 hash 他 doc 不引用）
+  // reload → 启动维护链：GC 清孤儿（唯一 hash 他 doc 不引用）
   await page.reload();
   await waitForSynced(page);
   await expect

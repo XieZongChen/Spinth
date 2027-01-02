@@ -4,7 +4,7 @@ import type { IRect } from '../common/geometry';
 import { BoardCommands } from './api/boardCommands';
 import { BoardOutputs } from './api/boardStreams';
 import { composeBoard } from './assembly/boardComposition';
-import type { IAssetMaintenanceStats } from '../platform/asset/assetMigration';
+import type { IAssetMaintenanceStats } from '../platform/asset/assetGc';
 import type {
   IProjectExportOptions,
   IProjectExportResult,

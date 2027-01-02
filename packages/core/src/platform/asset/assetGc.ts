@@ -1,4 +1,5 @@
 import type * as Y from 'yjs';
+import type { IDataEngineService } from '../../types';
 import { forEachAssetFieldInMap } from '../../traits/assetHolderTrait';
 import type { AssetStoreService } from './assetStoreService';
 import { assetIdOf, isAssetSrc } from './assetStoreService';
@@ -12,7 +13,7 @@ export function sessionStartEpoch(): number {
   return typeof t === 'number' ? t : Date.now();
 }
 
-/** GC 统计（sdk.lastAssetMaintenance 的 GC 侧；E2E/调试探针）。
+/** GC 统计（sdk.lastAssetMaintenance；E2E/调试探针）。
  *  partial：none = 整轮完成；budget = 软预算耗尽（下轮继续）；cancelled =
  *  页面销毁/切页中断（mark 中断零删除，sweep 可部分完成） */
 export interface IAssetGcResult {
@@ -64,7 +65,7 @@ export const ASSET_SWEEP_BATCH = 64;
 
 const defaultNow = (): number => performance.now();
 
-/** 协作让出（GC 与迁移共用）：scheduler.yield 不可用时退 setTimeout(0) */
+/** 协作让出：scheduler.yield 不可用时退 setTimeout(0) */
 export function defaultYieldToMain(): Promise<void> {
   const scheduler = (globalThis as unknown as { scheduler?: { yield?: () => Promise<void> } })
     .scheduler;
@@ -116,8 +117,7 @@ export async function runAssetGc(opts: IAssetGcOptions): Promise<IAssetGcResult>
     return done({ docs: 0, assets: 0, orphans: 0, removed: 0, skipped: true, partial: 'none' });
   }
 
-  // 空库短路：无孤儿可言——不 listDocIds、不扫任何文档。必须在迁移之后
-  //  调用（迁移会新建资产），由调用方（runAssetMaintenance）保证次序
+  // 空库短路：无孤儿可言——不 listDocIds、不扫任何文档。
   const allIds = await opts.assetStore.listIds();
   if (allIds.length === 0) {
     return done({ docs: 0, assets: 0, orphans: 0, removed: 0, skipped: false, partial: 'none' });
@@ -239,4 +239,61 @@ export async function withAssetGcLock(fn: () => Promise<void>): Promise<boolean>
     console.warn('[spinth:asset-gc] 锁请求失败（跳过本轮）', err);
   }
   return ran;
+}
+
+/** 启动后延迟（ms）：让出启动关键路径 + 等协同连接态稳定（GC 只在单机态跑） */
+export const ASSET_MAINTENANCE_DELAY_MS = 3000;
+
+/** 启动资产维护统计（E2E/调试探针）：docs/assets/partial/ms 未跑 GC 或整轮跳过时缺省 */
+export interface IAssetMaintenanceStats {
+  removed: number;
+  when: number;
+  docs?: number;
+  assets?: number;
+  partial?: 'none' | 'budget' | 'cancelled';
+  ms?: number;
+}
+
+/** 维护链对宿主的窄依赖：平台层不认识组合根门面，只认这几个字段 */
+export interface IAssetMaintenanceHost {
+  readonly assetStore: AssetStoreService | null;
+  readonly disposed: boolean;
+  readonly outputs: { readonly canUndo$: { readonly value: boolean } };
+  lastAssetMaintenance: IAssetMaintenanceStats | null;
+}
+
+/**
+ * 启动资产维护链（组合根 idle 接线）：仅单机态在单写者锁内运行孤儿资产 GC，
+ * 并更新 sdk.lastAssetMaintenance 供调试/E2E 观测。
+ */
+export async function runAssetMaintenance(
+  sdk: IAssetMaintenanceHost,
+  engine: IDataEngineService,
+  docId: string,
+): Promise<void> {
+  const assetStore = sdk.assetStore;
+  if (!assetStore || engine.wsState$.value !== 'off') return;
+  const shouldContinue = (): boolean => !sdk.disposed;
+  // 单写者锁：多标签同时启动时只有一个跑 GC——其他标签未落盘的引用对本标签
+  // 不可见，双跑扩大误删窗口。锁覆盖整轮（含协作让出）
+  await withAssetGcLock(async () => {
+    const r = await runAssetGc({
+      assetStore,
+      currentDocId: docId,
+      currentDocRefs: collectLiveAssetRefs(engine.yWidgets),
+      collectCurrentRefs: () => collectLiveAssetRefs(engine.yWidgets), // 删行前重采
+      canUndo: sdk.outputs.canUndo$.value, // undo 栈非空整轮跳过（栈内待恢复引用）
+      shouldContinue, // 页面销毁中断：mark 打断零删除、sweep 部分保留
+    });
+    sdk.lastAssetMaintenance = r.skipped
+      ? { removed: 0, when: Date.now() }
+      : {
+          removed: r.removed,
+          when: Date.now(),
+          docs: r.docs,
+          assets: r.assets,
+          partial: r.partial,
+          ms: r.ms,
+        };
+  });
 }

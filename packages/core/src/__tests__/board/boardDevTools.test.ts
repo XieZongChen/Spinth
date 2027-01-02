@@ -28,7 +28,7 @@ describe('boardDevTools DEV 调试入口', () => {
     const fakeViewport = { tag: 'viewport', widgetLayer: { children: [] } };
     // assetStore 桩需带 debugLeases：快照聚合读租约表
     const fakeAssetStore = { tag: 'assetStore', debugLeases: () => ({}) };
-    const fakeMaintenance = { migrated: 1, removed: 0, when: 0 };
+    const fakeMaintenance = { removed: 0, when: 0 };
     sdk.services = {
       engine: fakeEngine,
       viewport: fakeViewport,

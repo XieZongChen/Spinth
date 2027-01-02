@@ -2,7 +2,7 @@
 
 按子目录组织，每个子目录 = 一个服务域，通常为 Service（逻辑）+ Vm（PIXI 视图）成对：
 
-- `asset/`：二进制资产库（`AssetStoreService`、GC、dataURL 迁移）与图片纹理缓存（`ImageTextureService`、空闲保活池）
+- `asset/`：二进制资产库（`AssetStoreService`、孤儿资产 GC、启动维护入口）与图片纹理缓存（`ImageTextureService`、空闲保活池）
 - `dataEngine/`：Yjs 数据引擎（文档结构、DataProcessor 统一写入口、`DbProviderService` 持久化与压缩、replay）
 - `vmEngine/`：VM 引擎（订阅 onModelCreated$/onModelRemoved$，工厂建 VM，挂载/卸载 PIXI 树）
 - `viewport/`：视口（PIXI Application、pixi-viewport、按需渲染）

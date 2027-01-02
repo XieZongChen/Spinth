@@ -9,7 +9,7 @@ import {
   ASSET_MAINTENANCE_DELAY_MS,
   runAssetMaintenance,
   type IAssetMaintenanceHost,
-} from '../../platform/asset/assetMigration';
+} from '../../platform/asset/assetGc';
 import { ProjectFileService } from '../../platform/projectFile/projectFileService';
 import {
   StorageStatusService,
@@ -183,7 +183,7 @@ export function assembleProject(
   return { projectFile, storageStatus };
 }
 
-/** 资产维护链 idle 调度（只读/关闭维护不调度；双重闸门见 docs/02-data-and-storage/assets.md） */
+/** 资产维护链（孤儿 GC）idle 调度（只读/关闭维护不调度；双重闸门见 docs/02-data-and-storage/assets.md） */
 function scheduleMaintenance(sdk: BoardSDK, core: ICoreServices, config: IBoardConfig): void {
   if (config.assetMaintenance === false || config.editable === false) return;
   const maintenanceHost: IAssetMaintenanceHost = {
