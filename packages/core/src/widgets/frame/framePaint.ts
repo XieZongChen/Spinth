@@ -30,7 +30,7 @@ export function drawFrameBorder(
   radius: number,
 ): void {
   if (style === 'none') return;
-  // 缺省与 FrameSchema 默认值一致 = solid（旧文档/调试 add 缺键不走虚线）
+  // 缺省与 FrameSchema 默认值一致 = solid（字段缺省 / 调试 add 缺键不走虚线）
   if (style !== 'dashed') {
     g.roundRect(0, 0, w, h, radius).stroke({ width, color });
     return;

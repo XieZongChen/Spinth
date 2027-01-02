@@ -10,7 +10,7 @@ export { defaultTextColorForFill, SHAPE_TEXT_COLOR, SHAPE_TEXT_LIGHT_COLOR };
 
 /**
  * 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：borderColor/borderWidth/fill
- * 三字段 optional 无 default——老文档零迁移，缺省语义与解析前逐字节一致
+ * 三字段 optional 无 default——稀疏可选字段：缺省态不落盘以保持 Y.Map 紧凑，消费侧按缺省解析
  * （边框色 = darkenHex(color, 0.25) 派生、宽恒 1、恒填充）。
  * resolveShapeStyle 的唯一渲染消费方是 shapeVm.render；「纯平移快速路径」守卫键
  * 必须覆盖全部输出键（漏加会让改边框色/宽/填充态不重画）。字色解析

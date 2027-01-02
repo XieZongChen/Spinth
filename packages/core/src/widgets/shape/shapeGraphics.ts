@@ -32,8 +32,7 @@ export function drawShapeShadow(g: Graphics, s: ShapeData & IRect): void {
 
 export function drawShapeGraphics(g: Graphics, s: ShapeData & IRect): void {
   g.clear();
-  // 样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：缺省 = 派生边框色/宽 1/
-  // 恒填充——老文档渲染逐字节不变
+  // 样式解析单源（docs/04-widgets-and-diagrams/flowchart.md）：缺省 = 派生边框色 / 宽 1.5 / 恒填充
   const style = resolveShapeStyle(s);
 
   drawShapePath(g, s.shapeType, s.width, s.height);

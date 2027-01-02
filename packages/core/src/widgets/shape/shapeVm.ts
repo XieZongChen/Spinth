@@ -176,7 +176,7 @@ export class ShapeVm
    *  溢出裁剪。shapeGraphics 常驻保留，doc 销毁重建。 */
   private rebuildText(next: ShapeData & IRect): void {
     const inset = insetRectOf(next.shapeType, next.width, next.height);
-    // ?? '' 兜底：zod default 只在 parse 路径填充，绕过 parse 的旧文档 text 键缺失
+    // ?? '' 兜底：zod default 只在 parse 路径填充，绕过 parse 的直读记录可能缺 text 键
     const text = next.text ?? '';
     const textStyle = resolveShapeTextStyle(next);
     const view: IDocView = measureDoc(

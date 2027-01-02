@@ -11,7 +11,7 @@ import { collectLiveAssetRefs } from '../asset/assetGc';
 export interface IProjectAssetRefScan {
   /** IMAGE.src 为 `spinth-asset:<sha256>` 的 id 集（去重） */
   assetIds: Set<string>;
-  /** `data:` 图片数（保留在 Yjs 内，不打包——旧文档兼容） */
+  /** `data:` 图片数（保留在 Yjs 内，不打包——运行时 data: 兼容） */
   dataUrlCount: number;
   /** `http(s):` 外链图片数（保留 URL，不下载） */
   externalCount: number;

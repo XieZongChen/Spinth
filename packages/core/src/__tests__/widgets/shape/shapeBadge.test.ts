@@ -7,7 +7,7 @@ import { buildActionBarSchema } from '../../../board/api/boardActionBar';
 import type { IActionBarHost } from '../../../board/api/boardHost';
 import { createBoardStyleHost } from '../../helpers/boardHostStub';
 
-/** 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：几何坐标、小框早退、schema 迁移、
+/** 任务 / 子流程角标（docs/04-widgets-and-diagrams/bpmn.md）：几何坐标、小框早退、schema 稀疏字段、
  *  命令转写与 ActionBar 条件展示。 */
 
 describe('shapeBadgeGeometry：三种角标几何', () => {
@@ -85,7 +85,7 @@ describe('shapeBadgeGeometry：小框早退', () => {
   });
 });
 
-describe('ShapeSchema.badge：显式值 / 旧文档零迁移', () => {
+describe('ShapeSchema.badge：显式值 / 缺省态', () => {
   const base = { id: 's1', type: 'SHAPE' as const, zOrder: 'a', shapeType: 'round-rect' as const };
 
   it('三值放行，选项顺序固定', () => {
@@ -95,7 +95,7 @@ describe('ShapeSchema.badge：显式值 / 旧文档零迁移', () => {
     }
   });
 
-  it('旧文档无 badge 键（optional 无 default，无幻影字段）', () => {
+  it('缺省无 badge 键（optional 无 default，无幻影字段）', () => {
     const parsed = ShapeSchema.parse(base);
     expect(parsed.badge).toBeUndefined();
     expect('badge' in parsed).toBe(false);

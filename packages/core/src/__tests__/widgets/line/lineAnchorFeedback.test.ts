@@ -38,7 +38,7 @@ describe('outlineAnchorsOf 反馈层锚点单源（docs/04-widgets-and-diagrams/
     expect(anchors[ANCHOR_JOINS.indexOf('bottom')]).toEqual({ x: 60, y: 80 });
   });
 
-  it('矩形 vm 锚点与 bbox 回退逐字节一致（老观感零漂移）', () => {
+  it('矩形 vm 锚点与 bbox 回退逐字节一致', () => {
     const vm = outlineVm('rect', 120, 80);
     expect(outlineAnchorsOf(vm, GEOM)).toEqual(outlineAnchorsOf(null, GEOM));
   });

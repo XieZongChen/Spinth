@@ -42,7 +42,7 @@ export class StickyService extends DragCreateTrait {
     return this.defaultColor;
   }
 
-  /** 工具坞二级菜单写通道（限四色板内取值；非手势无编辑冲突面） */
+  /** 工具坞二级菜单写通道（限 8 色板内取值；非手势无编辑冲突面） */
   setDefaultStickyColor(hex: string): void {
     if (!(STICKY_COLOR_PALETTE as readonly string[]).includes(hex)) return;
     if (hex === this.defaultColor) return;

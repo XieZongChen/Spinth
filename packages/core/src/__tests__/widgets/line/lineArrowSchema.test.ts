@@ -11,8 +11,8 @@ const base = {
   ] as Array<[number, number]>,
 };
 
-/** 箭头族（docs/04-widgets-and-diagrams/uml-class-and-er.md、docs/04-widgets-and-diagrams/bpmn.md）：十一态首尾独立，
- *  旧文档默认值零迁移 */
+/** 箭头族（docs/04-widgets-and-diagrams/uml-class-and-er.md、docs/04-widgets-and-diagrams/bpmn.md）：
+ *  十一态首尾独立，缺省默认 start=none / end=arrow */
 const ALL_ARROWS: LineArrow[] = [
   'none',
   'arrow',

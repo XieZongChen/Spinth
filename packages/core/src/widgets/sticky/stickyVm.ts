@@ -14,7 +14,7 @@ import {
 } from './stickyEditSession';
 export { STICKY_FONT_SIZE, STICKY_LINE_HEIGHT, STICKY_PADDING, STICKY_TEXT_COLOR };
 import { markRender } from '../../common/render';
-import { darkenHex, hexToNum } from '../../common/color';
+import { darkenHex, hexToNum, safeHex6 } from '../../common/color';
 import { measureDoc, createCanvasMeasurer, type IDocView } from '../../platform/textEngine/measure';
 import { DocDisplay, type ITextRenderService } from '../../platform/textEngine/docDisplay';
 import { currentTextTheme, textThemeVersion } from '../../common/theme';
@@ -31,18 +31,9 @@ import type { HoverGeometry } from '../../platform/hover/hoverVm';
 
 export { STICKY_COLOR_OPTIONS, STICKY_COLOR_PALETTE, STICKY_DEFAULT_COLOR };
 
-/** 历史语义名 → hex（IndexedDB 旧文档兼容；新数据一律 hex） */
-const LEGACY_SEMANTIC_COLORS: Record<string, string> = {
-  yellow: '#fff3b0',
-  green: '#c8ecd0',
-  blue: '#c9e3f7',
-  pink: '#f9d3e0',
-};
-
-/** 便签色值归一：hex 直用，旧语义名映射（数据模型统一 hex） */
+/** 便签色值归一：合法 6 位 hex 直用，非法值回落默认色 */
 export function resolveStickyColor(color: string): string {
-  if (color.startsWith('#')) return color;
-  return LEGACY_SEMANTIC_COLORS[color] ?? STICKY_DEFAULT_COLOR;
+  return safeHex6(color, STICKY_DEFAULT_COLOR);
 }
 
 export const STICKY_CORNER_RADIUS = 8;

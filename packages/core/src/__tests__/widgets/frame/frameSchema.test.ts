@@ -12,7 +12,7 @@ import {
 
 /**
  * 容器 schema 单测（docs/04-widgets-and-diagrams/containers-and-frames.md）：FRAME 缺省与 optional
- * 语义（旧文档零迁移）、parentId 字段在自由七类的存在性（不存在 ≠ undefined 值键）。
+ * 稀疏字段语义（缺省态不落盘）、parentId 字段在自由七类的存在性（不存在 ≠ undefined 值键）。
  */
 
 describe('FrameSchema', () => {
@@ -66,9 +66,9 @@ describe('FrameSchema', () => {
     expect(() => FrameSchema.parse({ ...base, lanes: ['x'.repeat(65)] })).toThrow();
   });
 
-  it('laneRatios：optional 无 default（零迁移）、全为正数、最多 8 项', () => {
+  it('laneRatios：optional 无 default、全为正数、最多 8 项', () => {
     const base = { id: 'f1', type: 'FRAME' as const, zOrder: 'a0' };
-    expect(FrameSchema.parse(base).laneRatios).toBeUndefined(); // 无 default → 旧文档零迁移
+    expect(FrameSchema.parse(base).laneRatios).toBeUndefined(); // 无 default → 缺省态不落盘
     const parsed = FrameSchema.parse({ ...base, laneRatios: [220, 120] });
     expect(parsed.laneRatios).toEqual([220, 120]);
     expect(() => FrameSchema.parse({ ...base, laneRatios: [1, 0] })).toThrow();
@@ -113,7 +113,7 @@ describe('ParentIdField（docs/04-widgets-and-diagrams/containers-and-frames.md 
     ['SYMBOL', SymbolSchema],
   ] as const;
 
-  it('自由七类可写 parentId；缺输入时无键（旧文档零迁移）', () => {
+  it('自由七类可写 parentId；缺输入时无键', () => {
     for (const [type, schema] of FREE_SEVEN) {
       const base = { id: 'w1', zOrder: 'a0' } as Record<string, unknown>;
       if (type === 'SHAPE') {

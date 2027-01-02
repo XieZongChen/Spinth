@@ -536,7 +536,7 @@ describe('容器拖拽带子（docs/04-widgets-and-diagrams/containers-and-frame
     expect(h.frameVm.commitDrag).not.toHaveBeenCalled();
   });
 
-  it('无容器语义（getFrames null）：老行为零漂移——不展开、不判父', () => {
+  it('无容器语义（getFrames null）：不展开、不判父', () => {
     const frameVm = {
       id: 'f1',
       type: 'FRAME',

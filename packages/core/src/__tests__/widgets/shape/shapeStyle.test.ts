@@ -9,7 +9,7 @@ import {
 
 /** 形状样式解析单源（docs/04-widgets-and-diagrams/flowchart.md） */
 
-describe('resolveShapeStyle 缺省（老文档零迁移）', () => {
+describe('resolveShapeStyle 缺省解析', () => {
   it('无新字段：内置浅语义色边框走柔和同色系（#e8f0fb → #93c5fd），自定义色仍压暗 18%', () => {
     const s = resolveShapeStyle({ color: '#e8f0fb', borderStyle: 'solid' });
     expect(s).toEqual({

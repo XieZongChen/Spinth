@@ -3,15 +3,14 @@ import type { IRect } from '../../common/geometry';
 import { WIDGET_REGISTRY } from './capabilities';
 
 /**
- * 控件判别联合 + 摊平几何（全量替换手写联合）：
- * 直接从 WIDGET_REGISTRY 派生——schema 即类型唯一来源（ADR-2）兑现，加类型
- * 只需注册表加一项（等价锁单测随之收口）；各 XxxData 别名保留（消费面广、
- * 语义同源——本就是 z.infer<各自 schema>）。加控件仍需 tokens.ts/app.ts
+ * 控件判别联合 + 摊平几何：直接从 WIDGET_REGISTRY 派生——schema 即类型唯一来源
+ * （ADR-2），加类型只需注册表加一项（等价锁单测随之收口）；各 XxxData 别名保留
+ * （消费面广、语义同源——本就是 z.infer<各自 schema>）。加控件仍需 tokens.ts/app.ts
  * 登记 token（引擎零改动）。
  */
 export type IWidgetData = z.infer<typeof WidgetDataUnion> & IRect;
 
-/** 注册表派生判别联合——schema 单源（ADR-2「schema 即类型唯一来源」的全量兑现面；
+/** 注册表派生判别联合——schema 单源（ADR-2「schema 即类型唯一来源」；
  *  加类型只在 WIDGET_REGISTRY 加一项，union 零改动（docs/01-architecture/overview.md），
  *  避免手工枚举 schema 引用导致漏类。
  *  派生等价由本文件三条 `_Union*` 编译锁 + widgetRegistry.test 的类型锁防漂移 */

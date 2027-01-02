@@ -24,9 +24,13 @@ test('全屏画布与行内画布标题持久化', async ({ page }) => {
   await input.fill('设计评审');
   await input.press('Enter');
   await expect(page.locator('header button[aria-label="编辑画布标题"]')).toHaveText('设计评审');
-  expect(await page.evaluate((id) => localStorage.getItem('spinth:title:' + id), docId)).toBe(
-    '设计评审',
-  );
+  expect(
+    await page.evaluate((id) => {
+      const raw = localStorage.getItem('spinth.boards.v1');
+      const list = raw ? (JSON.parse(raw) as Array<{ docId: string; title: string }>) : [];
+      return list.find((b) => b.docId === id)?.title ?? null;
+    }, docId),
+  ).toBe('设计评审');
   await expect(page).toHaveTitle('设计评审 · spinth');
 
   await page.reload();

@@ -4,7 +4,6 @@ import { BaseModel } from '../../base/baseModel';
 import { PenSchema, type PenData } from '../../types';
 import type { IRect } from '../../common/geometry';
 import type { DataProcessor } from '../../base/dataProcessor';
-import { REPAIR_ORIGIN } from '../../base/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
 
@@ -13,7 +12,6 @@ import type { IWidgetCapabilities } from '../../types';
  * push 增量（update 帧只含新点，O(n²)→O(n)）；整笔变换（拖拽/缩放松手）
  * 走 setPoints 全量替换（低频）。undo 粒度不变：采样间隔 60ms 落在
  * UndoManager captureTimeout(500ms) 合并窗口内 + 落笔 stopCapturing 切分。
- * 旧数据（普通数组）在 initializeY 首读时一次性迁移。
  */
 export class PenModel extends BaseModel<PenData & IRect> {
   readonly capabilities: IWidgetCapabilities = WIDGET_REGISTRY.PEN.capabilities; // 注册表单源
@@ -34,19 +32,6 @@ export class PenModel extends BaseModel<PenData & IRect> {
       yMap.set('points', arr);
       return yMap;
     });
-  }
-
-  override initializeY(yData: Y.Map<unknown>): void {
-    super.initializeY(yData);
-    // 旧数据迁移：points 普通数组 → Y.Array（一次性；协同端各迁各的幂等安全）
-    const cur = yData.get('points');
-    if (Array.isArray(cur)) {
-      const arr = new Y.Array<[number, number]>();
-      this.processor.transact(() => {
-        arr.push(cur as Array<[number, number]>);
-        yData.set('points', arr);
-      }, REPAIR_ORIGIN);
-    }
   }
 
   private get yPoints(): Y.Array<[number, number]> {

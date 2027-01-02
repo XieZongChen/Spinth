@@ -276,7 +276,7 @@ export class LineVm
     const ys = pts.map((p) => p.y);
     const minX = Math.min(...xs);
     const minY = Math.min(...ys);
-    // 抬选择盒上沿到标签顶：避免 ActionBar 盖住标签（有标签才抬，旧文档零变化）
+    // 抬选择盒上沿到标签顶：避免 ActionBar 盖住标签（有标签才抬，缺省保持原选择盒）
     const hasLabel = Boolean(this.state.startLabel?.trim() || this.state.endLabel?.trim());
     const labelLift = hasLabel ? LINE_END_LABEL_LINE_HEIGHT + END_LABEL_OFFSET : 0;
     return {

@@ -147,7 +147,7 @@ describe('mermaid/exporter & round-trip', () => {
       width: 180,
       height: 180,
       text: '便签',
-      color: 'yellow',
+      color: '#fff3b0',
     } as IWidgetData;
 
     const exported = exportMermaidFromWidgets([...mapped.widgets, sticky]);

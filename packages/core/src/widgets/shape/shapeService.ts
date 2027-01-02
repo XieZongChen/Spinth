@@ -106,7 +106,7 @@ export class ShapeService extends DragCreateTrait {
       color: '#e8f0fb',
       borderStyle: 'solid',
       // 文字撑高形状（docs/03-render-and-interaction/text-and-editing.md autoHeight 隐式默认开；engine.add 不跑 zod
-      // parse，须显式传——老文档 undefined 消费侧 ?? true 同语义）
+      // parse，须显式传——缺省 undefined 消费侧按 ?? true 解析）
       autoHeight: true,
       // 几何（DataProcessor 拆到 yRect）
       x,

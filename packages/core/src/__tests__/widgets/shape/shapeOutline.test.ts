@@ -9,7 +9,7 @@ import { bboxEdgePoint, outlineAnchor, outlinePolyline } from '../../../widgets/
  * - 20 型 × 4 join × t ∈ {0.25, 0.5, 0.75} 的锚点落在轮廓折线 0.5px 容差内
  *   （防「路径与锚点漂移」——折线参数与 drawShapePath 共用 shapeMetrics 单源）；
  * - t=0.5 时凸形状（rect 族 + ellipse/diamond/hexagon/stadium）与 bbox 边中点
- *   重合——保持既有锚点观感（老文档连线端点不动）；
+ *   重合——锚点位置稳定，连线端点不动；
  * - 浮空形状（triangle 等）锚点从 bbox 边移到轮廓上——缺陷修复面。
  */
 

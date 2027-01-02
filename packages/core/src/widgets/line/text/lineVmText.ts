@@ -104,7 +104,7 @@ function selfLoopSegments(pts: IPt[]): { top: [IPt, IPt]; bottom: [IPt, IPt] } |
 /**
  * 线上文字锚点单源（docs/04-widgets-and-diagrams/sequence-diagram.md）——渲染、编辑框（lineTextEditor
  * 的 getRect）、文字命中（lineVmHit）三处共用：
- * - 缺省 = 路径点（文字骑线镂空，旧文档逐值不变）；
+ * - 缺省 = 路径点（文字骑线镂空）；
  * - above / below = 路径点沿法向偏移「盒高 / 2 + KNOCKOUT_PADDING」——留隙落在字形
  *   与线之间。法向 = 路径方向的左侧法向（屏幕系 y 向下，左→右的水平线其上方为
  *   y 负向）；路径朝左（dir.x < 0）时翻转——近水平线段的「上方」恒为**视觉**上方，

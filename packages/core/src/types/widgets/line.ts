@@ -6,7 +6,7 @@ export type LineType = z.infer<typeof LineTypeSchema>;
 
 export const LineJoinSchema = z.enum(['top', 'right', 'bottom', 'left']);
 
-/** 箭头族（docs/04-widgets-and-diagrams/uml-class-and-er.md）：首尾独立；默认 start=none / end=arrow 零迁移 */
+/** 箭头族（docs/04-widgets-and-diagrams/uml-class-and-er.md）：首尾独立；默认 start=none / end=arrow */
 export const LineArrowSchema = z.enum([
   'none',
   'arrow',
@@ -33,8 +33,7 @@ export const LineSchema = z.object({
   startJoin: LineJoinSchema.nullable().default(null),
   endJoin: LineJoinSchema.nullable().default(null),
   color: z.string().default('#4b5563'),
-  /** 线宽。原名 width 与几何 RECT_KEYS 同名——create 被分流进 rect、update 被
-   *  strip，线宽从未真正可写（数值巧合在工作）；改名后独立于几何 */
+  /** 线宽。独立于几何 RECT_KEYS 的 width（避免 create 分流进 rect、update 被 strip） */
   strokeWidth: z.number().default(2),
   startArrow: LineArrowSchema.default('none'),
   endArrow: LineArrowSchema.default('arrow'),
@@ -52,11 +51,10 @@ export const LineSchema = z.object({
   text: z.string().default(''),
   /** 文字在路径上的位置比例 0~1（docs/03-render-and-interaction/connectors-and-routing.md） */
   textRatio: z.number().min(0).max(1).default(0.5),
-  /** 线上文字侧别（docs/04-widgets-and-diagrams/sequence-diagram.md）：缺省 = 骑线镂空（旧文档逐字节
-   *  不变）；above / below = 线上方 / 线下方，不切线 */
+  /** 线上文字侧别（docs/04-widgets-and-diagrams/sequence-diagram.md）：缺省 = 骑线镂空；
+   *  above / below = 线上方 / 线下方，不切线 */
   textSide: z.enum(['above', 'below']).optional(),
-  /** 起点/终点标签（多重性如 1 / 0..* / 角色名，纯文本；optional 无 default，
-   *  旧文档零迁移） */
+  /** 起点/终点标签（多重性如 1 / 0..* / 角色名，纯文本；稀疏可选字段——缺省态不落盘） */
   startLabel: z.string().max(64).optional(),
   endLabel: z.string().max(64).optional(),
   /** 锚点沿边参数（docs/03-render-and-interaction/connectors-and-routing.md）：optional 无 default——缺失 = 边中点

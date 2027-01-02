@@ -18,8 +18,7 @@ export const StickySchema = z.object({
   id: z.string(),
   type: z.literal('STICKY'),
   zOrder: z.string(),
-  /** 便签底色（hex；历史版本曾为语义名 yellow/green/blue/pink，
-   *  StickyVm 渲染时经 resolveStickyColor 兼容映射） */
+  /** 便签底色（6 位 hex；缺省/非法值由 StickyVm 经 safeHex6 回落 STICKY_DEFAULT_COLOR） */
   color: z.string().default('#fff3b0'),
   text: z.string().default(''),
   ...TypoFields,

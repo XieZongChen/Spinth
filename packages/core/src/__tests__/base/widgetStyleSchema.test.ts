@@ -4,14 +4,14 @@ import { ShapeSchema } from '../../types/widget';
 
 /**
  * 流程图样式批 schema 增量（docs/04-widgets-and-diagrams/flowchart.md）：SHAPE 的
- * borderColor/borderWidth/fill 与 LINE 的 startPort/endPort 全部 optional 无
- * default——老文档零迁移（字段缺失 = 旧行为），消费侧 `?? 缺省` 单源在
+ * borderColor/borderWidth/fill 与 LINE 的 startPort/endPort 均为稀疏可选字段——
+ * 缺省态不落盘以保持 Y.Map 紧凑，消费侧按默认值解析；缺省单源在
  * shapeStyle.resolveShapeStyle / lineAnchorFollow 端口分配。
  */
 
 describe('ShapeSchema 流程图样式字段（G-01/G-02）', () => {
-  it('老文档（无新字段）parse 等价：三字段均 undefined，不改写数据', () => {
-    const legacy = ShapeSchema.parse({
+  it('缺省字段 parse 等价：三字段均 undefined，不改写数据', () => {
+    const parsed = ShapeSchema.parse({
       id: 's1',
       type: 'SHAPE',
       zOrder: 'a',
@@ -20,9 +20,9 @@ describe('ShapeSchema 流程图样式字段（G-01/G-02）', () => {
       borderStyle: 'solid',
       text: '',
     });
-    expect(legacy.borderColor).toBeUndefined();
-    expect(legacy.borderWidth).toBeUndefined();
-    expect(legacy.fill).toBeUndefined();
+    expect(parsed.borderColor).toBeUndefined();
+    expect(parsed.borderWidth).toBeUndefined();
+    expect(parsed.fill).toBeUndefined();
   });
 
   it('新字段显式写入可解析（白底黑框组合）', () => {
@@ -53,7 +53,7 @@ describe('ShapeSchema 流程图样式字段（G-01/G-02）', () => {
 });
 
 describe('LineSchema 锚点沿边参数（G-03/G-05）', () => {
-  it('老文档（无 port）parse 等价：两端口均 undefined', () => {
+  it('缺省 port parse 等价：两端口均 undefined', () => {
     const line = LineSchema.parse({
       id: 'l1',
       type: 'LINE',

@@ -16,7 +16,7 @@ describe('LineSchema pinned 默认值', () => {
   });
 });
 
-describe('LineSchema 箭头默认值（旧文档零迁移）', () => {
+describe('LineSchema 箭头默认值', () => {
   it('缺省 start=none、end=arrow', () => {
     const line = LineSchema.parse({
       id: 'l1',
@@ -57,7 +57,7 @@ describe('LineSchema 两端标签（docs/04-widgets-and-diagrams/uml-class-and-e
     expect(() => LineSchema.parse({ ...base, endLabel: 'x'.repeat(65) })).toThrow();
   });
 
-  it('旧文档缺省 undefined（无 default、无幻影字段）', () => {
+  it('缺省 undefined（无 default、无幻影字段）', () => {
     const line = LineSchema.parse(base);
     expect(line.startLabel).toBeUndefined();
     expect(line.endLabel).toBeUndefined();

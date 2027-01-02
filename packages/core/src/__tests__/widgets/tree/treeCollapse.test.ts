@@ -47,7 +47,7 @@ describe('折叠：序列化透传（specs §4.6）', () => {
     expect(rebuilt.get('collapsed')).toBe(true);
   });
 
-  it('展开态不落盘（老文档零迁移）', () => {
+  it('展开态不落盘', () => {
     const { yRoot } = buildRoot({ text: 'r', children: [{ text: 'c' }] });
     expect(yRoot.get('collapsed')).toBeUndefined();
     expect(yTreeToSpec(yRoot).collapsed).toBeUndefined();

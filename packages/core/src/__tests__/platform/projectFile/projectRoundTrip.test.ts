@@ -50,7 +50,7 @@ describe('project round-trip', () => {
       sourceWidgets.push([
         widgetMap('SHAPE', { shapeType: 'rect' }),
         widgetMap('TEXT', { content: JSON.stringify({ type: 'doc' }) }),
-        widgetMap('STICKY', { color: 'yellow' }),
+        widgetMap('STICKY', { color: '#fff3b0' }),
         widgetMap('LINE', { lineType: 'straight' }),
         widgetMap('MIND_MAP', { label: '根节点' }),
         widgetMap('IMAGE', { src: imgA.src }),
@@ -116,7 +116,7 @@ describe('project round-trip', () => {
     }
     // 非 IMAGE 字段逐一保留
     expect(restored.find((m) => m.get('type') === 'MIND_MAP')!.get('label')).toBe('根节点');
-    expect(restored.find((m) => m.get('type') === 'STICKY')!.get('color')).toBe('yellow');
+    expect(restored.find((m) => m.get('type') === 'STICKY')!.get('color')).toBe('#fff3b0');
     // SYMBOL 字段保真（label/symbol/color）；资产计数仍为 2——符号零资产条目
     const sym = restored.find((m) => m.get('type') === 'SYMBOL')!;
     expect(sym.get('symbol')).toBe('net-router');

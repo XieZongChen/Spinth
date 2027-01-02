@@ -19,11 +19,9 @@ import { CompartmentSchema } from './compartment';
 export type WidgetFamily = 'widget' | 'tree';
 
 // ---------------------------------------------------------------------------
-// 类型注册表：type → { family, schema, capabilities } 单源——schema 域先收口
-// （Model/Vm/Service 创建注册化与 ActionBar/编辑/命中 per-type 注册化是后续刀，
-// 见 docs/04-widgets-and-diagrams/widget-system.md）。
-// IWidgetData 手写联合暂保留，由 widgetRegistry.test 的**编译期等价锁**防漂移
-// （注册表派生联合 ≠ 手写联合即测红）；全量替换手写联合是。
+// 类型注册表：type → { family, schema, capabilities, traits } 单源。
+// IWidgetData 由 WIDGET_REGISTRY 派生（union.ts），编译期等价锁由
+// widgetRegistry.test 守护（docs/04-widgets-and-diagrams/widget-system.md）。
 // ----------------------------------------------------------------------------
 
 /** 各类型能力位单源（docs/02-data-and-storage/data-engine.md），避免各 Model 重复手写；语义注释：

@@ -217,8 +217,8 @@ export class FrameService extends DragCreateTrait implements IFrameLookup {
     const zOrder = preset
       ? this.bottomOrderOf(id, { x, y, width, height })
       : this.engine.genInitialOrder();
-    // 样式缺省走 schema parse（title ''/borderStyle solid/color 缺省白——老文档
-    // 零迁移口径），只写类型/层级/几何/显式底色；预设（片段等）的键覆盖其上
+    // 样式缺省走 schema parse（title ''/borderStyle solid/color 缺省白——稀疏可选字段
+    // 按缺省解析），只写类型/层级/几何/显式底色；预设（片段等）的键覆盖其上
     this.engine.add({
       id,
       type: 'FRAME',

@@ -6,23 +6,20 @@ import {
 } from '../../../widgets/sticky/stickyVm';
 
 describe('resolveStickyColor（数据模型统一 hex）', () => {
-  it('hex 直通', () => {
+  it('合法 hex 直通', () => {
     expect(resolveStickyColor('#c8ecd0')).toBe('#c8ecd0');
+    expect(resolveStickyColor('#ABCDEF')).toBe('#ABCDEF');
   });
 
-  it('旧语义名映射（IndexedDB 旧文档兼容）', () => {
-    expect(resolveStickyColor('yellow')).toBe('#fff3b0');
-    expect(resolveStickyColor('green')).toBe('#c8ecd0');
-    expect(resolveStickyColor('blue')).toBe('#c9e3f7');
-    expect(resolveStickyColor('pink')).toBe('#f9d3e0');
-  });
-
-  it('8 色板与 4 个历史语义名兼容', () => {
+  it('8 色板全覆盖直通', () => {
     expect(STICKY_COLOR_PALETTE).toHaveLength(8);
+    expect(new Set(STICKY_COLOR_PALETTE).size).toBe(8);
     for (const hex of STICKY_COLOR_PALETTE) expect(resolveStickyColor(hex)).toBe(hex);
   });
 
-  it('未知值兜底默认色', () => {
-    expect(resolveStickyColor('whatever')).toBe(STICKY_DEFAULT_COLOR);
+  it('非法值与旧英文语义名均兜底默认色', () => {
+    for (const value of ['whatever', 'yellow', 'green', 'blue', 'pink', '#fff', '']) {
+      expect(resolveStickyColor(value)).toBe(STICKY_DEFAULT_COLOR);
+    }
   });
 });

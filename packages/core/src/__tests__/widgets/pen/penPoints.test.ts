@@ -80,32 +80,6 @@ describe('PenModel points Y.Array 化（docs/03-render-and-interaction/performan
     expect((model.toJSON() as unknown as { points: unknown[] }).points).toEqual([[9, 9]]);
   });
 
-  it('旧数据迁移：initializeY 遇普通数组一次性转 Y.Array，内容不变', () => {
-    const doc = new Y.Doc();
-    const processor = new DataProcessor(doc);
-    const yMap = new Y.Map<unknown>();
-    doc.getArray('widgets').push([yMap]);
-    doc.transact(() => {
-      yMap.set('id', 'old-pen');
-      yMap.set('type', 'PEN');
-      yMap.set('zOrder', 'a0');
-      yMap.set('color', '#000');
-      yMap.set('strokeWidth', 3);
-      yMap.set('points', [
-        [1, 2],
-        [3, 4],
-      ]); // 旧形态：普通数组
-    });
-    const model = new PenModel(processor);
-    model.initializeY(yMap);
-    const stored = yMap.get('points');
-    expect(stored).toBeInstanceOf(Y.Array);
-    expect((model.toJSON() as unknown as { points: unknown[] }).points).toEqual([
-      [1, 2],
-      [3, 4],
-    ]);
-  });
-
   it('undo 粒度：同窗口连续 appendPoint 合并为一个栈项，undo 一步回退整笔新增', () => {
     const { doc, model } = makePen([[0, 0]]);
     const um = new Y.UndoManager(doc.getArray('widgets'));

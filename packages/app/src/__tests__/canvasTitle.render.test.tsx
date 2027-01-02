@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CanvasTitle } from '../boards/CanvasTitle';
+import { BOARDS_KEY, readBoardTitle } from '../boards/boardRegistry';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -39,7 +40,8 @@ describe('CanvasTitle 行内编辑', () => {
     act(() => {
       el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
-    expect(localStorage.getItem('spinth:title:doc-1')).toBe('我的画布');
+    expect(readBoardTitle('doc-1')).toBe('我的画布');
+    expect(JSON.parse(localStorage.getItem(BOARDS_KEY)!)[0].title).toBe('我的画布');
     expect(host.textContent).toContain('我的画布');
     expect(host.querySelector('input')).toBeNull();
     await vi.waitFor(() => expect(document.activeElement).toBe(host.querySelector('button')));
@@ -54,7 +56,8 @@ describe('CanvasTitle 行内编辑', () => {
     act(() => {
       el2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
-    expect(localStorage.getItem('spinth:title:doc-1')).toBeNull();
+    expect(readBoardTitle('doc-1')).toBe('doc-1');
+    expect(JSON.parse(localStorage.getItem(BOARDS_KEY)!)[0].title).toBe('doc-1');
     expect(host.textContent).toContain('doc-1');
   });
 
@@ -89,7 +92,8 @@ describe('CanvasTitle 行内编辑', () => {
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
     act(() => el.blur());
-    expect(localStorage.getItem('spinth:title:doc-3')).toBe('失焦保存');
+    expect(readBoardTitle('doc-3')).toBe('失焦保存');
+    expect(JSON.parse(localStorage.getItem(BOARDS_KEY)!)[0].title).toBe('失焦保存');
     expect(host.querySelector('input')).toBeNull();
     expect(host.querySelector('button')?.textContent).toContain('失焦保存');
   });

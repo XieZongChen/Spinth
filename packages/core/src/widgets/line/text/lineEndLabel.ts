@@ -40,7 +40,7 @@ const ZERO: IPt = { x: 0, y: 0 };
  * halfSpan + 6，其中 halfSpan 为标签盒在法向上的半跨度：
  * abs(uy) * boxWidth/2 + abs(ux) * boxHeight/2。屏幕系 y 向下，路径朝左时翻转；
  * 竖直线段退化为沿线一侧，标签内缘恒距线 6px（避鸦爪/菱形）。
- * boxWidth 缺省 0：水平线退化为旧口径 boxHeight/2 + 6，旧文档逐像素不变。
+ * boxWidth 缺省 0：水平线退化为 boxHeight/2 + 6。
  */
 export function endLabelAnchorOf(
   pts: readonly IPt[],

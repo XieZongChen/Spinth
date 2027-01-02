@@ -51,7 +51,7 @@ describe('默认字色自适应（defaultTextColorForFill）', () => {
     }
   });
 
-  it('浅填充维持 #333333（老文档零漂移）；深填充切白；无填充随主题（dark #ededf2）', () => {
+  it('浅填充维持 #333333；深填充切白；无填充随主题（dark #ededf2）', () => {
     expect(defaultTextColorForFill('solid', '#e8f0fb')).toBe(SHAPE_TEXT_COLOR);
     expect(defaultTextColorForFill('solid', '#ffffff')).toBe(SHAPE_TEXT_COLOR);
     expect(defaultTextColorForFill('solid', '#000000')).toBe('#ffffff');

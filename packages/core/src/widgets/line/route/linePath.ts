@@ -233,7 +233,7 @@ export function pointAtRatio(pts: IPt[], ratio: number): { point: IPt; dir: IPt 
   if (total === 0 || pts.length < 2) {
     return { point: { ...(pts[0] ?? { x: 0, y: 0 }) }, dir: { x: 1, y: 0 } };
   }
-  // 旧文档 / 模板的 LINE 可能缺 textRatio；NaN 进入钳制后会让后续坐标全成 NaN。
+  // 模板或直写数据的 LINE 可能缺 textRatio；NaN 进入钳制后会让后续坐标全成 NaN。
   // 缺省位置与 schema 默认值一致，落在路径中点。
   const safeRatio = Number.isFinite(ratio) ? ratio : 0.5;
   let target = Math.max(0, Math.min(1, safeRatio)) * total;

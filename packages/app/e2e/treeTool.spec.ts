@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { waitForSynced } from './helpers/boardE2e';
 import { probe } from './helpers/mindProbeE2e';
 
-test('TT-1 默认脑图：树形图入口建 MIND_MAP（既有 /脑图/ 选择器零迁移）', async ({ page }) => {
+test('TT-1 默认脑图：树形图入口建 MIND_MAP（既有 /脑图/ 选择器保持不变）', async ({ page }) => {
   const docId = `e2e-tree-tool-1-${Date.now()}`;
   await page.goto(`/?doc=${docId}`);
   await waitForSynced(page);
