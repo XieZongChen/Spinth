@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from 'react';
+import { StrictMode, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToolUsageHint } from '../components/toolbar/ToolUsageHint';
@@ -15,13 +15,25 @@ beforeEach(() => {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
-  useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
+  useSpinthStore.setState({
+    cursorMode: 'cursor',
+    editable: true,
+    selectedIds: [],
+    actionBar: { schema: null, bounds: null },
+    defaultToolOptions: {},
+  });
 });
 
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
-  useSpinthStore.setState({ cursorMode: 'cursor', editable: true, defaultToolOptions: {} });
+  useSpinthStore.setState({
+    cursorMode: 'cursor',
+    editable: true,
+    selectedIds: [],
+    actionBar: { schema: null, bounds: null },
+    defaultToolOptions: {},
+  });
   vi.useRealTimers();
 });
 
@@ -192,6 +204,71 @@ describe('ToolUsageHint 警示胶囊', () => {
     act(() => root.render(<ToolUsageHint acceptInitial />));
     expect(hintEl()!.textContent).toBe('元素已锁定，点击「解锁」或按 ⇧⌘L 解锁');
     act(() => vi.advanceTimersByTime(2600));
+    expect(hintEl()).toBeNull();
+  });
+
+  it('StrictMode 下 acceptInitial=true：首次警示的 2600ms 定时器不会因模拟重挂而丢失', () => {
+    vi.useFakeTimers();
+    useSpinthStore.setState({
+      cursorMode: 'cursor',
+      defaultToolOptions: {
+        _hint: { payload: JSON.stringify({ text: '@locked', at: 30 }) },
+      },
+    });
+    act(() =>
+      root.render(
+        <StrictMode>
+          <ToolUsageHint acceptInitial />
+        </StrictMode>,
+      ),
+    );
+    expect(hintEl()!.textContent).toBe('元素已锁定，点击「解锁」或按 ⇧⌘L 解锁');
+    act(() => vi.advanceTimersByTime(2600));
+    expect(hintEl()).toBeNull();
+  });
+
+  it('锁定提示展示期间：lockedOnly 由 true 翻 false 立即收起（无需等满 2600ms）', () => {
+    vi.useFakeTimers();
+    useSpinthStore.setState({
+      cursorMode: 'cursor',
+      selectedIds: ['locked-1'],
+      actionBar: {
+        schema: { type: 'single', items: [], lockedOnly: true },
+        bounds: null,
+      },
+      defaultToolOptions: {
+        _hint: { payload: JSON.stringify({ text: '@locked', at: 40 }) },
+      },
+    });
+    act(() => root.render(<ToolUsageHint acceptInitial />));
+    expect(hintEl()!.textContent).toBe('元素已锁定，点击「解锁」或按 ⇧⌘L 解锁');
+    act(() =>
+      useSpinthStore.setState({
+        actionBar: {
+          schema: { type: 'single', items: [], lockedOnly: false },
+          bounds: null,
+        },
+      }),
+    );
+    expect(hintEl()).toBeNull();
+  });
+
+  it('锁定提示展示期间：selectedIds 切换立即收起（无需等满 2600ms）', () => {
+    vi.useFakeTimers();
+    useSpinthStore.setState({
+      cursorMode: 'cursor',
+      selectedIds: ['locked-1'],
+      actionBar: {
+        schema: { type: 'single', items: [], lockedOnly: true },
+        bounds: null,
+      },
+      defaultToolOptions: {
+        _hint: { payload: JSON.stringify({ text: '@locked', at: 50 }) },
+      },
+    });
+    act(() => root.render(<ToolUsageHint acceptInitial />));
+    expect(hintEl()!.textContent).toBe('元素已锁定，点击「解锁」或按 ⇧⌘L 解锁');
+    act(() => useSpinthStore.setState({ selectedIds: ['other'] }));
     expect(hintEl()).toBeNull();
   });
 });

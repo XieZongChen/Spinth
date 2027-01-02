@@ -163,6 +163,13 @@
     outline: 2px solid var(--spinth-accent);
     outline-offset: 2px;
   }
+
+  /* 搜索框隐藏 WebKit 原生取消按钮与装饰，保留 type="search" 的 searchbox 语义 */
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }
 
 /*
