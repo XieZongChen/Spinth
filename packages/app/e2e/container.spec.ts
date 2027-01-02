@@ -1063,7 +1063,7 @@ test('C-18 混选拖拽的归属判定不看连线：形状 + 自由线一起拖
 
   // 框选两件（起点空白，不碰容器）→ 按住形状整体拖进容器。位移取 +610/+260：
   // 落点各边离容器参考线都在吸附阈值（6）之外，断言不被吸附修正污染
-  await page.mouse.move(60, 60 + TOP_BAR);
+  await page.mouse.move(60, 80 + TOP_BAR); // 起点避开左上悬浮岛（岛底 y=62）
   await page.mouse.down();
   await page.mouse.move(300, 330 + TOP_BAR, { steps: 8 });
   await page.mouse.up();

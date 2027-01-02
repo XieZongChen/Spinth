@@ -2,7 +2,7 @@
 
 ## 1. 性能架构总览
 
-核心目标：在千级控件画布上保持交互帧平滑（本地基准：1000 控件 + 3 屏外滚动，拖拽 rAF 帧间隔增量 `< 8ms`），首屏关键路径轻量化，启动维护不阻塞用户交互。
+核心目标：在千级控件画布上保持交互帧平滑（本地基准：1000 控件 + 3 屏外滚动，拖拽 rAF 帧间隔增量 `< 8ms`），首屏关键路径轻量化，启动孤儿资产 GC 不阻塞用户交互。
 
 已落地的核心热路径优化矩阵：
 
@@ -13,7 +13,7 @@
 | `Model.update` 局部校验与缓存 | 数据      | 仅校验变更键子集；`schemaPickCache`（WeakMap 按 schema 隔离，签名 = 排序键集）复用 zod 4 pick 实例，输出按 patch 原键序回排                                                                          |
 | `observe → toJSON` 增量投影   | VM        | `BaseWidgetVm.onModelUpdate` 按 `Y.YEvent[]` 变更字段集增量 `pick`，跳过全量 `toJSON()`（深嵌套树除外）                                                                                              |
 | 文本测量 LRU 与平移复用       | 文本      | `TextMeasure` LRU（上限 2000，键含 font/size/bold/italic）；`TextVm` / `StickyVm` 纯平移快速路径 + 快照纹理 LOD + 编辑期节能早退                                                                     |
-| 图片纹理共享与保活池          | 资产      | 同 `assetId` 单份解码与 GPU 纹理共享 + 5s / 8 条 / 32 MiB 空闲保活池；GC 空库短路 + 64 行批删 + 1500ms 软预算 + 协作让出                                                                             |
+| 图片纹理共享与保活池          | 资产      | 同 `assetId` 单份解码与 GPU 纹理共享 + 5s / 8 条 / 32 MiB 空闲保活池；孤儿资产 GC 空库短路 + 64 行批删 + 1500ms 软预算 + 协作让出                                                                    |
 | 富文本内核与 ZIP 懒加载       | 首屏分包  | TipTap 富文本编辑器与 `fflate` ZIP 归档采用按需动态 `import`，移出首屏预加载                                                                                                                         |
 | Mermaid 与自动布局懒加载      | 首屏分包  | `boardMermaid`、`mermaid/` 子域（含 `@dagrejs/dagre`）及导入/导出弹窗按需动态 `import`，零首屏体积侵入                                                                                               |
 | React 大面板与 Vendor 分包    | 首屏分包  | `DiagramLibraryPanel`、`Minimap`、`BoardsDrawer`、`ProjectMenuPanel`、`ShortcutHelpModal`、`ActionBarRichControls` 等按需懒加载；Vite `manualChunks` 将 `pixi` / `yjs` / `tiptap` / `react` 独立分包 |

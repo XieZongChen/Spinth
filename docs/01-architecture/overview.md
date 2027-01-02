@@ -75,7 +75,7 @@ PIXI 舞台                         diff → render() → markRender()
 ```
 
 - `@spinth/core` 包入口只导出 `createBoard(): BoardPublicApi`，不导出内部 `BoardSDK` 类。
-- `BoardPublicApi` 由 `BOARD_PUBLIC_MEMBERS` allowlist（当前 85 项：2 生命周期 + 22 流 + 8 查询 + 53 命令）经 `Readonly<Pick<BoardPublicSource, BoardPublicMember>>` 生成，并带编译期分类锁：在 `BoardSDK` 上新增任意成员但未归类到 public 或 internal 时 `typecheck` 立即报错，防止静默扩大公共面。
+- `BoardPublicApi` 由 `BOARD_PUBLIC_MEMBERS` allowlist（当前 83 项：2 生命周期 + 22 流 + 7 查询 + 52 命令）经 `Readonly<Pick<BoardPublicSource, BoardPublicMember>>` 生成，并带编译期分类锁：在 `BoardSDK` 上新增任意成员但未归类到 public 或 internal 时 `typecheck` 立即报错，防止静默扩大公共面。
 - 运行时 `projectBoardPublicApi` 使用 `Object.defineProperty` + `Object.freeze` 构造普通对象投影（不使用 `Proxy`）：方法首次读取时 `bind` 并缓存函数身份，流与查询 getter 每次实时委托内部实例。内部服务字段在投影上不可枚举、不可读、不可调用。
 - 内部实例通过 `WeakMap` 注册表（`boardRuntime.ts`）维护，不在投影对象上挂载隐藏属性，实例回收后自动释放。
 

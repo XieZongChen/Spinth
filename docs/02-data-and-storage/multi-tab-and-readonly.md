@@ -57,8 +57,8 @@
 
 ### 3.2 磁盘与维护链只读守卫
 
-- **磁盘层（`DbProviderService`）**：只读态（`writeEnabled === false`）丢弃新产生的文档 update、跳过 compaction 与旧库迁移写（旧库数据仅加载到内存）；写缓冲中已有的增量经 `flushPendingWrites()` 立即冲刷落盘，`pagehide` / `visibilitychange` / `dispose` 同源冲刷，不滞留未落盘状态。
-- **维护链**：`assetMaintenance` 仅在可写标签启用（app 壳与 `composeBoard` 双重校验），只读标签不跑存量迁移与孤儿 GC。
+- **磁盘层（`DbProviderService`）**：只读态（`writeEnabled === false`）丢弃新产生的文档 update、跳过 compaction；写缓冲中已有的增量经 `flushPendingWrites()` 立即冲刷落盘，`pagehide` / `visibilitychange` / `dispose` 同源冲刷，不滞留未落盘状态。
+- **维护链**：`assetMaintenance` 仅在可写标签启用（app 壳与 `composeBoard` 双重校验），只读标签不跑孤儿 GC。
 
 ### 3.3 运行时降级收口序列（`updateEditable(false)`）
 

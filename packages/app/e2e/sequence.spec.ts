@@ -113,7 +113,7 @@ test('Q-2 标签：再点头框进编辑、Enter 落库（清洗）；空标签�
   await expect(textarea).toHaveCount(0);
 
   // 再点头框 → 进编辑（默认 Participant 全选）；编辑器与画布标签同居中；清空后 Enter → 生命线保留、标签空
-  await clickWorld(page, 300, 58);
+  await clickWorld(page, 300, 68); // 头框 y 40…76；点击 y=68 避开顶部悬浮岛（岛底 y=62）
   await expect(textarea).toBeVisible();
   await expect(textarea).toHaveValue('Participant');
   await expect(textarea).toHaveCSS('text-align', 'center');
@@ -130,7 +130,7 @@ test('Q-2 标签：再点头框进编辑、Enter 落库（清洗）；空标签�
   expect((await docOf(page, l.id))!.label).toBe('');
 
   // 命名 → Enter 落库；连续空白折一、首尾 trim
-  await clickWorld(page, 300, 58);
+  await clickWorld(page, 300, 68);
   await textarea.fill('  支付  服务 ');
   await textarea.press('Enter');
   await expect.poll(async () => (await docOf(page, l.id))!.label).toBe('支付 服务');
@@ -142,11 +142,11 @@ test('Q-2 标签：再点头框进编辑、Enter 落库（清洗）；空标签�
 
   // 清空后提交：空标签 keep，不删生命线
   await clickWorld(page, 300, 300); // 选中（undo 后选区可能已清；已选中时点轴不进编辑）
-  await clickWorld(page, 300, 58);
+  await clickWorld(page, 300, 68);
   await textarea.fill('订单');
   await textarea.press('Enter');
   await expect.poll(async () => (await docOf(page, l.id))!.label).toBe('订单');
-  await clickWorld(page, 300, 58);
+  await clickWorld(page, 300, 68);
   await textarea.fill('');
   await textarea.press('Enter');
   await expect(textarea).toHaveCount(0);
@@ -192,8 +192,8 @@ test('Q-16 只读（follower 标签）：按 Q 钳回 cursor、工具钮禁用�
   expect(await selectedIdsOf(pageB)).toEqual([]);
 
   // 点头框两次：只读不建选区、不进标签编辑、无操作栏
-  await clickWorld(pageB, 300, 58);
-  await clickWorld(pageB, 300, 58);
+  await clickWorld(pageB, 300, 68);
+  await clickWorld(pageB, 300, 68);
   await pageB.waitForTimeout(300);
   await expect(pageB.locator('textarea')).toHaveCount(0);
   expect(await selectedIdsOf(pageB)).toEqual([]);
@@ -287,7 +287,7 @@ test('Q-19 ActionBar「头部样式」切小人：head 落库、其上消息高�
   await backToCursor(page);
 
   // 点 A 的头框选中 → 操作栏「头部样式」→ 小人
-  await clickWorld(page, 300, 58);
+  await clickWorld(page, 300, 68);
   await expect.poll(() => selectedIdsOf(page)).toEqual([a.id]);
   await expect(page.locator('[data-spinth-action-bar]')).toBeVisible();
   await barPick(page, '头部样式', '小人');
@@ -300,7 +300,7 @@ test('Q-19 ActionBar「头部样式」切小人：head 落库、其上消息高�
   expect(m1.endPort).toBe(m0.endPort);
 
   // 点小人（头区内）→ 进标签编辑；Esc 丢弃
-  await clickWorld(page, 300, 64);
+  await clickWorld(page, 300, 72);
   const ta = page.locator('textarea');
   await expect(ta).toBeVisible();
   // actor 的编辑行盒在小人下方的标签带（世界 y 88…116）内居中 → 中心 y = 102，
@@ -566,7 +566,7 @@ test('Q-23 刷新恢复与项目文件往返：生命线几何与标签保真', 
   await backToCursor(page);
   await clickWorld(page, 300, 300);
   await expect.poll(() => selectedIdsOf(page)).toEqual([l.id]);
-  await clickWorld(page, 300, 58);
+  await clickWorld(page, 300, 68);
   await page.locator('textarea').fill('订单服务');
   await page.locator('textarea').press('Enter');
   await expect.poll(async () => (await docOf(page, l.id))!.label).toBe('订单服务');
