@@ -108,7 +108,7 @@ export function MermaidExportModal({ open, onClose }: MermaidExportModalProps) {
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4 backdrop-blur-[2px]"
     >
       <div
         ref={dialogRef}

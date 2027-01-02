@@ -112,7 +112,7 @@ export function ShortcutHelpModal({ onClose }: { onClose: () => void }) {
   const groups = groupsOf([...visibleShortcuts(), ...UI_SHORTCUTS]);
   return createPortal(
     <div
-      className="backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4"
+      className="backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4 backdrop-blur-[2px]"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

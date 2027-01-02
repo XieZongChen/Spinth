@@ -18,6 +18,12 @@ interface TopObstacle {
   bottom: number;
 }
 
+interface LeftObstacle {
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 const TOP_ISLAND_SELECTORS = [
   '[data-spinth-island="top-left"]',
   '[data-spinth-island="top-right"]',
@@ -34,6 +40,15 @@ function sameObstacles(a: readonly TopObstacle[], b: readonly TopObstacle[]): bo
         Math.abs(o.bottom - p.bottom) < 0.5
       );
     })
+  );
+}
+
+function sameLeftObstacle(a: LeftObstacle | null, b: LeftObstacle | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    Math.abs(a.right - b.right) < 0.5 &&
+    Math.abs(a.top - b.top) < 0.5 &&
+    Math.abs(a.bottom - b.bottom) < 0.5
   );
 }
 
@@ -290,6 +305,7 @@ export function ActionBar() {
     areaW: number;
     areaH: number;
     topObstacles: TopObstacle[];
+    leftObstacle: LeftObstacle | null;
   } | null>(null);
   const [rev, setRev] = useState(0);
   useEffect(() => {
@@ -297,6 +313,20 @@ export function ActionBar() {
     window.addEventListener('resize', bump);
     return () => {
       window.removeEventListener('resize', bump);
+    };
+  }, []);
+  // 图表库抽屉挂在 <main> 下且按需开合：监听子节点挂载/卸载触发重测，避免操作栏被抽屉遮挡。
+  useEffect(() => {
+    const main = document.querySelector('main');
+    if (!main || typeof MutationObserver === 'undefined') return;
+    const mo = new MutationObserver(() => setRev((v) => v + 1));
+    mo.observe(main, { childList: true });
+    // 抽屉入场动画期间 getBoundingClientRect 含 translate 过渡；动画结束再重测一次取最终几何。
+    const onAnimationEnd = (): void => setRev((v) => v + 1);
+    main.addEventListener('animationend', onAnimationEnd);
+    return () => {
+      mo.disconnect();
+      main.removeEventListener('animationend', onAnimationEnd);
     };
   }, []);
   const measure = useCallback((): void => {
@@ -309,6 +339,7 @@ export function ActionBar() {
     const areaH = parent?.clientHeight ?? window.innerHeight;
     const parentRect = parent?.getBoundingClientRect();
     const topObstacles: TopObstacle[] = [];
+    let leftObstacle: LeftObstacle | null = null;
     if (parentRect) {
       for (const selector of TOP_ISLAND_SELECTORS) {
         const node = document.querySelector<HTMLElement>(selector);
@@ -320,6 +351,15 @@ export function ActionBar() {
           bottom: r.bottom - parentRect.top,
         });
       }
+      const library = document.querySelector<HTMLElement>('[data-spinth-diagram-library]');
+      if (library) {
+        const r = library.getBoundingClientRect();
+        leftObstacle = {
+          right: r.right - parentRect.left,
+          top: r.top - parentRect.top,
+          bottom: r.bottom - parentRect.top,
+        };
+      }
     }
     setMeasured((prev) =>
       prev &&
@@ -327,9 +367,10 @@ export function ActionBar() {
       Math.abs(prev.barH - barH) < 0.5 &&
       prev.areaW === areaW &&
       Math.abs(prev.areaH - areaH) < 0.5 &&
-      sameObstacles(prev.topObstacles, topObstacles)
+      sameObstacles(prev.topObstacles, topObstacles) &&
+      sameLeftObstacle(prev.leftObstacle, leftObstacle)
         ? prev
-        : { barW, barH, areaW, areaH, topObstacles },
+        : { barW, barH, areaW, areaH, topObstacles, leftObstacle },
     );
   }, []);
 
@@ -363,6 +404,7 @@ export function ActionBar() {
     areaW: measured?.areaW ?? 0,
     areaH: measured?.areaH,
     topObstacles: measured?.topObstacles,
+    leftObstacle: measured?.leftObstacle,
     type: schema.type,
     lockedOnly: schema.lockedOnly,
   });

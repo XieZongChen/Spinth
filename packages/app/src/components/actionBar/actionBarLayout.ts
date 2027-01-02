@@ -32,6 +32,8 @@ export interface IBarLayoutInput {
   areaH?: number;
   /** 顶部悬浮岛相对 <main> 的障碍区间 */
   topObstacles?: ReadonlyArray<{ left: number; right: number; bottom: number }>;
+  /** 左侧打开态抽屉相对 <main> 的障碍区间（图表库）：纵向相交时操作栏右移避让 */
+  leftObstacle?: { right: number; top: number; bottom: number } | null;
   type: string;
   /** 全锁精简态：无缩放柄/旋转柄/快捷连接点，不需要额外净空，胶囊紧贴选区 */
   lockedOnly?: boolean;
@@ -44,27 +46,42 @@ export interface IBarLayout {
 }
 
 /** 以选区水平中心居中，画布区域内钳制；上方放得下则悬于选区上方（QUICK 类型让位），
- *  否则翻到下方。bounds 是 canvas 局部坐标。 */
+ *  否则翻到下方。bounds 是 canvas 局部坐标。左侧抽屉与操作栏纵向区间相交时水平右移避让，
+ *  并基于最终 left 复核顶栏障碍与上下翻转。 */
 export function computeBarLayout(i: IBarLayoutInput): IBarLayout {
-  const left = Math.min(
-    Math.max(i.bounds.x + i.bounds.width / 2 - i.barW / 2, PAD_BASE),
-    Math.max(i.areaW - i.barW - PAD_BASE, PAD_BASE),
-  );
-  let minAbove = MIN_ABOVE;
-  for (const o of i.topObstacles ?? []) {
-    if (o.right > left && o.left < left + i.barW) {
-      minAbove = Math.max(minAbove, o.bottom + PAD_BASE);
-    }
-  }
   const barH = i.barH ?? BAR_HEIGHT_EST;
+  const maxLeft = Math.max(i.areaW - i.barW - PAD_BASE, PAD_BASE);
+  const centeredLeft = i.bounds.x + i.bounds.width / 2 - i.barW / 2;
   const quickClear = !i.lockedOnly && QUICK_CAPABLE.has(i.type) ? QUICK_CLEAR : 0;
   const aboveY = i.bounds.y - OFFSET_Y - barH - quickClear;
   const belowClear = !i.lockedOnly && BOTTOM_CLEAR_TYPES.has(i.type) ? QUICK_CLEAR : 0;
   const belowY = i.bounds.y + i.bounds.height + OFFSET_Y + belowClear;
-  const above = aboveY >= minAbove;
-  let top = above ? aboveY : belowY;
-  if (!above && i.areaH !== undefined && i.areaH > 0) {
-    top = Math.min(Math.max(top, minAbove), Math.max(minAbove, i.areaH - barH - PAD_BASE));
+
+  const verticalFor = (left: number): { top: number; placement: 'above' | 'below' } => {
+    let minAbove = MIN_ABOVE;
+    for (const o of i.topObstacles ?? []) {
+      if (o.right > left && o.left < left + i.barW) {
+        minAbove = Math.max(minAbove, o.bottom + PAD_BASE);
+      }
+    }
+    const above = aboveY >= minAbove;
+    let top = above ? aboveY : belowY;
+    if (!above && i.areaH !== undefined && i.areaH > 0) {
+      top = Math.min(Math.max(top, minAbove), Math.max(minAbove, i.areaH - barH - PAD_BASE));
+    }
+    return { top, placement: above ? 'above' : 'below' };
+  };
+
+  let left = Math.min(Math.max(centeredLeft, PAD_BASE), maxLeft);
+  let { top, placement } = verticalFor(left);
+  const lo = i.leftObstacle;
+  if (lo && top + barH > lo.top && top < lo.bottom) {
+    const minLeft = Math.min(Math.max(PAD_BASE, lo.right + PAD_BASE), maxLeft);
+    const nextLeft = Math.min(Math.max(centeredLeft, minLeft), maxLeft);
+    if (nextLeft !== left) {
+      left = nextLeft;
+      ({ top, placement } = verticalFor(left));
+    }
   }
-  return { left, top, placement: above ? 'above' : 'below' };
+  return { left, top, placement };
 }

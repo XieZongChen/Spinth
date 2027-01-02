@@ -144,7 +144,7 @@ export function BoardsDrawer({
 
   return (
     <div
-      className="backdrop-in fixed inset-0 z-40 flex items-center justify-center bg-backdrop p-4"
+      className="backdrop-in fixed inset-0 z-40 flex items-center justify-center bg-backdrop p-4 backdrop-blur-[2px]"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose(true);
       }}
@@ -164,7 +164,7 @@ export function BoardsDrawer({
             type="button"
             aria-label="关闭我的画布"
             onClick={() => onClose(true)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-surface-glass-hover hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-surface-hover hover:text-ink"
           >
             <Icon name="close" size={16} />
           </button>
@@ -194,7 +194,7 @@ export function BoardsDrawer({
             return (
               <li
                 key={b.docId}
-                className={`mb-1 rounded-lg border px-2 py-2 ${current ? 'border-accent/50 bg-accent-soft/40' : 'border-transparent hover:bg-surface-glass-hover'}`}
+                className={`mb-1 rounded-lg border px-2 py-2 ${current ? 'border-accent/50 bg-accent-soft' : 'border-transparent hover:bg-surface-hover'}`}
               >
                 <div className="flex items-center gap-2">
                   <button
@@ -242,7 +242,7 @@ export function BoardsDrawer({
                       type="button"
                       disabled={locked || busy}
                       onClick={() => startRename(b)}
-                      className="rounded px-1.5 py-0.5 text-3xs text-ink-2 hover:bg-surface-glass-hover disabled:opacity-40"
+                      className="rounded px-1.5 py-0.5 text-3xs text-ink-2 hover:bg-surface-hover disabled:opacity-40"
                     >
                       重命名
                     </button>

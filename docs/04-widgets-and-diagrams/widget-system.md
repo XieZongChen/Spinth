@@ -100,7 +100,7 @@
 
 ### 4.3 画笔（`PEN`）与橡皮（`ERASER`）
 
-- **画笔（`PEN`）**：60ms 采样，`points` 以 `Y.Array<[number, number]>` 增量写入（落笔 `stopCapturing()` 一步撤销）；交互几何按世界坐标点集平移与重映射，缩放不改变线宽字段。
+- **画笔（`PEN`）**：16ms 节流与最小步长采样，`points` 以 `Y.Array<[number, number]>` 增量写入（落笔 `stopCapturing()` 一步撤销）；交互几何按世界坐标点集平移与重映射，缩放不改变线宽字段。
 - **橡皮（`ERASER`）**：纯工具型（`tools/eraser/eraserService.ts` + 圆形指示器），仅作用于 `erasable === true` 的 `PEN` 笔迹，执行交点级**分段擦除**（纯函数 `common/geometry.eraseStrokeAgainstSweep`）：
   - 默认半径 `16` 屏幕 px（五档 `4 / 8 / 16 / 24 / 40`，按 `vpScale` 折算），`[` / `]` 按 4 屏幕 px 步进（钳制 `4..40`）；
   - 单次事务分三路落库：全擦除删除 / 剩一段 `setPoints` / 裂多段原件设首段 + 新建其余段（继承 `parentId`），由捕获窗合并为一步撤销；

@@ -212,4 +212,39 @@ describe('computeBarLayout（操作栏定位几何）', () => {
     });
     expect(flipped.top, '全锁 FRAME 下翻不让位 34：40+80+12=132').toBe(132);
   });
+
+  it('leftObstacle 纵向相交：操作栏右移至抽屉右缘外 8px', () => {
+    const { left, top } = computeBarLayout({
+      bounds: B(250, 300, 120, 90),
+      barW: 320,
+      areaW: 844,
+      leftObstacle: { right: 260, top: 200, bottom: 300 },
+      type: 'SHAPE',
+    });
+    expect(left, '抽屉右缘 260 + 8 = 268').toBe(268);
+    expect(top, '纵向位置不变：300-12-40-34=214').toBe(214);
+  });
+
+  it('leftObstacle 纵向不相交：保持居中不右推', () => {
+    const { left } = computeBarLayout({
+      bounds: B(250, 300, 120, 90),
+      barW: 320,
+      areaW: 844,
+      leftObstacle: { right: 260, top: 300, bottom: 500 },
+      type: 'SHAPE',
+    });
+    expect(left, '纵向区间 [214,254] 不相交 [300,500] → 保持居中 150').toBe(150);
+  });
+
+  it('leftObstacle 窄屏：右移后不越过右界', () => {
+    const { left } = computeBarLayout({
+      bounds: B(250, 300, 120, 90),
+      barW: 320,
+      areaW: 500,
+      leftObstacle: { right: 300, top: 200, bottom: 400 },
+      type: 'SHAPE',
+    });
+    expect(left, 'maxLeft = 500-320-8 = 172').toBe(172);
+    expect(left + 320 + 8).toBeLessThanOrEqual(500);
+  });
 });
