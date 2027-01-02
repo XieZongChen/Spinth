@@ -37,8 +37,15 @@ import { computeEdgePortSlots, type IEdgePortSlots } from './linePortSpread';
 const GEOM_DIFF_KEYS = ['x', 'y', 'width', 'height', 'rotation', 'shapeType'] as const;
 
 /** points 内容级同值判定（reattach 幂等守卫） */
-function samePoints(a: Array<[number, number]>, b: Array<[number, number]>): boolean {
-  return a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
+function samePoints(a: unknown, b: unknown): boolean {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  return (
+    a.length === b.length &&
+    a.every((p, i) => {
+      const q = b[i];
+      return Array.isArray(p) && Array.isArray(q) && p[0] === q[0] && p[1] === q[1];
+    })
+  );
 }
 
 function hostGeomOf(vmEngine: IVmEngineService, id: string | null): IHostGeom | null {

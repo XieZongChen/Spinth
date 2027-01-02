@@ -13,6 +13,7 @@ import { markRender } from '../common/render';
 import type { IBaseModel, IBaseWidgetVm, IOnStateChangedInfo, IWidgetData } from '../types';
 import { BaseVm } from './baseVm';
 import { projectIncremental } from './projection';
+import { REPAIR_ORIGIN } from './dataProcessor';
 
 /**
  * 控件 VM 基类（docs/04-widgets-and-diagrams/widget-system.md）：
@@ -63,6 +64,10 @@ export abstract class BaseWidgetVm<D extends IWidgetData = IWidgetData, S extend
   protected onModelUpdate(model: IBaseModel<D>): void {
     /* eslint-disable @typescript-eslint/no-explicit-any -- yjs 事件泛型惯例 */
     const handler = (events: Y.YEvent<any>[], tr: Y.Transaction): void => {
+      // 模型初始化时的自愈修补（REPAIR_ORIGIN）写已体现在 setModel 的初始快照里；
+      // 其事务观察要到 VM 建立后才送达。若并入增量投影，被删字段会投影成 undefined
+      // 覆盖构造默认值（旧/脏数据恢复时 render/getBounds 崩溃的根因）。
+      if (tr.origin === REPAIR_ORIGIN) return;
       // 增量投影（docs/03-render-and-interaction/performance.md）：YEvent path/keys → 顶层键直读构造 partial，
       // 绕过全量 toJSON + 全字段 diff；null = 无法增量兜底全量
       const partial = projectIncremental<D>(model, events as Y.YEvent<never>[]);

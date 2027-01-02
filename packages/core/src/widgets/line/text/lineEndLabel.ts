@@ -140,6 +140,15 @@ export class LineEndLabelLayer {
     this.renderOne('end', pts, style.endLabel, style.textColor);
   }
 
+  /** 隐藏两端标签并清空锚点（线几何缺失/无效时收掉陈旧标签） */
+  hideAll(): void {
+    for (const end of ['start', 'end'] as const) {
+      const sprite = this.sprites[end];
+      if (sprite) sprite.visible = false;
+      this.anchorMap[end] = null;
+    }
+  }
+
   dispose(): void {
     this.sprites.start = null;
     this.sprites.end = null;

@@ -66,7 +66,8 @@ export function computeEdgePortSlots(
     const otherId = start ? line.endNodeId : line.startNodeId;
     const otherGeom = otherId ? geomOf(otherId) : null;
     const vert = join === 'left' || join === 'right';
-    const pt = start ? line.points[line.points.length - 1] : line.points[0];
+    const pts = Array.isArray(line.points) ? line.points : [];
+    const pt = start ? pts[pts.length - 1] : pts[0];
     const coord = otherGeom
       ? vert
         ? otherGeom.rect.y + otherGeom.rect.height / 2
