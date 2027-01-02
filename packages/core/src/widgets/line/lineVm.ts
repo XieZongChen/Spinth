@@ -155,13 +155,7 @@ export class LineVm
   private drawLine(rawPts: IPt[], style: LineData): void {
     const g = this.g;
     g.clear(); // 只清图形路径；textSprite 是 g 的子节点不受影响
-    if (rawPts.length < 2) {
-      // 无效/缺失 points：收掉旧文字与两端标签，避免残留上一帧几何
-      if (this.textSprite) this.textSprite.visible = false;
-      this.endLabels.hideAll();
-      this._lastKnockout = null;
-      return;
-    }
+    if (rawPts.length < 2) return;
     const pts = effectivePath(rawPts, style.lineType);
     // 视觉路径两端收缩（用户拍板留隙）：线不直接顶到元素，端点
     // 圆按钮悬空嵌在空隙里——只影响 stroke/箭头/镂空，文字锚点与命中检测
@@ -276,9 +270,8 @@ export class LineVm
 
   /** 线无包围盒语义：points bbox + root 拖拽偏移（getBounds 反映当前视觉位置，docs/03-render-and-interaction/selection-and-transform.md 规则 4） */
   override getBounds(): IRect {
-    const raw = toPoints(this.state.points);
-    if (raw.length < 2) return { x: 0, y: 0, width: 0, height: 0 };
-    const pts = effectivePath(raw, this.state.lineType);
+    const pts = effectivePath(toPoints(this.state.points), this.state.lineType);
+    if (pts.length < 2) return { x: 0, y: 0, width: 0, height: 0 };
     const xs = pts.map((p) => p.x);
     const ys = pts.map((p) => p.y);
     const minX = Math.min(...xs);
@@ -356,7 +349,7 @@ export class LineVm
       startPort: shifted.ports[0],
       endPort: shifted.ports[1],
       // 水平消息与自消息都是纯平移：现有 points 整体加 dy
-      points: toPoints(data.points).map((p) => [r2(p.x), r2(p.y + shifted.dy)] as [number, number]),
+      points: data.points.map(([x, y]) => [r2(x), r2(y + shifted.dy)] as [number, number]),
     } as never);
   }
 

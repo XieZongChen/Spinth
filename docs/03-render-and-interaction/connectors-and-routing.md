@@ -29,8 +29,6 @@ const LineArrowSchema = z.enum([
 // startLabel?: string, endLabel?: string, fontSize?, textColor?
 ```
 
-- **缺失/非法 `points` 的恢复容错**：schema 清洗删除非法 `points` 后，`LineModel.initializeY` 经 `linePoints.normalizeLinePoints` 将其收敛为有限数值点对数组（尽量保留仍可用的点对，无有效点则为空数组）；`toPoints` / `effectiveLinePts` 与折线退化（空或单点路径不进入曲线采样）、渲染、包围盒、端口分散与被动避障预筛统一对空几何降级（不绘制、零包围盒或跳过重算）。模型初始化自愈事务（`REPAIR_ORIGIN`）已体现在 VM 初始快照中，不再作为增量投影覆盖 VM 状态。
-
 ## 2. 锚定体系与跟随
 
 - **锚点单源（`IBaseWidgetVm.getAnchorPoint(join, t?, geom?)`）**：

@@ -71,7 +71,7 @@ interface IDataEngineService {
 
 - **统一创建出口**：监听 `yWidgets` 增量添加 → 按 `type` 工厂建 Model → `initializeY(yData)` 补缺/消毒 → `onModelCreated$` 通知渲染引擎。
 - **删除差集检测**：通过「现存 ids vs 本地 `modelMapping` keys」求差集识别删除，不读取 `changes.deleted` 中的 `Y.Map`（undo 会先剥离嵌套内容导致 `id` 不可读）。
-- **未知类型隔离**：遇到旧客户端不认识的新控件类型或损坏条目时，记入隔离区并跳过，不阻塞文档其余部分加载。
+- **隔离区与损坏条目**：遇到旧客户端不认识的新控件类型，或恢复后仍缺少必需字段/无法通过 schema 的损坏条目（如 `LINE.points` 被清洗删除）时，记入隔离区并跳过，不阻塞文档其余部分加载。
 
 ### 3.2 DataProcessor 与 BaseModel
 

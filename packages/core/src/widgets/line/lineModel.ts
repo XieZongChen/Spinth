@@ -1,13 +1,11 @@
 import * as Y from 'yjs';
 import { z } from 'zod';
 import { BaseModel } from '../../base/baseModel';
-import { REPAIR_ORIGIN } from '../../base/dataProcessor';
 import { LineSchema, type LineData } from '../../types';
 import type { IRect } from '../../common/geometry';
 import type { DataProcessor } from '../../base/dataProcessor';
 import { WIDGET_REGISTRY } from '../../types';
 import type { IWidgetCapabilities } from '../../types';
-import { normalizeLinePoints } from './linePoints';
 
 /** 连接线数据层：points 数组整体写（update 走全量 points 替换） */
 export class LineModel extends BaseModel<LineData & IRect> {
@@ -21,16 +19,14 @@ export class LineModel extends BaseModel<LineData & IRect> {
   }
 
   /**
-   * 旧/损坏 LINE 的 points 自愈：schema 清洗会删掉非法 points，缺 points 的线在
-   * 渲染/包围盒/路由处会在 undefined 上取数组方法导致画板初始化失败。恢复时把
-   * 缺失或非法 points 收敛为合法数组（尽量保留仍有限的点对），旧 Y.Array 形态
-   * 由 schema 放行、原样保留。
+   * 损坏条目隔离：schema 清洗会删除非法字段；points 是 LINE 的必需字段，清洗后
+   * 仍缺失说明该记录不可渲染/命中/路由。这里直接拒绝建模（抛错交给 DataEngine
+   * 记入隔离区并跳过），不做数据修补或兼容转换，单个坏记录不得拖垮画板初始化。
    */
   override initializeY(yData: Y.Map<unknown>): void {
-    const rawPoints = yData.get('points');
     super.initializeY(yData);
-    if (yData.get('points') !== undefined) return;
-    const repaired = normalizeLinePoints(rawPoints);
-    this.processor.transact(() => yData.set('points', repaired), REPAIR_ORIGIN);
+    if (yData.get('points') === undefined) {
+      throw new Error('[LineModel] 缺少合法 points（按损坏条目隔离）');
+    }
   }
 }

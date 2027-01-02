@@ -1,7 +1,6 @@
 import type { IRect } from '../../../common/geometry';
 import type { IPt } from './lineMathTypes';
 import { clipSegmentToRect, pathLength, segmentDirection } from './lineGeometry';
-import { linePointsToPts } from '../linePoints';
 
 /** 连线路径域（docs/03-render-and-interaction/connectors-and-routing.md）：视图语义路径（effectivePath）/ 视觉端点收缩 /
  *  曲线线型 / ratio 定位与反算 / 镂空与虚线切分。依赖 lineGeometry 的裁剪、
@@ -15,16 +14,14 @@ import { linePointsToPts } from '../linePoints';
  *。
  */
 export function effectivePath(pts: IPt[], lineType: 'STRAIGHT' | 'ELBOWED' | 'CURVE'): IPt[] {
-  // 空/单点无有效路径：CURVE 的控制点兜底会造出 25 个原点点，先于线型分派收口
-  if (pts.length < 2) return pts;
   if (lineType === 'CURVE') return flattenCurve(curveControlPoints(pts));
   if (lineType === 'STRAIGHT' && pts.length > 2) return [pts[0]!, pts[pts.length - 1]!];
   return pts;
 }
 
-/** 未知形态 points → IPt[]（落库元组与视图点的唯一转换；脏数据整体容错） */
-export function toPoints(points: unknown): IPt[] {
-  return linePointsToPts(points);
+/** [number,number][] → IPt[]（落库元组与视图点的唯一转换） */
+export function toPoints(points: ReadonlyArray<readonly [number, number]>): IPt[] {
+  return points.map(([x, y]) => ({ x, y }));
 }
 
 /** IPt[] → [number,number][]（回写模型用） */
@@ -34,7 +31,7 @@ export function toTuples(pts: readonly IPt[]): Array<[number, number]> {
 
 /** 视图语义折线（effectivePath 折叠——overlay hover 判定与手柄刷新共用） */
 export function effectiveLinePts(state: {
-  points?: unknown;
+  points: Array<[number, number]>;
   lineType?: 'STRAIGHT' | 'ELBOWED' | 'CURVE' | null;
 }): IPt[] {
   return effectivePath(toPoints(state.points), state.lineType ?? 'ELBOWED');

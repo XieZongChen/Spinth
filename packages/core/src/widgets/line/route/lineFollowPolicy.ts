@@ -9,7 +9,6 @@ import { isRouteObstacle } from '../../../traits/connectionPolicyTrait';
 import { flipOppositeJoins } from './lineJoinFlip';
 import { OBSTACLE_PAD } from './lineRoute';
 import type { JoinDir } from './lineMathTypes';
-import { normalizeLinePoints } from '../linePoints';
 
 /**
  * 锚定跟随的路由策略（docs/03-render-and-interaction/connectors-and-routing.md）：对向锚边
@@ -94,10 +93,8 @@ export function routeObstacleRect(
 
 /** 避障查询盒（与 collectRouteObstacles 同口径）：折线两端点外扩 OBSTACLE_PAD */
 export function obstacleQueryBox(points: ReadonlyArray<[number, number]>): IRect {
-  const safe = normalizeLinePoints(points);
-  const a = safe[0];
-  const b = safe[safe.length - 1];
-  if (!a || !b) return { x: 0, y: 0, width: 0, height: 0 };
+  const a = points[0]!;
+  const b = points[points.length - 1]!;
   return {
     x: Math.min(a[0], b[0]) - OBSTACLE_PAD,
     y: Math.min(a[1], b[1]) - OBSTACLE_PAD,
@@ -122,8 +119,6 @@ export function shouldRecheckPassiveRoute(
   movingObstacles: readonly IRect[],
 ): boolean {
   if (movingObstacles.length === 0) return false;
-  const safe = normalizeLinePoints(points);
-  if (safe.length === 0) return false;
-  if (safe.length > 2) return true;
-  return hitMovingObstacles(obstacleQueryBox(safe), movingObstacles).length > 0;
+  if (points.length > 2) return true;
+  return hitMovingObstacles(obstacleQueryBox(points), movingObstacles).length > 0;
 }
